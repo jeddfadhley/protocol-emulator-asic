@@ -167,6 +167,10 @@ N = {
     "round7c-new": "12 of 26",
     "round7c-run": "49268770868",
     "round7d": "27 of 37",
+    # Round 8 (files: round6b), 15 Dec: the same 37 on the Basys 3 with send() carried by packet RAM and DMA, both judges
+    # (stranger/ROUND6B-RESULTS.md; second judge run 49646688995). Never added to Rounds 6, 7c or 7d. The count and the
+    # prediction (round8, round8-predicted) are read from the results page below.
+    "round8-run": 49646688995,
     "round7d-new": "18 of 26",
     "round7d-ran": "35",
     "round7d-run": "49287676525",
@@ -584,6 +588,9 @@ _neg = (_ROOT / "docs/spec-judges.md").read_text().split("## Negative controls",
 _rows = [l for l in _neg.splitlines() if l.startswith("| `")]
 N["spec-controls"] = f"{sum('fails, as it must' in l for l in _rows)} of {len(_rows)}"
 N["spec-audit-50"], N["spec-audit-protocols"] = _grab("docs/spec-audit.md", r"\*\*Summary: (\d+ of \d+) parameters within spec across (\d+) protocols at 50 MHz")
+# Round 8 board replay (stranger/ROUND6B-RESULTS.md): the headline count and the owner's prediction.
+N["round8"], = _grab("stranger/ROUND6B-RESULTS.md", r"\*\*(\d+ of \d+) capturable attempts decode")
+N["round8-predicted"], = _grab("stranger/ROUND6B-RESULTS.md", r"The owner predicted \*\*(\d+) PASS")
 # Live swap (test/board/declarations/2026-12-14-swap3.md, witness test/board/2026-12-14-lab/swap3/verdict.json).
 N["swap3-reloads"], = _grab("test/board/declarations/2026-12-14-swap3.md", r"swapped from WS2812 to I2C and back (\d+) times")
 _sv = __import__("json").loads((_ROOT / "test/board/2026-12-14-lab/swap3/verdict.json").read_text())
@@ -943,6 +950,8 @@ SOURCES = {
     "round6-new": (["stranger/ROUND6-BOARD-RESULTS.md"], "round6 counted over the 26 new targets among the 37"),
     "round6-shipped": (["stranger/ROUND6-BOARD-RESULTS.md"], "round6 counted over the 11 already-shipped decoders among the 37"),
     "round7c-shipped": (["docs/lab-2026-12-14.md"], "round7c counted over the 11 already-shipped decoders among the 37"),
+    "round8": (["stranger/ROUND6B-RESULTS.md", "run 49646688995"], "the same 37 on the Basys 3, Round 8, send() carried by packet RAM and DMA, both judges"),
+    "round8-predicted": (["stranger/ROUND6B-RESULTS.md", "stranger/ROUND6B-PREREG.md"], "Round 8 passes predicted before any board run (range 30 to 36)"),
     "round7c": (["docs/lab-2026-12-14.md", "run 49268770868"], "the same 37 on the Basys 3, Round 7c (first complete run, result of record), both judges"),
     "round7c-new": (["docs/lab-2026-12-14.md", "run 49268770868"], "round7c counted over the 26 new targets among the 37 (ir_irmp-r4 included)"),
     "round7d": (["docs/lab-2026-12-14.md", "run 49287676525"], "partial rerun 7d with the inputs grounded, both judges; 35 run, i2c and wiegand carried from 7c"),

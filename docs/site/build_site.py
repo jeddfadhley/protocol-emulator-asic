@@ -49,7 +49,7 @@ REFERENCE = {
     "ai-usage": "How AI was used",
 }
 # Site sections in reading order. Each page belongs to one; the header names it and marks it current.
-SECTIONS = [("judges.html", "For judges"), ("writeup.html", "Write-up"), ("verification.html", "Verification"), ("results.html", "Results"),
+SECTIONS = [("judges.html", "Summary"), ("writeup.html", "Write-up"), ("verification.html", "Verification"), ("results.html", "Results"),
             ("demos.html", "Demos"), ("tour.html", "Tour"), ("playground/index.html", "Playground"), ("reference.html", "Reference")]
 SECTION_OF = {"power.html": "reference.html", "bench.html": "results.html", "listen.html": "demos.html", "viewer.html": "tour.html",
               **{f"{name}.html": "reference.html" for name in REFERENCE if name != "verification"}}
@@ -465,9 +465,9 @@ def main(output, viewer_dir=None):
         description="Estimated power of the Chronium tile: about 13 mW at 50 MHz, typical corner, from gate-level simulation."))
     (out / "reference.html").write_text(page("Reference · Chronium", reference(viewer), "reference.html", ["margins.js"], styles=["extras.css"],
         description="Chronium's manuals: instruction set, assembly guide, protocol catalogue, datasheet, power estimate and the AI disclosure."))
-    # For judges: docs/judges.md, rendered whole (15 Dec). Linked from the header, the footer and the landing page.
-    (out / "judges.html").write_text(page("For judges · Chronium", judges_page((DOCS / "judges.md").read_text(), judges_render), "judges.html", ["report.js", "margins.js"],
-        description="Ten minutes for judges: the scorecard, three checks to run, each criterion with its strongest evidence, and what is weak."))
+    # Submission summary: docs/judges.md, rendered whole (the URL stays judges.html). Linked from the header, the footer and the landing page.
+    (out / "judges.html").write_text(page("Submission summary · Chronium", judges_page((DOCS / "judges.md").read_text(), judges_render), "judges.html", ["report.js", "margins.js"],
+        description="Chronium in five minutes: what is new, the flexibility evidence, the protocols shown, how it was verified, the limits and how AI was used."))
     for name, (title, url) in RETIRED.items():
         (out / name).parent.mkdir(parents=True, exist_ok=True)
         (out / name).write_text(redirect(title, url, "../" if "/" in name else ""))

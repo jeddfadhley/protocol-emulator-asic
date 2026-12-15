@@ -98,7 +98,7 @@ def hero():
 <p class="hero-limits">{escape(LANDING_CONDITION)}</p>
 <p class="hero-actions"><a class="pix-btn" href="writeup.html">Read the write-up</a>
 <a class="pix-btn secondary" href="playground/index.html">Playground</a></p>
-<p class="hero-status">FPGA · No silicon yet · <a href="judges.html">For judges →</a></p></div>
+<p class="hero-status">FPGA · No silicon yet · <a href="judges.html">Submission summary →</a></p></div>
 <figure class="hero-claim"><a href="figures/wu-claim-hero.svg" aria-label="Enlarge the UART timing comparison"><img src="figures/wu-claim-hero.svg" width="600" height="446" fetchpriority="high" decoding="async"
 alt="Two programs send 0x55 and 0x0F. The branching example runs up to 400 ns late. With Chronium’s shipped UART transmitter, six edges disappear and none shifts."></a>
 <figcaption><span class="big">{escape(STORY_SHORT)}</span> Top: branching on data makes edges late. Bottom: Chronium’s UART keeps every edge on its tick.</figcaption></figure></div>'''
@@ -730,28 +730,24 @@ POST = "https://blog.janestreet.com/protocol-emulator-asic-competition/"
 
 
 def judges_page(text=None, render=None):
-    """docs/judges.md, whole, in document order, so the site page and the markdown cannot drift: the title, the one-line
-    description, the scorecard (scorecard_html in place of the generated markdown block), then one chapter per '## '
-    heading. Tables become labelled cards on phones. render: build_site.judges_render (links to site pages where they
-    exist, to GitHub otherwise)."""
+    """docs/judges.md (the submission summary; the URL stays judges.html), whole, in document order, so the site page and
+    the markdown cannot drift: the title, the opening paragraph as the lead, the other paragraphs above the first '## '
+    heading, then one chapter per '## ' heading. Tables become labelled cards on phones. render:
+    build_site.judges_render (links to site pages where they exist, to GitHub otherwise)."""
     if text is None:
         text = (DOCS / "judges.md").read_text()
     if render is None:
         from build_site import judges_render as render
-    start, end = "<!-- scorecard:start -->", "<!-- scorecard:end -->"
-    assert text.count(start) == 1 and text.count(end) == 1 and text.index(start) < text.index(end), "docs/judges.md: one scorecard block"
-    top, rest = text.split(start, 1)
-    rest = rest.split(end, 1)[1]
-    heading, lead = re.fullmatch(r"# (.+?)\n+(.+?)\s*", top, flags=re.S).groups()
-    assert "\n\n" not in lead, "docs/judges.md: one paragraph between the title and the scorecard"
+    parts = re.split(r"^## (.+)$", text, flags=re.M)
+    assert len(parts) > 1, "docs/judges.md: '## ' sections follow the opening"
+    heading, lead, intro = re.fullmatch(r"# (.+?)\n+(.+?)(?:\n\n(.*))?\s*", parts[0], flags=re.S).groups()
+    assert "\n\n" not in lead, "docs/judges.md: the first paragraph under the title is the lead"
     lead = re.fullmatch(r"<p>(.*)</p>", render(lead).strip(), flags=re.S)[1]
-    parts = re.split(r"^## (.+)$", rest, flags=re.M)
-    assert not parts[0].strip() and len(parts) > 1, "docs/judges.md: '## ' sections follow the scorecard"
-    body = ""
+    body = render(intro) if intro else ""
     for name, contents in zip(parts[1::2], parts[2::2], strict=True):
         markup = re.sub(r"<table>.*?</table>", lambda m: stack_table(m[0]), render(contents), flags=re.S)
         body += chapter(re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"), escape(name), markup)
-    return doc(escape(heading), lead, "", [], scorecard_html() + f'<article class="judges">{body}</article>',
+    return doc(escape(heading), lead, "", [], f'<article class="judges">{body}</article>',
                next_page("writeup.html", "the write-up"))
 
 

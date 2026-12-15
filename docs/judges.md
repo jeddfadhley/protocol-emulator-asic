@@ -1,54 +1,92 @@
-# Judges: start here, ten minutes
+# Submission summary
 
-Chronium is one chip that speaks many hardware protocols. Each protocol is a short program, so a new protocol costs a new program, not a new chip.
+Chronium is a programmable protocol chip, designed for fabrication on Tiny Tapeout. A protocol sets the rules for how devices exchange signals. A fixed circuit cannot learn a new protocol. With Chronium, you add a protocol by loading a short program over a connection called SPI. The chip has three small processors called engines. Each runs its own program and can draw data from shared memory without waiting for a computer.
 
-<!-- scorecard:start -->
-<!-- scorecard: generated from docs/site/sitenums.py SCORECARD by tools/check_numbers.py --write; do not edit -->
-| | Result | Basis |
+**What is new here.** Can Chronium handle protocols its designers never considered? In a blind test, AI agents new to the project wrote transmitters, programs that send signals. On the first attempt, **65 of 68** transmitters passed every check in simulation without help from the computer.
+
+A late signal can make a device read the wrong bit. For some programs, a proof shows that changing the data cannot shift the timing. On an FPGA, a chip you can reconfigure, three protocols ran at once. While one engine switched protocols, the others kept sending data on schedule.
+
+## 1. Flexibility: protocols nobody here chose
+
+To avoid picking easy protocols, the test covered every decoder for raw signals in sigrok, an open-source toolkit. Each decoder reads signals and reports the message it sees.
+
+In the blind test called [Round 5](../stranger/ROUND5-RESULTS.md), each agent received a protocol, the manual and programming tools. The agents saw no example programs or decoder code. A [public random draw](../stranger/ROUND5-PREREG.md#seed) set the test messages after the agents submitted their programs. Each program had to run unchanged on the simulated chip design. It also had to meet the timing limits and send a message the decoder could read.
+
+The table compares the results with predictions I published before each test.
+
+| Blind test | What the agents wrote | Passed | Predicted |
+|---|---|---|---|
+| [Round 5](../stranger/ROUND5-RESULTS.md) | Transmitters for all 68 sigrok decoders | 65 of 68 | 50 |
+| [Receive test](../stranger/RECEIVE-RESULTS.md) | Receivers for 8 randomly chosen decoders | 8 of 8 | 3 |
+| [Different AI family](../stranger/XVENDOR-RESULTS.md) | Receivers in the larger of two phases | 29 of 30 | 17 |
+| [Invented protocols](../stranger/INVENTED-RESULTS.md) | Programs for protocols invented for the test | 27 of 30 | 21 |
+
+The [Maple Bus transmitter](../stranger/maple_bus-r5/handin.py) needed a checksum, a value that helps detect errors. Maple Bus calculates it by combining bytes with an operation called XOR. Chronium lacks that instruction, so the agent programmed the engine’s checksum unit to perform it. The decoder accepted the result.
+
+## 2. Which protocols are demonstrated
+
+In simulation, programs for [64 real-world protocols](protocol-coverage.md) passed their tests, some with help from the computer. On a Basys 3 FPGA board, Chronium exchanged signals with real devices over all nine competition protocols. The [lab log](lab-2026-12-14.md) records failures alongside reruns.
+
+| Protocol | Real device | Result |
 |---|---|---|
-| **65 of 68** | Blind round. Fresh AI agents, working from a one-page task sheet and the manual, wrote transmitters for all 68 sigrok logic decoders. 65 passed every judge. | Model, sigrok and RTL judges, public random seed, no host help. Three passed the RTL judge only on a rerun after a harness fault. Judging ran 3 days late. Every session was Claude Opus. Predicted 50 beforehand. [Evidence](../stranger/ROUND5-RESULTS.md) |
-| **67 of 68** | Catalogue coverage. Of sigrok's 68 logic-level decoders, 67 accepted a transmitter written by a fresh AI agent. The chip already had programs for 18. | Five rounds summed, on the Python model, decoder source visible. 60 passed first time, 7 on a second attempt. New decoders: 49 of 50, 46 of 50 on the RTL. The 68th needed a rig fix and is not counted. [Evidence](../docs/verification.md#blind-tests-rounds-and-counts) |
-| **72 programs** | Programs shipped. The firmware covers 27 protocols. Each protocol is a program, not a circuit. | Files in sw/programs: 68 full programs and 4 shortened variants. 48 of them drive pins. [Evidence](../docs/new-protocols.md#every-program-with-its-size) |
-| **9 of 9** | Real devices. On an FPGA board, not the chip, Chronium exchanged data with real devices in all nine brief protocols. | PS/2's result of record is a FAIL; its pass came on a partly allowed rerun. JTAG passed after a host-tool change. Ethernet's peer ran our firmware over logic wires. The host did CAN CRC, stuffing, USB descriptors and Ethernet framing. [Evidence](../docs/lab-2026-12-14.md) |
-| **17 of 48** | Timing guarantee. In 17 of the 48 programs that drive pins, an unproved tool finds data cannot move a pin change. | A solver proves the hardware rule at the pads, and 9 of 17 programs end to end. The other 8 were inconclusive. A declared model run checked each configuration's timing class and did not fully exercise 6 of 73. [Evidence](../README.md#pin-timing-is-fixed-by-the-program) |
-<!-- scorecard slots, filled only when merged: board-all -->
-<!-- scorecard:end -->
+| UART | XIAO RP2040 | Sending passed at three rates. Receiving failed at the fastest. |
+| SPI | Raspberry Pi Pico | Failed first, then passed on a rerun. |
+| I²C | SGTL5000 audio codec | The audio chip returned its ID and the values written to it. |
+| USB | A Mac | Chronium typed text as a low-speed keyboard. |
+| Ethernet | XIAO RP2040 running lwIP | The device answered all ten pings over logic wires. |
+| JTAG | ESP32 | Passed after the computer split its scans into shorter ones. |
+| SWD | RP2040 | Chronium read the port IDs on the first run. |
+| PS/2 | The board's keyboard bridge | FAIL under the original rule. A later rerun passed. |
+| CAN | Teensy and TI C2000 | Sending failed first, then passed. Receiving passed. |
 
-## Check one claim yourself in 3 minutes
+The board also ran transmitters from earlier blind tests. Some ran out of data mid-message while waiting for the computer. In Round 6, a decoder could read signals from 19 of 37 transmitters. In Round 7c, independent decoders read signals from 21 of 37. A partial rerun in Round 7d raised the total to 27 of 37.
 
-The [Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1) has everything installed.
+In [Round 8](../stranger/ROUND6B-RESULTS.md), shared memory fed the transmitters directly. Both decoders read the signals from 36 of 37 transmitters and agreed on every result.
 
-| Claim | Do this | You should see |
+## 3. What the architecture makes possible
+
+**It keeps time.** If a program takes a different path for each bit value, one path may take longer. The timing tool looks for programs where data cannot change which instructions run or how long they wait. The tool identified 17 of the 48 programs that send signals through the chip’s pins.
+
+In those programs, the instructions set the moments when a pin can change. The data determines whether it does. A mathematical proof [establishes this rule](verification.md#2-the-timing-guarantee-step-by-step) for the chip design. Separate proofs cover **all 17** programs, including the UART transmitter and SPI controller.
+
+**Three protocols at once.** On the board, one engine sent UART while another sent SPI. The third switched 20 times between I²C and WS2812, a protocol for LEDs. A separate board measured every UART byte and SPI clock period. Neither stream [shifted by a full clock cycle](../test/board/2026-12-14-lab/swap3/verdict.json).
+
+## 4. How it was built and verified
+
+The agents wrote a Python simulation from the manual and compared it with the hardware design on every clock cycle. They simulated signal delays in the [layout](v5-layout-notes.md#lock-layout-sign-off), which passed the Tiny Tapeout precheck. The guaranteed clock speed is [50 MHz](signoff-extra.md).
+
+The records below show how the agents checked each claim.
+
+| Claim | Check | Record |
 |---|---|---|
-| A Round 5 program, written blind, passes sigrok's decoder | Run `python3 stranger/judge.py cjtag-r5` on [`cjtag.pasm`](../stranger/cjtag-r5/cjtag.pasm) | `cjtag-r5: PASS  (20630 clocks, decoder cjtag)`, as [sigrok-cli found in CI](../stranger/results-round5/judge2-4/sigrok-source-judging-stranger-s4.txt) |
-| The RTL equals the model on every clock of that program | Open [`cjtag-r5.rtl.json`](../stranger/results-round5/judge2-4/cjtag-r5.rtl.json) | `"match": true` under `lockstep` |
-| A board run with a real RP2040 still holds | Run `python3 tools/check_witness.py test/board/2026-12-14-lab/swd-rp2040` on its [folder of raw records](../test/board/2026-12-14-lab/swd-rp2040/README.md) | `1 of 1 witnesses hold.` |
+| Blind programs work | Decode the signals and check timing on the simulated design | [Procedure](../stranger/ROUND5-PREREG.md#procedure), [programming time](../stranger/ROUND5-EFFORT.md) |
+| Programs keep time | Prove the timing rule separately for each program | [First run](ni-all-results.md), [follow-up plan](../formal/niall2/PRENOTE.md), [follow-up results](ni-all2-results.md) |
+| Swapping programs preserves timing | Measure UART and SPI after trial runs and a fix to the checker | [Amended plan](../test/board/declarations/2026-12-14-swap3.md), [measurements](../test/board/2026-12-14-lab/swap3/README.md) |
 
-More checks, a proof included: [Check it yourself](writeup.md#check-it-yourself).
+<a id="what-is-weak"></a>
 
-## Each criterion, and its strongest evidence
+## Limits
 
-| [The brief](https://blog.janestreet.com/protocol-emulator-asic-competition/) asks | Answer | Evidence |
-|---|---|---|
-| "can the chip be reprogrammed to support protocols it wasn't designed for?" | Fresh agents wrote transmitters with no decoder, judge or examples. 65 of 68 passed every judge. | [Round 5](../stranger/ROUND5-RESULTS.md) |
-| The same, from another vendor | OpenAI's GPT agents wrote receivers from the manual. In the larger phase, 29 of 30 passed. | [Cross-vendor round](../stranger/XVENDOR-RESULTS.md) |
-| The same, for protocols invented for the test | Claude's programs passed 27 of 30 with no host help. | [Invented round](../stranger/INVENTED-RESULTS.md) |
-| "which protocols you demonstrate" | Programs for 64 real-world protocols passed their judge on the RTL. | [Protocol coverage](protocol-coverage.md) |
-| "anything unique your architecture makes possible" | The program fixes when a pin can change. A solver proves the rule on the whole chip. | [Timing guarantee](verification.md#2-the-timing-guarantee-step-by-step) |
-| Engines that run at once | One engine took new programs 20 times while two kept running. The RTL replay equals the model. | [Live reload](../test/board/2026-12-14-lab/swap3/README.md) |
-| "how you designed and verified it" | Each claim has its check: proofs, lockstep simulation, gate level, planted bugs. | [Verification matrix](verification.md#1-verification-matrix) |
-| "make the most of the area" | Nine RTL files in [`src/`](../src) and two foundry memories are the whole design. Placed cells fill 61.4% of the core. | [Hardware and area](writeup.md#hardware-and-area) |
-| "any new techniques or flows" | Round 5 sealed its tests and a prediction before any agent ran. | [Pre-registration](../stranger/ROUND5-PREREG.md) |
-| "weigh your write-up heavily" | One page tells the story. Another names what the AI got wrong. | [Write-up](writeup.md) · [How AI was used](ai-usage.md) |
+- **No silicon.** No chip has been made, so all results come from simulation or an FPGA running the same design.
+- **AI independence.** One AI family set the blind tasks, wrote the programs and judged its own work. A different family joined only in later rounds.
+- **Missed errors.** The checks [rejected 514 of 607](../stranger/ROUND5-CONTROLS-RESULTS.md) deliberately faulty examples. Six kinds of incorrect signal passed every check.
+- **Board tests.** Round 8 counts separately and reused programs whose authors could read the decoder code.
+- **PS/2 remains a FAIL.** The first counted run failed and the passing rerun fixed only one of two faults.
+- **Timing proof.** Each proof covers one program in one configuration. The timing tool that selects those programs has been tested but remains unproved.
 
-## What is weak
+## 5. How AI was used
 
-- **No silicon.** Every board result is from an FPGA running the same RTL.
-- **The blind tests are not independent.** The project's own agents wrote every hidden test, and receivers ran only in simulation.
-- **The timing tool is unproved.** Most programs that drive pins fall outside the guarantee.
+I set the goals, made the design decisions, wrote the predictions and ran the board tests. The agents wrote all the code. The [AI usage page](ai-usage.md) lists their contributions, mistakes and the checks that caught them.
 
-[Limits](writeup.md#what-it-does-not-do) · [Full limits](verification.md#4-known-limits)
+<a id="everything-the-competition-asks-for"></a>
 
-## Everything the competition asks for
+## Where to find everything
 
-[Asked for, and where](asked-where.md) quotes each request beside its answer.
+Use these links to trace a result back to its evidence or repeat a test yourself.
+
+| To find | Open |
+|---|---|
+| How Chronium meets the competition requirements | [Write-up](writeup.md), [requirements and answers](asked-where.md) |
+| How to write a program | [Instruction set](isa.md), [programming guide](programming.md) |
+| Evidence and limits | [Checks](verification.md#1-verification-matrix), [layout proof excluding memory contents](layout-eq.md#evidence), [full limits](verification.md#4-known-limits) |
+| How to repeat a test | [Commands](writeup.md#check-it-yourself), [verification](verification.md), [board self-test](../test/board/2026-12-15-bringup/README.md) |
