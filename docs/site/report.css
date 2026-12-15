@@ -996,12 +996,3 @@ video[data-toggle]:focus-visible {outline-offset:-3px}
 .report .judges h2 {text-align:center}
 .report .judges p, .report .judges li, .report .doc .judges .chapter .body > p, .report .doc .judges .chapter .body li {max-width:none}
 .report .judges .tw, .report .judges table {width:100%}
-/* Evidence page: the Round 5 grid at the column width */
-.report .doc figure.sum-fig {margin:28px 0 8px;text-align:center}
-.report .doc figure.sum-fig img {display:block;width:100%;height:auto}
-.report .tour-line {margin:28px auto 0;text-align:center;max-width:none}
-.report .ref-line {margin-top:24px;color:var(--muted)}
-/* Demos: the band section, folded in from the Audio page */
-.band-full {max-width:820px;margin:56px auto 0;padding:0 20px}
-.band-full img {display:block;max-width:100%;height:auto;margin:16px 0}
-.report .band-full h3 {margin-top:28px}

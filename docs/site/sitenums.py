@@ -23,7 +23,7 @@ STORY_CONDITION = ("This holds for programs whose branches and waits do not depe
 # The owner's short form (10 Dec): a big line in the pixel font and one plain line under it. The precise claim is STORY_SENTENCE.
 STORY_SHORT = "Clock-correct."
 # Search and social previews show about 160 characters: the claim and its condition, whole.
-LANDING_DESC = ("A programmable protocol chip that keeps time: pins change on the clock ticks the program lists, "
+LANDING_DESC = ("A verified protocol emulator that keeps time: pins change on the clock ticks the program lists, "
                 "for programs whose timing ignores the data.")
 assert len(LANDING_DESC) <= 160, len(LANDING_DESC)
 # Panel round 3 (judges 1 and 5): the line carries the condition; it holds only for programs the tool does not flag.
@@ -33,8 +33,7 @@ STORY_SMALL = "For programs that don't branch or wait on data. A checker tells y
 # plainly what the chip is. Since judge round 7 the problem, the fix, three results and three limits follow it, and STORY_SHORT
 # and STORY_LINE close the block as the short brand line. tools/selfcheck.py checks the order.
 # Owner, 10 Dec (site review): the tagline leans on trust. The page under it says why drift matters and how the timing was checked.
-# Site review, 15 Dec: the write-up's title replaces "A verified protocol emulator" (no chip has been made).
-LANDING_WHAT = "A programmable protocol chip that keeps time."
+LANDING_WHAT = "A verified protocol emulator that keeps time."
 # Review fixes, 11 Dec (five harsh reviews and the live review): the claim was worded six ways and the same count carried
 # different numbers on different pages. From here on the site's own pages (landing, judges, verification, results) use
 # these sentences verbatim. STORY_CLAIM stays as the long form in info.yaml, docs/info.md and the playground.
@@ -1088,7 +1087,6 @@ SOURCES = {
     "board-record-pass": (["docs/fpga.md", "test/board/README.md"], "of those runs, the ones that passed"),
     "board-record-fail": (["docs/fpga.md", "test/board/README.md"], "of those runs, the ones that failed (all published)"),
     "rtl-protocols": (["docs/protocol-coverage.md", "tools/protocol_count.py"], "distinct real-world protocols a program passed its judge for on the RTL"),
-    "rtl-protocols-blind-only": (["docs/protocol-coverage.md", "tools/protocol_count.py"], "real-world protocols on the RTL that only blind hand-ins cover, no shipped program"),
     "invented-protocols": (["docs/protocol-coverage.md", "tools/protocol_count.py"], "invented protocols passing on the RTL, counted apart from real-world ones"),
 }
 
@@ -1117,8 +1115,7 @@ SCORECARD = [
          basis=(f"Five rounds summed, on the Python model, decoder source visible. {N['blind-first']} passed first time, "
                 f"{N['blind-second']} on a second attempt. New decoders: {N['blind-new-pass']}, {N['rtl-new-pass']} on the RTL. "
                 "The 68th needed a rig fix and is not counted."),
-         # Site review, 15 Dec: README only. On the landing it sat beside 65 of 68 with the same denominator.
-         link="docs/verification.md#blind-tests-rounds-and-counts", slots=[], landing=False),
+         link="docs/verification.md#blind-tests-rounds-and-counts", slots=[]),
     dict(key="programs", head="Programs shipped", big=f"{N['programs']} programs",
          say=f"The firmware covers {N['protocols']} protocols. Each protocol is a program, not a circuit.",
          basis=f"Files in sw/programs: {N['programs-gl']} full programs and 4 shortened variants. {N['timing-writers']} of them drive pins.",
@@ -1131,11 +1128,9 @@ SCORECARD = [
                 "Ethernet's peer ran our firmware over logic wires. The host did CAN CRC, stuffing, USB descriptors and Ethernet framing."),
          link="docs/lab-2026-12-14.md", slots=["board-all"]),
     dict(key="timing-fixed-of", head="Timing guarantee",
-         # Site review, 15 Dec: lead with the proof, as the hero does; the unproved selection tool goes to the basis.
-         say=(f"{N['timing-fixed']} programs proved end to end: for {N['timing-fixed']} of the {N['timing-writers']} that drive pins, "
-              f"a solver proves data cannot move a pin change."),
-         basis=(f"An unproved tool picks the {N['timing-fixed']}. A solver also proves the pad rule. "
-                f"{N['ni-all-unknown']} proofs came in a declared follow-up with proved helpers. "
+         say=f"In {N['timing-fixed']} of the {N['timing-writers']} programs that drive pins, an unproved tool finds data cannot move a pin change.",
+         basis=(f"A solver proves the pad rule and {N['ni-proved-total']} programs end to end, "
+                f"{N['ni-all-unknown']} in a declared follow-up with proved helpers. "
                 f"A declared model run checked each configuration's timing class and did not fully exercise {N['timing-unexercised-of']}."),
          link="README.md#pin-timing-is-fixed-by-the-program", slots=[]),
 ]

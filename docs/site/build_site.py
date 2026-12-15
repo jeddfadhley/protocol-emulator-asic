@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 import markdown
 
 from manuals import manuals
-from front import chapter, demos_page, doc, evidence_page, judges_page, landing, stack_table, stat, writeup_page
+from front import chapter, demos_page, doc, judges_page, landing, results_page, stack_table, stat, verification_page, writeup_page
 from extras import ASSETS as EXTRA_ASSETS
 from tour import ASSETS as TOUR_ASSETS, tour_page
 from components import DOCS, REPO, REV, ROOT, area, maple_figure, source_revision, sync_summary, uart_figure
@@ -34,35 +34,26 @@ DESC = LANDING_DESC   # the fallback is one sentence; every main page passes its
 TOOLS = ["playground"]
 # Cut from the site (owner, 9 Dec): recogniser, instruments, separate MIDI page.
 # Their old URLs redirect so outside links keep working. The judges page now lives in the write-up.
-# Folded 15 Dec (site review): Verification and Results into Evidence, the Audio page into Demos, the instruction set,
-# assembly guide and datasheet into one Manual, and the power estimate back to GitHub. Each old URL redirects with its
-# hash (every old id is kept on the new page); the third value is where a link without a hash lands.
 RETIRED = {
     "extras.html": ("Demos", "demos.html"),
-    "band.html": ("Audio", "demos.html", "#smooth-grooves-band"), "instruments.html": ("Reference", "reference.html"),
-    "xray-explorer/index.html": ("Reference", "../reference.html"), "midi/index.html": ("Audio", "../demos.html", "#smooth-grooves-band"),
-    "verification.html": ("Evidence", "evidence.html"), "results.html": ("Evidence", "evidence.html", "#blind-tests"),
-    "listen.html": ("Audio", "demos.html", "#smooth-grooves-band"),
-    # A section the Manual does not carry goes on to the full manual on GitHub, as the old pages did.
-    "isa.html": ("Manual", "manual.html", "#instruction-set", "isa.md"),
-    "programming.html": ("Manual", "manual.html", "#programming", "programming.md"),
-    "info.html": ("Manual", "manual.html", "#pinout", "info.md"),
-    "power.html": ("Power estimate", f"{REPO}/blob/main/docs/power.md"),
+    "band.html": ("Audio", "listen.html"), "instruments.html": ("Reference", "reference.html"),
+    "xray-explorer/index.html": ("Reference", "../reference.html"), "midi/index.html": ("Audio", "../listen.html"),
     # Thin stubs that only linked to GitHub (cut list D, 9 Dec): the full manuals are on GitHub.
     "ethernet.html": ("Ethernet firmware", f"{REPO}/blob/main/docs/ethernet.md"),
     "fpga.html": ("FPGA setup", f"{REPO}/blob/main/docs/fpga.md"),
 }
-REFERENCE = {"manual": "Manual", "new-protocols": "Programs", "ai-usage": "How AI was used"}
+REFERENCE = {
+    "isa": "Instruction set and registers", "programming": "Assembly programming",
+    "new-protocols": "Firmware protocol catalogue", "verification": "Verification",
+    "info": "Datasheet and pinout",
+    "ai-usage": "How AI was used",
+}
 # Site sections in reading order. Each page belongs to one; the header names it and marks it current.
-SECTIONS = [("judges.html", "Summary"), ("writeup.html", "Write-up"), ("evidence.html", "Evidence"),
-            ("demos.html", "Demos"), ("playground/index.html", "Playground"), ("reference.html", "Reference")]
-SECTION_OF = {"bench.html": "evidence.html", "tour.html": "demos.html", "viewer.html": "demos.html",
-              **{f"{name}.html": "reference.html" for name in REFERENCE}}
-# Pages outside the top bar name themselves under their section.
-HERE_LABEL = {"bench.html": "Evidence / Real devices", "tour.html": "Demos / Layout tour", "viewer.html": "Demos / Layout"}
-LOCAL_PAGES = {**{f"{name}.md": f"{name}.html" for name in ("new-protocols", "ai-usage", "judges")},
-               "isa.md": "manual.html", "programming.md": "manual.html", "info.md": "manual.html#pinout",
-               "listen.md": "demos.html#smooth-grooves-band"}
+SECTIONS = [("judges.html", "Summary"), ("writeup.html", "Write-up"), ("verification.html", "Verification"), ("results.html", "Results"),
+            ("demos.html", "Demos"), ("tour.html", "Tour"), ("playground/index.html", "Playground"), ("reference.html", "Reference")]
+SECTION_OF = {"power.html": "reference.html", "bench.html": "results.html", "listen.html": "demos.html", "viewer.html": "tour.html",
+              **{f"{name}.html": "reference.html" for name in REFERENCE if name != "verification"}}
+LOCAL_PAGES = {f"{name}.md": f"{name}.html" for name in ("isa", "programming", "new-protocols", "info", "ai-usage", "listen", "power", "judges")}
 
 
 # Paints the page-transition band (transition.css): each navigation picks one family of adjacent
@@ -73,7 +64,7 @@ VT_JS = '<script>addEventListener("pagereveal",e=>{if(!e.viewTransition||matchMe
 def nav(up="", current=""):
     section = SECTION_OF.get(current, current)
     # Pages outside the top bar name themselves.
-    here = HERE_LABEL.get(current, dict(SECTIONS).get(section, ""))
+    here = {"power.html": "Reference / Power"}.get(current, dict(SECTIONS).get(section, ""))
     links = "".join(f'<a href="{up}{url}"' + (' aria-current="page"' if url == current else
                                              ' aria-current="true"' if url == section else '') + f'>{label}</a>'
                     for url, label in SECTIONS) + f'<a href="{REPO}">GitHub</a>'
@@ -149,8 +140,7 @@ def rename(markup):
 MISSING = []
 # Sections the short on-site manuals carry; other sections link to the full manual on GitHub.
 ON_SITE_ANCHORS = {"isa.md": {"overview", "2-engines", "3-instruction-encoding", "23-crc-unit", "4-host-interface"},
-                   "programming.md": {"assembler", "worked-example-uart-transmitter", "host-side"},
-                   "info.md": set(), "listen.md": set()}   # a section of these goes to GitHub
+                   "programming.md": {"assembler", "worked-example-uart-transmitter", "host-side"}}
 
 
 def strip_comments(markup):
@@ -181,9 +171,9 @@ def render_md(text, local_links=None):
 
 # docs/judges.md on the site: the write-up, the manuals and three Verification sections are site pages; the rest is GitHub.
 JUDGES_LINKS = {**LOCAL_PAGES, "writeup.md": "writeup.html",
-                "verification.md#1-verification-matrix": "evidence.html#evidence",
-                "verification.md#2-the-timing-guarantee-step-by-step": "evidence.html#timing-proof",
-                "verification.md#4-known-limits": "evidence.html#limits"}
+                "verification.md#1-verification-matrix": "verification.html#evidence",
+                "verification.md#2-the-timing-guarantee-step-by-step": "verification.html#timing-proof",
+                "verification.md#4-known-limits": "verification.html#limits"}
 
 
 def judges_render(text):
@@ -244,26 +234,31 @@ def report(src, components, front=False, local_links=None):
 
 
 REFERENCE_NOTES = {
-    "manual": "The instruction set, the assembler with a worked UART transmitter, and the pinout.",
-    "new-protocols": "Every program the chip ships, with its size in instruction words.",
+    "isa": "Engines, registers, instruction encoding and timing rules.",
+    "programming": "The assembler, a worked UART transmitter and the host side.",
+    "new-protocols": "Every firmware program with its size in instruction words.",
+    "verification": "Formal proofs, random tests, outside tests and their records.",
+    "info": "Pin assignments for the Tiny Tapeout tile.",
     "ai-usage": "How AI tools were used and what checked their work.",
 }
 
 
 def reference(viewer):
-    cards = [(f"{name}.html", title, REFERENCE_NOTES[name]) for name, title in REFERENCE.items()]
-    cards.append(("bench.html", "Real-device record", "The 14 December test matrix on the FPGA board: every run declared first and published, failures included."))
+    # Verification is in the header nav, so it gets no card.
+    cards = [(f"{name}.html", title, REFERENCE_NOTES[name]) for name, title in REFERENCE.items() if name != "verification"]
+    cards.append(("power.html", "Power estimate", "About 13 mW at 50 MHz from gate-level simulation; an estimate, not a measurement."))
     if viewer:
         cards.append(("viewer.html", "Routed layout in 3D", "The routed tile in Tiny Tapeout’s 3D viewer, with GDS and OASIS."))
+    tools = [("playground/index.html", "Assembly playground", "Edit and run engine programs in the browser model."),
+             ("listen.html", "Audio", "The three engines play Smooth Grooves, with the piano roll and pin scope.")]
     def grid(items):
         return '<div class="ref-grid">' + "".join(
             f'<article class="ref-card"><h3><a href="{url}">{html.escape(title)}</a></h3><p>{html.escape(note)}</p>'
             f'<a class="go" href="{url}">Open</a></article>' for url, title, note in items) + '</div>'
-    power = (f'<p class="ref-line">Power: about {N["power-typ"]} at 50 MHz, an estimate from gate-level simulation, not a measurement. '
-             f'<a href="{REPO}/blob/{REV}/docs/power.md">The estimate on GitHub</a></p>')
+    # One card grid first (manuals and browser tools together); details below. Same doc layout as the other inner pages.
     return ('<div class="doc wide"><div class="doc-main"><header class="doc-head"><h1>Reference</h1>'
             '<p class="lead">Manuals, records and tools.</p></header>'
-            + grid(cards) + power
+            + grid(cards)  # playground and audio are in the header nav and on Demos
             + '<span id="layout-renders"></span><span id="design-documents"></span><span id="browser-tools"></span></div></div>')
 
 
@@ -274,7 +269,7 @@ def hardware_and_area(viewer):
             "The engines drive seven output pins and eight bidirectional pins. "
             "[Architecture](isa.md) · [Pin assignments](../info.yaml)")
     signoff = (f'<p>The routed layout ({t("tile")}) passes the template STA at {t("signoff-clock")} (generic I/O constraints, one RC corner) with '
-               f'{t("signoff-slack")} setup margin at the slow corner. {TIMING_CLAIM} Firmware and documents assume {t("run-clock")}. <a href="evidence.html#limits">Limits above {t("run-clock")}</a> '
+               f'{t("signoff-slack")} setup margin at the slow corner. {TIMING_CLAIM} Firmware and documents assume {t("run-clock")}. <a href="verification.html#limits">Limits above {t("run-clock")}</a> '
                f'{run("signoff-run", "Sign-off run")} · {run("sdc-run", "Constraints run")}</p>')
     return render_md(text, LOCAL_PAGES) + signoff + area(viewer)
 
@@ -284,20 +279,12 @@ def sections_of_writeup():
     return dict(zip(parts[1::2], parts[2::2]))
 
 
-def redirect(title, url, up="", landing="", manual="", known=None):
-    # Preserve incoming section links: the hash passes through; a link without one lands on `landing`. For a folded
-    # manual page, a section the Manual does not carry goes to the full manual on GitHub (docs/<manual>).
-    target = f'{json.dumps(url)}+(location.hash||{json.dumps(landing)})'
-    if known is not None:   # only ids the new page carries pass through; any other hash lands on `landing`
-        target = f'{json.dumps(url)}+({json.dumps(sorted(known))}.indexOf(location.hash.slice(1))<0?{json.dumps(landing)}:location.hash)'
-    if manual:
-        known = sorted(ON_SITE_ANCHORS.get(manual, set()))
-        target = (f'({json.dumps(known)}.indexOf(location.hash.slice(1))<0&&location.hash?'
-                  f'{json.dumps(f"{REPO}/blob/main/docs/{manual}")}+location.hash:{target})')
-    script = "" if "#" in url else f'<script>location.replace({target})</script>'
+def redirect(title, url, up=""):
+    # Preserve incoming section links when the destination is a complete manual.
+    script = "" if "#" in url else f'<script>location.replace({json.dumps(url)}+location.hash)</script>'
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{title}</title>{script}'
             f'<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="{up}report.css">'
-            f'<meta http-equiv="refresh" content="0;url={url}{landing}"></head><body>{nav(up)}<main class="report"><p><a href="{url}">{title}</a></p></main></body></html>')
+            f'<meta http-equiv="refresh" content="0;url={url}"></head><body>{nav(up)}<main class="report"><p><a href="{url}">{title}</a></p></main></body></html>')
 
 
 def layout(out, directory):
@@ -441,18 +428,22 @@ def main(output, viewer_dir=None):
     (out / "figures/board-bridge-quad.svg").write_text(bridge_chart(compact=True))
     publish_tools(out)
     scripts = ["playground/pemu.js", "playground/data.js", "playground/play.js", "report.js"]
-    (out / "index.html").write_text(page("Chronium: a programmable protocol chip that keeps time", landing(), "index.html", ["report.js"],
+    (out / "index.html").write_text(page("Chronium: a verified protocol emulator that keeps time", landing(), "index.html", ["report.js"],
         description=LANDING_DESC))
     (out / "writeup.html").write_text(page("Write-up · Chronium", writeup_page((DOCS / "writeup.md").read_text(),
         lambda md: render_md(md, LOCAL_PAGES), {"area": lambda: area(viewer)}), "writeup.html", scripts + ["scrolly.js", "margins.js"], styles=["scrolly.css"],
         description="How Chronium works, how its timing claim was proved and measured, what the new-protocol tests showed, and its limits."))
-    (out / "evidence.html").write_text(page("Evidence · Chronium", evidence_page(), "evidence.html", ["report.js", "scrolly.js", "margins.js"], styles=["scrolly.css"],
-        description="How Chronium was checked: the blind tests, what each check shows and what it does not cover, and the limits."))
+    (out / "verification.html").write_text(page("Verification · Chronium", verification_page(render_md), "verification.html", ["report.js", "scrolly.js", "margins.js"], styles=["scrolly.css"],
+        description="How Chronium was checked, from model to layout to an FPGA board: what each check shows and what it does not cover."))
+    (out / "results.html").write_text(page("Protocol results · Chronium", results_page(), "results.html", ["report.js", "scrolly.js", "results.js", "margins.js"], styles=["scrolly.css", "results.css"],
+        description="sigrok's 68 logic-level decoders, each given a transmitter by a fresh AI agent: 67 accepted on the model, 65 on the RTL over SPI."))
     (out / "bench.html").write_text(page("Real devices, 14 December · Chronium", bench_page(doc, chapter, stat), "bench.html", ["report.js", "margins.js"],
         styles=["bench.css"], description="The 14 December test matrix on the Basys 3: every row declared before it ran, every run published, FAILs included."))
     (out / "demos.html").write_text(page("Demos · Chronium", demos_page(), "demos.html",
         ["report.js", "midi/band-smooth-grooves.js", "midi/band-viz.js", "demos.js", "margins.js"],
-        description="Chronium's demos: VGA video, a band on ten pins with its piano roll, and the FPGA board with a codec, a USB host, a scope and a network stack."))
+        description="Chronium's demos: VGA video, a band on ten pins, and the FPGA board with a codec, a USB host, a scope and a network stack."))
+    (out / "listen.html").write_text(page("Audio demo · Chronium", report(DOCS / "listen.md", {}), "listen.html", ["report.js"],
+        description="Hear Smooth Grooves and follow the ten simulated output pins in the piano roll.", styles=["extras.css"]))
     (out / "tour.html").write_text(page("Layout tour · Chronium", tour_page(viewer), "tour.html", ["report.js", "tour.js"],
         description="Scroll through Chronium’s signed-off layout: pins, engines, memories and helpers.", styles=["tour.css"]))
     # GitHub Pages serves 404.html at the missing URL, so its relative links resolve from the site root via <base>.
@@ -460,21 +451,31 @@ def main(output, viewer_dir=None):
         '<h1>Page not found</h1><p class="lead">No page at this address. <a href="index.html">Home</a> · '
         '<a href="reference.html">Reference</a></p></header></div></div>', "404.html",
         base=f'<base href="{urlsplit(SITE).path}">'))
+    # The headline estimate as a stat block (pixel-font number, sans words), under the page title. The font has no
+    # lower case, so the unit is spelled out: "mW" would read as "MW".
+    watts = stat(N["power-typ"].replace(" mW", " milliwatts"), f"estimated at 50 MHz, typical corner, from gate-level simulation of "
+                 f"the routed layout: {N['power-idle']} mW idle to {N['power-eth']} mW with Ethernet loopback. Not a measurement.")
+    power = report(DOCS / "power.md", {})
+    power = re.sub(r"<table>.*?</table>", lambda m: stack_table(m[0]).replace("stack checks", "stack watts"),
+                   power, count=1, flags=re.S)
+    at = power.index("</header>")
+    at = power.find('<div class="tw">', 0, at) if '<div class="tw">' in power[:at] else at  # above the table, under the lead
+    power = power[:at] + watts + power[at:]
+    (out / "power.html").write_text(page("Power estimate · Chronium", power, "power.html", ["report.js"],
+        description="Estimated power of the Chronium tile: about 13 mW at 50 MHz, typical corner, from gate-level simulation."))
     (out / "reference.html").write_text(page("Reference · Chronium", reference(viewer), "reference.html", ["margins.js"], styles=["extras.css"],
-        description="Chronium's manual, the programs it ships, the real-device record and the AI disclosure."))
+        description="Chronium's manuals: instruction set, assembly guide, protocol catalogue, datasheet, power estimate and the AI disclosure."))
     # Submission summary: docs/judges.md, rendered whole (the URL stays judges.html). Linked from the header, the footer and the landing page.
     (out / "judges.html").write_text(page("Submission summary · Chronium", judges_page((DOCS / "judges.md").read_text(), judges_render), "judges.html", ["report.js", "margins.js"],
         description="Chronium in five minutes: what is new, the flexibility evidence, the protocols shown, how it was verified, the limits and how AI was used."))
-    evidence_ids = set(re.findall(r'\sid="([^"]+)"', (out / "evidence.html").read_text()))
-    for name, (title, url, *rest) in RETIRED.items():
+    for name, (title, url) in RETIRED.items():
         (out / name).parent.mkdir(parents=True, exist_ok=True)
-        known = evidence_ids if name == "results.html" else None   # the old interactive grid's ids (w-uart, ...) are gone
-        (out / name).write_text(redirect(title, url, "../" if "/" in name else "", *rest, known=known))
+        (out / name).write_text(redirect(title, url, "../" if "/" in name else ""))
     (out / "demos.js").write_text("PemuBand.attachAll();\n")
     for script in ["band-smooth-grooves.js", "band-viz.js"]:
         shutil.copyfile(DOCS / "midi" / script, out / "midi" / script)
     for name, body in manuals(render_md).items():
-        body = body.replace('<article class="manual"', f'<article class="manual" data-full-manual="{REPO}/blob/{REV}/docs/{"isa" if name == "manual" else name}.md"')
+        body = body.replace('<article class="manual"', f'<article class="manual" data-full-manual="{REPO}/blob/{REV}/docs/{name}.md"')
         if name not in REFERENCE:
             continue  # retired stub (redirects to GitHub)
         (out / f"{name}.html").write_text(page(REFERENCE[name] + " · Chronium", body, f"{name}.html", ["report.js"], REFERENCE[name] + " for Chronium."))
