@@ -8,6 +8,8 @@ on:
     branches: [main]
     paths:
       - "docs/**"
+      - "README.md"
+      - "tools/check_numbers.py"
       - "stranger/results*/**"
       - "stranger/maple_bus/maple_tx.pasm"
       - ".github/workflows/pages.yaml"
@@ -96,6 +98,9 @@ jobs:
           else
             echo "::warning::layout artifacts not available; site built without the 3D viewer"
           fi
+
+      # Every public headline number equals docs/site/sitenums.py, and the scorecard blocks are current.
+      - run: python3 tools/check_numbers.py
 
       - run: python3 docs/site/build_site.py site viewer
 

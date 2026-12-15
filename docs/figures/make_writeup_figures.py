@@ -529,7 +529,7 @@ def blind_flow():
     s = Svg(210, "How a new-protocol test runs",
             "A fresh AI agent gets the manual, example programs and the decoder's source, and writes a transmitter "
             f"program. The program runs on the Python model ({N['blind-counted']} decode), on the RTL through its SPI pins "
-            f"({N['rtl-all68']}) and, for 37 of them, on an FPGA board ({N['round6']}, one judge). sigrok's own decoder "
+            f"({N['rtl-all68']}) and, for 37 of them, on an FPGA board ({N['round7c']} in Round 7c, both judges). sigrok's own decoder "
             "reads the waveform. If it recovers the bytes that were sent, the attempt passes. If not, it fails.")
     s.title(16, 30, "One new-protocol test")
     s.box(16, 60, 172, 120, "g", 6)
@@ -539,7 +539,7 @@ def blind_flow():
     s.label(226, 60, 120, 120, "Program", ("a transmitter",), "nt")
     s.arrow(348, 120, 380, 120)
     s.box(384, 60, 172, 120, "b", 6)
-    s.label(384, 60, 172, 120, "Runs on", (f"model: {N['blind-counted']}", f"RTL: {N['rtl-all68']}", f"board: {N['round6']}"), "bt")
+    s.label(384, 60, 172, 120, "Runs on", (f"model: {N['blind-counted']}", f"RTL: {N['rtl-all68']}", f"board: {N['round7c']}"), "bt")
     s.arrow(558, 120, 590, 120)
     s.box(594, 60, 190, 120, "g", 6)
     s.label(594, 60, 190, 120, "sigrok's decoder", ("recovers the message?", "PASS or FAIL"))
