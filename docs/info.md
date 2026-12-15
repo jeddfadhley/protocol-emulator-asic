@@ -67,7 +67,7 @@ You need the demo board (RP2350B) with its MicroPython SDK. No wiring. [Full gui
 2. Copy two files from the [repository](https://github.com/jeddfadhley/protocol-emulator-asic): `mpremote cp sw/ttboard/chronium.py sw/ttboard/chronium_programs.py :`
 3. Run `import chronium` and `chronium.hello()`. It selects the design, clocks it at 50 MHz, resets it and loads `HELLO`.
 4. It prints `UART: b'Hello from Chronium\r\n'`, sent at 115200 8N1 on `uo_out[4]`, the UART pin.
-5. Run `chip = chronium.Chronium()`. `hex(chip.read(0x65))` returns ID `0x5045`. Selecting another design wipes the chip. `chip.ensure()` reloads it.
+5. Run `chip = chronium.Chronium()`. `hex(chip.read(0x65))` returns ID `0x5045`. Selecting another design wipes the chip. After `chip.load(name)`, `chip.ensure()` reselects and reloads it.
 
 ### Pins and switches
 
@@ -101,13 +101,15 @@ Mode 0, MSB first, SCK at most clk / 8. A frame is `CS_N` low, command byte `{R/
 
 Also copy `sw/board/pemu_board.py` and `sw/board/pemu_demos.py`. Let `p = pemu_board.Pemu(pemu_board.TTBoardSpi())`.
 
+- `pemu_board.bringup()`: a first-day check that stops at the first failing stage (SPI link, registers, packet RAM, instruction memory, self-tests). `bringup(max_mhz=66)` repeats it up to 66 MHz. For its USB stage also copy `sw/pemu/usb.py` as `pemu_usb.py`.
+
 - `pemu_board.selftest()`: engine 0 sends UART frames to engine 1 over the internal loopback. It prints PASSED if every byte comes back.
 - `pemu_board.eth_selftest()`: the same with a 10BASE-T frame. Also copy `sw/pemu/eth.py` as `pemu_eth.py`.
 - `p.vga()`, TinyVGA Pmod on `uio`: 640x480 at 60 Hz, a 64x32 picture from the packet RAM. `vga(words)` shows yours (128 words, 4 per row).
 - `p.music()`, piezo or speaker input on `uio[7]` through 1 kΩ: the chip plays a tune from the packet RAM alone.
 - `p.eth_start(); p.eth_serve()`, untested on real hardware: a laptop at 192.168.7.1/24 can `ping 192.168.7.2`. Wiring: RJ45 jack with magnetics, TD+/TD- from `uio[0]`/`uio[1]` through 33-47 Ω, RD+/RD- through a comparator into `ui_in[0]`.
 
-**Your own protocol:** assemble a program like `sw/programs/*.pasm` with `python3 -m pemu.asm prog.pasm` and write the words to IMEM.
+**Your own protocol:** write a program like `sw/programs/*.pasm`, then on a computer run `python3 sw/ttboard/mkprograms.py --custom MINE --engine 0 my.pasm <settings> -o chronium_programs.py` (usage at the top of that file), copy the result to the board and run `chip.load('MINE')`.
 
 ## External hardware
 
