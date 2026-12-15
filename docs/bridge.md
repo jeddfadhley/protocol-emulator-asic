@@ -176,7 +176,7 @@ change for change, to the clock, and it does. The latencies are
 
 **Gate level.** `test_dmx_bridge` also runs on the routed netlist:
 - workflow `gl-timed.yaml`, filter `test_dmx_bridge`;
-- the netlist from the v5 layout run 48222617918, whose RTL is the same as
+- the netlist from the v5 layout run 48222617918, commit `f9978367`, whose RTL is the same as
   this branch's;
 - the data and the window are checked. The restart pulse cannot be seen in
   the flattened netlist, so the clock-for-clock comparison with the model is

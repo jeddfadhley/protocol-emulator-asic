@@ -188,7 +188,7 @@ rc_encode found nothing missing. Each agent's full notes are in
 A second, separately labelled run gave the same ten protocols to fresh
 agents with the v5 manual, on branch `v5-stranger` (`stranger/V5RUN.md`
 there). **v5 run: 9 of 10 pass every required judge**, including the real
-sigrok-cli ([sigrok run 47823815239](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47823815239)), and usb_power_delivery is a full pass with no
+sigrok-cli ([sigrok run 47823815239](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47823815239) (commit `d564122c`)), and usb_power_delivery is a full pass with no
 host help, because v5's CRC unit computes the CRC-32 on the chip (one
 142-instruction program). swim again could not be judged (same harness
 bug). The official result remains the v4 run above.
@@ -228,9 +228,9 @@ leaves swim out.
 | official run (`stranger/swim/`, v4) | v4 (branch `stranger-judge` + the fix: `swim-followup-v4`) | PASS, 60/60 texts, 0 warnings | PASS | PASS | PASS | 16 + 25 (two engines) | 399,476 |
 | v5 run (`v5-stranger`) | v5 (`swim-followup-v5`) | PASS, 58/58 texts, 0 warnings | PASS | PASS | PASS | 21 (one engine) | 81,521 |
 
-sigrok runs: [47872502068](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47872502068)
+sigrok runs: [47872502068](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47872502068) (commit `9f9c101e`)
 (official attempt, v4) and
-[47872508289](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47872508289)
+[47872508289](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47872508289) (commit `20cd439e`)
 (v5 run). The official attempt also passes the fixed stand-in on today's
 `main` (v5 model): same 399,476 clocks, PASS.
 

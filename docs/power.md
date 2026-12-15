@@ -1,6 +1,6 @@
 # Power
 
-Estimated power of the Chronium tile from gate-level simulation of the routed layout, at the typical corner (1.20 V, 25 C) and a 50 MHz clock. Source: workflow run 48387097837 (branch `power-report`, where `.github/workflows/power.yaml` runs under the workflow name `gl-timed`; artifacts `power-table` and `power-<workload>`), on the layout of gds run 48342849016 (lock-candidate 05ab6850).
+Estimated power of the Chronium tile from gate-level simulation of the routed layout, at the typical corner (1.20 V, 25 C) and a 50 MHz clock. Source: workflow run 48387097837 (commit `b797f7de`, branch `power-report`, where `.github/workflows/power.yaml` runs under the workflow name `gl-timed`; artifacts `power-table` and `power-<workload>`), on the layout of gds run 48342849016 (lock-candidate 05ab6850).
 
 | workload (window) | total mW | internal | switching | leakage | SRAM macros | clock tree |
 |---|---:|---:|---:|---:|---:|---:|
@@ -35,5 +35,5 @@ The "SRAM macros" column is OpenSTA's Macro group: the four IHP RM_IHPSG13 macro
 - This is an estimate from liberty tables and extracted RC. It is not a measurement. The Tiny Tapeout I/O pads and the shared chip infrastructure are not included.
 - The windows are short (100-300 µs). The idle-dominated split makes the totals insensitive to window length; the VGA window starts in the frame's first lines, which are mostly blank.
 - Power scales with the clock. At 66 MHz, the sign-off clock of the layout flow, the flow's own vectorless estimate is 17.9 mW at the typical corner (stapostpnr `nom_typ_1p20V_25C/power.rpt` in the same gds run), close to 13 mW × 66/50 = 17.2 mW. The same run gives 22.3 mW at the fast corner (`nom_fast_1p32V_m40C`, 1.32 V, −40 °C) and 14.2 mW at the slow corner (`nom_slow_1p08V_125C`).
-- IR drop, static, on the final layout (OpenROAD `analyze_power_grid`, 1.08 V, slow-corner liberty, signoff-extra run 48443093657): with 26 voltage sources per net at the top ends of the Metal4 straps, the worst drop is 10.9 mV (1.01%) with the `power_eth_loopback` activity and 9.6 mV (0.89%) with default activity. Where the Tiny Tapeout grid really feeds the tile is a model, not the real top-level layout ([signoff-extra.md](signoff-extra.md#3-static-ir-drop)).
+- IR drop, static, on the final layout (OpenROAD `analyze_power_grid`, 1.08 V, slow-corner liberty, signoff-extra run 48443093657, commit `e5325367`): with 26 voltage sources per net at the top ends of the Metal4 straps, the worst drop is 10.9 mV (1.01%) with the `power_eth_loopback` activity and 9.6 mV (0.89%) with default activity. Where the Tiny Tapeout grid really feeds the tile is a model, not the real top-level layout ([signoff-extra.md](signoff-extra.md#3-static-ir-drop)).
 - The SDF's four SRAM macro entries are left out of the simulation. Icarus cannot parse their bus-bit IOPATHs, and the macro models are untimed. All standard cells are annotated.
