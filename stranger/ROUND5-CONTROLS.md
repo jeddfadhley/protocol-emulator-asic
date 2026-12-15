@@ -174,3 +174,13 @@ controls, the judge and the pass rule are unchanged.
    controls without a reading show "(not yet read)".
 4. **GitHub run** [49435013498](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49435013498)
    was dispatched at 01:04:54 UTC and was still queued at 01:18.
+5. **GitHub run finished, 15 Dec 09:48 UTC.** Run 49435013498 ended green:
+   35 jobs succeeded (the 34 control shards and the report job). Three jobs
+   of `stranger-rtl.yaml` were skipped by design: `plan`, the per-decoder
+   matrix and `summary` run only when the set is not `r5controls`. Both
+   judges (stand-in and sigrok-cli) counted on all 68 hand-ins, and every
+   clean trace passed both. 514 of 607 controls were rejected, all of them by
+   every judge, with no disagreement; the 93 accepted controls are the same
+   ones as in the local run. As planned above, ROUND5-CONTROLS-RESULTS.md is
+   now written from the GitHub records (`results-round5/controls/github/`),
+   and the local records stay as a cross-check.

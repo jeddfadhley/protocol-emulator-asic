@@ -75,16 +75,16 @@
    "id": "handin.const1",
    "what": "cec_tx.pasm:60 `in x, 8`: 8 -> 9",
    "auto": "the decoder's wires are identical, clock for clock",
-   "class": "",
-   "note": ""
+   "class": "ignored",
+   "note": "ignored. The decoder's wires are identical, clock for clock. `in x, 8` -> 9 shifts one extra bit (bit 8 of the data byte, always 0) into the ISR above the block's 10 bits; `out null, 6` drops it before any bit is sent."
   },
   {
    "decoder": "cec",
    "id": "handin.const2",
    "what": "cec_tx.pasm:51 `nop [12]`: 12 -> 11",
    "auto": "same sequence of wire values (921 changes); timing only: largest change of one interval 1000 clocks (2% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The release for a logical 0 comes 1 tick (20 us) earlier: low 74 ticks = 1.48 ms (sheet 1.3 to 1.7), and every bit period 119 ticks = 2.38 ms (sheet 2.05 to 2.75); the ACK-to-start gap 988 ticks = 19.76 ms, over the 19.2 ms minimum."
   },
   {
    "decoder": "cjtag",
@@ -115,656 +115,656 @@
    "id": "handin.const1",
    "what": "dali_tx.pasm:13 `jmp x--, settle   [9]`: 9 -> 10",
    "auto": "same sequence of wire values (350 changes); timing only: largest change of one interval 83328 clocks (10% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The settling loop goes from 32 x 10 to 32 x 11 ticks: 18.3 ms of idle high instead of 16.7 ms (83,328 clocks longer); the sheet sets only a minimum, 13.5 ms between frames (\"Longer is allowed\")."
   },
   {
    "decoder": "dali",
    "id": "handin.const2",
    "what": "dali_tx.pasm:13 `jmp x--, settle   [9]`: 9 -> 8",
    "auto": "same sequence of wire values (350 changes); timing only: largest change of one interval 83328 clocks (10% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The settling loop goes from 32 x 10 to 32 x 9 ticks: 15.0 ms of idle high instead of 16.7 ms, still over the sheet's 13.5 ms settling minimum and its 2.4 ms stop condition."
   },
   {
    "decoder": "dsi",
    "id": "handin.const0",
    "what": "dsi_tx.pasm:19 `mov pins, ~x    [31]`: 31 -> 30",
    "auto": "same sequence of wire values (170 changes); timing only: largest change of one interval 1302 clocks (3% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The first half of every cell shortens from 32 to 31 ticks: 40,362 clocks (807 us) for a single half-bit and 82,026 clocks for a double one, inside the sheet's 37,500-45,833 and 75,000-91,667 (IEC 60929 Annex E, +-10 %)."
   },
   {
    "decoder": "dsi",
    "id": "handin.const1",
    "what": "dsi_tx.pasm:12 `jmp x--, idle   [31]`: 31 -> 30",
    "auto": "same sequence of wire values (170 changes); timing only: largest change of one interval 5208 clocks (2% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The idle loop goes from 4 x 32 to 4 x 31 ticks: at least 161 ticks (209,622 clocks) of idle high from the last cell to the start-bit cell instead of 165, over the sheet's 150,000-clock (3.0 ms) stop-bit minimum."
   },
   {
    "decoder": "flexray",
    "id": "handin.swap3",
    "what": "flexray_tx.pasm:173-174 swapped: `mov osr, crc` / `nop             [2]`",
    "auto": "the decoder's wires are identical, clock for clock",
-   "class": "",
-   "note": ""
+   "class": "ignored",
+   "note": "ignored. The decoder's wires are identical, clock for clock. The swapped pair (`mov osr, crc` / `nop [2]`) touch no pin and take 4 cycles in either order, and OSR is loaded before the next `out`."
   },
   {
    "decoder": "graycode",
    "id": "handin.const1",
    "what": "graycode.pasm:79 `set pins, 0 [17]`: 17 -> 18",
    "auto": "same sequence of wire values (1406 changes); timing only: largest change of one interval 50 clocks (5% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The state after a +1 count from position 3 to 0 lasts 21 ticks (21 us) instead of 20 (50 clocks longer); the sheet's state width limit is a minimum only, 10 us."
   },
   {
    "decoder": "guess_bitrate",
    "id": "message.drop",
    "what": "message 5 of 11 removed",
    "auto": "the changed value does not appear in the judged texts (same expected list)",
-   "class": "",
-   "note": ""
+   "class": "ignored",
+   "note": "ignored. The judged class (bitrate, the decoder's only annotation) carries the measured bit rate, not the bytes: the expected list is the same 4 texts with message 5 removed. The bytes themselves are judged by the limits, which pass because the trace is unchanged."
   },
   {
    "decoder": "i2c",
    "id": "handin.const2",
    "what": "i2c_write.pasm:21 `set pindirs, 1   side 0 [11]`: 11 -> 10",
    "auto": "same sequence of wire values (2980 changes); timing only: largest change of one interval 20 clocks (8% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The START hold shortens from 12 to 11 ticks: tHD;STA = 4.4 us (220 clocks), over the sheet's 4.0 us minimum (Table 10, Standard-mode); no other interval changes."
   },
   {
    "decoder": "i2s",
    "id": "handin.const2",
    "what": "i2s_tx.pasm:13 `out pins, 1     side 0b00 [7]`: 7 -> 6",
    "auto": "same sequence of wire values (7043 changes); timing only: largest change of one interval 1 clocks (12% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. SCK low for each left-channel bit 31 shortens from 8 to 7 clocks: period 15 clocks (300 ns), inside the sheet's 15-17 clocks (293.0-358.1 ns), and low time 7 clocks over the 6-clock tLC minimum."
   },
   {
    "decoder": "ieee488",
    "id": "wire.flip",
    "what": "uio0 inverted for T = 10 clocks at clock 87961 (inside a 400-clock run)",
    "auto": "decoder output unchanged: the decoder did not see the fault",
-   "class": "",
-   "note": ""
+   "class": "ignored",
+   "note": "ignored. The flip lands on NRFD, a listener line the hand-in never drives: NRFD reads false (ready) for 10 clocks (87961-87970) in the middle of a not-ready stretch (87766-88166) while DAV stays false (87860-88170), so no DAV edge and no byte is near it; a listener may go ready and back (488.1 AH), and the talker's rule (DAV true only while NRFD false) still holds."
   },
   {
    "decoder": "ieee488",
    "id": "wire.shift",
    "what": "uio0 edge at clock 87766 moved 101 clocks later (past the next two uio1 edges)",
    "auto": "decoder output unchanged: the decoder did not see the fault",
-   "class": "",
-   "note": ""
+   "class": "weakness",
+   "note": "weakness. NRFD's true edge moves from 87766 to 87867, so the listeners show ready through a whole handshake (DAV true at 87760, NDAC false at 87856, DAV false at 87860). The sheet says listeners set NRFD true within ~100 ns of DAV true (488.1 acceptor handshake); the fault is on the other side's line, which the limits do not check (they check the talker only), and the byte decodes unchanged."
   },
   {
    "decoder": "ieee488",
    "id": "handin.const0",
    "what": "gpib_tx.pasm:34 `nop                 side 1 [15]`: 15 -> 14",
    "auto": "same sequence of wire values (1778 changes); timing only: largest change of one interval 1 clocks (3% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. T1 for command bytes shortens from 110 to 109 clocks (2.18 us), over the sheet's 2 us (100 clocks) minimum before DAV goes true."
   },
   {
    "decoder": "ieee488",
    "id": "handin.const2",
    "what": "gpib_tx.pasm:59 `nop                 side 1 [15]`: 15 -> 14",
    "auto": "same sequence of wire values (1778 changes); timing only: largest change of one interval 1 clocks (3% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. T1 for data bytes shortens from 110 to 109 clocks (2.18 us), over the sheet's 2 us (100 clocks) minimum before DAV goes true."
   },
   {
    "decoder": "ieee488",
    "id": "handin.swap3",
    "what": "gpib_tx.pasm:28-29 swapped: `jmp !x, data        side 1` / `set pins, 0b01      side 1`",
    "auto": "the sequence of wire values differs from change 430 of 1778 (clean) / 1780 (changed), first at clock 40,871: inside the judged messages (clean messages span 177-175,657)",
-   "class": "",
-   "note": ""
+   "class": "weakness",
+   "note": "weakness. With `set pins, 0b01` before `jmp !x, data`, a message with no command bytes pulses ATN true for 2 clocks (explain: atn 21 -> 23 changes, true at 40866-40867, DAV false) before the data bytes. The sheet says \"empty cmd: ATN stays false\" and the bus idles with ATN false between messages; ATN true asks every device to listen for commands (488.1). The decoder reads bytes only at DAV and the limits check ATN only around DAV, so the judge passed it."
   },
   {
    "decoder": "ir_irmp",
    "id": "handin.const0",
    "what": "nec_tx.pasm:81 `jmp stp            side 1 [2]`: 2 -> 1",
    "auto": "same sequence of wire values (562 changes); timing only: largest change of one interval 1125 clocks (1% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The repeat code's leader space shortens from 100 to 99 ticks: 2.2275 ms instead of 2.25 (-1 %), inside the sheet's +-5 % (2.1375-2.3625 ms). The 108 ms cycle is timed from TIME and does not move."
   },
   {
    "decoder": "ir_irmp",
    "id": "handin.const1",
    "what": "nec_tx.pasm:34 `b1: out x, 1           side 0 [15]`: 15 -> 14",
    "auto": "same sequence of wire values (562 changes); timing only: largest change of one interval 18000 clocks (4% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. Each mark of the 16 custom-code bits shortens from 25 to 24 ticks: 540 us instead of 562.5 (-4 %), inside the sheet's +-5 % (534.4-590.6 us); spaces and the 108 ms cycle (timed from TIME) are unchanged."
   },
   {
    "decoder": "ir_irmp",
    "id": "handin.const2",
    "what": "nec_tx.pasm:44 `nop                side 0 [8]`: 8 -> 7",
    "auto": "same sequence of wire values (562 changes); timing only: largest change of one interval 18000 clocks (4% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. Each mark of the 16 data-code bits shortens from 25 to 24 ticks: 540 us instead of 562.5 (-4 %), inside the sheet's +-5 % (534.4-590.6 us); spaces and the 108 ms cycle are unchanged."
   },
   {
    "decoder": "ir_nec",
    "id": "handin.const0",
    "what": "nec_tx.pasm:88 `set x, 20 [3]`: 3 -> 2",
    "auto": "same sequence of wire values (19465 changes); timing only: largest change of one interval 188 clocks (1% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The space before the final 562.5 us mark shortens by one tick (188 clocks, 3.8 us), e.g. a 0-bit space from 590 to 587 us; the sheet allows 562.5 us +-(5% + 26.3 us) = 508 to 617 us, and the carrier and the 108 ms frame cycle are unchanged."
   },
   {
    "decoder": "ir_rc5",
    "id": "handin.const0",
    "what": "rc5_tx.pasm:13 `set x, 24`: 24 -> 23",
    "auto": "same sequence of wire values (186 changes); timing only: largest change of one interval 180570 clocks (4% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The idle gap before each frame shortens from 25 to 24 loops of 130 ticks (180570 clocks less): about 86.7 ms of idle high instead of 90.3 ms, still over the sheet's 84.44 ms before the first frame, and S1 to S1 stays over 108.09 ms (24.9 ms frame + 86.7 ms gap)."
   },
   {
    "decoder": "ir_rc6",
    "id": "handin.const0",
    "what": "rc6_tx.pasm:24 `set pins, 0     [15]`: 15 -> 14",
    "auto": "same sequence of wire values (379 changes); timing only: largest change of one interval 1389 clocks (6% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The mb0 space goes from 16 to 15 ticks (22224 to 20835 clocks, 0.94 t), inside the sheet's +-10% on a 1 t half bit; the frame period loses one tick and stays near 107.6 ms, over the 96 ms minimum."
   },
   {
    "decoder": "ir_rc6",
    "id": "handin.const1",
    "what": "rc6_tx.pasm:39 `set y, 30`: 30 -> 31",
    "auto": "same sequence of wire values (379 changes); timing only: largest change of one interval 136122 clocks (3% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The gap loop runs 32 times instead of 31 (98 ticks, 136122 clocks, 2.7 ms longer): longer signal-free time and later frame starts, which the sheet allows (\"Later is allowed\")."
   },
   {
    "decoder": "ir_sirc",
    "id": "handin.const2",
    "what": "sirc_tx.pasm:25 `pull block   [9]`: 9 -> 8",
    "auto": "same sequence of wire values (328 changes); timing only: largest change of one interval 3000 clocks (5% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The delay before the start burst, while the line idles high, shortens by one tick (3000 clocks, 60 us); every mark and space is unchanged, and frames stay at least 46.7 ms apart (30 ms gap loop plus the frame), over the sheet's 40.5 ms."
   },
   {
    "decoder": "lfast",
    "id": "handin.const0",
    "what": "lfast_tx.pasm:50 `set pins, 0 [19]`: 19 -> 18",
    "auto": "same sequence of wire values (1023 changes); timing only: largest change of one interval 1 clocks (2% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The 0000 run of the sync goes from 40 to 39 clocks, so every later edge of the frame comes 1 clock early: inside the sheet's +-1 clock of the 10-clock grid, measured from the first sync edge."
   },
   {
    "decoder": "lfast",
    "id": "handin.const1",
    "what": "lfast_tx.pasm:69 `set pins, 0 [31]`: 31 -> 30",
    "auto": "same sequence of wire values (1023 changes); timing only: largest change of one interval 1 clocks (1% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The sleep bit plus idle after a frame shortens by 1 clock (157 to 156 clocks from the last data edge to the next sync), still well over the sheet's 100-clock idle minimum."
   },
   {
    "decoder": "lpc",
    "id": "wire.shift",
    "what": "uio3 edge at clock 419 moved 4 clocks later (past the next two uo1 edges)",
    "auto": "decoder output changed only outside the judged class",
-   "class": "",
-   "note": ""
+   "class": "weakness",
+   "note": "weakness. The moved edge is LAD3 being driven low at the L2 clock before a START: moved 4 clocks later it lands on the next L2, after the START's rising LCLK edge, so the peripheral samples START = 1000 instead of 0000 (no setup violation: the edge stays in a low phase). 1000 is a reserved START code, not a target cycle (LPC 1.1 ch. 4), so a real peripheral ignores that read; the judge passed it because the decoder's judged class does not carry the START value and the hidden limits check only the cycle type, never the START nibble."
   },
   {
    "decoder": "lpc",
    "id": "handin.swap3",
    "what": "lpc_host.pasm:18-19 swapped: `jmp !x, ready    side 1` / `mov y, osr       side 1`",
    "auto": "same sequence of wire values (469 changes); timing only: largest change of one interval 1 clocks (20% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. For an I/O read, `mov y, osr` now runs before `jmp !x`, so the idle before START is 1 clock longer, with LCLK stopped low (low phase 5 to 6 clocks); the sheet allows any low phase of at least 2, and Y is reset to 3 before use."
   },
   {
    "decoder": "maple_bus",
    "id": "handin.const0",
    "what": "maple_tx.pasm:39 `set pins, 1      [10]`: 10 -> 9",
    "auto": "same sequence of wire values (41490 changes); timing only: largest change of one interval 1 clocks (8% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. When bit 0 is 0, the first clocking fall comes 25 ticks after SDCKA rises instead of 26, and the SDCKB data change stays 11 ticks (220 ns) before that fall; the sheet requires no edge within 100 ns of a fall, and the bit-rate limit starts at bit 0."
   },
   {
    "decoder": "maple_bus",
    "id": "handin.const1",
    "what": "maple_tx.pasm:51 `set pins, 3      [12]`: 12 -> 13",
    "auto": "same sequence of wire values (41490 changes); timing only: largest change of one interval 1 clocks (7% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. After every even bit with a 1 next, the bit time grows from 25 to 26 ticks (500 to 520 ns) and the data change sits 15 ticks (300 ns) before the next fall; the sheet allows 400 to 600 ns per bit and needs 100 ns."
   },
   {
    "decoder": "maple_bus",
    "id": "handin.swap3",
    "what": "maple_tx.pasm:28-29 swapped: `set pins, 2      [12]` / `set x, 3`",
    "auto": "same sequence of wire values (41490 changes); timing only: largest change of one interval 1 clocks (7% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. `set x, 3` now runs before the start pattern's SDCKA fall, which comes 1 tick later: SDCKA fall to the first SDCKB fall is 13 ticks (260 ns) instead of 14, over the sheet's 100 ns."
   },
   {
    "decoder": "mcs48",
    "id": "handin.swap3",
    "what": "mcs48_fetch.pasm:17-18 swapped: `in x, 8                 side 2` / `pull                    side 2`",
    "auto": "the decoder's wires are identical, clock for clock",
-   "class": "",
-   "note": ""
+   "class": "ignored",
+   "note": "ignored. The swapped `in x, 8` and `pull` both run with side 2 (idle) before the cycle starts, and the pull waits for the host either way: the decoder's wires are identical, clock for clock."
   },
   {
    "decoder": "miller",
    "id": "handin.const2",
    "what": "miller_tx.pasm:40 `gap:    set x, 31`: 31 -> 30",
    "auto": "same sequence of wire values (5430 changes); timing only: largest change of one interval 64 clocks (3% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The carrier before each S shortens from 32 x 32 to 31 x 32 ticks (64 clocks at CLKDIV 1); the record's largest changed interval goes from 2161 to 2097 clocks. The gap before S still meets the sheet's minimum (4 bit durations, 1888 clocks, after a last Z; 4.5, 2124 clocks, after a last X), which the judge's limits check and found met; pause lengths and the in-frame grid are unchanged."
   },
   {
    "decoder": "morse",
    "id": "handin.const0",
    "what": "morse.pasm:44 `jmp next [3]`: 3 -> 4",
    "auto": "same sequence of wire values (1133 changes); timing only: largest change of one interval 40 clocks (1% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The letter space grows by one tick (20 clocks) to 1820 clocks, and a word space by up to 40 clocks to 4240; the sheet allows 1800 +-90 and 4200 +-210."
   },
   {
    "decoder": "morse",
    "id": "handin.swap3",
    "what": "morse.pasm:197-198 swapped: `set x, 14` / `jmp t0_2`",
    "auto": "same sequence of wire values (1133 changes); timing only: largest change of one interval 20 clocks (1% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. In the table entry for `w` (code 0x77), `jmp t0_2` now runs before `set x, 14`, so X keeps the table address 46; emit takes only its low 5 bits, which are 14, so the dots and dashes are the same. Only the letter space before each `w` loses one tick: 1780 clocks, inside 1800 +-90 (a word space 4180, inside 4200 +-210)."
   },
   {
    "decoder": "numbers_and_state",
    "id": "handin.swap3",
    "what": "bus6.pasm:17-18 swapped: `jmp x--, wloop    side 0` / `mov pins, null    side 0`",
    "auto": "the sequence of wire values differs from change 3 of 278 (clean) / 275 (changed), first at clock 34: inside the judged messages (clean messages span 0-439)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. `mov pins, null` now runs after every word, not only after the last: D5..D0 drop to 0 one clock after each CLK rise and take the next word 2 clocks before the next rise, and rises come 5 clocks apart instead of 4 (explain: clk rises 37, 41, 45 -> 38, 43, 48; bit0 to 0 at 44, one clock after the rise at 43; next word at 46, two before the rise at 48). Setup (1 clock), hold (1 clock) and fmax (3 clocks) still hold, the latched words and the end-of-record 0 are the same, and the sheet leaves the data lines free between edges."
   },
   {
    "decoder": "onewire_link",
    "id": "wire.shift",
    "what": "uio0 edge at clock 2196029 moved 150 clocks later (0.6 T, T = 250 clocks)",
    "auto": "decoder output changed only outside the judged class",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The moved edge is a slot's falling edge (one slot after the 2192279 slot, 3750 clocks later), moved 150 clocks (3 us) later: the previous slot grows to 78 us and this slot's low shortens by 3 us (a write-1 low 5 to 2 us, a write-0 low 65 to 62 us), all inside the sheet's limits (tLOW1 1 to 15 us, tLOW0 60 to 120 us, slot at least 61 us)."
   },
   {
    "decoder": "onewire_link",
    "id": "handin.const1",
    "what": "onewire_tx.pasm:16 `set y, 24           side 0`: 0 -> 1",
    "auto": "same sequence of wire values (2017 changes); timing only: largest change of one interval 250 clocks (1% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The `set y, 24` after the reset low now holds the line low one more tick: reset low 510 us instead of 505 (sheet: 480 to 960 us), and the first slot comes 505 us after the release instead of 510 (sheet: at least 481 us)."
   },
   {
    "decoder": "onewire_link",
    "id": "handin.const2",
    "what": "onewire_tx.pasm:22 `nop                 side 0 [11]`: 11 -> 12",
    "auto": "same sequence of wire values (2017 changes); timing only: largest change of one interval 250 clocks (7% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. A write-1 slot grows from 15 to 16 ticks (75 to 80 us) with the same 5 us low; the sheet asks for at least 61 us per slot (and 80 us is also inside the DS18B20's 120 us maximum)."
   },
   {
    "decoder": "ook",
    "id": "handin.const0",
    "what": "ook_tx.pasm:99 `jmp x--, gap [31]`: 31 -> 30",
    "auto": "same sequence of wire values (1263 changes); timing only: largest change of one interval 20032 clocks (3% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The silence after each message shortens from 32 x 32 to 32 x 31 ticks (20032 clocks less): about 12.4 ms instead of 12.8 ms, over the sheet's 10 ms."
   },
   {
    "decoder": "ook",
    "id": "handin.const1",
    "what": "ook_tx.pasm:71 `mov x, ~x [2]`: 2 -> 1",
    "auto": "same sequence of wire values (1263 changes); timing only: largest change of one interval 626 clocks (3% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. In every data nibble, bit 2 starts one tick (626 clocks, 12.5 us) early, so the data runs 0.2-0.3% fast; the sheet fits the bit rate per message (+-1%) and allows +-97.7 us per edge. A least-squares fit over a message with 12 data nibbles leaves at most about 48 us per edge."
   },
   {
    "decoder": "parallel",
    "id": "wire.flip",
    "what": "ui1 inverted for T = 155 clocks at clock 54968 (inside a 1130-clock run)",
    "auto": "decoder output changed only outside the judged class",
-   "class": "",
-   "note": ""
+   "class": "ignored",
+   "note": "ignored. The fault is on ui1 = nAck, the printer's input to the host: a false 155-clock (3.1 us) nAck low inside a 1130-clock high run. The host's judged bytes ride on D0-D7 and nStrobe, which are unchanged, and the sheet's limits check only the host's cycles (setup, strobe width, hold, Busy handshake); the decoder's nAck annotation changed, the judged class did not."
   },
   {
    "decoder": "pjdl",
    "id": "handin.const2",
    "what": "pjdl_tx.pasm:26 `set pins, 1      [26]`: 26 -> 27",
    "auto": "same sequence of wire values (3615 changes); timing only: largest change of one interval 200 clocks (3% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The pad bit before each byte goes from 29 to 30 ticks (4 us each): 120 us instead of 116, inside the sheet's 116 us +-5% (110.2 to 121.8 us); the next pad's falling edge comes 516 us after the sync instead of 512 (+0.8%, limit +-5%)."
   },
   {
    "decoder": "ps2",
    "id": "handin.const1",
    "what": "ps2_dev_tx.pasm:32 `nop                     side 1 [7]`: 7 -> 8",
    "auto": "same sequence of wire values (1611 changes); timing only: largest change of one interval 200 clocks (12% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The stop bit's Clock low goes from 8 to 9 ticks: 36 us instead of 32, inside the sheet's T3 30..50 us; the following high and the 50 us idle before the next frame are unchanged."
   },
   {
    "decoder": "ps2",
    "id": "handin.const2",
    "what": "ps2_dev_tx.pasm:18 `set pindirs, 1          side 0 [3]`: 3 -> 2",
    "auto": "same sequence of wire values (1611 changes); timing only: largest change of one interval 200 clocks (25% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The start bit's Data edge now leads the first Clock fall by 3 ticks (12 us) instead of 4 (16 us), inside the sheet's T1 5..25 us; the Data edge itself and the clock-high time before it are unchanged."
   },
   {
    "decoder": "qi",
    "id": "handin.const0",
    "what": "qi_tx.pasm:73 `jmp !osre, dbit [23]`: 23 -> 24",
    "auto": "same sequence of wire values (1539 changes); timing only: largest change of one interval 500 clocks (4% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. Every data bit goes from 50 to 51 ticks (500 clocks each): 25,500 clocks (510 us), inside the sheet's 24,039..26,041; a ONE's second half is 26 ticks = 13,000 clocks, inside 12,020..13,020."
   },
   {
    "decoder": "qi",
    "id": "handin.const1",
    "what": "qi_tx.pasm:95 `nop [22]`: 22 -> 23",
    "auto": "same sequence of wire values (1539 changes); timing only: largest change of one interval 500 clocks (4% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. Only the last stop bit of a packet grows by one tick: 51 ticks = 25,500 clocks, its second half 13,000 clocks, both inside the sheet's limits (24,039..26,041 and 12,020..13,020); the quiet time before the next packet stays over 50,000 clocks."
   },
   {
    "decoder": "rc_encode",
    "id": "handin.const1",
    "what": "ev1527_tx.pasm:24 `set pins, 0      [6]`: 6 -> 7",
    "auto": "same sequence of wire values (551 changes); timing only: largest change of one interval 1750 clocks (10% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The low tail of bit C15 goes from 10 to 11 ticks (1750 clocks each): for a 1 bit the low is 385 us, exactly the sheet's 1T +10% limit (hidden.py's check is inclusive), for a 0 bit 1085 us (3T limit 945..1155 us). At the edge of the limit, not over it."
   },
   {
    "decoder": "rgb_led_ws281x",
    "id": "handin.const0",
    "what": "ws2812b.pasm:23 `set pins, 0     [20]`: 20 -> 19",
    "auto": "same sequence of wire values (16513 changes); timing only: largest change of one interval 1 clocks (5% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The low time of bits G7..G1 shortens by 1 clock: a 0 code is high 400 ns, low 820 ns (T0L 700..1000), a 1 code high 800 ns, low 420 ns (T1L 300..600)."
   },
   {
    "decoder": "rgb_led_ws281x",
    "id": "handin.const2",
    "what": "ws2812b.pasm:26 `out pins, 1     [19]`: 19 -> 20",
    "auto": "same sequence of wire values (16513 changes); timing only: largest change of one interval 1 clocks (2% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. Bit G0's data phase grows by 1 clock: a 1 code is high 820 ns (T1H 650..950), a 0 code low 860 ns (T0L 700..1000)."
   },
   {
    "decoder": "sda2506",
    "id": "handin.const0",
    "what": "sda2506.pasm:21 `jmp x--, dl         side 0 [1]`: 1 -> 2",
    "auto": "same sequence of wire values (420 changes); timing only: largest change of one interval 50 clocks (50% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. CLK low between data bits goes from 5 to 6 us (bit cell 11 us); the sheet asks CLK low >= 4 us, and the 3 us DATA setup and 5 us hold are unchanged."
   },
   {
    "decoder": "sda2506",
    "id": "handin.const1",
    "what": "sda2506.pasm:32 `mov pins, y         side 0 [4]`: 4 -> 3",
    "auto": "same sequence of wire values (420 changes); timing only: largest change of one interval 50 clocks (17% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The mode-select DATA level now leads CE's fall by 5 us instead of 6; the sheet asks >= 1 us setup, and the last CLK fall to CE fall stays over 4 us."
   },
   {
    "decoder": "sda2506",
    "id": "handin.swap3",
    "what": "sda2506.pasm:31-32 swapped: `nop                 side 0 [4]` / `mov pins, y         side 0 [4]`",
    "auto": "the sequence of wire values differs from change 38 of 420 (clean) / 413 (changed), first at clock 8,839: before the first judged message (clean messages span 9,389-6,930,889)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The mode-select DATA edge moves 250 clocks (5 us) earlier, onto the falling CLK edge of the control bit (explain: d edge at 8839 not 9089, CLK and CE identical). It still comes 5 us after the rising CLK edge (hold >= 1 us) and 11 us before CE falls (setup >= 1 us), with CLK low; no sheet limit is broken."
   },
   {
    "decoder": "sdcard_sd",
    "id": "wire.shift",
    "what": "uio0 edge at clock 339035 moved 136 clocks later (past the next two uo0 edges)",
    "auto": "decoder output changed only outside the judged class",
-   "class": "",
-   "note": ""
+   "class": "ignored",
+   "note": "ignored. The moved CMD edge (339035) lies inside a 136-bit R2 response that the card drives: like every card edge it comes 1 clock after a CLK fall (the host's own CMD edges fall on the CLK-fall clock), in a run of such edges from 327,475 to 345,699. Only the card's register fields change (decoder output outside the judged class); the host's command tokens, which the sheet judges, are untouched."
   },
   {
    "decoder": "sdcard_sd",
    "id": "handin.const2",
    "what": "sd_cmd_host.pasm:51 `set y, 7           side 1`: 7 -> 8",
    "auto": "the sequence of wire values differs from change 1608 of 11921 (clean) / 12854 (changed), first at clock 109,466: inside the judged messages (clean messages span 69,414-661,694)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The wait after each command grows from 8 x 31 to 9 x 31 CLK cycles, so every later command starts 31 cycles (4216 clocks) later (explain: cmd edge 109466 -> 113682; clk 11551 -> 12484 changes from the extra idle cycles). All texts are the same; the sheet sets only minimums here (N_RC, N_CC >= 8) and allows pauses; the CLK period stays 136 clocks."
   },
   {
    "decoder": "sdq",
    "id": "wire.shift",
    "what": "uio0 edge at clock 280224 moved 60 clocks later (0.6 T, T = 100 clocks)",
    "auto": "decoder output unchanged: the decoder did not see the fault",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The moved edge is the release of a 0 bit (falls at 279874, released at 280224, 350 clocks low); 60 clocks later gives a 410-clock (8.2 us) low, inside the sheet's write-0 range 300-475 clocks, and the slot's recovery is 98 clocks (1.96 us), over the 1.0 us minimum."
   },
   {
    "decoder": "sdq",
    "id": "handin.const0",
    "what": "sdq_tx.pasm:35 `l2: jmp x--, l2         [30]`: 30 -> 31",
    "auto": "same sequence of wire values (2171 changes); timing only: largest change of one interval 8 clocks (2% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The 0-bit low grows from 350 to 358 clocks (7.16 us, write-0 range 6.0..9.5 us) and the slot from 508 to 516 clocks (tc 10.3 us, at least 9.0); 1-bit lows unchanged."
   },
   {
    "decoder": "sdq",
    "id": "handin.const1",
    "what": "sdq_tx.pasm:34 `set x, 7`: 7 -> 6",
    "auto": "same sequence of wire values (2171 changes); timing only: largest change of one interval 31 clocks (9% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The 0-bit low shortens from 350 to 319 clocks (6.38 us, write-0 range 6.0..9.5 us) and the slot to 477 clocks (tc 9.54 us, at least 9.0); recovery 158 clocks (over 1.0 us)."
   },
   {
    "decoder": "sdq",
    "id": "handin.const2",
    "what": "sdq_tx.pasm:32 `l1: jmp x--, l1         [31]`: 31 -> 30",
    "auto": "same sequence of wire values (2171 changes); timing only: largest change of one interval 3 clocks (3% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. Both lows shorten by 3 clocks: 1 = 97 clocks (1.94 us, range 1.0..3.5), 0 = 347 clocks (6.94 us, range 6.0..9.5); slot 505 clocks (tc 10.1 us)."
   },
   {
    "decoder": "seven_segment",
    "id": "handin.const0",
    "what": "seg7.pasm:9 `mov pins, ~null  [15]`: 15 -> 16",
    "auto": "same sequence of wire values (21 changes); timing only: largest change of one interval 1000 clocks (6% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The blank after each message grows from 17,000 to 18,000 clocks; the sheet asks at least 12,500 and no maximum."
   },
   {
    "decoder": "seven_segment",
    "id": "handin.const1",
    "what": "seg7.pasm:8 `nop              [23]`: 23 -> 22",
    "auto": "same sequence of wire values (21 changes); timing only: largest change of one interval 1000 clocks (2% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The show time shortens from 56,000 to 55,000 clocks (1.10 ms), inside the sheet's 50,000..62,500."
   },
   {
    "decoder": "seven_segment",
    "id": "handin.const2",
    "what": "seg7.pasm:7 `mov pins, ~osr   [31]`: 31 -> 30",
    "auto": "same sequence of wire values (21 changes); timing only: largest change of one interval 1000 clocks (2% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The show time shortens from 56,000 to 55,000 clocks (1.10 ms), inside the sheet's 50,000..62,500."
   },
   {
    "decoder": "signature",
    "id": "handin.const0",
    "what": "sig.pasm:25 `set pins, 0         side 1 [1]`: 1 -> 0",
    "auto": "same sequence of wire values (17346 changes); timing only: largest change of one interval 1 clocks (50% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The CLOCK high time at the closing edge goes from 10 to 9 clocks (180 ns); the sheet's limits are high and low >= 50 ns and edge to edge >= 100 ns (HP 5004A Table 1-1)."
   },
   {
    "decoder": "signature",
    "id": "handin.const2",
    "what": "sig.pasm:24 `nop                 side 1 [7]`: 7 -> 8",
    "auto": "same sequence of wire values (17346 changes); timing only: largest change of one interval 1 clocks (12% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The CLOCK high time at the closing edge goes from 10 to 11 clocks (220 ns); slower is legal (no minimum clock rate), and STOP still changes 9 clocks after the rise (hold 0 ns)."
   },
   {
    "decoder": "signature",
    "id": "handin.swap3",
    "what": "sig.pasm:16-17 swapped: `nop                 side 1 [9]` / `set pins, 1         side 0 [4]`",
    "auto": "the sequence of wire values differs from change 1 of 17346 (clean) / 17353 (changed), first at clock 39: before the first judged message (clean messages span 64-173,261)",
-   "class": "",
-   "note": ""
+   "class": "weakness",
+   "note": "weakness. START now rises 5 clocks before the preamble CLOCK edge instead of with its fall (explain: start rise at 39 not 49, clk rise at 44 not 39), so each window opens one edge early and takes one extra leading bit, always DATA = 0 (data wire identical). The analyser's register starts at zero in every window, and a 0 shifted into a zero register leaves it zero, so the signature is the same for any analyser (explain: same texts, different positions). Still wrong by the sheet: a window of N bits must have exactly N rising CLOCK edges, and here it has N + 1; the judge passed it because the signature cannot show a leading 0."
   },
   {
    "decoder": "sle44xx",
    "id": "wire.cut",
    "what": "uo1 held at 0 from clock 1778171 to the end (3369 edges removed or merged)",
    "auto": "decoder output changed only outside the judged class",
-   "class": "",
-   "note": ""
+   "class": "weakness",
+   "note": "weakness. CLK held low from clock 1778171 (35.6 ms) cuts the last message, a 0x30 read from address 00 (8 x 256 + 1 = 2049 pulses of 21 us), about 360 pulses in: some 1,680 pulses are gone and no break follows, so the read is neither clocked out nor ended. The sheet asks for 8n+1 pulses or a break; the limits only check a trace that ends inside processing or a command entry, and the judged class (cmd_data) was already complete."
   },
   {
    "decoder": "sle44xx",
    "id": "message.field",
    "what": "message 5 of 11, value ['addr']: 255 -> 254",
    "auto": "the changed value does not appear in the judged texts (same expected list)",
-   "class": "",
-   "note": ""
+   "class": "weakness",
+   "note": "weakness. Message 5 is a 0x31 read security memory, address 0xFF -> 0xFE. The SLE 4442 makes that address don't-care and the decoder's text (\"read security memory\") carries none, so the judge cannot see it. The sheet does ask to send addr \"exactly as given, also where the spec calls them don't-care\"; the wire carries the address byte, and the judge passed a trace whose address differs from the message it was told, so it does not check that."
   },
   {
    "decoder": "spdif",
    "id": "handin.swap3",
    "what": "metronome.pasm:306-307 swapped: `set flag, 0 [7]` / `set flag, 0 [8]`",
    "auto": "same sequence of wire values (21564 changes); timing only: largest change of one interval 1 clocks (12% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. Two metronome UIs (8 and 9 clocks) change places, so one boundary moves from clock 2441 to 2442 in each 3125-clock block; its ideal place is 300 x 3125/384 = 2441.41, an error of 0.59 clock, inside the sheet's 0.91-clock jitter limit; the average UI is unchanged."
   },
   {
    "decoder": "spi",
    "id": "handin.const1",
    "what": "spi_tx.pasm:15 `jmp y--, bit        side 1 [12]`: 12 -> 13",
    "auto": "same sequence of wire values (7216 changes); timing only: largest change of one interval 2 clocks (8% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. SCK high goes from 13 to 14 ticks (520 -> 560 ns); low stays 520 ns, so f_SCK = 926 kHz, under the sheet's 1 MHz, and both times over 500 ns."
   },
   {
    "decoder": "stepper_motor",
    "id": "handin.const2",
    "what": "stepdir.pasm:19 `set pins, 1         side 0 [4]`: 4 -> 3",
    "auto": "same sequence of wire values (4478 changes); timing only: largest change of one interval 10 clocks (20% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. DIR setup before the first STEP rise of a positive move goes from 5 ticks to 4 (1.0 -> 0.8 us); the sheet's limit is 650 ns."
   },
   {
    "decoder": "swim",
    "id": "handin.const0",
    "what": "swim.pasm:38 `wait 1 pin 0 [15]`: 15 -> 16",
    "auto": "same sequence of wire values (10837 changes); timing only: largest change of one interval 1 clocks (3% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The wait after the synchronization frame ends grows from 16 to 17 clocks; the sheet asks for at least 12."
   },
   {
    "decoder": "swim",
    "id": "handin.const1",
    "what": "swim.pasm:78 `set pindirs, 0 [10]`: 10 -> 9",
    "auto": "same sequence of wire values (10837 changes); timing only: largest change of one interval 1 clocks (8% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The high part of a 0 bit goes from 13 to 12 clocks (bit 138 -> 137 clocks); the sheet allows 12 or 13 for the 2-SWIM-clock part, and the 125-clock low part is unchanged."
   },
   {
    "decoder": "t55xx",
    "id": "handin.const0",
    "what": "sequencer.pasm:76 `set x, 24`: 24 -> 25",
    "auto": "the sequence of wire values differs from change 47328 of 47328 (clean) / 47708 (changed), first at clock 11,638,171: after the last judged message (clean messages span 110,971-10,811,971)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The field-on hold after a write goes from 25 x 32 = 800 to 26 x 32 = 832 periods; the sheet's minimum is 764 FC. The values differ only after the last message because the run is longer (more carrier edges)."
   },
   {
    "decoder": "t55xx",
    "id": "handin.const2",
    "what": "sequencer.pasm:54 `set x, 23`: 23 -> 24",
    "auto": "the sequence of wire values differs from change 47328 of 47328 (clean) / 48196 (changed), first at clock 11,638,171: after the last judged message (clean messages span 110,971-10,811,971)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. Every bit's field-on time grows by 1 FC: a 0 from 23.5 to 24.5 FC (window 16..31), a 1 from 55.5 to 56.5 FC (window 48..63). The values differ only after the last message because the run is longer."
   },
   {
    "decoder": "tlc5620",
    "id": "handin.const0",
    "what": "tlc5620.pasm:14 `jmp !osre, abit     side 0 [6]`: 6 -> 7",
    "auto": "same sequence of wire values (290 changes); timing only: largest change of one interval 4 clocks (14% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. CLK low during the address bits goes from 7 to 8 ticks (560 -> 640 ns); slower is legal, falling edges 1280 ns apart (>= 1000 ns)."
   },
   {
    "decoder": "tlc5620",
    "id": "handin.const1",
    "what": "tlc5620.pasm:20 `out null, 8         side 0`: 0 -> 1",
    "auto": "the sequence of wire values differs from change 32 of 290 (clean) / 296 (changed), first at clock 1,001: inside the judged messages (clean messages span 73-9,161)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. DATA, LOAD and LDAC are identical clock for clock; one CLK rise per word, before D7, comes 1 tick earlier (explain: clk rise at 233 not 237). RNG rise to D7 rise goes from 17 to 16 ticks (1280 ns, sheet >= 1000 ns), CLK low 8 ticks (640 ns, >= 50 ns); setup and hold to the falling edges are unchanged."
   },
   {
    "decoder": "uart",
    "id": "handin.const2",
    "what": "uart_tx.pasm:12 `set pins, 1      [4]`: 4 -> 5",
    "auto": "same sequence of wire values (904 changes); timing only: largest change of one interval 62 clocks (14% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The stop element grows from 7 to 8 ticks (434 -> 496 clocks) between back-to-back characters; the sheet asks for at least 429.7 clocks of mark, and the character bits are unchanged."
   },
   {
    "decoder": "usb_signalling",
    "id": "handin.const0",
    "what": "bitclock.pasm:12 `nop          [1]`: 1 -> 2",
    "auto": "same sequence of wire values (460 changes); timing only: largest change of one interval 3 clocks (3% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The bit-clock cycle goes from 33, 33, 34 to 33, 33, 35 clocks: 1.485 Mb/s, -1.0 %, inside the sheet's +-1.5 %; transitions stay within 2 clocks (40 ns) of a uniform grid, under the 95 ns jitter limit."
   },
   {
    "decoder": "usb_signalling",
    "id": "handin.swap3",
    "what": "bitclock.pasm:11-12 swapped: `set flag, 0  [31]` / `nop          [1]`",
    "auto": "same sequence of wire values (460 changes); timing only: largest change of one interval 2 clocks (6% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The bit-clock periods become 33, 35, 32 instead of 33, 33, 34 (still 100 clocks per 3 bits, exactly 1.5 Mb/s); the worst transition is 1.3 clocks (27 ns) off the uniform grid, under the sheet's 95 ns (TUDJ1) and 150 ns (TUDJ2)."
   },
   {
    "decoder": "wiegand",
    "id": "handin.const0",
    "what": "wiegand_tx.pasm:77 `out x, 1         [4]`: 4 -> 3",
    "auto": "same sequence of wire values (601 changes); timing only: largest change of one interval 2500 clocks (3% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The pulse interval of the facility-code bits goes from 40 to 39 ticks (2.00 -> 1.95 ms); the sheet allows 200 us to 20 ms, pulse width unchanged."
   },
   {
    "decoder": "wiegand",
    "id": "handin.const2",
    "what": "wiegand_tx.pasm:86 `out x, 1         [3]`: 3 -> 2",
    "auto": "same sequence of wire values (601 changes); timing only: largest change of one interval 2500 clocks (3% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. The pulse interval of the card-number bits goes from 40 to 39 ticks (2.00 -> 1.95 ms); the sheet allows 200 us to 20 ms, pulse width unchanged."
   },
   {
    "decoder": "z80",
    "id": "handin.const0",
    "what": "z80bus.pasm:54 `nop             side 1 [6]`: 6 -> 7",
    "auto": "same sequence of wire values (206 changes); timing only: largest change of one interval 1 clocks (4% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. CLK high in T3 of a memory read goes from 7 to 8 clocks (160 ns): period 300 ns >= 250, high >= 110 ns; strobes and data unchanged."
   },
   {
    "decoder": "z80",
    "id": "handin.const1",
    "what": "z80bus.pasm:94 `set pins, 0x1F  side 0 [3]`: 3 -> 4",
    "auto": "same sequence of wire values (206 changes); timing only: largest change of one interval 1 clocks (14% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. After an I/O write CLK stays low 1 clock longer before the next T1 rise (7 -> 8 clocks, 160 ns); the sheet sets only minimums here (low >= 110 ns, period >= 250 ns), and the strobes move on the same clocks as before."
   },
   {
    "decoder": "z80",
    "id": "handin.swap3",
    "what": "z80bus.pasm:74-75 swapped: `nop             side 1` / `set pins, 0x13  side 1 [5]`",
    "auto": "same sequence of wire values (206 changes); timing only: largest change of one interval 1 clocks (7% of that interval)",
-   "class": "",
-   "note": ""
+   "class": "tolerance",
+   "note": "tolerance. In an I/O read, /IORQ and /RD now fall on the same clock as the T2 rise instead of 1 clock after (CLK high in T2 still 7 clocks); the sheet allows 0 to 75 ns after the rise for /IORQ and 0 to 85 ns for /RD."
   }
  ],
  "not_made": [
@@ -784,8 +784,8 @@
  "total_run": 607,
  "total_rejected": 514,
  "accepted_by_reading": {
-  "ignored": 1,
-  "tolerance": 8,
-  "not yet read": 84
+  "ignored": 8,
+  "tolerance": 79,
+  "weakness": 6
  }
 }

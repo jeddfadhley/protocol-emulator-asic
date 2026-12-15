@@ -1,0 +1,254 @@
+{
+ "decoder": "rgb_led_ws281x",
+ "protocol": "rgb_led_ws281x-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo0 inverted for T = 20 clocks at clock 290790 (inside a 3123-clock run)",
+   "limits": [
+    "low of 31.02 us inside a frame at clock 289239: longer than TL max 1.0 us, not a RESET (> 50 us) ('Data transfer time')",
+    "low of 31.04 us inside a frame at clock 290810: longer than TL max 1.0 us, not a RESET (> 50 us) ('Data transfer time')",
+    "11 frames separated by RESET, want 12 (one per message)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 344,
+    "expected": 344,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 186,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 344,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 268449 moved 12 clocks later (0.6 T, T = 20 clocks)",
+   "limits": [
+    "low of 1.08 us inside a frame at clock 268407: longer than TL max 1.0 us, not a RESET (> 50 us) ('Data transfer time')",
+    "frame #4 bit 767: T0L 1080 ns, spec 700..1000 ns ('Data transfer time')",
+    "frame #4 bit 768: T1H 560 ns, spec 650..950 ns ('Data transfer time')"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 344,
+    "expected": 344,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 344,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 268449 to the end (8256 edges removed or merged)",
+   "limits": [
+    "5 frames separated by RESET, want 12 (one per message)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 172,
+    "expected": 344,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 172,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 172,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value [0, 2]: 255 -> 254",
+   "expected_changed": true,
+   "limits": [
+    "frame #6 bit 23: T0H 800 ns, spec 250..550 ns ('Data transfer time')"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 344,
+    "expected": 344,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 344,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [
+    "12 frames separated by RESET, want 11 (one per message)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 344,
+    "expected": 343,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 344,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "ws2812b.pasm:23 `set pins, 0     [20]`: 20 -> 19",
+   "judge": "rgb_led_ws281x-r5: PASS  (556679 clocks, decoder rgb_led_ws281x)",
+   "seconds": 9.9,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 344,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (16513 changes); timing only: largest change of one interval 1 clocks (5% of that interval)",
+    "max_rel": 0.045454545454545456
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "ws2812b.pasm:34 `set pins, 0     [20]`: 0 -> 1",
+   "judge": "rgb_led_ws281x-r5: FAIL  (559094 clocks, decoder rgb_led_ws281x)  [scenario raised AssertionError('round 5: frame #0: 806 bits, want 936 (24 per pixel); frame #1: 673 bits, want 792 (24 per pixel); fr",
+   "seconds": 10.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 290,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "ws2812b.pasm:26 `out pins, 1     [19]`: 19 -> 20",
+   "judge": "rgb_led_ws281x-r5: PASS  (559444 clocks, decoder rgb_led_ws281x)",
+   "seconds": 10.0,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 344,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (16513 changes); timing only: largest change of one interval 1 clocks (2% of that interval)",
+    "max_rel": 0.025
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "ws2812b.pasm:35-36 swapped: `jmp x--, r_loop` / `set pins, 1     [19]`",
+   "judge": "rgb_led_ws281x-r5: FAIL  (600324 clocks, decoder rgb_led_ws281x)  [scenario raised AssertionError(\"round 5: frame #0 bit 9: T1H 1220 ns, spec 650..950 ns ('Data transfer time'); frame #0 bit 10: T0H 8",
+   "seconds": 10.8,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 344,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 10.0,
+ "judge_line": "rgb_led_ws281x-r5: PASS  (559094 clocks, decoder rgb_led_ws281x)",
+ "judge_export_verdict": "PASS",
+ "expected": 344,
+ "messages": 12,
+ "samples": 559094,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 344,
+   "expected": 344,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 344,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "ws2812b.pasm"
+ ],
+ "wall_s": 53.4
+}

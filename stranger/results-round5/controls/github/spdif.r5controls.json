@@ -1,0 +1,233 @@
+{
+ "decoder": "spdif",
+ "protocol": "spdif-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo0 inverted for T = 8 clocks at clock 130887 (inside a 24-clock run)",
+   "limits": [
+    "subframe 244 (frame 122, left): wrong line level at UI 15620 (preamble, time slot 2); want preamble X, word 0x555555, V=0 U=0 C=0, even parity"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 481,
+    "expected": 481,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 243,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 481,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 130952 moved 5 clocks later (0.6 T, T = 8 clocks)",
+   "limits": [
+    "pulse of 21 clocks at clock 130936 is not 1, 2 or 3 UI (UI = 8.138 clocks)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "why": "decoder raised ValueError(\"invalid literal for int() with base 2: '121010101010101010101010'\")",
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": null,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 243,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [
+     "srd: ValueError: Protocol decoder instance spdif-1: : invalid literal for int() with base 2: '121010101010101010101010'",
+     "ValueError: invalid literal for int() with base 2: '121010101010101010101010'"
+    ],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 1 from clock 130952 to the end (10782 edges removed or merged)",
+   "limits": [
+    "stream has 244.16 subframes, the messages need 482 (each followed by the closing transition)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 243,
+    "expected": 481,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 243,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 243,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value ['frames', 11, 1]: 16777214 -> 16777215",
+   "expected_changed": true,
+   "limits": [
+    "subframe 301 (frame 150, right): wrong line level at UI 19273 (audio bit 0, time slot 4); want preamble Y, word 0xFFFFFF, V=1 U=0 C=0, even parity"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 481,
+    "expected": 481,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 481,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [
+    "subframe 278 (frame 139, left): wrong line level at UI 17805 (audio bit 2, time slot 6); want preamble X, word 0xFFFF52, V=1 U=0 C=0, even parity"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 481,
+    "expected": 439,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 481,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "metronome.pasm:203 `set flag, 0 [7]`: 0 -> 1",
+   "judge": "spdif-r5: FAIL  (the stand-in decoder raised ValueError(\"invalid literal for int() with base 2: '011001001110010010010102'\"); not judged)",
+   "seconds": 6.3,
+   "standin": {
+    "verdict": "FAIL",
+    "why": "spdif-r5: FAIL  (the stand-in decoder raised ValueError(\"invalid literal for int() with base 2: '011001001110010010010102'\"); not judged)"
+   },
+   "no_verdict": true
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "metronome.pasm:74 `set flag, 0 [7]`: 0 -> 1",
+   "judge": "spdif-r5: FAIL  (the stand-in decoder raised ValueError(\"invalid literal for int() with base 2: '111111111111111111111112'\"); not judged)",
+   "seconds": 6.3,
+   "standin": {
+    "verdict": "FAIL",
+    "why": "spdif-r5: FAIL  (the stand-in decoder raised ValueError(\"invalid literal for int() with base 2: '111111111111111111111112'\"); not judged)"
+   },
+   "no_verdict": true
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "metronome.pasm:239 `set flag, 0 [7]`: 7 -> 8",
+   "judge": "spdif-r5: FAIL  (275114 clocks, decoder spdif)  [scenario raised AssertionError('round 5: edge timing deviates 0.96 clocks (0.118 UI) from a uniform UI grid near clock 5743 (at most 0.91 clocks: 0.5 c",
+   "seconds": 6.5,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 481,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "metronome.pasm:306-307 swapped: `set flag, 0 [7]` / `set flag, 0 [8]`",
+   "judge": "spdif-r5: PASS  (275114 clocks, decoder spdif)",
+   "seconds": 6.4,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 481,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (21564 changes); timing only: largest change of one interval 1 clocks (12% of that interval)",
+    "max_rel": 0.125
+   }
+  }
+ ],
+ "judge_s": 6.4,
+ "judge_line": "spdif-r5: PASS  (275114 clocks, decoder spdif)",
+ "judge_export_verdict": "PASS",
+ "expected": 481,
+ "messages": 12,
+ "samples": 275114,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 481,
+   "expected": 481,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 481,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "metronome.pasm",
+  "spdif.pasm"
+ ],
+ "wall_s": 33.2
+}

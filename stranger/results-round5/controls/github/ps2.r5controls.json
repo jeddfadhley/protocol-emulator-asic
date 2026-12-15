@@ -1,0 +1,271 @@
+{
+ "decoder": "ps2",
+ "protocol": "ps2-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uio1 inverted on clocks 1063833-1068631 (around the uio0 edges at 1065432 and 1067032)",
+   "limits": [
+    "@1063833 (21276.7 us): data changes while the clock is low ([AC] Device-to-Host: data is read while clock is low)",
+    "@1068632 (21372.6 us): data changes on the rising clock edge (T2 >= 5 us, [AC] timing table)",
+    "@1081432 (21628.6 us): parity bit wrong: data + parity must have an odd number of 1s ([AC] Device-to-Host)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 57,
+    "expected": 57,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 28,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 57,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uio1 edge at clock 1109832 moved 2401 clocks later (past the next two uio0 edges)",
+   "limits": [
+    "@1112233 (22244.7 us): rising-clock-to-data time T2 0.02 us (>= 5 us, [AC] timing table)",
+    "@1113832 (22276.6 us): data-to-falling-clock time T1 31.98 us (5..25 us, [AC] timing table)",
+    "@1118632 (22372.6 us): parity bit wrong: data + parity must have an odd number of 1s ([AC] Device-to-Host)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 57,
+    "expected": 57,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 29,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 57,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uio0 held at 1 from clock 1065432 to the end (627 edges removed or merged)",
+   "limits": [
+    "@1075832 (21516.6 us): data changes twice in one clock-high phase",
+    "@1079032 (21580.6 us): data changes twice in one clock-high phase",
+    "@1084232 (21684.6 us): data changes twice in one clock-high phase",
+    "@1090632 (21812.6 us): data changes twice in one clock-high phase",
+    "@1093832 (21876.6 us): data changes twice in one clock-high phase",
+    "@1100232 (22004.6 us): data changes twice in one clock-high phase",
+    "@1103432 (22068.6 us): data changes twice in one clock-high phase",
+    "@1106632 (22132.6 us): data changes twice in one clock-high phase",
+    "@1109832 (22196.6 us): data changes twice in one clock-high phase",
+    "@1116232 (22324.6 us): data changes twice in one clock-high phase",
+    "@1121432 (22428.6 us): data changes twice in one clock-high phase",
+    "@1134232 (22684.6 us): data changes twice in one clock-high phase",
+    "@1140632 (22812.6 us): data changes twice in one clock-high phase",
+    "@1147032 (22940.6 us): data changes twice in one clock-high phase",
+    "@1150232 (23004.6 us): data changes twice in one clock-high phase",
+    "@1153432 (23068.6 us): data changes twice in one clock-high phase",
+    "@1158632 (23172.6 us): data changes twice in one clock-high phase",
+    "@1161832 (23236.6 us): data changes twice in one clock-high phase",
+    "@1165032 (23300.6 us): data changes twice in one clock-high phase",
+    "@1168232 (23364.6 us): data changes twice in one clock-high phase"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 28,
+    "expected": 57,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 28,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 28,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value [3]: 133 -> 132",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 57,
+    "expected": 57,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 57,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [
+    "@2375860 (47517.2 us): 57 frames on the wire, 52 bytes in the messages"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 57,
+    "expected": 52,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 57,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "ps2_dev_tx.pasm:17 `pull block              side 0`: 0 -> 1",
+   "judge": "ps2-r5: FAIL  (2375860 clocks, decoder ps2)  [scenario raised AssertionError('round 5: @232 (4.6 us): clock pulled low while the bus is idle (no start bit before it); @5432 (108.6 us): data changes on",
+   "seconds": 30.6,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 57,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "ps2_dev_tx.pasm:32 `nop                     side 1 [7]`: 7 -> 8",
+   "judge": "ps2-r5: PASS  (2387428 clocks, decoder ps2)",
+   "seconds": 31.0,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 57,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (1611 changes); timing only: largest change of one interval 200 clocks (12% of that interval)",
+    "max_rel": 0.125
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "ps2_dev_tx.pasm:18 `set pindirs, 1          side 0 [3]`: 3 -> 2",
+   "judge": "ps2-r5: PASS  (2364495 clocks, decoder ps2)",
+   "seconds": 31.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 57,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (1611 changes); timing only: largest change of one interval 200 clocks (25% of that interval)",
+    "max_rel": 0.25
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "ps2_dev_tx.pasm:29-30 swapped: `nop                     side 1 [7]` / `nop                     side 0 [3]`",
+   "judge": "ps2-r5: FAIL  (2375860 clocks, decoder ps2)  [scenario raised AssertionError('round 5: @37432 (748.6 us): data changes on the rising clock edge (T2 >= 5 us, [AC] timing table); @38232 (764.6 us): cloc",
+   "seconds": 31.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 57,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 31.6,
+ "judge_line": "ps2-r5: PASS  (2375860 clocks, decoder ps2)",
+ "judge_export_verdict": "PASS",
+ "expected": 57,
+ "messages": 12,
+ "samples": 2375860,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 57,
+   "expected": 57,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 57,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "ps2_dev_tx.pasm"
+ ],
+ "wall_s": 160.1
+}

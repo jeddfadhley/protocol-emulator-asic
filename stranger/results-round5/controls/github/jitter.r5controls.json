@@ -1,0 +1,228 @@
+{
+ "decoder": "jitter",
+ "protocol": "jitter-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo1 inverted for T = 2 clocks at clock 84799 (inside a 6-clock run)",
+   "limits": [
+    "62 SIG rising edges, want 61 (one per clock cycle)",
+    "62 SIG falling edges, want 61 (one per clock cycle)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 61,
+    "expected": 61,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 61,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "no uo1 edge with room to move",
+   "not_made": true
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 84816 to the end (61 edges removed or merged)",
+   "limits": [
+    "31 CLK rising edges, want 61 (one per clock cycle)",
+    "31 CLK falling edges, want 61 (one per clock cycle)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 31,
+    "expected": 61,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 31,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 31,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value ['delays', 1]: 2 -> 3",
+   "expected_changed": true,
+   "limits": [
+    "msg 6 cycle at 184997: SIG rises 2 clocks after CLK, want 3",
+    "msg 6 cycle at 184997: SIG falls 2 clocks after CLK, want 3"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 61,
+    "expected": 61,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 61,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [
+    "61 CLK rising edges, want 57 (one per clock cycle)",
+    "61 CLK falling edges, want 57 (one per clock cycle)",
+    "61 SIG rising edges, want 57 (one per clock cycle)",
+    "61 SIG falling edges, want 57 (one per clock cycle)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 61,
+    "expected": 57,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 61,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "clk.pasm:24 `in x, 1           side 0`: 1 -> 2",
+   "judge": "jitter-r5: FAIL  (3413734 clocks, decoder jitter)  [scenario raised AssertionError('round 5: 50 SIG rising edges, want 61 (one per clock cycle); 50 SIG falling edges, want 61 (one per clock cycle)')]",
+   "seconds": 169.7,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 50,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "sig0.pasm:47 `out null, 13`: 13 -> 14",
+   "judge": "jitter-r5: FAIL  (1238214 clocks, decoder jitter)  [scenario raised AssertionError('round 5: 58 SIG rising edges, want 61 (one per clock cycle); 58 SIG falling edges, want 61 (one per clock cycle)')]",
+   "seconds": 62.9,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 58,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "clk.pasm:134 `GBK2: set x, 5        side 0`: 0 -> 1",
+   "judge": "jitter-r5: FAIL  (1229932 clocks, decoder jitter)  [scenario raised AssertionError('round 5: 64 CLK rising edges, want 61 (one per clock cycle); 64 CLK falling edges, want 61 (one per clock cycle)')]",
+   "seconds": 61.7,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 61,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "clk.pasm:135-136 swapped: `mov x, ~x         side 0` / `jmp GBL           side 0`",
+   "judge": "jitter-r5: FAIL  (1151745 clocks, decoder jitter)  [scenario raised AssertionError('round 5: msg 8 end at 688241: next burst after 421854 clocks, want >= 500000')]",
+   "seconds": 58.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 61,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 62.3,
+ "judge_line": "jitter-r5: PASS  (1229932 clocks, decoder jitter)",
+ "judge_export_verdict": "PASS",
+ "expected": 61,
+ "messages": 12,
+ "samples": 1229932,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 61,
+   "expected": 61,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 61,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "clk.pasm",
+  "sig0.pasm",
+  "sig1.pasm"
+ ],
+ "wall_s": 418.9
+}
