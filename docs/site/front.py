@@ -72,13 +72,14 @@ def stat(big, say, sub=""):
 
 def scorecard_html(compact=False):
     """The five-number scorecard (sitenums.SCORECARD), the same block on the landing and judges pages and, as markdown,
-    in README.md and docs/judges.md. Each number keeps its basis in the muted line under it; the landing (compact) drops it."""
+    in README.md and docs/judges.md. Each number keeps its basis in the muted line under it; the landing (compact) drops it,
+    and drops the entries marked landing=False."""
     def card(e):
         ev = f'<a href="{REPO}/blob/{REV}/{e["link"]}">Evidence →</a>'
         tail = (f'<p class="say">{escape(e["say"])} {ev}</p>' if compact else
                 f'<p class="say">{escape(e["say"])}</p><p class="basis">{escape(e["basis"])} {ev}</p>')
         return f'<div class="stat"><p class="lab">{escape(e["head"])}</p><p class="big">{t(e["key"], e["big"])}</p>{tail}</div>'
-    items = "".join(card(e) for e in SCORECARD)
+    items = "".join(card(e) for e in SCORECARD if not compact or e.get("landing", True))
     return f'<section class="scoreline scorecard" id="scorecard" aria-label="Scorecard">{items}</section>'
 
 
@@ -426,7 +427,7 @@ def verification_page(render):
     hook = scrolly("ladder", '<figure class="hook"><img src="figures/wu-ladder.svg" width="800" height="200" alt="Five steps left to right: model, RTL, '
                    'gates, layout and board, each checked against the one before">'
                    '</figure>' + phone_flow(LADDER, "ladder"))
-    hook += '<p class="judges-link"><a href="writeup.html#check-it-yourself">Try the five checks</a></p>'
+    hook += '<p class="judges-link"><a href="writeup.html#check-it-yourself">Try the six checks</a></p>'
     return doc("Verification", "How the chip was checked, what each check shows, and what it does not.", hook,
                [("evidence", "What each check shows"), ("guarantee", "Which programs carry the guarantee"), ("on-the-board", "On the FPGA board"), ("the-chip", "The chip"), ("limits", "Limits")],
             chapter("evidence", "What each check shows", '<span id="timing-proof"></span>' + evidence_table())

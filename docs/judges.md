@@ -25,7 +25,7 @@ The table compares the results with predictions I published before each test.
 | [Round 5](../stranger/ROUND5-RESULTS.md) | Transmitters for all 68 sigrok decoders | 65 of 68 | 50 |
 | [Receive test](../stranger/RECEIVE-RESULTS.md) | Receivers for 8 randomly chosen decoders | 8 of 8 | 3 |
 | [Different AI family](../stranger/XVENDOR-RESULTS.md) | Receivers in the larger of two phases | 29 of 30 | 17 |
-| [Invented protocols](../stranger/INVENTED-RESULTS.md) | Programs for protocols invented for the test | 27 of 30 | 21 |
+| [Invented protocols](../stranger/INVENTED-RESULTS.md) | Programs for protocols invented for the test | Claude 27 of 30, GPT 23 of 30 | 21 and 19 |
 
 ![A grid of 68 squares, one per sigrok logic decoder, in alphabetical order. 65 are filled: they passed every judge in Round 5 with no host help. spi and wiegand have dashed pink outlines: they passed on the model but failed on the RTL, whose bench skipped the reset strap. avr_pdi has a dashed lavender outline: it passed with host help, so it is not counted](figures/wu-round5-68.svg)
 *Round 5, one square per decoder. The three dashed squares failed one check or needed help from the computer.*
@@ -51,9 +51,7 @@ In simulation, programs for [64 real-world protocols](protocol-coverage.md) pass
 ![A dark text-editor window holding the word Chronium in ASCII art, a drawing of a chip labelled CHRONIUM v5, IHP 130 nm, 0x5045, and two lines: Typed by Chronium, acting as a USB keyboard. Low speed USB, bit by bit, at 50 MHz. Hello, Mac!](media/board/usb-keyboard-mac-textedit.png) ![The bench: the Basys 3 FPGA board on a desk, wired through a breadboard to a USB-C plug with bare wires that goes into the Mac behind it](media/board/usb-keyboard-mac-poster.jpg)
 *What Chronium [typed into a Mac](media/board/usb-keyboard-mac.mp4) as a USB keyboard, and the bench. The board drives the USB data wires at low speed, 1.5 Mbit/s.*
 
-The board also ran transmitters from earlier blind tests. Some ran out of data mid-message while waiting for the computer. In Round 6, a decoder could read signals from 19 of 37 transmitters. In Round 7c, independent decoders read signals from 21 of 37. A partial rerun in Round 7d raised the total to 27 of 37.
-
-In [Round 8](../stranger/ROUND6B-RESULTS.md), shared memory fed the transmitters directly. Both decoders read the signals from 36 of 37 transmitters and agreed on every result.
+The board also replayed transmitters from earlier blind tests. Waiting on the computer, some ran out of data mid-message: in Round 7c, 21 of 37 decoded. Once the chip’s own memory fed the data, in [Round 8](../stranger/ROUND6B-RESULTS.md), 36 of 37 did.
 
 ## 3. What the architecture makes possible
 
@@ -88,9 +86,9 @@ The records below show how the agents checked each claim.
 
 ## Limits
 
-- **No silicon.** No chip has been made, so all results come from simulation or an FPGA running the same design.
+- **No silicon.** No chip has been made, so results come from simulation or the design on an FPGA, with FPGA memories in place of the chip’s.
 - **AI independence.** One AI family set the blind tasks, wrote the programs and judged its own work. A different family joined only in later rounds.
-- **Missed errors.** The checks [rejected 514 of 607](../stranger/ROUND5-CONTROLS-RESULTS.md) deliberately faulty examples. Six kinds of incorrect signal passed every check.
+- **Missed errors.** The checks [rejected 514 of 607](../stranger/ROUND5-CONTROLS-RESULTS.md) deliberately faulty examples. Six incorrect signals passed every check.
 - **Board tests.** Round 8 counts separately and reused programs whose authors could read the decoder code.
 - **PS/2 remains a FAIL.** The first counted run failed and the passing rerun fixed only one of two faults.
 - **Timing proof.** Each proof covers one program in one configuration. The timing tool that selects those programs has been tested but remains unproved.

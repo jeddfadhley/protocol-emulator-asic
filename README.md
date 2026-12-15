@@ -14,7 +14,7 @@ Most protocols are defined by their timing. The other end reads the wire at set 
 | **67 of 68** | Catalogue coverage. Of sigrok's 68 logic-level decoders, 67 accepted a transmitter written by a fresh AI agent. The chip already had programs for 18. | Five rounds summed, on the Python model, decoder source visible. 60 passed first time, 7 on a second attempt. New decoders: 49 of 50, 46 of 50 on the RTL. The 68th needed a rig fix and is not counted. [Evidence](docs/verification.md#blind-tests-rounds-and-counts) |
 | **72 programs** | Programs shipped. The firmware covers 27 protocols. Each protocol is a program, not a circuit. | Files in sw/programs: 68 full programs and 4 shortened variants. 48 of them drive pins. [Evidence](docs/new-protocols.md#every-program-with-its-size) |
 | **9 of 9** | Real devices. On an FPGA board, not the chip, Chronium exchanged data with real devices in all nine brief protocols. | PS/2's result of record is a FAIL; its pass came on a partly allowed rerun. JTAG passed after a host-tool change. Ethernet's peer ran our firmware over logic wires. The host did CAN CRC, stuffing, USB descriptors and Ethernet framing. [Evidence](docs/lab-2026-12-14.md) |
-| **17 of 48** | Timing guarantee. In 17 of the 48 programs that drive pins, an unproved tool finds data cannot move a pin change. | A solver proves the pad rule and 17 of 17 programs end to end, 8 in a declared follow-up with proved helpers. A declared model run checked each configuration's timing class and did not fully exercise 6 of 73. [Evidence](README.md#pin-timing-is-fixed-by-the-program) |
+| **17 of 48** | Timing guarantee. 17 programs proved end to end: for 17 of the 48 that drive pins, a solver proves data cannot move a pin change. | An unproved tool picks the 17. A solver also proves the pad rule. 8 proofs came in a declared follow-up with proved helpers. A declared model run checked each configuration's timing class and did not fully exercise 6 of 73. [Evidence](README.md#pin-timing-is-fixed-by-the-program) |
 <!-- scorecard slots, filled only when merged: board-all -->
 <!-- scorecard:end -->
 
@@ -110,7 +110,7 @@ The competition FAQ says "Tiny Tapeout has confirmed 60 MHz is OK" ([FAQ](https:
 1. In the browser, no install: the [playground's UART example](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html#uart).
 2. On a laptop with Python 3 only: `(cd sw && python3 -m pemu.asm programs/uart_tx.pasm)` prints the 6 program words; `(cd sw && python3 hello_uart.py)` runs them on the cycle-exact model and decodes `Hi` from `uo_out[4]` ([sw/hello_uart.py](sw/hello_uart.py)).
 3. On the Tiny Tapeout demo board: [docs/tt-demoboard.md](docs/tt-demoboard.md), then `import chronium; chronium.hello()`.
-4. Five quick checks with one command each, what to expect and how long each takes (about 5 minutes in all): [Check it yourself](docs/writeup.md#check-it-yourself). One of them reruns a protocol a fresh agent wrote blind, from the repository root: `python3 stranger/judge.py maple_bus`.
+4. Six quick checks with one command each, what to expect and how long each takes (about 5 minutes in all): [Check it yourself](docs/writeup.md#check-it-yourself). One of them reruns a protocol a fresh agent wrote blind, from the repository root: `python3 stranger/judge.py maple_bus`.
 
 ## Reproduce
 

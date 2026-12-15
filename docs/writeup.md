@@ -98,7 +98,7 @@ The proofs cover UART transmit and, on the second attempt, the SPI controller. T
 
 ## Measured on an FPGA board
 
-Chronium hasn’t been fabricated. On a Basys 3 FPGA board, the same design exchanged data with real devices over all nine competition protocols.
+Chronium hasn’t been fabricated. A Basys 3 FPGA board ran the same RTL, with the FPGA’s memories standing in for the chip’s. It exchanged data with real devices over all nine competition protocols.
 
 ![A dark text-editor window holding the word Chronium in ASCII art, a drawing of a chip labelled CHRONIUM v5, IHP 130 nm, 0x5045, and two lines: Typed by Chronium, acting as a USB keyboard. Low speed USB, bit by bit, at 50 MHz. Hello, Mac!](media/board/usb-keyboard-mac-textedit.png)
 
@@ -171,7 +171,7 @@ Run these commands from the repository root in the [Codespace](https://codespace
 | --- | --- | --- |
 | 1. UART | `(cd sw && python3 hello_uart.py)` | `Hi` |
 | 2. Engine proof | `./reproduce.sh --only ni` | `PASS  both theorems proved (unbounded), 17/17` negative checks refuted |
-| 3. Clock comparison (`./reproduce.sh --only cosim -j4`) | [CI](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48377560550) | Pins match, 1,000 runs × 20,000 clocks |
+| 3. Clock comparison | `./reproduce.sh --only cosim -j4` | Pins match, 1,000 runs × 20,000 clocks in [CI](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48377560550) |
 | 4. Earlier Maple Bus judge, a decoder check | `python3 stranger/judge.py maple_bus` | `maple_bus: PASS  (29032 clocks, decoder maple_bus)` |
 | 5. Decoders | `./reproduce.sh --only sigrok` | `PASS  28/28 checks pass` |
 | 6. UART timing | `(cd sw && python3 -m pemu.asm --timing programs/uart_tx.pasm)` | `not flagged (X = 7): data cannot move a pin write to another tick` |
