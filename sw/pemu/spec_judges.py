@@ -5,7 +5,7 @@ sigrok's decoders are lenient: "decoded" is not "conformant". This tool
 gives each of the 48 shipped programs that write a pin (the list the timing
 tool's `writes_pins` gives, sw/tests/TIMING-ALL72.md) one of three verdicts:
 
-  within   every checked limit holds at the shipped settings (50 MHz);
+  within   every checked limit holds in every configuration we document or test (50 MHz);
   OUT      at least one checked limit is broken (by how much is listed);
   N/A      no public timing specification governs the waveform, or none we
            could read in a primary or reputable source (reason listed).
@@ -260,7 +260,7 @@ class Judge:
     limits: list
     run: object                 # clock -> (config text, {param: [values]})
     control: tuple = None       # (perturbation fn, {params that must fail})
-    shipped: bool = True        # False: a setting the programs do not ship in (shown, not counted)
+    shipped: bool = True        # counted in the verdict (every documented or tested configuration is)
     origin: str = "new"         # "audit" (pemu.spec_audit) or "new"
     notes: str = ""
 
@@ -334,7 +334,7 @@ def _add_audit_judges():
         for c in p["cases"]:
             if c.proposed or c.program not in PIN_PROGRAMS or CLOCK not in c.clocks:
                 continue
-            shipped = not (key == "modbus" and "DMA" in c.setting)
+            shipped = True        # every documented configuration counts (the Modbus DMA frame too)
             control = ctl.get((c.program, c.setting))
             JUDGES.append(Judge(c.program, c.setting, p["title"], p["spec"], list(c.limits), c.run,
                                 control, shipped, "audit", p["notes"]))
@@ -1083,8 +1083,8 @@ def fmt(x, unit):
 
 
 def summary_line(within, out, na):
-    return (f"{len(within)} of {len(PIN_PROGRAMS)} pin-driving programs meet every checked limit at "
-            f"the shipped settings (50 MHz); {len(out)} {'violates' if len(out) == 1 else 'violate'} at least one "
+    return (f"{len(within)} of {len(PIN_PROGRAMS)} pin-driving programs meet every checked limit in "
+            f"every configuration we document or test (50 MHz); {len(out)} {'violates' if len(out) == 1 else 'violate'} at least one "
             f"({', '.join(out) if out else 'none'}); {len(na)} have no public timing specification "
             f"we could verify.")
 
@@ -1098,9 +1098,11 @@ FINDINGS = {
         "but the DMT tolerance is not met. No CLKDIV fixes it: the pixel is a whole number of chip "
         "clocks, so at 2 clocks a pixel it needs a chip clock of 50.10 to 50.60 MHz."),
     ("uart_tx", "stop bits (no parity)"): (
-        "Not a shipped setting. uart_tx makes 8N1 characters. A Modbus RTU frame sent by DMA "
-        "without host pacing has 1 stop bit where Modbus asks for 2 without parity. The shipped "
-        "Modbus check paces the characters and passes. See spec-audit.md."),
+        "uart_tx makes 8N1 characters. A Modbus RTU frame sent by DMA without host pacing has 1 stop "
+        "bit where Modbus asks for 2 without parity. The host-paced Modbus case (the stacked check) "
+        "passes. The proposed uart_tx_8n2 in spec-audit.md fixes the DMA case. A program counts "
+        "as within only if every configuration we document or test for it is, so uart_tx counts "
+        "as violating."),
 }
 
 
@@ -1113,8 +1115,9 @@ def write_doc(results, path):
       "[`sw/pemu/spec_judges.py`](../sw/pemu/spec_judges.py). Do not edit by hand.\n")
     w("sigrok's decoders are lenient, so a decoded frame is not a conformant one. This page "
       "judges each of the 48 shipped programs that drive pins against the timing limits its "
-      "protocol publishes. Each program runs on the cycle-exact Python model at its shipped "
-      "settings (50 MHz). The tool measures every limited parameter from the pin trace, as min "
+      "protocol publishes. Each program runs on the cycle-exact Python model at 50 MHz, in every "
+      "configuration we document or test for it. A program counts as within only if all of them "
+      "are. The tool measures every limited parameter from the pin trace, as min "
       "and max over a scenario. Each limit names its document and section. Most judges come from "
       "the [spec audit](spec-audit.md). This page adds the programs the audit did not cover.\n")
     w(f"**Summary: {summary_line(within, out, na)}**\n")
@@ -1161,12 +1164,12 @@ def write_doc(results, path):
     if not viol:
         w("None.\n")
     else:
-        w("| Program | Setting | Parameter | Limit | Measured worst | Exceeds by | Shipped setting | Source |")
-        w("|---|---|---|---|---|---|---|---|")
+        w("| Program | Setting | Parameter | Limit | Measured worst | Exceeds by | Source |")
+        w("|---|---|---|---|---|---|---|")
         for j, r in viol:
             w(f"| `{j.program}` | {j.setting} | {r.limit.param} | {sa.limit_text(r.limit)} | "
               f"{fmt(r.worst, r.limit.unit)} | {fmt(-r.margin, r.limit.unit)} {r.limit.unit} | "
-              f"{'yes' if j.shipped else 'no'} | {r.limit.doc}, {r.limit.where} |")
+              f"{r.limit.doc}, {r.limit.where} |")
         w("")
     seen = set()
     for j, r in viol:
