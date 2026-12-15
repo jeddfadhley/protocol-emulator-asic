@@ -204,3 +204,7 @@ relays agree.
 - **Result of record.** The rerun is judge 2's result of record. Every outcome,
   FAIL included, is published in ROUND5-RESULTS.md. The headline rule is the
   sealed one (judges 1 + 2 + 3 + 4, no host help, no breach).
+- **Rerun dispatched** at 04:38:56Z on 15 Dec, after this section was pushed
+  (`47a15c70`, 04:38:49Z): sigrok.yaml `set=round5` run
+  [49464691117](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49464691117)
+  on `47a15c70`.
