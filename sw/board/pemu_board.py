@@ -6,7 +6,8 @@ pemu_demos.py to the board, then:
 
     >>> import pemu_board
     >>> pemu_board.selftest()          # on-chip UART loopback, no wiring needed
-    >>> pemu_board.bringup()           # every on-chip self-test (day one)
+    >>> pemu_board.bringup()           # day one: the fault-isolation ladder
+    >>> pemu_board.bringup(max_mhz=66) # ... and a clock sweep up to 66 MHz
     >>> link = pemu_board.TTBoardSpi()  # chronium.Board: select, reset, 50 MHz
     >>> chip = pemu_board.Pemu(link)
     >>> chip.uart_print("Hello from Chronium\\r\\n")
@@ -483,42 +484,218 @@ def selftest(link=None):
     return ok
 
 
-def bringup(link=None, clocks_hz=None):
-    """Day one with real silicon: every on-chip self-test, no wiring needed.
+# ----- bring-up: a fault-isolation ladder (day one with silicon) -----
 
-    Pass clocks_hz=(50_000_000, 66_000_000) to run the tests at both
-    frequencies on the demo board. Each clock must divide the system clock
-    evenly into equal high and low times. Returns {clock: {test: passed}},
-    where passed is None for a test that was SKIPPED: USB and Ethernet need
-    sw/pemu/usb.py and sw/pemu/eth.py copied to the board as pemu_usb.py and
-    pemu_eth.py. A run with a skipped test never prints ALL PASSED."""
+CHIP_VERSION = 0x0005          # src/pe_core.v: CHIP_ID 0x5045, VERSION 0x0005
+A_IMEM_SEL, A_IMEM_PAGE = 0x70, 0x71
+RAM_WORDS = 1024               # the v5 packet RAM (FEATURES[7:6] = 0)
+SWEEP_MHZ = (25, 50, 55, 60, 66)
+
+
+class StageFail(Exception):
+    """A ladder stage failed: str() is what was seen, .hint what to check."""
+
+    def __init__(self, what, hint):
+        Exception.__init__(self, what)
+        self.hint = hint
+
+
+def _stage_id(chip):
+    ident, ver = chip.read(A_ID), chip.read(A_VERSION)
+    if ident == chronium.CHIP_ID and ver == CHIP_VERSION:
+        return "ID %#06x, VERSION %#06x" % (ident, ver)
+    if ident in (0, 0xFFFF):
+        hint = ("MISO (uo_out[7]) stuck %s: is the design selected, the clock running, "
+                "reset released?" % ("low" if ident == 0 else "high"))
+    elif ident == chronium.CHIP_ID:
+        hint = "ID right but VERSION wrong: a different revision of the design"
+    else:
+        hint = "ID garbled: SPI bits slipping (SCK at most clk/8, mode 0) or ui_in DIP switches on"
+    raise StageFail("ID %#06x VERSION %#06x, expected %#06x %#06x"
+                    % (ident, ver, chronium.CHIP_ID, CHIP_VERSION), hint)
+
+
+def _stage_regs(chip):
+    """X and Y of all three engines (stopped): plain 16-bit R/W registers.
+    Every engine gets a different value, so a BANK or address decode that
+    aliases two engines shows up."""
+    chip.reset_state(0)
+    for p in (0x0000, 0xFFFF, 0xA5A5, 0x5A5A):
+        vals = [(p ^ 0x0101 * (e + 1)) & 0xFFFF for e in range(chronium.ENGINES)]
+        for e in range(chronium.ENGINES):
+            chip.reg_write(e, 0x9, vals[e], ~vals[e] & 0xFFFF)
+        for e in range(chronium.ENGINES):
+            got = (chip.reg_read(e, 0x9), chip.reg_read(e, 0xA))
+            if got != (vals[e], ~vals[e] & 0xFFFF):
+                other = [k for k in range(chronium.ENGINES) if k != e and got[0] == vals[k]]
+                raise StageFail("engine %d X/Y read %#06x/%#06x, wrote %#06x/%#06x"
+                                % (e, got[0], got[1], vals[e], ~vals[e] & 0xFFFF),
+                                "engine %d's registers alias engine %d's: BANK (0x78) or the "
+                                "engine address decode" % (e, other[0]) if other else
+                                "reads work but writes do not stick: MOSI (ui_in[6]) or "
+                                "the write framing")
+    return "X/Y of engines 0-2, 4 patterns"
+
+
+def _stage_ram(chip):
+    """Every packet RAM word with 0x0000, 0xFFFF, 0xAAAA, 0x5555 and its own
+    address: write all, then read all back."""
+    chip.reset_state(0)                    # no DMA channel may touch the RAM
+    for pat in (0x0000, 0xFFFF, 0xAAAA, 0x5555, None):
+        words = [i if pat is None else pat for i in range(RAM_WORDS)]
+        chip.ram_write(0, words)
+        got = chip.ram_read(0, RAM_WORDS)
+        for a in range(RAM_WORDS):
+            if got[a] != words[a]:
+                diff = got[a] ^ words[a]
+                bits = [b for b in range(16) if diff >> b & 1]
+                hint = ("data bit %s wrong at every word: a stuck SRAM data bit"
+                        % ",".join(str(b) for b in bits) if pat is not None and
+                        all(g ^ w == diff for g, w in zip(got, words)) else
+                        "address pattern only: RAM_ADDR or SRAM address aliasing"
+                        if pat is None else "SRAM cell(s) or bit(s) %r" % bits)
+                raise StageFail("word %#05x wrote %#06x read %#06x (pattern %s)"
+                                % (a, words[a], got[a], "address" if pat is None else "%#06x" % pat),
+                                hint)
+    return "%d words x 5 patterns" % RAM_WORDS
+
+
+def _probe(e):
+    """Stage 4's program for engine e and the word it pushes. Assembled with
+    sw/pemu/asm.py (sw/tests/test_bringup_ladder.py checks the words):
+        set x, 21+e ; in x, 5 ; set y, 10+e ; in y, 5 ; push ; stop: jmp stop"""
+    a, b = 21 + e, 10 + e
+    return [0xE020 | a, 0x4025, 0xE040 | b, 0x4045, 0x8020, 0x0005], a << 5 | b
+
+
+def _stage_imem(chip):
+    """IMEM is write-only, so check it by running it: each engine gets its
+    own program (IMEM_SEL = that engine alone), all three run, and each must
+    push its own word and stop at the last instruction."""
+    chip.reset_state(0)
+    chip.write(A_IMEM_PAGE, 0)
+    try:
+        for e in range(chronium.ENGINES):
+            chip.write(A_IMEM_SEL, 1 << e)
+            chip.write(0x00, *_probe(e)[0])
+            chip.reg_write(e, 0x0, 0, 0xFC00)  # CLKDIV 0, PROG: origin 0
+            chip.reg_write(e, 0x4, 0)          # SHIFT: shift left, no autopush
+            chip.reg_write(e, 0x6, 0)          # TRAP
+        chip.start(7)
+        for e in range(chronium.ENGINES):
+            want = _probe(e)[1]
+            got = chip.pop(e)
+            pc = chip.status(e) & 0x1F
+            if got != want or pc != 5:
+                raise StageFail("engine %d pushed %s (expected %#05x), PC %d (expected 5)"
+                                % (e, "nothing" if got is None else "%#05x" % got, want, pc),
+                                "engine %d does not run: CTRL/CTRL2 or its IMEM SRAM" % e
+                                if got is None else "engine %d ran the wrong code: IMEM data "
+                                "bits, or IMEM_SEL (0x70) writing other engines' memory" % e)
+    finally:
+        chip.reset_state(0)
+        chip.write(A_IMEM_SEL, 3)              # the reset value
+    return "engines 0-2 ran their own program"
+
+
+LADDER = (("SPI link + ID/VERSION", _stage_id), ("register write/readback", _stage_regs),
+          ("packet RAM", _stage_ram), ("instruction memory", _stage_imem))
+
+
+def _selftests(quick=False):
+    """Stage 5: (name, test or None when SKIPPED)."""
+    if quick:
+        return [("UART loopback", selftest)]
+    return [("UART loopback", selftest), ("record/replay", replay_selftest),
+            ("USB", usb_selftest if usb else None), ("Ethernet", eth_selftest if eth else None)]
+
+
+def _ladder(link, quick=False):
+    """Stages 1-5 in order; stop at the first FAIL. -> {stage: passed},
+    with None for a SKIPPED self-test. quick: only the UART self-test."""
+    chip = Pemu(link)
+    row = {}
+    stages = [(n, fn, None) for n, fn in LADDER]
+    stages += [(n, None, fn) for n, fn in _selftests(quick)]
+    for k, (name, stage, test) in enumerate(stages):
+        num = "%d" % (k + 1) if k < 4 else "5" + "abcd"[k - 4]
+        label = "Stage %s %s:" % (num, name)
+        if stage is None and test is None:
+            print(label, "SKIPPED: copy sw/pemu/%s.py to the board as pemu_%s.py"
+                  % (("usb",) * 2 if name == "USB" else ("eth",) * 2))
+            row[name] = None
+            continue
+        try:
+            if stage is not None:
+                detail, ok, hint = stage(chip), True, None
+            else:
+                ok = bool(test(link))
+                detail, hint = "", ("stages 1-4 passed, so the link, RAM and IMEM work: "
+                                    "suspect engine logic or loopback (CTRL[2])")
+        except StageFail as e:
+            detail, ok, hint = str(e), False, e.hint
+        except Exception as e:  # a dead chip must not hang the ladder
+            detail, ok, hint = repr(e), False, "the stage raised: check the line above"
+        row[name] = ok
+        if ok:
+            print(label, "PASS", "(%s)" % detail if detail else "")
+        else:
+            print(label, "FAIL", detail)
+        if not ok:
+            print("  Hint:", hint)
+            break
+    return row
+
+
+def bringup(link=None, max_mhz=None, clocks_hz=None):
+    """Day one with real silicon: a fault-isolation ladder, no wiring needed.
+
+    1 SPI link + ID/VERSION, 2 register write/readback, 3 packet RAM (all
+    1,024 words, 5 patterns), 4 instruction memory (a program per engine),
+    5 on-chip self-tests (UART loopback, record/replay, USB, Ethernet).
+    Each stage prints PASS or FAIL, and the ladder stops at the first FAIL
+    with a hint. Stage 6, a clock sweep, runs stages 1-5a again at each
+    clock in SWEEP_MHZ up to `max_mhz` (or at `clocks_hz`), on the demo
+    board only (it needs the SDK's clock); a clock the board cannot make
+    with an exact 50% duty is SKIPPED. Returns {clock: {stage: passed}}:
+    None is the default clock; passed is None for a SKIPPED stage."""
     link = link or TTBoardSpi()
-    tests = (("UART", selftest), ("record/replay", replay_selftest),
-             ("USB", usb_selftest), ("Ethernet", eth_selftest))
-    results = {}
-    for hz in (clocks_hz or [None]):
-        if hz is not None:
-            chronium.start_clock(link.tt, hz)
-        row = {}
-        for name, test in tests:
-            if (name == "USB" and usb is None) or (name == "Ethernet" and eth is None):
-                print(name, "SKIPPED: copy sw/pemu/%s.py to the board as pemu_%s.py"
-                      % (("usb", "usb") if name == "USB" else ("eth", "eth")))
-                row[name] = None
-                continue
+    print("Chronium bring-up")
+    row = _ladder(link)
+    results = {None: row}
+    failed = [k for k, v in row.items() if v is False]
+    skipped = [k for k, v in row.items() if v is None]
+    print("Chronium bring-up", "FAILED at %s" % failed[0] if failed else
+          "PASSED, but SKIPPED: %s" % ", ".join(skipped) if skipped else "ALL PASSED")
+    sweep = list(clocks_hz or [m * 1000000 for m in SWEEP_MHZ if max_mhz and m <= max_mhz])
+    if not sweep or failed:
+        print("Stage 6 clock sweep: SKIPPED (%s)" % ("fix the failure above first" if failed
+              else "pass max_mhz=66 on the demo board to run it"))
+        return results
+    if not hasattr(link, "tt") or not hasattr(link, "select"):
+        print("Stage 6 clock sweep: SKIPPED (this link has no board clock)")
+        return results
+    old_hz, good = link.clock_hz, []
+    try:
+        for hz in sweep:
+            link.clock_hz = hz
             try:
-                row[name] = bool(test(link))
-            except Exception as e:  # a dead chip must not stop the sweep
-                print(name, "raised", repr(e))
-                row[name] = False
-        results[hz] = row
-        failed = [k for k, v in row.items() if v is False]
-        skipped = [k for k, v in row.items() if v is None]
-        print("Chronium bring-up", "at %.1f MHz" % (hz / 1e6) if hz else "",
-              "FAILED: %r" % row if failed else
-              "PASSED, but SKIPPED: %s" % ", ".join(skipped) if skipped else "ALL PASSED")
-    if clocks_hz:
-        good = [hz for hz, row in results.items() if all(v is not False for v in row.values())]
-        print("Highest clock with every test passing: %s" %
-              ("%.1f MHz" % (max(good) / 1e6) if good else "none"))
+                link.select()                  # reset, then the new clock
+            except ValueError as e:
+                print("Stage 6 at %.1f MHz: SKIPPED (%s)" % (hz / 1e6, e))
+                results[hz] = None
+                continue
+            print("Stage 6 at %.1f MHz:" % (hz / 1e6))
+            r = _ladder(link, quick=True)
+            results[hz] = r
+            if all(v is not False for v in r.values()):
+                good.append(hz)
+            else:
+                break                          # stop at the first failing clock
+    finally:
+        link.clock_hz = old_hz
+        link.select()
+    print("Stage 6 clock sweep:", "PASS up to %.1f MHz" % (max(good) / 1e6) if good
+          else "FAIL at every clock tried")
     return results
+
