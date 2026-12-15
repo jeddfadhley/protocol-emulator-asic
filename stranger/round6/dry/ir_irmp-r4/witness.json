@@ -1,0 +1,56 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Round 6 dry run: ir_irmp-r4",
+ "summary": "stranger/ir_irmp-r4/attempt.py unchanged (0c807580), seed ir_irmp-r4:21daf858988d10d9ccf2406bf2dec7e2380bffc451e048c8e88f541ea659245e; dry run: reference model behind ModelSerial, sampled as the XIAO samples",
+ "folder": "stranger/round6/dry/ir_irmp-r4",
+ "ledger": {
+  "attempt": "stranger/ir_irmp-r4",
+  "attempt_ref": "0c807580",
+  "seed": "ir_irmp-r4:21daf858988d10d9ccf2406bf2dec7e2380bffc451e048c8e88f541ea659245e",
+  "decoder": "ir_irmp",
+  "capture": "stream 5 MHz, 434521 samples, XIAO GP0-GP3 = D2-D5",
+  "wiring": "D2<-pin 0",
+  "source": "dry run: reference model behind ModelSerial, sampled as the XIAO samples"
+ },
+ "commands": [
+  "python3 sw/board/round6.py dry ir_irmp-r4"
+ ],
+ "captures": [
+  {
+   "file": "captures/ir_irmp-r4.sr",
+   "P": "ir_irmp:ir=uio0:polarity=active-low",
+   "A": "ir_irmp",
+   "classes": [
+    "*=packet"
+   ],
+   "want": [
+    "Protocol: NEC (2), Address 0x7806, Command: 0x0022, Flags: -",
+    "Protocol: NEC (2), Address 0xc5e4, Command: 0x0048, Flags: -",
+    "Protocol: NEC (2), Address 0x81c8, Command: 0x0044, Flags: -",
+    "Protocol: NEC (2), Address 0xfba2, Command: 0x001d, Flags: -",
+    "Protocol: NEC (2), Address 0xdc07, Command: 0x00d3, Flags: -",
+    "Protocol: NEC (2), Address 0x0351, Command: 0x003b, Flags: -",
+    "Protocol: NEC (2), Address 0xea06, Command: 0x00bb, Flags: -",
+    "Protocol: NEC (2), Address 0x4dd8, Command: 0x00d8, Flags: -"
+   ],
+   "warnings": 0,
+   "decode": "decode/ir_irmp-r4.txt",
+   "note": "judged trace: raw captures/raw/ir_irmp-r4.sr cut and mapped by sw/board/round6.py; decoder samplerate 200000; recorded decode from the stand-in",
+   "verdict": "PASS",
+   "got": [
+    "Protocol: NEC (2), Address 0x7806, Command: 0x0022, Flags: -",
+    "Protocol: NEC (2), Address 0xc5e4, Command: 0x0048, Flags: -",
+    "Protocol: NEC (2), Address 0x81c8, Command: 0x0044, Flags: -",
+    "Protocol: NEC (2), Address 0xfba2, Command: 0x001d, Flags: -",
+    "Protocol: NEC (2), Address 0xdc07, Command: 0x00d3, Flags: -",
+    "Protocol: NEC (2), Address 0x0351, Command: 0x003b, Flags: -",
+    "Protocol: NEC (2), Address 0xea06, Command: 0x00bb, Flags: -",
+    "Protocol: NEC (2), Address 0x4dd8, Command: 0x00d8, Flags: -"
+   ],
+   "warnings_seen": 0
+  }
+ ],
+ "limits": [],
+ "notes": [],
+ "verdict": "PASS"
+}
