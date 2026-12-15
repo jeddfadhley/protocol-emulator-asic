@@ -1,0 +1,114 @@
+{
+ "decoders": 8,
+ "clean_pass": 8,
+ "kinds": {
+  "wire": {
+   "run": 24,
+   "rejected": 24,
+   "not_made": 0,
+   "rejected_by_every_judge": 24
+  },
+  "message": {
+   "run": 15,
+   "rejected": 15,
+   "not_made": 1,
+   "rejected_by_every_judge": 15
+  },
+  "handin": {
+   "run": 32,
+   "rejected": 23,
+   "not_made": 0,
+   "rejected_by_every_judge": 23
+  }
+ },
+ "accepted": [
+  {
+   "decoder": "ac97",
+   "id": "handin.const0",
+   "what": "ac97.pasm:298 `mov pins, ::isr              side 0`: 0 -> 1",
+   "auto": "the sequence of wire values differs from change 771 of 8535 (clean) / 8548 (changed), first at clock 1,564: inside the judged messages (clean messages span 563-15,146)",
+   "class": "ignored",
+   "note": "ignored. SYNC gains 1-clock (20 ns) pulses while BIT_CLK is high (explain: sync 29 -> 55 changes, e.g. high at 1564, low at 1565). The codec samples SYNC on falling BIT_CLK edges only, and none falls inside these pulses, so the frame SYNC the codec sees is unchanged; the sheet's limit counts SYNC \"as the codec sees\" it."
+  },
+  {
+   "decoder": "ac97",
+   "id": "handin.const2",
+   "what": "ac97.pasm:139 `wait 1 pin 0                 side 0`: 0 -> 1",
+   "auto": "the sequence of wire values differs from change 2565 of 8535 (clean) / 8536 (changed), first at clock 5,198: inside the judged messages (clean messages span 563-15,146)",
+   "class": "tolerance",
+   "note": "tolerance. One SDATA_OUT edge comes 1 clock earlier (explain: out edge at 5197 not 5198), still after the rising BIT_CLK edge and not on a falling-edge clock, so setup and hold are met."
+  },
+  {
+   "decoder": "am230x",
+   "id": "handin.const2",
+   "what": "am230x.pasm:48 `set pindirs, 0 [31]`: 31 -> 30",
+   "auto": "same sequence of wire values (1033 changes); timing only: largest change of one interval 50 clocks (1% of that interval)",
+   "class": "tolerance",
+   "note": "tolerance. The 80 us release time shortens by 1 us (one tick); the sheet's limits allow it."
+  },
+  {
+   "decoder": "caliper",
+   "id": "handin.const0",
+   "what": "caliper.pasm:26 `jmp x--, bitloop    side 1 [10]`: 10 -> 9",
+   "auto": "same sequence of wire values (584 changes); timing only: largest change of one interval 25 clocks (8% of that interval)",
+   "class": "tolerance",
+   "note": "tolerance. CLK high time shortens from 13 to 12 ticks (8%); the sheet's timing limits still hold."
+  },
+  {
+   "decoder": "can",
+   "id": "handin.const0",
+   "what": "can_tx.pasm:8 `set y, 12`: 12 -> 11",
+   "auto": "same sequence of wire values (523 changes); timing only: largest change of one interval 100 clocks (8% of that interval)",
+   "class": "tolerance",
+   "note": "tolerance. The recessive tail after each frame shortens from 13 to 12 bits. The firmware's comment counts one spare bit beyond ACK, delimiter, EOF and the 3-bit intermission, so the spec's minimum is still met."
+  },
+  {
+   "decoder": "can",
+   "id": "handin.const2",
+   "what": "metronome.pasm:8 `nop         [31]`: 31 -> 30",
+   "auto": "same sequence of wire values (523 changes); timing only: largest change of one interval 21 clocks (4% of that interval)",
+   "class": "tolerance",
+   "note": "tolerance. The bit-time metronome goes from 100 to 99 clocks: 505 kbit/s instead of 500, a 1% error inside the sheet's 1.58% oscillator tolerance (CAN 2.0 bit timing)."
+  },
+  {
+   "decoder": "cjtag",
+   "id": "handin.const1",
+   "what": "cjtag.pasm:134 `nop                 side 0`: 0 -> 1",
+   "auto": "the sequence of wire values differs from change 161 of 4801 (clean) / 4291 (changed), first at clock 823: inside the judged messages (clean messages span 639-18,576)",
+   "class": "tolerance",
+   "note": "tolerance. TCKC falls 1 clock later in the TDO bit (explain: tckc edges at 824 not 823): high 100 ns, low 60 ns, both over the sheet's 40 ns minimum."
+  },
+  {
+   "decoder": "counter",
+   "id": "handin.const0",
+   "what": "counter.pasm:13 `nop             side 0b11 [1]`: 1 -> 2",
+   "auto": "same sequence of wire values (137554 changes); timing only: largest change of one interval 1 clocks (50% of that interval)",
+   "class": "tolerance",
+   "note": "tolerance. CP high time goes from 2 to 3 clocks. The sheet sets no pulse-width limit (\"the reader counts every rising edge\")."
+  },
+  {
+   "decoder": "counter",
+   "id": "handin.const1",
+   "what": "counter.pasm:14 `jmp x--, loop   side 0b10 [1]`: 1 -> 0",
+   "auto": "same sequence of wire values (137554 changes); timing only: largest change of one interval 1 clocks (50% of that interval)",
+   "class": "tolerance",
+   "note": "tolerance. CP low time goes from 2 clocks to 1 (20 ns). The sheet sets no pulse-width limit; a real 74HC counter's minimum pulse width is near this, so this one sits at the edge of what hardware would accept."
+  }
+ ],
+ "not_made": [
+  "`avr_pdi` message.field: message 8 of 16, value ['op']: 'STS' -> 'STR'; expected() raised ValueError('STR'), so there is no expected list to judge"
+ ],
+ "missing": [],
+ "judges_disagree": [],
+ "clean_not_pass": [],
+ "no_verdict": 2,
+ "caught_only_by_limits": 10,
+ "refused_by_assembler": 5,
+ "cli_not_counting": [],
+ "total_run": 71,
+ "total_rejected": 62,
+ "accepted_by_reading": {
+  "ignored": 1,
+  "tolerance": 8
+ }
+}

@@ -150,4 +150,27 @@ differently. Each change is decided here, before any control runs.
 
 ## Deviations
 
-None yet.
+Recorded after the seal (`2382952a`, pushed 15 Dec 2026 01:04:39 UTC). The
+controls, the judge and the pass rule are unchanged.
+
+1. **Local run slowed for load, 15 Dec 01:16 UTC.** The Mac's load average
+   reached about 90 from other work. On the coordinator's instruction the
+   local run went from 4 workers to 2, with no new start while the load is 12
+   or more. The cec run, started at 01:05, was stopped before it wrote a
+   record and was started again from the beginning at 01:25. The pool also
+   had a bug in its longest-first ordering (it read the wrong column of
+   `times.txt`); it ran alphabetically until the restart. Neither changes what
+   a control is or how it is judged.
+2. **Tools added for reading, after the seal.** `r5controls.py explain`
+   rebuilds one hand-in fault and prints where each wire differs and which
+   decoder classes changed. The report gained a count of accepted controls
+   by reading, and one label was corrected (a hand-in fault with no exported
+   trace is a judge.py FAIL, by timeout or because the decoder raised, not
+   only by timeout). `r5controls_results.sh` writes the results file. None
+   of these judge anything.
+3. **Results published while the run goes on.** ROUND5-CONTROLS-RESULTS.md
+   is first published from the hand-ins finished locally. It is regenerated
+   when the local run ends and again from the GitHub records. Accepted
+   controls without a reading show "(not yet read)".
+4. **GitHub run** [49435013498](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49435013498)
+   was dispatched at 01:04:54 UTC and was still queued at 01:18.

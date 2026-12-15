@@ -339,6 +339,73 @@ def run(a):
               + ", ".join(cells), flush=True)
 
 
+def explain(a):
+    """For reading an accepted hand-in fault (added after the seal, for the
+    notes; it judges nothing): rebuild the mutant, run the judge on it, and
+    print where its decoder wires differ from the clean trace and which
+    annotation classes of the decoder changed."""
+    proto = f"{a.decoder}-r5"
+    out = os.path.abspath(a.out)
+    base = os.path.join(a.base or out, "base", proto)
+    mp = os.path.join(base, "manifest.json")
+    if os.path.exists(mp):
+        e = json.load(open(mp))["entries"][0]       # the run's own clean export
+    else:
+        e, _, _ = C.export_one(proto, base)
+    att = C.load_attempt(proto)
+    s0 = C.read_sr(os.path.join(base, e["file"]))
+    muts, _ = C.pick_mutants(proto)
+    m = muts[a.k]
+    print("mutant:", m[2])
+    d = mutant_dir(out, proto, a.k, m)
+    outd = os.path.join(out, "mutexp", f"{proto}-{a.k}")
+    me, _, how = C.export_one(proto, outd, attempts=d, timeout=3600)
+    print("judge:", how)
+    s1 = C.read_sr(os.path.join(outd, me["file"]))
+    inv = {b: n for n, b in att.CHANNELS.items()}
+    summary = []
+    for b in sorted(inv):
+        e0 = C.wire_events(s0, 1 << b)
+        e1 = C.wire_events(s1, 1 << b)
+        if e0 == e1:
+            print(f"wire {inv[b]}: identical ({len(e0)} changes)")
+            summary.append(f"{inv[b]} same")
+            continue
+        if [v for _, v in e0] == [v for _, v in e1]:
+            mx = max(abs(x[0] - y[0]) for x, y in zip(e0, e1))
+            nd = sum(x != y for x, y in zip(e0, e1))
+            summary.append(f"{inv[b]} timing ({nd} edges moved, at most {mx} clocks)")
+        else:
+            summary.append(f"{inv[b]} values ({len(e0)} -> {len(e1)} changes)")
+        diffs = [(x, y) for x, y in zip(e0, e1) if x != y]
+        k = next(i for i, (x, y) in enumerate(zip(e0 + [None], e1 + [None])) if x != y)
+        print(f"wire {inv[b]}: {len(e0)} -> {len(e1)} changes; first differing change #{k}: "
+              f"clean {e0[k] if k < len(e0) else None} changed {e1[k] if k < len(e1) else None}")
+        for x, y in diffs[:a.n]:
+            print(f"   clean {x}  changed {y}")
+    for s, tag in ((s0, "clean"), (s1, "changed")):
+        res = C.standin(att, s, e["want"])[1]
+        rows = sigrok_cli.ann_rows(res) if res else []
+        if tag == "clean":
+            r0 = rows
+        else:
+            cls = sorted({r[3] for r in r0 + rows})
+            for c in cls:
+                a0 = [r for r in r0 if r[3] == c]
+                a1 = [r for r in rows if r[3] == c]
+                if [r[4] for r in a0] != [r[4] for r in a1]:
+                    k = next((i for i, (x, y) in enumerate(zip(a0, a1)) if x[4] != y[4]),
+                             min(len(a0), len(a1)))
+                    print(f"class {c}{' (judged)' if c == att.ANNOTATION else ''}: texts differ "
+                          f"({len(a0)} vs {len(a1)}); first at #{k}: "
+                          f"{a0[k] if k < len(a0) else None} / {a1[k] if k < len(a1) else None}")
+                elif a0 != a1:
+                    print(f"class {c}: same texts, different positions")
+    print("SUMMARY", a.decoder, a.k, "; ".join(summary))
+    shutil.rmtree(os.path.dirname(d), ignore_errors=True)
+    shutil.rmtree(outd, ignore_errors=True)
+
+
 def pool(a):
     """Local run: one `run` process per decoder, at most --jobs at a time, and a
     new one starts only while the 1-minute load average is under --max-load.
@@ -352,9 +419,12 @@ def pool(a):
     if os.path.exists(tf):
         for ln in open(tf):
             p = ln.split()
-            if len(p) == 3 and p[2].endswith("s") and p[2][:-1].isdigit():
-                secs[p[0].split("(")[0]] = int(p[2][:-1])
+            if len(p) >= 3 and p[-1].endswith("s") and p[-1][:-1].isdigit():
+                secs[p[0].split("(")[0]] = int(p[-1][:-1])
     ns = sorted(ns, key=lambda d: -secs.get(d, 0))
+    done = {f.split(".")[0] for f in os.listdir(a.out) if f.endswith(".r5controls.json")} \
+        if os.path.isdir(a.out) else set()
+    ns = [d for d in ns if d not in done and d not in a.skip]
     out = os.path.abspath(a.out)
     os.makedirs(os.path.join(out, "logs"), exist_ok=True)
     todo, running = list(ns), {}
@@ -506,10 +576,19 @@ def report(a):
                    f"{K.get('rejected_by_every_judge', 0)} | {K['run'] - K['rejected']} "
                    f"| {K['not_made']} |")
     out += ["", f"Rejected only by the spec limits (the decoder's texts were right): "
-                f"{S['caught_only_by_limits']}. Hand-in faults that gave no verdict in time "
-                f"(counted rejected): {S['no_verdict']}. Drawn changes the assembler refused "
+                f"{S['caught_only_by_limits']}. Hand-in faults with no exported trace "
+                f"(judge.py FAIL because the decoder raised, or no verdict in time; counted "
+                f"rejected): {S['no_verdict']}. Drawn changes the assembler refused "
                 f"(skipped, the next one taken): {S['refused_by_assembler']}.", ""]
     if S["accepted"]:
+        cls = {}
+        for x in S["accepted"]:
+            k = x["note"].split(".")[0] if x["note"] else "not yet read"
+            cls[k] = cls.get(k, 0) + 1
+        S["accepted_by_reading"] = cls
+        out += ["Accepted controls by reading: " + ", ".join(
+            f"{k} {cls[k]}" for k in ("weakness", "tolerance", "ignored", "not yet read") if k in cls)
+            + ".", ""]
         out += ["## Every accepted control", "",
                 "| decoder | control | what was changed | what the records show | reading |",
                 "|---|---|---|---|---|"]
@@ -545,6 +624,13 @@ def main():
     q.add_argument("--out", required=True)
     q.add_argument("--jobs", type=int, default=4)
     q.add_argument("--max-load", type=float, default=10.0)
+    q.add_argument("--skip", nargs="*", default=[], help="decoders running elsewhere")
+    x = sub.add_parser("explain")
+    x.add_argument("decoder")
+    x.add_argument("k", type=int)
+    x.add_argument("--out", required=True)
+    x.add_argument("-n", type=int, default=6)
+    x.add_argument("--base", default="", help="a run's --out, to reuse its clean export")
     p = sub.add_parser("report")
     p.add_argument("dirs", nargs="+")
     p.add_argument("--notes", default="")
@@ -555,6 +641,9 @@ def main():
         return 0
     if a.cmd == "pool":
         pool(a)
+        return 0
+    if a.cmd == "explain":
+        explain(a)
         return 0
     print(report(a))
     return 0

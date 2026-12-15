@@ -1,0 +1,151 @@
+{
+ "decoder": "avr_pdi",
+ "protocol": "avr_pdi-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uio0 inverted on clocks 70386-70459 (around the uo0 edges at 70410 and 70435)",
+   "limits": [
+    "PDI_DATA changes at clock 70386 while PDI_CLK is high (must change on the falling edge, stay stable while high)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 17,
+    "expected": 16,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 8,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "uio0 edge at clock 84162 moved 49 clocks later (past the next two uo0 edges)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 21,
+    "expected": 16,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 13,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 70410 to the end (2809 edges removed or merged)",
+   "limits": [
+    "last frame incomplete: only 6 of 12 bits clocked (spec: Frame format)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 8,
+    "expected": 16,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 8,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 8 of 16, value ['op']: 'STS' -> 'STR'; expected() raised ValueError('STR'), so there is no expected list to judge",
+   "not_made": true
+  },
+  {
+   "id": "message.drop",
+   "what": "message 8 of 16 removed",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "expected": 15,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "pdi_data.pasm:55 `wait 1 flag 0`: 0 -> 1",
+   "judge": "avr_pdi-r5: FAIL  (301218 clocks, decoder avr_pdi)  [scenario raised AssertionError('round 5: send #2: TX FIFO never drained')]",
+   "seconds": 7.0,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "pdi_data.pasm:139 `l5: in x, 2`: 2 -> 3",
+   "judge": "avr_pdi-r5: FAIL  (the stand-in decoder raised TypeError(\"'<' not supported between instances of 'NoneType' and 'int'\"); not judged)",
+   "seconds": 3.4,
+   "standin": {
+    "verdict": "FAIL",
+    "why": "avr_pdi-r5: FAIL  (the stand-in decoder raised TypeError(\"'<' not supported between instances of 'NoneType' and 'int'\"); not judged)"
+   },
+   "no_verdict": true
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "pdi_data.pasm:161 `set x, 0`: 0 -> 1",
+   "judge": "avr_pdi-r5: FAIL  (121913 clocks, decoder avr_pdi)",
+   "seconds": 3.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "pdi_data.pasm:88-89 swapped: `jmp x--, rxwait` / `jmp rxdone`",
+   "judge": "avr_pdi-r5: FAIL  (the stand-in decoder raised TypeError(\"'<' not supported between instances of 'NoneType' and 'int'\"); not judged)",
+   "seconds": 2.2,
+   "standin": {
+    "verdict": "FAIL",
+    "why": "avr_pdi-r5: FAIL  (the stand-in decoder raised TypeError(\"'<' not supported between instances of 'NoneType' and 'int'\"); not judged)"
+   },
+   "no_verdict": true
+  }
+ ],
+ "judge_s": 4.0,
+ "judge_line": "avr_pdi-r5: PASS  (140612 clocks, decoder avr_pdi)",
+ "judge_export_verdict": "PASS",
+ "expected": 16,
+ "messages": 16,
+ "samples": 140612,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 16,
+   "expected": 16,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 1,
+ "pasm_files": [
+  "pdi_clk.pasm",
+  "pdi_data.pasm"
+ ],
+ "wall_s": 20.2
+}

@@ -1,0 +1,13 @@
+# Readings of accepted Round 5 controls (ROUND5-CONTROLS.md, "Reading every accepted control").
+# One line each: <decoder> <control id>: <class>. <reading>
+# Classes: ignored, tolerance, weakness. Read from the records, the hand-in's .pasm, the
+# task sheet and, where noted, `r5controls.py explain` (per-wire differences).
+ac97 handin.const0: ignored. SYNC gains 1-clock (20 ns) pulses while BIT_CLK is high (explain: sync 29 -> 55 changes, e.g. high at 1564, low at 1565). The codec samples SYNC on falling BIT_CLK edges only, and none falls inside these pulses, so the frame SYNC the codec sees is unchanged; the sheet's limit counts SYNC "as the codec sees" it.
+ac97 handin.const2: tolerance. One SDATA_OUT edge comes 1 clock earlier (explain: out edge at 5197 not 5198), still after the rising BIT_CLK edge and not on a falling-edge clock, so setup and hold are met.
+am230x handin.const2: tolerance. The 80 us release time shortens by 1 us (one tick); the sheet's limits allow it.
+caliper handin.const0: tolerance. CLK high time shortens from 13 to 12 ticks (8%); the sheet's timing limits still hold.
+can handin.const0: tolerance. The recessive tail after each frame shortens from 13 to 12 bits. The firmware's comment counts one spare bit beyond ACK, delimiter, EOF and the 3-bit intermission, so the spec's minimum is still met.
+can handin.const2: tolerance. The bit-time metronome goes from 100 to 99 clocks: 505 kbit/s instead of 500, a 1% error inside the sheet's 1.58% oscillator tolerance (CAN 2.0 bit timing).
+cjtag handin.const1: tolerance. TCKC falls 1 clock later in the TDO bit (explain: tckc edges at 824 not 823): high 100 ns, low 60 ns, both over the sheet's 40 ns minimum.
+counter handin.const0: tolerance. CP high time goes from 2 to 3 clocks. The sheet sets no pulse-width limit ("the reader counts every rising edge").
+counter handin.const1: tolerance. CP low time goes from 2 clocks to 1 (20 ns). The sheet sets no pulse-width limit; a real 74HC counter's minimum pulse width is near this, so this one sits at the edge of what hardware would accept.
