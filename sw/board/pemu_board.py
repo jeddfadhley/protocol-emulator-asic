@@ -673,7 +673,7 @@ def bringup(link=None, max_mhz=None, clocks_hz=None):
               else "pass max_mhz=66 on the demo board to run it"))
         return results
     if not hasattr(link, "tt") or not hasattr(link, "select"):
-        print("Stage 6 clock sweep: SKIPPED (this link has no board clock)")
+        print("Stage 6 clock sweep: SKIPPED (clock sweep needs the demo board)")
         return results
     old_hz, good = link.clock_hz, []
     try:

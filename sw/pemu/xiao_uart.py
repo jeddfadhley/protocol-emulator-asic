@@ -44,7 +44,7 @@ from . import devbus
 from .host import EngineConfig, ctrl, setup_writes
 from .lab import uart_divider
 from .model import (A_CTRL, A_DMA0_ADDR, A_DMA0_COUNT, A_FLAG_CLR, A_FLAGS, A_PIN_OE, A_PIN_SET,
-                    A_RAM_ADDR, A_RAM_DATA, R_STATUS, engine_base)
+                    A_RAM_ADDR, A_RAM_DATA, R_FIFO, R_STATUS, engine_base)
 from .scenarios import program
 
 TX_PIN = 7                       # JA10, uio[7]
@@ -53,6 +53,7 @@ HW_RX_PIN = 9                    # --hw reverse (--rx-pin): JC1, ui_in[1] <- XIA
                                  # (docs/fpga.md pin map; the 9 Dec runs used --rx-pin 9)
 HW_BLOCK = 8192                  # --hw forward: bytes per XIAO block (32-bit DMA words: 32 KB)
 REV_BLOCK = 1024                 # --hw reverse: bytes per block (one packet-RAM fill)
+STRAY_EVENTS_MAX = 256           # reverse: stray-byte events kept in run.json and the log (all are counted)
 HALF = 512                       # words per DMA half (packet RAM: 1,024 words)
 BLOCK = 16384                    # bytes per XIAO DMA block
 RATES = (115200, 230400, 1_562_500)
@@ -386,14 +387,29 @@ def run_reverse(chip, link, baud, total, seed, sender, ev, hz, block=None, rx_pi
     ev.log(f"{actual:,.0f} baud (sender -> Chronium pin {rx_pin}): {total:,} bytes, seed {seed}, "
            "sender says " + (" ".join(getattr(tx, "hello", [])[2:]) or "nothing (fixed-function sender)"))
     got, bad, framing, ovf, short, t0 = bytearray(), 0, 0, 0, 0, time.monotonic()
-    stray, stray_blocks = 0, 0
+    stray, stray_blocks, stray_events = 0, 0, []
     wait = devbus.sleeper(link)
+    t_prev = None                                    # when the previous block's DMA ended
     for k, i in enumerate(range(0, total, block)):
         part = data[i:i + block]
         lvl = chip.read(status) >> 8 & 7             # bytes in the RX FIFO before this block is sent
         if lvl:                                      # counted, then dropped, so one stray byte
             stray += lvl                             # cannot shift every later block
             stray_blocks += 1
+            now = time.monotonic()
+            # Logging only: pop the waiting words (the FIFO port, 0xF) so their values are kept;
+            # the flush below still drops anything left or arriving meanwhile.
+            words = [chip.read(engine_base(0) + R_FIFO) for _ in range(lvl)]
+            e = {"block": k, "count": lvl, "hex": " ".join(f"{w & 0xFF:02x}" for w in words),
+                 "words": [f"{w:04x}" for w in words],
+                 "seconds_since_previous_block": None if t_prev is None else round(now - t_prev, 6),
+                 "seconds_since_start": round(now - t0, 6)}
+            if len(stray_events) < STRAY_EVENTS_MAX:
+                stray_events.append(e)
+            if stray_blocks <= STRAY_EVENTS_MAX:
+                ev.log(f"  stray before block {k}: {lvl} byte(s) {e['hex']} (words {' '.join(e['words'])}), "
+                       + ("first block" if t_prev is None else
+                          f"{e['seconds_since_previous_block'] * 1e3:.3f} ms after block {k - 1} ended"))
             chip.write(A_CTRL, ctrl(enable=1, flush=1))
         chip.write(A_DMA0_ADDR, 0x8000)              # RX, from word 0
         chip.write(A_DMA0_COUNT, len(part))
@@ -420,12 +436,14 @@ def run_reverse(chip, link, baud, total, seed, sender, ev, hz, block=None, rx_pi
         if left == len(part):
             ev.log(f"  block {k}: nothing arrived; stopping this rate")
             break
+        t_prev = time.monotonic()
     dt = time.monotonic() - t0
     done = tx.finish()
     sent_sha, got_sha = hashlib.sha256(data).hexdigest(), hashlib.sha256(got).hexdigest()
     r = {"direction": "sender -> chip", "chip_pin": rx_pin, "baud": actual,
          "bytes_sent": total, "bytes_received": len(got), "byte_errors": bad,
          "framing_blocks": framing, "rx_overflow_blocks": ovf, "short_blocks": short, "stray_bytes": stray, "stray_blocks": stray_blocks,
+         "stray_events": stray_events, "stray_events_truncated": stray_blocks > len(stray_events),
          "sha256_sent": sent_sha, "sha256_received": got_sha, "sha256_xiao": done.get("sha256"),
          "xiao_bytes_sent": int(done.get("total", -1)), "seconds": round(dt, 2),
          "average_bytes_per_s": round(len(got) / dt) if dt else None,
