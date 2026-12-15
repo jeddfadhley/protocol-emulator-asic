@@ -30,6 +30,20 @@
 // TD pair, VGA, LEDs). Nothing needs to be connected.
 //
 // PEMU_REC_SIM leaves out the board top (vendor primitives) for simulation.
+//
+// Both test memories are stored in lanes of 8 bits (rec_ram, at the end of
+// this file). The open-source flow (Yosys + nextpnr-xilinx) lost the block
+// RAM parity bits: a memory wider than 8 bits read every ninth bit (8, 17,
+// 26, 35, ...) as 0 on the board. With 8-bit lanes no bit is placed on a
+// parity pin. Two macros exist for the regression test only
+// (sw/tests/test_rec_parity.py); a bitstream is never built with either:
+//   PEMU_REC_LANE=<n>     lane width (default 8). 72 is the first layout:
+//                         one memory per word.
+//   PEMU_REC_PARITY_DROP  model the fault: in every lane, each bit whose
+//                         index is 8 modulo 9 reads as 0.
+`ifndef PEMU_REC_LANE
+`define PEMU_REC_LANE 8
+`endif
 
 `ifndef PEMU_REC_SIM
 module pemu_basys3_rec (
@@ -607,16 +621,14 @@ module rec_player #(
     output reg           underrun,
     output reg           err
 );
-  // program memory (block RAM: registered read)
-  reg [35:0] mem [0:(1 << AW) - 1];
-  reg [35:0] q;                // = mem[pc] when qv
+  // program memory (block RAM in byte lanes, see rec_ram: registered read)
+  wire [35:0] q;               // = mem[pc] when qv
   reg          qv;
   reg [AW-1:0] npc;           // the entry to read at this edge (combinational)
   wire         factive;
-  always @(posedge clk) begin
-    if (we) mem[waddr] <= wdata;
-    if (factive) q <= mem[npc];
-  end
+  rec_ram #(.AW(AW), .W(36)) u_mem (
+      .clk(clk), .we(we), .waddr(waddr), .wdata(wdata),
+      .re(factive), .raddr(npc), .rdata(q));
 
   // item queues: CHANGE {t, value}, BYTE {t, flags, byte}
   reg [47:0] cq [0:15];
@@ -783,16 +795,14 @@ module rec_recorder #(
     output wire [31:0]   crc_out,
     output reg  [31:0]   clocks,
     input  wire [AW-1:0] raddr,
-    output reg  [71:0]   rdata
+    output wire [71:0]   rdata
 );
-  reg [71:0] mem [0:(1 << AW) - 1];
   reg        wen;
   reg [AW-1:0] waddr;
   reg [71:0] wdata;
-  always @(posedge clk) begin
-    if (wen) mem[waddr] <= wdata;
-    rdata <= mem[raddr];
-  end
+  rec_ram #(.AW(AW), .W(72)) u_mem (
+      .clk(clk), .we(wen), .waddr(waddr), .wdata(wdata),
+      .re(1'b1), .raddr(raddr), .rdata(rdata));
 
   reg [39:0] prev;
   reg [31:0] ci, co;
@@ -857,5 +867,48 @@ module rec_recorder #(
       if (ev && events >= skip && stored[AW]) full <= 1'b1;
     end
   end
+
+endmodule
+
+
+// Test memory: 2**AW words of W bits, one write port, one registered read
+// port (old data on a read of the word being written). It is stored as
+// separate memories of LANE bits each, so that with LANE = 8 synthesis
+// never uses a block RAM parity bit.
+module rec_ram #(
+    parameter integer AW   = 12,
+    parameter integer W    = 36,
+    parameter integer LANE = `PEMU_REC_LANE
+) (
+    input  wire          clk,
+    input  wire          we,
+    input  wire [AW-1:0] waddr,
+    input  wire [W-1:0]  wdata,
+    input  wire          re,
+    input  wire [AW-1:0] raddr,
+    output wire [W-1:0]  rdata
+);
+  localparam integer NL = (W + LANE - 1) / LANE;
+
+  genvar g;
+  generate
+    for (g = 0; g < NL; g = g + 1) begin : g_lane
+      localparam integer LW = (W - g * LANE < LANE) ? (W - g * LANE) : LANE;
+      reg [LW-1:0] mem [0:(1 << AW) - 1];
+      reg [LW-1:0] q;
+      always @(posedge clk) begin
+        if (we) mem[waddr] <= wdata[g * LANE +: LW];
+        if (re) q <= mem[raddr];
+      end
+`ifdef PEMU_REC_PARITY_DROP
+      genvar b;
+      for (b = 0; b < LW; b = b + 1) begin : g_bit
+        assign rdata[g * LANE + b] = (b % 9 == 8) ? 1'b0 : q[b];
+      end
+`else
+      assign rdata[g * LANE +: LW] = q;
+`endif
+    end
+  endgenerate
 
 endmodule

@@ -77,12 +77,14 @@ def _nospace_root(scratch):
     return link
 
 
-def build_sim(scratch):
+def build_sim(scratch, defines=()):
+    """Build the simulated board. `defines` are extra Verilog macros (the
+    parity regression test, sw/tests/test_rec_parity.py, uses them)."""
     os.makedirs(scratch, exist_ok=True)
     root = _nospace_root(scratch)
     exe = os.path.join(scratch, "obj", "tb_rec")
     cmd = ["verilator", "--binary", "--timing", "-j", "4", "-O3", "-Wno-fatal", "-Wno-lint", "-Wno-style",
-           "-DPEMU_LUTRAM", "-DPEMU_REC_SIM", f"-I{root}/src", "--top-module", "tb_rec",
+           "-DPEMU_LUTRAM", "-DPEMU_REC_SIM", *[f"-D{d}" for d in defines], f"-I{root}/src", "--top-module", "tb_rec",
            "-Mdir", os.path.join(scratch, "obj"), "-o", "tb_rec"] + [f"{root}/{s}" for s in SIM_SOURCES]
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
     return exe
