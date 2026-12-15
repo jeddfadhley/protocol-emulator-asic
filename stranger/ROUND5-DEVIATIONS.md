@@ -282,3 +282,29 @@ the lockstep model's on every clock in both runs.
   harness feature: a strapped reset requested from `setup()`, with the
   lockstep model reset the same way. It is not a one-line fix. It is left
   for a decision.
+
+## 9. Judge 2 rerun: the result of record; one failing step outside Round 5 (15 Dec 2026)
+
+- **Run.** sigrok.yaml `set=round5` run
+  [49464691117](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49464691117)
+  (commit `47a15c70`): the 8 export jobs and `apt` succeeded. `source`
+  ended "failure".
+- **Every Round 5 hand-in has its judge 2 verdicts.** From the run's verdict
+  files (`sigrok-apt-judging/stranger-s*.txt`,
+  `sigrok-source-judging/stranger-s*.txt` and `stranger-irmp.txt`, copied
+  to [judge2-4/](results-round5/judge2-4/)):
+  - the 67 hand-ins other than ir_irmp are PASS on apt (Ubuntu's sigrok-cli
+    with the pinned decoders) and PASS on source (sigrok-cli 0.7.2 with
+    libsigrokdecode built at the pinned commit);
+  - ir_irmp-r5 is PASS on source, its only judge;
+  - in every suite, every decoder run is identical between the stand-in and
+    sigrok-cli.
+
+  The `source` job ran these comparisons before the step that failed.
+- **The failing step is outside Round 5.** The step is "ir_irmp (the IRMP C
+  library) on the IR traces" (`sw/pemu/irmp_judge.py`). It judges the IRMP
+  library on traces from the earlier tests' attempts: `stranger/ir_rc6/` and
+  `stranger/ir_sirc/` (the chip sends) in `out/stranger/`. `set=round5`
+  exports only the `*-r5` hand-ins, as section 6 says, so those rows read
+  "FAIL: not exported". That is a harness fault in a check that is not part
+  of Round 5. It does not touch any Round 5 verdict. Nothing is rerun.
