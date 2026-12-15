@@ -217,4 +217,4 @@ def test_stage6_sweep_finds_the_limit(sdk, capsys):
 
 def test_stage6_skipped_without_board_clock(capsys):
     res, out = run(ModelLink(idle_clocks=50), capsys, max_mhz=66)
-    assert list(res) == [None] and "no board clock" in out
+    assert list(res) == [None] and "clock sweep needs the demo board" in out
