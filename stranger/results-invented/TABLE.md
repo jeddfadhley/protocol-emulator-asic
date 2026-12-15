@@ -35,9 +35,9 @@ Claude 27 of 30 pass, GPT 23 of 30 pass (model; the RTL column comes from the CI
 | f17b | ratio coding | tx | PASS | PASS |
 | f18b | pulse counting | rx | pass with host help | pass with host help |
 
-## Shared failures (both vendors fail the same protocol)
+## Shared misses (both vendors missed a full pass on the same protocol)
 
-Treated as a defect of the manual or the spec until shown otherwise (correlated failures of independent versions: Knight and Leveson, 1986).
+A miss is any grade other than PASS, including pass with host help; it is not an outright fail. The pre-registration calls this table the shared-failure table. A shared miss is treated as a defect of the manual or the spec until shown otherwise (correlated failures of independent versions: Knight and Leveson, 1986).
 
 - f03b
 - f05b
