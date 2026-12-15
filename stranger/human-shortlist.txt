@@ -1,0 +1,9 @@
+# Human stranger round: the five protocols the beacon draws one from
+# (stranger/draw.py --pool stranger/human-shortlist.txt --count 1).
+# Chosen from Round 5's records before any draw; the rules are in the
+# round's pre-registration.
+caliper
+i2s
+pjdl
+st7735
+xy2-100

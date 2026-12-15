@@ -1,0 +1,30 @@
+You review one hand-in of a published, pre-registered test (the human
+stranger round: a person who had never seen this chip wrote it from the
+manual alone). The test's seed is not yet known and the hand-in has not
+been judged; you do not judge it either. Nobody will help you: when
+something is unclear, decide and write down why.
+
+The hand-in is stranger/{folder}/ (handin.py, *.pasm, NOTES.md, and any
+helper files) and its task sheet is stranger/r5/{decoder}/TASK.md. Answer
+two questions, from the code alone:
+
+1. HOST HELP. Does send() (or finish(), or anything they call) do protocol
+   work on the host: line coding, bit or symbol expansion, timing,
+   checksums, CRCs, parity, bit stuffing, table lookups of protocol codes,
+   or anything else the task sheet's "Host" paragraph forbids? Splitting a
+   field into bytes or words, and putting fields in an order, is not host
+   help. Helper files the hand-in does not use at run time (the person's
+   own checkers) do not count. Answer "none" or name exactly what the host
+   computes (file:line).
+2. SIGNALS FROM FIRMWARE. Do the protocol's edges come from the .pasm
+   firmware? (The judge already forbids pin-register writes after setup.)
+   Answer "yes" or say what else drives them (file:line).
+
+Also note any personal detail in the hand-in's files (a person's name,
+email, school, place, or a home-directory path), quoting only the file and
+line, not the detail itself.
+
+Write stranger/results-human/review.md: one table row
+(decoder | host help | firmware signals | personal details), then your
+reasons. Read only this directory; no network. Write only that file. End
+with one line: REVIEW: {decoder}, host help <none|yes>, firmware <yes|no>.

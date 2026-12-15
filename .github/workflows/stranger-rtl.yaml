@@ -26,6 +26,8 @@
 #
 # Run: gh workflow run stranger-rtl.yaml [-f gds_run_id=<id>] [-f gl_cap=1000000]
 #      gh workflow run stranger-rtl.yaml --ref stranger-round5 -f set=round5
+#      gh workflow run stranger-rtl.yaml --ref stranger-human -f set=round5 \
+#        -f list=stranger/results-human/rtl-list.txt     (human stranger round, judge 4)
 name: stranger-rtl
 
 on:
@@ -48,6 +50,10 @@ on:
         description: 'set=round5: the commit whose src/ and model must equal this one'
         type: string
         default: '05ab6850'
+      list:
+        description: 'set=round5: the hand-in list (the human stranger round uses stranger/results-human/rtl-list.txt)'
+        type: string
+        default: 'stranger/results-round5/rtl-list.txt'
   workflow_call:
     inputs:
       ref:
@@ -102,9 +108,10 @@ jobs:
       - id: m
         env:
           SET: ${{ inputs.set || 'rule8' }}
+          LIST: ${{ inputs.list || 'stranger/results-round5/rtl-list.txt' }}
         run: |
           if [ "$SET" = round5 ]; then
-            n=$(grep -v '^#' stranger/results-round5/rtl-list.txt | grep -c .)
+            n=$(grep -v '^#' "$LIST" | grep -c .)
             echo 'groups=["round5"]' >> "$GITHUB_OUTPUT"
           else
             n=10
@@ -135,12 +142,13 @@ jobs:
           SLOT: ${{ matrix.proto }}
           ATTEMPTS_REF: ${{ inputs.attempts_ref || 'origin/v5-stranger' }}
           LOCK_REF: ${{ inputs.lock_ref || '05ab6850' }}
+          LIST: ${{ inputs.list || 'stranger/results-round5/rtl-list.txt' }}
         run: |
           k=${SLOT#a}
           case $GROUP in
             test1) list=$(grep -v '^#' stranger/drawn1.txt | grep .); dir=stranger ;;
             test2) list=$(sed -n 's/^ *[0-9][0-9]*\. //p' stranger/draw2.txt); dir=stranger ;;
-            round5) list=$(grep -v '^#' stranger/results-round5/rtl-list.txt | grep .); dir=stranger
+            round5) list=$(grep -v '^#' "$LIST" | grep .); dir=stranger
                     git diff --stat --exit-code "$LOCK_REF" HEAD -- src sw/pemu/model.py \
                       || { echo "::error::src/ or sw/pemu/model.py differ from $LOCK_REF"; exit 1; }
                     mkdir -p out && echo "src/ and sw/pemu/model.py identical to $LOCK_REF ($(git rev-parse "$LOCK_REF")); run on $(git rev-parse HEAD)" | tee out/lock.txt ;;
@@ -255,9 +263,11 @@ jobs:
       - name: Table (set=round5)
         if: ${{ inputs.set == 'round5' }}
         shell: bash
+        env:
+          LIST: ${{ inputs.list || 'stranger/results-round5/rtl-list.txt' }}
         run: |
-          # every hand-in in rtl-list.txt passed judge 1 (the model)
-          grep -v '^#' stranger/results-round5/rtl-list.txt | grep . | awk '{print "round5", $1, "rtl PASS"}' > up/expected.txt
+          # every hand-in in the list passed judge 1 (the model)
+          grep -v '^#' "$LIST" | grep . | awk '{print "round5", $1, "rtl PASS"}' > up/expected.txt
           { echo "### round5 (RTL)"; echo; cat up/round5/lock.txt 2>/dev/null | head -1; echo
             python3 test/stranger_rtl.py --table up/round5 || true; echo
             python3 test/stranger_rtl.py --check up up/expected.txt || true; } | tee round5-rtl.md >> "$GITHUB_STEP_SUMMARY"

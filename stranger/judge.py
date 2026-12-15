@@ -93,11 +93,25 @@ def round3_names():
 ROUND5_FILE = os.path.join(HERE, "round5.txt")
 BEACON_ROUND5_FILE = os.path.join(HERE, "beacon-round5.txt")
 
+# Human stranger round (stranger/human/README.md): the hand-in is
+# stranger/<decoder>-human/ for a decoder in human-shortlist.txt, seeded with
+# beacon-human.txt; with no fallback to another round's beacon ("dry-run"
+# before the seed). A rehearsal, stranger/<decoder>-human-rehearsal/, is
+# seeded with "rehearsal".
+HUMAN_SUFFIX = "-human"
+HUMAN_FILE = os.path.join(HERE, "human-shortlist.txt")
+BEACON_HUMAN_FILE = os.path.join(HERE, "beacon-human.txt")
+
 
 def beacon_for(proto):
     """The word the judge seeds `proto`'s random generator with."""
     if proto == "r5pwb-r5":
         return "practice"
+    if proto.endswith(HUMAN_SUFFIX + "-rehearsal"):
+        return "rehearsal"
+    if proto.endswith(HUMAN_SUFFIX) and proto[:-len(HUMAN_SUFFIX)] in _names(HUMAN_FILE):
+        return open(BEACON_HUMAN_FILE).read().split()[0] if os.path.exists(BEACON_HUMAN_FILE) \
+            else "dry-run"
     if proto.endswith("-r5") and proto[:-3] in _names(ROUND5_FILE):
         return open(BEACON_ROUND5_FILE).read().split()[0] if os.path.exists(BEACON_ROUND5_FILE) \
             else "dry-run"

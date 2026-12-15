@@ -25,3 +25,5 @@ tt-support-tools/
 ll/
 test/stranger_out/
 .venv/
+stranger/*-human-rehearsal/
+stranger/results-human-rehearsal/
