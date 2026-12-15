@@ -108,9 +108,9 @@ The competition FAQ says "Tiny Tapeout has confirmed 60 MHz is OK" ([FAQ](https:
 ## First five minutes
 
 1. In the browser, no install: the [playground's UART example](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html#uart).
-2. On a laptop with Python 3 only: `cd sw && python3 -m pemu.asm programs/uart_tx.pasm` prints the 6 program words; `python3 hello_uart.py` runs them on the cycle-exact model and decodes `Hi` from `uo_out[4]` ([sw/hello_uart.py](sw/hello_uart.py)).
+2. On a laptop with Python 3 only: `(cd sw && python3 -m pemu.asm programs/uart_tx.pasm)` prints the 6 program words; `(cd sw && python3 hello_uart.py)` runs them on the cycle-exact model and decodes `Hi` from `uo_out[4]` ([sw/hello_uart.py](sw/hello_uart.py)).
 3. On the Tiny Tapeout demo board: [docs/tt-demoboard.md](docs/tt-demoboard.md), then `import chronium; chronium.hello()`.
-4. Five quick checks with one command each, what to expect and how long each takes (about 5 minutes in all): [Check it yourself](docs/writeup.md#check-it-yourself). One of them reruns a protocol a fresh agent wrote blind: `python3 stranger/judge.py maple_bus`.
+4. Five quick checks with one command each, what to expect and how long each takes (about 5 minutes in all): [Check it yourself](docs/writeup.md#check-it-yourself). One of them reruns a protocol a fresh agent wrote blind, from the repository root: `python3 stranger/judge.py maple_bus`.
 
 ## Reproduce
 
