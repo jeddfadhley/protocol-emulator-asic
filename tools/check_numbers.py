@@ -8,8 +8,8 @@ Pages checked: README.md, docs/writeup.md, docs/judges.md, and the site's landin
 docs/site/front.py, as build_site.py does). tools/selfcheck.py checks named phrases on the README and write-up; this
 check covers what a phrase list misses:
 
-1. Scorecard. The block between <!-- scorecard:start --> and <!-- scorecard:end --> in README.md and docs/judges.md equals
-   sitenums.scorecard_md() (regenerate with --write), and both site pages carry front.scorecard_html().
+1. Scorecard. The block between <!-- scorecard:start --> and <!-- scorecard:end --> in README.md equals
+   sitenums.scorecard_md() (regenerate with --write), and the landing page carries front.scorecard_html().
 2. Sources. Every headline number (the scorecard, the openings, the README phrases selfcheck reads, and every key the
    landing and judges pages show) has a sitenums.SOURCES entry: the files or runs it comes from and its basis. Each
    source path exists, and each run is a value of sitenums.N (one run per claim).
@@ -34,13 +34,14 @@ import protocol_count  # noqa: E402
 from sitenums import N, SCORECARD, SOURCES, scorecard_md  # noqa: E402
 
 START, END = "<!-- scorecard:start -->", "<!-- scorecard:end -->"
-SCORECARD_PAGES = {"README.md": "", "docs/judges.md": "../"}
+SCORECARD_PAGES = {"README.md": ""}   # docs/judges.md (the submission summary) carries no scorecard
 MD_PAGES = ["README.md", "docs/writeup.md", "docs/judges.md"]
 
 # Basis rules: (keys, label regex). A block stating one of these keys' values must match the label.
 ROUND_LABELS = [(("round6", "round6-new", "round6-shipped"), r"Round 6|^\| 6 \|"),
                 (("round7c", "round7c-new", "round7c-shipped"), r"7c"),
-                (("round7d", "round7d-new"), r"7d")]
+                (("round7d", "round7d-new"), r"7d"),
+                (("round8",), r"Round 8")]
 NUMBER_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
 
 
@@ -124,7 +125,7 @@ def check(bad):
     import front
     pages = site_pages()
     for name, markup in pages.items():
-        if front.scorecard_html() not in markup:
+        if name == "site landing" and front.scorecard_html() not in markup:
             bad.append(f"{name}: does not carry front.scorecard_html()")
 
     # 2. Sources.
