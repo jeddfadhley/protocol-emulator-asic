@@ -1042,9 +1042,10 @@ video[data-toggle]:focus-visible {outline-offset:-3px}
 .report .tower .layer-head .lab {grid-area:lab;color:var(--text)}
 .report .tower .layer-head .big {grid-area:big;font-size:24px;white-space:normal}
 .report .tower .layer-head .say {grid-area:say;font-size:15px;line-height:1.45;color:var(--text)}
-.report .tower .tog {grid-area:tog;align-self:start;font:400 20px/1 var(--pix);color:var(--link);-webkit-font-smoothing:none}
-.report .tower .tog::before {content:"+"}
-.report .tower .layer-head[aria-expanded="true"] .tog::before {content:"\2212"}
+.report .tower .tog {grid-area:tog;align-self:start;font:400 16px/1 var(--sans);color:var(--muted)}
+/* A chevron, not a plus: the plus is the odd-case mark (SITE-RULES 2.2; design review S3). */
+.report .tower .tog::before {content:"\25BE"}
+.report .tower .layer-head[aria-expanded="true"] .tog::before {content:"\25B4"}
 .report .tower:not(.js) .layer-head {cursor:default}
 .report .tower:not(.js) .layer-head:hover {background:none}
 .report .tower:not(.js) .tog {display:none}

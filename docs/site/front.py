@@ -10,7 +10,7 @@ from html import escape, unescape
 
 from components import DOCS, REPO, REV, draw_results, maple, maple_figure, playground, source
 from results import signatures
-from sumfigs import block_diagram, replay_bars, round5_grid, tests_bars
+from sumfigs import blind_flow, block_diagram, replay_bars, round5_grid, tests_bars
 from scrolly import scrolly
 from sitenums import BRIEF_PS2, SCORECARD, COUNT_ENUM, COUNT_GL60, COUNT_GLWIRES, COUNT_SOAK2, SOAK2_LIMIT, LANDING_CONDITION, WHO_AGENTS, WHO_HAD, CLAIM_HOST, CLAIM_ONE, CLAIM_SCOPE, COUNT_DECODERS, COUNT_MUTATION, COUNT_TESTS, LANDING_IS, QUALIFYING, STORY_CLAIM, BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, COVERED_SENTENCE, LIMITS, MEASUREMENT, N, STORY_CONDITION, LANDING_WHAT, STORY_LINE, STORY_SENTENCE, STORY_SHORT, IR_SUMMARY, TIMING_ABOVE, TIMING_CLAIM, run, t
 
@@ -228,7 +228,7 @@ def evidence_detail():
          f"Two whole chips compared at their output pads. On all {t('pad-outputs')} protocol outputs, "
          f"the instants at which a pin can change are the same for all data (the data only chooses whether it changes), for runs of any length, "
          f"whenever branches and waits decide the same way. {t('pad-neg')} negative checks must each produce a counterexample.",
-         "Clock-to-pad delay, glitches, SPI MISO and the memories. The general proof assumes matching branch and wait decisions.",
+         f"The {t('timing-flagged')} programs flagged by the assembler. Clock-to-pad delay, glitches, SPI MISO and the memories. The general proof assumes matching branch and wait decisions.",
          run("pad-run", "Pad proof")),
         ("Per-program proofs",
          f"The solver proved {t('ni-all-pass')} qualifying programs end to end without assuming their branch and wait decisions agree. The proofs cover dac, dshot, i2s, irda_tx, irda_tx_min, sd_cmd, uart_tx, uart_tx_min and ws2812. "
@@ -239,15 +239,15 @@ def evidence_detail():
         ("Firmware proofs (bounded)",
          f"{t('firmware-proofs')} shipped programs (UART transmit and receive, SPI, I2C, Ethernet, WS2812, IrDA, SENT) produce exactly the "
          "line their protocol requires, for any data. Planted program bugs are caught.",
-         "Runs longer than one or two frames; other programs.", source("formal/prog/run.sh", "Runner")),
+         "Runs longer than one or two frames, and the other programs.", source("formal/prog/run.sh", "Runner")),
         ("Timing tool (exhaustive check)",
          escape(COUNT_ENUM) + f" The six sets hold {t('enum-programs')} short programs, each in several layouts and settings. "
          f"The model ran {t('enum-runs')} times to compare them.",
-         "Longer programs and other instruction sets. The tool is tested, not proved. The model's world is fixed test environments, not a real bus.",
+         f"Longer programs and other instruction sets. The tool is tested, not proved. The model's world is fixed test environments, not a real bus. The tool could not finish {t('enum-incomplete')} variants, which count as not qualified.",
          " · ".join(run(f"enum-run-{a}", a) for a in ("fb", "regs", "prov", "full", "reduced", "micro")) + " · " + source("docs/timing-soundness.md", "Method")),
         ("Lockstep against the model",
          f"RTL equals the Python model on every clock: {t('lockstep-ci')} in every CI run, and {t('long-clocks')} random clocks in the long run.",
-         "A mistake shared by the model and the RTL; the SPI interface.", run("long-run", "Long run")),
+         "A mistake shared by the model and the RTL. The SPI interface.", run("long-run", "Long run")),
         ("Chip tests over SPI",
          escape(COUNT_TESTS) + " They run real firmware on the whole chip through the SPI pins against our own device models, each written from its protocol's spec.",
          "The device models are the project’s own.", run("test-run", "CI run")),
@@ -256,34 +256,51 @@ def evidence_detail():
          f"Hand-written: {t('mutants')} planted bugs caught.",
          "Hand-written bugs come from the same authors as the tests.", run("mutate-blind-run", "Declared run") + " · " + run("mutate-run", "Run after the 5 tests") + " · " + source("test/mutate.py", "Hand-written mutants")),
         ("Layout read back from the GDS",
-         f"KLayout extracts the circuit from the signed-off GDS: {t('layout-eq-nets')} nets and {t('layout-eq-instances')} instances match the "
-         f"sign-off netlist, and the read-back netlist is proved equal to the RTL ({t('layout-eq-checks')} checks). Planted layout faults caught: {t('layout-eq-faults')}.",
-         "LibreLane's own LVS extracts from the DEF, not the GDS, and treats standard cells as black boxes; this check exists for that gap.",
+         f"KLayout extracts the circuit from the signed-off GDS. {t('layout-eq-nets')} nets match the sign-off netlist. "
+         f"{t('layout-eq-instances')} instances match too. The read-back netlist is proved equal to the RTL in {t('layout-eq-checks')} checks. "
+         f"Planted layout faults caught: {t('layout-eq-faults')}. LibreLane's own LVS extracts from the DEF, not the GDS. "
+         "It also treats standard cells as black boxes. This check covers that gap.",
+         "The SRAM blocks are black boxes.",
          run("layout-eq-run", "Run") + " · " + source("docs/layout-eq.md", "Method")),
         ("Gates equal RTL; gate-level simulation",
-         f"The routed netlist is sequentially equivalent to the RTL ({t('eq-points')} comparison points). With cell delays from the sign-off SDF at "
-         f"{t('gl-timed-clock')} (20 ns clock), the chip tests pass at the slow, typical and fast corners: {t('gl-timed-count')}. That is the {t('chip-tests')} chip tests less the 3 long bit-error-rate tests, 2 RTL-only probes and the opt-in VGA frame test."
-         + f" At {t('signoff-clock')} (15.15 ns clock): {t('gl-timed-66-count')} at all three corners (a later test list, with three more tests)."
-         + f" All {t('glp-programs')} full programs ({t('programs')} shipped less 4 shortened variants) equal the model on every output pin except SPI MISO, on every clock ({t('glp-jobs')} jobs, typical corner). Reset released at every 0.1 ns of the clock: {t('reset-sweep')} come up correctly, on the RTL and on the timed gates."
+         f"The routed netlist is sequentially equivalent to the RTL at {t('eq-points')} comparison points. Cell delays come from the sign-off SDF. "
+         f"At {t('gl-timed-clock')}, the chip tests pass at the slow, typical and fast corners: {t('gl-timed-count')}. "
+         f"That count leaves out 3 long bit-error-rate tests, 2 RTL-only probes and the optional VGA frame test."
+         + f" At {t('signoff-clock')}, {t('gl-timed-66-count')} pass at all three corners, on a later test list."
+         + f" All {t('glp-programs')} full programs equal the model on every output pin but SPI MISO, on every clock. That ran at the typical corner."
+         + f" Reset was released at every 0.1 ns of the clock, and {t('reset-sweep')} come up correctly on the RTL and the timed gates."
          + f" {escape(COUNT_GL60)} {escape(COUNT_GLWIRES)}",
-         f"Whether the layout meets a clock speed. In the three-corner chip suite the SRAM macros are untimed, and there are no wire (interconnect) delays and no setup/hold checks. The full suite with wire delays ran at one corner at 50 MHz, with untimed memories. A separate <a href=\"{REPO}/blob/{REV}/docs/gl-claim.md\">three-corner timing experiment</a> varied data for all 17 qualifying programs. Speed rests on static timing analysis. Three long bit-error-rate tests. The reset sweep shows that flip-flops may leave reset on different clocks; it cannot show metastability, and the Tiny Tapeout multiplexer does not synchronise reset.", run("gl-timed-run", "Timed run") + " · " + run("glp-run", "Programs and reset run") + " · " + run("gl-timed-66-run", "66 MHz run") + " · " + run("gl60-run", "60 MHz run") + " · " + run("glw-run", "Wire-delay run") + " · " + run("eq-run", "Equivalence run")),
+         f"Whether the layout meets a clock speed. In the three-corner chip suite the SRAM macros are untimed, and there are no wire (interconnect) delays and no setup/hold checks. The full suite with wire delays ran at one corner at 50 MHz, with untimed memories. A separate <a href=\"{REPO}/blob/{REV}/docs/gl-claim.md\">three-corner timing experiment</a> varied data for all 17 qualifying programs. Speed rests on static timing analysis. Three long bit-error-rate tests. The reset sweep shows that flip-flops may leave reset on different clocks. It cannot show metastability, and the Tiny Tapeout multiplexer does not synchronise reset.", run("gl-timed-run", "Timed run") + " · " + run("glp-run", "Programs and reset run") + " · " + run("gl-timed-66-run", "66 MHz run") + " · " + run("gl60-run", "60 MHz run") + " · " + run("glw-run", "Wire-delay run") + " · " + run("eq-run", "Equivalence run")),
         ("New protocols (sigrok)",
-         f"{t('blind-total')}: {escape(BLIND_HEADLINE)} {escape(BLIND_SUBLINE)} {escape(BLIND_RTL)}"
+         f"In Round 5, {t('round5')} transmitters passed every judge: the model, sigrok-cli and the RTL, with no host help. "
+         "The agents had no decoder source, no judge and no example programs. "
+         f"I predicted {N['round5-predicted']} before the test. "
+         "Earlier rounds were looser: their agents could read the decoder source and run the judge. "
+         f"Summed over those rounds, {t('blind-counted')} decoders accepted a transmitter on the Python model, the catalogue coverage. "
+         f"Of them, {t('blind-first')} passed at the first attempt. "
+         f"Fresh agents passed {t('blind-second')} more at a second attempt. "
+         "Rerun on the RTL over SPI, all but three of those earlier attempts decode."
          + f" {run('rtl-all68-run', 'RTL run')}",
-         f"Real devices. The agents could read the decoder source and run the judge. On the RTL over SPI, 65 of the 68 decode. Receivers were tested separately: in a kit-only blind round, {t('receive-pass')} of {t('receive-drawn')} drawn protocols were received exactly on the model and the RTL, judged against hidden signals checked by sigrok.",
-         '<a href="results.html">Results</a> · ' + source("docs/verification.md#later-rounds", "Later rounds") + ' · '
+         "Real devices. Three Round 5 programs passed the RTL judge only on a rerun after a harness fault. Judging ran three days late. "
+         f"Every session was Claude Opus. Receivers were tested in a separate blind round, where {t('receive-pass')} of {t('receive-drawn')} drawn protocols passed in simulation.",
+         '<a href="results.html">Results</a> · ' + source("stranger/ROUND5-RESULTS.md", "Round 5") + ' · ' + source("docs/verification.md#later-rounds", "Later rounds") + ' · '
          + source("docs/protocol-coverage.md", "Protocol coverage") + ' · ' + source("docs/spec-judges.md", "Spec judges")),
         ("FPGA board (Basys 3)",
-         f"Self-tests pass; VGA runs on a monitor; the reflex band is {t('reflex-band')} wide under every traffic case, except 8 of 20,000 edges during program writes, one clock later; "
-         f"the bridge kept {t('bridge-board')} frames in a 120 ns band (position corrected by one clock after the run). "
+         f"Self-tests pass, and VGA runs on a monitor. The chip's reaction-time band is {t('reflex-band')} wide under every traffic case. "
+         "During program writes, 8 of 20,000 edges came one clock later. "
+         f"The bridge kept {t('bridge-board')} frames in a 120 ns band, after a one-clock position correction. "
+         f"In Round 8, {t('round8')} earlier blind transmitters decoded from the board's pins, by both judges. "
+         "Chronium exchanged data with real devices in all nine brief protocols. "
+         f"{escape(BRIEF_PS2)} While one engine was swapped 20 times, every UART and SPI interval stayed within 10 ns of its mean. "
          + escape(COUNT_SOAK2),
-         "A 5 ns sampling probe; scope screenshots and single captures from one lab session, with no event counts. " + escape(SOAK2_LIMIT),
-         '<a href="#on-the-board">Below</a> · ' + source("docs/board-soak-2026-12-11.md", "Second soak")),
-        ("Layout sign-off", f"Passes the template STA at {t('signoff-clock')} (generic I/O constraints, one RC corner) on the routed {t('tile')}; slow-corner setup margin "
-         f"{t('signoff-slack')}. {TIMING_CLAIM} Input hold is negative ({t('input-hold')} slow) if an input may change at the clock edge; every input pin enters a "
-         f"two-flop synchroniser, so a change moves by at most one clock. About 30% of standard-cell area is repair buffers, mostly hold fixing against 0.5 to 0.7 ns clock skew. "
-         f"Power is about {t('power-typ')} at 50 MHz, estimated from gate-level activity. The flow’s vectorless figure at 66 MHz, which assumes no workload, is 17.9 mW typical and 22.3 mW at the fast corner. {IR_SUMMARY} The chip is run at {t('run-clock')}; the competition FAQ says "
-         '<a href="https://blog.janestreet.com/protocol-emulator-asic-competition/">“Tiny Tapeout has confirmed 60 MHz is OK”</a>.', TIMING_ABOVE + " Not covered: real pad loads and delays. The 60 MHz figures are from a local run of the same script. Static timing analysis is a model.", run("signoff-run", "gds run") + " · " + run("sdc-run", "Constraints and IR run") + " · " + source("docs/v5-layout-notes.md", "Sign-off table")),
+         "Data independence, which the proof covers. The probe samples every 5 ns. Scope pictures are single captures from one lab session, with no event counts. "
+         "One board, an FPGA. " + escape(SOAK2_LIMIT),
+         '<a href="#on-the-board">Below</a> · ' + source("stranger/ROUND6B-RESULTS.md", "Round 8") + ' · ' + source("test/board/2026-12-14-lab/swap3/README.md", "Engine swap") + ' · ' + source("docs/lab-2026-12-14.md", "Lab log") + ' · ' + source("docs/board-soak-2026-12-11.md", "Second soak")),
+        ("Layout sign-off", f"The routed {t('tile')} passes the template STA at {t('signoff-clock')} (generic I/O constraints, one RC corner). The slow-corner setup margin is "
+         f"{t('signoff-slack')}. {TIMING_CLAIM} Input hold is negative ({t('input-hold')} slow) if an input may change at the clock edge. Every input pin enters a "
+         f"two-flop synchroniser, so a change moves by at most one clock. About 30% of standard-cell area is repair buffers, mostly hold fixing against clock skew. "
+         f"Power is about {t('power-typ')} at 50 MHz, estimated from gate-level activity. The flow’s vectorless figure at 66 MHz assumes no workload. It is 17.9 mW typical and 22.3 mW at the fast corner. {IR_SUMMARY} The chip is run at {t('run-clock')}. The competition FAQ says "
+         '<a href="https://blog.janestreet.com/protocol-emulator-asic-competition/">“Tiny Tapeout has confirmed 60 MHz is OK”</a>.', TIMING_ABOVE + " Real pad loads and delays. The 60 MHz figures are from a local run of the same script. Static timing analysis is a model.", run("signoff-run", "gds run") + " · " + run("sdc-run", "Constraints and IR run") + " · " + source("docs/v5-layout-notes.md", "Sign-off table")),
     ]
 
 
@@ -309,8 +326,8 @@ def evidence_plain():
          "The SRAM blocks are black boxes."),
         (f"{t('eq-points')} of {t('eq-points')} comparison points are equal between the routed gates and the RTL.",
          "Speed, which rests on static timing. The full suite with wire delays ran at one corner at 50 MHz."),
-        (f"{t('blind-total')} sigrok decoders accept a transmitter that a fresh AI agent wrote without seeing any program for its protocol, on the model.",
-         f"Real devices. Receivers only in a separate blind round, where {t('receive-pass')} of {t('receive-drawn')} passed in simulation. On the RTL over SPI, 65 of the 68 decode. Among new targets, {t('rtl-new-decoded')} decode on RTL, including the uncounted follow-up."),
+        (f"{t('round5')} transmitters passed every judge in Round 5, in simulation. Fresh AI agents wrote them from the manual and a one-page task sheet.",
+         "Real devices."),
         (f"{t('reflex-band')}, one clock, is the width of the chip’s reaction-time band on the board. During program writes, 8 of 20,000 edges came one clock later.",
          "Data independence, which the proof covers. The probe samples every 5 ns, and the scope pictures are single captures. One board, an FPGA."),
         (f"{t('run-clock')} is the guaranteed clock, and every setup check passes there under our own constraints.",
@@ -321,12 +338,10 @@ def evidence_plain():
 def evidence_rows():
     """(method, plain shows, shows, does not cover, record). The plain sentence is the layer's one line; the full text sits
     under it when the layer opens. A short "does not cover" is already one sentence, so it is not repeated."""
-    def gap(plain, full):
-        if len(re.sub(r"<[^>]+>", "", full)) < 100:
-            return f'<p>{full}</p>'
-        return f'<p>{plain}</p><p>{full}</p>'
-    return [(m, p, f'<p>{shows}</p>', gap(q, g), link)
-            for (m, shows, g, link), (p, q) in zip(evidence_detail(), evidence_plain(), strict=True)]
+    # One "does not cover" paragraph a layer (design review, 15 Dec: two versions of the same caveat read as unfinished).
+    # The full text holds every gap; the plain one is the short form of the same list, so only the full one is shown.
+    return [(m, p, f'<p>{shows}</p>', f'<p>{g}</p>', link)
+            for (m, shows, g, link), (p, _) in zip(evidence_detail(), evidence_plain(), strict=True)]
 
 
 # The evidence tower (owner, 15 Dec: in place of the four-column table). The checks stack like the chip, from the model
@@ -334,7 +349,7 @@ def evidence_rows():
 # to what it does not cover (orange, the odd-case colour), the full result and its records. Without script every layer
 # shows open. Layer: (band, method as in evidence_detail, big result, anchor id).
 TOWER = [("Outside judges and board", "FPGA board (Basys 3)", lambda: t("reflex-band"), ""),
-         ("Outside judges and board", "New protocols (sigrok)", lambda: t("blind-total"), "blind-rules"),
+         ("Outside judges and board", "New protocols (sigrok)", lambda: t("round5"), "blind-rules"),
          ("Gates and layout", "Layout sign-off", lambda: t("run-clock"), ""),
          ("Gates and layout", "Layout read back from the GDS", lambda: t("layout-eq-nets") + " nets", ""),
          ("Gates and layout", "Gates equal RTL; gate-level simulation", lambda: t("eq-points") + " of " + t("eq-points"), "timed-gates"),
@@ -359,7 +374,7 @@ def evidence_table():
                  f'<button class="layer-head" type="button" aria-expanded="true" aria-controls="ev-{key}">'
                  f'<span class="lvl" aria-hidden="true">{level:02d}</span><span class="lab">{method}</span>'
                  f'<span class="big">{big()}</span><span class="say">{plain}</span><span class="tog" aria-hidden="true"></span></button>'
-                 f'<div class="layer-more" id="ev-{key}"><div class="gap"><p class="lab">+ Doesn’t cover</p>{gap}</div>'
+                 f'<div class="layer-more" id="ev-{key}"><div class="gap"><p class="lab">Doesn’t cover</p>{gap}</div>'
                  f'<p class="lab">Shows</p>{shows}<p class="rec"><span class="lab">Record</span> {link}</p></div></li>')
         if not bands or bands[-1][0] != band:
             bands.append((band, []))
@@ -821,6 +836,10 @@ def judges_page(text=None, render=None):
     body, n = re.subn(r'<p>\s*<img [^>]*src="figures/v5-block-diagram\.svg"[^>]*>\s*(?:<em>((?:(?!</p>).)*?)</em>)?\s*</p>',
                       lambda m: block_diagram(m[1] or ""), body, count=1, flags=re.S)
     assert n == 1, "docs/judges.md: the block diagram"
+    # The blind-test pipeline as the page's own markup (owner, 16 Dec: "too much words"); the markdown keeps the drawing.
+    body, n = re.subn(r'<p>\s*<img [^>]*src="figures/wu-blind-flow-r5\.svg"[^>]*>\s*(?:<em>((?:(?!</p>).)*?)</em>)?\s*</p>',
+                      lambda m: blind_flow(m[1] or ""), body, count=1, flags=re.S)
+    assert n == 1, "docs/judges.md: the blind-test pipeline"
     def figure(m):
         pics, cap = re.findall(r"<img [^>]*>", m[1]), m[2]
         kind = "sum-fig sum-pair" if len(pics) > 1 else "sum-fig"

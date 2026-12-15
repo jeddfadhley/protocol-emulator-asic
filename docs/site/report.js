@@ -204,7 +204,12 @@ document.querySelectorAll("[data-tower]").forEach(tower => {
   tower.classList.add("js");
   heads.forEach(head => {
     set(head, false);
-    head.addEventListener("click", () => only(head.getAttribute("aria-expanded") === "true" ? null : head.closest(".layer")));
+    // Keep the tapped layer where it was: closing a layer above it would otherwise throw it off screen (design review M2).
+    head.addEventListener("click", () => {
+      const y = head.getBoundingClientRect().top;
+      only(head.getAttribute("aria-expanded") === "true" ? null : head.closest(".layer"));
+      scrollBy(0, head.getBoundingClientRect().top - y);
+    });
     more(head).addEventListener("beforematch", () => only(head.closest(".layer")));
   });
   const deep = () => {

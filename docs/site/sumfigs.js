@@ -18,6 +18,7 @@
     };
     fig.querySelectorAll(".fx-i").forEach(item => {
       item.addEventListener("pointerdown", e => { touch = e.pointerType !== "mouse"; });
+      item.addEventListener("keydown", () => { touch = false; });   // a key press after a tap is not a tap
       item.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") show(item); });
       item.addEventListener("focus", () => show(item));
       item.addEventListener("click", e => {
