@@ -12,9 +12,9 @@
 ## Overview
 
 This guide puts the Chronium chip design onto an FPGA board, so you can use it
-before (or without) real silicon. It is the same design that goes on the
-chip, unchanged; the FPGA just adds a small adapter so your computer can talk
-to it over a USB serial link. Any computer works: Windows, macOS or Linux,
+before (or without) real silicon. It is the same RTL that goes on the
+chip, with FPGA block RAM in place of the chip's SRAM macros; the FPGA also
+adds a small adapter so your computer can talk to it over a USB serial link. Any computer works: Windows, macOS or Linux,
 with Python 3.
 
 ```
@@ -506,6 +506,8 @@ engine 0 records that again. Every interval must match to the clock.
 
 ### Sniff a USB keyboard
 
+Tested in simulation only; no sniffer run on a board is recorded.
+
 `python3 -m pemu.fpga usb-sniff` records USB low-speed traffic (1.5 Mbit/s:
 most keyboards and mice) and decodes it. Typing on the keyboard prints the
 keys:
@@ -523,6 +525,11 @@ working normally. `--all` also shows the polling traffic (IN, NAK, ACK)
 that the computer exchanges with the keyboard every 10 ms.
 
 ### Ping the chip
+
+Not yet tried through an RJ45 jack to a laptop (see the list in section 10).
+On 10 Dec lwIP on a XIAO RP2040 answered ARP and 10 of 10 pings from the
+board over two logic wires, with no transformer
+([record](../test/board/2026-12-10-lab/README.md)).
 
 1. Wire the RJ45 jack as in [section 8](#8-ethernet-wiring) and connect it to
    the laptop with an Ethernet cable (a USB-Ethernet adapter is fine).
@@ -887,7 +894,7 @@ docker run --rm -v "$PWD":/work -w /work/fpga/basys3 regymm/openxc7 make
   devices on JC1 (a wire that flips chosen bits, an echoing UART, a
   serial text source) and a simulated USB link so slow that Chronium's time
   counter wraps between any two reads (`sw/tests/test_instruments.py`).
-  Not yet run on the board.
+  On the board only the no-wiring modes have run.
 - **Not yet tried:** Ethernet to a real laptop through an RJ45 jack (the
-  signal levels), UART
+  signal levels), the USB sniffer (`usb-sniff`) on a real bus, UART
   output to a USB-serial adapter, WS2812 devices.

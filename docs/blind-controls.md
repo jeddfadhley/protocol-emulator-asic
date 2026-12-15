@@ -104,7 +104,7 @@ classes other than the judged one are not checked.
 
 **RTL.** dcf77, flexray and lfast decode on the model but not on the RTL. In all three the RTL
 equals the model on every clock under the same host traffic; the host is slower over SPI (one
-register write is about 220 clocks) than on the model bench (1 clock). lfast and flexray drain
+register write is about 200 clocks) than on the model bench (1 clock). lfast and flexray drain
 the TX FIFO faster than SPI refills it (already published for draws 1 and 2); dcf77 declares a
 10 kHz chip clock, at which SPI host timing makes it miss the first minute marker (as
 [SWEEP-RESULTS.md](../stranger/SWEEP-RESULTS.md) reports).

@@ -2,7 +2,7 @@
 
 ## At a glance
 
-- **27 protocols** run as programs of 2 to 64 instructions; the USB low-speed device is 346.
+- **27 protocols** run as programs of 2 to 64 instructions; the two USB low-speed devices are 346 and 363.
 - Ten more, drawn at random, were written by fresh AI agents with the manual, example programs, assembler, reference model, judge and decoder source ([stranger test](../stranger/README.md#results-of-test-2)).
 - Each program is tested against a device model that enforces the protocol's rules, and many are also judged by sigrok's decoders.
 - Type in the box below to filter the full list.
@@ -110,14 +110,17 @@ The two flagged programs follow a clock from outside, so the bus decides when th
 
 The limits are in each program's header. A mode 1 or mode 3 controller reads a device that answers within 4 × (CLKDIV + 1) − 2 clocks, as `spi_master` does. The SPI device needs at least 8 clocks between clock edges. With CPHA 0 it drops the reply byte due after a frame's last byte, as `spi_device` does. None of the five ran in the gate-level runs or the end-to-end proof.
 
-## The blind test: five protocols after the first freeze
+## Five protocols after the first freeze
 
 The competition's main question is flexibility: can the chip be
-reprogrammed for protocols it was not designed for? To test that honestly,
-we froze the hardware and added five protocols that played no part in the
-design, using only firmware, host code and test models. This and the
-following sections record what fitted, what needed a workaround, and what
-did not fit.
+reprogrammed for protocols it was not designed for? As a first test,
+we froze the hardware and added five protocols that played no part in that
+first design, using only firmware, host code and test models. We wrote
+these ourselves, with our own device models, so this is not a blind test;
+the blind tests are in [stranger/](../stranger/README.md). The shipped chip
+includes the changes these five prompted (see [History](#history)). This
+and the following sections record what fitted, what needed a workaround,
+and what did not fit.
 
 | Protocol | Program | Instructions | Uses | Host's share |
 |----------|---------|-------------:|------|--------------|
@@ -143,12 +146,12 @@ original protocols, and CI also runs them on the gate-level netlist.
 
 To check that the tests can fail, we broke each program on purpose (wrong
 pulse lengths, a sample point moved, arbitration ignored, a bit time 4% off,
-the timeout disabled) and confirmed the scenarios caught every one.
+the timeout disabled) and the scenarios caught each break. This was done by hand; no list of the breaks is published.
 
 Running on the RTL found two bugs the Python model had missed. That was not
 because the RTL behaves differently (the two are checked against each other
 cycle by cycle). On the RTL every register access goes over SPI and takes
-about 250 clocks, so the host is as slow as a real one, and devices kept
+about 200 clocks (204 on the RTL bench), so the host is as slow as a real one, and devices kept
 talking while the chip was being set up. Both bugs are described below, and
 each now has a scenario that fails on the old firmware.
 
@@ -300,7 +303,8 @@ debug), each with firmware, a device model written from that protocol's own
 specification, and scenarios that include at least one error case. No RTL
 changed. Each program was also broken on purpose (a tick too long, a sample
 point moved, a check removed: about 40 breaks in all) and every break was
-caught by a scenario.
+caught by a scenario. This was done by hand; no list of the breaks is
+published.
 
 | Protocol | Program | Instr. | What the chip does | Host's share |
 |----------|---------|-------:|--------------------|--------------|
@@ -380,11 +384,9 @@ The scenarios are in [`sw/pemu/more/replay.py`](../sw/pemu/more/replay.py):
   own NEC decoder reads back the same address and command, and every
   carrier period is exactly two ticks (38.0 kHz at CLKDIV 657).
 
-All four pass on the model and on the RTL. The timing proof
-(`formal/ni_run.sh`, in [verification.md](verification.md)) explains why
-the playback is exact: the countdown loop's timing cannot depend on the
-recorded values, only on the count, so each edge lands where the
-arithmetic says.
+All four pass on the model and on the RTL. The timing tool flags `replay`
+and `replay_ir`, as it must: the recorded intervals are data, and they set
+the edge times ([timing-table.md](timing-table.md)).
 
 ## After sign-off: video, music and MIDI
 
@@ -515,12 +517,18 @@ is in ticks, so this scales cleanly) to keep simulations short.
 Open-drain buses (1-Wire, PS/2) need external pull-ups on the `uio` pins:
 4.7 kΩ for 1-Wire, and 5 V-tolerant level shifting for PS/2. CAN needs a
 3.3 V transceiver (e.g. SN65HVD230). An IR receiver module (TSOP38238) can
-connect to `ui_in` directly. None of these has been tried on the FPGA board or
-silicon yet.
+connect to `ui_in` directly. On the FPGA board, 1-Wire, NEC and CAN output
+was captured from the pins on 9 Dec with no device attached. On 14 Dec, PS/2
+ran through the board's own PS/2 bridge (result of record FAIL; it passed on
+a rerun that met the rerun rule only in part), CAN ran against real
+controllers on an off-spec logic-level bus without transceivers, and SWD
+read a Pico's debug ports ([lab record](lab-2026-12-14.md)). The wiring
+above (pull-ups, level shifting, a transceiver, an IR receiver) has not been
+tried, and none of these has run on silicon.
 
 ## History
 
-The five blind-test protocols were written against an earlier revision of
+The five protocols added after the first freeze were written against an earlier revision of
 the hardware with no RTL change. The gaps they found (add and compare, a
 wait on either of two events, a reset strap for the dedicated outputs, more
 program memory) are all in the shipped chip.

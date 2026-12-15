@@ -199,7 +199,7 @@ VERIFICATION_NUMS = [
     (r"and (\d+) were real test gaps", "mutate-gaps", None),
     (r"leaving (\d+) open", "mutate-open", None),
     (r"and ([\d.]+%) of the area the macros leave", "area-util-std", None),
-    (r"ran all ([\d,]+) programs of two to four", "timing-enum-variants", None),
+    (r"programs of two to four instructions, in ([\d,]+) variants", "timing-enum-variants", None),
     (r"(Fresh AI agents had [^.]*\.)", "blind-access", None),
     # Moved out of the write-up by the rewrite of 10 Dec (the write-up links this section).
     (r"Of the (\d+) witness folders", "witness-folders", None),

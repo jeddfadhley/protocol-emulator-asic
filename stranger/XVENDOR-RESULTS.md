@@ -2,7 +2,9 @@
 
 Rules, prediction and pass rule: [XVENDOR-PREREG.md](XVENDOR-PREREG.md)
 (pushed 14 Dec 15:45 UTC, before any session). The programmers are OpenAI
-GPT (Codex), writing receivers from the manual only. The judges are the
+GPT (Codex), writing receivers from the kit the pre-registration lists: a
+task sheet, the manual, six `sw/pemu` modules (model and assembler among
+them), the reduced `periph.py` and a runner. The judges are the
 receive round's: the model with the hidden tests, the RTL in lockstep with
 the model (Verilator), and sigrok-cli (Ubuntu package and a source build) on
 the test signals.
@@ -13,6 +15,12 @@ the test signals.
 |---|---:|---:|---|
 | A | 8 | **8** | 6 (4 to 8) |
 | B | 30 | **29** | 17 (11 to 23) |
+
+"Every judge" needs reading with care. The hidden test decides: the RTL
+judge is lockstep with the model, and sigrok-cli checks the test signals,
+not the hand-ins (see "Per judge"). Phase A's task sheets and hidden tests
+were public on GitHub before its sessions (a limit the pre-registration
+states).
 
 Phase B is above its predicted range. Host help: 0 in both phases. Breaches:
 0 in both phases. The one failure is `aud` (phase B): it decodes 10 of 12

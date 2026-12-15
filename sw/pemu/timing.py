@@ -1568,7 +1568,7 @@ unflagged program, in that environment, the instants at which it can write
 pins are the listed ticks whatever the data is, and data only chooses the
 values written and, through a `skip`, whether a listed write happens. This
 is argued, and tested against brute-force model runs and a bounded
-exhaustive check of every short program, in
+exhaustive check of short programs over fixed instruction sets, in
 [timing-soundness.md](timing-soundness.md); it is not a proof. If either search stops
 at its state limit, the report says `INCOMPLETE: no guarantee`, the command
 exits with status 2, and the program counts as flagged. A flagged program meets
