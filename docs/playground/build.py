@@ -1,5 +1,5 @@
 """Build the playground page (index.html) from template.html, pemu.js,
-play.js, tour.js, dare.js and data.js, and write data.js from the real firmware and tables.
+play.js, tour.js, dare.js, presets.js and data.js, and write data.js from the real firmware and tables.
 ("Verify with the real model" also needs verify-worker.js and the bundle verify_bundle.py writes when
 docs/site/build_site.py publishes the page.)
 
@@ -27,18 +27,21 @@ from pemu import arrange, music, songs, vga  # noqa: E402
 from verify_run import verdict  # noqa: E402  (the same function the page runs live, in Pyodide)
 
 # Every (program, engine settings) pair the page loads: its examples, the
-# tour's and the dare's presets, read from the JavaScript itself with the
+# tour's, the dare's and presets.js's presets, read from the JavaScript itself with the
 # data being built (so an edited .pasm is picked up at once).
 SOURCES_JS = r"""
 const fs = require("fs"), path = require("path");
 globalThis.PEMU_DATA = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 const dir = process.argv[1], D = globalThis.PEMU_DATA;
 const PL = require(path.join(dir, "play.js")), T = require(path.join(dir, "tour.js")), DR = require(path.join(dir, "dare.js"));
+const PR = require(path.join(dir, "presets.js"));
 const out = [];
 const add = (ex) => ex.engines.forEach((e) => { if (e) out.push([e.source || D.programs[e.prog], PL.cfgOf(e.cfg)]); });
 PL.EXAMPLES.forEach(add);
 [T.uartExample(), T.dualExample(), T.blinkExample()].forEach(add);
 DR.PRESETS.forEach((p) => out.push([p.source, PL.cfgOf(DR.CFG)]));
+PR.EXAMPLES.forEach(add);
+PR.DARES.forEach((d) => out.push([PR.sourceOf(d), PL.cfgOf(d.cfg)]));
 process.stdout.write(JSON.stringify(out));
 """
 def song_data(key, voices):
@@ -96,8 +99,11 @@ def data_js():
     for path in sorted(glob.glob(os.path.join(HERE, "..", "..", "sw", "programs", "*.pasm"))):
         programs[os.path.basename(path)[:-5]] = open(path).read()
     words = music.song_words(music.ODE_TO_JOY)
+    # programs outside sw/programs that a preset runs as written (presets.js)
+    stranger = {"maple_tx": open(os.path.join(HERE, "..", "..", "stranger", "maple_bus", "maple_tx.pasm")).read()}
     data = {
         "programs": programs,
+        "stranger": stranger,
         "font": vga.FONT,
         "emu": vga.EMU,
         "vga_table": vga.line_table(vga.sunset_lines()),
@@ -121,7 +127,8 @@ def page(data):
         open(os.path.join(HERE, "..", "midi", "midi2pemu.js")).read(),
         open(os.path.join(HERE, "..", "midi", "viz.js")).read(),
         open(os.path.join(HERE, "play.js")).read(), open(os.path.join(HERE, "tour.js")).read(),
-        open(os.path.join(HERE, "dare.js")).read()))
+        open(os.path.join(HERE, "dare.js")).read(),
+        open(os.path.join(HERE, "presets.js")).read()))
     return tpl.replace("<!-- SCRIPTS -->\n", scripts)
 
 

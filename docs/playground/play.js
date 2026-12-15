@@ -141,7 +141,8 @@
       const w = wires(c);
       const r = c.clock(this.ui, w & 0xff, bus);
       if (this.recording) {
-        this.trace.push(wires(c));
+        // pin 15 is ui_in[7], an input: the level the page drives on it (high unless an example sets ui)
+        this.trace.push(this.ui & 0x80 ? wires(c) : wires(c) & 0x7fff);
       }
       const rec = this.rec, k = this.k++;
       if (rec && k < rec.cap) {
