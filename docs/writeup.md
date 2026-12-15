@@ -24,13 +24,13 @@ Each engine is a small processor that runs its own program. The host loads progr
 
 ![Block diagram: a host talks SPI to the chip; three engine slices, each with a program SRAM, an engine, a CRC unit and a line decoder, share the pins, a packet RAM with DMA and a multiply-accumulate unit](figures/v5-block-diagram.svg)
 
-The three engines fetch instructions simultaneously, so each needs its own single-port memory. Each memory holds 512 instructions. A fourth engine [failed to route](asked-where.md).
+The engines fetch at the same time, so each has its own memory. Each memory holds 512 instructions. A fourth engine [failed to route](asked-where.md).
 
-A program counter tracks the next instruction, while registers `X` and `Y` hold values or count loops. Shift registers assemble incoming bits into words and send outgoing words a bit at a time.
+Registers `X` and `Y` hold values or count loops. Shift registers assemble incoming bits into words and send outgoing words a bit at a time.
 
 To send a frame, the host can preload packet RAM, a shared memory for messages. Direct memory access, or DMA, moves words between that memory and each engine’s queues. The engine can then send the frame without waiting for the host between bytes. The channels share a port, so a busy channel can starve lower-priority ones.
 
-Each engine has a line decoder and a cyclic redundancy check unit, or CRC. The CRC updates a checksum bit by bit, so a CAN receiver can validate and acknowledge frames without waiting for the host.
+Each engine has a line decoder and a cyclic redundancy check unit, or CRC. The CRC updates a checksum bit by bit, so a CAN receiver can acknowledge frames without the host.
 
 ### Writing a program
 
@@ -153,9 +153,11 @@ Several programs can implement the same protocol, and some decoders simply measu
 
 ### Three protocols at once
 
-On the FPGA, DMA fed UART and SPI while the third engine switched between WS2812 and I²C through 20 reloads. During [five trials](../test/board/declarations/2026-12-14-swap3.md), the agents fixed a checker overrun and amended the plan. Neither stream [shifted a clock](../test/board/2026-12-14-lab/swap3/verdict.json) on the wire. UART start intervals and SPI periods stayed within one `10 ns` checker step of their means.
+On the FPGA, DMA fed UART and SPI while the third engine switched between WS2812 and I²C through 20 reloads. After [five trials](../test/board/declarations/2026-12-14-swap3.md) a checker fix and an amended plan, neither stream [shifted a clock](../test/board/2026-12-14-lab/swap3/verdict.json) on the wire. UART start intervals and SPI periods stayed within one `10 ns` checker step of their means.
 
 ## Does it keep time?
+
+**How the check works.** Picture two copies of the chip running one program, one sending `0x55` and the other `0x0F`. If every pin change lands on the same tick in both, data cannot have moved an edge. A proof checks every pair of data, for runs of any length.
 
 Among the competition’s nine protocols, only UART transmit has an end-to-end timing proof. The SPI controller qualifies but remains unproved, and seven protocols move edges by design. I²C stretches clocks, PS/2 follows the device clock, CAN arbitrates and USB inserts bits. Ethernet, JTAG and SWD allow variable lengths.
 
@@ -165,18 +167,15 @@ The [solver proved 9 of 17](ni-all-results.md) qualifying configurations end to 
 |---|---|---|
 | Proved | `7` | `dac`, `dshot`, `i2s`, `irda_tx`, `sd_cmd`, `uart_tx`, `ws2812` |
 | Shortened variants proved | `2` | `irda_tx_min`, `uart_tx_min` |
-| Inconclusive | `6` | Induction failed at deepest step tried, including `spi_master` and `reflex` |
-| Inconclusive | `2` | Induction step timed out |
+| Inconclusive | `8` | `6` failed the induction step, `2` timed out |
 
-The [pad proof](verification-details.md#the-property-in-standard-terms-and-why-it-is-not-vacuous) runs identical code on two copies with different data. With identical configuration, host schedule and branch and wait decisions, opportunities to change pins match every half clock indefinitely. The proof leaves memory, SPI slave, line decoder and multiply-accumulate outputs unconstrained. Checks reach each case and reject a deliberately leaky program.
+The [pad proof](verification-details.md#the-property-in-standard-terms-and-why-it-is-not-vacuous) does this for the hardware itself. If configuration, host traffic and every branch and wait decision match, the moments a pin may change match too, for ever. Memory, the SPI port, the line decoder and the multiply-accumulate unit may return any value. Checks confirm it reaches each case and rejects a leaky program.
 
 [Bounded proofs](../formal/prog/) cover UART, SPI, I²C with clock stretching and `eth_tx`, excluding the shipped `eth_tx_fcs`.
 
 ### What the tests saw
 
-At 50 MHz, [168 of 169 parameters](spec-audit.md) met specification. On ideal pins [34 of 48 programs](spec-judges.md) met every checked limit. Modbus and VGA failed, while the rest lacked verifiable specifications.
-
-A [private runner](../sw/tests/TIMING-ALL72-RESULTS.md) tested the model with finite inputs, including reruns after fixes.
+At 50 MHz, [168 of 169 parameters](spec-audit.md) met specification. On ideal pins [34 of 48 programs](spec-judges.md) met every checked limit. Modbus and VGA failed, while the rest lacked verifiable specifications. [Model tests](../sw/tests/TIMING-ALL72-RESULTS.md) sorted every configuration.
 
 | Timing behaviour | Configurations |
 |---|---|
@@ -236,7 +235,7 @@ I published every failure and counted [scheduled runs](../test/board/README.md) 
 
 ## Will it work on the demo board?
 
-The design meets setup timing at its specified 50 MHz, but the demo-board loader has not yet run on a real demo board. On 15 December the bring-up ladder (`python3 -m pemu.fpga bringup`) ran on the Basys 3 FPGA with the lock RTL, not the real demo board. It passed `11 of 11` times and a ten-minute soak with no failure, all [off-record](../test/board/2026-12-15-bringup/README.md), meaning outside the counted runs.
+The design meets setup timing at its specified 50 MHz, but the demo-board loader has not yet run on a real demo board. On 15 December the bring-up ladder (`python3 -m pemu.fpga bringup`) ran on the Basys 3 FPGA instead. It passed `11 of 11` times and a ten-minute soak with no failure, all [off-record](../test/board/2026-12-15-bringup/README.md), meaning outside the counted runs.
 
 ### Hardware and area
 
@@ -278,8 +277,6 @@ Gate simulation caught a pin dropping as reset released it. By planting faults, 
 
 <a id="what-is-claimed-and-how-it-is-checked"></a>
 
-These checks used yosys-smtbmc for proofs and cocotb with Icarus for chip tests.
-
 | Claim | Checked by | Rerun |
 |---|---|---|
 | Round 5 transmitters | Model, limits, sigrok, RTL | [Procedure](../stranger/ROUND5-PREREG.md#procedure), `set=round5` |
@@ -287,7 +284,7 @@ These checks used yosys-smtbmc for proofs and cocotb with Icarus for chip tests.
 | Fixed timing | Pad and program proofs | [Proof commands](ni-all-results.md) |
 | Devices answered | Captures | `python3 tools/check_witness.py` |
 | Reload preserved timing | UART, SPI intervals | [Swap procedure](../test/board/declarations/2026-12-14-swap3.md) |
-| Layout equals RTL | GDS read-back proof excludes SRAM contents, catches planted open and short | [`layout-eq` workflow](layout-eq.md#evidence) |
+| Layout equals RTL | Proof on the layout read back; caught a planted open and short. Memory contents excluded | [`layout-eq` workflow](layout-eq.md#evidence) |
 | Setup timing | Static analysis | `signoff-extra` workflow |
 | [RTL faults caught](verification.md#4a-the-tool-chosen-mutants-that-survived) | 271 of 300 blind, 282 of 300 after 5 targeted tests, counting hangs | `mutation` workflow |
 
