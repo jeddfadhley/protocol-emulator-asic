@@ -44,6 +44,9 @@ Measurements (the "measure" of a limit), all recomputed from files:
     log_regex   every match of a regex in a text file (group 1, commas
                 dropped); stat "count" gives the number of matches
     wav_seconds length of a WAV file
+    boardall_diff  board-all (sw/pemu/boardall.py): the number of ways a
+                board record differs from the model's reference, recomputed
+                from the two files (changes, clocks, CRC-32s, counts)
 
 A limit passes when every measured value lies in [lo, hi] (either may be
 open) and at least one value was measured. A limit with neither bound is
@@ -263,7 +266,13 @@ def _wav_seconds(folder, m):
     return {"n": 1, "min": s, "max": s}
 
 
-MEASURES = {"sr_pulses": _sr_pulses, "sr_bitrate": _sr_bitrate, "sr_tones": _sr_tones,
+def _boardall_diff(folder, m):
+    from .boardall_run import witness_diff
+    n = witness_diff(os.path.join(folder, m["ref"]), os.path.join(folder, m["file"]))
+    return {"n": 1, "min": n, "max": n}
+
+
+MEASURES = {"boardall_diff": _boardall_diff, "sr_pulses": _sr_pulses, "sr_bitrate": _sr_bitrate, "sr_tones": _sr_tones,
             "json_values": _json_values, "json_hist": _json_hist, "log_regex": _log_regex,
             "wav_seconds": _wav_seconds}
 
