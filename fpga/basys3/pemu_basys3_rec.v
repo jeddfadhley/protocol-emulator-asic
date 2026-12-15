@@ -31,16 +31,14 @@
 //
 // PEMU_REC_SIM leaves out the board top (vendor primitives) for simulation.
 //
-// Both test memories are stored in lanes of 8 bits (rec_ram, at the end of
-// this file). The open-source flow (Yosys + nextpnr-xilinx) lost the block
-// RAM parity bits: a memory wider than 8 bits read every ninth bit (8, 17,
-// 26, 35, ...) as 0 on the board. With 8-bit lanes no bit is placed on a
-// parity pin. Two macros exist for the regression test only
-// (sw/tests/test_rec_parity.py); a bitstream is never built with either:
+// Both test memories are built from memories of 4096 words of 8 bits
+// (rec_ram, at the end of this file, says why). Two macros exist for the
+// regression test only (sw/tests/test_rec_parity.py); a bitstream is never
+// built with either:
 //   PEMU_REC_LANE=<n>     lane width (default 8). 72 is the first layout:
 //                         one memory per word.
-//   PEMU_REC_PARITY_DROP  model the fault: in every lane, each bit whose
-//                         index is 8 modulo 9 reads as 0.
+//   PEMU_REC_PARITY_DROP  model the first fault: in every memory, each bit
+//                         whose index is 8 modulo 9 reads as 0.
 `ifndef PEMU_REC_LANE
 `define PEMU_REC_LANE 8
 `endif
@@ -872,9 +870,19 @@ endmodule
 
 
 // Test memory: 2**AW words of W bits, one write port, one registered read
-// port (old data on a read of the word being written). It is stored as
-// separate memories of LANE bits each, so that with LANE = 8 synthesis
-// never uses a block RAM parity bit.
+// port (old data on a read of the word being written).
+//
+// It is built only from memories of 4096 words of 8 bits, the one shape
+// that is proven on the board with the open-source flow:
+//   - a word is split into lanes of 8 bits, so no bit is placed on a block
+//     RAM parity pin (a wider memory lost every ninth bit);
+//   - a memory deeper than 4096 words is split into banks of 4096, chosen
+//     by the top address bits (a 32768 x 8 memory came out in another block
+//     RAM mode, in which address bit 0 was stuck at 1 on the board);
+//   - a last lane narrower than 8 bits holds its bits twice and reads the
+//     AND of the two copies, so that it too is a full 4096 x 8 memory.
+// With PEMU_REC_LANE other than 8 (the regression test only) the word is
+// stored as the first layout did: one memory per LANE bits, full depth.
 module rec_ram #(
     parameter integer AW   = 12,
     parameter integer W    = 36,
@@ -888,27 +896,57 @@ module rec_ram #(
     input  wire [AW-1:0] raddr,
     output wire [W-1:0]  rdata
 );
-  localparam integer NL = (W + LANE - 1) / LANE;
+  localparam integer NL  = (W + LANE - 1) / LANE;
+  localparam integer BAW = (LANE == 8 && AW > 12) ? 12 : AW;   // address bits within a bank
+  localparam integer NB  = 1 << (AW - BAW);                    // banks
 
-  genvar g;
+  // the bank a word is in, and the bank of the word last read
+  wire [AW:0] wa_x = {1'b0, waddr};
+  wire [AW:0] ra_x = {1'b0, raddr};
+  wire [AW-BAW:0] wbank = wa_x[AW:BAW];
+  wire [AW-BAW:0] rbank = ra_x[AW:BAW];
+  reg  [AW-BAW:0] rsel;
+  always @(posedge clk) if (re) rsel <= rbank;
+
+  wire [NB*W-1:0] bq;          // every bank's word, bank 0 lowest
+
+  genvar g, k;
   generate
-    for (g = 0; g < NL; g = g + 1) begin : g_lane
-      localparam integer LW = (W - g * LANE < LANE) ? (W - g * LANE) : LANE;
-      reg [LW-1:0] mem [0:(1 << AW) - 1];
-      reg [LW-1:0] q;
-      always @(posedge clk) begin
-        if (we) mem[waddr] <= wdata[g * LANE +: LW];
-        if (re) q <= mem[raddr];
-      end
+    for (k = 0; k < NB; k = k + 1) begin : g_bank
+      for (g = 0; g < NL; g = g + 1) begin : g_lane
+        localparam integer LW  = (W - g * LANE < LANE) ? (W - g * LANE) : LANE;
+        localparam integer PAD = (LANE == 8 && LW == 4);       // stored twice
+        localparam integer SW  = PAD ? 8 : LW;
+        reg  [SW-1:0] mem [0:(1 << BAW) - 1];
+        reg  [SW-1:0] q;
+        wire [LW-1:0] d = wdata[g * LANE +: LW];
+        wire [SW-1:0] wd;
+        wire [SW-1:0] qf;                                      // q as the board reads it
+        wire [LW-1:0] qo;
+        always @(posedge clk) begin
+          if (we && wbank == k) mem[waddr[BAW-1:0]] <= wd;
+          if (re) q <= mem[raddr[BAW-1:0]];
+        end
+        if (PAD) begin : g_pad
+          assign wd = {d, d};
+          assign qo = qf[SW-1:LW] & qf[LW-1:0];
+        end else begin : g_nopad
+          assign wd = d;
+          assign qo = qf;
+        end
 `ifdef PEMU_REC_PARITY_DROP
-      genvar b;
-      for (b = 0; b < LW; b = b + 1) begin : g_bit
-        assign rdata[g * LANE + b] = (b % 9 == 8) ? 1'b0 : q[b];
-      end
+        genvar b;
+        for (b = 0; b < SW; b = b + 1) begin : g_bit
+          assign qf[b] = (b % 9 == 8) ? 1'b0 : q[b];
+        end
 `else
-      assign rdata[g * LANE +: LW] = q;
+        assign qf = q;
 `endif
+        assign bq[k * W + g * LANE +: LW] = qo;
+      end
     end
   endgenerate
+
+  assign rdata = bq[rsel * W +: W];
 
 endmodule
