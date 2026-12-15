@@ -15,7 +15,7 @@ below keeps the first entry.
 | hand-in reviewer session | 14 Dec 19:14:14-19:20:39 | `9ede1760` | [review.md](results-round5/review.md): 68 decoders, 1 host help (avr_pdi), 0 breaches |
 | seed stored | 14 Dec 19:21:15 | `cb8371cc` | drand quicknet 34729012, `cd78b987...b9ec15`, four relays agree |
 | judge 1 (model, stand-in) + 3 (limits, host words) | 14 Dec 19:22-20:40 | `1e2ef45b`, [judge1/](results-round5/judge1/) | **68 of 68 PASS** |
-| judge 2 (sigrok-cli: Ubuntu package with pinned decoders; 0.7.2 built at the pinned commit) | queued | sigrok.yaml run [49386261810](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49386261810) | pending |
+| judge 2 (sigrok-cli: Ubuntu package with pinned decoders; 0.7.2 built at the pinned commit) | queued | sigrok.yaml run [49464691117](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49464691117) | pending |
 | judge 4 (RTL, Verilator, lock `05ab6850`) | queued | stranger-rtl.yaml set=round5 run [49386267443](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49386267443) | pending |
 | controls (blind-controls) | not run | - | not done (ROUND5-DEVIATIONS.md section 4) |
 
