@@ -32,7 +32,7 @@ jobs:
       - name: Check every witness, then the broken copies
         run: |
           export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
-          python tools/check_witness.py --require-sigrok --control --expect-at-least 73 | tee witness-check.txt
+          python tools/check_witness.py --require-sigrok --control --expect-at-least 83 | tee witness-check.txt
       - name: Unit tests of the format
         run: pip install pytest && cd sw && python -m pytest -q tests/test_witness.py
       - uses: actions/upload-artifact@v7
