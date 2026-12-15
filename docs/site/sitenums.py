@@ -435,7 +435,7 @@ N = {
     "witness-recorded-fail": "4",
     # WS2812 on the board (test/board/2026-12-09-capture/README.md): low times outside the datasheet's +-150 ns; fixed in d41a6622,
     # recaptured PASS in test/board/2026-12-09-capture-ws2812 (T0L 835 to 840 ns, T1L 470/475 to 480 ns).
-    # That T1L is under the WS2812B V5 minimum (580 ns); the shipped program (equal-length 11-tick bits) has a 600 ns T1L and 960 ns T0L, no board capture yet.
+    # That T1L is under the WS2812B V5 minimum (580 ns); the shipped program (equal-length 11-tick bits) has a 600 ns T1L and 960 ns T0L, timed on the board in the 14 Dec live-reload run (test/board/2026-12-14-lab/swap3), no LED attached.
     # XIAO hardware UART (board-witness 9f687732): test/board/2026-12-09-xiao-uart-hw-forward PASS, -reverse FAIL.
     "ws2812-t0l": "955 to 960 ns",
     "ws2812-t1l": "355 to 360 ns",
