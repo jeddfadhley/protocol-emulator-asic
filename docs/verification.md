@@ -115,6 +115,21 @@ in run [48389448499](https://github.com/jeddfadhley/protocol-emulator-asic/actio
 3 and 4 ran on 10 Dec: 28 agree, 0 differ ([results](../stranger/REPLAYS-RESULTS.md); the run is private). The agents could read the decoder source, so it is
 not a hidden test.
 
+### Later rounds
+
+Run after the count above and not part of it. Each result is as its page states it.
+
+| Round | Result | Record |
+|---|---|---|
+| Round 5 (all 68 decoders, fresh agents) | 65 of 68 pass every judge with no host help and no breach | [ROUND5-RESULTS.md](../stranger/ROUND5-RESULTS.md) |
+| Round 5 controls | 514 of 607 controls rejected, over 68 hand-ins | [ROUND5-CONTROLS-RESULTS.md](../stranger/ROUND5-CONTROLS-RESULTS.md) |
+| Invented protocols | Claude 27 of 30, GPT 23 of 30 pass on the model and the RTL; the other 10 pass with host help; no fail | [INVENTED-RESULTS.md](../stranger/INVENTED-RESULTS.md) |
+| Cross-vendor receive (GPT agents) | Phase A 8 of 8, phase B 29 of 30 pass every judge; phase B is 24 of 30 under the literal host-help reading | [XVENDOR-RESULTS.md](../stranger/XVENDOR-RESULTS.md) |
+| Coverage sweep (10,000 variants of one parametrised program) | 5,233 of 5,233 feasible variants pass on the model (4,767 infeasible); 40 of 40 sampled pass on the RTL | [REPORT.md](../sw/tests/sweep-protocols/record/REPORT.md), [RTL-SAMPLE.md](../sw/tests/sweep-protocols/record/RTL-SAMPLE.md) |
+| Spec judges (shipped programs, not blind) | 34 of 48 pin-driving programs meet every checked limit; 2 violate at least one; 12 have no public timing spec | [spec-judges.md](spec-judges.md) |
+
+Protocols with a program that passed its judge on the RTL, all rounds and shipped programs together: [protocol-coverage.md](protocol-coverage.md) (64 real-world protocols). Judge strictness and cost per hand-in, draft: [METRICS.md](../stranger/METRICS.md).
+
 ## 2. The timing guarantee, step by step
 
 The claim: **for the 15 protocol outputs, the program fixes the half

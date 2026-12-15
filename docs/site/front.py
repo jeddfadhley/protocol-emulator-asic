@@ -264,7 +264,9 @@ def evidence_detail():
         ("New protocols (sigrok)",
          f"{t('blind-total')}: {escape(BLIND_HEADLINE)} {escape(BLIND_SUBLINE)} {escape(BLIND_RTL)}"
          + f" {run('rtl-all68-run', 'RTL run')}",
-         f"Real devices. The agents could read the decoder source and run the judge. On the RTL over SPI, 65 of the 68 decode. Receivers were tested separately: in a kit-only blind round, {t('receive-pass')} of {t('receive-drawn')} drawn protocols were received exactly on the model and the RTL, judged against hidden signals checked by sigrok.", '<a href="results.html">Results</a>'),
+         f"Real devices. The agents could read the decoder source and run the judge. On the RTL over SPI, 65 of the 68 decode. Receivers were tested separately: in a kit-only blind round, {t('receive-pass')} of {t('receive-drawn')} drawn protocols were received exactly on the model and the RTL, judged against hidden signals checked by sigrok.",
+         '<a href="results.html">Results</a> · ' + source("docs/verification.md#later-rounds", "Later rounds") + ' · '
+         + source("docs/protocol-coverage.md", "Protocol coverage") + ' · ' + source("docs/spec-judges.md", "Spec judges")),
         ("FPGA board (Basys 3)",
          f"Self-tests pass; VGA runs on a monitor; the reflex band is {t('reflex-band')} wide under every traffic case, except 8 of 20,000 edges during program writes, one clock later; "
          f"the bridge kept {t('bridge-board')} frames in a 120 ns band (position corrected by one clock after the run). "
