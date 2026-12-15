@@ -687,13 +687,14 @@ SCORECARD = [
          basis=f"Files in sw/programs: {N['programs-gl']} full programs and 4 machine-shortened variants. {N['timing-writers']} of them drive pins.",
          link="docs/new-protocols.md#every-program-with-its-size", slots=[]),
     dict(key="brief-board", head="Real devices",
-         say="On an FPGA board, Chronium exchanged data with real devices over all nine protocols in the brief.",
-         basis=f"An FPGA, not the chip. Board runs are kept in {N['witness-count']} witness folders, FAILs included, and a script rechecks each folder.",
+         say="On an FPGA board, not the chip, Chronium exchanged data with real devices in all nine brief protocols.",
+         basis="The host did CAN transmit CRC and stuffing, USB descriptors and Ethernet framing. A script rechecks every run, FAILs included.",
          link="docs/lab-2026-12-14.md", slots=["can-chosen", "swap3", "board-all"]),
     dict(key="timing-fixed-of", head="Timing guarantee",
-         say=f"For {N['timing-fixed']} of the {N['timing-writers']} shipped programs that drive pins, d" + CLAIM_ONE[1:],
-         basis=("A solver proves the hardware rule at the pads. A tested, unproved tool decides which programs qualify. "
-                f"A declared run tested a timing class for every shipped program, and {N['timing-unexercised']} could not be fully exercised."),
+         say=f"In {N['timing-fixed']} of the {N['timing-writers']} programs that drive pins, an unproved tool finds data cannot move a pin change.",
+         basis=(f"A solver proves the hardware rule at the pads, and {N['ni-all-pass']} programs end to end. "
+                "The rest hit solver limits. "
+                f"A declared run tested every program's timing class, and {N['timing-unexercised']} were not fully exercised."),
          link="docs/timing-table.md", slots=[]),
 ]
 SCORECARD_SLOTS = {  # branch -> what it may change once merged (no result is stated until then)
