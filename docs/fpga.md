@@ -5,7 +5,7 @@
 - Put the same Chronium design on an FPGA board and talk to it from any computer over USB.
 - Three steps: get the bitstream (CI builds it), load it, run `python3 -m pemu.fpga check`.
 - The host tool, the bitstream and the source use the code name PEMU, so their output reads "PEMU".
-- Reference board: Digilent Basys 3. The design builds for it in CI. On a board it has 83 witness folders from 9 to 14 Dec 2026, PASS and FAIL both kept ([test/board](../test/board/README.md)), including 34 runs of record against real devices ([14 Dec lab](lab-2026-12-14.md)). The 13 of 9 and 10 Dec (4 record a FAIL) cover self-tests, edge timing of the reflex and the DMX-to-WS2812 bridge ([board-probe.md](board-probe.md)), ten protocol captures decoded by `sigrok-cli`, and a lockstep check of 240 ticks against the model (engines 0 and 1 only, [suite](../test/board/2026-12-09-suite/README.md)). ULX3S and Tang Nano 20K builds are untried on boards.
+- Reference board: Digilent Basys 3. The design builds for it in CI. On a board it has 83 witness folders from 9 to 14 Dec 2026, PASS and FAIL both kept ([test/board](../test/board/README.md)), including 34 runs of record against real devices, 26 of them on 14 Dec ([14 Dec lab](lab-2026-12-14.md)), and 41 off-record diagnostic runs. The 13 of 9 and 10 Dec (4 record a FAIL) cover self-tests, edge timing of the reflex and the DMX-to-WS2812 bridge ([board-probe.md](board-probe.md)), ten protocol captures decoded by `sigrok-cli`, and a lockstep check of 240 ticks against the model (engines 0 and 1 only, [suite](../test/board/2026-12-09-suite/README.md)). ULX3S and Tang Nano 20K builds are untried on boards.
 
 ![Run Chronium on an FPGA in three steps: get the bitstream, load it onto the board, talk to Chronium from Python](figures/v5-fpga-steps.svg)
 
@@ -873,7 +873,15 @@ docker run --rm -v "$PWD":/work -w /work/fpga/basys3 regymm/openxc7 make
 - **On a real Basys 3 against real devices** (2026-12-09 to 2026-12-14):
   34 runs of record, 18 PASS and 16 FAIL, all published with their causes
   ([test/board](../test/board/README.md), [14 Dec lab](lab-2026-12-14.md)).
-  PS/2's result of record is a FAIL.
+  A run of record is a run against a real device that wrote a witness folder
+  and is not a diagnostic; FAILs and reruns count. 8 are from 9 to 11 Dec
+  (5 PASS, 3 FAIL) and 26 from 14 Dec (13 PASS, 13 FAIL, each declared before
+  it ran). On 14 Dec, 3 more starts were harness faults that wrote no witness
+  folder and are not counted, and 41 off-record diagnostic runs (4 PASS,
+  37 FAIL) were made to find the cause of a FAIL or to bring a test up; they
+  are published and are not results.
+  PS/2's result of record is a FAIL; it passed on a rerun that met the rerun
+  rule only in part.
 - The new instruments (`xray`, `bert`, `wire`, `demo-all`), end to end
   through the serial-link code against the Python model, with simulated
   devices on JC1 (a wire that flips chosen bits, an echoing UART, a
