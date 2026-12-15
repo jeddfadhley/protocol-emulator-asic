@@ -50,6 +50,6 @@ delay. On the model it takes back-to-back frames up to 3.9% fast. On the RTL
 ([`test/test_uart_stream_rtl.py`](../test/test_uart_stream_rtl.py)) it passed
 back to back at 3.0% fast and 4.0% slow, two stop bits at 2.5% fast, and lone
 bytes, with every clock equal to the model; the shipped `uart_rx` failed at
-3.0% fast there, as the model predicts. Its formal proof covers single frames
+3.0% fast there, as the model predicts. It has no formal proof yet; the shipped `uart_rx` proof covers single frames
 only. It is an added program, not one of the 72.
 
