@@ -465,7 +465,8 @@ Every input in the right column is free in each copy, on every clock.
 
 **Not vacuous.** Strong assumptions could make the theorems true for no
 interesting run. Three kinds of check rule that out. All of them run in
-the `formal-pads-vacuity` and `formal-pads` jobs.
+the `formal-pads-vacuity` and `formal-pads` jobs. The first four rows
+[passed in CI](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49436384461).
 
 | Check | Must | Result |
 |---|---|---|
