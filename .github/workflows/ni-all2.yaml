@@ -1,4 +1,3 @@
-# DRAFT, not installed: this file is not under .github/workflows, so it starts nothing.
 # The follow-up run of formal/niall2/PRENOTE.md: the eight programs the counted run
 # (docs/ni-all-results.md) left UNKNOWN, on the harness with the added helper
 # invariants, plus the negative control. Same tools and runner as the counted run.
@@ -6,9 +5,7 @@
 # this commit's, then push a change of formal/niall2/run.json with "counted": true.
 name: ni-all2
 on:
-  push:
-    branches: [ni-all2]
-    paths: [formal/niall2/run.json]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

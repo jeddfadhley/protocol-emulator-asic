@@ -1,1 +1,1 @@
-{"programs": ["pdm_mic", "prbs_tx", "reflex", "spi_fast", "spi_master", "vga_sync", "vga_pixels", "vga_plasma"], "counted": false, "budget_min": 300}
+{"programs": ["pdm_mic", "prbs_tx", "reflex", "spi_fast", "spi_master", "vga_sync", "vga_pixels", "vga_plasma"], "counted": true, "budget_min": 300}

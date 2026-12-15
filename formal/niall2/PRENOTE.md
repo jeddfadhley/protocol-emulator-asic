@@ -1,6 +1,6 @@
-# Follow-up to the per-program timing proofs: pre-note (DRAFT, 15 Dec 2026)
+# Follow-up to the per-program timing proofs: pre-note (15 Dec 2026)
 
-Status: draft for the owner. No follow-up run has been counted. This note must be committed before one is.
+Status: committed 15 Dec 2026, before the follow-up run. Owner approved.
 
 ## What this changes, and why it is disclosed
 
@@ -52,8 +52,8 @@ The last row uses the tool's PC set as a candidate only. The solver proves it on
 
 ## Which run counts
 
-The follow-up run is the first run of the workflow in `ni-all2.workflow.yaml.draft` with `"counted": true` in `formal/niall2/run.json`, on a commit that contains this note.
-It covers all eight programs with 300 minutes each, on the counted run's runner and tools.
+The follow-up run is the first run of `.github/workflows/ni-all2.yaml`, started by hand on main, with `"counted": true` in `formal/niall2/run.json`, on a commit that contains this note.
+It covers all eight programs with 300 minutes each, on the counted run's runner (`ubuntu-24.04`) and the same tool setup step, which installs the latest OSS CAD Suite. Tool versions may therefore be newer than the counted run's; each job logs them.
 Each job checks its harness against `formal/niall2/harness.sha256`, written with this note.
 Its results go in a new page beside `docs/ni-all-results.md`. The eight UNKNOWN rows there are not relabelled.
 
