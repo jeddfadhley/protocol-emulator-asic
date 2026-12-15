@@ -1,4 +1,6 @@
-# For judges
+# Judges: start here, ten minutes
+
+Chronium is one chip that speaks many hardware protocols. Each protocol is a short program, so a new protocol costs a new program, not a new chip.
 
 <!-- scorecard:start -->
 <!-- scorecard: generated from docs/site/sitenums.py SCORECARD by tools/check_numbers.py --write; do not edit -->
@@ -12,8 +14,41 @@
 <!-- scorecard slots, filled only when merged: board-all -->
 <!-- scorecard:end -->
 
-The five checks, with one command each, the output to expect and the time each takes, are now in the write-up: [Check it yourself](writeup.md#check-it-yourself).
+## Check one claim yourself in 3 minutes
 
-Each thing the competition asks for, and where this entry answers it: [Asked for, and where](asked-where.md).
+The [Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1) has everything installed.
 
-Newer evidence: [protocol coverage on the RTL](protocol-coverage.md) · [later blind rounds](verification.md#later-rounds) · [spec judges](spec-judges.md).
+| Claim | Do this | You should see |
+|---|---|---|
+| A Round 5 program, written blind, passes sigrok's decoder | Run `python3 stranger/judge.py cjtag-r5` on [`cjtag.pasm`](../stranger/cjtag-r5/cjtag.pasm) | `cjtag-r5: PASS  (20630 clocks, decoder cjtag)`, as [sigrok-cli found in CI](../stranger/results-round5/judge2-4/sigrok-source-judging-stranger-s4.txt) |
+| The RTL equals the model on every clock of that program | Open [`cjtag-r5.rtl.json`](../stranger/results-round5/judge2-4/cjtag-r5.rtl.json) | `"match": true` under `lockstep` |
+| A board run with a real RP2040 still holds | Run `python3 tools/check_witness.py test/board/2026-12-14-lab/swd-rp2040` on its [folder of raw records](../test/board/2026-12-14-lab/swd-rp2040/README.md) | `1 of 1 witnesses hold.` |
+
+More checks, a proof included: [Check it yourself](writeup.md#check-it-yourself).
+
+## Each criterion, and its strongest evidence
+
+| [The brief](https://blog.janestreet.com/protocol-emulator-asic-competition/) asks | Answer | Evidence |
+|---|---|---|
+| "can the chip be reprogrammed to support protocols it wasn't designed for?" | Fresh agents wrote transmitters with no decoder, judge or examples. 65 of 68 passed every judge. | [Round 5](../stranger/ROUND5-RESULTS.md) |
+| The same, from another vendor | OpenAI's GPT agents wrote receivers from the manual. In the larger phase, 29 of 30 passed. | [Cross-vendor round](../stranger/XVENDOR-RESULTS.md) |
+| The same, for protocols invented for the test | Claude's programs passed 27 of 30 with no host help. | [Invented round](../stranger/INVENTED-RESULTS.md) |
+| "which protocols you demonstrate" | Programs for 64 real-world protocols passed their judge on the RTL. | [Protocol coverage](protocol-coverage.md) |
+| "anything unique your architecture makes possible" | The program fixes when a pin can change. A solver proves the rule on the whole chip. | [Timing guarantee](verification.md#2-the-timing-guarantee-step-by-step) |
+| Engines that run at once | One engine took new programs 20 times while two kept running. The RTL replay equals the model. | [Live reload](../test/board/2026-12-14-lab/swap3/README.md) |
+| "how you designed and verified it" | Each claim has its check: proofs, lockstep simulation, gate level, planted bugs. | [Verification matrix](verification.md#1-verification-matrix) |
+| "make the most of the area" | Nine RTL files in [`src/`](../src) and two foundry memories are the whole design. Placed cells fill 61.4% of the core. | [Hardware and area](writeup.md#hardware-and-area) |
+| "any new techniques or flows" | Round 5 sealed its tests and a prediction before any agent ran. | [Pre-registration](../stranger/ROUND5-PREREG.md) |
+| "weigh your write-up heavily" | One page tells the story. Another names what the AI got wrong. | [Write-up](writeup.md) · [How AI was used](ai-usage.md) |
+
+## What is weak
+
+- **No silicon.** Every board result is from an FPGA running the same RTL.
+- **The blind tests are not independent.** The project's own agents wrote every hidden test, and receivers ran only in simulation.
+- **The timing tool is unproved.** Most programs that drive pins fall outside the guarantee.
+
+[Limits](writeup.md#what-it-does-not-do) · [Full limits](verification.md#4-known-limits)
+
+## Everything the competition asks for
+
+[Asked for, and where](asked-where.md) quotes each request beside its answer.
