@@ -1,0 +1,96 @@
+{
+ "direction": "tx",
+ "name": "f04b-claude",
+ "pid": "f04b",
+ "vendor": "claude",
+ "seed": "f04b-inv:d47bc43f402ff0a1fb7aa6e875781039578ac1c0c29066dd2a99e3efcf5ba9fa",
+ "runs": [
+  {
+   "protocol": "f04b",
+   "direction": "tx",
+   "corner": null,
+   "messages": 11,
+   "bench": "ModelBench",
+   "host_problems": [],
+   "host_words": [
+    [
+     "send #0",
+     7,
+     9
+    ],
+    [
+     "send #1",
+     18,
+     20
+    ],
+    [
+     "send #2",
+     15,
+     17
+    ],
+    [
+     "send #3",
+     8,
+     10
+    ],
+    [
+     "send #4",
+     14,
+     16
+    ],
+    [
+     "send #5",
+     3,
+     5
+    ],
+    [
+     "send #6",
+     7,
+     9
+    ],
+    [
+     "send #7",
+     12,
+     14
+    ],
+    [
+     "send #8",
+     6,
+     8
+    ],
+    [
+     "send #9",
+     15,
+     17
+    ],
+    [
+     "send #10",
+     15,
+     17
+    ],
+    [
+     "finish",
+     0,
+     4
+    ]
+   ],
+   "capture_clocks": 190353,
+   "clocks": 190463,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 11
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 11
+   },
+   "verdict": "PASS",
+   "why": [],
+   "wall_s": 3.9
+  }
+ ]
+}

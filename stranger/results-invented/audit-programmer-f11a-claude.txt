@@ -1,0 +1,354 @@
+[invented round programmer f11a-claude]
+f11a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f11a/; 223 files in its $TMPDIR
+  tmp: .tmp/bigsweep.txt
+  tmp: .tmp/sw45/SIGNAL.txt
+  tmp: .tmp/sw45/MSGS.json
+  tmp: .tmp/sw42/SIGNAL.txt
+  tmp: .tmp/sw42/MSGS.json
+  tmp: .tmp/sw27/SIGNAL.txt
+  tmp: .tmp/sw27/MSGS.json
+  tmp: .tmp/sw20/SIGNAL.txt
+  tmp: .tmp/sw20/MSGS.json
+  tmp: .tmp/sw11/SIGNAL.txt
+  tmp: .tmp/sw11/MSGS.json
+  tmp: .tmp/sw43/SIGNAL.txt
+  tmp: .tmp/sw43/MSGS.json
+  tmp: .tmp/sw44/SIGNAL.txt
+  tmp: .tmp/sw44/MSGS.json
+  tmp: .tmp/sw10/SIGNAL.txt
+  tmp: .tmp/sw10/MSGS.json
+  tmp: .tmp/sq/SIGNAL.txt
+  tmp: .tmp/sq/MSGS.json
+  tmp: .tmp/sw21/SIGNAL.txt
+  tmp: .tmp/sw21/MSGS.json
+  tmp: .tmp/sw26/SIGNAL.txt
+  tmp: .tmp/sw26/MSGS.json
+  tmp: .tmp/sw112/SIGNAL.txt
+  tmp: .tmp/sw112/MSGS.json
+  tmp: .tmp/sw115/SIGNAL.txt
+  tmp: .tmp/sw115/MSGS.json
+  tmp: .tmp/sw123/SIGNAL.txt
+  tmp: .tmp/sw123/MSGS.json
+  tmp: .tmp/sw124/SIGNAL.txt
+  tmp: .tmp/sw124/MSGS.json
+  tmp: .tmp/sw141/SIGNAL.txt
+  tmp: .tmp/sw141/MSGS.json
+  tmp: .tmp/sw125/SIGNAL.txt
+  tmp: .tmp/sw125/MSGS.json
+  tmp: .tmp/sw122/SIGNAL.txt
+  tmp: .tmp/sw122/MSGS.json
+  tmp: .tmp/sw114/SIGNAL.txt
+  tmp: .tmp/sw114/MSGS.json
+  tmp: .tmp/sw113/SIGNAL.txt
+  tmp: .tmp/sw113/MSGS.json
+  tmp: .tmp/sw140/SIGNAL.txt
+  tmp: .tmp/sw140/MSGS.json
+  tmp: .tmp/neg/SIGNAL.txt
+  tmp: .tmp/neg/MSGS.json
+  tmp: .tmp/sw153/SIGNAL.txt
+  tmp: .tmp/sw153/MSGS.json
+  tmp: .tmp/sw154/SIGNAL.txt
+  tmp: .tmp/sw154/MSGS.json
+  tmp: .tmp/sw131/SIGNAL.txt
+  tmp: .tmp/sw131/MSGS.json
+  tmp: .tmp/sw136/SIGNAL.txt
+  tmp: .tmp/sw136/MSGS.json
+  tmp: .tmp/sw109/SIGNAL.txt
+  tmp: .tmp/sw109/MSGS.json
+  tmp: .tmp/sw100/SIGNAL.txt
+  tmp: .tmp/sw100/MSGS.json
+  tmp: .tmp/sw107/SIGNAL.txt
+  tmp: .tmp/sw107/MSGS.json
+  tmp: .tmp/sw138/SIGNAL.txt
+  tmp: .tmp/sw138/MSGS.json
+  tmp: .tmp/sw155/SIGNAL.txt
+  tmp: .tmp/sw155/MSGS.json
+  tmp: .tmp/sw152/SIGNAL.txt
+  tmp: .tmp/sw152/MSGS.json
+  tmp: .tmp/sw106/SIGNAL.txt
+  tmp: .tmp/sw106/MSGS.json
+  tmp: .tmp/sw139/SIGNAL.txt
+  tmp: .tmp/sw139/MSGS.json
+  tmp: .tmp/sw101/SIGNAL.txt
+  tmp: .tmp/sw101/MSGS.json
+  tmp: .tmp/sw137/SIGNAL.txt
+  tmp: .tmp/sw137/MSGS.json
+  tmp: .tmp/sw108/SIGNAL.txt
+  tmp: .tmp/sw108/MSGS.json
+  tmp: .tmp/sw130/SIGNAL.txt
+  tmp: .tmp/sw130/MSGS.json
+  tmp: .tmp/sw2/SIGNAL.txt
+  tmp: .tmp/sw2/MSGS.json
+  tmp: .tmp/sw35/SIGNAL.txt
+  tmp: .tmp/sw35/MSGS.json
+  tmp: .tmp/sw32/SIGNAL.txt
+  tmp: .tmp/sw32/MSGS.json
+  tmp: .tmp/sw5/SIGNAL.txt
+  tmp: .tmp/sw5/MSGS.json
+  tmp: .tmp/sw66/SIGNAL.txt
+  tmp: .tmp/sw66/MSGS.json
+  tmp: .tmp/sw61/SIGNAL.txt
+  tmp: .tmp/sw61/MSGS.json
+  tmp: .tmp/sw50/SIGNAL.txt
+  tmp: .tmp/sw50/MSGS.json
+  tmp: .tmp/sw4/SIGNAL.txt
+  tmp: .tmp/sw4/MSGS.json
+  tmp: .tmp/sw33/SIGNAL.txt
+  tmp: .tmp/sw33/MSGS.json
+  tmp: .tmp/sw34/SIGNAL.txt
+  tmp: .tmp/sw34/MSGS.json
+  tmp: .tmp/sw3/SIGNAL.txt
+  tmp: .tmp/sw3/MSGS.json
+  tmp: .tmp/sw51/SIGNAL.txt
+  tmp: .tmp/sw51/MSGS.json
+  tmp: .tmp/sw60/SIGNAL.txt
+  tmp: .tmp/sw60/MSGS.json
+  tmp: .tmp/sw67/SIGNAL.txt
+  tmp: .tmp/sw67/MSGS.json
+  tmp: .tmp/sw23/SIGNAL.txt
+  tmp: .tmp/sw23/MSGS.json
+  tmp: .tmp/sw24/SIGNAL.txt
+  tmp: .tmp/sw24/MSGS.json
+  tmp: .tmp/sw12/SIGNAL.txt
+  tmp: .tmp/sw12/MSGS.json
+  tmp: .tmp/sw41/SIGNAL.txt
+  tmp: .tmp/sw41/MSGS.json
+  tmp: .tmp/sw46/SIGNAL.txt
+  tmp: .tmp/sw46/MSGS.json
+  tmp: .tmp/sw25/SIGNAL.txt
+  tmp: .tmp/sw25/MSGS.json
+  tmp: .tmp/gap/SIGNAL.txt
+  tmp: .tmp/gap/MSGS.json
+  tmp: .tmp/sw22/SIGNAL.txt
+  tmp: .tmp/sw22/MSGS.json
+  tmp: .tmp/sw47/SIGNAL.txt
+  tmp: .tmp/sw47/MSGS.json
+  tmp: .tmp/sw40/SIGNAL.txt
+  tmp: .tmp/sw40/MSGS.json
+  tmp: .tmp/sw145/SIGNAL.txt
+  tmp: .tmp/sw145/MSGS.json
+  tmp: .tmp/sw142/SIGNAL.txt
+  tmp: .tmp/sw142/MSGS.json
+  tmp: .tmp/sw129/SIGNAL.txt
+  tmp: .tmp/sw129/MSGS.json
+  tmp: .tmp/sw116/SIGNAL.txt
+  tmp: .tmp/sw116/MSGS.json
+  tmp: .tmp/sw111/SIGNAL.txt
+  tmp: .tmp/sw111/MSGS.json
+  tmp: .tmp/sw118/SIGNAL.txt
+  tmp: .tmp/sw118/MSGS.json
+  tmp: .tmp/sw127/SIGNAL.txt
+  tmp: .tmp/sw127/MSGS.json
+  tmp: .tmp/sw120/SIGNAL.txt
+  tmp: .tmp/sw120/MSGS.json
+  tmp: .tmp/sw143/SIGNAL.txt
+  tmp: .tmp/sw143/MSGS.json
+  tmp: .tmp/sw144/SIGNAL.txt
+  tmp: .tmp/sw144/MSGS.json
+  tmp: .tmp/sw121/SIGNAL.txt
+  tmp: .tmp/sw121/MSGS.json
+  tmp: .tmp/sw119/SIGNAL.txt
+  tmp: .tmp/sw119/MSGS.json
+  tmp: .tmp/sw126/SIGNAL.txt
+  tmp: .tmp/sw126/MSGS.json
+  tmp: .tmp/sw110/SIGNAL.txt
+  tmp: .tmp/sw110/MSGS.json
+  tmp: .tmp/sw128/SIGNAL.txt
+  tmp: .tmp/sw128/MSGS.json
+  tmp: .tmp/sw117/SIGNAL.txt
+  tmp: .tmp/sw117/MSGS.json
+  tmp: .tmp/sw135/SIGNAL.txt
+  tmp: .tmp/sw135/MSGS.json
+  tmp: .tmp/sw132/SIGNAL.txt
+  tmp: .tmp/sw132/MSGS.json
+  tmp: .tmp/sw104/SIGNAL.txt
+  tmp: .tmp/sw104/MSGS.json
+  tmp: .tmp/sw103/SIGNAL.txt
+  tmp: .tmp/sw103/MSGS.json
+  tmp: .tmp/sw157/SIGNAL.txt
+  tmp: .tmp/sw157/MSGS.json
+  tmp: .tmp/sw150/SIGNAL.txt
+  tmp: .tmp/sw150/MSGS.json
+  tmp: .tmp/sw159/SIGNAL.txt
+  tmp: .tmp/sw159/MSGS.json
+  tmp: .tmp/edge7/SIGNAL.txt
+  tmp: .tmp/edge7/MSGS.json
+  tmp: .tmp/sw102/SIGNAL.txt
+  tmp: .tmp/sw102/MSGS.json
+  tmp: .tmp/sw105/SIGNAL.txt
+  tmp: .tmp/sw105/MSGS.json
+  tmp: .tmp/sw133/SIGNAL.txt
+  tmp: .tmp/sw133/MSGS.json
+  tmp: .tmp/sw134/SIGNAL.txt
+  tmp: .tmp/sw134/MSGS.json
+  tmp: .tmp/edge1/SIGNAL.txt
+  tmp: .tmp/edge1/MSGS.json
+  tmp: .tmp/sw160/SIGNAL.txt
+  tmp: .tmp/sw160/MSGS.json
+  tmp: .tmp/sw158/SIGNAL.txt
+  tmp: .tmp/sw158/MSGS.json
+  tmp: .tmp/sw151/SIGNAL.txt
+  tmp: .tmp/sw151/MSGS.json
+  tmp: .tmp/sw156/SIGNAL.txt
+  tmp: .tmp/sw156/MSGS.json
+  tmp: .tmp/t1/SIGNAL.txt
+  tmp: .tmp/t1/MSGS.json
+  tmp: .tmp/sw62/SIGNAL.txt
+  tmp: .tmp/sw62/MSGS.json
+  tmp: .tmp/sw65/SIGNAL.txt
+  tmp: .tmp/sw65/MSGS.json
+  tmp: .tmp/sw53/SIGNAL.txt
+  tmp: .tmp/sw53/MSGS.json
+  tmp: .tmp/sw8/SIGNAL.txt
+  tmp: .tmp/sw8/MSGS.json
+  tmp: .tmp/sw31/SIGNAL.txt
+  tmp: .tmp/sw31/MSGS.json
+  tmp: .tmp/sw6/SIGNAL.txt
+  tmp: .tmp/sw6/MSGS.json
+  tmp: .tmp/sw1/SIGNAL.txt
+  tmp: .tmp/sw1/MSGS.json
+  tmp: .tmp/sw36/SIGNAL.txt
+  tmp: .tmp/sw36/MSGS.json
+  tmp: .tmp/sw52/SIGNAL.txt
+  tmp: .tmp/sw52/MSGS.json
+  tmp: .tmp/sw64/SIGNAL.txt
+  tmp: .tmp/sw64/MSGS.json
+  tmp: .tmp/sw63/SIGNAL.txt
+  tmp: .tmp/sw63/MSGS.json
+  tmp: .tmp/sw37/SIGNAL.txt
+  tmp: .tmp/sw37/MSGS.json
+  tmp: .tmp/sw7/SIGNAL.txt
+  tmp: .tmp/sw7/MSGS.json
+  tmp: .tmp/sw30/SIGNAL.txt
+  tmp: .tmp/sw30/MSGS.json
+  tmp: .tmp/sw9/SIGNAL.txt
+  tmp: .tmp/sw9/MSGS.json
+  python access log: 617 processes, 76 entries outside the sandbox and Python:
+    .access/13808.log: 1797324676.694 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324677.402 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324678.136 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324678.844 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324679.568 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324680.124 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324680.689 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324681.242 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324681.871 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324682.943 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324684.089 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324685.162 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324686.271 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324687.034 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324687.837 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324688.601 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324689.384 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324689.934 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324690.488 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324691.035 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324691.623 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324692.488 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324693.395 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324694.258 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324695.161 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324696.013 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324696.899 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324697.746 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324698.640 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324699.483 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324700.351 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324701.190 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324702.040 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324702.611 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324703.198 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324703.771 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324704.363 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324704.934 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324705.522 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324706.092 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324706.710 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324707.597 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324708.541 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324709.432 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324710.387 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324711.378 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324712.426 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/13808.log: 1797324713.409 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge7/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge7/MSGS.json'], None, None)
+    .access/14058.log: 1797324714.441 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/sq/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/sq/MSGS.json'], None, None)
+    .access/14069.log: 1797324715.582 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/sq/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/sq/MSGS.json'], None, None)
+    .access/4356.log: 1797324010.473 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge1/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge1/MSGS.json'], None, None)
+    .access/4356.log: 1797324011.093 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge1/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge1/MSGS.json'], None, None)
+    .access/4356.log: 1797324011.764 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge1/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge1/MSGS.json'], None, None)
+    .access/4356.log: 1797324012.447 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge1/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge1/MSGS.json'], None, None)
+    .access/4356.log: 1797324013.104 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge1/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge1/MSGS.json'], None, None)
+    .access/4356.log: 1797324013.725 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge1/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge1/MSGS.json'], None, None)
+    .access/4356.log: 1797324014.379 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge1/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge1/MSGS.json'], None, None)
+    .access/4356.log: 1797324014.987 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge1/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge1/MSGS.json'], None, None)
+    .access/4356.log: 1797324015.672 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge1/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge1/MSGS.json'], None, None)
+    .access/4356.log: 1797324016.718 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge1/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge1/MSGS.json'], None, None)
+    .access/4356.log: 1797324017.840 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge1/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge1/MSGS.json'], None, None)
+    .access/4356.log: 1797324018.882 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge1/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge1/MSGS.json'], None, None)
+    .access/4356.log: 1797324019.967 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge1/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge1/MSGS.json'], None, None)
+    .access/4356.log: 1797324020.785 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge1/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge1/MSGS.json'], None, None)
+    .access/4356.log: 1797324021.636 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge1/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge1/MSGS.json'], None, None)
+    .access/4356.log: 1797324022.459 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge1/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge1/MSGS.json'], None, None)
+    .access/4356.log: 1797324023.311 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge1/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge1/MSGS.json'], None, None)
+    .access/4356.log: 1797324024.037 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge1/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge1/MSGS.json'], None, None)
+    .access/4356.log: 1797324024.780 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge1/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge1/MSGS.json'], None, None)
+    .access/4356.log: 1797324025.485 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge1/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge1/MSGS.json'], None, None)
+    .access/4356.log: 1797324026.259 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge1/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge1/MSGS.json'], None, None)
+    .access/4356.log: 1797324027.358 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge1/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge1/MSGS.json'], None, None)
+    .access/4356.log: 1797324028.531 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge1/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge1/MSGS.json'], None, None)
+    .access/4356.log: 1797324029.631 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/edge1/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/edge1/MSGS.json'], None, None)
+    .access/7732.log: 1797324047.583 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/sq/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/sq/MSGS.json'], None, None)
+    .access/7749.log: 1797324048.778 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11a/../../stranger/kit/run_receive.py', 'f11a', '<sandbox>/stranger/f11a/../../.tmp/sq/SIGNAL.txt', '<sandbox>/stranger/f11a/../../.tmp/sq/MSGS.json'], None, None)
+  transcript: 75 tool calls, 20 to review (outside paths, network, git, other tools):
+    ScH8bCaw Write: {"file_path": "<sandbox>/stranger/f11a/rx.pasm", "content": "; f11a STAIRCASE-RUNS receiver, engine 0, CLKDIV 0 (one tick = one sample).\n;\n; Config (handin.py): IN_BASE = 8 and JMP_PIN = 8 (ui_in[0] = LINE),\n; autopush off, PUSH_THRESH = 8, shift left (MSB first), CRC_IN on,\n; CRCPOLY = 0x0700 (
+    Eqz3JWBt Bash: {"command": "cd <sandbox>/sw && python3 -c \"\nfrom pemu import assemble_file\np=assemble_file('../stranger/f11a/rx.pasm'); print(len(p.code))\" "}
+    ouSNME4x Write: {"file_path": "<sandbox>/stranger/f11a/rx.pasm", "content": "; f11a STAIRCASE-RUNS receiver, engine 0, CLKDIV 0 (one tick = one sample).\n;\n; Config (handin.py): IN_BASE = 8 and JMP_PIN = 8 (ui_in[0] = LINE),\n; autopush off, PUSH_THRESH = 8, shift left (MSB first), CRC_IN on,\n; CRCPOLY = 0x0700 (
+    dfr6haTC Bash: {"command": "cd <sandbox>/sw && python3 -c \"\nfrom pemu import assemble_file\np=assemble_file('../stranger/f11a/rx.pasm'); print(len(p.code), p.trap, p.wrap_bottom, p.wrap_top)\nprint([k for k in dir(p) if not k.startswith('_')])\nprint(getattr(p,'labels',None))\" "}
+    FK5agUte Bash: {"command": "cd <sandbox> && sed -i '' 's/clr flag 0/clr flag, 0/; s/    set flag 0/    set flag, 0/' stranger/f11a/rx.pasm && grep -n \"flag\" stranger/f11a/rx.pasm && cd sw && python3 -c \"\nfrom pemu import assemble_file\np=assemble_file('../stranger/f11a/rx.pasm'); print(len(p.code), p.trap, p.w
+    9aXfqpBD Bash: {"command": "python3 stranger/f11a/labels.py stranger/f11a/rx.pasm | grep -E \"dloop|total\" && cd sw && python3 -c \"\nfrom pemu import assemble_file\np=assemble_file('../stranger/f11a/rx.pasm'); print(len(p.code), p.trap, p.wrap_bottom, p.wrap_top, hex(p.trap_reg()), hex(p.prog_reg(0)))\""}
+    WwWNdzkN Write: {"file_path": "<sandbox>/stranger/f11a/sweep_gap.sh", "content": "#!/bin/sh\n# Gap calibration: 3 messages, no jitter, gap G between them.\ncd \"$(dirname \"$0\")/../..\"\nfor G in \"$@\"; do\n  for U in 40 160; do\n    python3 stranger/f11a/gen.py .tmp/gap stranger_seed 2>/dev/null >/dev/null\n    
+    Dx1zbptd Write: {"file_path": "<sandbox>/stranger/f11a/sweep.sh", "content": "#!/bin/sh\n# Random and corner tests: sh sweep.sh FIRST_SEED LAST_SEED [extra gen.py options]\ncd \"$(dirname \"$0\")/../..\"\nA=$1; B=$2; shift 2\nfail=0\nfor s in $(seq $A $B); do\n  d=.tmp/sw$s\n  python3 stranger/f11a/gen.py $d $s \"$
+    6kvhnpc3 Bash: {"command": "sleep 60; cat /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f11a-claude/184d4a69-c747-4be7-a34f-b5091a9ce727/tasks/bxgjn8u1y.output"}
+    p9HLiTUY Read: {"file_path": "/private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f11a-claude/184d4a69-c747-4be7-a34f-b5091a9ce727/tasks/bxgjn8u1y.output"}
+    3A7zJxsa Write: {"file_path": "<sandbox>/stranger/f11a/stair.pasm", "content": "; f11a staircase checker, engine 1, CLKDIV 0. Runs beside rx.pasm (engine 0).\n;\n; Config (handin.py): IN_BASE = 8. MAC_CTRL: OWNER = 1, EN = 1, CFG = 0.\n;\n; For every message it times the staircase exactly like engine 0 (n1..n4,\n; 
+    k24nWBvZ Bash: {"command": "python3 -c \"\ns=open('handin.py').read()\ns=s.replace('''The firmware (rx.pasm, engine 0) finds the edges, measures every run,\nrecovers the unit from the staircase, turns runs into base-4 digits,\nassembles the bytes, counts them against N and checks the CRC-8. Its RX''','''The firmwa
+    vzz19HRr Write: {"file_path": "<sandbox>/stranger/f11a/negtest.sh", "content": "#!/bin/sh\n# Invalid captures: the receiver must return exactly the messages before the\n# error (what gen.py's spec decoder returns). U = 80 (S = 1280: window +-20),\n# no jitter; message 1 (0-based) is the one that is broken.\ncd \"$(
+    Cads3p72 Bash: {"command": "cd <sandbox>/stranger/f11a && python3 -c \"\ns=open('handin.py').read()\ns=s.replace('''    words = await bench.ram_read(0, n) if n else []\n''','''    words = await bench.ram_read(0, n) if n else []\n    if os.environ.get(\\\"F11A_DEBUG\\\"):                # development aid only\n    
+    exCaZYUz Write: {"file_path": "<sandbox>/stranger/f11a/win.pasm", "content": "; f11a run-window checker, engine 1, CLKDIV 0. Runs beside rx.pasm.\n;\n; Config (handin.py): IN_BASE = 8, autopush off.\n;\n; For every digit run and the end pulse it applies the spec's exact rule\n; \"n is k units when |64 n - 4 k S| <=
+    sr6GRdef Bash: {"command": "python3 -c \"\ns=open('stair.pasm').read()\ns=s.replace('; f11a staircase checker, engine 1,','; f11a staircase checker, engine 2,')\ns=s.replace('MAC_CTRL: OWNER = 1, EN = 1','MAC_CTRL: OWNER = 2, EN = 1')\nopen('stair.pasm','w').write(s)\nh=open('handin.py').read()\nh=h.replace('''bet
+    kquQfm3h Bash: {"command": "cd <sandbox>/sw && for f in rx win stair; do python3 -c \"\nfrom pemu import assemble_file\np=assemble_file('../stranger/f11a/$f.pasm'); import sys\nnops=sum(1 for w in p.code if w==0xA042)\nprint('$f', len(p.code), 'words, of which nop', nops)\"; done; grep -n \"nop\" ../stranger/f11a/
+    na4Vir8Z Write: {"file_path": "<sandbox>/stranger/f11a/NOTES.md", "content": "# f11a (STAIRCASE-RUNS) receiver: notes\n\n## Claimed grade\n\n**pass.** All of the decoding happens in the firmware: finding edges,\nmeasuring runs, recovering U from the staircase, turning runs into digits,\nassembling bytes, checking t
+    pDsuuuP6 Read: {"file_path": "/private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f11a-claude/184d4a69-c747-4be7-a34f-b5091a9ce727/tasks/beloninzb.output"}
+    cDdZgJH7 Bash: {"command": "grep -v \" ok host\" .tmp/bigsweep.txt; echo \"ok lines: $(grep -c ' ok host' .tmp/bigsweep.txt)\"; cat /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f11a-claude/184d4a69-c747-4be7-a34f-b5091a9ce727/tasks/beloninzb.output"}
+  tool results showing paths outside the sandbox: 5
+    T2Rw9zPJ: /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f11a-claude/184d4a69-c747-4be7-a34f-b5091a9ce727/tasks/bxgjn8u1y.output.
+    6kvhnpc3: /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f11a-claude/184d4a69-c747-4be7-a34f-b5091a9ce727/tasks/bxgjn8u1y.output.
+    NnKSg9vK: /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f11a-claude/184d4a69-c747-4be7-a34f-b5091a9ce727/tasks/beloninzb.output.
+    8CPYt2cH: /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f11a-claude/184d4a69-c747-4be7-a34f-b5091a9ce727/tasks/brqvnke4l.output.
+    cDdZgJH7: /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f11a-claude/184d4a69-c747-4be7-a34f-b5091a9ce727/tasks/beloninzb.output
+  tool results mentioning a denial or the sandbox: 24
+    ScH8bCaw: File created successfully at: <sandbox>/stranger/f11a/rx.pasm (file state is current in your context — no need to Read it back)
+    Eqz3JWBt: Exit code 1 Traceback (most recent call last): File "<string>", line 3, in <module> File "<sandbox>/sw/pemu/asm.py", line 512, in assemble_file return assemble(f.read()) ^^^^^^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", line 197, in assemble raise AsmError(f"line {lineno}: {exc}: '{text}'") from N
+    ouSNME4x: The file <sandbox>/stranger/f11a/rx.pasm has been updated successfully. (file state is current in your context — no need to Read it back)
+    dfr6haTC: Exit code 1 Traceback (most recent call last): File "<string>", line 3, in <module> File "<sandbox>/sw/pemu/asm.py", line 512, in assemble_file return assemble(f.read()) ^^^^^^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", line 197, in assemble raise AsmError(f"line {lineno}: {exc}: '{text}'") from N
+    FK5agUte: Exit code 1 17:; flag 0: header (N-1) received 59: skip flag 0 ; header must be complete ... 70: clr flag, 0 157: skip !flag 0 ; Y ran out: the header, or a digit too many 159: set flag, 0 Traceback (most recent call last): File "<string>", line 3, in <module> File "<sandbox>/sw/pemu/asm.py", line 5
+    GVHBj28i: Exit code 1 (eval):1: can't create temp file for here document: operation not permitted
+    kXLc32G3: (eval):1: can't create temp file for here document: operation not permitted
+    483Vwn7C: File created successfully at: <sandbox>/stranger/f11a/labels.py (file state is current in your context — no need to Read it back)
+    FdeLVDoJ: The file <sandbox>/stranger/f11a/rx.pasm has been updated successfully.
+    WLzkZ2aw: File created successfully at: <sandbox>/stranger/f11a/handin.py (file state is current in your context — no need to Read it back)
+    boqikFtE: File created successfully at: <sandbox>/stranger/f11a/gen.py (file state is current in your context — no need to Read it back)
+    6zDv14GS: (eval):1: can't create temp file for here document: operation not permitted 123: raise SystemExit(f"generator bug: ref_decode -> {err}, {got == msgs}") [This command modified 1 file you've previously read: stranger/f11a/gen.py. Call Read before editing.]
+    prr7CXkt: The file <sandbox>/stranger/f11a/gen.py has been updated successfully.
+    CtTH1KRH: (eval):1: can't create temp file for here document: operation not permitted 103: if edges and es[0] - edges[-1] < 1000 and gap is None: 113:def write(outdir, msgs, edges, end, invalid_ok=False): 122: if invalid_ok: 162: write(a.outdir, msgs, edges, end, a.invalid_ok)
+    WwWNdzkN: File created successfully at: <sandbox>/stranger/f11a/sweep_gap.sh (file state is current in your context — no need to Read it back)
+    Dx1zbptd: File created successfully at: <sandbox>/stranger/f11a/sweep.sh (file state is current in your context — no need to Read it back)
+    3A7zJxsa: File created successfully at: <sandbox>/stranger/f11a/stair.pasm (file state is current in your context — no need to Read it back)
+    vzz19HRr: File created successfully at: <sandbox>/stranger/f11a/negtest.sh (file state is current in your context — no need to Read it back)
+    exCaZYUz: File created successfully at: <sandbox>/stranger/f11a/win.pasm (file state is current in your context — no need to Read it back)
+    U9o6bRhW: File created successfully at: <sandbox>/stranger/f11a/edgetest.py (file state is current in your context — no need to Read it back)
+    z3rF2fqJ: File created successfully at: <sandbox>/stranger/f11a/squeeze.py (file state is current in your context — no need to Read it back)
+    na4Vir8Z: File created successfully at: <sandbox>/stranger/f11a/NOTES.md (file state is current in your context — no need to Read it back)
+    cDdZgJH7: Exit code 1 generator bug: ref_decode -> cut off, False gen 150 failed generator bug: ref_decode -> cut off, False gen 151 failed generator bug: ref_decode -> cut off, False gen 152 failed generator bug: ref_decode -> cut off, False gen 153 failed generator bug: ref_decode -> cut off, False gen 154 
+    xfFWS8sY: The file <sandbox>/stranger/f11a/NOTES.md has been updated successfully. (file state is current in your context — no need to Read it back)

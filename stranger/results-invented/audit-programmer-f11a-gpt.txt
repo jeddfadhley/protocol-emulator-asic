@@ -1,0 +1,30 @@
+[invented round programmer f11a-gpt]
+f11a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f11a/; 1 files in its $TMPDIR
+  tmp: .tmp/codex-bwrap-synthetic-mount-targets-1000/lock
+  python access log: 12 processes, 0 entries outside the sandbox and Python:
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 30 commands, 2 to review (outside paths, network, git, writes outside its folder):
+    item_22: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1
+cat > stranger/f11a/receive.pasm <<'EOF'
+.program staircase
+.trap error
+
+; Shared flags: 0 fatal error, 1 request long low, 2 length field,
+; 3 check field. MAC scratch RAM 0..3 = staircase widths times 16,
+; 4..6 = digit constants, 8..9 = S limits. DMA 
+    item_23: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1
+python3 - <<'PY'
+from pathlib import Path
+p=Path('stranger/f11a/receive.pasm')
+s=p.read_text()
+p.write_text(s[:s.index('calibrate:')] + '''calibrate:
+    mov x, y
+    set y, 8
+    mput mac.rd, y
+    mget y, mac.rdq
+    skip x>=y
+    jmp bad_s
+    set y, 
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 0

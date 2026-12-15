@@ -1,0 +1,76 @@
+{
+ "direction": "tx",
+ "name": "f07a-gpt",
+ "pid": "f07a",
+ "vendor": "gpt",
+ "seed": "f07a-inv:d47bc43f402ff0a1fb7aa6e875781039578ac1c0c29066dd2a99e3efcf5ba9fa",
+ "runs": [
+  {
+   "protocol": "f07a",
+   "direction": "tx",
+   "corner": null,
+   "messages": 8,
+   "bench": "ModelBench",
+   "host_problems": [],
+   "host_words": [
+    [
+     "send #0",
+     9,
+     19
+    ],
+    [
+     "send #1",
+     2,
+     6
+    ],
+    [
+     "send #2",
+     2,
+     5
+    ],
+    [
+     "send #3",
+     7,
+     15
+    ],
+    [
+     "send #4",
+     3,
+     7
+    ],
+    [
+     "send #5",
+     9,
+     20
+    ],
+    [
+     "send #6",
+     5,
+     11
+    ],
+    [
+     "send #7",
+     9,
+     20
+    ]
+   ],
+   "capture_clocks": 139382,
+   "clocks": 139481,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 8
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 8
+   },
+   "verdict": "PASS",
+   "why": [],
+   "wall_s": 2.9
+  }
+ ]
+}

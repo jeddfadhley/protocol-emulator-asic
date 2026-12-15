@@ -1,0 +1,38 @@
+[invented round programmer f08a-gpt]
+f08a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f08a/; 1 files in its $TMPDIR
+  tmp: .tmp/codex-bwrap-synthetic-mount-targets-1000/lock
+  python access log: 22 processes, 0 entries outside the sandbox and Python:
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 57 commands, 6 to review (outside paths, network, git, writes outside its folder):
+    item_34: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f08a && cat > make_edges.py <<'PY'
+\"\"\"Regenerate the eight pages of edges.pasm. Run beside this file.\"\"\"
+from pathlib import Path
+
+
+def page(p):
+    # LEVEL 0..7 uses pins, 8..15 uses ~pins. The selected line
+    # decoder holds input 
+    item_35: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f08a/receive.pasm <<'EOF'
+.program receive
+.trap gap
+
+; Engine 1, left shifts. X timestamps the preceding event. Y holds
+; the partial 12-bit word. OSR count advances by 4 per octal digit.
+; Error flags are sticky. In setup check the init
+    item_36: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; python3 - <<'PY'
+p='stranger/f08a/receive.pasm'
+s=open(p).read().replace('set x, 31','set x, 30').replace('    skip x>=y              ; first time Y=0, otherwise Y=31','    set y, 30              ; d >= 42\\n    skip x>=y').replace('; +19','; +20').repl
+    item_37: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; python3 - <<'PY'
+p='stranger/f08a/receive.pasm'
+s=open(p).read().replace('    set y, 2\\n    mov x, x + y           ; 11*c + digit + 1, biased up by one','    set y, 1\\n    mov x, x + y           ; 11*c + digit + 1').replace('    mov y, ~crc           
+    item_51: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f08a && python3 - <<'PY'
+p='make_edges.py'
+s=open(p).read().replace('            \"align: skip "'!flag 1     ; +5, too close to end of capture?",'"\\n            \"set flag, 7\",','            \"align: nop [1]\",')
+open(p,'w').write(s)
+p='re
+    item_56: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f08a && python3 - <<'PY'
+p='receive.pasm'
+s=open(p).read().replace('    mov isr, ~null\\n    in null, 9\\n    mov x, isr\\n    set y, 3\\n    mov x, x + y\\n    mov crc, x             ; -509','    set y, 3\\n    mov isr, ~null\\n    in y, 9 
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 0

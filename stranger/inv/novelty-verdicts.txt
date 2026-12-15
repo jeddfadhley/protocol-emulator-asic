@@ -1,0 +1,30 @@
+VERDICT f01b NOVEL | nearest: Code 2 of 5 / Interleaved 2 of 5, constant-weight codes | 2-long-of-4 alternating-run groups with START/END patterns as a self-clocking wire code + CRC-16
+VERDICT f02a NOVEL | nearest: IrDA 4-PPM, L-PPM, DPPM | 6-position PPM paired into base-36 codes with END code, interval-only decoding, CRC-5
+VERDICT f02b NOVEL | nearest: PPM, SENT, strobe+data | toggling strobe delimits slots; DAT pulse position read ratiometrically as octal digit
+VERDICT f03a NOVEL | nearest: SIRC/J1850 VPW pulse widths, 4B3T | every high and low run is a 3-width trit; 3 bits -> trit pair, (2,2) illegal
+VERDICT f03b NOVEL | nearest: SENT, Philips RC-MM, WS2812 PWM | fixed 4 us period with 4 low widths, channel+values, position-weighted mod-16 check
+VERDICT f04a NOVEL | nearest: HDLC flag/bit stuffing, RLL, COBS | quaternary run-length symbols; double-4U flag kept out by run-level stuffing
+VERDICT f04b NOVEL | nearest: quadrature encoder, IEEE 1355 DS, dual-rail, HDLC stuffing | bits as quadrature step direction; full turns as flags with stuffing
+VERDICT f05a NOVEL | nearest: Philips RC-MM, SENT, Fletcher/ISBN weighted sums | RC-MM-like dibit spaces but new start/variable framing and position-weighted mod-251 check
+VERDICT f05b NOVEL | nearest: 2-phase transition dual-rail, IEEE 1355 DS, CRC-8 | textbook dual-rail signalling with new alternating-polynomial CRC and parity closing
+VERDICT f06a NOVEL | nearest: SPI, pulse-count dimming interfaces, dial pulses | clock burst count + held data level = 3-bit symbol; 5-pulse markers
+VERDICT f07a NOVEL | nearest: 2-phase dual-rail, LEDR/DS, Wiegand | ternary events P/Q/Both; 3 bits per 2 events, (B,B) end mark, homing event
+VERDICT f07b NOVEL | nearest: dial pulsing, 2-phase dual-rail | wires take turns; toggle count per turn is the digit; 5/6-toggle end bursts
+VERDICT f08a NOVEL | nearest: parallel port, bundled-data transition signalling, m-of-n codes | odd-weight simultaneous toggles carry octal digits with no strobe; XOR closing event
+VERDICT f08b NOVEL | nearest: Centronics/IEEE 1284 nibble mode | 3 data wires latched by strobe whose pulse width is the 4th bit
+VERDICT f09a NOVEL | nearest: RLL codes, Fletcher checks | pairs of 3-class runs give 9 symbols (8 data + marker); closing run encodes pad count
+VERDICT f09b NOVEL | nearest: NRZI/differential coding, RLL (same idea as f01a in-round) | cyclic class-step bits with repeated class as end mark; not a known protocol
+VERDICT f10b NOVEL | nearest: permutation codes / rank modulation, 1-of-n signalling | order of four single toggles (24 permutations) is the symbol
+VERDICT f11a NOVEL | nearest: LIN sync 0x55 autobaud | 8-4-2-2 staircase announces unit; each run then a base-4 digit
+VERDICT f11b NOVEL | nearest: quadrature signals, LIN autobaud | quadrature announce sets unit; lead wire + lag length carry 3 bits per cell
+VERDICT f12a NOVEL | nearest: RC servo PPM, TDM | channel slots of base-4 run-length digits between SYNC and CLOSE runs with polynomial check
+VERDICT f12b NOVEL | nearest: TDM/SSI, VRC/LRC 2-D parity | long-clock sync, bit-interleaved channel slots with odd-row/even-column parity grid
+VERDICT f13a NOVEL | nearest: GF(5) single-error-correcting [6,4] code, ISBN-style checks | 5-width run symbols in GF(5) SEC blocks with header block
+VERDICT f13b NOVEL | nearest: extended Hamming [8,4,4] (Teletext Hamming 8/4), DDR clocking | textbook code inside new both-edge-clocked, frame-interleaved protocol
+VERDICT f14b NOVEL | nearest: Philips RC-MM, NEC IR, dual-rail | strictly alternating-wire pulses; 4 gap lengths carry dibits
+VERDICT f15a NOVEL | nearest: Manchester/biphase, MFM, Miller | edge direction + preceding interval give 2 bits; short turn edges inserted
+VERDICT f15b NOVEL | nearest: DS encoding, Manchester, differential pairs | two-wire height excursions: direction + pulse/cross path, long OPEN/CLOSE
+VERDICT f16a NOVEL | nearest: Huffman/prefix codes, RLL, pulse-width codes | own 6-word prefix code mapped to (high,low) width cells + CRC-12
+VERDICT f17a NOVEL | nearest: duty-cycle sensor outputs (TMP05/SMT160), PWM | 4 HIGH/LOW ratio classes per cell, unit free per cell, digital framing
+VERDICT f17b NOVEL | nearest: PPM, SENT (same idea as f02b in-round) | frame-edge slots of free length; MARK edge fraction gives dibit
+VERDICT f18b NOVEL | nearest: dial pulsing (same idea as f07b in-round) | octal digits as pulse bursts alternating between two wires, mod-61 check

@@ -1,0 +1,36 @@
+[invented round programmer f17a-gpt]
+f17a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f17a/; 1 files in its $TMPDIR
+  tmp: .tmp/codex-bwrap-synthetic-mount-targets-1000/lock
+  python access log: 11 processes, 0 entries outside the sandbox and Python:
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 34 commands, 3 to review (outside paths, network, git, writes outside its folder):
+    item_18: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f17a/guard.pasm <<'EOF'
+; Engine 2. Cover the first 38 clocks of EVERY run, including single
+; clock glitches while the measuring engine is busy with arithmetic.
+.program guard
+.trap stable
+    jmp pin, bad
+    jmp rise
+stable:
+    ; Stil
+    item_22: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f17a/frame.pasm <<'EOF'
+; Engine 1. Event 2 carries either header (flag 3) or a pair (flags
+; 0 and 1). A gap may be followed by silence, hence the idle timeout.
+.program frame
+.trap idle
+start:
+    wait 1 flag 2
+    skip flag 3
+    jmp e
+    item_30: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; python3 - <<'PY'
+p='stranger/f17a/frame.pasm'
+s=open(p).read().replace('boundary:\\n    wait 1 flag 2 timeout','''boundary:
+    wake flag 6
+    wait 1 flag 2 timeout
+    mov x, x + time
+    skip "'!flag 6
+    jmp cutoff'"''').replace('    jmp boundary\\
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 1
+    item_18: Traceback (most recent call last): File "<stdin>", line 2, in <module> File "<sandbox>/sw/pemu/asm.py", line 512, in assemble_file return assemble(f.read()) ^^^^^^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", line 197, in assemble raise AsmError(f"line {lineno}: {exc}: '{text}'") from None pemu.asm.

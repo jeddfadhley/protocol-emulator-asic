@@ -1,0 +1,116 @@
+{
+ "direction": "tx",
+ "name": "f10b-gpt",
+ "pid": "f10b",
+ "vendor": "gpt",
+ "seed": "f10b-inv:d47bc43f402ff0a1fb7aa6e875781039578ac1c0c29066dd2a99e3efcf5ba9fa",
+ "runs": [
+  {
+   "protocol": "f10b",
+   "direction": "tx",
+   "corner": null,
+   "messages": 16,
+   "bench": "ModelBench",
+   "host_problems": [],
+   "host_words": [
+    [
+     "send #0",
+     11,
+     20
+    ],
+    [
+     "send #1",
+     6,
+     10
+    ],
+    [
+     "send #2",
+     4,
+     6
+    ],
+    [
+     "send #3",
+     4,
+     5
+    ],
+    [
+     "send #4",
+     11,
+     20
+    ],
+    [
+     "send #5",
+     4,
+     5
+    ],
+    [
+     "send #6",
+     7,
+     12
+    ],
+    [
+     "send #7",
+     4,
+     6
+    ],
+    [
+     "send #8",
+     11,
+     20
+    ],
+    [
+     "send #9",
+     11,
+     20
+    ],
+    [
+     "send #10",
+     5,
+     7
+    ],
+    [
+     "send #11",
+     4,
+     5
+    ],
+    [
+     "send #12",
+     4,
+     6
+    ],
+    [
+     "send #13",
+     4,
+     5
+    ],
+    [
+     "send #14",
+     11,
+     20
+    ],
+    [
+     "send #15",
+     4,
+     6
+    ]
+   ],
+   "capture_clocks": 176590,
+   "clocks": 176802,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 16
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 16
+   },
+   "verdict": "PASS",
+   "why": [],
+   "wall_s": 3.7
+  }
+ ]
+}

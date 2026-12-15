@@ -1,0 +1,21 @@
+The organiser's agreement check ran your decoder and an independently
+written decoder (from your SPEC.md alone) on the same captures. For the
+protocol(s) below they disagreed on some captures, so your spec does not
+decide those cases (or one of the decoders is wrong).
+
+{reports}
+
+The full reports are in stranger/{work}/<id>/disagreements.txt. You may
+reproduce any damaged capture with
+    python3 kit/selftest.py <folder> --case "<case name>"
+The other decoder is not available to you.
+
+You have ONE repair: change SPEC.md (and ref.py if your own decoder or
+encoder was wrong) so that the spec decides every one of these cases, and
+note in NOTES.md what you changed and why. Do not change what the protocol
+is. Then make sure the selftest prints SELFTEST OK again. A new decoder
+will be written by someone else from your repaired SPEC.md; if the two
+still disagree, the protocol is dropped.
+
+When you are done, end your final reply with one line per protocol:
+  RESULT <id>: repaired | SELFTEST OK or FAILED

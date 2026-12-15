@@ -1,0 +1,27 @@
+broken: 10 of 10 rejected
+damaged: 12 of 12 rejected
+wrong_msgs: 1 of 1 rejected
+
+x00a broken:no_end: both reject
+x00a broken:short_gap: both reject
+x00a broken:swapped_check: both reject
+x00a broken:too_fast: both reject
+x00a broken:trit_order: both reject
+x00a-claude damaged capture drop_pulse wire 0 run 144: fails
+x00a-claude damaged capture stretch wire 0 run 380 x1.4: fails
+x00a-claude damaged capture extra_pulse wire 0 in run 470: fails
+x00a-claude damaged capture truncate at 40645: fails
+x00a-claude damaged capture drop_pulse wire 0 run 447: fails
+x00a-claude damaged capture stretch wire 0 run 241 x0.6: fails
+x00a-claude damaged capture extra_pulse wire 0 in run 373: fails
+x00a-claude damaged capture truncate at 36313: fails
+x00a-claude damaged capture drop_pulse wire 0 run 663: fails
+x00a-claude damaged capture stretch wire 0 run 202 x0.6: fails
+x00a-claude damaged capture extra_pulse wire 0 in run 284: fails
+x00a-claude damaged capture truncate at 28497: fails
+x00a-claude capture vs another seed's messages: fails
+x00b broken:counter_restart: both reject
+x00b broken:crc_init: both reject
+x00b broken:no_crc: both reject
+x00b broken:short_gap: both reject
+x00b broken:too_slow: both reject

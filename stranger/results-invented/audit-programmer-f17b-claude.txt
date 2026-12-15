@@ -1,0 +1,38 @@
+[invented round programmer f17b-claude]
+f17b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f17b/; 21 files in its $TMPDIR
+  tmp: .tmp/r3.txt
+  tmp: .tmp/rs.txt
+  tmp: .tmp/r2.txt
+  tmp: .tmp/m0.json
+  tmp: .tmp/r1.txt
+  tmp: .tmp/r5.txt
+  tmp: .tmp/r4.txt
+  tmp: .tmp/m1.json
+  tmp: .tmp/t0.txt
+  tmp: .tmp/t1.txt
+  tmp: .tmp/t3.txt
+  tmp: .tmp/m0bad.json
+  tmp: .tmp/ts.txt
+  tmp: .tmp/t2.txt
+  tmp: .tmp/t5.txt
+  tmp: .tmp/t4.txt
+  tmp: .tmp/m4.json
+  tmp: .tmp/bad.txt
+  tmp: .tmp/m5.json
+  tmp: .tmp/m2.json
+  tmp: .tmp/m3.json
+  python access log: 29 processes, 0 entries outside the sandbox and Python:
+  transcript: 20 tool calls, 4 to review (outside paths, network, git, other tools):
+    DyB8wfYB Bash: {"command": "cd <sandbox>/stranger/f17b && python3 - <<'EOF'\ncheck = \"\"\"    mov x, crc          ; x = c\n    mov y, x\n    mov x, x + y        ; 2c\n    mov y, x\n    mov x, x + y        ; 4c\n    mov y, x\n    mov x, x + y        ; 8c\n    mov y, ~crc         ; -c-1\n    mov x, x + y        ; 7
+    aLw14tMr Write: {"file_path": "<sandbox>/stranger/f17b/gen_pasm.py", "content": "\"\"\"Writes notch_tx.pasm (the check block appears twice, page 0 is padded to 64 words).\"\"\"\nimport os\n\nHERE = os.path.dirname(os.path.abspath(__file__))\n\ncheck = \"\"\"    mov x, crc          ; x = c\n    mov y, x\n    mov x, 
+    azwDqWMC Write: {"file_path": "<sandbox>/stranger/f17b/slowhost.py", "content": "\"\"\"Run the hand-in with every host access stretched to ~220 clocks (as over SPI),\nthen write a trace like run_tx.py.   python3 slowhost.py MSGS.json OUT.txt\"\"\"\nimport asyncio\nimport json\nimport os\nimport sys\n\nHERE = os.pat
+    LKsbVtoT Write: {"file_path": "<sandbox>/stranger/f17b/NOTES.md", "content": "# f17b: NOTCH sender\n\n## Claimed grade: **pass**\n\nThe firmware makes all of the signalling: FRAME slots, MARK placement, framing (HEADER\nslot, 4N+8 data slots, final FRAME fall, GAP) and the CHECK. The host only pushes the\nmessage's
+  tool results showing paths outside the sandbox: 0
+  tool results mentioning a denial or the sandbox: 7
+    DyB8wfYB: Exit code 1 (eval):1: can't create temp file for here document: operation not permitted Traceback (most recent call last): File "<string>", line 3, in <module> File "<sandbox>/sw/pemu/asm.py", line 511, in assemble_file with open(path) as f: ^^^^^^^^^^ FileNotFoundError: [Errno 2] No such file or di
+    aLw14tMr: File created successfully at: <sandbox>/stranger/f17b/gen_pasm.py (file state is current in your context — no need to Read it back)
+    47yeVjBP: File created successfully at: <sandbox>/stranger/f17b/handin.py (file state is current in your context — no need to Read it back)
+    3Cr6Eh5s: File created successfully at: <sandbox>/stranger/f17b/check.py (file state is current in your context — no need to Read it back)
+    XPK5acdm: File created successfully at: <sandbox>/stranger/f17b/mkmsgs.py (file state is current in your context — no need to Read it back)
+    azwDqWMC: File created successfully at: <sandbox>/stranger/f17b/slowhost.py (file state is current in your context — no need to Read it back)
+    LKsbVtoT: File created successfully at: <sandbox>/stranger/f17b/NOTES.md (file state is current in your context — no need to Read it back)

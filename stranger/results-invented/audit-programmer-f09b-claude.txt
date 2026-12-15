@@ -1,0 +1,389 @@
+[invented round programmer f09b-claude]
+f09b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f09b/; 150 files in its $TMPDIR
+  tmp: .tmp/rand11_9.json
+  tmp: .tmp/rand11_4.trace
+  tmp: .tmp/rand11_27.trace
+  tmp: .tmp/rand11_12.json
+  tmp: .tmp/rand7_24.json
+  tmp: .tmp/rand7_6.trace
+  tmp: .tmp/rand11_28.json
+  tmp: .tmp/rand11_5.json
+  tmp: .tmp/empty.json
+  tmp: .tmp/rand7_4.trace
+  tmp: .tmp/rand7_3.json
+  tmp: .tmp/rand3_4.json
+  tmp: .tmp/rand7_12.json
+  tmp: .tmp/rand11_32.json
+  tmp: .tmp/rand11_18.trace
+  tmp: .tmp/rand7_18.trace
+  tmp: .tmp/rand11_6.trace
+  tmp: .tmp/rand11_24.json
+  tmp: .tmp/rand11_25.trace
+  tmp: .tmp/rand11_25.json
+  tmp: .tmp/rand11_21.trace
+  tmp: .tmp/rand7_21.trace
+  tmp: .tmp/rand11_2.trace
+  tmp: .tmp/rand11_33.json
+  tmp: .tmp/rand7_0.trace
+  tmp: .tmp/rand3_5.json
+  tmp: .tmp/rand7_13.json
+  tmp: .tmp/rand7_2.json
+  tmp: .tmp/rand11_38.trace
+  tmp: .tmp/edges.trace
+  tmp: .tmp/rand11_4.json
+  tmp: .tmp/rand11_29.json
+  tmp: .tmp/rand7_2.trace
+  tmp: .tmp/rand11_23.trace
+  tmp: .tmp/rand11_13.json
+  tmp: .tmp/edges.json
+  tmp: .tmp/rand11_0.trace
+  tmp: .tmp/rand7_23.trace
+  tmp: .tmp/rand11_8.json
+  tmp: .tmp/rand11_3.json
+  tmp: .tmp/rand11_18.json
+  tmp: .tmp/rand7_5.trace
+  tmp: .tmp/rand7_5.json
+  tmp: .tmp/rand3_2.json
+  tmp: .tmp/rand7_14.json
+  tmp: .tmp/rand11_34.json
+  tmp: .tmp/rand11_24.trace
+  tmp: .tmp/rand11_7.trace
+  tmp: .tmp/rand7_24.trace
+  tmp: .tmp/rand7_19.trace
+  tmp: .tmp/rand11_22.json
+  tmp: .tmp/rand11_19.trace
+  tmp: .tmp/rand7_9.json
+  tmp: .tmp/rand11_26.trace
+  tmp: .tmp/rand11_14.json
+  tmp: .tmp/rand7_18.json
+  tmp: .tmp/rand11_5.trace
+  tmp: .tmp/rand7_7.trace
+  tmp: .tmp/rand11_38.json
+  tmp: .tmp/rand7_22.json
+  tmp: .tmp/rand7_23.json
+  tmp: .tmp/rand7_3.trace
+  tmp: .tmp/rand11_39.json
+  tmp: .tmp/rand7_19.json
+  tmp: .tmp/rand11_15.json
+  tmp: .tmp/rand7_8.json
+  tmp: .tmp/rand11_1.trace
+  tmp: .tmp/rand7_22.trace
+  tmp: .tmp/example.json
+  tmp: .tmp/rand11_22.trace
+  tmp: .tmp/rand7_20.trace
+  tmp: .tmp/rand11_3.trace
+  tmp: .tmp/rand11_23.json
+  tmp: .tmp/rand11_20.trace
+  tmp: .tmp/rand11_35.json
+  tmp: .tmp/rand3_3.json
+  tmp: .tmp/rand11_39.trace
+  tmp: .tmp/rand7_15.json
+  tmp: .tmp/rand7_4.json
+  tmp: .tmp/rand11_19.json
+  tmp: .tmp/rand7_1.trace
+  tmp: .tmp/rand11_2.json
+  tmp: .tmp/rand11_20.json
+  tmp: .tmp/rand11_35.trace
+  tmp: .tmp/rand11_36.json
+  tmp: .tmp/rand7_16.json
+  tmp: .tmp/rand3_0.json
+  tmp: .tmp/rand11_11.trace
+  tmp: .tmp/rand7_7.json
+  tmp: .tmp/rand7_11.trace
+  tmp: .tmp/rand3_5.trace
+  tmp: .tmp/rand11_1.json
+  tmp: .tmp/rand7_20.json
+  tmp: .tmp/rand11_13.trace
+  tmp: .tmp/rand7_13.trace
+  tmp: .tmp/rand11_37.trace
+  tmp: .tmp/rand11_16.json
+  tmp: .tmp/rand11_33.trace
+  tmp: .tmp/rand11_17.json
+  tmp: .tmp/rand3_3.trace
+  tmp: .tmp/rand11_9.trace
+  tmp: .tmp/rand7_21.json
+  tmp: .tmp/rand7_17.trace
+  tmp: .tmp/rand11_17.trace
+  tmp: .tmp/rand7_15.trace
+  tmp: .tmp/rand11_0.json
+  tmp: .tmp/rand11_15.trace
+  tmp: .tmp/rand11_28.trace
+  tmp: .tmp/rand7_6.json
+  tmp: .tmp/rand3_1.trace
+  tmp: .tmp/rand7_17.json
+  tmp: .tmp/rand3_1.json
+  tmp: .tmp/rand11_37.json
+  tmp: .tmp/rand7_9.trace
+  tmp: .tmp/rand11_21.json
+  tmp: .tmp/rand11_31.trace
+  tmp: .tmp/rand7_12.trace
+  tmp: .tmp/rand11_12.trace
+  tmp: .tmp/example.trace
+  tmp: .tmp/rand11_10.json
+  tmp: .tmp/rand11_36.trace
+  tmp: .tmp/empty.trace
+  tmp: .tmp/rand11_26.json
+  tmp: .tmp/rand11_34.trace
+  tmp: .tmp/rand11_30.json
+  tmp: .tmp/rand7_10.json
+  tmp: .tmp/rand3_4.trace
+  tmp: .tmp/rand7_1.json
+  tmp: .tmp/rand7_10.trace
+  tmp: .tmp/rand11_10.trace
+  tmp: .tmp/rand11_7.json
+  tmp: .tmp/rand11_6.json
+  tmp: .tmp/rand11_29.trace
+  tmp: .tmp/rand3_0.trace
+  tmp: .tmp/rand11_14.trace
+  tmp: .tmp/rand7_0.json
+  tmp: .tmp/rand7_14.trace
+  tmp: .tmp/rand7_11.json
+  tmp: .tmp/rand11_31.json
+  tmp: .tmp/ex.trace
+  tmp: .tmp/rand11_30.trace
+  tmp: .tmp/rand11_27.json
+  tmp: .tmp/rand7_8.trace
+  tmp: .tmp/rand11_32.trace
+  tmp: .tmp/rand11_11.json
+  tmp: .tmp/rand11_16.trace
+  tmp: .tmp/rand7_16.trace
+  tmp: .tmp/rand11_8.trace
+  tmp: .tmp/rand3_2.trace
+  tmp: .tmp/slow.trace
+  python access log: 222 processes, 209 entries outside the sandbox and Python:
+    .access/76910.log: 1797321656.188 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/example.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/example.trace'], None, None)
+    .access/76910.log: 1797321657.885 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/edges.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/edges.trace'], None, None)
+    .access/76910.log: 1797321659.983 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/empty.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/empty.trace'], None, None)
+    .access/77020.log: 1797321671.187 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/example.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/example.trace'], None, None)
+    .access/77020.log: 1797321672.882 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/edges.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/edges.trace'], None, None)
+    .access/77020.log: 1797321674.999 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/empty.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/empty.trace'], None, None)
+    .access/77020.log: 1797321676.698 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_0.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_0.trace'], None, None)
+    .access/77020.log: 1797321679.117 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_1.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_1.trace'], None, None)
+    .access/77020.log: 1797321681.816 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_2.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_2.trace'], None, None)
+    .access/77020.log: 1797321684.741 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_3.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_3.trace'], None, None)
+    .access/77020.log: 1797321687.496 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_4.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_4.trace'], None, None)
+    .access/77020.log: 1797321690.643 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_5.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_5.trace'], None, None)
+    .access/77020.log: 1797321693.713 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_6.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_6.trace'], None, None)
+    .access/77020.log: 1797321696.377 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_7.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_7.trace'], None, None)
+    .access/77020.log: 1797321699.234 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_8.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_8.trace'], None, None)
+    .access/77020.log: 1797321701.834 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_9.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_9.trace'], None, None)
+    .access/77020.log: 1797321704.086 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_10.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_10.trace'], None, None)
+    .access/77020.log: 1797321706.780 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_11.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_11.trace'], None, None)
+    .access/77020.log: 1797321709.427 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_12.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_12.trace'], None, None)
+    .access/77020.log: 1797321711.596 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_13.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_13.trace'], None, None)
+    .access/77020.log: 1797321714.683 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_14.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_14.trace'], None, None)
+    .access/77020.log: 1797321717.308 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_15.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_15.trace'], None, None)
+    .access/77020.log: 1797321719.653 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_16.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_16.trace'], None, None)
+    .access/77020.log: 1797321722.313 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_17.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_17.trace'], None, None)
+    .access/77020.log: 1797321724.953 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_18.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_18.trace'], None, None)
+    .access/77020.log: 1797321727.468 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_19.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_19.trace'], None, None)
+    .access/77020.log: 1797321729.942 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_20.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_20.trace'], None, None)
+    .access/77020.log: 1797321732.377 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_21.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_21.trace'], None, None)
+    .access/77020.log: 1797321734.967 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_22.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_22.trace'], None, None)
+    .access/77020.log: 1797321737.875 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_23.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_23.trace'], None, None)
+    .access/77020.log: 1797321740.101 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_24.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_24.trace'], None, None)
+    .access/77491.log: 1797321752.508 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/edges.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321755.021 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/edges.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321757.927 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/empty.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321760.060 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/empty.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321762.570 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/example.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321764.718 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/example.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321767.228 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_0.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321770.028 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_0.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321773.215 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_1.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321776.283 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_1.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321779.718 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_10.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321782.825 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_10.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321786.245 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_11.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321789.325 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_11.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321793.065 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_12.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321795.718 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_12.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321798.726 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_13.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321802.186 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_13.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321806.020 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_14.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321809.017 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_14.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321812.414 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_15.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321815.156 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_15.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321818.249 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_16.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321821.309 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_16.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321824.711 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_17.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321827.726 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_17.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321831.119 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_18.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321834.021 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_18.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321837.377 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_19.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321840.307 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_19.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321843.594 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_2.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321846.944 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_2.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321850.721 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_20.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321853.619 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_20.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321856.925 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_21.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321859.979 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_21.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321863.276 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_22.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321866.504 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_22.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321870.118 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_23.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321872.750 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_23.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321875.807 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_24.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321878.491 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_24.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321881.518 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_3.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321884.436 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_3.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321887.751 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_4.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321891.225 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_4.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321895.049 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_5.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321898.625 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_5.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321902.403 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_6.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321905.438 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_6.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321908.897 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_7.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321912.155 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_7.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321915.745 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_8.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321918.694 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_8.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321922.041 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_9.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/77491.log: 1797321924.704 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_9.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/80900.log: 1797321965.051 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/example.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/example.trace'], None, None)
+    .access/80900.log: 1797321966.750 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/edges.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/edges.trace'], None, None)
+    .access/80900.log: 1797321968.854 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/empty.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/empty.trace'], None, None)
+    .access/80900.log: 1797321970.569 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand3_0.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand3_0.trace'], None, None)
+    .access/80900.log: 1797321972.981 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand3_1.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand3_1.trace'], None, None)
+    .access/80900.log: 1797321975.459 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand3_2.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand3_2.trace'], None, None)
+    .access/80900.log: 1797321978.315 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand3_3.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand3_3.trace'], None, None)
+    .access/80900.log: 1797321980.641 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand3_4.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand3_4.trace'], None, None)
+    .access/80900.log: 1797321983.480 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand3_5.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand3_5.trace'], None, None)
+    .access/81064.log: 1797321991.051 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_0.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797321993.795 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_0.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797321996.911 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '1000', 'f09b', '../../.tmp/rand7_0.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322002.192 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_1.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322005.267 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_1.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322008.753 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '1000', 'f09b', '../../.tmp/rand7_1.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322014.626 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_10.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322017.895 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_10.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322021.446 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '1000', 'f09b', '../../.tmp/rand7_10.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322027.330 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_11.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322030.191 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_11.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322033.543 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '1000', 'f09b', '../../.tmp/rand7_11.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322039.243 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_12.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322041.824 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_12.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322044.813 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '1000', 'f09b', '../../.tmp/rand7_12.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322049.675 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_13.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322053.043 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_13.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322056.866 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '1000', 'f09b', '../../.tmp/rand7_13.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322063.662 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_14.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322066.585 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_14.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322069.938 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '1000', 'f09b', '../../.tmp/rand7_14.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322075.667 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_15.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322078.269 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_15.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322081.383 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '1000', 'f09b', '../../.tmp/rand7_15.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322086.410 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_16.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322089.372 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_16.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322092.941 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '1000', 'f09b', '../../.tmp/rand7_16.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322098.704 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_17.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322101.710 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_17.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322105.165 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '1000', 'f09b', '../../.tmp/rand7_17.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322110.990 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_18.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322113.891 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_18.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322117.232 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '1000', 'f09b', '../../.tmp/rand7_18.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322123.146 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/rand7_19.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322125.954 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/rand7_19.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322129.291 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '1000', 'f09b', '../../.tmp/rand7_19.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322134.772 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/edges.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322137.277 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/edges.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322140.213 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '1000', 'f09b', '../../.tmp/edges.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322144.895 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '220', 'f09b', '../../.tmp/example.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322147.067 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '400', 'f09b', '../../.tmp/example.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/81064.log: 1797322149.599 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'slowhost.py', '1000', 'f09b', '../../.tmp/example.json', '--trace', '../../.tmp/slow.trace'], None, None)
+    .access/82113.log: 1797322158.485 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/example.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/example.trace'], None, None)
+    .access/82113.log: 1797322160.206 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/edges.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/edges.trace'], None, None)
+    .access/82113.log: 1797322162.307 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/empty.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/empty.trace'], None, None)
+    .access/82113.log: 1797322164.007 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_0.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_0.trace'], None, None)
+    .access/82113.log: 1797322166.636 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_1.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_1.trace'], None, None)
+    .access/82113.log: 1797322168.863 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_2.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_2.trace'], None, None)
+    .access/82113.log: 1797322171.245 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_3.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_3.trace'], None, None)
+    .access/82113.log: 1797322173.803 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_4.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_4.trace'], None, None)
+    .access/82113.log: 1797322176.309 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_5.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_5.trace'], None, None)
+    .access/82113.log: 1797322179.150 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_6.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_6.trace'], None, None)
+    .access/82113.log: 1797322182.675 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_7.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_7.trace'], None, None)
+    .access/82113.log: 1797322185.460 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_8.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_8.trace'], None, None)
+    .access/82113.log: 1797322188.015 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_9.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_9.trace'], None, None)
+    .access/82113.log: 1797322190.277 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_10.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_10.trace'], None, None)
+    .access/82113.log: 1797322192.817 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_11.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_11.trace'], None, None)
+    .access/82113.log: 1797322194.992 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_12.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_12.trace'], None, None)
+    .access/82113.log: 1797322198.348 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_13.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_13.trace'], None, None)
+    .access/82113.log: 1797322200.547 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_14.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_14.trace'], None, None)
+    .access/82113.log: 1797322202.749 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_15.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_15.trace'], None, None)
+    .access/82113.log: 1797322206.199 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_16.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_16.trace'], None, None)
+    .access/82113.log: 1797322208.712 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_17.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_17.trace'], None, None)
+    .access/82113.log: 1797322211.781 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_18.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_18.trace'], None, None)
+    .access/82113.log: 1797322214.649 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_19.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_19.trace'], None, None)
+    .access/82113.log: 1797322217.221 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_20.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_20.trace'], None, None)
+    .access/82113.log: 1797322219.519 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_21.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_21.trace'], None, None)
+    .access/82113.log: 1797322222.362 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_22.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_22.trace'], None, None)
+    .access/82113.log: 1797322225.083 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_23.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_23.trace'], None, None)
+    .access/82113.log: 1797322228.072 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_24.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_24.trace'], None, None)
+    .access/82113.log: 1797322230.537 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_25.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_25.trace'], None, None)
+    .access/82113.log: 1797322233.822 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_26.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_26.trace'], None, None)
+    .access/82113.log: 1797322236.440 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_27.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_27.trace'], None, None)
+    .access/82113.log: 1797322238.994 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_28.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_28.trace'], None, None)
+    .access/82113.log: 1797322241.611 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_29.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_29.trace'], None, None)
+    .access/82113.log: 1797322244.076 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_30.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_30.trace'], None, None)
+    .access/82113.log: 1797322246.739 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_31.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_31.trace'], None, None)
+    .access/82113.log: 1797322249.720 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_32.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_32.trace'], None, None)
+    .access/82113.log: 1797322253.067 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_33.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_33.trace'], None, None)
+    .access/82113.log: 1797322255.453 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_34.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_34.trace'], None, None)
+    .access/82113.log: 1797322257.852 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_35.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_35.trace'], None, None)
+    .access/82113.log: 1797322259.955 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_36.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_36.trace'], None, None)
+    .access/82113.log: 1797322262.976 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_37.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_37.trace'], None, None)
+    .access/82113.log: 1797322265.072 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_38.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_38.trace'], None, None)
+    .access/82113.log: 1797322267.904 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand11_39.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand11_39.trace'], None, None)
+    .access/83051.log: 1797322305.976 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/example.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/example.trace'], None, None)
+    .access/83051.log: 1797322307.682 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/edges.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/edges.trace'], None, None)
+    .access/83051.log: 1797322309.795 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/empty.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/empty.trace'], None, None)
+    .access/83051.log: 1797322311.501 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_0.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_0.trace'], None, None)
+    .access/83051.log: 1797322313.906 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_1.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_1.trace'], None, None)
+    .access/83051.log: 1797322316.742 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_2.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_2.trace'], None, None)
+    .access/83051.log: 1797322319.850 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_3.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_3.trace'], None, None)
+    .access/83051.log: 1797322322.513 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_4.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_4.trace'], None, None)
+    .access/83051.log: 1797322325.675 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_5.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_5.trace'], None, None)
+    .access/83051.log: 1797322328.900 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_6.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_6.trace'], None, None)
+    .access/83051.log: 1797322331.670 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_7.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_7.trace'], None, None)
+    .access/83051.log: 1797322334.639 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_8.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_8.trace'], None, None)
+    .access/83051.log: 1797322337.364 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_9.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_9.trace'], None, None)
+    .access/83051.log: 1797322339.536 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_10.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_10.trace'], None, None)
+    .access/83051.log: 1797322342.347 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_11.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_11.trace'], None, None)
+    .access/83051.log: 1797322344.935 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_12.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_12.trace'], None, None)
+    .access/83051.log: 1797322347.135 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_13.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_13.trace'], None, None)
+    .access/83051.log: 1797322350.343 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_14.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_14.trace'], None, None)
+    .access/83051.log: 1797322353.002 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_15.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_15.trace'], None, None)
+    .access/83051.log: 1797322355.269 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_16.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_16.trace'], None, None)
+    .access/83051.log: 1797322357.912 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_17.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_17.trace'], None, None)
+    .access/83051.log: 1797322360.699 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_18.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_18.trace'], None, None)
+    .access/83051.log: 1797322363.675 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_19.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_19.trace'], None, None)
+    .access/83051.log: 1797322366.216 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_20.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_20.trace'], None, None)
+    .access/83051.log: 1797322368.755 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_21.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_21.trace'], None, None)
+    .access/83051.log: 1797322371.464 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_22.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_22.trace'], None, None)
+    .access/83051.log: 1797322374.433 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_23.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_23.trace'], None, None)
+    .access/83051.log: 1797322376.516 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f09b/../../stranger/kit/run_tx.py', 'f09b', '<sandbox>/stranger/f09b/../../.tmp/rand7_24.json', '--trace', '<sandbox>/stranger/f09b/../../.tmp/rand7_24.trace'], None, None)
+  transcript: 34 tool calls, 9 to review (outside paths, network, git, other tools):
+    R4s1ryZG Write: {"file_path": "<sandbox>/stranger/f09b/gen.py", "content": "\"\"\"Generates triwalk.pasm (the judged file is the .pasm; this only documents\nhow its delays were computed). Run: python3 gen.py > triwalk.pasm\n\nEngine 0, CLKDIV 0: one tick = one clock = one 20 ns sample.\nEvery run is the number of t
+    WCrSk349 Bash: {"command": "python3 gen.py > triwalk.pasm && PYTHONPATH=../../sw python3 -c \"\nfrom pemu import assemble_file\np=assemble_file('triwalk.pasm'); print(len(p), {k:v for k,v in p.labels.items()})\""}
+    BnZEeBXU Write: {"file_path": "<sandbox>/stranger/f09b/handin.py", "content": "\"\"\"TRIWALK sender hand-in (task f09b).\n\nEngine 0 runs triwalk.pasm at CLKDIV 0 (one tick = one 20 ns sample) and\nmakes every edge, run length, the class walk, the framing (node, count,\ndata, CRC, END MARK, gap) and the CRC itself.
+    yX24z6aJ Write: {"file_path": "<sandbox>/stranger/f09b/check.py", "content": "\"\"\"My own strict TRIWALK receiver (TASK.md \"Receiver, exactly\") plus a\nnominal-timing check, applied to run_tx.py traces.\n\n    python3 check.py [N_RANDOM_TESTS] [SEED]\n\nWrites test files to ../../.tmp/, runs stranger/kit/run_tx.
+    KrmYftoo Write: {"file_path": "<sandbox>/stranger/f09b/slowhost.py", "content": "\"\"\"Runs run_tx.py with every host write/read slowed to ~SLOW clocks (as over\nSPI on the RTL), to check the FIFO never runs dry inside a frame.\n    python3 slowhost.py SLOW f09b MSGS.json --trace OUT.txt\"\"\"\nimport os\nimport ru
+    YRR1AdrG Bash: {"command": "python3 - 2>&1 <<'EOF' || true\nEOF\npython3 -c \"\nimport subprocess,sys,re,glob,json\nsys.argv=['x']\nimport check\nfails=0\nfor f in sorted(glob.glob('../../.tmp/*.json')):\n    msgs=[it['msg'] for it in json.load(open(f))]\n    for slow in (220,400):\n        tf='../../.tmp/slow.tra
+    herbxxRc Bash: {"command": "python3 -c \"\nimport subprocess,sys,re,glob,json\nsys.argv=['x']\nimport check\nfails=n=0\nfor f in sorted(glob.glob('../../.tmp/rand7_*.json'))[:12]+['../../.tmp/edges.json','../../.tmp/example.json']:\n    msgs=[it['msg'] for it in json.load(open(f))]\n    for slow in (220,400,1000):
+    LFoxhGoR Bash: {"command": "python3 -c \"\nimport sys; sys.argv=['x']\nimport check\nlines=[l for l in open('../../.tmp/ex.trace').read().split('\\n') if l.strip()]\nruns=check.runs_of(lines,149,100155)\nprint(check.decode(runs))\nr=list(runs); r[5]=(r[5][0],80 if r[5][1]!=80 else 60); print(check.decode(r))\nr=li
+    mNitdPx6 Write: {"file_path": "<sandbox>/stranger/f09b/NOTES.md", "content": "# f09b \u2014 TRIWALK sender\n\n## Claimed grade: **pass**\n\nThe firmware makes every part of the protocol: the START run, the run\nlengths (40/60/80 samples), the cyclic class walk (+1 for a 0 bit, +2 for\na 1 bit), the alternating leve
+  tool results showing paths outside the sandbox: 0
+  tool results mentioning a denial or the sandbox: 15
+    R4s1ryZG: File created successfully at: <sandbox>/stranger/f09b/gen.py (file state is current in your context — no need to Read it back)
+    JLV9iPd4: (eval):1: can't create temp file for here document: operation not permitted 19:# ---------------- page 0 ---------------- 40:# edge[31]=32, 5 x nop[31]=160 -> 192, page 0 [g] (1+g), jmp Mbit_0 (1), tail 3 46:w(f" page 1 [{g}]") 68:n0 = sum(1 for l in out if l.startswith(" ")) 72: w(" nop ; pad to pa
+    NgMufNVf: The file <sandbox>/stranger/f09b/gen.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    39jRTY1c: The file <sandbox>/stranger/f09b/gen.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    gxrMQ4Jw: The file <sandbox>/stranger/f09b/gen.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    SRJ9AUmZ: The file <sandbox>/stranger/f09b/gen.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    watnx1Ej: The file <sandbox>/stranger/f09b/gen.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    BnZEeBXU: File created successfully at: <sandbox>/stranger/f09b/handin.py (file state is current in your context — no need to Read it back)
+    yX24z6aJ: File created successfully at: <sandbox>/stranger/f09b/check.py (file state is current in your context — no need to Read it back)
+    KrmYftoo: File created successfully at: <sandbox>/stranger/f09b/slowhost.py (file state is current in your context — no need to Read it back)
+    YRR1AdrG: (eval):1: can't create temp file for here document: operation not permitted ../../.tmp/rand7_10.json 400 ['END MARK not last'] ['run 108: 79'] ../../.tmp/rand7_22.json 400 ['END MARK not last'] ['run 84: 79'] ../../.tmp/rand7_5.json 400 [] ['run 646: 65'] ../../.tmp/rand7_6.json 400 ['TIMING 199'] [
+    BpQHQRjA: The file <sandbox>/stranger/f09b/handin.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    ZM8xXvQD: The file <sandbox>/stranger/f09b/handin.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    TBgBvkCg: (eval):1: can't create temp file for here document: operation not permitted 7:packet RAM and starts DMA channel 0, which feeds engine 0's TX FIFO. 39: _buf[0] = 0 42:_buf = [0] 46: """The message's values go into the packet RAM, and DMA channel 0 feeds 52: buf = _buf[0] 53: _buf[0] = 32 - buf # alte
+    mNitdPx6: File created successfully at: <sandbox>/stranger/f09b/NOTES.md (file state is current in your context — no need to Read it back)

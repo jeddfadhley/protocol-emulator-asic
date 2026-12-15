@@ -1,0 +1,24 @@
+[invented round programmer f04b-gpt]
+f04b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f04b/; 1 files in its $TMPDIR
+  tmp: .tmp/codex-bwrap-synthetic-mount-targets-1000/lock
+  python access log: 7 processes, 4 entries outside the sandbox and Python:
+    .access/4.log: 1797315290.195 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', 'stranger/kit/run_tx.py', 'f04b', PosixPath('<sandbox>/stranger/f04b/check-output/patterns.json'), '--trace', PosixPath('<sandbox>/stranger/f04b/check-output/patterns.txt')], None, None)
+    .access/4.log: 1797315294.352 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', 'stranger/kit/run_tx.py', 'f04b', PosixPath('<sandbox>/stranger/f04b/check-output/long.json'), '--trace', PosixPath('<sandbox>/stranger/f04b/check-output/long.txt')], None, None)
+    .access/4.log: 1797315299.160 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', 'stranger/kit/run_tx.py', 'f04b', PosixPath('<sandbox>/stranger/f04b/check-output/empty.json'), '--trace', PosixPath('<sandbox>/stranger/f04b/check-output/empty.txt')], None, None)
+    .access/4.log: 1797315301.191 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', 'stranger/kit/run_tx.py', 'f04b', PosixPath('<sandbox>/stranger/f04b/check-output/cover.json'), '--trace', PosixPath('<sandbox>/stranger/f04b/check-output/cover.txt')], None, None)
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 20 commands, 1 to review (outside paths, network, git, writes outside its folder):
+    item_16: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f04b && python3 - <<'PY'
+import check
+old=3
+w=steps=states=''
+for row in open('example.txt'):
+ t,v=row.split()
+ new=int(v,16)&3
+ if new==old:continue
+ w+='A' if old"'^new==1 else '"'B'
+ steps+='F' if ((old"'^new==1)==(old in (0,3))) else '"'
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 1
+    item_15: Traceback (most recent call last): File "<stdin>", line 6, in <module> File "<sandbox>/stranger/f04b/check.py", line 95, in verify patterns assert wires == "ABAB" "AABAABBBB" "ABBBBABBAA" "AAABAABBA" "BABA" ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ AssertionError 

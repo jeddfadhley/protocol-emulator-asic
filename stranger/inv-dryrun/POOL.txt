@@ -1,0 +1,3 @@
+# eligible protocols (selftest, novelty and agreement passed); the draw picks at most 30 (INVENTED-PREREG.md)
+x00a
+x00b

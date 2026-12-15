@@ -1,0 +1,99 @@
+[invented round programmer f07b-gpt]
+f07b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f07b/; 1 files in its $TMPDIR
+  tmp: .tmp/codex-bwrap-synthetic-mount-targets-1000/lock
+  python access log: 28 processes, 0 entries outside the sandbox and Python:
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 42 commands, 13 to review (outside paths, network, git, writes outside its folder):
+    item_16: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f07b/edges.pasm <<'EOF'
+.program edges
+; Engine 0. IN_BASE = A, JMP_PIN = B. Flags published on strobe 0:
+; 1 = B (else A), 2 = bad timing/levels, 3 = end of frame.
+; The two dispatch tables use ISR = 1:old[1:0] then 1:old:new.
+.trap sile
+    item_17: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f07b/bursts.pasm <<'EOF'
+.program bursts
+; Engine 1. X = number of edges in this burst minus one. CRC holds 1.
+; Flag 4 strobes a digit (6:5), or a frame boundary (7, with 5 = reject).
+start:
+    wait 1 flag 0
+    skip "'!flag 1
+    jmp w
+    item_19: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f07b && python3 - <<'PY'
+p='bursts.pasm'
+s=open(p).read().replace('jmp incomplete','jmp missing_b',1)
+s=s[:s.index('check:')]+'''wrong_wire:
+    set y, 4
+    jmp drain
+malformed:
+    set y, 6
+drain:
+    wait 1 flag 0
+    skip flag 3
+    jmp 
+    item_20: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f07b && python3 - <<'PY'
+p='bursts.pasm'
+s=open(p).read().replace(\"    ljmp report\\nmissing_b:\", \"\"\"    ljmp report
+check:
+    ljmp verify
+missing_b:\"\"\").replace('    jmp short_tail\\nincomplete:', '    jmp no_second\\nincomplete:')
+    item_22: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f07b && python3 - <<'PY'
+p='bursts.pasm'
+s=open(p).read().replace('jmp missing_b','jmp incomplete')
+s=s[:s.index('missing_b:')]+'''incomplete:
+    ; On a plain B burst X is always below 4. On A, 4..5
+    ; means a first end burst without its
+    item_23: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f07b && python3 - <<'PY'
+p='frame.pasm'
+s=open(p).read()
+s=s[:s.index('    set y, 0\\n    set x, 1')]+'''    set y, 1
+    mov osr, y
+    set y, 0
+copy:
+    mput mac.rd, y
+    mov y, y + osr
+    mget isr, mac.rdq
+    push
+    jmp x--, copy   
+    item_32: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f07b && python3 - <<'PY'
+p='edges.pasm'
+s=open(p).read().replace('interval - 15','interval - 20').replace('    set flag, 2\\n    mov pc, isr','    jmp early\\n    mov pc, isr')
+s=s.replace('bad:\\n    set flag, 2\\n    nop','bad:\\n    ljmp 
+    item_33: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f07b && PYTHONPATH=../../sw python3 - <<'PY'
+from pemu import assemble_file
+import glob
+for fn in sorted(glob.glob('*.pasm')):
+    p=assemble_file(fn)
+    print(fn, len(p), p.labels)
+    if fn "'!= "edges.pasm": continue
+    for j,(_,s) in e
+    item_34: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f07b && python3 - <<'PY'
+p='edges.pasm'
+s=open(p).read().replace('jmp bad [2]', 'jmp bad [1]')
+open(p,'w').write(s)
+p='handin.py'
+s=open(p).read().replace('import A_MAC_CTRL', 'import A_DMA0_ADDR, A_MAC_CTRL').replace('150 - 23, crc_init=500
+    item_38: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f07b && python3 - <<'PY'
+p='edges.pasm'
+s=open(p).read().replace('    set x, 1\\n    mov isr, x\\n    in pins, 2\\n    jmp init','    mov isr, x              ; X starts at 1\\n    in pins, 2\\n    ljmp initial_levels').replace('jmp edge [1]'
+    item_43: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f07b && python3 - <<'PY'
+p='edges.pasm'
+s=open(p).read().replace('jmp publish [1]', 'jmp publish [2]').replace('interval - 16','interval - 17')
+s=s[:s.index('bad:\\n')]+'''bad:
+    mov isr, y              ; +12. Log the first timing fault's 
+    item_46: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f07b && python3 - <<'PY'
+p='edges.pasm'
+s=open(p).read().replace('jmp bad\\n','jmp double\\n').replace('jmp publish [2]','jmp publish [3]').replace('interval - 17','interval - 18')
+s=s[:s.index('bad:\\n')]+'''double:
+    set y, 2            
+    item_50: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f07b && python3 - <<'PY'
+from pathlib import Path
+for name in ('signal.txt', 'msgs.json'):
+    Path(name).unlink()
+p = Path('NOTES.md')
+s = p.read_text().replace('These are diagnostic indications, not an exhaustive list of simultaneous\\nfau
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 3
+    item_17: Traceback (most recent call last): File "<stdin>", line 4, in <module> File "<sandbox>/sw/pemu/asm.py", line 512, in assemble_file return assemble(f.read()) ^^^^^^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", line 197, in assemble raise AsmError(f"line {lineno}: {exc}: '{text}'") from None pemu.asm.
+    item_19: Traceback (most recent call last): File "<stdin>", line 4, in <module> File "<sandbox>/sw/pemu/asm.py", line 512, in assemble_file return assemble(f.read()) ^^^^^^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", line 197, in assemble raise AsmError(f"line {lineno}: {exc}: '{text}'") from None pemu.asm.
+    item_20: Traceback (most recent call last): File "<stdin>", line 4, in <module> File "<sandbox>/sw/pemu/asm.py", line 512, in assemble_file return assemble(f.read()) ^^^^^^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", line 197, in assemble raise AsmError(f"line {lineno}: {exc}: '{text}'") from None pemu.asm.

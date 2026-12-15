@@ -1,0 +1,96 @@
+{
+ "direction": "tx",
+ "name": "f12a-gpt",
+ "pid": "f12a",
+ "vendor": "gpt",
+ "seed": "f12a-inv:d47bc43f402ff0a1fb7aa6e875781039578ac1c0c29066dd2a99e3efcf5ba9fa",
+ "runs": [
+  {
+   "protocol": "f12a",
+   "direction": "tx",
+   "corner": null,
+   "messages": 12,
+   "bench": "ModelBench",
+   "host_problems": [],
+   "host_words": [
+    [
+     "send #0",
+     6,
+     12
+    ],
+    [
+     "send #1",
+     6,
+     12
+    ],
+    [
+     "send #2",
+     3,
+     6
+    ],
+    [
+     "send #3",
+     5,
+     10
+    ],
+    [
+     "send #4",
+     6,
+     12
+    ],
+    [
+     "send #5",
+     4,
+     8
+    ],
+    [
+     "send #6",
+     6,
+     12
+    ],
+    [
+     "send #7",
+     6,
+     12
+    ],
+    [
+     "send #8",
+     3,
+     6
+    ],
+    [
+     "send #9",
+     4,
+     8
+    ],
+    [
+     "send #10",
+     3,
+     6
+    ],
+    [
+     "send #11",
+     6,
+     12
+    ]
+   ],
+   "capture_clocks": 142016,
+   "clocks": 142071,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 12
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 12
+   },
+   "verdict": "PASS",
+   "why": [],
+   "wall_s": 3.0
+  }
+ ]
+}

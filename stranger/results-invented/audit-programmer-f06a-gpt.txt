@@ -1,0 +1,71 @@
+[invented round programmer f06a-gpt]
+f06a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f06a/; 1 files in its $TMPDIR
+  tmp: .tmp/codex-bwrap-synthetic-mount-targets-1000/lock
+  python access log: 21 processes, 0 entries outside the sandbox and Python:
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 82 commands, 13 to review (outside paths, network, git, writes outside its folder):
+    item_30: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f06a/clock.pasm <<'EOF'
+; Engine 0. CLK = GPIO 8, JMP_PIN = DAT, OUT_RIGHT.
+; OSR holds 2*(pulses-1)+DAT. CRC halves hold 160 and 240.
+; Flag 5 is high from rise+4 through fall+23 in the other engines.
+; Flag 6 records DAT activity since 
+    item_31: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f06a; python3 - <<'PY'
+p='clock.pasm'
+s=open(p).read().replace('skip x>=y\\n    jmp bad\\n    set y, 30\\n    mov y, y + y\\n    skip x<y\\n    jmp x"'!=y, bad'"','skip x>=y\\n    jmp reject\\n    set y, 30\\n    mov y, y + y\\n    skip x<y\
+    item_32: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f06a; python3 - <<'PY'
+p='clock.pasm'
+s=open(p).read().replace('    skip x>=y\\n    jmp same\\n    skip x"'!=y'"\\n    jmp same\\n    mov y, crc','    skip x<y\\n    jmp x"'!=y, longer'"\\n    jmp same\\nlonger:\\n    mov y, crc').replace('R
+    item_33: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f06a; sed -i '83s/jmp reject/jmp bad/' clock.pasm; PYTHONPATH=../../sw python3 listing.py clock.pasm | head -1"
+    item_36: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f06a; cat > frame.pasm <<'EOF'
+; Engine 1. A completed burst is flags 3:0 with strobe 4.
+; Under CRC_IN with polynomial 0x0100 each IN of one bit rotates
+; the top byte left and XORs the input into the rotated low bit.
+; Feed 0 before each b
+    item_37: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f06a; cat > data.pasm <<'EOF'
+; Engine 2. Pin 0 relative to IN_BASE = DAT. JMP_PIN = CLK.
+.program data
+.trap monitor
+    jmp pin, error
+monitor:
+    wait any edge 0
+changed:
+    set flag, 6
+    nop [1]
+    skip "'!flag 5                ; x+
+    item_40: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f06a; cat > debug.py <<'EOF'
+import asyncio
+import handin
+from pemu.bench import ModelBench
+from run_receive import read_signal
+from rxcommon import Playback
+from collections import deque
+
+async def debug():
+    b = ModelBench()
+    pb = Pla
+    item_43: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f06a; python3 - <<'PY'
+p='frame.pasm'
+s=open(p).read().replace('    mov x, crc\\n    ljmp "'!x, length'"\\n    ljmp error','''    ; At end the check byte B has been processed as payload too.
+    ; CRC = rotl( rotl(c) XOR B, 1+pad ). Complete
+    item_44: /bin/sh -lc 'export PYTHONDONTWRITEBYTECODE=1; cd stranger/f06a; python3 sender.py min; cd ../..; python3 stranger/kit/run_receive.py f06a stranger/f06a/signal.txt stranger/f06a/messages.json --slow 220'
+    item_46: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f06a; python3 - <<'PY'
+p='frame.pasm'
+s=open(p).read().replace('CRC_IN','CRC_OUT').replace('each IN','each OUT').replace('See residue for the final comparison.', 'Compare with the pending byte.')
+s=s[:s.index('    mov x, osr')] + '''    mov 
+    item_47: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f06a; sed -i 's/    jmp "'!x, padding/    ljmp !x, padding/; /ljmp !x, padding/{n;s/jmp error/ljmp error/;}'"' frame.pasm
+PYTHONPATH=../../sw python3 listing.py frame.pasm; python3 sender.py example; cd ../..; python3 stranger/kit/run_receiv
+    item_80: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f06a; python3 - <<'PY'
+p='frame.pasm'
+s=open(p).read().replace('CRC_X counts completed bytes including this one after increment.', 'CRC_X holds minus the number of complete bytes. Y identifies\\n; which bit of this symbol to handle after the
+    item_88: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f06a; cat > NOTES.md <<'EOF'
+# TALLY receiver
+
+**Claimed grade — pass** for the judging task of receiving valid messages.
+All payload lengths and all eight data symbols are supported. There is no
+host decoding. See below for limitations on m
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 3
+    item_30: Traceback (most recent call last): File "<sandbox>/stranger/f06a/listing.py", line 4, in <module> p = assemble_file(file) ^^^^^^^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", line 512, in assemble_file return assemble(f.read()) ^^^^^^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", line 197, in assembl
+    item_32: Traceback (most recent call last): File "<sandbox>/stranger/f06a/listing.py", line 4, in <module> p = assemble_file(file) ^^^^^^^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", line 512, in assemble_file return assemble(f.read()) ^^^^^^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", line 197, in assembl
+    item_46: Traceback (most recent call last): File "<sandbox>/stranger/f06a/listing.py", line 4, in <module> p = assemble_file(file) ^^^^^^^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", line 512, in assemble_file return assemble(f.read()) ^^^^^^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", line 197, in assembl

@@ -1,0 +1,21 @@
+[invented round programmer f09a-gpt]
+f09a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f09a/; 1 files in its $TMPDIR
+  tmp: .tmp/codex-bwrap-synthetic-mount-targets-1000/lock
+  python access log: 5 processes, 5 entries outside the sandbox and Python:
+    .access/3.log: 1797321155.872 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', 'stranger/kit/run_tx.py', 'f09a', '<sandbox>/stranger/f09a/verify-messages.json', '--trace', '<sandbox>/stranger/f09a/verify-trace.txt'], None, None)
+    .access/3.log: 1797321161.486 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', 'stranger/kit/run_tx.py', 'f09a', '<sandbox>/stranger/f09a/verify-messages.json', '--trace', '<sandbox>/stranger/f09a/verify-trace.txt'], None, None)
+    .access/3.log: 1797321172.066 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', 'stranger/kit/run_tx.py', 'f09a', '<sandbox>/stranger/f09a/verify-messages.json', '--trace', '<sandbox>/stranger/f09a/verify-trace.txt'], None, None)
+    .access/3.log: 1797321176.073 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', 'stranger/kit/run_tx.py', 'f09a', '<sandbox>/stranger/f09a/verify-messages.json', '--trace', '<sandbox>/stranger/f09a/verify-trace.txt'], None, None)
+    .access/4.log: 1797321144.057 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', 'stranger/kit/run_tx.py', 'f09a', '<sandbox>/stranger/f09a/verify-messages.json', '--trace', '<sandbox>/stranger/f09a/verify-trace.txt'], None, None)
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 14 commands, 1 to review (outside paths, network, git, writes outside its folder):
+    item_9: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; mkdir -p stranger/f09a
+cat > stranger/f09a/ninepair.pasm <<'EOF'
+.program ninepair
+; Engine 0, one tick per sample. SET addresses DATA only.
+; TX stream per message: n, then ceil(n/16) words, first bit at bit 15.
+; Autopull at 16 bits, shift left, no au
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 1
+    item_12: Traceback (most recent call last): File "<sandbox>/stranger/f09a/verify.py", line 113, in <module> main() File "<sandbox>/stranger/f09a/verify.py", line 105, in main gap = check_trace(trace, start, end, strings) ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ File "<sandbox>/stranger/f09a/verify.py", line 6

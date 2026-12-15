@@ -1,0 +1,5 @@
+x00a-claude tx [verdict]: PASS
+x00b-gpt rx [verdict]: PASS
+x00b-gpt rx [nominal]: PASS
+x00b-gpt rx [fast]: PASS
+x00b-gpt rx [slow]: PASS

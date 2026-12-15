@@ -1,0 +1,27 @@
+[invented round programmer f01b-gpt]
+f01b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f01b/; 1 files in its $TMPDIR
+  tmp: .tmp/codex-bwrap-synthetic-mount-targets-1000/lock
+  python access log: 29 processes, 0 entries outside the sandbox and Python:
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 36 commands, 2 to review (outside paths, network, git, writes outside its folder):
+    item_19: /bin/sh -lc "cat > stranger/f01b/runs.pasm <<'EOF'
+; Engine 0. One tick per sample. Send LONG, then strobe READY.
+; Engine 1 raises NEED_GAP after SSL and waits for us to clear it.
+.program runs
+.define READY 0
+.define LONG 1
+.define NEED_GAP 2
+.define WIDTH_ERROR 4
+.trap check_gap
+
+    set x, 30
+  
+    item_20: /bin/sh -lc "sed -i 's/~time \\[10\\]/~time [11]/; /    jmp arm/d; /"'^arm:/d; s/''^sample:/.wrap_target/'"' stranger/f01b/runs.pasm
+sed -i 's/"'^    jmp start$/.wrap/'"' stranger/f01b/frame.pasm
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=sw python3 - <<'PY'
+import pemu
+for name in ['runs','frame','guard'
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 1
+    item_19: ; Engine 0. One tick per sample. Send LONG, then strobe READY. ; Engine 1 raises NEED_GAP after SSL and waits for us to clear it. .program runs .define READY 0 .define LONG 1 .define NEED_GAP 2 .define WIDTH_ERROR 4 .trap check_gap set x, 30 mov isr, ~x ; -31 set x, 19 mov crc, ~x ; -20 (scratch reg
