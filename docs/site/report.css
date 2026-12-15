@@ -624,8 +624,7 @@ noscript svg {width:100%;height:auto}
 .hook.loop video {width:100%;display:block;height:auto;aspect-ratio:16/9;image-rendering:pixelated;cursor:pointer}
 .hook:has(img[src*="media/render"]) figcaption,.hook.loop figcaption {margin-top:8px}
 /* judges page: one screen on a laptop */
-.report .judges h2 {font-size:22px;margin:20px 0 10px}
-.report .judges > p {font-size:15px;max-width:none}
+.report .judges h2 {font-size:30px;margin:44px 0 16px}
 .report table.checks {font-size:15px;line-height:1.4}
 .report table.checks th,.report table.checks td {padding:9px 14px 9px 0}
 .report .judges ul.limits {font-size:16px}
@@ -637,14 +636,13 @@ noscript svg {width:100%;height:auto}
 .report .judges figure.sum-pair {max-width:680px;display:grid;grid-template-columns:1.363fr 1.778fr;gap:12px;align-items:start}
 .report .judges figure.sum-pair figcaption {grid-column:1/-1}
 @media(max-width:700px){.report .judges figure.sum-pair {grid-template-columns:1fr}}
-.report .doc-main:has(.judges) .doc-head .lead {font-size:19px;max-width:70ch}
 @media(min-width:701px){
  .report table.checks td:first-child {width:30%}
  .report table.checks td:nth-child(2) code {white-space:nowrap}
  .report table.checks td:nth-child(3) {width:26%}
  .report table.checks td:nth-child(4) {width:17%}}
 @media(max-width:700px){.doc-main:has(.judges) .doc-head h1 {font-size:32px}
- .report .doc-main:has(.judges) .doc-head .lead {font-size:17px}}
+ .report .judges h2 {font-size:24px;margin-top:36px}}
 /* Print (tools/writeup_pdf.py): the site's dark page as it is, without navigation or controls */
 @media print {
  @page {size:A4;margin:0}
@@ -990,11 +988,20 @@ a.psq:hover,a.psq:focus-visible {transform:translate(-1px,-1px);box-shadow:3px 3
 video[data-toggle] {cursor:pointer}
 video[data-toggle]:focus-visible {outline-offset:-3px}
 .quad video.fill {background:center/contain no-repeat url("media/video/title-poster.png")}
-/* Submission summary (owner, 15 Dec): no side bar on this page, so the whole column is centred, text included.
-   Tables and lists stay left-aligned inside a centred block so they still scan. */
-.doc-main:has(.judges) {margin:0 auto}
-.doc-main:has(.judges) .doc-head, .doc-main:has(.judges) .doc-head .lead {text-align:center;margin-left:auto;margin-right:auto}
-.report .judges h2, .report .judges h3, .report .judges > p, .report .judges p {text-align:center;margin-left:auto;margin-right:auto}
-.report .judges table {margin-left:auto;margin-right:auto}
-.report .judges table td, .report .judges table th {text-align:left}
-.report .judges ul, .report .judges ol {display:table;margin-left:auto;margin-right:auto;text-align:left}
+/* Submission summary (site review, 15 Dec): one centred column the width of the figures. Body text, lists and tables
+   are left-aligned in it; the title, the section headings, the figures and their captions are centred. */
+.doc-main:has(.judges) {margin:0 auto;width:100%;max-width:800px}
+.doc-main:has(.judges) .doc-head h1 {text-align:center}
+.report .doc-main:has(.judges) .doc-head .lead {text-align:left;max-width:none;margin-left:0;margin-right:0;font-size:18px;color:var(--text)}
+.report .judges h2 {text-align:center}
+.report .judges p, .report .judges li, .report .doc .judges .chapter .body > p, .report .doc .judges .chapter .body li {max-width:none}
+.report .judges .tw, .report .judges table {width:100%}
+/* Evidence page: the Round 5 grid at the column width */
+.report .doc figure.sum-fig {margin:28px 0 8px;text-align:center}
+.report .doc figure.sum-fig img {display:block;width:100%;height:auto}
+.report .tour-line {margin:28px auto 0;text-align:center;max-width:none}
+.report .ref-line {margin-top:24px;color:var(--muted)}
+/* Demos: the band section, folded in from the Audio page */
+.band-full {max-width:820px;margin:56px auto 0;padding:0 20px}
+.band-full img {display:block;max-width:100%;height:auto;margin:16px 0}
+.report .band-full h3 {margin-top:28px}

@@ -47,7 +47,8 @@
       const h = s.pin.offsetHeight, room = seenH - m, slack = was === undefined ? 0 : was ? 40 : -40;
       s.live = !reduce.matches && h > 0 && h <= room - tight + slack;
       s.sec.classList.toggle("sc-off", !s.live);
-      s.top = Math.round(m + Math.max(tight - 4, (room - h) / 2));
+      // Phones pin the stage just under the header, not centred: centring left a blank band above it (site review, 15 Dec).
+      s.top = Math.round(m + (innerWidth <= 640 ? tight - 4 : Math.max(tight - 4, (room - h) / 2)));
       s.sec.style.setProperty("--sc-top", s.top + "px");
       // one SVG unit in device pixels, so shifts can land on whole pixels; a hidden copy (width 0) is skipped by render
       const widths = new Map();

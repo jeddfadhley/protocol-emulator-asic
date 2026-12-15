@@ -59,6 +59,8 @@
   .report .sc-cap h3 {font-size:17px}
   .report .doc .writeup .sc-cap p,.report .sc-cap p {font-size:14px;line-height:1.4}
   .sc-foot {margin-top:8px;padding-top:8px}
+  /* Site review, 15 Dec: on phones the old and new caption overlapped as ghosted text while they cross-faded; switch at once. */
+  .sc-cap {transition:none}
 }
 @media (prefers-reduced-motion: reduce) {
   .sc-js .scrolly > .sc-static {display:block!important}
