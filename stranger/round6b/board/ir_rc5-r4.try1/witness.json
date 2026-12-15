@@ -1,0 +1,74 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Round 7: ir_rc5-r4 on the board (try 1)",
+ "summary": "stranger/ir_rc5-r4/attempt.py unchanged (0c807580), seed ir_rc5-r4:21daf858988d10d9ccf2406bf2dec7e2380bffc451e048c8e88f541ea659245e; board: Basys 3 (lock bitstream) over pyftdi (latency timer 1 ms), captured by XIAO RP2040 (sigrok-pico)",
+ "folder": "stranger/round6b/board/ir_rc5-r4.try1",
+ "ledger": {
+  "attempt": "stranger/ir_rc5-r4",
+  "attempt_ref": "0c807580",
+  "seed": "ir_rc5-r4:21daf858988d10d9ccf2406bf2dec7e2380bffc451e048c8e88f541ea659245e",
+  "decoder": "ir_rc5",
+  "try": 1,
+  "capture": "stream 5 MHz, 26172030 samples, XIAO GP0-GP3 = D2-D5",
+  "wiring": "D2<-pin 0, D3<-pin 8, D4<-pin 9, D5<-pin 12",
+  "host_link": "pyftdi/libusb",
+  "source": "board: Basys 3 (lock bitstream) over pyftdi (latency timer 1 ms), captured by XIAO RP2040 (sigrok-pico)"
+ },
+ "commands": [
+  "python3 sw/board/round7.py run --group 1 ir_rc5-r4"
+ ],
+ "captures": [
+  {
+   "file": "captures/ir_rc5-r4.sr",
+   "P": "ir_rc5:ir=uo4:polarity=active-low:protocol=extended",
+   "A": "ir_rc5",
+   "classes": [
+    "*=command"
+   ],
+   "want": [
+    "CMD[6]#: 1",
+    "Command: 51 (Unknown)",
+    "CMD[6]#: 1",
+    "Command: 9 (9)",
+    "CMD[6]#: 1",
+    "Command: 39 (Unknown)",
+    "CMD[6]#: 0",
+    "Command: 118 (Unknown)",
+    "CMD[6]#: 1",
+    "Command: 24 (Unknown)",
+    "CMD[6]#: 1",
+    "Command: 26 (Unknown)",
+    "CMD[6]#: 0",
+    "Command: 96 (Unknown)",
+    "CMD[6]#: 1",
+    "Command: 44 (Unknown)"
+   ],
+   "warnings": 0,
+   "decode": "decode/ir_rc5-r4.txt",
+   "note": "judged trace: raw captures/raw/ir_rc5-r4.sr cut and mapped by sw/board/round6.py (called by round7.py); decoder samplerate 5e+06; recorded decode from the stand-in",
+   "verdict": "PASS",
+   "got": [
+    "CMD[6]#: 1",
+    "Command: 51 (Unknown)",
+    "CMD[6]#: 1",
+    "Command: 9 (9)",
+    "CMD[6]#: 1",
+    "Command: 39 (Unknown)",
+    "CMD[6]#: 0",
+    "Command: 118 (Unknown)",
+    "CMD[6]#: 1",
+    "Command: 24 (Unknown)",
+    "CMD[6]#: 1",
+    "Command: 26 (Unknown)",
+    "CMD[6]#: 0",
+    "Command: 96 (Unknown)",
+    "CMD[6]#: 1",
+    "Command: 44 (Unknown)"
+   ],
+   "warnings_seen": 0
+  }
+ ],
+ "limits": [],
+ "notes": [],
+ "verdict": "PASS"
+}

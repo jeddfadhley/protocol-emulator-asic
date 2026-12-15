@@ -1,0 +1,16 @@
+{
+ "name": "usb_power_delivery",
+ "round": "test1",
+ "ref": "05cb9175",
+ "seed": "usb_power_delivery:56798a78a3368b11a17cbb5dff7be263c3eaad9c5ea068a342e4e836d4a53a87",
+ "group": 1,
+ "capture_kind": "stream",
+ "rate": 5000000.0,
+ "samples": 25231230,
+ "try": 1,
+ "folder": "usb_power_delivery.try1",
+ "decoder": "usb_power_delivery",
+ "host_link": "pyftdi/libusb",
+ "started": "2026-12-15T20:51:31+0000",
+ "loadavg_1m": 2.87
+}

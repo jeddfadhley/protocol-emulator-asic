@@ -1,0 +1,4518 @@
+{
+ "name": "microwire",
+ "round": "test1",
+ "ref": "05cb9175",
+ "seed": "microwire:56798a78a3368b11a17cbb5dff7be263c3eaad9c5ea068a342e4e836d4a53a87",
+ "group": 2,
+ "capture_kind": "burst",
+ "rate": 15000000.0,
+ "samples": 400000,
+ "try": 1,
+ "folder": "microwire.try1",
+ "decoder": "microwire",
+ "host_link": "pyftdi/libusb",
+ "started": "2026-12-15T20:58:21+0000",
+ "loadavg_1m": 3.17,
+ "scenario_s": 0.007,
+ "sync_to_scenario_start_s": 0.0034,
+ "sync_to_scenario_end_s": 0.011,
+ "capture_window_s": 0.02666666666666667,
+ "host_writes": 60,
+ "host_reads": 2,
+ "crashed": null,
+ "devices_ignored": 0,
+ "harness_fault": null,
+ "sigrok_cli_log": [
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (8672 bytes, unitsize = 4).",
+  "sr: srpico: D4 Data stream stops with cbyte 36 char $ rdidx 0 cnt 1286",
+  "cli: Received SR_DF_END.",
+  "sr: session: Stopped."
+ ],
+ "judge": {
+  "raw_samples": 400000,
+  "raw_changes": 642,
+  "first_sample_kept": 0,
+  "judged_samples": 389431,
+  "decoder_samplerate": 15000000.0,
+  "verdict": "PASS",
+  "expected": 288,
+  "decoded": 288,
+  "in_order": 288,
+  "problems": []
+ },
+ "manifest_entry": {
+  "name": "microwire",
+  "file": "microwire.try1/captures/microwire.sr",
+  "samples": 389431,
+  "samplerate_given": 15000000.0,
+  "samplerate": 15000000,
+  "stack": [
+   {
+    "id": "microwire",
+    "channels": {
+     "cs": "uo0",
+     "sk": "uo1",
+     "si": "uo2",
+     "so": "uo3"
+    },
+    "options": {}
+   }
+  ],
+  "P": "microwire:cs=uo0:sk=uo1:si=uo2:so=uo3",
+  "A": "microwire",
+  "used": [
+   "*=si-bit"
+  ],
+  "standin": [
+   [
+    86732,
+    86740,
+    "microwire",
+    "start-bit",
+    "Start bit"
+   ],
+   [
+    86740,
+    86749,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    86740,
+    86749,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86749,
+    86757,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    86749,
+    86757,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86757,
+    86766,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    86757,
+    86766,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86766,
+    86774,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    86766,
+    86774,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86774,
+    86782,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    86774,
+    86782,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86782,
+    86791,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    86782,
+    86791,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86791,
+    86799,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    86791,
+    86799,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86799,
+    86808,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    86799,
+    86808,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86808,
+    86816,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    86808,
+    86816,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86816,
+    86824,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    86816,
+    86824,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86824,
+    86833,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    86824,
+    86833,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86833,
+    86841,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    86833,
+    86841,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86841,
+    86850,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    86841,
+    86850,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86850,
+    86858,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    86850,
+    86858,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86858,
+    86866,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    86858,
+    86866,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86866,
+    86875,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    86866,
+    86875,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86875,
+    86883,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    86875,
+    86883,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86883,
+    86892,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    86883,
+    86892,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86892,
+    86900,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    86892,
+    86900,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86900,
+    86908,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    86900,
+    86908,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86908,
+    86917,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    86908,
+    86917,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86917,
+    86925,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    86917,
+    86925,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86925,
+    86934,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    86925,
+    86934,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86934,
+    86940,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    86934,
+    86940,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86955,
+    86963,
+    "microwire",
+    "start-bit",
+    "Start bit"
+   ],
+   [
+    86963,
+    86971,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    86963,
+    86971,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86971,
+    86980,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    86971,
+    86980,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86980,
+    86988,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    86980,
+    86988,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86988,
+    86997,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    86988,
+    86997,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    86997,
+    87005,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    86997,
+    87005,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87005,
+    87013,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87005,
+    87013,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87013,
+    87022,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87013,
+    87022,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87022,
+    87028,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87022,
+    87028,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87043,
+    87051,
+    "microwire",
+    "start-bit",
+    "Start bit"
+   ],
+   [
+    87051,
+    87060,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87051,
+    87060,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87060,
+    87068,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87060,
+    87068,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87068,
+    87076,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87068,
+    87076,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87076,
+    87085,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87076,
+    87085,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87085,
+    87093,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87085,
+    87093,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87093,
+    87102,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87093,
+    87102,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87102,
+    87110,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87102,
+    87110,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87110,
+    87118,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87110,
+    87118,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87118,
+    87127,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87118,
+    87127,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87127,
+    87135,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87127,
+    87135,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87135,
+    87144,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87135,
+    87144,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87144,
+    87152,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87144,
+    87152,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87152,
+    87160,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87152,
+    87160,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87160,
+    87169,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87160,
+    87169,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87169,
+    87177,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87169,
+    87177,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87177,
+    87186,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87177,
+    87186,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87186,
+    87194,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87186,
+    87194,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87194,
+    87202,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87194,
+    87202,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87202,
+    87211,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87202,
+    87211,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87211,
+    87219,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87211,
+    87219,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87219,
+    87228,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87219,
+    87228,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87228,
+    87236,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87228,
+    87236,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87236,
+    87244,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87236,
+    87244,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87244,
+    87251,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87244,
+    87251,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87265,
+    87274,
+    "microwire",
+    "start-bit",
+    "Start bit"
+   ],
+   [
+    87274,
+    87282,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87274,
+    87282,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87282,
+    87291,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87282,
+    87291,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87291,
+    87299,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87291,
+    87299,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87299,
+    87307,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87299,
+    87307,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87307,
+    87316,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87307,
+    87316,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87316,
+    87324,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87316,
+    87324,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87324,
+    87333,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87324,
+    87333,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87333,
+    87341,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87333,
+    87341,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87341,
+    87349,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87341,
+    87349,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87349,
+    87358,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87349,
+    87358,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87358,
+    87366,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87358,
+    87366,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87366,
+    87375,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87366,
+    87375,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87375,
+    87383,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87375,
+    87383,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87383,
+    87391,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87383,
+    87391,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87391,
+    87400,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87391,
+    87400,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87400,
+    87408,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87400,
+    87408,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87408,
+    87417,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87408,
+    87417,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87417,
+    87425,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87417,
+    87425,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87425,
+    87433,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87425,
+    87433,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87433,
+    87442,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87433,
+    87442,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87442,
+    87450,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87442,
+    87450,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87450,
+    87459,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87450,
+    87459,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87459,
+    87467,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87459,
+    87467,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87467,
+    87473,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87467,
+    87473,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87488,
+    87496,
+    "microwire",
+    "start-bit",
+    "Start bit"
+   ],
+   [
+    87496,
+    87505,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87496,
+    87505,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87505,
+    87513,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87505,
+    87513,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87513,
+    87522,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87513,
+    87522,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87522,
+    87530,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87522,
+    87530,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87530,
+    87538,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87530,
+    87538,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87538,
+    87547,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87538,
+    87547,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87547,
+    87555,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87547,
+    87555,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87555,
+    87562,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87555,
+    87562,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87576,
+    87585,
+    "microwire",
+    "start-bit",
+    "Start bit"
+   ],
+   [
+    87585,
+    87593,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87585,
+    87593,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87593,
+    87601,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87593,
+    87601,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87601,
+    87610,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87601,
+    87610,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87610,
+    87618,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87610,
+    87618,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87618,
+    87627,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87618,
+    87627,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87627,
+    87635,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87627,
+    87635,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87635,
+    87643,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87635,
+    87643,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87643,
+    87652,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87643,
+    87652,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87652,
+    87660,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87652,
+    87660,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87660,
+    87669,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87660,
+    87669,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87669,
+    87677,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87669,
+    87677,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87677,
+    87685,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87677,
+    87685,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87685,
+    87694,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87685,
+    87694,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87694,
+    87702,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87694,
+    87702,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87702,
+    87711,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87702,
+    87711,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87711,
+    87719,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87711,
+    87719,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87719,
+    87727,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87719,
+    87727,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87727,
+    87736,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87727,
+    87736,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87736,
+    87744,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87736,
+    87744,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87744,
+    87753,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87744,
+    87753,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87753,
+    87761,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87753,
+    87761,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87761,
+    87769,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87761,
+    87769,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87769,
+    87778,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87769,
+    87778,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87778,
+    87784,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87778,
+    87784,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87799,
+    87807,
+    "microwire",
+    "start-bit",
+    "Start bit"
+   ],
+   [
+    87807,
+    87816,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87807,
+    87816,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87816,
+    87824,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87816,
+    87824,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87824,
+    87832,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87824,
+    87832,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87832,
+    87841,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87832,
+    87841,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87841,
+    87849,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87841,
+    87849,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87849,
+    87858,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87849,
+    87858,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87858,
+    87866,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87858,
+    87866,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87866,
+    87874,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87866,
+    87874,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87874,
+    87883,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87874,
+    87883,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87883,
+    87891,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87883,
+    87891,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87891,
+    87900,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87891,
+    87900,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87900,
+    87908,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87900,
+    87908,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87908,
+    87916,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87908,
+    87916,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87916,
+    87925,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87916,
+    87925,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87925,
+    87933,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87925,
+    87933,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87933,
+    87942,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87933,
+    87942,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87942,
+    87950,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87942,
+    87950,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87950,
+    87958,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87950,
+    87958,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87958,
+    87967,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87958,
+    87967,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87967,
+    87975,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87967,
+    87975,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87975,
+    87984,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87975,
+    87984,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87984,
+    87992,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    87984,
+    87992,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    87992,
+    88001,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    87992,
+    88001,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88001,
+    88007,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88001,
+    88007,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88022,
+    88030,
+    "microwire",
+    "start-bit",
+    "Start bit"
+   ],
+   [
+    88030,
+    88038,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88030,
+    88038,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88038,
+    88047,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88038,
+    88047,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88047,
+    88055,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88047,
+    88055,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88055,
+    88064,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88055,
+    88064,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88064,
+    88072,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88064,
+    88072,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88072,
+    88080,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88072,
+    88080,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88080,
+    88089,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88080,
+    88089,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88089,
+    88097,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88089,
+    88097,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88097,
+    88106,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88097,
+    88106,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88106,
+    88114,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88106,
+    88114,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88114,
+    88122,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88114,
+    88122,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88122,
+    88131,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88122,
+    88131,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88131,
+    88139,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88131,
+    88139,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88139,
+    88148,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88139,
+    88148,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88148,
+    88156,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88148,
+    88156,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88156,
+    88164,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88156,
+    88164,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88164,
+    88173,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88164,
+    88173,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88173,
+    88181,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88173,
+    88181,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88181,
+    88190,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88181,
+    88190,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88190,
+    88198,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88190,
+    88198,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88198,
+    88206,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88198,
+    88206,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88206,
+    88215,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88206,
+    88215,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88215,
+    88223,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88215,
+    88223,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88223,
+    88229,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88223,
+    88229,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88244,
+    88253,
+    "microwire",
+    "start-bit",
+    "Start bit"
+   ],
+   [
+    88253,
+    88261,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88253,
+    88261,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88261,
+    88269,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88261,
+    88269,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88269,
+    88278,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88269,
+    88278,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88278,
+    88286,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88278,
+    88286,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88286,
+    88295,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88286,
+    88295,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88295,
+    88303,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88295,
+    88303,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88303,
+    88311,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88303,
+    88311,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88311,
+    88320,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88311,
+    88320,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88320,
+    88328,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88320,
+    88328,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88328,
+    88337,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88328,
+    88337,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88337,
+    88345,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88337,
+    88345,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88345,
+    88353,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88345,
+    88353,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88353,
+    88362,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88353,
+    88362,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88362,
+    88370,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88362,
+    88370,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88370,
+    88379,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88370,
+    88379,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88379,
+    88387,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88379,
+    88387,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88387,
+    88395,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88387,
+    88395,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88395,
+    88404,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88395,
+    88404,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88404,
+    88412,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88404,
+    88412,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88412,
+    88421,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88412,
+    88421,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88421,
+    88429,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88421,
+    88429,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88429,
+    88437,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88429,
+    88437,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88437,
+    88446,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88437,
+    88446,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88446,
+    88452,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88446,
+    88452,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88467,
+    88475,
+    "microwire",
+    "start-bit",
+    "Start bit"
+   ],
+   [
+    88475,
+    88484,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88475,
+    88484,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88484,
+    88492,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88484,
+    88492,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88492,
+    88500,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88492,
+    88500,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88500,
+    88509,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88500,
+    88509,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88509,
+    88517,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88509,
+    88517,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88517,
+    88526,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88517,
+    88526,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88526,
+    88534,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88526,
+    88534,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88534,
+    88542,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88534,
+    88542,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88542,
+    88551,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88542,
+    88551,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88551,
+    88559,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88551,
+    88559,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88559,
+    88568,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88559,
+    88568,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88568,
+    88576,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88568,
+    88576,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88576,
+    88584,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88576,
+    88584,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88584,
+    88593,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88584,
+    88593,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88593,
+    88601,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88593,
+    88601,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88601,
+    88610,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88601,
+    88610,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88610,
+    88618,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88610,
+    88618,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88618,
+    88626,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88618,
+    88626,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88626,
+    88635,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88626,
+    88635,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88635,
+    88643,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88635,
+    88643,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88643,
+    88652,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88643,
+    88652,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88652,
+    88660,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88652,
+    88660,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88660,
+    88668,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88660,
+    88668,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88668,
+    88675,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88668,
+    88675,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88689,
+    88698,
+    "microwire",
+    "start-bit",
+    "Start bit"
+   ],
+   [
+    88698,
+    88706,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88698,
+    88706,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88706,
+    88715,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88706,
+    88715,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88715,
+    88723,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88715,
+    88723,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88723,
+    88731,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88723,
+    88731,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88731,
+    88740,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88731,
+    88740,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88740,
+    88748,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88740,
+    88748,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88748,
+    88757,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88748,
+    88757,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88757,
+    88765,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88757,
+    88765,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88765,
+    88773,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88765,
+    88773,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88773,
+    88782,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88773,
+    88782,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88782,
+    88790,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88782,
+    88790,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88790,
+    88799,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88790,
+    88799,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88799,
+    88807,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88799,
+    88807,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88807,
+    88815,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88807,
+    88815,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88815,
+    88824,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88815,
+    88824,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88824,
+    88832,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88824,
+    88832,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88832,
+    88841,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88832,
+    88841,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88841,
+    88849,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88841,
+    88849,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88849,
+    88857,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88849,
+    88857,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88857,
+    88866,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88857,
+    88866,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88866,
+    88874,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88866,
+    88874,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88874,
+    88883,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88874,
+    88883,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88883,
+    88891,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88883,
+    88891,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88891,
+    88897,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88891,
+    88897,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88912,
+    88920,
+    "microwire",
+    "start-bit",
+    "Start bit"
+   ],
+   [
+    88920,
+    88929,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88920,
+    88929,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88929,
+    88937,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88929,
+    88937,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88937,
+    88946,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88937,
+    88946,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88946,
+    88954,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88946,
+    88954,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88954,
+    88962,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88954,
+    88962,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88962,
+    88971,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88962,
+    88971,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88971,
+    88979,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    88971,
+    88979,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88979,
+    88988,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88979,
+    88988,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88988,
+    88996,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88988,
+    88996,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    88996,
+    89004,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    88996,
+    89004,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89004,
+    89013,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89004,
+    89013,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89013,
+    89021,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89013,
+    89021,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89021,
+    89030,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89021,
+    89030,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89030,
+    89038,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89030,
+    89038,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89038,
+    89046,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89038,
+    89046,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89046,
+    89055,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89046,
+    89055,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89055,
+    89063,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89055,
+    89063,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89063,
+    89072,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89063,
+    89072,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89072,
+    89080,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89072,
+    89080,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89080,
+    89088,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89080,
+    89088,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89088,
+    89097,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89088,
+    89097,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89097,
+    89105,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89097,
+    89105,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89105,
+    89114,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89105,
+    89114,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89114,
+    89120,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89114,
+    89120,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89135,
+    89143,
+    "microwire",
+    "start-bit",
+    "Start bit"
+   ],
+   [
+    89143,
+    89151,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89143,
+    89151,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89151,
+    89160,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89151,
+    89160,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89160,
+    89168,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89160,
+    89168,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89168,
+    89177,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    89168,
+    89177,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89177,
+    89185,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89177,
+    89185,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89185,
+    89193,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    89185,
+    89193,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89193,
+    89202,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    89193,
+    89202,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89202,
+    89210,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89202,
+    89210,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89210,
+    89219,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89210,
+    89219,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89219,
+    89227,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    89219,
+    89227,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89227,
+    89235,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    89227,
+    89235,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89235,
+    89244,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    89235,
+    89244,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89244,
+    89252,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89244,
+    89252,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89252,
+    89261,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    89252,
+    89261,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89261,
+    89269,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    89261,
+    89269,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89269,
+    89277,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89269,
+    89277,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89277,
+    89286,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    89277,
+    89286,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89286,
+    89294,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    89286,
+    89294,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89294,
+    89303,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    89294,
+    89303,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89303,
+    89311,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89303,
+    89311,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89311,
+    89320,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    89311,
+    89320,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89320,
+    89328,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89320,
+    89328,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89328,
+    89336,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    89328,
+    89336,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89336,
+    89343,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    89336,
+    89343,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89357,
+    89366,
+    "microwire",
+    "start-bit",
+    "Start bit"
+   ],
+   [
+    89366,
+    89374,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89366,
+    89374,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89374,
+    89383,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89374,
+    89383,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89383,
+    89391,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89383,
+    89391,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89391,
+    89399,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89391,
+    89399,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89399,
+    89408,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89399,
+    89408,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89408,
+    89416,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    89408,
+    89416,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89416,
+    89425,
+    "microwire",
+    "si-bit",
+    "SI bit: 0"
+   ],
+   [
+    89416,
+    89425,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ],
+   [
+    89425,
+    89431,
+    "microwire",
+    "si-bit",
+    "SI bit: 1"
+   ],
+   [
+    89425,
+    89431,
+    "microwire",
+    "so-bit",
+    "SO bit: 0"
+   ]
+  ],
+  "check": "microwire",
+  "want": [
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 0",
+   "SI bit: 1",
+   "SI bit: 0",
+   "SI bit: 1"
+  ],
+  "annotation": "si-bit",
+  "standin_verdict": "PASS"
+ }
+}

@@ -1,0 +1,58 @@
+2026-12-15 20:51:28 round6b run (send() by RAM and DMA, batched posted writes); the runner below is round7.py and its first line says round7d
+2026-12-15 20:51:28 round7d run, pre-registration 4982533b915c9cec4bb1e1287bafbb1a37b1f41a, groups [1]
+2026-12-15 20:51:29 link: {"writes": 2000, "write_s": 0.1233, "writes_per_s": 16223.6, "data_bytes_per_s": 32447.3, "spi_limit_data_bytes_per_s": 490196, "fraction_of_spi_limit": 0.0662, "reads": 200, "read_s": 0.2019, "read_round_trip_ms": 1.01, "identify_rtt_ms_median": 1.002, "identify_rtt_ms_max": 1.048, "driver": "pyftdi/libusb", "url": "ftdi://0x0403:0x6010/2", "latency_timer_ms": 1, "pyftdi": "0.57.2", "pyusb": "1.3.1", "latency_timer_readback_ms": 1, "latency_timer_after_setup_ms": 1, "posted_writes": "batched (SerialLink batch=True)", "send_check_ok": true, "send_check_words": 200, "send_check_s": 0.0064, "send_check_status": "0x0800", "send_check_polls": 1, "send_check_error": null}
+2026-12-15 20:51:29 group 1: load average 2.94; wire XIAO D6 (GP0, D2) <- JA1 (pin 0), XIAO D7 (GP1, D3) <- JB1 (pin 8), XIAO D8 (GP2, D4) <- JB2 (pin 9), XIAO D10 (GP3, D5) <- JB7 (pin 12); attempts ['usb_power_delivery', 'morse', 'rc_encode', 'em4305', 'ir_sirc', 'ir_rc6', 't55xx', 'dsi', 'caliper', 'counter', 'dcf77', 'em4100', 'miller', 'ook', 'sae_j1850_vpw', 'sdq', 'spdif', 'stepper_motor', 'am230x', 'dali', 'ir_nec', 'onewire_link', 'ps2', 'rgb_led_ws281x', 'uart', 'usb_signalling', 'pjdl-r4', 'qi-r4', 'ir_rc5-r4', 'ir_irmp-r4']
+2026-12-15 20:51:30 group 1 wiring check 1 PASS: {'pins': [0, 8, 9, 12], 'rises': [[102747], [173022], [240133], [309808]], 'file': 'wiring-group1.sr'}
+2026-12-15 20:51:30 group 1 inputs check 1 PASS: {'pin_in': '0x00ff', 'pin_out': '0x0000', 'inputs_high': [], 'outputs_high_after_reset': []}
+2026-12-15 20:51:31 usb_power_delivery try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.996}
+2026-12-15 20:51:37 morse try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.995}
+2026-12-15 20:51:43 rc_encode try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.999}
+2026-12-15 20:51:50 em4305 try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.0}
+2026-12-15 20:51:59 ir_sirc try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.998}
+2026-12-15 20:52:07 ir_rc6 try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.999}
+2026-12-15 20:52:14 t55xx try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.993}
+2026-12-15 20:52:24 dsi try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.996}
+2026-12-15 20:52:32 caliper try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.0}
+2026-12-15 20:52:38 counter try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.997}
+2026-12-15 20:52:39 dcf77 try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.995}
+2026-12-15 20:52:46 em4100 try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.998}
+2026-12-15 20:52:52 miller try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.01}
+2026-12-15 20:52:59 ook try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.996}
+2026-12-15 20:53:00 sae_j1850_vpw try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.003}
+2026-12-15 20:53:06 sdq try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.0}
+2026-12-15 20:53:13 spdif try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.995}
+2026-12-15 20:53:14 stepper_motor try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.992}
+2026-12-15 20:53:15 am230x try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.001}
+2026-12-15 20:53:22 dali try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.994}
+2026-12-15 20:53:29 ir_nec try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.998}
+2026-12-15 20:53:36 onewire_link try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.001}
+2026-12-15 20:53:42 ps2 try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.002}
+2026-12-15 20:53:49 rgb_led_ws281x try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.004}
+2026-12-15 20:53:50 uart try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.006}
+2026-12-15 20:53:56 usb_signalling try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.999}
+2026-12-15 20:53:57 pjdl-r4 try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.997}
+2026-12-15 20:54:04 qi-r4 try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.995}
+2026-12-15 20:54:11 ir_rc5-r4 try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.0}
+2026-12-15 20:54:18 ir_irmp-r4 try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.994}
+2026-12-15 20:54:25 manifest: 30 entries in /private/tmp/claude-504/s/077942782422/scratchpad/r6b/stranger/round6b/board/manifest.json
+2026-12-15 20:58:12 round6b run (send() by RAM and DMA, batched posted writes); the runner below is round7.py and its first line says round7d
+2026-12-15 20:58:12 round7d run, pre-registration 4982533b915c9cec4bb1e1287bafbb1a37b1f41a, groups [2]
+2026-12-15 20:58:12 link: {"writes": 2000, "write_s": 0.123, "writes_per_s": 16261.9, "data_bytes_per_s": 32523.8, "spi_limit_data_bytes_per_s": 490196, "fraction_of_spi_limit": 0.0663, "reads": 200, "read_s": 0.2, "read_round_trip_ms": 1.0, "identify_rtt_ms_median": 0.999, "identify_rtt_ms_max": 1.045, "driver": "pyftdi/libusb", "url": "ftdi://0x0403:0x6010/2", "latency_timer_ms": 1, "pyftdi": "0.57.2", "pyusb": "1.3.1", "latency_timer_readback_ms": 1, "latency_timer_after_setup_ms": 1, "posted_writes": "batched (SerialLink batch=True)", "send_check_ok": true, "send_check_words": 200, "send_check_s": 0.00643, "send_check_status": "0x0800", "send_check_polls": 1, "send_check_error": null}
+2026-12-15 20:58:12 group 2: load average 3.11; wire XIAO D6 (GP0, D2) <- JB1 (pin 8), XIAO D7 (GP1, D3) <- JB2 (pin 9), XIAO D8 (GP2, D4) <- JB3 (pin 10), XIAO D10 (GP3, D5) <- JB4 (pin 11); attempts ['sda2506', 'microwire', 'sle44xx', 'xy2-100', 'graycode']
+2026-12-15 20:58:14 group 2 wiring check 1 PASS: {'pins': [8, 9, 10, 11], 'rises': [[101706], [170405], [235893], [301696]], 'file': 'wiring-group2.sr'}
+2026-12-15 20:58:14 group 2 inputs check 1 PASS: {'pin_in': '0x00ff', 'pin_out': '0x0000', 'inputs_high': [], 'outputs_high_after_reset': []}
+2026-12-15 20:58:14 sda2506 try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.995}
+2026-12-15 20:58:21 microwire try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.006}
+2026-12-15 20:58:22 sle44xx try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.993}
+2026-12-15 20:58:28 xy2-100 try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.996}
+2026-12-15 20:58:29 graycode try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.001}
+2026-12-15 20:58:36 manifest: 35 entries in /private/tmp/claude-504/s/077942782422/scratchpad/r6b/stranger/round6b/board/manifest.json
+2026-12-15 21:02:13 round6b run (send() by RAM and DMA, batched posted writes); the runner below is round7.py and its first line says round7d
+2026-12-15 21:02:13 round7d run, pre-registration 4982533b915c9cec4bb1e1287bafbb1a37b1f41a, groups [3]
+2026-12-15 21:02:14 link: {"writes": 2000, "write_s": 0.1224, "writes_per_s": 16345.7, "data_bytes_per_s": 32691.5, "spi_limit_data_bytes_per_s": 490196, "fraction_of_spi_limit": 0.0667, "reads": 200, "read_s": 0.2, "read_round_trip_ms": 1.0, "identify_rtt_ms_median": 1.0, "identify_rtt_ms_max": 1.086, "driver": "pyftdi/libusb", "url": "ftdi://0x0403:0x6010/2", "latency_timer_ms": 1, "pyftdi": "0.57.2", "pyusb": "1.3.1", "latency_timer_readback_ms": 1, "latency_timer_after_setup_ms": 1, "posted_writes": "batched (SerialLink batch=True)", "send_check_ok": true, "send_check_words": 200, "send_check_s": 0.00643, "send_check_status": "0x0800", "send_check_polls": 1, "send_check_error": null}
+2026-12-15 21:02:14 group 3: load average 3.30; wire XIAO D6 (GP0, D2) <- JA1 (pin 0), XIAO D7 (GP1, D3) <- JA2 (pin 1); attempts ['i2c', 'wiegand']
+2026-12-15 21:02:15 group 3 wiring check 1 PASS: {'pins': [0, 1], 'rises': [[99831], [170484]], 'file': 'wiring-group3.sr'}
+2026-12-15 21:02:15 group 3 inputs check 1 PASS: {'pin_in': '0x00ff', 'pin_out': '0x0000', 'inputs_high': [], 'outputs_high_after_reset': []}
+2026-12-15 21:02:15 i2c try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 1.0}
+2026-12-15 21:02:22 wiegand try 1: link check OK {"latency_timer_ms": 1, "identify_rtt_ms_median": 0.997}
+2026-12-15 21:02:29 manifest: 37 entries in /private/tmp/claude-504/s/077942782422/scratchpad/r6b/stranger/round6b/board/manifest.json

@@ -1,0 +1,16 @@
+{
+ "name": "microwire",
+ "round": "test1",
+ "ref": "05cb9175",
+ "seed": "microwire:56798a78a3368b11a17cbb5dff7be263c3eaad9c5ea068a342e4e836d4a53a87",
+ "group": 2,
+ "capture_kind": "burst",
+ "rate": 15000000.0,
+ "samples": 400000,
+ "try": 1,
+ "folder": "microwire.try1",
+ "decoder": "microwire",
+ "host_link": "pyftdi/libusb",
+ "started": "2026-12-15T20:58:21+0000",
+ "loadavg_1m": 3.17
+}

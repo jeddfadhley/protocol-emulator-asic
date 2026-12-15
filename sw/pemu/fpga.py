@@ -82,6 +82,10 @@ BAUD = 1_000_000
 # item 24). 1,024 keeps the backlog to about 2 bytes. Every driver call
 # (Pemu.write bursts, ram_write's 32-word chunks) is far below it.
 MAX_CHUNK = 1024
+# batch=True (Round 6b): posted writes wait in the host and go to the port in
+# one write() of at most this many bytes, instead of one USB transfer each;
+# over pyftdi, replies are read without its serial layer's 10 ms sleep.
+BATCH_BYTES = 1024
 NOMINAL_HZ = 50_000_000      # PEMU's firmware and this tool assume a 50 MHz clock
 FTDI_VID, FT2232_PID = 0x0403, 0x6010
 
@@ -228,7 +232,7 @@ class SerialLink:
     (anything with write(), read(n) and reset_input_buffer()).
     """
 
-    def __init__(self, port=None, baud=BAUD, ser=None, timeout=1.0):
+    def __init__(self, port=None, baud=BAUD, ser=None, timeout=1.0, batch=False):
         own = ser is None
         if own:
             serial = _serial()
@@ -237,6 +241,11 @@ class SerialLink:
         self.ser = ser
         self.port = port
         self._pending = 0    # reply bytes of posted writes not yet read
+        # batch: posted writes are held here and handed to the port together,
+        # just before the next read, wait, reset or close (or at BATCH_BYTES).
+        # The bytes and their order on the wire are the same as without it.
+        self._batch = bool(batch)
+        self._out = bytearray()
         self._closed = False
         if own:
             # A program that ends without close() (audio_shield board amp,
@@ -249,14 +258,38 @@ class SerialLink:
             atexit.register(self._close_at_exit)
         self._sync()
 
+    def _flush(self):
+        """Hand held posted writes (batch) to the port."""
+        if self._out:
+            out, self._out = bytes(self._out), bytearray()
+            self.ser.write(out)
+
     def _drain(self):
         """Collect the replies of posted writes (their content is unused)."""
+        self._flush()
         if self._pending:
             n, self._pending = self._pending, 0
             self._read(n)
 
     def _read(self, n):
         data = bytearray()
+        # batch (Round 6b), over pyftdi: read from the FTDI device itself.
+        # pyftdi 0.57.2's serial read() sleeps 10 ms whenever one USB poll
+        # finds no byte, which happens when replies are still on the wire
+        # (Round 7d: about one 10 ms stall per scenario). read_data() returns
+        # after one poll, 1 ms at latency timer 1, so this loop only polls.
+        fast = getattr(getattr(self.ser, "udev", None), "read_data", None) if self._batch else None
+        if fast:
+            wait = getattr(self.ser, "timeout", None) or 1.0
+            deadline = time.monotonic() + wait
+            while len(data) < n:
+                chunk = fast(n - len(data))
+                if chunk:
+                    data += chunk
+                    deadline = time.monotonic() + wait
+                elif time.monotonic() > deadline:
+                    raise LinkError(f"timeout: expected {n} bytes from the FPGA, got {len(data)}")
+            return bytes(data)
         while len(data) < n:
             chunk = self.ser.read(n - len(data))
             if not chunk:
@@ -327,14 +360,23 @@ class SerialLink:
         data = bytes(data)
         if not 1 <= len(data) <= MAX_CHUNK:
             raise ValueError("an SPI transaction must be 1..%d bytes" % MAX_CHUNK)
-        self.ser.write(b"S" + len(data).to_bytes(2, "big") + data)
+        frame = b"S" + len(data).to_bytes(2, "big") + data
+        if self._batch:
+            self._out += frame
+            if data[0] & 0x80 or len(self._out) >= BATCH_BYTES:
+                self._flush()
+        else:
+            self.ser.write(frame)
         if not data[0] & 0x80:
             # A register write: its reply carries nothing, so don't wait for
             # it (each USB round trip costs milliseconds). The bridge keeps
             # the order, and the reply bytes are collected before the next
             # read.
             self._pending += len(data)
-            if self._pending > 4096:
+            # Drain at 2048 pending reply bytes (Round 7c, 14 Dec). The Basys 3's
+            # FT2232HQ holds about 4 KB for the host; over pyftdi nothing reads
+            # it until we do, and at 4096 one byte overflowed (4097 of 4098).
+            if self._pending > 2048:
                 self._drain()
             return bytearray(len(data))
         self._drain()

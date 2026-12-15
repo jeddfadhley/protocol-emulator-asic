@@ -1,0 +1,16 @@
+{
+ "name": "ir_sirc",
+ "round": "test2",
+ "ref": "05cb9175",
+ "seed": "ir_sirc:8866fddfb76a6858af99c50bcb922f3554673eae2e35fe3753cf7e6de92f206f",
+ "group": 1,
+ "capture_kind": "stream",
+ "rate": 5000000.0,
+ "samples": 26445255,
+ "try": 1,
+ "folder": "ir_sirc.try1",
+ "decoder": "ir_sirc",
+ "host_link": "pyftdi/libusb",
+ "started": "2026-12-15T20:51:59+0000",
+ "loadavg_1m": 2.82
+}

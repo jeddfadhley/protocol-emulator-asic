@@ -1,0 +1,1153 @@
+{
+ "name": "dali",
+ "round": "round3",
+ "ref": "05cb9175",
+ "seed": "dali:30255df0de34969c30df07bd100168f00dddbe06d84ac50419efb2474f95ab97",
+ "group": 1,
+ "capture_kind": "stream",
+ "rate": 5000000.0,
+ "samples": 25784685,
+ "try": 1,
+ "folder": "dali.try1",
+ "decoder": "dali",
+ "host_link": "pyftdi/libusb",
+ "started": "2026-12-15T20:53:22+0000",
+ "loadavg_1m": 3.46,
+ "scenario_s": 0.193,
+ "sync_to_scenario_start_s": 0.0038,
+ "sync_to_scenario_end_s": 0.197,
+ "capture_window_s": 5.156937,
+ "host_writes": 32,
+ "host_reads": 0,
+ "crashed": null,
+ "devices_ignored": 0,
+ "harness_fault": null,
+ "sigrok_cli_log": [
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (6880 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10272 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (10240 bytes, unitsize = 4).",
+  "cli: Received SR_DF_LOGIC (9364 bytes, unitsize = 4).",
+  "sr: srpico: D4 Data stream stops with cbyte 36 char $ rdidx 0 cnt 41554",
+  "cli: Received SR_DF_END.",
+  "sr: session: Stopped."
+ ],
+ "judge": {
+  "raw_samples": 25784685,
+  "raw_changes": 169,
+  "first_sample_kept": 0,
+  "judged_samples": 958531,
+  "decoder_samplerate": 5000000.0,
+  "verdict": "PASS",
+  "expected": 18,
+  "decoded": 18,
+  "in_order": 18,
+  "problems": []
+ },
+ "manifest_entry": {
+  "name": "dali",
+  "file": "dali.try1/captures/dali.sr",
+  "samples": 958531,
+  "samplerate_given": 5000000.0,
+  "samplerate": 5000000,
+  "stack": [
+   {
+    "id": "dali",
+    "channels": {
+     "dali": "uo4"
+    },
+    "options": {
+     "polarity": "active-low"
+    }
+   }
+  ],
+  "P": "dali:dali=uo4:polarity=active-low",
+  "A": "dali",
+  "used": [
+   "*=raw"
+  ],
+  "standin": [
+   [
+    47185,
+    51351,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    47185,
+    51351,
+    "dali",
+    "startbit",
+    "Startbit: 1"
+   ],
+   [
+    47185,
+    51351,
+    "dali",
+    "raw",
+    "Startbit: 1"
+   ],
+   [
+    51351,
+    55517,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    51351,
+    55517,
+    "dali",
+    "ybit",
+    "YBit: 0"
+   ],
+   [
+    51351,
+    84682,
+    "dali",
+    "raw",
+    "Raw data: 77"
+   ],
+   [
+    55517,
+    59684,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    55517,
+    80516,
+    "dali",
+    "address",
+    "Short address: 59"
+   ],
+   [
+    59684,
+    63850,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    63850,
+    68017,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    68017,
+    72183,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    72183,
+    76349,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    76349,
+    80516,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    80516,
+    84682,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    80516,
+    84682,
+    "dali",
+    "startbit",
+    "Command"
+   ],
+   [
+    84682,
+    88849,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    84682,
+    118014,
+    "dali",
+    "raw",
+    "Raw data: 85"
+   ],
+   [
+    84682,
+    118014,
+    "dali",
+    "command",
+    "Command: 133 (Unknown)"
+   ],
+   [
+    88849,
+    93015,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    93015,
+    97182,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    97182,
+    101348,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    101348,
+    105515,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    105515,
+    109681,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    109681,
+    113847,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    113847,
+    118014,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    195223,
+    199389,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    195223,
+    199389,
+    "dali",
+    "startbit",
+    "Startbit: 1"
+   ],
+   [
+    195223,
+    199389,
+    "dali",
+    "raw",
+    "Startbit: 1"
+   ],
+   [
+    199389,
+    203556,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    199389,
+    203556,
+    "dali",
+    "ybit",
+    "YBit: 0"
+   ],
+   [
+    199389,
+    232721,
+    "dali",
+    "raw",
+    "Raw data: 45"
+   ],
+   [
+    203556,
+    207722,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    203556,
+    228554,
+    "dali",
+    "address",
+    "Short address: 34"
+   ],
+   [
+    207722,
+    211888,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    211888,
+    216055,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    216055,
+    220221,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    220221,
+    224388,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    224388,
+    228554,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    228554,
+    232721,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    228554,
+    232721,
+    "dali",
+    "startbit",
+    "Command"
+   ],
+   [
+    232721,
+    236887,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    232721,
+    266052,
+    "dali",
+    "raw",
+    "Raw data: DF"
+   ],
+   [
+    232721,
+    266052,
+    "dali",
+    "command",
+    "Command: 223 (Unknown)"
+   ],
+   [
+    236887,
+    241054,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    241054,
+    245220,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    245220,
+    249386,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    249386,
+    253553,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    253553,
+    257719,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    257719,
+    261886,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    261886,
+    266052,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    343782,
+    347948,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    343782,
+    347948,
+    "dali",
+    "startbit",
+    "Startbit: 1"
+   ],
+   [
+    343782,
+    347948,
+    "dali",
+    "raw",
+    "Startbit: 1"
+   ],
+   [
+    347948,
+    352115,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    347948,
+    381280,
+    "dali",
+    "raw",
+    "Raw data: D7"
+   ],
+   [
+    347948,
+    381280,
+    "dali",
+    "command",
+    "Extended Command: D7 (Unknown)"
+   ],
+   [
+    352115,
+    356281,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    356281,
+    360447,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    360447,
+    364614,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    364614,
+    368780,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    368780,
+    372947,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    372947,
+    377113,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    377113,
+    381280,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    377113,
+    381280,
+    "dali",
+    "startbit",
+    "Command"
+   ],
+   [
+    381280,
+    385446,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    381280,
+    414611,
+    "dali",
+    "raw",
+    "Raw data: DD"
+   ],
+   [
+    381280,
+    414611,
+    "dali",
+    "command",
+    "Data: 221"
+   ],
+   [
+    385446,
+    389613,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    389613,
+    393779,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    393779,
+    397945,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    397945,
+    402112,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    402112,
+    406278,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    406278,
+    410445,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    410445,
+    414611,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    491625,
+    495791,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    491625,
+    495791,
+    "dali",
+    "startbit",
+    "Startbit: 1"
+   ],
+   [
+    491625,
+    495791,
+    "dali",
+    "raw",
+    "Startbit: 1"
+   ],
+   [
+    495791,
+    499958,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    495791,
+    499958,
+    "dali",
+    "ybit",
+    "YBit: 0"
+   ],
+   [
+    495791,
+    529123,
+    "dali",
+    "raw",
+    "Raw data: 25"
+   ],
+   [
+    499958,
+    504124,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    499958,
+    524956,
+    "dali",
+    "address",
+    "Short address: 18"
+   ],
+   [
+    504124,
+    508290,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    508290,
+    512457,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    512457,
+    516624,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    516624,
+    520790,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    520790,
+    524956,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    524956,
+    529123,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    524956,
+    529123,
+    "dali",
+    "startbit",
+    "Command"
+   ],
+   [
+    529123,
+    533289,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    529123,
+    562454,
+    "dali",
+    "raw",
+    "Raw data: FE"
+   ],
+   [
+    529123,
+    562454,
+    "dali",
+    "command",
+    "Command: 254 (Application Specific Command 254)"
+   ],
+   [
+    533289,
+    537456,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    537456,
+    541622,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    541622,
+    545789,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    545789,
+    549955,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    549955,
+    554121,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    554121,
+    558288,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    558288,
+    562454,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    639664,
+    643830,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    639664,
+    643830,
+    "dali",
+    "startbit",
+    "Startbit: 1"
+   ],
+   [
+    639664,
+    643830,
+    "dali",
+    "raw",
+    "Startbit: 1"
+   ],
+   [
+    643830,
+    647996,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    643830,
+    672995,
+    "dali",
+    "command",
+    "BROADCAST"
+   ],
+   [
+    643830,
+    677161,
+    "dali",
+    "raw",
+    "Raw data: FF"
+   ],
+   [
+    647996,
+    652163,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    652163,
+    656329,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    656329,
+    660495,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    660495,
+    664662,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    664662,
+    668828,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    668828,
+    672995,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    672995,
+    677161,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    672995,
+    677161,
+    "dali",
+    "startbit",
+    "Command"
+   ],
+   [
+    677161,
+    681328,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    677161,
+    710492,
+    "dali",
+    "raw",
+    "Raw data: F3"
+   ],
+   [
+    677161,
+    710492,
+    "dali",
+    "command",
+    "Command: 243 (Application Specific Command 243)"
+   ],
+   [
+    681328,
+    685494,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    685494,
+    689660,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    689660,
+    693827,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    693827,
+    697993,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    697993,
+    702160,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    702160,
+    706326,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    706326,
+    710492,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    787702,
+    791868,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    787702,
+    791868,
+    "dali",
+    "startbit",
+    "Startbit: 1"
+   ],
+   [
+    787702,
+    791868,
+    "dali",
+    "raw",
+    "Startbit: 1"
+   ],
+   [
+    791868,
+    796034,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    791868,
+    796034,
+    "dali",
+    "ybit",
+    "YBit: 1"
+   ],
+   [
+    791868,
+    825199,
+    "dali",
+    "raw",
+    "Raw data: 83"
+   ],
+   [
+    796034,
+    800201,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    796034,
+    821033,
+    "dali",
+    "address",
+    "Group address: 1"
+   ],
+   [
+    800201,
+    804367,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    804367,
+    808534,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    808534,
+    812700,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    812700,
+    816867,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    816867,
+    821033,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    821033,
+    825199,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    821033,
+    825199,
+    "dali",
+    "startbit",
+    "Command"
+   ],
+   [
+    825199,
+    829366,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    825199,
+    858531,
+    "dali",
+    "raw",
+    "Raw data: 84"
+   ],
+   [
+    825199,
+    858531,
+    "dali",
+    "command",
+    "Command: 132 (Unknown)"
+   ],
+   [
+    829366,
+    833532,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    833532,
+    837699,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    837699,
+    841865,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    841865,
+    846031,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    846031,
+    850198,
+    "dali",
+    "bit",
+    "1"
+   ],
+   [
+    850198,
+    854364,
+    "dali",
+    "bit",
+    "0"
+   ],
+   [
+    854364,
+    858531,
+    "dali",
+    "bit",
+    "0"
+   ]
+  ],
+  "check": "dali",
+  "want": [
+   "Startbit: 1",
+   "Raw data: 77",
+   "Raw data: 85",
+   "Startbit: 1",
+   "Raw data: 45",
+   "Raw data: DF",
+   "Startbit: 1",
+   "Raw data: D7",
+   "Raw data: DD",
+   "Startbit: 1",
+   "Raw data: 25",
+   "Raw data: FE",
+   "Startbit: 1",
+   "Raw data: FF",
+   "Raw data: F3",
+   "Startbit: 1",
+   "Raw data: 83",
+   "Raw data: 84"
+  ],
+  "annotation": "raw",
+  "standin_verdict": "PASS"
+ }
+}
