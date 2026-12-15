@@ -365,8 +365,9 @@ headers.
 python3 -m pemu.fpga demo-all
 ```
 
-You should see something like this (from the Python model of the chip:
-the board has not run it yet, so the times and bit counts will differ):
+You should see something like this (from the Python model of the chip;
+the board's run, 7 of 7 PASS, is in
+[2026-12-09-suite](../test/board/2026-12-09-suite/README.md), and its times and bit counts differ):
 
 ```
 Chronium on the FPGA: the no-wiring checks (nothing needs to be plugged in)
@@ -569,7 +570,10 @@ on the board.
 These were written after the chip was frozen (firmware and PC software
 only). Every one has a no-wiring mode, and each has been run through the
 same serial-link code against the Python model of the chip
-(`sw/tests/test_instruments.py`), but **not yet on the board**.
+(`sw/tests/test_instruments.py`). On the board, only the no-wiring modes
+have run (`xray self`, `bert`, `wire --demo prbs`:
+[2026-12-09-suite](../test/board/2026-12-09-suite/README.md)); the modes that
+need wiring have **not**.
 
 | Command | Wiring | What it does |
 |---------|--------|--------------|

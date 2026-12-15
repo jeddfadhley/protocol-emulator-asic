@@ -157,6 +157,12 @@ Its RTL lockstep with the model passed. It has not run on the gates.
 
 ## On the board (Monday)
 
+Run on Monday 14 Dec with a Teensy 4.0 (FlexCAN) as the sender instead of
+the Blue Pill, on a transceiver-less diode bus: GO on the third sender
+firmware after two FAILs; the latency capture (run B) was not run
+([lab record](lab-2026-12-14.md#can-receive-and-uart-forwarding)). The plan
+below is as written before the run.
+
 The board tool sets up the bridge and leaves the board alone. It then reads
 the packet RAM back and judges an optional sigrok capture. The peer is an
 STM32F103 "Blue Pill" running the unmodified STM32_CAN example `Write`
