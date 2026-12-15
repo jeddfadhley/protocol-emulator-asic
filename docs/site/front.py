@@ -744,6 +744,16 @@ def judges_page(text=None, render=None):
     for name, contents in zip(parts[1::2], parts[2::2], strict=True):
         markup = re.sub(r"<table>.*?</table>", lambda m: stack_table(m[0]), render(contents), flags=re.S)
         body += chapter(re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"), escape(name), markup)
+    # Site colours: the timing figure in its dark drawing (as on the write-up page). Each picture paragraph becomes a
+    # centred figure; an italic line right under the picture is its caption; two pictures side by side are a pair.
+    body = body.replace("figures/wu-claim.svg", "figures/wu-claim-dark.svg")
+
+    def figure(m):
+        pics, cap = re.findall(r"<img [^>]*>", m[1]), m[2]
+        kind = "sum-fig sum-pair" if len(pics) > 1 else "sum-fig"
+        caption = f"<figcaption>{cap}</figcaption>" if cap else ""
+        return f'<figure class="{kind}">{"".join(pics)}{caption}</figure>'
+    body = re.sub(r"<p>((?:\s*<img [^>]*>)+)\s*(?:<em>((?:(?!</p>).)*?)</em>)?\s*</p>", figure, body, flags=re.S)
     return doc(escape(heading), lead, "", [], f'<article class="judges">{body}</article>',
                next_page("writeup.html", "the write-up"))
 

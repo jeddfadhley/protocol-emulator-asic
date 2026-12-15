@@ -521,6 +521,15 @@ N["round5-rtl-run"], = _grab(_r5, r"set=round5 run \[(\d+)\]")
 N["round5-rtl-rerun"], = _grab(_r5, r"labelled rerun \[(\d+)\]")
 N["round5-sigrok-run"], = _grab(_r5, r"set=round5 rerun \[(\d+)\]")
 assert int(N["round5-fail"]) + int(_r5pass) + int(N["round5-hosthelp"]) == 68 and N["round5"] == f"{_r5pass} of 68"
+# Round 5 per decoder (the Verdicts table): {decoder: (model PASS, RTL PASS, grade)}. The summary's figures draw these.
+ROUND5_ROWS = {m[0]: (m[1].startswith("PASS"), m[2].startswith("PASS"), m[3]) for m in re.findall(
+    r"^\| ([a-z0-9_-]+) \| (\w+)[^|]*\| [^|]*\| (\w+)[^|]*\| [^|]*\| [^|]*\| \*\*([a-z ]+)\*\* \|$",
+    (_ROOT / _r5).read_text(), flags=re.M)}
+assert len(ROUND5_ROWS) == 68 and sum(g == "pass" for *_, g in ROUND5_ROWS.values()) == int(_r5pass)
+assert sum(g == "fail" for *_, g in ROUND5_ROWS.values()) == int(N["round5-fail"])
+assert sum(g == "pass with host help" for *_, g in ROUND5_ROWS.values()) == int(N["round5-hosthelp"])
+N["round5-model"] = f"{sum(m for m, _, _ in ROUND5_ROWS.values())} of 68"   # judge 1, the Python model
+N["round5-rtl"] = f"{sum(r for _, r, _ in ROUND5_ROWS.values())} of 68"     # judge 4, the RTL (labelled rerun included)
 # The Round 5 caveats the scorecard states (red team, 15 Dec): fail loudly if the record stops saying them.
 _grab(_r5, r"three days after the registered schedule")
 _grab(_r5, r"3 harness faults \(ac97, microwire, swd\); their labelled rerun")
@@ -996,6 +1005,9 @@ SOURCES = {
     "round5-range": (["stranger/ROUND5-RESULTS.md"], "the predicted range for Round 5 passes"),
     "round5-fail": (["stranger/ROUND5-RESULTS.md", "stranger/ROUND5-DEVIATIONS.md"], "Round 5 hand-ins graded fail (spi, wiegand: RTL harness lacks the reset-strap hook, deviation 8)"),
     "round5-hosthelp": (["stranger/ROUND5-RESULTS.md"], "Round 5 hand-ins graded pass with host help (avr_pdi)"),
+    "round5-model": (["stranger/ROUND5-RESULTS.md"], "Round 5 hand-ins passing judge 1, the Python model (Verdicts table)"),
+    "round5-rtl": (["stranger/ROUND5-RESULTS.md", "run 49386267443", "run 49498730089"],
+                   "Round 5 hand-ins passing judge 4, the RTL, the labelled rerun of the three harness faults included (Verdicts table)"),
     "round5-breaches": (["stranger/ROUND5-RESULTS.md"], "Round 5 rule breaches found by the hand-in review"),
     "round5-controls": (["stranger/ROUND5-CONTROLS-RESULTS.md", "run 49435013498"],
                         "deliberately broken versions of the 68 Round 5 hand-ins (wire, message and program faults) that the judges rejected"),

@@ -631,6 +631,12 @@ noscript svg {width:100%;height:auto}
 .report .judges ul.limits {font-size:16px}
 .report .judges ul.limits li + li {margin-top:4px}
 .doc-main:has(.judges) .doc-head h1 {font-size:40px}
+.report .judges figure.sum-fig {margin:32px auto;max-width:800px;text-align:center}
+.report .judges figure.sum-fig img {display:block;width:100%;height:auto;margin:0 auto}
+.report .judges figure.sum-fig figcaption {margin:12px auto 0;max-width:62ch;font-size:15px;line-height:1.5;color:var(--muted);text-align:center}
+.report .judges figure.sum-pair {max-width:680px;display:grid;grid-template-columns:1.363fr 1.778fr;gap:12px;align-items:start}
+.report .judges figure.sum-pair figcaption {grid-column:1/-1}
+@media(max-width:700px){.report .judges figure.sum-pair {grid-template-columns:1fr}}
 .report .doc-main:has(.judges) .doc-head .lead {font-size:19px;max-width:70ch}
 @media(min-width:701px){
  .report table.checks td:first-child {width:30%}
