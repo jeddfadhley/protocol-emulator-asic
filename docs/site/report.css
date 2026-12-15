@@ -1013,3 +1013,6 @@ video[data-toggle]:focus-visible {outline-offset:-3px}
 .report .judges .nine-cards + .rounds-sum {text-align:center;margin:12px auto 0;max-width:62ch}
 @media(max-width:820px){.report .judges .sum-tests {grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.report .judges .sum-tests,.report .judges .sum-claims,.report .judges .sum-find {grid-template-columns:1fr}}
+/* Summary cards read like the front-page scorecard (owner, 15 Dec): small white label, then the big number in orange. */
+.report .judges .rounds .lab {color:var(--text)}
+.report .judges .rounds .big,.report .judges .sum-tests .big,.report .judges .sum-claims .big,.report .judges .sum-find .big {color:var(--stat)}
