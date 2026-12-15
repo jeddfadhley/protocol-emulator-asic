@@ -1016,3 +1016,7 @@ video[data-toggle]:focus-visible {outline-offset:-3px}
 /* Summary cards read like the front-page scorecard (owner, 15 Dec): small white label, then the big number in orange. */
 .report .judges .rounds .lab {color:var(--text)}
 .report .judges .rounds .big,.report .judges .sum-tests .big,.report .judges .sum-claims .big,.report .judges .sum-find .big {color:var(--stat)}
+/* Box standard = the front-page scorecard (private/SITE-RULES.md 2.3): label 14 px white pixel, result 24 px orange
+   pixel, then 15 px muted text with its link. Sentence-length headlines (claims, where-to-find) stay smaller. */
+.report .judges .sum-tests .big,.report .judges .nine-cards .big,.report .judges .rounds.nine .big {font-size:24px}
+.report .judges .rounds li > p:not(.rc-foot) {font-size:15px;color:var(--muted)}
