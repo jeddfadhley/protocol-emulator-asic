@@ -416,7 +416,7 @@ def bench_page(doc, chapter, stat):
              '<figcaption>The Basys 3 wired to an ESP32-WROOM-32 dev board for JTAG, filmed seconds after the rerun that passed (row 20).</figcaption></figure>'
              '<figure><img src="media/board/bench-overview.jpg" width="1600" height="1200" loading="lazy" '
              'alt="The bench: a Basys 3, a breadboard with the CAN bus, a Seeed XIAO, a Teensy audio shield, a small dev board and a red TI C2000 LaunchPad">'
-             '<figcaption>The bench on 14 December. The red TI C2000 LaunchPad at the back was not used in any test.</figcaption></figure>'
+             '<figcaption>The bench on 14 December. The red TI C2000 LaunchPad at the back later sent the chosen CAN frames in the evening receive run.</figcaption></figure>'
              '</div>')
     glance = chapter("at-a-glance", "At a glance", stats + media + tiles(nine)
                      + f'<p class="grid-note">Each tile names the peer device. Each name opens its row of the full table below.</p>')
