@@ -9,6 +9,9 @@ on:
   workflow_dispatch:
   push:
     branches: [repro-check-run, repro-check-mac]   # temporary trigger branches (-mac: macOS only); deleted after the run
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   stranger:
     strategy:
@@ -101,7 +104,7 @@ jobs:
               print(f"check{n}\t{run[0]}\t{exp[0] if exp else c[2]}")
           EOF
           cat "$LOG/plan.tsv"
-          { which iverilog; iverilog -V 2>&1 | head -1; which yosys yices-smt2; } | tee "$LOG/tools.txt"
+          { which iverilog; iverilog -V 2>&1 | sed -n 1p; which yosys yices-smt2; } | tee "$LOG/tools.txt"
           while IFS="$(printf '\t')" read -r name cmd exp <&3; do
             cd "$W/repo"
             step "$name" "$cmd"

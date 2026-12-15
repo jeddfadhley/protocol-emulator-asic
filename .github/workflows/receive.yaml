@@ -34,6 +34,9 @@ env:
   OSS_CAD_DATE: '2026-11-01'
   LOCK_REF: '05ab6850'
 
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   kit:
     runs-on: ubuntu-24.04

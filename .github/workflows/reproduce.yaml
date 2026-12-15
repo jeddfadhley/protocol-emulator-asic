@@ -18,6 +18,9 @@ concurrency:
   group: reproduce-${{ github.workflow == 'reproduce' && github.ref || github.run_id }}
   cancel-in-progress: true
 
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   reproduce:
     runs-on: ubuntu-24.04

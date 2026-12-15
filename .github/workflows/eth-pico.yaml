@@ -10,6 +10,9 @@ env:
   PICO_SDK_SHA: 6a7db34ff63345a7badec79ebea3aaef1712f374      # raspberrypi/pico-sdk tag 1.5.1
   PICO_ETH_SHA: fc432acffc88285181822560a48782c5d59f10dc      # holysnippet/pico_eth main, 2023-11-19
   MICROPYTHON_SHA: 0fd6c573ea815774668bbb16b8e197c8822368b2   # micropython/micropython tag v1.29.0
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   firmware:
     if: github.event_name == 'workflow_dispatch' || startsWith(github.ref_name, 'eth-pico-build')
@@ -39,7 +42,7 @@ jobs:
           cmake -S pico/eth_pico -B build -DPICO_BOARD=seeed_xiao_rp2040 -DPICO_ETH_PATH=$PWD/ext/pico_eth -DCMAKE_BUILD_TYPE=Release
           cmake --build build -j4
           mkdir -p out && cp build/eth_pico.uf2 build/eth_pico.elf eth_pico.patch out/
-          arm-none-eabi-gcc --version | head -1 > out/toolchain.txt
+          arm-none-eabi-gcc --version | sed -n 1p > out/toolchain.txt
           printf 'pico-sdk %s\npico_eth %s\n' "$PICO_SDK_SHA" "$PICO_ETH_SHA" > out/sources.txt
           git -C ext/pico-sdk submodule status >> out/sources.txt
           (cd out && sha256sum eth_pico.uf2 eth_pico.elf | tee SHA256SUMS) | tee -a $GITHUB_STEP_SUMMARY

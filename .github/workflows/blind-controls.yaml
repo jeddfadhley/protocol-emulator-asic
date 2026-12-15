@@ -22,6 +22,9 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   shard:
     runs-on: ubuntu-24.04
@@ -66,7 +69,7 @@ jobs:
         run: |
           export LD_LIBRARY_PATH=$HOME/srd/lib
           export SIGROKDECODE_DIR=$PWD/build/libsigrokdecode/decoders
-          $HOME/srd/bin/sigrok-cli --version | head -3
+          $HOME/srd/bin/sigrok-cli --version | sed -n 1,3p
           python stranger/controls.py run --out out --shard ${{ matrix.k }}/20 --cli $HOME/srd/bin/sigrok-cli
       - uses: actions/upload-artifact@v7
         if: always()

@@ -55,9 +55,10 @@
 .report .bench-matrix b a:hover {color:var(--link)}
 .report .bench-matrix tr.k-none b a {color:var(--muted)}
 .bench-matrix tr.k-none b {color:var(--muted);font-weight:500}
-.report .bench-matrix .peer,.report .bench-matrix .cell,.report .bench-matrix .gap {display:block;font-size:14px;color:var(--muted);margin-top:3px}
+.report .bench-matrix .peer,.report .bench-matrix .cell,.report .bench-matrix .gap,.report .bench-matrix .then {display:block;font-size:14px;color:var(--muted);margin-top:3px}
 .bench-matrix .d,.bench-matrix .r {display:block;white-space:nowrap}
 .report .bench-matrix .cell {color:var(--text)}
+.report .bench-matrix .then {color:var(--ok)}
 .report .bench-matrix tr:not(.k-pass) .cell {color:var(--muted)}
 
 /* Diagnostics */

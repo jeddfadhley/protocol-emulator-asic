@@ -26,6 +26,9 @@ env:
   MAIN_REF: 05cb9175      # main when this ran: the 60 counted attempts, byte for byte
   R4_REF: 0c807580        # origin/stranger-round4: round 4's 8 attempts and its judge.py
 
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   attempt:
     if: github.event_name == 'workflow_dispatch' || startsWith(github.ref_name, 'rtl-spi-all-run')

@@ -13,6 +13,9 @@ on:
       - 'docs/spec-audit.md'
       - '.github/workflows/spec-audit.yaml'
   workflow_dispatch:
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   audit:
     runs-on: ubuntu-24.04

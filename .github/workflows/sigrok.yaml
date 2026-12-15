@@ -67,6 +67,9 @@ on:
         description: Immutable source revision supplied by the caller
         type: string
         default: ''
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   export:
     if: ${{ !inputs.realrx }}

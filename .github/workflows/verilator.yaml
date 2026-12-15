@@ -73,6 +73,9 @@ permissions:
 env:
   OSS_CAD_DATE: '2026-11-01'
 
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   sim:
     runs-on: ubuntu-24.04
@@ -131,7 +134,7 @@ jobs:
           SIM: ${{ matrix.sim }}
         run: |
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
-          which python iverilog; iverilog -V | head -1
+          which python iverilog; iverilog -V | sed -n 1p
           [ "$SIM" = icarus ] || { which verilator; verilator --version; }
           mkdir -p out
           cd test
@@ -150,7 +153,7 @@ jobs:
             cp results.xml ../out/${tb}_$SIM.xml
             echo "$tb build=$(echo "$t1 - $t0" | bc) run=$(echo "$t2 - $t1" | bc)" | tee -a ../out/times_$SIM.txt
           done
-          [ "$SIM" = icarus ] && iverilog -V 2>&1 | head -1 > ../out/version_$SIM.txt || verilator --version > ../out/version_$SIM.txt
+          [ "$SIM" = icarus ] && iverilog -V 2>&1 | sed -n 1p > ../out/version_$SIM.txt || verilator --version > ../out/version_$SIM.txt
           python -m cocotb_tools.check_results ../out/core_$SIM.xml
           python -m cocotb_tools.check_results ../out/chip_$SIM.xml
 

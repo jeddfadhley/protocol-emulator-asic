@@ -21,6 +21,9 @@ permissions:
 env:
   VERILATOR_TAG: v5.052
 
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   coverage:
     if: github.event_name == 'workflow_dispatch'
@@ -59,7 +62,7 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$HOME/verilator/bin:$PATH"
-          verilator --version | tee /dev/stderr | grep -q "Verilator 5.052 " || { echo "not Verilator 5.052"; exit 1; }
+          verilator --version | tee /dev/stderr | grep "Verilator 5.052 " >/dev/null || { echo "not Verilator 5.052"; exit 1; }
           export TMPDIR="$RUNNER_TEMP"
           test/coverage/run.sh | tee "$RUNNER_TEMP/coverage-summary.txt"
           d=$(ls -d "$RUNNER_TEMP"/pemu-cover.* | head -n 1)

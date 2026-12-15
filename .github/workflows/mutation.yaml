@@ -60,6 +60,9 @@ concurrency:
 env:
   OSS_CAD_DATE: '2026-11-01'
 
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   plan:
     runs-on: ubuntu-24.04
@@ -146,7 +149,7 @@ jobs:
           ONLY: ${{ inputs.only || '' }}
         run: |
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
-          nproc; which iverilog python yosys; iverilog -V | head -1; yosys -V
+          nproc; which iverilog python yosys; iverilog -V | sed -n 1p; yosys -V
           if [ "$CAMPAIGN" = matrix ]; then
             python test/mutate.py --matrix -j 3 --shard "$SHARD" --json "$OUT"
           else

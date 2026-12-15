@@ -25,6 +25,9 @@ env:
   PDK_REV: e73adb4045731ddec21634146d536380057f6a26
   KLAYOUT_VERSION: '0.30.14'
 
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   clean:
     if: github.event_name == 'workflow_dispatch'

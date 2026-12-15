@@ -44,6 +44,9 @@ permissions:
   actions: read
   contents: read
 
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   inputs:
     runs-on: ubuntu-24.04
@@ -63,12 +66,12 @@ jobs:
           find $F -maxdepth 2 | sort
           cp $F/nl/*.nl.v in/netlist.v
           cp $(ls $F/sdf/*/*.sdf | grep nom_typ | head -1) in/typ.sdf
-          SPEF=$(find $F/spef -name '*.spef' | grep -E '/nom[^/]*/' | head -1)
+          SPEF=$(find $F/spef -name '*.spef' | grep -E '/nom[^/]*/' | head -1 || true)
           [ -n "$SPEF" ] || SPEF=$(find $F/spef -name '*nom*.spef' | head -1)
           echo "spef: $SPEF" | tee -a gds.txt
           cp "$SPEF" in/nom.spef
           # the flow's own vectorless power report at typ (for reference)
-          R=$(ls -d logs/runs/wokwi/*-openroad-stapostpnr | sort -t- -k1,1n | tail -1)
+          R=$(ls -d logs/runs/wokwi/*-openroad-stapostpnr | sort -t- -k1,1n | tail -1 || true)
           cp $R/nom_typ_1p20V_25C/power.rpt in/flow_vectorless_power.rpt 2>/dev/null || ls $R $R/*typ* || true
           cp sub/tt_submission/pdk.json gds.txt in/
           PDK=$(jq -r .PDK in/pdk.json); VER=$(jq -r .PDK_VERSION in/pdk.json); P=${PDK#ihp-}
@@ -226,7 +229,7 @@ jobs:
           print("\nPer-file reports: artifacts power-<workload> (power_<workload>.rpt).")
           EOF
           cat power.md
-          for f in res/power_*.rpt; do echo "=== $f"; sed -n '/== vcd/,$p' $f | head -80; done
+          for f in res/power_*.rpt; do echo "=== $f"; sed -n '/== vcd/,$p' $f | sed -n 1,80p; done
           cat res/flow_vectorless_power.rpt 2>/dev/null | head -40 || true
       - uses: actions/upload-artifact@v7
         with:

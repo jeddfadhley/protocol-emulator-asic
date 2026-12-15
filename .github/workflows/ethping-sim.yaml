@@ -3,6 +3,9 @@
 name: ethping-sim
 on:
   workflow_dispatch:
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   sim:
     runs-on: ubuntu-24.04

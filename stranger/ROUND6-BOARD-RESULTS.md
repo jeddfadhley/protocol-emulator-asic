@@ -177,6 +177,7 @@ can show that. Under the rules these 9 are FAILs, and the one-judge count is 19.
 - **The 16 ms model was run for one attempt.** A full sweep of all 37 at 16 ms was not run.
 - **The 1 ms figure is a note.** The measurement was 50 reads, once, and its output was not saved. That the 16 ms is FTDI's default latency timer is our reading, not a measurement.
 - **Agents could read the decoders.** This is unchanged from the earlier rounds.
+- **Three attempts were judged time-scaled (added 14 Dec 2026).** `ir_nec`, `ir_irmp-r4` and `dcf77` declare chip clocks of 1 MHz, 2 MHz and 10 kHz. On the 50 MHz board they ran 50, 25 and 5,000 times faster than real time. As [the pre-registration](https://github.com/jeddfadhley/protocol-emulator-asic/blob/0212cd9b/stranger/ROUND6-BOARD.md) set out, the decoder was given the 5 MS/s capture rate divided by the same factor: 100 kS/s, 200 kS/s and 1 kS/s. So the `ir_nec` pass shows the right timing pattern, not a signal a real IR receiver would read. The other two failed. Rounds 7c and 7d used the same runner and the same rule.
 
 ## Files
 

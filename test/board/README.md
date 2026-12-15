@@ -3,8 +3,9 @@
 Each folder is one run of Chronium on a board: the raw captures and logs, sigrok-cli's decodes, the exact commands (`run.txt`), the commit, bitstream SHA-256, board and probe (`ledger.txt`), each datasheet or protocol limit next to the value measured from the raw files (`witness.json`, `README.md`), and `SHA256SUMS`. Format: `sw/pemu/witness.py`.
 
 ```
-python3 tools/check_witness.py             # the ten folders of 9 Dec and the two USB keyboard runs (the lab witness: give its path)
-python3 tools/check_witness.py --control   # and copies broken on purpose, which must fail
+python3 tools/check_witness.py                         # every witness folder under test/board/, at any depth (73 on 14 Dec)
+python3 tools/check_witness.py --control               # and copies broken on purpose, which must fail
+python3 tools/check_witness.py --expect-at-least 73    # as CI runs it: fail if fewer are found
 ```
 
 The check re-hashes every file, re-measures every limit, re-decodes every capture with sigrok-cli (with the decoders at the pinned commit: `SIGROKDECODE_DIR`, see `.github/workflows/witness.yaml`) and recomputes every verdict. Without sigrok-cli it says so and judges the recorded decodes.
@@ -23,7 +24,11 @@ The check re-hashes every file, re-measures every limit, re-decodes every captur
 | [2026-12-10-lab/i2c/witness](2026-12-10-lab/i2c/witness/) | lab session of 10 Dec: Chronium i2c_master against a XIAO RP2040 as an I²C target with clock holding; the one witness folder of that session (its other results are logs and scope files: [lab README](2026-12-10-lab/README.md)). Check it with `python3 tools/check_witness.py test/board/2026-12-10-lab/i2c/witness` | PASS |
 | [2026-12-10-usb-keyboard-mac-211723](2026-12-10-usb-keyboard-mac-211723/) | Chronium as a USB low-speed keyboard on a Mac: enumerated (17 requests, address 1), typed `hello from chronium`, 38 key reports all taken. Session, wiring, who did what and limits: [session README](2026-12-10-usb-keyboard-mac-session/README.md) | PASS |
 | [2026-12-10-usb-keyboard-mac-212332](2026-12-10-usb-keyboard-mac-212332/) | the same, typing 530 characters of ASCII art: 1,060 key reports all taken. A run between the two was stopped and left no witness (session README) | PASS |
-| [2026-12-14-lab](2026-12-14-lab/) | lab session of 14 Dec: 23 runs of record against real SPI, CAN, PS/2, JTAG, UART and SWD peers, each declared beforehand in [declarations/](declarations/2026-12-14-matrix.md), FAILs and reruns included, plus 34 off-record diagnostic runs and two raw captures: [index](2026-12-14-lab/README.md). Check them with `python3 tools/check_witness.py $(dirname test/board/2026-12-14-lab/*/witness.json test/board/2026-12-14-lab/diag/*/witness.json test/board/2026-12-14-lab/diag/*/*/witness.json)` | 11 PASS, 12 FAIL (2 of them harness faults); off-record diagnostics: 1 PASS, 33 FAIL |
+| [2026-12-11-uart-debugprobe](2026-12-11-uart-debugprobe/) | Raspberry Pi debugprobe v2.3.1 on the XIAO RP2040 into Chronium uart_rx: 1 MiB clean at 115,741 Bd, stopped part-way at 231,481 Bd, nothing at 1,562,500 Bd ([analysis](2026-12-11-uart-debugprobe.ANALYSIS.md)) | FAIL |
+| [2026-12-11-uart-debugprobe-paced-57870](2026-12-11-uart-debugprobe-paced-57870/) | the same sender, paced, first rate of [its declaration](declarations/2026-12-11-uart-debugprobe-paced.md): 1 MiB clean at 57,870 Bd | PASS |
+| [2026-12-11-uart-debugprobe-paced-115741](2026-12-11-uart-debugprobe-paced-115741/) | second rate: 262,144 clean bytes at 115,741 Bd, then the host link to the FPGA timed out | FAIL |
+| none (note added 14 Dec 2026) | third rate of that declaration, 231,481 Bd, seed 203: **not run**. Board work stopped that evening after the second rate's link fault (the Basys 3 was on a USB hub), and the run was never made. Receive at 231,481 Bd was later tested with a CP2102 sender under its own declaration ([14 Dec, row 19](2026-12-14-lab/uart-rx-cp2102-retry/)) | not run |
+| [2026-12-14-lab](2026-12-14-lab/) | lab session of 14 Dec: 23 runs of record against real SPI, CAN, PS/2, JTAG, UART and SWD peers, each declared beforehand in [declarations/](declarations/2026-12-14-matrix.md), FAILs and reruns included, plus 34 off-record diagnostic runs and two raw captures: [index](2026-12-14-lab/README.md). `python3 tools/check_witness.py` checks them with the rest | 11 PASS, 12 FAIL (2 of them harness faults); off-record diagnostics: 1 PASS, 33 FAIL |
 | [2026-12-09-xiao-uart-hw-reverse](2026-12-09-xiao-uart-hw-reverse/) | XIAO hardware UART into Chronium uart_rx (pin 9): first runs failed on a harness bug (fixed in 5de97808); fixed runs byte-exact at all 3 rates, but 4 stray bytes between blocks once at 1,562,500 Bd; cold-start 9/9 GO | FAIL |
 
 The device commands (`pemu.bme280`, `pemu.w25q`, `pemu.xiao_uart`, `pemu.fpga usb-keyboard`) write new folders here in the same format.

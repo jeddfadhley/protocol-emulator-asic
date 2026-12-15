@@ -10,7 +10,8 @@ With --control, each folder is also copied and broken on purpose (an edited
 file, a flipped verdict, a changed number, an edited log, a forged capture
 with its decode and hashes redone); every broken copy must FAIL the check.
 
-    python3 tools/check_witness.py                       # every test/board/*/
+    python3 tools/check_witness.py                       # every witness under test/board/, at any depth
+    python3 tools/check_witness.py --expect-at-least 73  # and fail if fewer are found (CI)
     python3 tools/check_witness.py --control test/board/2026-12-09-capture
     SIGROKDECODE_DIR=build/libsigrokdecode/decoders python3 tools/check_witness.py --require-sigrok
 
@@ -30,7 +31,11 @@ from pemu import witness  # noqa: E402
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("dirs", nargs="*", help="witness folders (default: test/board/*/)")
+    ap.add_argument("dirs", nargs="*", help="witness folders (default: every folder under test/board/ that "
+                                            "holds a witness.json, at any depth)")
+    ap.add_argument("--expect-at-least", type=int, default=0, metavar="N",
+                    help="fail unless at least N witnesses are checked (guards against a discovery that "
+                         "silently finds fewer)")
     ap.add_argument("--cli", default="sigrok-cli")
     ap.add_argument("--control", action="store_true", help="also break copies; each must fail")
     ap.add_argument("--require-sigrok", action="store_true",
@@ -38,8 +43,9 @@ def main(argv=None):
                          "the recorded decodes and the run says so")
     ap.add_argument("--summary", default=os.environ.get("GITHUB_STEP_SUMMARY"))
     a = ap.parse_args(argv)
-    dirs = a.dirs or sorted(d for d in glob.glob(os.path.join(ROOT, "test", "board", "*"))
-                            if os.path.isfile(os.path.join(d, "witness.json")))
+    board = os.path.join(ROOT, "test", "board")
+    dirs = a.dirs or sorted(os.path.dirname(f) for f in
+                            glob.glob(os.path.join(board, "**", "witness.json"), recursive=True))
     have = shutil.which(a.cli) is not None
     if a.require_sigrok and not have:
         print(f"{a.cli} not found", file=sys.stderr)
@@ -52,7 +58,9 @@ def main(argv=None):
     bad = 0
     ctl_lines, ctl_bad, ctl_n = [], 0, 0
     for d in dirs:
-        name = os.path.basename(os.path.normpath(d))
+        full = os.path.abspath(d)
+        name = (os.path.relpath(full, board) if full.startswith(board + os.sep)
+                else os.path.basename(os.path.normpath(d)))
         problems, notes = witness.check(d, a.cli, decode=have)
         try:
             import json
@@ -72,6 +80,10 @@ def main(argv=None):
                                  f"| {first[:160]} |")
     out.append("")
     out.append(f"{len(dirs) - bad} of {len(dirs)} witnesses hold.")
+    short = len(dirs) < a.expect_at_least
+    if short:
+        out.append(f"Expected at least {a.expect_at_least} witnesses, found {len(dirs)}.")
+        print(f"only {len(dirs)} witnesses found, expected at least {a.expect_at_least}", file=sys.stderr)
     if a.control:
         out += ["", "Controls: copies broken on purpose; each must fail the check.", "",
                 "| witness | broken how | check | first problem found |", "|---|---|---|---|"]
@@ -82,7 +94,7 @@ def main(argv=None):
     if a.summary:
         with open(a.summary, "a") as f:
             f.write("## Board witnesses\n\n" + text + "\n")
-    return 1 if bad or ctl_bad or not dirs else 0
+    return 1 if bad or ctl_bad or short or not dirs else 0
 
 
 if __name__ == "__main__":
