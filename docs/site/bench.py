@@ -25,7 +25,7 @@ DECL = "test/board/declarations"
 MATRIX = f"{DECL}/2026-12-14-matrix.md"
 NINE = "docs/figures/data/nine-protocols.md"
 LINK = re.compile(r"\[([^\]]*)\]\(([^)\s]+)\)")
-KINDS = {"pass": ("PASS", "✓"), "fail": ("FAIL", "✕"), "fault": ("HARNESS FAULT", "!"), "none": ("NOT RUN", "–")}
+KINDS = {"pass": ("PASS", "✓"), "fail": ("FAIL", "✕"), "fault": ("TEST RIG FAULT", "!"), "none": ("NOT RUN", "–")}
 
 
 def tables(text):
@@ -409,12 +409,15 @@ def bench_page(doc, chapter, stat):
     assert n_diag == int(N["lab14-diag-matrix"]), "matrix-session diagnostics"
     assert real == len(nine) == int(N["brief-board"].split()[0]), "nine protocols"
     index = blob(f"{LAB}/README.md") + "#evening-runs-outside-the-matrix"
+    # Site review, 15 Dec: lead with the nine-protocol outcome; the row and run tallies belong with the matrix.
+    outcome = ('<div class="stats bench-stats">'
+               + stat(f"{real} of {len(nine)}", "protocols in the brief exchanged data with real devices on the Basys 3, an FPGA board, not silicon. " + BRIEF_PS2)
+               + '</div>')
     stats = ('<div class="stats bench-stats">'
-             + stat(f"{real} of {len(nine)}", "protocols in the brief exchanged data with real devices on the Basys 3, an FPGA board, not silicon. " + BRIEF_PS2)
              + stat(f"{len(rows)} rows", f"declared and committed before they ran. {len(ran)} ran and {len(rows) - len(ran)} had no peer at the lab.")
              + stat(f"{N['lab14-record-runs']} runs", f"of record on 14 December, each with a witness folder: {N['lab14-record-pass']} PASS and {N['lab14-record-fail']} FAIL. "
                     f"{N['lab14-record-matrix']} are in the matrix below and {N['lab14-record-evening']} ran that evening. "
-                    f"{N['lab14-nowitness']} more starts were harness faults that wrote no witness, so they are not counted.")
+                    f"{N['lab14-nowitness']} more starts were test rig faults that wrote no witness, so they are not counted.")
              + '</div>')
     # Owner's footage from the session, re-encoded with all camera metadata stripped (no location, make or model).
     # The clip was filmed at 13:43:38 UTC; the passing JTAG rerun ran 13:43:29 to 13:43:32 and was logged at 13:43:35.
@@ -427,11 +430,11 @@ def bench_page(doc, chapter, stat):
              'alt="The bench: a Basys 3, a breadboard with the CAN bus, a Seeed XIAO, a Teensy audio shield, a small dev board and a red TI C2000 LaunchPad">'
              '<figcaption>The bench on 14 December. The red TI C2000 LaunchPad at the back later sent the chosen CAN frames in the evening receive run.</figcaption></figure>'
              '</div>')
-    glance = chapter("at-a-glance", "At a glance", stats + media + tiles(nine)
+    glance = chapter("at-a-glance", "At a glance", outcome + tiles(nine) + media
                      + f'<p class="grid-note">Each tile names the peer device. Each name opens its row of the full table below.</p>')
     protocols = chapter("protocols", "The nine protocols in the brief", nine_table(nine)
                         + '<p class="grid-note">“No” in the last column means the timing tool cannot rule out data moving an edge.</p>')
-    matrix = chapter("matrix", "The matrix", legend() + matrix_table(rows)
+    matrix = chapter("matrix", "The matrix", stats + legend() + matrix_table(rows)
                      + f'<p class="grid-note">“Declared” is the commit that first added the row’s declaration. “First run” is the start time in that run’s '
                        f'<code>run.json</code>. A run that wrote no witness has only its log time, which is later than its start. '
                        f'The first complete run is the result of record. A later GO is shown after it, with the rerun’s cause. '
@@ -445,6 +448,7 @@ def bench_page(doc, chapter, stat):
                    + f'<p><a href="{blob(f"{LAB}/LOG.md")}">The session log</a> · <a href="{blob(f"{LAB}/README.md")}">Every run, with notes</a> · '
                      f'<a href="{blob(MATRIX)}">The declarations</a> · <a href="{blob("docs/lab-2026-12-14.md")}">The full lab record</a></p>')
     return doc("Real devices, 14 December",
-               "Each test was declared and committed before it ran. Every run is published, the failures included.",
+               f"All nine protocols in the brief met a real device on the FPGA board; eight passed under the declared rule. "
+               "Each test was declared and committed before it ran, and every run is published, the failures included.",
                "", [("at-a-glance", "At a glance"), ("protocols", "The nine protocols"), ("matrix", "The matrix"), ("diagnostics", "Diagnostics")],
                glance + protocols + matrix + diag)
