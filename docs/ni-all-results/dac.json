@@ -1,0 +1,67 @@
+{
+ "job": "dac",
+ "verdict": "PASS",
+ "k": 6,
+ "why": "k-induction closed at depth 6 half clocks",
+ "engines": [
+  {
+   "engine": 0,
+   "program": "dac",
+   "config": {
+    "out_base": 8,
+    "autopull": true
+   },
+   "data_regs": [],
+   "tool_cfg": "autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0 LINE_EN 0",
+   "tool_flagged": false,
+   "tool_flags": [],
+   "words": 1
+  }
+ ],
+ "script_writes": 12,
+ "env_mask": 0,
+ "harness_sha256": "06ccc1f2ff0d7a6793a87cd00e406b8e0f5de2ec061c4d6df5021ff0e8ede78c",
+ "harness": "dac/k6_d0.v",
+ "dropped_helpers": [],
+ "dropped_not_inductive": [],
+ "cover": "PASSED",
+ "solver_seconds": 21.0,
+ "steps": [
+  {
+   "tag": "k6_d0.bmc",
+   "mode": "bmc",
+   "depth": 6,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 0.6,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k6_d0.ind",
+   "mode": "ind",
+   "depth": 6,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 10.4,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "cover",
+   "mode": "cover",
+   "depth": 214,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 9.9,
+   "failed_lines": [],
+   "failed_files": []
+  }
+ ],
+ "wall_seconds": 23.8,
+ "github_run_id": "48915501079",
+ "github_sha": "6ad9b95736d7dc31a928dfa61779f675d6ff4dc1",
+ "github_server_url": "https://github.com",
+ "github_repository": "jeddfadhley/protocol-emulator-asic",
+ "github_job": "prove"
+}

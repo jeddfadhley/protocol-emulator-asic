@@ -309,7 +309,7 @@ N = {
     "glp-programs": "68",          # all 68 programs that are not superoptimiser variants
     "reset-sweep": "200 of 200",   # release instants, on the RTL and on the timed gates (typ corner)
     "reset-sweep-run": 48646348452,
-    "ni-all-run": 48915501079,     # ni-all counted run, 12 Dec: 9 PASS, 8 UNKNOWN (depth or time limit), 0 FAIL; ni-all branch formal/niall/RULES.md
+    "ni-all-run": 48915501079,     # ni-all counted run, 12 Dec: 9 PASS, 8 UNKNOWN (6 induction not closed at k = 96, 2 step time cap), 0 FAIL; docs/ni-all-results.md, formal/niall/RULES.md (run at 6ad9b957 on branch ni-all)
     "ni-all-pass": "9 of 17",
     # Receive round (stranger/RECEIVE-PREREG.md, pre-registered at 71baeea0; results stranger/RECEIVE-RESULTS.md): 8 drawn by
     # drand quicknet 34706812; model verdicts stranger/results-receive/model-verdicts.txt; RTL reruns and both sigrok-cli
@@ -950,7 +950,7 @@ SOURCES = {
     "pad-neg-caught": (["formal/ni_pad_sanity.sh", "run 48342880770"], "deliberately broken proof versions that fail, as they must"),
     "ni-all-pass": (["run 48915501079"], "qualifying programs proved end to end (9 PASS, 8 UNKNOWN, 0 FAIL)"),
     "ni-all-run": (["run 48915501079"], "the ni-all counted run"),
-    "ni-all-unknown": (["run 48915501079"], "qualifying programs whose end-to-end proof hit a depth or time limit"),
+    "ni-all-unknown": (["run 48915501079"], "qualifying programs not proved end to end: 6 did not close by induction up to 96 half clocks, 2 hit the 30-minute step cap (docs/ni-all-results.md)"),
     "enum-holes": (["docs/timing-soundness.md", "docs/media/overnight-2026-12-11/summary.json"], "tool-approved variants whose timing the data changed"),
     "enum-qualified": (["docs/timing-soundness.md", "docs/media/overnight-2026-12-11/summary.json"], "variants the tool approved, six instruction sets"),
     "enum-incomplete": (["docs/timing-soundness.md"], "variants the tool could not finish (counted as not qualified)"),

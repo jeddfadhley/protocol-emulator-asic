@@ -229,8 +229,8 @@ def evidence_detail():
          run("pad-run", "Pad proof")),
         ("Per-program proofs",
          f"The solver proved {t('ni-all-pass')} qualifying programs end to end without assuming their branch and wait decisions agree. The proofs cover dac, dshot, i2s, irda_tx, irda_tx_min, sd_cmd, uart_tx, uart_tx_min and ws2812.",
-         f"The remaining {t('ni-all-unknown')} results were inconclusive. The solver reached a depth or time limit.",
-         run("ni-all-run", "Program proofs") + " · " + f'<a href="{REPO}/blob/6ad9b957/formal/niall/RULES.md">Rules</a>'),
+         f"The remaining {t('ni-all-unknown')} results were inconclusive. Six did not close by induction at the deepest depth tried, and two ran out of step time.",
+         run("ni-all-run", "Program proofs") + " · " + f'<a href="{REPO}/blob/main/docs/ni-all-results.md">Per-program results</a>' + " · " + f'<a href="{REPO}/blob/main/formal/niall/RULES.md">Rules</a>'),
         ("Firmware proofs (bounded)",
          f"{t('firmware-proofs')} shipped programs (UART transmit and receive, SPI, I2C, Ethernet, WS2812, IrDA, SENT) produce exactly the "
          "line their protocol requires, for any data. Planted program bugs are caught.",

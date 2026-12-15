@@ -278,16 +278,23 @@ values in both runs, which is Theorem P's premise for their own decisions.
 A [separate run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48915501079) (commit `6ad9b957`) checked all 17 configurations
 without assuming that their program decisions agree. It proved the timing
 claim end to end for 9 of 17 (7 programs and 2 shortened variants of them,
-`irda_tx_min` and `uart_tx_min`). The other 8 reached the depth or time limit
-without a conclusive result.
+`irda_tx_min` and `uart_tx_min`). The other 8 are not proved. For six of
+them the induction step failed at every depth up to the deepest one tried,
+96 half clocks, within 66 minutes of a 300-minute budget, so more solver
+time would not help. For `vga_pixels` and `vga_plasma` the step at that
+depth ran out of its 30-minute cap. No counterexample from reset was found.
+[`ni-all-results.md`](ni-all-results.md) has one row per program with its
+depth, times and job log.
 
 | Verdict | Programs |
 |---|---|
 | Proved | `dac`, `dshot`, `i2s`, `irda_tx`, `irda_tx_min`, `sd_cmd`, `uart_tx`, `uart_tx_min`, `ws2812` |
 | Inconclusive | `pdm_mic`, `prbs_tx`, `reflex`, `spi_fast`, `spi_master`, `vga_pixels`, `vga_plasma`, `vga_sync` |
 
-The [rules](https://github.com/jeddfadhley/protocol-emulator-asic/blob/6ad9b957/formal/niall/RULES.md)
-specify the host schedule, external inputs and memory assumptions. A green
+The [rules](../formal/niall/RULES.md)
+specify the host schedule, external inputs and memory assumptions. The
+generator and runner are in [`formal/niall/`](../formal/niall/), unchanged
+from commit `6ad9b957` of branch `ni-all`, where the run happened. A green
 workflow job means the check ran. Its log gives the solver verdict.
 
 ## The oracle
