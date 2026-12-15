@@ -86,6 +86,10 @@ COUNT_DECODERS = ("sigrok has 68 logic-level decoders. The chip had no program f
 # attempt (stranger/ROUND3-RESULTS.md:85-87). Round 4 counted 7 (stranger/ROUND4-RESULTS.md, "Counts"); ir_irmp passed with
 # host help in the follow-up run 48418378555 after a fix to our own CI step (ca510af1), not counted.
 HEADLINE_MODE = "strict"
+# Beside every "all nine protocols met a real device" (settled 15 Dec). The declared rule: the first complete run is the
+# result of record; a rerun is allowed after a FAIL "whose cause is found and fixed". Rerun 2 fixed the typing error but
+# the LED command errors were never explained.
+BRIEF_PS2 = "PS/2's result of record is a FAIL; it passed on a rerun that met the rerun rule only in part."
 _HEADLINES = {
     # Panel round 3 (judges 1, 4, 5): "decoders accept" (not "every decoder has"), Round 4's seven are second attempts,
     # Test 1's nine were written for an earlier manual, and two counted passes use host help.
@@ -186,7 +190,8 @@ N = {
     # stranger/SWEEP.md pre-registers 7 measurement decoders that never count as protocols; 6 of them passed (jitter broke a rule).
     "blind-split": "61 protocols and 7 measurement decoders",
     "blind-new": "43 protocols and 7 measurement decoders",  # reconciliation: z80 was never shipped; ir_irmp is new
-    "blind-shipped": "18",
+    "blind-shipped": "18",         # stranger/SWEEP.md, "already shipped by PEMU": 18 decoders named; all 18 are among the 67 counted
+    "blind-shipped-of68": "18 of 68",
     # Fix round 5 after judge round 10 (judge 4): the headline counts the targets the chip had no program for.
     # stranger/SWEEP.md ("They split as follows") lists the 18 decoders already shipped; the other 50 are draws 1 and 2 (20),
     # the sweep (28), z80 and ir_irmp. Round 3 passed all 18 shipped ones and z80 (stranger/ROUND3-RESULTS.md, 19 of 19);
@@ -404,7 +409,7 @@ N = {
     "sweep-raw": "27 of 28",
     "rtl-rerun-clocks": "100.6 million",  # stranger/README.md rule 8: 30 attempts
     "rtl-rerun-attempts": "30",
-    "can-rx-line": "42",  # sw/programs/can_rx_line.pasm (can_rx.pasm without the line decoder: 64)
+    "can-rx-line": "45",  # sw/programs/can_rx_line.pasm: 45 words since the DLC cap of 14 Dec (pemu.asm; docs/new-protocols.md); can_rx.pasm: 64
     "can-rx": "64",
     "eth-tx-fcs": "31",
     "eth-rx-line": "31",
@@ -428,6 +433,8 @@ N = {
     # Tool-chosen mutants, triaged (docs/verification.md section 4a, branch mut-triage bca862a2): 18 survivors of mutate-run.
     "mutate-survivors": "18",
     "mutate-equivalent": "15",     # 12 proved by equiv_simple/equiv_induct, 3 by argument (test/mutation-lock/classify.txt)
+    "mutate-proved": "12",         # classify.txt lines marked "equivalent": 9 by equiv_simple/equiv_induct, 3 at the top-level pins
+    "mutate-argued": "3",          # mutants 71, 134 and 253: the tool says "unproven"; docs/verification.md section 4a gives the argument
     "mutate-gaps": "3",
     "mutate-open": "0",
     # Board-run witness folders (test/board/README.md, branch board-witness 0cbeaf73): python3 tools/check_witness.py.
@@ -467,11 +474,15 @@ N = {
     "witness-hold": "83 of 83",
     # The nine protocols the brief names, each exchanging data with a real device on the Basys 3 (docs/lab-2026-12-14.md,
     # the bench page, docs/writeup.md "The nine protocols in the brief").
+    # A count of protocols that exchanged data, not of passing results: PS/2's result of record is the FAIL of rerun 1
+    # (docs/lab-2026-12-14.md, "PS/2"; record rule in test/board/declarations/2026-12-14-ps2-basys-hid.md), so every
+    # page that states it carries BRIEF_PS2 beside it.
     "brief-board": "9 of 9",
     # sw/tests/TIMING-ALL72-RESULTS.md: a pre-registered run gave each of the 73 configurations a checked timing class
     # (tested, not proved); 6 were not driven far enough to judge.
     "timing-classed": "73",
     "timing-unexercised": "6",
+    "timing-unexercised-of": "6 of 73",
     "engines": "three",
 }
 N["enum-holes-of"] = f"{N['enum-holes']} of {N['enum-qualified']}"
@@ -506,6 +517,10 @@ N["round5-rtl-run"], = _grab(_r5, r"set=round5 run \[(\d+)\]")
 N["round5-rtl-rerun"], = _grab(_r5, r"labelled rerun \[(\d+)\]")
 N["round5-sigrok-run"], = _grab(_r5, r"set=round5 rerun \[(\d+)\]")
 assert int(N["round5-fail"]) + int(_r5pass) + int(N["round5-hosthelp"]) == 68 and N["round5"] == f"{_r5pass} of 68"
+# The Round 5 caveats the scorecard states (red team, 15 Dec): fail loudly if the record stops saying them.
+_grab(_r5, r"three days after the registered schedule")
+_grab(_r5, r"3 harness faults \(ac97, microwire, swd\); their labelled rerun")
+_grab("stranger/ROUND5-PREREG.md", r"Every session is a fresh Claude Code session \(`claude -p`, model Claude\s+Opus")
 # Round 5 controls (stranger/ROUND5-CONTROLS-RESULTS.md, prediction in stranger/ROUND5-CONTROLS.md).
 _r5c = "stranger/ROUND5-CONTROLS-RESULTS.md"
 N["round5-controls"], = _grab(_r5c, r"\*\*(\d+ of \d+) controls rejected\*\*")
@@ -567,12 +582,57 @@ assert _grab(_cc, r"Verdict: \*\*(\w+)\*\*") == ("PASS",)
 _sent, = _grab(_cc, r"sender frames sent \('done N'\) \| \d+ to \d+ \| (\d+), n")
 _miss, = _grab(_cc, r"\| frames missing \| 0 to 0 \| (\d+), n")
 N["can-chosen"] = f"{int(_sent) - int(_miss)} of {_sent}"
-# Board runs of record against real devices, 9 to 14 Dec (docs/fpga.md, "On a real Basys 3 against real devices").
-N["board-record-runs"], N["board-record-pass"], N["board-record-fail"] = _grab("docs/fpga.md", r"(\d+) runs of record, (\d+) PASS and (\d+) FAIL")
-assert int(N["board-record-pass"]) + int(N["board-record-fail"]) == int(N["board-record-runs"])
+# Board runs against real devices: one definition for every page (settled 15 Dec; docs/fpga.md, the bench page, README).
+#   run of record   a run against a real device that wrote a witness folder and is not a diagnostic; FAILs and reruns
+#                   count. On 14 Dec each was declared before it ran (test/board/declarations).
+#   diagnostic      an undeclared, off-record run made to find the cause of a FAIL; published, never a result.
+#   result of record  per declared row, its first complete run (the declarations' record rule); not a count of runs.
+# 14 Dec (test/board/2026-12-14-lab/README.md): 26 runs of record = 23 in the matrix + 3 that evening (swap3, C2000 run A
+# and rerun 1), 13 PASS and 13 FAIL (2 of the FAILs are harness faults whose witness records FAIL); 3 more matrix starts
+# were harness faults that wrote no witness folder (LOG.md only, not counted); 41 diagnostics = 34 in the matrix session
+# (3 bridge, 30 JTAG, 1 SWD) + 7 swap3 bring-up runs, 4 PASS and 37 FAIL.
+# 9 to 14 Dec: 34 runs of record = those 26 + 8 of 9 to 11 Dec (2 XIAO UART, 1 I2C, 2 USB keyboard, 3 debugprobe UART:
+# 5 PASS, 3 FAIL), so 18 PASS and 16 FAIL. The witness.json files are counted below; the pages must agree with them.
+import json as _json  # noqa: E402
+_wit = {p.parent.relative_to(_ROOT / "test/board").as_posix(): _json.loads(p.read_text())["verdict"]
+        for p in (_ROOT / "test/board").rglob("witness.json")}
+_lab = "2026-12-14-lab/"
+_rec14 = [v for f, v in _wit.items() if f.startswith(_lab) and "/diag/" not in f]
+_diag14 = [v for f, v in _wit.items() if f.startswith(_lab + "diag/")]
+_EARLY_DEVICE = ["2026-12-09-xiao-uart-hw-forward", "2026-12-09-xiao-uart-hw-reverse", "2026-12-10-lab/i2c/witness",
+                 "2026-12-10-usb-keyboard-mac-211723", "2026-12-10-usb-keyboard-mac-212332", "2026-12-11-uart-debugprobe",
+                 "2026-12-11-uart-debugprobe-paced-57870", "2026-12-11-uart-debugprobe-paced-115741"]
+_early = [_wit[f] for f in _EARLY_DEVICE]
+assert set(_wit.values()) == {"PASS", "FAIL"} and len(_wit) == int(N["witness-count"]), len(_wit)
+N["lab14-record-runs"], N["lab14-record-pass"], N["lab14-record-fail"] = (str(len(_rec14)), str(_rec14.count("PASS")), str(_rec14.count("FAIL")))
+N["lab14-diag-runs"], N["lab14-diag-pass"], N["lab14-diag-fail"] = (str(len(_diag14)), str(_diag14.count("PASS")), str(_diag14.count("FAIL")))
+_labrd = "test/board/2026-12-14-lab/README.md"
+N["lab14-nowitness"] = str((_ROOT / _labrd).read_text().count("| HARNESS FAULT | none written"))
+N["lab14-record-evening"] = "3"
+N["lab14-record-matrix"] = str(len(_rec14) - int(N["lab14-record-evening"]))
+N["lab14-diag-swap3"] = str(sum(1 for f in _wit if f.startswith(_lab + "diag/swap3-")))
+N["lab14-diag-matrix"] = str(len(_diag14) - int(N["lab14-diag-swap3"]))
+assert _grab(_labrd, r"14 Dec has (\d+) runs of record \((\d+) PASS, (\d+) FAIL, 2 of the FAILs harness faults\) and (\d+) off-record\s+diagnostics \((\d+) PASS, (\d+) FAIL\)") == (
+    N["lab14-record-runs"], N["lab14-record-pass"], N["lab14-record-fail"], N["lab14-diag-runs"], N["lab14-diag-pass"], N["lab14-diag-fail"]), "lab README tally"
+N["board-record-runs"] = str(len(_rec14) + len(_early))
+N["board-record-pass"] = str(_rec14.count("PASS") + _early.count("PASS"))
+N["board-record-fail"] = str(_rec14.count("FAIL") + _early.count("FAIL"))
+N["board-record-early"] = str(len(_early))
+assert _grab("docs/fpga.md", r"(\d+) runs of record, (\d+) PASS and (\d+) FAIL") == (
+    N["board-record-runs"], N["board-record-pass"], N["board-record-fail"]), "docs/fpga.md run counts"
+# One sentence for every page that counts board runs.
+COUNT_BOARD_RUNS = (f"From 9 to 14 December the board made {N['board-record-runs']} runs of record against real devices: "
+                    f"{N['board-record-pass']} PASS and {N['board-record-fail']} FAIL. {N['lab14-record-runs']} of them were on 14 December "
+                    f"({N['lab14-record-pass']} PASS, {N['lab14-record-fail']} FAIL), each declared before it ran. "
+                    f"A further {N['lab14-diag-runs']} off-record diagnostic runs that day are published and are not results.")
 # Counts that follow from keys above, stated on their own in the write-up.
 N["program-variants"] = str(int(N["programs"]) - int(N["programs-gl"]))   # machine-shortened variants (COUNT_PROGRAMS)
 N["blind-first-new"] = str(int(N["blind-first"]) - int(N["blind-shipped"]))  # new targets passed at the first attempt
+_cls = (_ROOT / "test/mutation-lock/classify.txt").read_text().split("# python3 test/mutate_killcheck.py")[0]
+assert len(re.findall(r"^\[ *\d+\] equivalent", _cls, re.M)) == int(N["mutate-proved"]), "mutate-proved"
+assert len(re.findall(r"^\[ *\d+\] unproven", _cls, re.M)) == int(N["mutate-argued"]) + int(N["mutate-gaps"]), "mutate-argued"
+assert int(N["mutate-proved"]) + int(N["mutate-argued"]) == int(N["mutate-equivalent"])
+assert int(N["mutate-equivalent"]) + int(N["mutate-gaps"]) == int(N["mutate-survivors"])
 N["mutate-added"] = "5"   # tests written against the survivors before the final-RTL rerun (COUNT_MUTATION)
 # The XIAO hardware UART into uart_rx FAIL (test/board/2026-12-09-xiao-uart-hw-reverse; LIMITS[0]).
 N["uart-rx-fail-rate"] = "1,562,500 Bd"
@@ -665,7 +725,7 @@ WRITEUP_NUM_CONTEXT = {
     "mutate-blind": r"bugs|planted|caught|tests",
     "mutate-added": r"tests",
     "mutate-survivors": r"left|surviv",
-    "mutate-equivalent": r"no output|equivalent",
+    "mutate-equivalent": r"no output|equivalent|cannot change|behaviour",
     "mutate-gaps": r"gaps",
     "bridge-board": r"frames",
     # Earlier blind rounds (the text the E rewrite removes).
@@ -732,6 +792,19 @@ WRITEUP_NUM_CONTEXT = {
     "board-record-runs": r"runs of record|counted runs",
     "board-record-pass": r"runs of record|counted runs",
     "board-record-fail": r"runs of record|counted runs",
+    "board-record-early": r"runs of record|earlier|9 to 11",
+    "lab14-record-runs": r"runs of record|counted runs",
+    "lab14-record-pass": r"runs of record|counted runs",
+    "lab14-record-fail": r"runs of record|counted runs",
+    "lab14-record-matrix": r"matrix",
+    "lab14-record-evening": r"evening",
+    "lab14-nowitness": r"harness fault|no witness",
+    "lab14-diag-runs": r"diagnostic",
+    "lab14-diag-pass": r"diagnostic",
+    "lab14-diag-fail": r"diagnostic",
+    "mutate-proved": r"proved|equivalence check",
+    "mutate-argued": r"argu",
+    "blind-shipped-of68": r"already|existing|shipped",
     "witness-count": r"witness|record|folders",
 }
 WRITEUP_NUM_ALLOW = [
@@ -760,6 +833,13 @@ WRITEUP_LEAD_SENTENCE_MAX = 25
 # Fix round 3 after judge round 8 (judge 2): 50 MHz is stated as the guaranteed clock. TIMING_CLAIM is what holds;
 # TIMING_ABOVE is what misses above 50 MHz and goes in a limit column or the Limits list, never beside the claim.
 GL_SCOPE = "cell delays from the sign-off SDF, SRAM macros untimed, no wire (interconnect) delays, no setup/hold checks"
+# Which gate-level runs have which delays (settled 15 Dec; .github/workflows/gl-timed.yaml input "wires", test/sdf.mk WIRES):
+#   cell delays only (SDF IOPATH)        50 MHz 178 of 178, 60 MHz and 66 MHz 181 of 181, each at slow, typical and fast
+#   + wire delays (SDF INTERCONNECT)     50 MHz, typical corner only: 181 of 181 (glw-run), with setup/hold checks on
+#   and setup/hold checks                and 507 violations, all in reset or on input synchronisers
+# The SRAM macros are untimed in all of them. No page may say the three-corner runs had wire delays, or that no run did.
+GL_WIRES = (f"One more run added the SDF's wire delays and setup and hold checks, at {N['run-clock']} and the typical corner only: "
+            f"{N['glw-count']} tests passed")
 TIMING_CLAIM = (f"The guaranteed clock is {N['run-clock']}: our own timing constraints pass there (worst setup slack {N['sdc-50-worst']} over every corner, pad delay and duty cycle). "
                 f"Gate-level simulation passes at {N['run-clock']}, {N['gl60-clock']} and {N['signoff-clock']} on all three corners with {GL_SCOPE}: "
                 f"it shows the logic is right with cell delays, not that the layout meets a clock speed; speed rests on the static timing.")
@@ -794,6 +874,8 @@ DESCRIPTION = (f"{STORY_SHORT} {STORY_LINE} {STORY_SENTENCE} {STORY_CONDITION} A
 # The derived ratios equal the counts they come from.
 assert N["blind-first-of68"] == f"{N['blind-first']} of 68"
 assert N["timing-fixed-of"] == f"{N['timing-fixed']} of {N['timing-writers']}"
+assert N["timing-unexercised-of"] == f"{N['timing-unexercised']} of {N['timing-classed']}"
+assert _grab("sw/tests/TIMING-ALL72-RESULTS.md", r"\| Not exercised \| [^|]*\| (\d+):") == (N["timing-unexercised"],)
 assert N["timing-flagged-of"] == f"{N['timing-flagged']} of {N['timing-writers']}"
 assert int(N["timing-fixed"]) + int(N["timing-flagged"]) == int(N["timing-writers"])
 assert N["pad-neg-caught"] == f"{N['pad-neg']} of {N['pad-neg']}"
@@ -801,6 +883,9 @@ assert N["round6-shipped"] == f"{int(N['round6'].split()[0]) - int(N['round6-new
 assert N["round7c-shipped"] == f"{int(N['round7c'].split()[0]) - int(N['round7c-new'].split()[0])} of 11"
 assert N["timing-writers-of-configs"] == f"{N['timing-writers']} of {N['timing-configs']}"
 assert N["blind-new-of68"] == f"{N['blind-new-count']} of 68"
+assert N["blind-shipped-of68"] == f"{N['blind-shipped']} of 68"
+_sw18 = _grab("stranger/SWEEP.md", r"already shipped by PEMU[^|]*\| (\d+) \| ([a-z0-9_, ]+) \|")
+assert _sw18[0] == N["blind-shipped"] == str(len(_sw18[1].split(", "))), "blind-shipped"
 assert N["round6-shown-of"] == f"{N['round6-shown']} of {N['round6-unexpected']}"
 assert N["witness-fail-of"] == f"{N['witness-recorded-fail']} of {N['witness-folders']}"
 assert N["witness-hold"] == f"{N['witness-count']} of {N['witness-count']}"
@@ -826,6 +911,9 @@ SOURCES = {
     "blind-first": (["stranger/ROUND3-RESULTS.md", "run 48380874842"], "first attempts that passed, cumulative over tests 1 and 2, the sweep and Round 3"),
     "blind-first-of68": (["stranger/ROUND3-RESULTS.md"], "blind-first over all 68 decoders"),
     "blind-split": (["stranger/SWEEP.md"], "the 68 decoders by kind"),
+    "blind-shipped": (["stranger/SWEEP.md"], "sigrok logic-level decoders for protocols the chip already had a program for, named in the sweep's pool table"),
+    "can-rx-line": (["sw/programs/can_rx_line.pasm", "docs/new-protocols.md"], "instruction words the assembler emits for can_rx_line"),
+    "blind-shipped-of68": (["stranger/SWEEP.md"], "of sigrok's 68 logic-level decoders, the ones for protocols the chip already had a program for; all 18 were rewritten blind and are among the 67 counted"),
     "rtl-all68": (["stranger/RTL-SPI-ALL-RESULTS.md", "run 48439202059"],
                   "all 68 attempts (the uncounted follow-up included) rerun on the frozen RTL with every host access over SPI; decoded by sigrok"),
     "rtl-new-pass": (["stranger/RTL-SPI-ALL-RESULTS.md", "run 48439202059"], "new targets that passed on the model (counted) and on the RTL"),
@@ -857,6 +945,7 @@ SOURCES = {
     "timing-classed": (["sw/tests/TIMING-ALL72-RESULTS.md", "sw/tests/TIMING-ALL72.md"],
                        "configurations given a checked timing class by the pre-registered run (model, bounded data values; tested, not proved)"),
     "timing-unexercised": (["sw/tests/TIMING-ALL72-RESULTS.md"], "configurations that run did not drive far enough to judge"),
+    "timing-unexercised-of": (["sw/tests/TIMING-ALL72-RESULTS.md"], "timing-unexercised over the 73 configurations"),
     "pad-outputs": (["formal/ni_pad.sh", "run 48342880770"], "protocol output pins the whole-chip pad proof covers"),
     "pad-neg-caught": (["formal/ni_pad_sanity.sh", "run 48342880770"], "deliberately broken proof versions that fail, as they must"),
     "ni-all-pass": (["run 48915501079"], "qualifying programs proved end to end (9 PASS, 8 UNKNOWN, 0 FAIL)"),
@@ -934,7 +1023,11 @@ SOURCES = {
     "clock-ns": (["docs/signoff-extra.md"], "one clock period at the guaranteed clock run-clock"),
     "can-chosen": (["test/board/2026-12-14-lab/can-chosen-c2000-rerun1/README.md", "test/board/declarations/2026-12-14-can-chosen-c2000.md"],
                    "declared frames from a TI C2000 received exactly by can_rx on the Basys 3, rerun 1 after run A FAILed"),
-    "board-record-runs": (["docs/fpga.md", "test/board/README.md"], "board runs of record against real devices, 9 to 14 Dec, FAILs included"),
+    "board-record-runs": (["docs/fpga.md", "test/board/README.md"], "board runs of record against real devices, 9 to 14 Dec: witness folders that are not diagnostics, FAILs and reruns included"),
+    "lab14-record-runs": (["test/board/2026-12-14-lab/README.md", "test/board/declarations/2026-12-14-matrix.md"],
+                          "14 Dec runs of record: declared runs that wrote a witness folder, 23 in the matrix and 3 that evening, FAILs and reruns included"),
+    "lab14-diag-runs": (["test/board/2026-12-14-lab/README.md"], "14 Dec off-record diagnostic runs with a witness folder (34 in the matrix session, 7 for swap3); not results"),
+    "lab14-nowitness": (["test/board/2026-12-14-lab/LOG.md"], "14 Dec matrix starts that stopped in the harness before a witness folder was written; not counted as runs of record"),
     "board-record-pass": (["docs/fpga.md", "test/board/README.md"], "of those runs, the ones that passed"),
     "board-record-fail": (["docs/fpga.md", "test/board/README.md"], "of those runs, the ones that failed (all published)"),
     "rtl-protocols": (["docs/protocol-coverage.md", "tools/protocol_count.py"], "distinct real-world protocols a program passed its judge for on the RTL"),
@@ -951,12 +1044,21 @@ SCORECARD = [
     dict(key="round5", head="Blind round",
          say=f"Fresh AI agents, working from a one-page task sheet and the manual, wrote transmitters for all 68 sigrok logic decoders. "
              f"{N['round5'].split()[0]} passed every judge.",
-         basis=(f"Judged by the model, sigrok and the RTL on a public random seed, with no host help. "
-                f"Predicted {N['round5-predicted']} beforehand. An earlier round: {N['blind-new-pass']} new decoders."),
+         # Red team, 15 Dec: the caveats travel with the headline. stranger/ROUND5-RESULTS.md (judged three days after the
+         # schedule; ac97, microwire and swd passed judge 4 in the labelled rerun 49498730089 after a harness fault) and
+         # stranger/ROUND5-PREREG.md ("Every session is a fresh Claude Code session ... Claude Opus 5.5").
+         basis=(f"Model, sigrok and RTL judges, public random seed, no host help. Three passed the RTL judge only on a "
+                f"rerun after a harness fault. Judging ran 3 days late. Every session was Claude Opus. "
+                f"Predicted {N['round5-predicted']} beforehand."),
          link="stranger/ROUND5-RESULTS.md", slots=[]),
     dict(key="blind-counted", head="Catalogue coverage",
-         say=f"Of sigrok's 68 logic-level decoders, {N['blind-counted'].split()[0]} accepted a transmitter written blind.",
-         basis=f"On the Python model. {N['blind-first']} passed at the first attempt. The 68th passed only after a rig fix and is not counted.",
+         # Red team, 15 Dec: not one round and not a hidden test. Tests 1 and 2, the sweep and Rounds 3 and 4 summed, with
+         # Round 4's second attempts, on the model, decoder source readable (stranger/README.md); 18 already had a program.
+         say=(f"Of sigrok's 68 logic-level decoders, {N['blind-counted'].split()[0]} accepted a transmitter written by a fresh AI agent. "
+              f"The chip already had programs for {N['blind-shipped']}."),
+         basis=(f"Five rounds summed, on the Python model, decoder source visible. {N['blind-first']} passed first time, "
+                f"{N['blind-second']} on a second attempt. New decoders: {N['blind-new-pass']}, {N['rtl-new-pass']} on the RTL. "
+                "The 68th needed a rig fix and is not counted."),
          link="docs/verification.md#blind-tests-rounds-and-counts", slots=[]),
     dict(key="programs", head="Programs shipped", big=f"{N['programs']} programs",
          say=f"The firmware covers {N['protocols']} protocols. Each protocol is a program, not a circuit.",
@@ -964,14 +1066,17 @@ SCORECARD = [
          link="docs/new-protocols.md#every-program-with-its-size", slots=[]),
     dict(key="brief-board", head="Real devices",
          say="On an FPGA board, not the chip, Chronium exchanged data with real devices in all nine brief protocols.",
-         basis="The host did CAN transmit CRC and stuffing, USB descriptors and Ethernet framing. A script rechecks every run, FAILs included.",
+         # Red team, 15 Dec (docs/lab-2026-12-14.md): PS/2 as BRIEF_PS2; JTAG's BYPASS check passed only as a new row with
+         # the host tool changed to 8-cycle commands; the Ethernet peer was a XIAO running our eth_pico firmware (lwIP).
+         basis=("PS/2's result of record is a FAIL; its pass came on a partly allowed rerun. JTAG passed after a host-tool change. "
+                "Ethernet's peer ran our firmware over logic wires. The host did CAN CRC, stuffing, USB descriptors and Ethernet framing."),
          link="docs/lab-2026-12-14.md", slots=["board-all"]),
     dict(key="timing-fixed-of", head="Timing guarantee",
          say=f"In {N['timing-fixed']} of the {N['timing-writers']} programs that drive pins, an unproved tool finds data cannot move a pin change.",
          basis=(f"A solver proves the hardware rule at the pads, and {N['ni-all-pass']} programs end to end. "
-                "The rest hit solver limits. "
-                f"A declared run tested every program's timing class, and {N['timing-unexercised']} were not fully exercised."),
-         link="docs/timing-table.md", slots=[]),
+                f"The other {N['ni-all-unknown']} were inconclusive. "
+                f"A declared model run checked each configuration's timing class and did not fully exercise {N['timing-unexercised-of']}."),
+         link="README.md#pin-timing-is-fixed-by-the-program", slots=[]),
 ]
 SCORECARD_SLOTS = {  # branch -> what it may change once merged (no result is stated until then)
     "board-all": "every shipped program on the board",

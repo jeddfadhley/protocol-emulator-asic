@@ -303,6 +303,10 @@ More bugs found by the checks are listed in
   On 11 Dec the [second overnight soak](board-soak-2026-12-11.md) ended.
   I also [tested paced UART receive](../test/board/).
   By 14 Dec, all nine named protocols had exchanged data with real devices ([record](lab-2026-12-14.md)).
+  PS/2's result of record is a FAIL; it passed on a rerun that met the rerun rule only in part.
+  From 9 to 14 Dec the board made 34 runs of record against real devices, 18 PASS and 16 FAIL.
+  26 of them were on 14 Dec (13 PASS, 13 FAIL), and 41 more runs that day were off-record diagnostics, not results.
+  A run of record wrote a witness folder and is not a diagnostic; FAILs and reruns count ([index](../test/board/README.md)).
 - **The second soak does not show a better link.** The two board soaks used different USB drivers on a laptop that ran other jobs, so the drop from 11 lost replies to 0 cannot be put down to the driver alone. The second soak's link answered in about 12 ms, against about 16 ms in the first. In it, 4 of 238 bit-error runs stopped on an assertion in the host tool and gave no count. ([board-soak-2026-12-11.md](board-soak-2026-12-11.md)).
 - **Wire delays were simulated at one corner.** The wire-delay run is the typical corner at 50 MHz. Its 507 reported violations are accepted by class, not fixed: 252 on the first clock edge while reset is asserted, and 255 on the first flip-flop of the input synchroniser, whose input is asynchronous by design. The slow and fast corners and 60 and 66 MHz have cell delays only.
 - **Timed gate level leaves out three tests.** The timed run

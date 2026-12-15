@@ -11,7 +11,7 @@ from html import escape
 from components import REPO, REV, draw_results, maple, maple_figure, playground, source
 from results import signatures
 from scrolly import scrolly
-from sitenums import SCORECARD, COUNT_ENUM, COUNT_GL60, COUNT_GLWIRES, COUNT_SOAK2, SOAK2_LIMIT, LANDING_CONDITION, WHO_AGENTS, WHO_HAD, CLAIM_HOST, CLAIM_ONE, CLAIM_SCOPE, COUNT_DECODERS, COUNT_MUTATION, COUNT_TESTS, LANDING_IS, QUALIFYING, STORY_CLAIM, BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, COVERED_SENTENCE, LIMITS, MEASUREMENT, N, STORY_CONDITION, LANDING_WHAT, STORY_LINE, STORY_SENTENCE, STORY_SHORT, IR_SUMMARY, TIMING_ABOVE, TIMING_CLAIM, run, t
+from sitenums import BRIEF_PS2, SCORECARD, COUNT_ENUM, COUNT_GL60, COUNT_GLWIRES, COUNT_SOAK2, SOAK2_LIMIT, LANDING_CONDITION, WHO_AGENTS, WHO_HAD, CLAIM_HOST, CLAIM_ONE, CLAIM_SCOPE, COUNT_DECODERS, COUNT_MUTATION, COUNT_TESTS, LANDING_IS, QUALIFYING, STORY_CLAIM, BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, COVERED_SENTENCE, LIMITS, MEASUREMENT, N, STORY_CONDITION, LANDING_WHAT, STORY_LINE, STORY_SENTENCE, STORY_SHORT, IR_SUMMARY, TIMING_ABOVE, TIMING_CLAIM, run, t
 
 bridge_source = source  # the bridge is on the lock commit
 
@@ -92,7 +92,7 @@ def hero():
 <p class="desc">{escape(LANDING_WHAT)}</p>
 <p class="lede">{escape(LANDING_IS)}</p>
 <p class="hero-limits">{escape(LANDING_CONDITION)}
-<a href="verification.html#guarantee">{t("timing-fixed")} of {t("timing-writers")} pin-driving programs qualify</a>.</p>
+An unproved tool finds that <a href="verification.html#guarantee">{t("timing-fixed")} of {t("timing-writers")} pin-driving programs qualify</a>. Of those, {t("ni-all-pass", N["ni-all-pass"].split()[0])} are proved end to end and {t("ni-all-unknown")} were inconclusive.</p>
 <p class="hero-actions"><a class="pix-btn" href="writeup.html">Read the write-up</a>
 <a class="pix-btn secondary" href="playground/index.html">Playground</a></p>
 <p class="hero-status">FPGA · No silicon yet · <a href="judges.html">For judges →</a></p></div>
@@ -243,7 +243,7 @@ def evidence_detail():
          f"RTL equals the Python model on every clock: {t('lockstep-ci')} in every CI run, and {t('long-clocks')} random clocks in the long run.",
          "A mistake shared by the model and the RTL; the SPI interface.", run("long-run", "Long run")),
         ("Chip tests over SPI",
-         escape(COUNT_TESTS) + " They run real firmware on the whole chip through the SPI pins against separately written device models.",
+         escape(COUNT_TESTS) + " They run real firmware on the whole chip through the SPI pins against our own device models, each written from its protocol's spec.",
          "The device models are the project’s own.", run("test-run", "CI run")),
         ("Mutation testing", escape(COUNT_MUTATION) + f" Of the {t('mutate-survivors')} survivors, "
          f"{t('mutate-equivalent')} cannot change behaviour (12 proved, 3 argued) and {t('mutate-gaps')} were test gaps, now covered. "
@@ -568,7 +568,7 @@ def nine_cards():
                      f'<p>{escape(SHORT[tl["name"]].replace(" (10 Dec)", ""))}</p><p class="rc-foot">{foot}<a href="bench.html#p-{anchor}">Record</a></p></li>')
     key = " ".join(f'<span class="psk">{sq(k)}{w}</span>' for k, w in word.items())
     real = sum(tl["real"] for tl in tiles)
-    return (f'<div class="nine-cards"><p class="nine-head pix">{real} of {len(tiles)} protocols met a real device</p>'
+    return (f'<div class="nine-cards"><p class="nine-head pix">{real} of {len(tiles)} protocols met a real device</p><p class="grid-note">{escape(BRIEF_PS2)}</p>'
             f'<ol class="rounds nine">{"".join(cards)}</ol>'
             f'<p class="rounds-sum nine-key">{key}<span>One square per 14 Dec run of record, in order.</span></p></div>')
 

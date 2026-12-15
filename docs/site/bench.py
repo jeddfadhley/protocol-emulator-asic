@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 from html import escape, unescape as html_unescape
 
 from components import DOCS, REPO, ROOT
+from sitenums import BRIEF_PS2, N
 
 LAB = "test/board/2026-12-14-lab"
 DECL = "test/board/declarations"
@@ -400,12 +401,20 @@ def bench_page(doc, chapter, stat):
     nine = nine_protocols(rows)
     real = sum(p["real"] for p in nine)
     ran = [r for r in rows if r["runs"]]
+    # Run counts are sitenums' (one definition for every page): a run of record wrote a witness folder. The matrix below
+    # also shows the starts that faulted before writing one, and the evening's three runs are in the lab index.
     published = sum(1 for r in runs if r["folder"])
     n_diag = sum(len(d["chips"]) for d in diags)
+    assert published == int(N["lab14-record-matrix"]) and len(runs) - published == int(N["lab14-nowitness"]), "matrix runs"
+    assert n_diag == int(N["lab14-diag-matrix"]), "matrix-session diagnostics"
+    assert real == len(nine) == int(N["brief-board"].split()[0]), "nine protocols"
+    index = blob(f"{LAB}/README.md") + "#evening-runs-outside-the-matrix"
     stats = ('<div class="stats bench-stats">'
-             + stat(f"{real} of {len(nine)}", "protocols in the brief exchanged data with real devices on the Basys 3, an FPGA board, not silicon.")
+             + stat(f"{real} of {len(nine)}", "protocols in the brief exchanged data with real devices on the Basys 3, an FPGA board, not silicon. " + BRIEF_PS2)
              + stat(f"{len(rows)} rows", f"declared and committed before they ran. {len(ran)} ran and {len(rows) - len(ran)} had no peer at the lab.")
-             + stat(f"{len(runs)} runs", f"of record, FAILs and harness faults included. {published} left a witness folder. The other {len(runs) - published} are in the log.")
+             + stat(f"{N['lab14-record-runs']} runs", f"of record on 14 December, each with a witness folder: {N['lab14-record-pass']} PASS and {N['lab14-record-fail']} FAIL. "
+                    f"{N['lab14-record-matrix']} are in the matrix below and {N['lab14-record-evening']} ran that evening. "
+                    f"{N['lab14-nowitness']} more starts were harness faults that wrote no witness, so they are not counted.")
              + '</div>')
     # Owner's footage from the session, re-encoded with all camera metadata stripped (no location, make or model).
     # The clip was filmed at 13:43:38 UTC; the passing JTAG rerun ran 13:43:29 to 13:43:32 and was logged at 13:43:35.
@@ -428,8 +437,10 @@ def bench_page(doc, chapter, stat):
                        f'The first complete run is the result of record. A later GO is shown after it, with the rerun’s cause. '
                        f'Exact-ID runs (ID) add a check to row 17 and do not replace its first run.</p>')
     diag = chapter("diagnostics", "Off-record diagnostics",
-                   f'<details class="bench-more"><summary>{n_diag} diagnostic runs, published but not results of record</summary>'
-                   f'<p>These runs looked for the cause of a FAIL. They are not declared rows. Each witness says it is off-record in its notes.</p>'
+                   f'<details class="bench-more"><summary>{N["lab14-diag-runs"]} diagnostic runs, published but not results of record</summary>'
+                   f'<p>These runs looked for the cause of a FAIL or brought a test up. They are not declared rows. Each witness says it is off-record in its notes. '
+                   f'The {n_diag} from the matrix session are below. The other {N["lab14-diag-swap3"]} are the evening’s '
+                   f'<a href="{index}">swap3 smoke runs, negative controls and filming repeat</a>.</p>'
                    + diag_table(diags) + '</details>'
                    + f'<p><a href="{blob(f"{LAB}/LOG.md")}">The session log</a> · <a href="{blob(f"{LAB}/README.md")}">Every run, with notes</a> · '
                      f'<a href="{blob(MATRIX)}">The declarations</a> · <a href="{blob("docs/lab-2026-12-14.md")}">The full lab record</a></p>')

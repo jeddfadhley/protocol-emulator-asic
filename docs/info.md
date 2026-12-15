@@ -19,8 +19,8 @@ more) are firmware, so new protocols can be added after the chip is made.
   64 words). Each has X/Y
   registers, 16-bit input and output shift registers, 4-word TX and RX FIFOs, a clock divider, and
   side-set pins that change in the same cycle as any instruction.
-- **Every instruction takes exactly 1 + delay ticks, plus any stall ticks**, so the timing is set by the program. The core
-  properties are proven formally.
+- **Every instruction takes exactly 1 + delay ticks, plus any stall ticks**, so the timing is set by the program. A proof
+  checks one engine's RTL against the manual, tick by tick.
 - **Additions to the RP2040 PIO model:** waits with a hardware timeout that traps to a recovery routine (bus hang
   detection, presence detect); a CRC unit for any polynomial up to 32 bits (CRC-32, so the Ethernet frame
   check is made and checked on chip); edge-triggered waits; a
@@ -36,10 +36,10 @@ more) are firmware, so new protocols can be added after the chip is made.
   on-chip neural protocol recogniser as engine firmware.
 - **Receive line decoding:** per engine, clock recovery plus NRZ, NRZI, Manchester and biphase-mark
   decoding and bit destuffing, for USB full-speed, 10BASE-T and CAN receivers.
-- **USB low-speed sniffer:** records and decodes USB keyboard/mouse traffic (firmware + ring-buffer DMA).
+- **USB low-speed sniffer:** records and decodes USB keyboard/mouse traffic (firmware + ring-buffer DMA). Tested in simulation; no board run is on record.
 - **Half-clock pin timing:** 10 ns output resolution at 50 MHz.
-- **10BASE-T Ethernet in firmware:** the chip can be plugged into a laptop and pinged (see
-  [docs/ethernet.md](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/ethernet.md); not yet tried with a real laptop). Differential output pairs and any-edge waits make this possible.
+- **10BASE-T Ethernet in firmware:** transmit and receive pass in simulation against a laptop model. On an FPGA board, an lwIP peer running our firmware answered pings over two logic wires. It has not been tried with a real laptop or with magnetics (see
+  [docs/ethernet.md](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/ethernet.md)). Differential output pairs and any-edge waits make this possible.
 - **Host interface:** SPI slave (mode 0). The host loads programs, configures engines and moves data
   through the FIFOs and the packet RAM.
 
