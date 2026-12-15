@@ -85,7 +85,8 @@ rules fixed before Round 3 ([ROUND3.md](../stranger/ROUND3.md),
 
 **On the RTL.** All 68 attempts were rerun on the lock RTL with every host
 access over SPI, under a [pre-registered](../stranger/RTL-SPI-ALL.md) plan:
-65 of 68 decode, and the RTL equals the model on every clock of all 68
+65 of 68 decode (these are the earlier rounds' transmitters, not Round 5's,
+which by chance also scored 65 of 68), and the RTL equals the model on every clock of all 68
 (155,376,762 clocks; run
 [48439202059](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48439202059),
 [results](../stranger/RTL-SPI-ALL-RESULTS.md)). An earlier rerun of the 60
