@@ -1,8 +1,7 @@
 # The follow-up run of formal/niall2/PRENOTE.md: the eight programs the counted run
 # (docs/ni-all-results.md) left UNKNOWN, on the harness with the added helper
-# invariants, plus the negative control. Same tools and runner as the counted run.
-# To use: copy to .github/workflows/ni-all2.yaml on a branch `ni-all2` whose tree is
-# this commit's, then push a change of formal/niall2/run.json with "counted": true.
+# invariants, plus the negative controls. Same runner and tool setup step as the counted run.
+# Started by hand on main (gh workflow run ni-all2.yaml --ref main).
 name: ni-all2
 on:
   workflow_dispatch:
