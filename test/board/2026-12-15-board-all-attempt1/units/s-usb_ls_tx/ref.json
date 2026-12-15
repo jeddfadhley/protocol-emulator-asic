@@ -1,0 +1,27 @@
+{
+ "status": "completed",
+ "seed": null,
+ "clocks": 13311,
+ "benches": 1,
+ "loaded": [
+  "usb_ls_tx"
+ ],
+ "ran": {
+  "usb_ls_tx": 8423
+ },
+ "wall_s": 0.2,
+ "unit": "s-usb_ls_tx",
+ "group": "shipped",
+ "author": "shipped",
+ "protocol": null,
+ "in_changes": 2798,
+ "out_changes": 155,
+ "prog_entries": 323,
+ "events": 155,
+ "windows": 1,
+ "crc_in": "bd1a068d",
+ "crc_out": "454467ec",
+ "ref_sha256": "f6835c174c612572a9a2f9befb92dfdd0aab90de3829b0cecbd60eb70bfd12d5",
+ "reset_in": "10ff",
+ "fits": true
+}

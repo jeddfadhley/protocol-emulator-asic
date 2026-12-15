@@ -1,0 +1,27 @@
+{
+ "status": "completed",
+ "seed": null,
+ "clocks": 7548,
+ "benches": 1,
+ "loaded": [
+  "uart_rx"
+ ],
+ "ran": {
+  "uart_rx": 2660
+ },
+ "wall_s": 0.1,
+ "unit": "s-uart_rx",
+ "group": "shipped",
+ "author": "shipped",
+ "protocol": null,
+ "in_changes": 1893,
+ "out_changes": 35,
+ "prog_entries": 146,
+ "events": 35,
+ "windows": 1,
+ "crc_in": "30c38cc1",
+ "crc_out": "fd78ba50",
+ "ref_sha256": "f25fb1b1e1f0f4bba5b146942946c5e7fe4764c2fa1b170ad1295ec66f97108f",
+ "reset_in": "10ff",
+ "fits": true
+}

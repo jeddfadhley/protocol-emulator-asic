@@ -1,0 +1,27 @@
+{
+ "status": "completed",
+ "seed": null,
+ "clocks": 10146,
+ "benches": 1,
+ "loaded": [
+  "sd_cmd"
+ ],
+ "ran": {
+  "sd_cmd": 2810
+ },
+ "wall_s": 0.2,
+ "unit": "s-sd_cmd",
+ "group": "shipped",
+ "author": "shipped",
+ "protocol": null,
+ "in_changes": 2681,
+ "out_changes": 234,
+ "prog_entries": 342,
+ "events": 234,
+ "windows": 1,
+ "crc_in": "8a12056a",
+ "crc_out": "6a2f78e0",
+ "ref_sha256": "d7ca31300816a3801653e8772d5c4d97b170a6fab682394357115acc49ed71d9",
+ "reset_in": "10ff",
+ "fits": true
+}

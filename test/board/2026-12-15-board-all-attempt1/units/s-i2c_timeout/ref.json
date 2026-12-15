@@ -1,0 +1,27 @@
+{
+ "status": "completed",
+ "seed": null,
+ "clocks": 13812,
+ "benches": 1,
+ "loaded": [
+  "i2c_master"
+ ],
+ "ran": {
+  "i2c_master": 5660
+ },
+ "wall_s": 0.2,
+ "unit": "s-i2c_timeout",
+ "group": "shipped",
+ "author": "shipped",
+ "protocol": null,
+ "in_changes": 2728,
+ "out_changes": 74,
+ "prog_entries": 224,
+ "events": 74,
+ "windows": 1,
+ "crc_in": "56f79c30",
+ "crc_out": "9340572e",
+ "ref_sha256": "0d3645142f3cb4a2308ad23009019caf3046360a599454e6599391d32bd431b9",
+ "reset_in": "10ff",
+ "fits": true
+}

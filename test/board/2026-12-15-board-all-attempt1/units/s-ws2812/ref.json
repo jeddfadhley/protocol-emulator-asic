@@ -1,0 +1,27 @@
+{
+ "status": "completed",
+ "seed": null,
+ "clocks": 4739,
+ "benches": 1,
+ "loaded": [
+  "ws2812"
+ ],
+ "ran": {
+  "ws2812": 463
+ },
+ "wall_s": 0.1,
+ "unit": "s-ws2812",
+ "group": "shipped",
+ "author": "shipped",
+ "protocol": null,
+ "in_changes": 1059,
+ "out_changes": 49,
+ "prog_entries": 76,
+ "events": 49,
+ "windows": 1,
+ "crc_in": "6b1160d2",
+ "crc_out": "38ae394b",
+ "ref_sha256": "441b9dd47cccdaacd2d6d5a30d99c37fbb411da61c93afe92717b790232928d2",
+ "reset_in": "10ff",
+ "fits": true
+}

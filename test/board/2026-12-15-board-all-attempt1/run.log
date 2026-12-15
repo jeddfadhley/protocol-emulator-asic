@@ -1,0 +1,44 @@
+s-check_id                                   FAIL clock 0: uio_in fb (model ff) (change 0)
+s-uart_tx                                    FAIL clock 0: uio_in fb (model ff) (change 0)
+s-uart_tx_timing                             FAIL clock 0: uio_in fb (model ff) (change 0)
+s-uart_rx                                    FAIL clock 0: uio_in fb (model ff), ui_in 00 (model 08) (change 0)
+s-uart_loopback                              FAIL clock 0: uio_in fb (model ff) (change 0)
+s-spi                                        FAIL clock 0: uio_in fb (model ff) (change 0)
+s-sd_cmd                                     FAIL clock 0: uio_in fb (model ff) (change 0)
+s-spi_master_fast_read                       FAIL clock 0: uio_in fb (model ff) (change 0)
+s-spi_master_read_6mhz                       FAIL clock 0: uio_in fb (model ff) (change 0)
+s-spi_master_read_3mhz                       FAIL clock 0: uio_in fb (model ff) (change 0)
+s-spi_master_read_limit                      FAIL clock 0: uio_in fb (model ff) (change 0)
+s-spi_master_v4_read                         FAIL clock 0: uio_in fb (model ff) (change 0)
+s-i2c                                        FAIL clock 0: uio_in fb (model ff) (change 0)
+s-i2c_timeout                                FAIL clock 0: uio_in fb (model ff) (change 0)
+s-ws2812                                     FAIL clock 0: uio_in fb (model ff) (change 0)
+s-edge_stamp                                 FAIL clock 0: uio_in fb (model ff), ui_in 00 (model 01) (change 0)
+s-single_step                                FAIL clock 0: uio_in fb (model ff) (change 0)
+s-program_memory                             FAIL clock 0: uio_in fb (model ff) (change 0)
+s-usb_ls_tx                                  FAIL clock 0: uio_in fb (model ff) (change 0)
+s-eth_loopback                               FAIL clock 0: uio_in fb (model ff) (change 0)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "sw/pemu/boardall.py", line 619, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "sw/pemu/boardall.py", line 615, in main
+    return boardall_run.main(a, us)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "sw/pemu/boardall_run.py", line 441, in main
+    return board_run(a, out, names, units)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "sw/pemu/boardall_run.py", line 498, in board_run
+    rec = board_unit(out, name, b)
+          ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "sw/pemu/boardall_run.py", line 206, in board_unit
+    board.x(b, n)
+  File "sw/pemu/boardall_run.py", line 183, in x
+    got = self.s.read(n) if n else b""
+          ^^^^^^^^^^^^^^
+  File "<site-packages>/serial/serialposix.py", line 565, in read
+    ready, _, _ = select.select([self.fd, self.pipe_abort_read_r], [], [], timeout.time_left())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
