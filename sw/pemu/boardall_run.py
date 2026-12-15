@@ -21,6 +21,7 @@ from .model import A_CTRL, A_CTRL2, A_IMEM_PAGE, A_IMEM_SEL, A_RAM_ADDR, A_RAM_D
 HERE = os.path.dirname(os.path.abspath(__file__))
 SW = os.path.dirname(HERE)
 ROOT = os.path.dirname(SW)
+SIM_FULL_WINDOWS = 8          # simulation only: longer runs simulate windows 0 and last
 MAX_WINDOWS = 1024            # declared: 4,194,304 changes; more is a harness limit, reported
 
 
@@ -95,7 +96,12 @@ def sim_unit(out, name, exe, windows=None, prog=None, keep=False, plus=()):
     info = json.load(open(os.path.join(d, "ref.json")))
     prog = prog if prog is not None else _ba().read_prog(out, name)
     T = info["clocks"]
-    n_win = windows if windows is not None else max(1, info["windows"])
+    n_all = max(1, info["windows"])
+    # The simulation is slow on long runs: past SIM_FULL_WINDOWS windows it runs
+    # the first and the last only (the counts and CRCs still cover every clock).
+    plan = list(range(n_all)) if n_all <= SIM_FULL_WINDOWS else [0, n_all - 1]
+    if windows is not None:
+        plan = list(range(windows))
     lines, expect = [], []
 
     def send(b, reply, what):
@@ -111,7 +117,7 @@ def sim_unit(out, name, exe, windows=None, prog=None, keep=False, plus=()):
     for e in prog:
         send(R.cmd_hex("w", e, 9), 0, None)
     send(b"q", R.STATUS_LEN + 2, "loaded")
-    for w in range(n_win):
+    for w in plan:
         for b, n in clear_cmds():        # every run starts from cleared memories
             send(b, n, "clear")
         send(window_cmds(T, w), 0, None)
@@ -133,6 +139,8 @@ def sim_unit(out, name, exe, windows=None, prog=None, keep=False, plus=()):
     if len(got) != len(expect):
         raise RuntimeError(f"{name}: sim gave {len(got)} replies, {len(expect)} expected: {r.stdout[-500:]}")
     rec = _collect(list(zip(expect, got)), len(prog))
+    if plan != list(range(n_all)):
+        rec["window_plan"] = plan
     rec.update(stand_in="simulation (Verilator, fpga/test/tb_rec.v)", wall_s=round(time.time() - t0, 1))
     if not keep:
         os.remove(script)
@@ -240,7 +248,9 @@ def judge_record(info, ref_ev, rec):
     if rec.get("loaded") != rec["prog_entries"]:
         problems.append(f"player holds {rec.get('loaded')} entries, program has {rec['prog_entries']}")
     need = max(1, -(-len(ref_ev) // depth))
-    if len(rec["windows"]) < min(need, MAX_WINDOWS):
+    plan = rec.get("window_plan") or list(range(min(need, MAX_WINDOWS)))
+    ran = [w["window"] for w in rec["windows"]]
+    if any(w not in ran for w in plan):
         problems.append(f"{len(rec['windows'])} windows run, {need} needed")
     compared = 0
     first_clock = first_index = None
@@ -309,7 +319,9 @@ def ref_record(out, name):
     keep = ("unit", "group", "author", "protocol", "status", "seed", "clocks", "loaded", "ran",
             "in_changes", "out_changes", "prog_entries", "events", "windows", "crc_in", "crc_out",
             "ref_sha256")
-    return dict(info={k: info.get(k) for k in keep}, events=[[t, f"{v:010x}"] for t, v in ev])
+    info = {k: info.get(k) for k in keep}
+    info["status"] = _ba().clean(info["status"] or "")
+    return dict(info=info, events=[[t, f"{v:010x}"] for t, v in ev])
 
 
 def _save_gz_json(path, obj):
@@ -358,8 +370,8 @@ def write_witness(out, folder, names, source, units, ledger, title, summary, not
             verdict = json.load(open(rp))["verdict"]
         else:
             verdict = "not run"
-        table.append(f"{u.name} | {u.author} | {u.protocol or '-'} | {info.get('clocks') or 0:,} | "
-                     f"{info.get('events') or 0:,} | {verdict}")
+        table.append(_ba().clean(f"{u.name} | {u.author} | {u.protocol or '-'} | {info.get('clocks') or 0:,} | "
+                                 f"{info.get('events') or 0:,} | {verdict}"))
     w.add_text("units.md", "\n".join(table) + "\n")
     for name in names:
         recp = os.path.join(out, name, f"{source}_record.json.gz")

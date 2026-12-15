@@ -18,6 +18,14 @@ every clock (inputs as played, outputs) equal the reference's.
     python3 -m pemu.boardall judge OUT [--witness DIR]                # compare, verdicts, witness
     python3 -m pemu.boardall controls OUT                             # negative controls
 
+Hand-ins on other branches, by path (a checkout or `git archive BRANCH stranger`):
+
+    python3 -m pemu.boardall ref OUT5 --set none --root DIR --round round5 --list round5.txt --suffix=-r5
+    python3 -m pemu.boardall ref OUTX --set none --root DIR --round xvendor-a --list xvendor-a.txt --suffix=-xv
+    python3 -m pemu.boardall ref OUTX --set none --root DIR --round xvendor-b --list xvendor-b.txt --suffix=-xv
+
+A listed decoder without an attempt.py (not handed in yet) is skipped.
+
 OUT/<unit>/ holds ref.pkl.gz (the PinBench record), prog.hex (the player
 program), and after a run result.json (+ dump.txt from the board or sim).
 """
@@ -294,7 +302,7 @@ def run_unit(u, cap=CLOCK_CAP, selftest=None, probe=None):
     except Capped:
         status = f"cut at the clock cap ({cap:,} clocks)"
     except BaseException as ex:  # noqa: BLE001  the record up to here still counts
-        status = f"raised {type(ex).__name__}: {str(ex)[:160]}"
+        status = f"raised {type(ex).__name__}: {clean(ex)[:160]}"
         if isinstance(ex, KeyboardInterrupt):
             raise
     finally:
@@ -302,7 +310,7 @@ def run_unit(u, cap=CLOCK_CAP, selftest=None, probe=None):
             setattr(m, attr, v)
         phost.load_writes, phostapi.load_writes = orig_lw_h, orig_lw_a
     if not benches:
-        raise RuntimeError(f"{u.name}: no bench was made")
+        raise RuntimeError(f"no bench was made; {status}")
     b = max(benches, key=lambda x: x.cycles)
     info = dict(status=status, seed=seed, clocks=b.cycles, benches=len(benches),
                 loaded=sorted(set(track.loaded.values())), ran=track.ran,
@@ -374,6 +382,13 @@ def ref_path(out, u):
     return os.path.join(out, u.name, "ref.pkl.gz")
 
 
+def clean(text):
+    """No absolute paths in anything that may be published."""
+    import re
+    text = str(text).replace(ROOT + os.sep, "")
+    return re.sub(r"/(?:Users|home|private|tmp|var)/[^\s'\"]*", "<path>", text)
+
+
 def make_ref(u, out, cap=CLOCK_CAP):
     """Run a unit on the Python chip; write OUT/<unit>/ref.pkl.gz and prog.hex."""
     cap = min(cap, UNIT_CAP.get(u.name, cap))
@@ -383,8 +398,10 @@ def make_ref(u, out, cap=CLOCK_CAP):
         b, info = run_unit(u, cap)
     except Exception as ex:  # noqa: BLE001
         info = dict(status=f"no run: {type(ex).__name__}: {ex}", clocks=0,
-                    trace=traceback.format_exc()[-2000:])
-        json.dump(dict(unit=u.name, **info), open(os.path.join(d, "ref.json"), "w"), indent=1)
+                    trace=traceback.format_exc()[-2000:], fits=False,
+                    excluded=f"the scenario does not run on the model ({clean(f'{type(ex).__name__}: {ex}')[:160]})")
+        json.dump(dict(unit=u.name, group=u.group, author=u.author, protocol=u.protocol, **info),
+                  open(os.path.join(d, "ref.json"), "w"), indent=1)
         return info
     T = b.cycles
     if T == 0:
@@ -453,7 +470,7 @@ PROTOCOL = {
     "tone": "(music)",
 }
 # hand-in directory names that are the same protocol as a sigrok id under another name
-ALIAS = {"rgb_led_ws281x": "rgb_led_ws281x", "spi": "spi", "uart": "uart", "i2c": "i2c"}
+ALIAS = {"uart_rx": "uart"}
 
 
 def unit_protocols(info, u):
@@ -482,7 +499,8 @@ def report(out, units):
     groups = {}
     for u, info in rows:
         inc = bool(info.get("fits"))
-        g = groups.setdefault(u.author, dict(units=0, included=0, excluded=[], protocols=set(),
+        key = "us (examples shown to the agents)" if u.group == "example" else u.author
+        g = groups.setdefault(key, dict(units=0, included=0, excluded=[], protocols=set(),
                                              protocols_inc=set(), programs=set()))
         g["units"] += 1
         g["included"] += inc
@@ -574,12 +592,16 @@ def main(argv=None):
         for k, g in sorted(r["groups"].items()):
             allp |= g["protocols"]
             allp_inc |= g["protocols_inc"]
-            print(f"| {k} | {g['units']} | {g['included']} | {len(g['programs'])} | "
-                  f"{len(g['protocols'])} ({len(g['protocols_inc'])}) |")
+            rp = {p for p in g["protocols"] if not p.startswith("(")}
+            rpi = {p for p in g["protocols_inc"] if not p.startswith("(")}
+            print(f"| {k} | {g['units']} | {g['included']} | {len(g['programs'])} | {len(rp)} ({len(rpi)}) |")
         print(f"\nshipped programs run: {len(r['shipped_programs_run'])} of {len(SHIPPED)}; "
               f"in included units: {len(r['shipped_programs_included'])}")
         print("not run:", r["shipped_programs_not_run"])
-        print(f"distinct protocols, all sets: {len(allp)} ({len(allp_inc)} in included units)")
+        real = {p for p in allp if not p.startswith("(")}
+        real_inc = {p for p in allp_inc if not p.startswith("(")}
+        print(f"distinct protocols, all sets: {len(real)} ({len(real_inc)} in included units), "
+              f"plus {len(allp - real)} non-protocol kinds: {sorted(allp - real)}")
         for k, g in sorted(r["groups"].items()):
             for name, why in g["excluded"]:
                 print(f"excluded: {name}: {why}")
