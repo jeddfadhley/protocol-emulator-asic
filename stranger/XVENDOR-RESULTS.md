@@ -73,3 +73,38 @@ reviewer decides. Both readings are given here so the reader can choose.
    the `SHA256SUMS-review` and `SHA256SUMS-judge` files pushed before each
    seed, so changing them would break the proof that the review came first.
    The paths name only the local account and the session folders.
+
+## Analysis of the aud failure
+
+Added 15 Dec, after the verdicts. No record, seal or verdict changed. The
+`verdict` corner was rerun on the model with the recorded seed and gave the
+same 10 of 12. The trace below comes from that rerun.
+
+**What goes wrong.** Message 3 has an 8-bit payload. The hand-in reaches its
+next `wait 1 edge` on AUDCK 8 clocks after the command's rising edge. The
+next rising edge arrives at the same clock, so AUDCK is already high. An edge
+WAIT counts a rise only after it has seen the low level
+([isa.md](../docs/isa.md#wait-sources)), so it misses this rise and takes the
+one after. The byte reads `3D` instead of `D2`.
+Message 4 inherits the shifted bits. Message 5 repairs them.
+
+**Why.** In that trace the two rises are 157 ns apart, about 7.9 chip clocks.
+The task sheet ([rx/aud/TASK.md](rx/aud/TASK.md), "Timing the sender may use")
+gives a 196-204 ns period and a high time of 40-60 % that varies cycle to
+cycle. It does not say which edge holds the period.
+
+| | holds the period | rise to rise |
+|---|---|---|
+| hidden test ([rx/aud/hidden.py](rx/aud/hidden.py), lines 174-184) | falling edges | about 157 to 245 ns |
+| hand-in ([aud-xv/NOTES.md](aud-xv/NOTES.md), lines 53-58) | rising edges | at least 192 ns, "at least nine sampled clocks" |
+
+Both readings fit the sheet's words. The hand-in's own checker builds rises on
+a fixed grid ([aud-xv/check.py](aud-xv/check.py)), so it never saw the short
+interval. The `fast` and `slow` corners fix the duty cycle, which is why they
+pass.
+
+**Whose fault.** Mainly ours: the sheet left the sampling edge open, and the
+hidden test chose one reading. The hand-in shares it. It planned a 1-clock
+margin, 8 clocks against a 9-clock minimum, and did not flag the assumption.
+The ISA can reach a WAIT sooner after a command. That is a count only and was
+not run. The chip and the model are not at fault: they agree on every clock.
