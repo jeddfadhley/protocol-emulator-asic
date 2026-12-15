@@ -59,47 +59,55 @@ The full ISA and register map are in [docs/isa.md](https://github.com/jeddfadhle
 
 ## How to test
 
-Clock the design at 50 MHz, the guaranteed clock. The TT demo board can supply 50 MHz (confirmed by the Tiny Tapeout team, Dec 2026). The competition FAQ says "Tiny Tapeout has confirmed 60 MHz is OK"
-([FAQ](https://blog.janestreet.com/protocol-emulator-asic-competition/), "What clock frequency should I target?"). Our own timing constraints pass at 50 MHz (worst setup slack +1.399 ns over every corner, pad delay and duty cycle); at 66 MHz they pass with 4 ns pad delays and miss by up to 0.8 ns with 5 ns pads (falling-edge-to-pad paths). At 60 MHz, which Tiny Tapeout confirmed is OK for the demo board, they pass with 5 ns pads at a 50% duty cycle (+0.733 ns) and miss by 0.101 ns at the slow corner only if the clock is high for 55% of the period. Gate-level simulation passes at 50 MHz and at 66 MHz on all three corners with cell delays from the sign-off SDF, SRAM macros untimed, no wire (interconnect) delays, no setup/hold checks: it shows the logic is right with cell delays, not that the layout meets a clock speed; speed rests on the static timing above. The failing paths are pad outputs launched on the falling clock edge, which get only the low phase of the clock ([gate level with cell delays](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48442610619), [our constraints](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48443093657), [details](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/signoff-extra.md)). Under the Tiny Tapeout template's own constraints (4 ns pad delays, 50% duty) the layout passes at 66 MHz with setup slack +0.617 ns at the slow corner ([gds run 48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016)). Every `ui_in` and `uio_in` pin enters a two-flop synchroniser, so the inputs need no timing relation to the clock; `rst_n` is not synchronised.
-The host SPI clock must be at most clk / 8.
+### Quickstart
 
-Memories start undefined at power-up: the host writes every memory before use (the demo functions do).
+You need the demo board (RP2350B) with its MicroPython SDK. No wiring. [Full guide](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/tt-demoboard.md).
 
-**Demo board loader:** [docs/tt-demoboard.md](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/tt-demoboard.md) covers selecting the design, the 50 MHz clock,
-loading programs, reloading after a deselect, Pmod use and what the board clock means for Ethernet.
+1. Turn every input DIP switch off and leave the input Pmod empty. The RP2350 drives `ui_in[4:6]` as the host link.
+2. Copy two files from the [repository](https://github.com/jeddfadhley/protocol-emulator-asic): `mpremote cp sw/ttboard/chronium.py sw/ttboard/chronium_programs.py :`
+3. Run `import chronium` and `chronium.hello()`. It selects the design, clocks it at 50 MHz, resets it and loads `HELLO`.
+4. It prints `UART: b'Hello from Chronium\r\n'`, sent at 115200 8N1 on `uo_out[4]`, the UART pin.
+5. Run `chip = chronium.Chronium()`. `hex(chip.read(0x65))` returns ID `0x5045`. Selecting another design wipes the chip. `chip.ensure()` reloads it.
 
-**Self-test with no external hardware.** Copy `sw/ttboard/chronium.py`, `sw/ttboard/chronium_programs.py`,
-`sw/board/pemu_board.py` and `sw/board/pemu_demos.py` from the repository (<https://github.com/jeddfadhley/protocol-emulator-asic>) to the demo board and run:
+### Pins and switches
 
-```python
-import pemu_board
-pemu_board.selftest()
+- `ui_in[7]` is a reset strap (Pins table). Leave its switch off, so `uo_out[6:0]` start low. The loader holds it low.
+- Memories start undefined, so write each before use. The demos do.
+
+### Clock
+
+- **50 MHz, guaranteed:** the demo board supplies it (Tiny Tapeout, Dec 2026). Worst setup slack +1.399 ns over every corner, pad delay and duty cycle.
+- **60 MHz:** +0.733 ns with 5 ns pads at 50% duty, OK per the competition [FAQ](https://blog.janestreet.com/protocol-emulator-asic-competition/). A 55% high time misses by 0.101 ns at the slow corner.
+- **66 MHz:** passes with 4 ns pads, misses by up to 0.8 ns with 5 ns pads.
+
+The misses are falling-edge pad outputs, which get only the low phase. With Tiny Tapeout's template constraints (4 ns pads, 50% duty), 66 MHz passes at the slow corner by +0.617 ns ([run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016)). [Gate-level simulation](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48442610619) passes at 50 and 66 MHz on three corners with SDF cell delays. SRAMs are untimed, with no wire delays or setup/hold checks. Speed rests on [our constraints](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48443093657) ([details](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/signoff-extra.md)). Every input except `rst_n` enters a two-flop synchroniser and needs no timing relation to the clock.
+
+### Host SPI
+
+Mode 0, MSB first, SCK at most clk / 8. A frame is `CS_N` low, command byte `{R/W (1 = read), addr[6:0]}`, 16-bit words, `CS_N` high. The address increments per word, except at `RAM_DATA` and `FIFO`. Reads need no dummy bytes. Main registers ([full map](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/isa.md)):
+
+```
+0x00-0x3F  IMEM        write-only window into IMEM_PAGE, IMEM_SEL engines
+0x40/0x50  engine 0/1  +0 CLKDIV +1 PROG +2 PINMAP +3 PINCFG +4 SHIFT +D STATUS +F FIFO
+0x60       CTRL        [0] EN0 [1] EN1 [2] LOOPBACK
+0x63/0x64  PIN_OUT/PIN_OE  (OE 1 = drive)
+0x65       ID          0x5045
+0x68/0x69  RAM_ADDR/RAM_DATA  packet RAM port
+0x70/0x71  IMEM_SEL/IMEM_PAGE
+0x78/0x79  BANK/CTRL2  BANK=1 puts engine 2 at 0x40. CTRL2[0] is EN2
 ```
 
-Engine 0 transmits UART frames, and engine 1 receives them through the internal loopback. The test
-prints PASSED when every byte comes back intact.
+### More demos
 
-**UART output:** `pemu_board.Pemu(pemu_board.TTBoardSpi()).uart_print("hello\r\n")` sends 115200 8N1 on
-`uo_out[4]`, the demo board's UART pin.
+Also copy `sw/board/pemu_board.py` and `sw/board/pemu_demos.py`. Let `p = pemu_board.Pemu(pemu_board.TTBoardSpi())`.
 
-**Ethernet self-test (no hardware):** `pemu_board.eth_selftest()` (also copy `sw/pemu/eth.py` to the
-board as `pemu_eth.py`). Engine 0 transmits a 10BASE-T frame, and engine 1 receives it through the
-loopback.
+- `pemu_board.selftest()`: engine 0 sends UART frames to engine 1 over the internal loopback. It prints PASSED if every byte comes back.
+- `pemu_board.eth_selftest()`: the same with a 10BASE-T frame. Also copy `sw/pemu/eth.py` as `pemu_eth.py`.
+- `p.vga()`, TinyVGA Pmod on `uio`: 640x480 at 60 Hz, a 64x32 picture from the packet RAM. `vga(words)` shows yours (128 words, 4 per row).
+- `p.music()`, piezo or speaker input on `uio[7]` through 1 kΩ: the chip plays a tune from the packet RAM alone.
+- `p.eth_start(); p.eth_serve()`, untested on real hardware: a laptop at 192.168.7.1/24 can `ping 192.168.7.2`. Wiring: RJ45 jack with magnetics, TD+/TD- from `uio[0]`/`uio[1]` through 33-47 Ω, RD+/RD- through a comparator into `ui_in[0]`.
 
-**Ping the chip (untested on real hardware):** wire an RJ45 jack with magnetics (TD+/TD- from `uio[0]`/`uio[1]` through 33-47 Ω,
-RD+/RD- through a comparator into `ui_in[0]`), give the laptop the address 192.168.7.1/24, run
-`chip = pemu_board.Pemu(pemu_board.TTBoardSpi()); chip.eth_start(); chip.eth_serve()`, then
-`ping 192.168.7.2`.
-
-**VGA picture:** plug a TinyVGA Pmod into the `uio` header and run
-`pemu_board.Pemu(pemu_board.TTBoardSpi()).vga()`: 640x480 at 60 Hz, a 64x32 picture
-from the packet RAM. `vga(words)` shows your own (128 words, 4 per row).
-
-**Music box:** a piezo buzzer, or the input of a powered speaker, on `uio[7]` through a 1 kΩ resistor,
-then `.music()`: the chip plays a tune from the packet RAM on its own.
-
-**Writing your own protocol:** write a program (see `sw/programs/*.pasm`), assemble it with
-`python3 -m pemu.asm prog.pasm`, then load the words into instruction memory over SPI.
+**Your own protocol:** assemble a program like `sw/programs/*.pasm` with `python3 -m pemu.asm prog.pasm` and write the words to IMEM.
 
 ## External hardware
 
