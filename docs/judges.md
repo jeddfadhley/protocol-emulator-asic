@@ -2,6 +2,9 @@
 
 Chronium is a programmable protocol chip, designed for fabrication on Tiny Tapeout. A protocol sets the rules for how devices exchange signals. A fixed circuit cannot learn a new protocol. With Chronium, you add a protocol by loading a short program over a connection called SPI. The chip has three small processors called engines. Each runs its own program and can draw data from shared memory without waiting for a computer.
 
+![Block diagram: a host talks SPI to the chip; three engine slices, each with a program SRAM, an engine, a CRC unit and a line decoder, share the pins, a packet RAM with DMA and a multiply-accumulate unit](figures/v5-block-diagram.svg)
+*Three engines share the pins, a packet memory and a multiply unit. A host loads programs over SPI.*
+
 **What is new here.** Can Chronium handle protocols its designers never considered? In a blind test, AI agents new to the project wrote transmitters, programs that send signals. On the first attempt, **65 of 68** transmitters passed every check in simulation without help from the computer.
 
 A late signal can make a device read the wrong bit. For some programs, a proof shows that changing the data cannot shift the timing. On an FPGA, a chip you can reconfigure, three protocols ran at once. While one engine switched protocols, the others kept sending data on schedule.
@@ -39,6 +42,9 @@ In simulation, programs for [64 real-world protocols](protocol-coverage.md) pass
 | PS/2 | The board's keyboard bridge | FAIL under the original rule. A later rerun passed. |
 | CAN | Teensy and TI C2000 | Sending failed first, then passed. Receiving passed. |
 
+![A dark text-editor window holding the word Chronium in ASCII art, a drawing of a chip labelled CHRONIUM v5, IHP 130 nm, 0x5045, and two lines: Typed by Chronium, acting as a USB keyboard. Low speed USB, bit by bit, at 50 MHz. Hello, Mac!](media/board/usb-keyboard-mac-textedit.png)
+*Chronium [typed this into a Mac](media/board/usb-keyboard-mac.mp4) by acting as a USB keyboard.*
+
 The board also ran transmitters from earlier blind tests. Some ran out of data mid-message while waiting for the computer. In Round 6, a decoder could read signals from 19 of 37 transmitters. In Round 7c, independent decoders read signals from 21 of 37. A partial rerun in Round 7d raised the total to 27 of 37.
 
 In [Round 8](../stranger/ROUND6B-RESULTS.md), shared memory fed the transmitters directly. Both decoders read the signals from 36 of 37 transmitters and agreed on every result.
@@ -47,11 +53,19 @@ In [Round 8](../stranger/ROUND6B-RESULTS.md), shared memory fed the transmitters
 
 **It keeps time.** If a program takes a different path for each bit value, one path may take longer. The timing tool looks for programs where data cannot change which instructions run or how long they wait. The tool identified 17 of the 48 programs that send signals through the chip’s pins.
 
+![Two panels, each sending the bytes 0x55 and 0x0F. Top, a transmitter that tests each bit and branches: its edges land up to 400 ns after the dashed tick lines, depending on the data. Bottom, the shipped Chronium transmitter: with the second byte 6 edges vanish and none moves. Both traces come from the chip's Python model, and the top program was written for this comparison, not shipped](figures/wu-claim.svg)
+*Above, a program that tests each bit before sending it delays some edges. Below, Chronium’s UART program: a different byte removes edges but moves none.*
+
 In those programs, the instructions set the moments when a pin can change. The data determines whether it does. A mathematical proof [establishes this rule](verification.md#2-the-timing-guarantee-step-by-step) for the chip design. Separate proofs cover **all 17** programs, including the UART transmitter and SPI controller.
 
 **Three protocols at once.** On the board, one engine sent UART while another sent SPI. The third switched 20 times between I²C and WS2812, a protocol for LEDs. A separate board measured every UART byte and SPI clock period. Neither stream [shifted by a full clock cycle](../test/board/2026-12-14-lab/swap3/verdict.json).
 
 ## 4. How it was built and verified
+
+![Formal methods, constrained random testing and AI-assisted checks, all resting on the layout checks](figures/v5-verification-layers.svg)
+
+![Exploded view of the signed-off layout, drawn from the GDS: metal layers lifted apart above the cells and the four SRAM blocks](media/render/pemu-v5-pixel-exploded-hero-1280.png)
+*The signed-off layout, drawn from the final file: three engines and four memory blocks.*
 
 The agents wrote a Python simulation from the manual and compared it with the hardware design on every clock cycle. They simulated signal delays in the [layout](v5-layout-notes.md#lock-layout-sign-off), which passed the Tiny Tapeout precheck. The guaranteed clock speed is [50 MHz](signoff-extra.md).
 
@@ -75,6 +89,8 @@ The records below show how the agents checked each claim.
 - **Timing proof.** Each proof covers one program in one configuration. The timing tool that selects those programs has been tested but remains unproved.
 
 ## 5. How AI was used
+
+![Who did what: the owner decides and runs the hardware, Claude writes the RTL, firmware, tests and docs, GPT wrote RTL and timing fixes, proof work, write-up text and blind-round hand-ins, tests and proofs check both, reviewer agents attack the claims, results are published with run IDs](figures/v5-who-did-what.svg)
 
 I set the goals, made the design decisions, wrote the predictions and ran the board tests. The agents wrote all the code. The [AI usage page](ai-usage.md) lists their contributions, mistakes and the checks that caught them.
 
