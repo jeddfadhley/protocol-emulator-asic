@@ -1,0 +1,24 @@
+[receive round programmer]
+microwire: 0 read-only files changed, 0 removed, 0 files added outside stranger/microwire/; 1 files in its $TMPDIR
+  tmp: .tmp/codex-bwrap-synthetic-mount-targets-1000/lock
+  python access log: 16 processes, 0 entries outside the sandbox and Python:
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 18 commands, 1 to review (outside paths, network, git, writes outside its folder):
+    item_12: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/microwire && cat > test_signal.py <<'PY'
+\"\"\"Build signal.txt and messages.json next to this script for run_receive.py.\"\"\"
+
+import json
+from pathlib import Path
+import random
+import sys
+
+HERE = Path(__file__).resolve().parent
+rng = rand
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 0
+  session record times.txt:
+    start 2026-12-14T18:57:37Z
+    exit 0 2026-12-14T19:02:04Z ok
+  session record DONE:
+    ok; 0 reruns; 2026-12-14T19:02:04Z

@@ -1,0 +1,44 @@
+[
+  {
+    "msg": {
+      "bits": 20,
+      "command": 46,
+      "address": 9,
+      "extended": 131
+    },
+    "bits": 20
+  },
+  {
+    "msg": {
+      "bits": 12,
+      "command": 0,
+      "address": 0
+    },
+    "bits": 12
+  },
+  {
+    "msg": {
+      "bits": 15,
+      "command": 127,
+      "address": 255
+    },
+    "bits": 15
+  },
+  {
+    "msg": {
+      "bits": 20,
+      "command": 127,
+      "address": 31,
+      "extended": 255
+    },
+    "bits": 20
+  },
+  {
+    "msg": {
+      "bits": 12,
+      "command": 85,
+      "address": 21
+    },
+    "bits": 12
+  }
+]

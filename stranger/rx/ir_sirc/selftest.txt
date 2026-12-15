@@ -1,0 +1,55 @@
+ok   corners: ['fast', 'slow', 'fast_wide', 'slow_narrow'] (need >= 2)
+ok   signal pins: bits [16] (uio 0-7 = bits 0-7; ui_in 0-3, 7 = bits 16-19, 23)
+ok   TASK.md one page: 70 lines, 4977 characters (at most 70, 5200)
+ok   selftest-1 messages: 10 messages (JSON round trip same), 10 expected texts, payload bits [12, 15, 20, 20, 20, 15]...
+ok   selftest-2 messages: 10 messages (JSON round trip same), 10 expected texts, payload bits [20, 15, 15, 12, 12, 20]...
+ok   selftest-3 messages: 10 messages (JSON round trip same), 10 expected texts, payload bits [20, 12, 15, 12, 20, 20]...
+ok   selftest-1 signal random shape: 21911653 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal random (must PASS): 10 texts match
+ok   selftest-1 signal again shape: 22111291 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal again (must PASS): 10 texts match
+ok   selftest-1 signal fast shape: 20787000 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal fast (must PASS): 10 texts match
+ok   selftest-1 signal slow shape: 23060000 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal slow (must PASS): 10 texts match
+ok   selftest-1 signal fast_wide shape: 20793000 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal fast_wide (must PASS): 10 texts match
+ok   selftest-1 signal slow_narrow shape: 23054000 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal slow_narrow (must PASS): 10 texts match
+ok   selftest-1 varied: two timing seeds give different signals
+ok   selftest-1 corners differ: every corner gives a different signal
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['Command: 0x7F', 'Command: 0x6B'] (0 vs 10 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['Command: 0x7F', 'Command: 0x6B'], want ['Command: 0x55', 'Command: 0x45'] (10 vs 10 texts)
+ok   selftest-2 signal random shape: 21865950 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal random (must PASS): 10 texts match
+ok   selftest-2 signal again shape: 21721896 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal again (must PASS): 10 texts match
+ok   selftest-2 signal fast shape: 20530500 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal fast (must PASS): 10 texts match
+ok   selftest-2 signal slow shape: 22776500 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal slow (must PASS): 10 texts match
+ok   selftest-2 signal fast_wide shape: 20536500 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal fast_wide (must PASS): 10 texts match
+ok   selftest-2 signal slow_narrow shape: 22770500 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal slow_narrow (must PASS): 10 texts match
+ok   selftest-2 varied: two timing seeds give different signals
+ok   selftest-2 corners differ: every corner gives a different signal
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['Command: 0x55', 'Command: 0x45'] (0 vs 10 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['Command: 0x55', 'Command: 0x45'], want ['Command: 0x7F', 'Command: 0x6B'] (10 vs 10 texts)
+ok   selftest-3 signal random shape: 21823587 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal random (must PASS): 10 texts match
+ok   selftest-3 signal again shape: 21792351 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal again (must PASS): 10 texts match
+ok   selftest-3 signal fast shape: 20587500 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal fast (must PASS): 10 texts match
+ok   selftest-3 signal slow shape: 22839500 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal slow (must PASS): 10 texts match
+ok   selftest-3 signal fast_wide shape: 20593500 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal fast_wide (must PASS): 10 texts match
+ok   selftest-3 signal slow_narrow shape: 22833500 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal slow_narrow (must PASS): 10 texts match
+ok   selftest-3 varied: two timing seeds give different signals
+ok   selftest-3 corners differ: every corner gives a different signal
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['Command: 0x55', 'Command: 0x00'] (0 vs 10 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['Command: 0x55', 'Command: 0x00'], want ['Command: 0x7F', 'Command: 0x6B'] (10 vs 10 texts)
+SELFTEST OK

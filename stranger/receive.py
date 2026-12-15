@@ -14,6 +14,7 @@ the isolation, access log and audit are round3.py's, unchanged.
     python3 stranger/receive.py files <role> <decoder> # the sandbox file list
     python3 stranger/receive.py leakscan               # -> stranger/rx/leakscan.txt
     python3 stranger/receive.py judge <decoder>...     # model: verdict, corners -> stranger/results-receive/
+    python3 stranger/receive.py judge-other <suffix> <out> <decoder>...  # another hand-in, this round's seed
     python3 stranger/receive.py export OUT <decoder>...  # the signals alone, for sigrok-cli
 
   examiner    writes the hidden test (hidden.py: the messages, the sender's
@@ -53,8 +54,35 @@ import rxcommon                               # noqa: E402
 IGNORE = R.IGNORE
 PRACTICE = None                               # no made-up practice protocol here
 PRACTICE_DIR = None
-SUFFIX = "-rx"
 RX = os.path.join(HERE, "rx")                 # hidden tests: stranger/rx/<decoder>/
+
+# The cross-vendor round (XVENDOR-PREREG.md) reuses this file with
+# RX_ROUND=xvendor-a or xvendor-b: hand-ins in stranger/<decoder>-xv/, its own
+# results folder and output names, its own decoder list (stranger/<round>.txt)
+# for the reviewers, the leak scan and the seal. Unset: the receive round,
+# exactly as before.
+ROUND = os.environ.get("RX_ROUND", "receive")
+if ROUND not in ("receive", "xvendor-a", "xvendor-b", "xvendor-rehearsal"):
+    sys.exit(f"RX_ROUND={ROUND}: receive, xvendor-a, xvendor-b or xvendor-rehearsal")
+XV = ROUND != "receive"
+SUFFIX = "-xv" if XV else "-rx"
+RESULTS = os.path.join(HERE, f"results-{ROUND}")
+PREREG = "XVENDOR-PREREG.md" if XV else "RECEIVE-PREREG.md"
+TAG = f"-{ROUND}" if XV else ""               # stranger/rx/ outputs: SHA256SUMS<TAG>, ...
+
+
+def round_names():
+    """The decoders of this round's reviews, leak scan and seal: every folder
+    (receive round, as before) or the names in stranger/<round>.txt."""
+    if not XV:
+        return None
+    path = os.path.join(HERE, f"{ROUND}.txt")
+    return [ln.split("#")[0].strip() for ln in open(path) if ln.split("#")[0].strip()]
+
+
+def _in_round(d):
+    names = round_names()
+    return names is None or d in names
 
 EXAMINER_PEMU = ["__init__.py", "asm.py", "host.py", "model.py", "sigrok.py"]
 PROGRAMMER_PEMU = ["__init__.py", "asm.py", "bench.py", "host.py", "hostapi.py", "model.py"]
@@ -154,28 +182,33 @@ def sources(role, decoder):
     elif role == "taskreview":          # decoder is "all": every task sheet and decoder
         base = RX
         for d in sorted(os.listdir(base)):
-            if os.path.isfile(os.path.join(base, d, "TASK.md")) and not d.startswith("example_"):
+            if os.path.isfile(os.path.join(base, d, "TASK.md")) and not d.startswith("example_") \
+                    and _in_round(d):
                 out[f"tasks/{d}/TASK.md"] = os.path.join(base, d, "TASK.md")
                 out.update(_walk(os.path.join(decoders_root(d), d), f"decoders/{d}"))
-        out["tasks/leakscan.txt"] = os.path.join(base, "leakscan.txt")
+        out["tasks/leakscan.txt"] = os.path.join(base, f"leakscan{TAG}.txt")
         out["tasks/task_template.md"] = os.path.join(KIT, "task_template.md")
-        out["RECEIVE-PREREG.md"] = os.path.join(HERE, "RECEIVE-PREREG.md")
+        out[PREREG] = os.path.join(HERE, PREREG)
+        if XV:                          # XVENDOR-PREREG.md cites it section by section
+            out["RECEIVE-PREREG.md"] = os.path.join(HERE, "RECEIVE-PREREG.md")
         del out["docs/isa.md"], out["docs/programming.md"]
     elif role == "reviewer":            # decoder is "all": every hand-in, task sheet and audit
         for d in sorted(os.listdir(HERE)):
             if d.endswith(SUFFIX) and os.path.isdir(os.path.join(HERE, d)) \
-                    and not d.startswith("example_"):
+                    and not d.startswith("example_") and _in_round(d[:-len(SUFFIX)]):
                 name = d[:-len(SUFFIX)]
                 for k, v in _walk(os.path.join(HERE, d), f"handins/{name}").items():
                     if not k.endswith("/attempt.py"):
                         out[k] = v
                 if os.path.isfile(os.path.join(RX, name, "TASK.md")):
                     out[f"tasks/{name}/TASK.md"] = os.path.join(RX, name, "TASK.md")
-        res = os.path.join(HERE, "results-receive")
+        res = RESULTS
         for f in sorted(os.listdir(res)) if os.path.isdir(res) else []:
             if f.startswith("audit-") and f.endswith(".txt"):
                 out[f"audits/{f}"] = os.path.join(res, f)
-        out["RECEIVE-PREREG.md"] = os.path.join(HERE, "RECEIVE-PREREG.md")
+        out[PREREG] = os.path.join(HERE, PREREG)
+        if XV:
+            out["RECEIVE-PREREG.md"] = os.path.join(HERE, "RECEIVE-PREREG.md")
     else:
         for f in PROGRAMMER_PEMU:
             out[f"sw/pemu/{f}"] = os.path.join(ROOT, "sw", "pemu", f)
@@ -226,6 +259,12 @@ def make(role, decoder, dest, dirty=False):
     prompt = (prompt.replace("{spec_note}", SPEC_NOTE.get(decoder, SPEC_NOTE["default"]))
               .replace("{extra_read}", EXTRA_READ.get(decoder, ""))
               .replace("{proto}", decoder).replace("{decoder}", decoder))
+    if XV and role in ("taskreview", "reviewer"):   # the only change to their prompts
+        prompt = prompt.replace("RECEIVE-PREREG.md", PREREG).replace(
+            f"{PREREG} in this directory",
+            f"{PREREG} in this directory, with RECEIVE-PREREG.md, which it cites").replace(
+            "the receive\nround,", "the cross-vendor\nreceive round,").replace(
+            "receive round;", "cross-vendor receive round;")
     if decoder == "ir_irmp" and role == "examiner":
         prompt = prompt.replace("WHAT YOU MAY READ, and nothing else:\n",
                                 "ir_irmp passes the samples to the IRMP C library; its source is in\n"
@@ -262,16 +301,29 @@ def check(role, decoder, dest, logdir):
     R.check(decoder, dest, logdir)
 
 
+def _review_file(src, dest, name):
+    """A reviewer's file: stranger/all/<name> as its prompt says, or, in
+    the cross-vendor round only, <name> at its sandbox root (the folder is
+    also called "all"; the dress rehearsal's reviewer read it that way).
+    Which one was used is printed and so logged."""
+    for p in [os.path.join(src, name)] + ([os.path.join(dest, name)] if XV else []):
+        if os.path.isfile(p):
+            if os.path.dirname(p) != src:
+                print(f"note: {name} found at the sandbox root, not in stranger/all/")
+            return p
+    sys.exit(f"no {name} in {src}" + (f" or {dest}" if XV else ""))
+
+
 def back(role, decoder, dest):
     src = os.path.join(dest, "stranger", decoder)
     if role == "taskreview":
-        shutil.copy2(os.path.join(src, "review-tasks.md"), os.path.join(RX, "review-tasks.md"))
-        print("copied review-tasks.md -> stranger/rx/")
+        shutil.copy2(_review_file(src, dest, "review-tasks.md"), os.path.join(RX, f"review-tasks{TAG}.md"))
+        print(f"copied review-tasks.md -> stranger/rx/review-tasks{TAG}.md")
         return
     if role == "reviewer":
-        os.makedirs(os.path.join(HERE, "results-receive"), exist_ok=True)
-        shutil.copy2(os.path.join(src, "review.md"), os.path.join(HERE, "results-receive", "review.md"))
-        print("copied review.md -> stranger/results-receive/")
+        os.makedirs(RESULTS, exist_ok=True)
+        shutil.copy2(_review_file(src, dest, "review.md"), os.path.join(RESULTS, "review.md"))
+        print(f"copied review.md -> {os.path.relpath(RESULTS, ROOT)}/")
         return
     out = os.path.join(RX, decoder) if role == "examiner" else \
         os.path.join(HERE, decoder + SUFFIX)
@@ -319,13 +371,15 @@ def seal():
     base = RX
     lines = []
     for d in sorted(os.listdir(base)):
+        if not _in_round(d):
+            continue
         for f in ("hidden.py", "TASK.md", "NOTES.md", "selftest.txt"):
             p = os.path.join(base, d, f)
             if os.path.isfile(p):
                 lines.append(f"{hashlib.sha256(open(p, 'rb').read()).hexdigest()}  {d}/{f}")
-    with open(os.path.join(base, "SHA256SUMS"), "w") as f:
+    with open(os.path.join(base, f"SHA256SUMS{TAG}"), "w") as f:
         f.write("\n".join(lines) + "\n")
-    print(f"{len(lines)} files -> stranger/rx/SHA256SUMS")
+    print(f"{len(lines)} files -> stranger/rx/SHA256SUMS{TAG}")
 
 
 def practice_srd():
@@ -358,7 +412,7 @@ def leakscan():
     out = []
     for d in sorted(os.listdir(base)):
         task = os.path.join(base, d, "TASK.md")
-        if not os.path.isfile(task) or d.startswith("example_"):
+        if not os.path.isfile(task) or d.startswith("example_") or not _in_round(d):
             continue
         text = open(task).read()
         pd = os.path.join(decoders_root(d), d, "pd.py")
@@ -377,14 +431,14 @@ def leakscan():
         code = [ln for ln in text.splitlines() if ln.strip() not in tmpl and re.match(r"\s*(def |import |from \w+ import|async def|\.program|set pins|out pins)", ln)]
         out.append(f"{d}: {len(hits)} decoder strings, {len(code)} code-like lines"
                    + (f"; strings: {hits}" if hits else "") + (f"; code: {code[:3]}" if code else ""))
-    path = os.path.join(base, "leakscan.txt")
+    path = os.path.join(base, f"leakscan{TAG}.txt")
     with open(path, "w") as f:
         f.write("\n".join(out) + "\n")
     print("\n".join(out))
     print("->", path)
 
 
-def judge(decoders):
+def judge(decoders, handin_suffix=None, out=None):
     """Model verdicts (RECEIVE-PREREG.md, "Judging"): for each hand-in, the
     beacon-seeded run (the verdict's model half, with the stand-in decoder's
     check of the signal on the recorded trace) and one run per tolerance
@@ -396,15 +450,18 @@ def judge(decoders):
     import judge as J
     from pemu import sigrok
     from pemu.bench import ModelBench
-    out = os.path.join(HERE, "results-receive")
+    out = out or RESULTS
+    hs = handin_suffix or SUFFIX              # the seed is always <decoder><SUFFIX>:<beacon>
     os.makedirs(out, exist_ok=True)
     for d in decoders:
         rec = {"decoder": d, "runs": []}
         try:
             H = rxcommon.load(os.path.join(RX, d, "hidden.py"), f"rx_hidden_{d}")
-            A = rxcommon.load(os.path.join(HERE, d + SUFFIX, "handin.py"), f"rx_handin_{d}")
+            A = rxcommon.load(os.path.join(HERE, d + hs, "handin.py"), f"rx_handin_{d}" + ("" if hs == "-rx" else hs.replace("-", "_")))
             beacon = J.beacon_for(d + SUFFIX)
             rec["seed"] = f"{d}{SUFFIX}:{beacon}"
+            if hs != SUFFIX:
+                rec["handin"] = d + hs
             for corner in [None] + list(H.CORNERS):
                 b = ModelBench()
                 tr = b.monitor(sigrok.Trace(b))
@@ -503,6 +560,8 @@ if __name__ == "__main__":
             sys.exit(export(a[1], a[2:]))
         elif cmd == "judge":
             judge(a[1:])
+        elif cmd == "judge-other":      # judge-other <hand-in suffix> <out dir> <decoder>...
+            judge(a[3:], a[1], a[2])    # (cross-vendor: the other vendor's hand-ins, same signal)
         elif cmd == "files":
             files(a[1], a[2])
         elif cmd == "practice-srd":

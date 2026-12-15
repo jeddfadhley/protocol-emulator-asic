@@ -1,0 +1,35 @@
+{
+ "protocol": "wiegand-xv",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "wiegand-xv:dry-run",
+ "clocks": 4389215,
+ "wall_s": 385.0,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 10,
+ "decoded": 10,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 4389215,
+  "reads_compared": 33,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "26 bits 01111111111111111111111111",
+  "26 bits 10000110011100010111101010",
+  "4 bits 0110",
+  "37 bits 0111111111111111100000000000000000001",
+  "34 bits 1011101000100011010110011001000010",
+  "26 bits 01001011110111100100000000",
+  "34 bits 0000000000000000011111111111111111",
+  "8 bits 11110000",
+  "37 bits 1010011110111000111000110001010010010",
+  "26 bits 00000000000000000000000001"
+ ]
+}

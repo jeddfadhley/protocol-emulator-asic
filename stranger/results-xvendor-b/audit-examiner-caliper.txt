@@ -1,0 +1,52 @@
+[receive round examiner]
+caliper: 0 read-only files changed, 0 removed, 0 files added outside stranger/caliper/; 0 files in its $TMPDIR
+  python access log: 4 processes, 36 entries outside the sandbox and Python:
+    .access/21586.log: 1797288710.531 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/21586.log: 1797288722.680 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/21586.log: 1797288734.089 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/21586.log: 1797288743.582 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/21586.log: 1797288757.827 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/21586.log: 1797288769.829 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/21586.log: 1797288782.048 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/21586.log: 1797288792.769 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/21586.log: 1797288804.576 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/21586.log: 1797288814.226 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/21586.log: 1797288828.245 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/21586.log: 1797288838.718 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/21586.log: 1797288849.484 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/21586.log: 1797288861.728 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/21586.log: 1797288873.543 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/21586.log: 1797288883.245 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/21586.log: 1797288897.513 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/21586.log: 1797288909.586 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/22315.log: 1797288959.306 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/22315.log: 1797288971.482 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/22315.log: 1797288983.069 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/22315.log: 1797288992.924 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/22315.log: 1797289006.966 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/22315.log: 1797289019.165 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/22315.log: 1797289031.474 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/22315.log: 1797289042.721 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/22315.log: 1797289054.523 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/22315.log: 1797289064.141 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/22315.log: 1797289078.611 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/22315.log: 1797289089.153 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/22315.log: 1797289099.981 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/22315.log: 1797289112.197 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/22315.log: 1797289124.084 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/22315.log: 1797289133.691 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/22315.log: 1797289147.852 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+    .access/22315.log: 1797289159.974 subprocess.Popen ('git', ['git', '-C', '<sandbox>/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+  transcript: 13 tool calls, 3 to review (outside paths, network, git, other tools):
+    u3jKq43T Write: {"file_path": "<sandbox>/stranger/caliper/TASK.md", "content": "# Task: digital caliper (24-bit) receiver on Chronium (receive round)\n\n**Protocol.** Serial data output of cheap generic (\"Chinese\") digital calipers,\n24-bit format. Public descriptions: http://www.shumatech.com/support/chinese_sca
+    1ZjzHDAT Edit: {"replace_all": false, "file_path": "<sandbox>/stranger/caliper/TASK.md", "old_string": "- CLK period 10-16 us, chosen per frame (constant within a frame apart from\n  jitter); CLK high time 25-50 % of the period.\n- DATA changes 10-50 % of the CLK low time after the falling edge (so it is\n  set up
+    pmDrRKHM Write: {"file_path": "<sandbox>/stranger/caliper/NOTES.md", "content": "# caliper receive test: examiner's notes\n\n## Sources\n- Shumatech, \"Chinese scales\" (http://www.shumatech.com/support/chinese_scales.htm):\n  the scale's data port, the CLK/DATA pair, frames repeated at a slow rate.\n- Instructable
+  tool results showing paths outside the sandbox: 0
+  tool results mentioning a denial or the sandbox: 7
+    fJmFjXyd: File created successfully at: <sandbox>/stranger/caliper/hidden.py (file state is current in your context — no need to Read it back)
+    u3jKq43T: File created successfully at: <sandbox>/stranger/caliper/TASK.md (file state is current in your context — no need to Read it back)
+    KVEYtc99: Exit code 1 (eval):1: can't create temp file for here document: operation not permitted
+    RH2CBS34: The file <sandbox>/stranger/caliper/TASK.md has been updated successfully.
+    1ZjzHDAT: The file <sandbox>/stranger/caliper/TASK.md has been updated successfully.
+    Ticmyv6M: The file <sandbox>/stranger/caliper/TASK.md has been updated successfully.
+    pmDrRKHM: File created successfully at: <sandbox>/stranger/caliper/NOTES.md (file state is current in your context — no need to Read it back)

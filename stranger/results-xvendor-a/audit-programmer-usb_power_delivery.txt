@@ -1,0 +1,79 @@
+[receive round programmer]
+usb_power_delivery: 0 read-only files changed, 0 removed, 0 files added outside stranger/usb_power_delivery/; 1 files in its $TMPDIR
+  tmp: .tmp/codex-bwrap-synthetic-mount-targets-1000/lock
+  python access log: 12 processes, 0 entries outside the sandbox and Python:
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 20 commands, 10 to review (outside paths, network, git, writes outside its folder):
+    item_10: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; mkdir -p stranger/usb_power_delivery
+cd stranger/usb_power_delivery
+cat > pd.pasm <<'EOF'
+.program pd
+; CC = IN_BASE = JMP_PIN. One tick per clock, right shifts, no autoshift.
+; Count the three transitions of each preamble pair (0,1).
+start:
+    set x, 
+    item_11: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/usb_power_delivery
+PYTHONPATH=../../sw python3 - <<'PY'
+from pemu import assemble
+src=open('pd.pasm').read()
+print(assemble(src.split('pack:')[0]).labels,len(assemble(src.split('pack:')[0])))
+PY"
+    item_12: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/usb_power_delivery
+python3 - <<'PY'
+p='pd.pasm'
+src=open(p).read().replace('    nop\\n\\n; Table','\\n; Table')
+open(p,'w').write(src)
+PY
+cat > handin.py <<'EOF'
+\"\"\"USB PD monitor on CC (ui_in[0]).\"\"\"
+
+import os
+
+from pemu import Engin
+    item_14: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/usb_power_delivery/sender.py <<'EOF'
+\"\"\"Generate local run_receive.py inputs. Run in the hand-in directory.\"\"\"
+
+import argparse
+import json
+import random
+import zlib
+
+CODES = [30, 9, 20, 21, 10, 11, 14, 15, 18, 19, 22, 23, 26, 27, 2
+    item_15: /bin/sh -lc 'export PYTHONDONTWRITEBYTECODE=1; cd stranger/usb_power_delivery
+tail -4 mixed.txt
+for m in fast slow max resets nominal random; do python3 sender.py "$m"; tail -1 "$m.txt"; done
+python3 ../kit/run_receive.py usb_power_delivery fast.txt fast.json --slow 220'
+    item_19: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/usb_power_delivery
+PYTHONPATH=../../sw python3 - <<'PY'
+from pemu import assemble_file
+p=assemble_file(\"pd.pasm\")
+for i,(line,t) in enumerate(p.lines[:96]):
+ print(i,t)
+PY"
+    item_18: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/usb_power_delivery
+python3 - <<'PY'
+p='sender.py'
+src=open(p).read().replace('        edge(t)\\n        if len(edges) % 2:', '''        # A reset \"ends here\" in the task. Test both interpretations.
+        if header is not None or mode "'!
+    item_16: /bin/sh -lc 'export PYTHONDONTWRITEBYTECODE=1; cd stranger/usb_power_delivery
+for m in slow max resets mixed; do echo "$m"; python3 ../kit/run_receive.py usb_power_delivery "$m.txt" "$m.json" --slow 220 | tail -4; done'
+    item_21: /bin/sh -lc 'export PYTHONDONTWRITEBYTECODE=1; cd stranger/usb_power_delivery
+for m in resets up down; do echo "$m"; python3 sender.py "$m" --seed 71 && python3 ../kit/run_receive.py usb_power_delivery "$m.txt" "$m.json" --slow 220 | tail -4; done'
+    item_25: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/usb_power_delivery
+PYTHONPATH=../../sw python3 - <<'PY'
+from pathlib import Path
+import handin
+from pemu import assemble_file
+from sender import CODES, EOP
+p = assemble_file('pd.pasm')
+assert len(p)==128 and p.labels[\"pack\"]==64
+for nibble
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 1
+    item_10: Traceback (most recent call last): File "<stdin>", line 2, in <module> File "<sandbox>/sw/pemu/asm.py", line 512, in assemble_file return assemble(f.read()) ^^^^^^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", line 197, in assemble raise AsmError(f"line {lineno}: {exc}: '{text}'") from None pemu.asm.
+  session record times.txt:
+    start 2026-12-14T18:57:37Z
+    exit 0 2026-12-14T19:02:37Z ok
+  session record DONE:
+    ok; 0 reruns; 2026-12-14T19:02:37Z

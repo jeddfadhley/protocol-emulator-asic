@@ -1,0 +1,24 @@
+- V e r i l a t i o n   R e p o r t: Verilator 5.052 2026-09-05 rev conda-forge build 
+- Verilator: Built from 0.000 MB sources in 0 modules, into 0.000 MB in 0 C++ files needing 0.000 MB
+- Verilator: Walltime 0.002 s (elab=0.000, cvt=0.000, bld=0.000); cpu 0.002 s on 1 threads; allocated 5.281 MB
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:94   in _embed_init_python              Using Python 3.12.10 interpreter at ~/radioconda/bin/python3.12
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.052 2026-09-05
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797273486
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from ~/radioconda/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_stranger_rtl.test_stranger (1/1)
+     0.00ns WARNING  py.warnings                        <lab>/wt-xv-rehearsal/test/../stranger/judge.py:103: ResourceWarning: unclosed file <_io.TextIOWrapper name='<lab>/wt-xv-rehearsal/stranger/xvendor-a.txt' mode='r' encoding='UTF-8'>
+                                                          return [ln.split("#")[0].strip() for ln in open(path) if ln.split("#")[0].strip()]
+     0.00ns WARNING  py.warnings                        <lab>/wt-xv-rehearsal/test/../stranger/judge.py:103: ResourceWarning: unclosed file <_io.TextIOWrapper name='<lab>/wt-xv-rehearsal/stranger/xvendor-b.txt' mode='r' encoding='UTF-8'>
+                                                          return [ln.split("#")[0].strip() for ln in open(path) if ln.split("#")[0].strip()]
+87784490.00ns INFO     cocotb.tb                          stranger {"protocol": "wiegand-xv", "level": "rtl", "dir": "stranger", "seed": "wiegand-xv:dry-run", "clocks": 4389215, "wall_s": 385.0, "sim": "verilator", "cap": null, "capped": false, "crashed": null, "expected": 10, "decoded": 10, "warnings": 0, "verdict": "PASS", "lockstep": {"clocks_compared": 4389215, "reads_compared": 33, "match": true, "first_mismatch": null}, "vs_rtl": null}
+87784490.00ns INFO     cocotb.regression                  test_stranger_rtl.test_stranger passed
+87784490.00ns INFO     cocotb.regression                  *****************************************************************************************
+                                                          ** TEST                             STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          *****************************************************************************************
+                                                          ** test_stranger_rtl.test_stranger   PASS    87784490.00         392.04     223919.32  **
+                                                          *****************************************************************************************
+                                                          ** TESTS=1 PASS=1 FAIL=0 SKIP=0              87784490.00         392.04     223918.22  **
+                                                          *****************************************************************************************
+- :0: Verilog $finish

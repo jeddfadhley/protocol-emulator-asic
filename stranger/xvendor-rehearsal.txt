@@ -1,0 +1,3 @@
+# Cross-vendor round: the off-record dress rehearsal (XVENDOR-PREREG.md, "Dress rehearsal").
+# Not in pool.txt (excluded there: already done by PEMU). Never part of the result.
+wiegand

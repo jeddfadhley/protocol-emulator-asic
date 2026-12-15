@@ -1,0 +1,43 @@
+ok   corners: ['fast', 'slow'] (need >= 2)
+ok   signal pins: bits [16, 17] (uio 0-7 = bits 0-7; ui_in 0-3, 7 = bits 16-19, 23)
+ok   TASK.md one page: 53 lines, 5086 characters (at most 70, 5200)
+ok   selftest-1 messages: 12 messages (JSON round trip same), 12 expected texts, payload bits [17, 2, 3, 129, 33, 61]...
+ok   selftest-2 messages: 12 messages (JSON round trip same), 12 expected texts, payload bits [64, 3, 79, 33, 129, 2]...
+ok   selftest-3 messages: 12 messages (JSON round trip same), 12 expected texts, payload bits [2, 12, 6, 101, 33, 2]...
+ok   selftest-1 signal random shape: 84998 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal random (must PASS): 12 texts match
+ok   selftest-1 signal again shape: 88247 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal again (must PASS): 12 texts match
+ok   selftest-1 signal fast shape: 62180 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal fast (must PASS): 12 texts match
+ok   selftest-1 signal slow shape: 114270 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal slow (must PASS): 12 texts match
+ok   selftest-1 varied: two timing seeds give different signals
+ok   selftest-1 corners differ: every corner gives a different signal
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['IR TDI: 0110110011010111 (0x6cd7), 16 bits', 'DR TDI: 0 (0x0), 1 bits'] (0 vs 12 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['IR TDI: 0110110011010111 (0x6cd7), 16 bits', 'DR TDI: 0 (0x0), 1 bits'], want ['DR TDI: 100010011110011011100000110000111111001101111101111001110001110 (0x44f37061f9bef38e), 63 bits', 'IR TDI: 11 (0x3), 2 bits'] (12 vs 12 texts)
+ok   selftest-2 signal random shape: 92537 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal random (must PASS): 12 texts match
+ok   selftest-2 signal again shape: 91893 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal again (must PASS): 12 texts match
+ok   selftest-2 signal fast shape: 66620 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal fast (must PASS): 12 texts match
+ok   selftest-2 signal slow shape: 120930 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal slow (must PASS): 12 texts match
+ok   selftest-2 varied: two timing seeds give different signals
+ok   selftest-2 corners differ: every corner gives a different signal
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['DR TDI: 100010011110011011100000110000111111001101111101111001110001110 (0x44f37061f9bef38e), 63 bits', 'IR TDI: 11 (0x3), 2 bits'] (0 vs 12 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['DR TDI: 100010011110011011100000110000111111001101111101111001110001110 (0x44f37061f9bef38e), 63 bits', 'IR TDI: 11 (0x3), 2 bits'], want ['IR TDI: 0110110011010111 (0x6cd7), 16 bits', 'DR TDI: 0 (0x0), 1 bits'] (12 vs 12 texts)
+ok   selftest-3 signal random shape: 89368 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal random (must PASS): 12 texts match
+ok   selftest-3 signal again shape: 93253 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal again (must PASS): 12 texts match
+ok   selftest-3 signal fast shape: 66020 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal fast (must PASS): 12 texts match
+ok   selftest-3 signal slow shape: 120030 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal slow (must PASS): 12 texts match
+ok   selftest-3 varied: two timing seeds give different signals
+ok   selftest-3 corners differ: every corner gives a different signal
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['DR TDI: 1 (0x1), 1 bits', 'IR TDI: 00001111100 (0x7c), 11 bits'] (0 vs 12 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['DR TDI: 1 (0x1), 1 bits', 'IR TDI: 00001111100 (0x7c), 11 bits'], want ['IR TDI: 0110110011010111 (0x6cd7), 16 bits', 'DR TDI: 0 (0x0), 1 bits'] (12 vs 12 texts)
+SELFTEST OK

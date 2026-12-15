@@ -1,0 +1,49 @@
+ok   corners: ['fast', 'fast_short_low', 'slow'] (need >= 2)
+ok   signal pins: bits [16, 17] (uio 0-7 = bits 0-7; ui_in 0-3, 7 = bits 16-19, 23)
+ok   TASK.md one page: 66 lines, 5169 characters (at most 70, 5200)
+ok   selftest-1 messages: 14 messages (JSON round trip same), 14 expected texts, payload bits [72, 16, 48, 16, 136, 16]...
+ok   selftest-2 messages: 14 messages (JSON round trip same), 14 expected texts, payload bits [40, 136, 40, 16, 64, 16]...
+ok   selftest-3 messages: 13 messages (JSON round trip same), 13 expected texts, payload bits [24, 40, 48, 16, 24, 48]...
+ok   selftest-1 signal random shape: 76810 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal random (must PASS): 14 texts match
+ok   selftest-1 signal again shape: 75473 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal again (must PASS): 14 texts match
+ok   selftest-1 signal fast shape: 63966 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal fast (must PASS): 14 texts match
+ok   selftest-1 signal fast_short_low shape: 63966 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal fast_short_low (must PASS): 14 texts match
+ok   selftest-1 signal slow shape: 102684 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal slow (must PASS): 14 texts match
+ok   selftest-1 varied: two timing seeds give different signals
+ok   selftest-1 corners differ: every corner gives a different signal
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['LDS 0x6bc609a6 0xffffffff', 'LDCS reset 0x00'] (0 vs 14 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['LDS 0x6bc609a6 0xffffffff', 'LDCS reset 0x00'], want ['REPEAT 0x0000000f', 'LD *(ptr++) 0xf7 0xff 0xca 0x3e 0x15 0xff 0xef 0x68 0xfa 0x00 0x56 0xff 0xca 0x15 0x00 0x7b'] (14 vs 14 texts)
+ok   selftest-2 signal random shape: 97639 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal random (must PASS): 14 texts match
+ok   selftest-2 signal again shape: 84804 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal again (must PASS): 14 texts match
+ok   selftest-2 signal fast shape: 72113 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal fast (must PASS): 14 texts match
+ok   selftest-2 signal fast_short_low shape: 72113 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal fast_short_low (must PASS): 14 texts match
+ok   selftest-2 signal slow shape: 112629 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal slow (must PASS): 14 texts match
+ok   selftest-2 varied: two timing seeds give different signals
+ok   selftest-2 corners differ: every corner gives a different signal
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['REPEAT 0x0000000f', 'LD *(ptr++) 0xf7 0xff 0xca 0x3e 0x15 0xff 0xef 0x68 0xfa 0x00 0x56 0xff 0xca 0x15 0x00 0x7b'] (0 vs 14 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['REPEAT 0x0000000f', 'LD *(ptr++) 0xf7 0xff 0xca 0x3e 0x15 0xff 0xef 0x68 0xfa 0x00 0x56 0xff 0xca 0x15 0x00 0x7b'], want ['LDS 0x6bc609a6 0xffffffff', 'LDCS reset 0x00'] (14 vs 14 texts)
+ok   selftest-3 signal random shape: 78153 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal random (must PASS): 13 texts match
+ok   selftest-3 signal again shape: 78347 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal again (must PASS): 13 texts match
+ok   selftest-3 signal fast shape: 61713 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal fast (must PASS): 13 texts match
+ok   selftest-3 signal fast_short_low shape: 61713 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal fast_short_low (must PASS): 13 texts match
+ok   selftest-3 signal slow shape: 96717 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal slow (must PASS): 13 texts match
+ok   selftest-3 varied: two timing seeds give different signals
+ok   selftest-3 corners differ: every corner gives a different signal
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['REPEAT 0x0000', 'ST *(ptr) 0xffffffff'] (0 vs 13 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['REPEAT 0x0000', 'ST *(ptr) 0xffffffff'], want ['LDS 0x6bc609a6 0xffffffff', 'LDCS reset 0x00'] (13 vs 14 texts)
+SELFTEST OK

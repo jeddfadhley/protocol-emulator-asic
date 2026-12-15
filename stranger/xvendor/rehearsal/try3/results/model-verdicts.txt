@@ -1,0 +1,5 @@
+wiegand [verdict]: PASS  10/10 messages, signal ok, reads 31/376
+wiegand [fast]: PASS  10/10 messages, signal ok, reads 31/376
+wiegand [slow]: PASS  10/10 messages, signal ok, reads 31/376
+wiegand [fast_wide]: PASS  10/10 messages, signal ok, reads 31/376
+wiegand [slow_narrow]: PASS  10/10 messages, signal ok, reads 31/376

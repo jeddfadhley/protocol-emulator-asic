@@ -1,0 +1,50 @@
+[
+  {
+    "msg": {
+      "toggle": 0,
+      "address": 0,
+      "command": 0
+    },
+    "bits": 17
+  },
+  {
+    "msg": {
+      "toggle": 0,
+      "address": 0,
+      "command": 0
+    },
+    "bits": 17
+  },
+  {
+    "msg": {
+      "toggle": 1,
+      "address": 255,
+      "command": 255
+    },
+    "bits": 17
+  },
+  {
+    "msg": {
+      "toggle": 0,
+      "address": 170,
+      "command": 85
+    },
+    "bits": 17
+  },
+  {
+    "msg": {
+      "toggle": 1,
+      "address": 85,
+      "command": 170
+    },
+    "bits": 17
+  },
+  {
+    "msg": {
+      "toggle": 0,
+      "address": 128,
+      "command": 1
+    },
+    "bits": 17
+  }
+]
