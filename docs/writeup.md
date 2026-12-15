@@ -12,7 +12,7 @@ On a board built around a reprogrammable chip called an FPGA, Chronium ran **thr
 
 What about those late bits? For [17 of 48 programs that drive pins](ni-all2-results.md), a proof shows that changing the data can’t shift the timing of a write.
 
-[Judges, start here](judges.md) for a ten-minute tour of the evidence and its [limits](#limits).
+The [submission summary](judges.md) gives the evidence in five minutes, and the [limits](#limits) are below.
 
 ![Two panels, each sending the bytes 0x55 and 0x0F. Top, a transmitter that tests each bit and branches: its edges land up to 400 ns after the dashed tick lines, depending on the data. Bottom, the shipped Chronium transmitter: with the second byte 6 edges vanish and none moves. Both traces come from the chip's Python model, and the top program was written for this comparison, not shipped](figures/wu-claim.svg)
 
