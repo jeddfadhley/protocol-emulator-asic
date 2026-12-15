@@ -1,6 +1,6 @@
 # Invented-protocols round: model verdicts
 
-Claude 27 of 30 pass, GPT 23 of 30 pass (model; the RTL column comes from the CI run).
+Claude 27 of 30 pass, GPT 23 of 30 pass (model verdicts; the RTL rerun of all 60 hand-ins is in rtl-verdicts.txt).
 
 | protocol | family | direction | Claude (model) | GPT (model) |
 |---|---|---|---|---|

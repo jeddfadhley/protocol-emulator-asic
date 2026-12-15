@@ -949,7 +949,7 @@ def table():
     tot = {k: sum(1 for h in v if h.endswith(k)) for k in ("-claude", "-gpt")}
     text = ["# Invented-protocols round: model verdicts", "",
             f"Claude {n['-claude']} of {tot['-claude']} pass, GPT {n['-gpt']} of {tot['-gpt']} pass "
-            "(model; the RTL column comes from the CI run).", ""] + rows + [
+            "(model verdicts; the RTL rerun of all 60 hand-ins is in rtl-verdicts.txt).", ""] + rows + [
         "", "## Shared misses (both vendors missed a full pass on the same protocol)", "",
         "A miss is any grade other than PASS, including pass with host help; it is not an outright "
         "fail. The pre-registration calls this table the shared-failure table. A shared miss is "
