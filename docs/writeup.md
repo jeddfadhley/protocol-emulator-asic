@@ -24,6 +24,8 @@ Each instruction takes a fixed time plus any wait. If branches and waits ignore 
 
 To test flexibility, fresh AI agents wrote transmitters for protocols and measurements new to Chronium. On the Python model, 49 of 50 sigrok decoders accepted their waveforms after retries. The agents could read the decoder source. Agents without it later wrote receivers for 8 drawn protocols. All 8 passed.
 
+**Latest results, 14–15 December.** In [Round 5](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/ROUND5-RESULTS.md), 65 of 68 blind transmitters passed every judge. Programs for [64 real-world protocols](protocol-coverage.md) have passed on the RTL. [Later rounds](verification.md#later-rounds) cover another vendor’s agents and invented protocols. One engine’s [live reload](../test/board/declarations/2026-12-14-swap3.md#simulation-evidence-before-the-run) was replayed on the RTL.
+
 ## How it works
 
 A host loads programs over SPI. The three engines share pins and can run different protocols simultaneously. Each holds 512 instructions.
@@ -77,11 +79,13 @@ python3 -m pemu.asm --timing programs/uart_tx.pasm
 
 On a Basys 3 FPGA, Chronium [exchanged data with real devices](#what-it-does-not-do) over all nine protocols. All nine run in simulation. The chip awaits fabrication.
 
-![Nine tiles, one per protocol in the brief, each showing a real device. UART, transmit, receive, with XIAO RP2040, CP2102 at 115,741, 231,481, 1,562,500 Bd: XIAO received 1 MiB intact per rate. Chronium received 1 MiB intact from CP2102 at each lower rate, after 3 host-link faults. Receive FAIL at 1,562,500 Bd. 14 December runs in order: harness fault, harness fault, harness fault, pass. Timing tool: Transmit. SPI, controller, device, with Pico at Controller settings 250 kHz, 1.042 and 3.125 MHz. Device 1 MHz: Device passed first time. Controller passed on rerun 2 after a Pico reset fix. 14 December runs in order: harness fault, FAIL, pass, pass. Timing tool: Controller. I²C, controller, with SGTL5000, RP2040 at 100 kHz: Both answered. Timing tool: No. USB, keyboard, with One Mac at Low speed: Typed in two runs. Host chose descriptors. Timing tool: No. Ethernet, transmit, receive, with XIAO at 10 Mbit/s: lwIP answered 10/10 pings. Timing tool: No. JTAG, host, with ESP32 at 1.042 MHz: Long scans failed BYPASS. Split scans passed on rerun 1, after an unwired FAIL. 14 December runs in order: pass, FAIL, FAIL, FAIL, pass. Timing tool: No. SWD, host, with RP2040 at 1.042 MHz: Read port IDs and one boot ROM word. 14 December runs in order: pass. Timing tool: No. PS/2, host, both ways, with PIC24 bridge at Bridge clock: Scan codes and commands passed on rerun 2, after a harness fault and a typo. 14 December runs in order: harness fault, FAIL, pass. Timing tool: No. CAN, transmit, receive, with Teensy FlexCAN at Transmit 250 and 500 kbit/s, 1 Mbit/s. Receive 500 kbit/s: Transmit passed on rerun 3 after wiring fixes. Receive passed with a third sender, after two frame-order FAILs. 14 December runs in order: FAIL, FAIL, FAIL, pass, FAIL, FAIL, pass, pass, pass. Timing tool: No.](figures/wu-nine-real.svg)
+![Nine tiles, one per protocol in the brief, each with its peer device, a one-line result and one square per 14 December run of record. UART, XIAO RP2040 and CP2102: transmit passed at all 3 rates; receive passed at the 2 lower rates and FAILed at 1.56 MBd; runs: harness fault, harness fault, harness fault, pass (two host-link timeouts and one board unplugged from USB). SPI, Pico: controller FAIL, then passed on rerun 2; harness fault, FAIL, pass, pass. I²C, SGTL5000 and RP2040: both devices answered (10 Dec). USB, a Mac: typed into a Mac (10 Dec). Ethernet, XIAO: lwIP answered 10 of 10 pings (10 Dec). JTAG, ESP32: passed once scans were split; pass, FAIL, FAIL, FAIL, pass. SWD, RP2040: port IDs and a boot ROM word, first run; pass. PS/2, PIC24 bridge: FAIL (typo, LED errors), passed on rerun 2; harness fault, FAIL, pass. CAN, Teensy FlexCAN and TI C2000: transmit FAIL, then passed; receive passed from a Teensy and from a C2000; FAIL, FAIL, FAIL, pass, FAIL, FAIL, pass, pass, pass.](figures/wu-nine-real.svg)
 
 Full table with evidence links: [bench page](https://jeddfadhley.github.io/protocol-emulator-asic/bench.html) · [lab record](lab-2026-12-14.md)
 
 Chronium did not write target memory over JTAG or SWD.
+
+PS/2’s result of record is a [FAIL](lab-2026-12-14.md#row-7-usb-keyboard-through-the-pic24-bridge). The first rerun had a typo and an unexplained LED fault. The second rerun passed.
 
 “No” means the tool cannot rule out data moving an edge. It [shows where](timing-table.md) in each of the 31 flagged programs.
 
@@ -178,8 +182,8 @@ A scope can catch a late edge. It can’t try every message.
 ## What the checks caught
 
 - In gate-level simulation a pin fell as reset released it, prompting an [RTL fix](verification.md#3-two-bugs-found-by-verification).
-- On the board, WS2812 decoded correctly despite violating the datasheet. The firmware was retimed ([first](https://github.com/jeddfadhley/protocol-emulator-asic/commit/d41a6622), [then](https://github.com/jeddfadhley/protocol-emulator-asic/commit/e6facf3d)) and later [given equal 11-tick bits](https://github.com/jeddfadhley/protocol-emulator-asic/commit/97810b8c). That broke the proof, exposing a [test harness](https://github.com/jeddfadhley/protocol-emulator-asic/commit/64a7360e) that still expected the old timing. The original verdict stays FAIL.
-- At 1,562,500 Bd the UART receiver saw 4 stray bytes and 1 overflow. The cause remains unknown. A later [paced test](../test/board/2026-12-11-uart-debugprobe-paced-57870/README.md) passed at 57,870 Bd.
+- On the board, WS2812 decoded correctly despite violating the datasheet. The firmware was retimed ([first](https://github.com/jeddfadhley/protocol-emulator-asic/commit/d41a6622), [then](https://github.com/jeddfadhley/protocol-emulator-asic/commit/e6facf3d)) and later [given equal 11-tick bits](https://github.com/jeddfadhley/protocol-emulator-asic/commit/97810b8c). That broke the proof, exposing a [test harness](https://github.com/jeddfadhley/protocol-emulator-asic/commit/64a7360e) that still expected the old timing. The original verdict stays FAIL. On 14 December the shipped program’s [board timing](../test/board/2026-12-14-lab/swap3/README.md) fell inside the WS2812B V5 windows, with no LED attached.
+- At 1,562,500 Bd the UART receiver saw 4 stray bytes and 1 overflow. The likely cause is input glitches on an unpulled receive pin, [reproduced in the model](uart-rx-limits.md#stray-bytes-at-1562500-bd), not proven. A later [paced test](../test/board/2026-12-11-uart-debugprobe-paced-57870/README.md) passed at 57,870 Bd.
 
 On 9–10 December, [4 of the 13 published board records](../test/board/README.md) were FAILs, one a deliberate negative test.
 
@@ -203,8 +207,8 @@ A fourth engine failed to route in two trials despite the spare area.
 
 - **The timing tool remains unproved.** Checks proved [9 of 17](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48915501079) qualifying programs end to end. The other 8 were inconclusive. Fixed schedules can still violate timing limits.
 - **The proof stops at the pad.** It leaves out pad delay, glitches, the SPI MISO pin and the memories. Its ruler starts when the program takes its byte, and the host decides when.
-- **The new-protocol tests are narrow.** Transmitter agents could read each decoder's source. Receivers ran only in simulation, on signals my agents generated, checked only by sigrok.
-- **Board tests were limited.** I didn’t log the scope command. CAN used an off-spec diode bus and custom Teensy firmware. For transmit the host calculated CRC and stuffed bits. Ethernet used two logic wires and host-built frames. A variant PS/2 bitstream rerouted two pins to the USB keyboard bridge.
+- **The new-protocol tests are narrow.** Transmitter agents could read each decoder's source. Receivers ran only in simulation, on the model and the RTL. My agents generated the hidden test signals, and sigrok checked those signals.
+- **Board tests were limited.** I didn’t log the scope command. CAN used an off-spec diode bus and custom Teensy firmware. A TI C2000 also sent chosen frames from its own CAN controller, and Chronium [received 24 of 24](lab-2026-12-14.md#can-receive-with-chosen-frames-from-a-ti-c2000). For transmit the host calculated CRC and stuffed bits. Ethernet used two logic wires and host-built frames. A variant PS/2 bitstream rerouted two pins to the USB keyboard bridge.
 - **Host tools changed.** The Mac retried seven RAM reads and split JTAG scans into eight-cycle commands.
 - **Only 50 MHz** passed every setup case tested. At 60 MHz, one slow-corner case [misses by 0.101 ns](signoff-extra.md).
 
