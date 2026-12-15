@@ -225,7 +225,11 @@ async def test_stranger(dut):
     cap = int(os.environ.get("STRANGER_CAP", "0") or 0)
     level = "gl" if gates else "rtl"
 
-    judge = _load(os.path.join(STRANGER, "judge.py"), "stranger_judge")
+    # STRANGER_JUDGE: the judge of the attempt's own round, checked out at
+    # that round's commit by stranger_rtl.py (round 4: R4_REF)
+    judge_path = os.environ.get("STRANGER_JUDGE") or os.path.join(STRANGER, "judge.py")
+    dut._log.info(f"judge: {judge_path}")
+    judge = _load(judge_path, "stranger_judge")
     att = _load(os.path.join(pdir, proto, "attempt.py"), f"attempt_{proto}")
     beacon = judge.beacon_for(proto)
     rng = random.Random(f"{proto}:{beacon}")

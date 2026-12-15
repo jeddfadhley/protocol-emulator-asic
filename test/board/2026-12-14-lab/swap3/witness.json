@@ -1,0 +1,275 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "swap3: three protocols at once, engine 2 swapped live",
+ "summary": "Engine 0 UART and engine 1 SPI from DMA rings; engine 2 WS2812 swapped to I2C and back 20 times with CTRL2/BANK/DMA2/FLUSH2/IMEM_SEL=4/RESTART2 only. Verdict by the GO rule (test/board/declarations/DRAFT-swap3.md).",
+ "folder": "test/board/swap3",
+ "ledger": {
+  "date": "2026-12-14",
+  "board": "Digilent Basys 3",
+  "bitstream": {
+   "file": "pemu_basys3.bit",
+   "sha256": "350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f"
+  },
+  "checker_firmware": {
+   "file": "swap3_checker.uf2",
+   "sha256": "2e7dbca44a5b051df166325a8e5b2e7a9da92fa7eebc614a30867f1caec399b6"
+  },
+  "host_tool_commit": "b8ab382a9b55c30169b0cad28aa2f76c886a2475 (tree not clean)",
+  "link": {
+   "port": "/dev/cu.usbserial-210183BFCE3D1",
+   "writes": 2029,
+   "reads": 195
+  },
+  "control": null
+ },
+ "commands": [
+  "cd sw",
+  "python3 -m pemu.swap3 --port /dev/cu.usbserial-210183BFCE3D1 --checker /dev/cu.usbmodem101 --bit <pemu_basys3.bit> --uf2 <swap3_checker.uf2> --out ../test/board/2026-12-14-lab/swap3"
+ ],
+ "captures": [],
+ "limits": [
+  {
+   "param": "UART sequence gaps",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "GO rule",
+   "measure": {
+    "kind": "json_values",
+    "file": "checker.json",
+    "path": [
+     "uart",
+     "seq_err"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "UART framing errors",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "GO rule",
+   "measure": {
+    "kind": "json_values",
+    "file": "checker.json",
+    "path": [
+     "uart",
+     "framing"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "UART interval max deviation from mean",
+   "lo": 0,
+   "hi": 2,
+   "unit": "5 ns cycles",
+   "source": "GO rule: 1 PIO sample",
+   "measure": {
+    "kind": "json_values",
+    "file": "checker.json",
+    "path": [
+     "uart",
+     "iv_dev"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 2.0,
+    "max": 2.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "SCK period max deviation from mean",
+   "lo": 0,
+   "hi": 2,
+   "unit": "5 ns cycles",
+   "source": "GO rule: 1 PIO sample",
+   "measure": {
+    "kind": "json_values",
+    "file": "checker.json",
+    "path": [
+     "sck",
+     "iv_dev"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 2.0,
+    "max": 2.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "SPI word errors",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "GO rule",
+   "measure": {
+    "kind": "json_values",
+    "file": "checker.json",
+    "path": [
+     "spi",
+     "err"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "WS2812 T0H",
+   "lo": 220,
+   "hi": 380,
+   "unit": "ns",
+   "source": "WS2812B V5 datasheet",
+   "measure": {
+    "kind": "json_values",
+    "file": "checker.json",
+    "path": [
+     "ws",
+     "h0_ns"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 2,
+    "min": 355.0,
+    "max": 365.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "WS2812 T1H",
+   "lo": 580,
+   "hi": 1000,
+   "unit": "ns",
+   "source": "WS2812B V5 datasheet",
+   "measure": {
+    "kind": "json_values",
+    "file": "checker.json",
+    "path": [
+     "ws",
+     "h1_ns"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 2,
+    "min": 715.0,
+    "max": 725.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "WS2812 TL inside a phase",
+   "lo": 580,
+   "hi": 1000,
+   "unit": "ns",
+   "source": "WS2812B V5 datasheet",
+   "measure": {
+    "kind": "json_values",
+    "file": "checker.json",
+    "path": [
+     "ws",
+     "lo_ns"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 2,
+    "min": 590.0,
+    "max": 960.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "WS2812 byte errors",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "GO rule",
+   "measure": {
+    "kind": "json_values",
+    "file": "checker.json",
+    "path": [
+     "ws",
+     "byte_err"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "I2C target: wrong written bytes",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "GO rule",
+   "measure": {
+    "kind": "json_values",
+    "file": "checker.json",
+    "path": [
+     "i2c",
+     "wr_bad"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "GO (all checks)",
+   "lo": 1,
+   "hi": 1,
+   "unit": "",
+   "source": "GO rule",
+   "measure": {
+    "kind": "json_values",
+    "file": "verdict.json",
+    "path": [
+     "go"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "verdict": "PASS"
+  }
+ ],
+ "notes": [],
+ "verdict": "PASS"
+}

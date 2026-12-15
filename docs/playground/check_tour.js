@@ -34,6 +34,18 @@ out.data = { runs: ov.runs.length, edges: ov.count, ok: ov.ok, sameStart: ov.sam
   gridTicks: ov.times.map((t) => (t - ov.t0) / (ov.cpb / 8)), decoded: JSON.stringify(decoded) === JSON.stringify(bytes),
   distinctTraces: new Set(ov.runs.map((x) => x.edges.join(","))).size };
 
+// 2b: the overlay and the two-engine check run the editor's program and
+// settings, not the stock ones (review 14 Dec): a one-tick-shorter start bit
+// is seen, and divider 5 is honoured
+const edited = DATA.programs.uart_tx.replace("set pins, 0      [7]", "set pins, 0      [6]");
+const ovE = T.overlay([0x00, 0x55], 5, edited, Object.assign({}, T.uartExample().engines[0].cfg, { clkdiv: 5 }));
+out.dataEdited = { cpb: ovE.cpb, decoded: ovE.runs.map((x) => PL.decodeUart(x.trace, T.TX, ovE.cpb).map((f) => f.value)[0]),
+  edges: ovE.runs.map((x) => x.edges) };
+const ovS = T.overlay([0x00, 0x55], 5, DATA.programs.uart_tx, Object.assign({}, T.uartExample().engines[0].cfg, { clkdiv: 5 }));
+out.dataEdited.stockEdges = ovS.runs.map((x) => x.edges);
+const indE = T.independence("Hi", [edited, DATA.programs.spi_master], null);
+out.twoEdited = { same: indE.same, spi: indE.spi };
+
 // 3: speeds
 out.speed = [0, 3, 53, 433].map((div) => {
   const ex = T.uartExample({ div, text: "Hi" });

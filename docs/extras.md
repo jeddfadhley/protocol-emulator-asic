@@ -3,7 +3,7 @@
 Short entries for firmware that is not one of the front-page demos. Each links to its programs and tests.
 
 ## CAN bus receiver
-The firmware catalogue includes a CAN receiver that fits in 42 instructions (`can_rx_line`, using the line decoder; `can_rx` is 64 without it). It removes the extra bits inserted in the frame, checks the CRC and acknowledges a valid frame by driving the bus for one bit.
+The firmware catalogue includes a CAN receiver that fits in 45 instructions (`can_rx_line`, using the line decoder; `can_rx` is 64 without it). It removes the extra bits inserted in the frame, checks the CRC and acknowledges a valid frame by driving the bus for one bit.
 
 [Receiver tests](../sw/pemu/scenarios_ext.py#L413-L436) · [Receiver program](../sw/programs/can_rx.pasm)
 

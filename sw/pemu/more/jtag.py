@@ -176,15 +176,22 @@ class JtagHost:
     Tracks the TAP state itself (as every probe does), starting from
     "unknown" until reset() is called."""
 
-    def __init__(self, bench, engine=0):
-        self.b, self.e = bench, engine
+    def __init__(self, bench, engine=0, max_cycles=MAX_CYCLES):
+        """max_cycles: TCK cycles per firmware command (1..64). A command
+        longer than the FIFOs hold makes the engine wait for the host in the
+        middle of it (14 Dec, real ESP32: BYPASS bits wrong exactly at those
+        points); 8 keeps every command to one count word plus one data word
+        and one TDO word, so any wait falls between commands."""
+        assert 1 <= max_cycles <= MAX_CYCLES
+        self.b, self.e, self.max_cycles = bench, engine, max_cycles
         self.state = None
 
     async def cycles(self, tms, tdi):
         """Clock len(tms) TCK cycles; return the TDO bits sampled."""
         tdo = []
-        for i in range(0, len(tms), MAX_CYCLES):
-            tdo += await self._command(tms[i:i + MAX_CYCLES], tdi[i:i + MAX_CYCLES])
+        k = self.max_cycles
+        for i in range(0, len(tms), k):
+            tdo += await self._command(tms[i:i + k], tdi[i:i + k])
         for t in tms:
             if self.state is not None:
                 self.state = NEXT[self.state][t]

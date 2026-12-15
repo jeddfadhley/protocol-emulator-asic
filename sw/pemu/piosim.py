@@ -69,7 +69,7 @@ def assemble(text):
             if line.startswith(".side_set"):
                 raise NotImplementedError("side-set is not modelled")
             continue
-        m = re.match(r"^(\w+):\s*(.*)$", line)
+        m = re.match(r"^(?:public\s+)?(\w+):\s*(.*)$", line)
         if m:
             cur["labels"][m.group(1)] = len(cur["instrs"])
             line = m.group(2).strip()

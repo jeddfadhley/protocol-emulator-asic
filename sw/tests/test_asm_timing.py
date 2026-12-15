@@ -195,3 +195,23 @@ def test_shipped_program_matches_model(path):
             assert st["mismatches"] == 0, st["bad"]
         if EXPECTED_FLAGGED is not None:
             assert res.flagged == (prog.name in EXPECTED_FLAGGED), res.flags
+
+
+# Programs in sw/programs/added (written after the counted runs, not among
+# the 72): the same check, with the flag read against each program.
+ADDED_FLAGGED = {
+    "can_bridge_rx": True,     # as can_rx_line: received bits decide the frame
+    "uart_tx_bridge": True,    # the status word (high byte not 0) ends the record and waits for the next flag
+}
+
+
+@pytest.mark.parametrize("name", sorted(ADDED_FLAGGED))
+def test_added_bridge_program_matches_model(name):
+    prog = load_shipped(os.path.join(os.path.dirname(__file__), "..", "programs", "added", name + ".pasm"))
+    for cfg in shipped_cfgs(prog.name):
+        res = analyse(prog, cfg)
+        assert res.complete, res.warnings
+        for seed in range(2):
+            st = cross_check(prog, cfg, res, seed=seed, ticks=8000)
+            assert st["mismatches"] == 0, st["bad"]
+        assert res.flagged == ADDED_FLAGGED[name], res.flags

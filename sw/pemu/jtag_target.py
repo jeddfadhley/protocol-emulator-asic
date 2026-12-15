@@ -45,6 +45,7 @@ from .xray_cli import BoardBench
 TCK, TMS, TDI = 8, 9, 10          # JB1, JB2, JB3 (uo_out[0..2])
 TDO_IN = 9                        # JC1 (ui_in[1])
 MAX_TAPS = 8
+SCAN_CHUNK = 8    # TCK cycles per engine command: no mid-command FIFO wait (see JtagHost)
 STM32F103 = (0x3BA00477, 0x16410041)   # Cortex-M3 JTAG-DP; boundary scan (medium density, rev)
 DEFAULT_EXPECT = ()                # GO on the IDCODE structure; --expect adds exact checks
 JEDEC_NOTE = {0x3BA00477: "ARM Cortex-M3 JTAG-DP r1p1 (STM32F1)", 0x4BA00477: "ARM Cortex-M4 JTAG-DP",
@@ -131,7 +132,7 @@ def run(link, out, argv=None, a=None, expect=DEFAULT_EXPECT, khz=1000, seed=None
     cfg = EngineConfig(clkdiv=div, out_base=TMS, out_count=2, side_base=TCK, in_base=tdo,
                        out_right=True, in_right=True, autopull=True, autopush=True)
     b = BoardBench(chip)
-    host = JtagHost(b)
+    host = JtagHost(b, max_cycles=SCAN_CHUNK)
 
     async def go():
         await b.write(A_CTRL, 0)

@@ -70,7 +70,7 @@ instructions are anchors (`--config`).
 | [autobaud](#autobaud) | PULL_THRESH 8 | 2 | 0 | no output pins | 0 / 0 / 0 |
 | [bert_rx](#bert_rx) | CRC_IN | 1 | 0 | no output pins | 0 / 0 / 0 |
 | [can_rx](#can_rx) | PULL_THRESH 4, PUSH_THRESH 14, CRC_IN | 3 | 3 | yes: line 44, 59, 62, 63 and 7 more | 5095 / 3 / 0 |
-| [can_rx_line](#can_rx_line) | autopush at 16, CRC_IN | 5 | 4 | yes: line 25, 32, 44, 46 and 1 more | 785 / 3 / 0 |
+| [can_rx_line](#can_rx_line) | autopush at 16, CRC_IN | 5 | 4 | yes: line 31, 38, 44, 53 and 2 more | 785 / 3 / 0 |
 | [can_tx](#can_tx) | autopull at 16 | 5 | 3 | yes: line 32, 33, 39, 40 and 3 more | 3 / 3 / 0 |
 | [conductor](#conductor) | defaults | 1 | 0 | no output pins | 0 / 0 / 0 |
 | [dac](#dac) | autopull at 16 | 1 | 2 | no | 7313 / 2110 / 0 |
@@ -108,7 +108,7 @@ instructions are anchors (`--config`).
 | [ps2_host](#ps2_host) | defaults | 5 | 13 | yes: line 28, 29, 33, 34 and 5 more | 824 / 477 / 0 |
 | [pulse_bits (autopush at 16)](#pulse_bits) | autopush at 16 | 4 | 0 | no output pins | 0 / 0 / 0 |
 | [pulse_bits (autopush at 8)](#pulse_bits) | autopush at 8 | 4 | 0 | no output pins | 0 / 0 / 0 |
-| [qspi_read](#qspi_read) | autopull at 16, autopush at 16 | 2 | 25 | yes: line 27, 33, 36 | 13737 / 13417 / 0 |
+| [qspi_read](#qspi_read) | autopull at 16, autopush at 16 | 2 | 25 | yes: line 29, 35, 38 | 13737 / 13417 / 0 |
 | [quadrature](#quadrature) | defaults | 4 | 0 | no output pins | 0 / 0 / 0 |
 | [record](#record) | autopush at 16 | 2 | 0 | no output pins | 0 / 0 / 0 |
 | [reflex](#reflex) | defaults | 2 | 3 | no | 4334 / 4331 / 0 |
@@ -118,7 +118,7 @@ instructions are anchors (`--config`).
 | [sd_cmd](#sd_cmd) | CRC_OUT | 1 | 23 | no | 13604 / 9666 / 0 |
 | [sent_rx](#sent_rx) | autopush at 16 | 2 | 0 | no output pins | 0 / 0 / 0 |
 | [smbus_pec](#smbus_pec) | CRC_IN | 3 | 58 | yes: line 26, 33, 40, 44 and 3 more | 9248 / 4487 / 0 |
-| [spi_device](#spi_device) | autopush at 8 | 4 | 5 | yes: line 19, 26, 27, 34 and 1 more | 7610 / 5061 / 0 |
+| [spi_device](#spi_device) | PUSH_THRESH 8 | 3 | 5 | yes: line 27, 34, 35, 43 and 1 more | 7610 / 5061 / 0 |
 | [spi_fast](#spi_fast) | autopull at 16 | 1 | 4 | no | 14655 / 14318 / 0 |
 | [spi_master](#spi_master) | autopull at 8, autopush at 8 | 2 | 7 | no | 15846 / 8583 / 0 |
 | [swd](#swd) | autopull at 16, autopush at 16 | 4 | 20 | yes: line 33, 37, 44 | 9025 / 7812 / 0 |
@@ -236,52 +236,53 @@ instructions are anchors (`--config`).
 <details id="can_rx_line"><summary><b>can_rx_line</b>: data can move a write</summary>
 
 ```
-; timing: can_rx_line (42 words; config: autopush at 16, CRC_IN)
+; timing: can_rx_line (45 words; config: autopush at 16, CRC_IN)
 ; after restart (first tick = 0):
-;   line   18 set pins, 1                      SET pins (value): tick 0
-;   line   19 wait 1 pin 0                     waits for pin IN_BASE+0 = 1: from tick 1
-; after `wait 1 pin 0` (line 19) completes:
-;   line   20 wait 0 pin 0                     waits for pin IN_BASE+0 = 0: from tick 1
-; after `wait any edge 1` (line 31) completes:
-;   line   31 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 4
-;   line   43 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 11
-;   line   53 in x, 16                         waits for RX FIFO space (autopush): from tick 4
-; after `wait 0 pin 0` (line 20) completes:
-;   line   24 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 3
-; after `wait any edge 1` (line 43) completes:
-;   line   43 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 4
-;   line   45 in pins, 1                       waits for RX FIFO space (autopush): from tick 2
-;   line   53 in x, 16                         waits for RX FIFO space (autopush): from tick 4, 9
-;   line   56 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 7
-; after `in pins, 1` (line 45) completes:
-;   line   43 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 2
-;   line   53 in x, 16                         waits for RX FIFO space (autopush): from tick 7
-;   line   56 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 5
-; after `in x, 16` (line 53) completes:
-;   line   64 wait 1 pin 2                     waits for pin IN_BASE+2 = 1: from tick 2
-; after `wait any edge 1` (line 56) completes:
-;   line   58 set pins, 0             [31]     SET pins (value): tick 7
-;   line   60 set pins, 1                      SET pins (value): tick 56
-;   line   62 in x, 16                         waits for RX FIFO space (autopush): from tick 58
+;   line   24 set pins, 1                      SET pins (value): tick 0
+;   line   25 wait 1 pin 0                     waits for pin IN_BASE+0 = 1: from tick 1
+; after `wait 1 pin 0` (line 25) completes:
+;   line   26 wait 0 pin 0                     waits for pin IN_BASE+0 = 0: from tick 1
+; after `wait any edge 1` (line 37) completes:
+;   line   37 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 4
+;   line   52 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 14
+;   line   62 in x, 16                         waits for RX FIFO space (autopush): from tick 4
+; after `wait 0 pin 0` (line 26) completes:
+;   line   30 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 3
+; after `wait any edge 1` (line 52) completes:
+;   line   52 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 4
+;   line   54 in pins, 1                       waits for RX FIFO space (autopush): from tick 2
+;   line   62 in x, 16                         waits for RX FIFO space (autopush): from tick 4, 9
+;   line   65 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 7
+; after `in pins, 1` (line 54) completes:
+;   line   52 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 2
+;   line   62 in x, 16                         waits for RX FIFO space (autopush): from tick 7
+;   line   65 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 5
 ; after `in x, 16` (line 62) completes:
-;   line   64 wait 1 pin 2                     waits for pin IN_BASE+2 = 1: from tick 1
-; after `wait 1 pin 2` (line 64) completes:
-;   line   18 set pins, 1                      SET pins (value): tick 2
-;   line   19 wait 1 pin 0                     waits for pin IN_BASE+0 = 1: from tick 3
-; after `wait any edge 1` (line 24) completes:
-;   line   24 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 4
-;   line   26 in pins, 1                       waits for RX FIFO space (autopush): from tick 2
-;   line   31 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 6
-;   line   64 wait 1 pin 2                     waits for pin IN_BASE+2 = 1: from tick 2
-; after `in pins, 1` (line 26) completes:
-;   line   24 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 2
-;   line   31 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 4
+;   line   73 wait 1 pin 2                     waits for pin IN_BASE+2 = 1: from tick 2
+; after `wait any edge 1` (line 65) completes:
+;   line   67 set pins, 0             [31]     SET pins (value): tick 7
+;   line   69 set pins, 1                      SET pins (value): tick 56
+;   line   71 in x, 16                         waits for RX FIFO space (autopush): from tick 58
+; after `in x, 16` (line 71) completes:
+;   line   73 wait 1 pin 2                     waits for pin IN_BASE+2 = 1: from tick 1
+; after `wait 1 pin 2` (line 73) completes:
+;   line   24 set pins, 1                      SET pins (value): tick 2
+;   line   25 wait 1 pin 0                     waits for pin IN_BASE+0 = 1: from tick 3
+; after `wait any edge 1` (line 30) completes:
+;   line   30 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 4
+;   line   32 in pins, 1                       waits for RX FIFO space (autopush): from tick 2
+;   line   37 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 6
+;   line   73 wait 1 pin 2                     waits for pin IN_BASE+2 = 1: from tick 2
+; after `in pins, 1` (line 32) completes:
+;   line   30 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 2
+;   line   37 wait any edge 1                  waits for any edge on pin IN_BASE+1: from tick 4
 ; DATA CAN MOVE A PIN WRITE OR AN EVENT:
-;   line 49 `jmp !x, good` decides on X: the copies reach their next wait on different ticks (one at `wait any edge 1`, line 56)
-;   line 32 `jmp pin, error` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `in x, 16`, line 53)
-;   line 25 `jmp pin, idle` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait 1 pin 2`, line 64)
-;   line 46 `jmp x--, body` decides on X: one copy pushes to the RX FIFO, the other changes none on the same tick
-;   line 44 `jmp pin, error` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `in pins, 1`, line 45)
+;   line 58 `jmp !x, good` decides on X: the copies reach their next wait on different ticks (one at `wait any edge 1`, line 65)
+;   line 38 `jmp pin, error` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `in x, 16`, line 62)
+;   line 31 `jmp pin, idle` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `wait 1 pin 2`, line 73)
+;   line 55 `jmp x--, body` decides on X: one copy pushes to the RX FIFO, the other changes none on the same tick
+;   line 53 `jmp pin, error` decides on input pin JMP_PIN: the copies reach their next wait on different ticks (one at `in pins, 1`, line 54)
+;   line 44 `skip x<y` decides on X and Y: one copy pushes to the RX FIFO, the other changes none on the same tick
 ```
 </details>
 
@@ -1508,58 +1509,58 @@ instructions are anchors (`--config`).
 ```
 ; timing: qspi_read (13 words; config: autopull at 16, autopush at 16)
 ; after restart (first tick = 0):
-;   line   23 out x, 16           side 0       side-set pins (value): tick 0
-;   line   23 out x, 16           side 0       waits for TX FIFO word (autopull): from tick 0
-; after `out x, 16           side 0` (line 23) completes:
-;   line   24 set pindirs, 1      side 0       side-set pins (value), SET pins (direction): tick 1
-;   line   26 out pins, 1         side 0       side-set pins (value): tick 2
-;   line   26 out pins, 1         side 0       waits for TX FIFO word (autopull): from tick 2
-; after `in pins, 4          side 0 [1]` (line 37) completes:
-;   line   23 out x, 16           side 0       side-set pins (value): tick 3
-;   line   38 in pins, 4          side 0       side-set pins (value): tick 2
-;   line   23 out x, 16           side 0       waits for TX FIFO word (autopull): from tick 3
-; after `in pins, 4          side 0` (line 38) completes:
-;   line   23 out x, 16           side 0       side-set pins (value): tick 1
-;   line   23 out x, 16           side 0       waits for TX FIFO word (autopull): from tick 1
-; after `out pins, 1         side 0` (line 26) completes:
-;   line   26 out pins, 1         side 0       OUT pins (value) (as it completes): tick 0
-;   line   26 out pins, 1         side 0       side-set pins (value), OUT pins (value): tick 2 + 2k (k = 0..15)
-;   line   27 jmp x--, single     side 1       side-set pins (value): tick 1 + 2k (k = 0..15)
-;   line   28 out x, 16           side 0       side-set pins (value): tick 2 + 2k (k = 0..15)
-;   line   29 out y, 16           side 0       side-set pins (value): tick 3 + 2k (k = 0..14)
-;   line   26 out pins, 1         side 0       waits for TX FIFO word (autopull): from tick 32
-;   line   28 out x, 16           side 0       waits for TX FIFO word (autopull): from tick 32
-;   line   29 out y, 16           side 0       waits for TX FIFO word (autopull): from tick 3 + 2k (k = 0..14)
-; after `out x, 16           side 0` (line 28) completes:
-;   line   29 out y, 16           side 0       side-set pins (value): tick 1
-;   line   29 out y, 16           side 0       waits for TX FIFO word (autopull): from tick 1
-; after `out y, 16           side 0` (line 29) completes:
-;   line   23 out x, 16           side 0       side-set pins (value): tick 9 + 2k
-;   line   30 set pindirs, 0      side 0       side-set pins (value), SET pins (direction): tick 1
-;   line   32 nop                 side 1       side-set pins (value): tick 2 + 2k
-;   line   33 jmp x--, dummy      side 0       side-set pins (value): tick 3 + 2k
-;   line   35 in pins, 4          side 1       side-set pins (value): tick 4 + 2k
-;   line   36 jmp y--, quad       side 0       side-set pins (value): tick 5 + 2k
-;   line   37 in pins, 4          side 0 [1]   side-set pins (value): tick 6 + 2k
-;   line   38 in pins, 4          side 0       side-set pins (value): tick 8 + 2k
-;   line   23 out x, 16           side 0       waits for TX FIFO word (autopull): from tick 9 + 2k
-;   line   35 in pins, 4          side 1       waits for RX FIFO space (autopush): from tick 4 + 2k
-;   line   37 in pins, 4          side 0 [1]   waits for RX FIFO space (autopush): from tick 6 + 2k
-;   line   38 in pins, 4          side 0       waits for RX FIFO space (autopush): from tick 8 + 2k
-; after `in pins, 4          side 1` (line 35) completes:
-;   line   23 out x, 16           side 0       side-set pins (value): tick 5, 7
-;   line   35 in pins, 4          side 1       side-set pins (value): tick 2 + 2k (k = 0..3)
-;   line   36 jmp y--, quad       side 0       side-set pins (value): tick 1 + 2k (k = 0..3)
-;   line   37 in pins, 4          side 0 [1]   side-set pins (value): tick 2 + 2k (k = 0..3)
-;   line   38 in pins, 4          side 0       side-set pins (value): tick 4 + 2k (k = 0..2)
-;   line   23 out x, 16           side 0       waits for TX FIFO word (autopull): from tick 5, 7
-;   line   35 in pins, 4          side 1       waits for RX FIFO space (autopush): from tick 8
-;   line   37 in pins, 4          side 0 [1]   waits for RX FIFO space (autopush): from tick 8
-;   line   38 in pins, 4          side 0       waits for RX FIFO space (autopush): from tick 8
+;   line   25 out x, 16           side 0       side-set pins (value): tick 0
+;   line   25 out x, 16           side 0       waits for TX FIFO word (autopull): from tick 0
+; after `out x, 16           side 0` (line 25) completes:
+;   line   26 set pindirs, 1      side 0       side-set pins (value), SET pins (direction): tick 1
+;   line   28 out pins, 1         side 0       side-set pins (value): tick 2
+;   line   28 out pins, 1         side 0       waits for TX FIFO word (autopull): from tick 2
+; after `in pins, 4          side 0 [1]` (line 39) completes:
+;   line   25 out x, 16           side 0       side-set pins (value): tick 3
+;   line   40 in pins, 4          side 0       side-set pins (value): tick 2
+;   line   25 out x, 16           side 0       waits for TX FIFO word (autopull): from tick 3
+; after `in pins, 4          side 0` (line 40) completes:
+;   line   25 out x, 16           side 0       side-set pins (value): tick 1
+;   line   25 out x, 16           side 0       waits for TX FIFO word (autopull): from tick 1
+; after `out pins, 1         side 0` (line 28) completes:
+;   line   28 out pins, 1         side 0       OUT pins (value) (as it completes): tick 0
+;   line   28 out pins, 1         side 0       side-set pins (value), OUT pins (value): tick 2 + 2k (k = 0..15)
+;   line   29 jmp x--, single     side 1       side-set pins (value): tick 1 + 2k (k = 0..15)
+;   line   30 out x, 16           side 0       side-set pins (value): tick 2 + 2k (k = 0..15)
+;   line   31 out y, 16           side 0       side-set pins (value): tick 3 + 2k (k = 0..14)
+;   line   28 out pins, 1         side 0       waits for TX FIFO word (autopull): from tick 32
+;   line   30 out x, 16           side 0       waits for TX FIFO word (autopull): from tick 32
+;   line   31 out y, 16           side 0       waits for TX FIFO word (autopull): from tick 3 + 2k (k = 0..14)
+; after `out x, 16           side 0` (line 30) completes:
+;   line   31 out y, 16           side 0       side-set pins (value): tick 1
+;   line   31 out y, 16           side 0       waits for TX FIFO word (autopull): from tick 1
+; after `out y, 16           side 0` (line 31) completes:
+;   line   25 out x, 16           side 0       side-set pins (value): tick 9 + 2k
+;   line   32 set pindirs, 0      side 0       side-set pins (value), SET pins (direction): tick 1
+;   line   34 nop                 side 1       side-set pins (value): tick 2 + 2k
+;   line   35 jmp x--, dummy      side 0       side-set pins (value): tick 3 + 2k
+;   line   37 in pins, 4          side 1       side-set pins (value): tick 4 + 2k
+;   line   38 jmp y--, quad       side 0       side-set pins (value): tick 5 + 2k
+;   line   39 in pins, 4          side 0 [1]   side-set pins (value): tick 6 + 2k
+;   line   40 in pins, 4          side 0       side-set pins (value): tick 8 + 2k
+;   line   25 out x, 16           side 0       waits for TX FIFO word (autopull): from tick 9 + 2k
+;   line   37 in pins, 4          side 1       waits for RX FIFO space (autopush): from tick 4 + 2k
+;   line   39 in pins, 4          side 0 [1]   waits for RX FIFO space (autopush): from tick 6 + 2k
+;   line   40 in pins, 4          side 0       waits for RX FIFO space (autopush): from tick 8 + 2k
+; after `in pins, 4          side 1` (line 37) completes:
+;   line   25 out x, 16           side 0       side-set pins (value): tick 5, 7
+;   line   37 in pins, 4          side 1       side-set pins (value): tick 2 + 2k (k = 0..3)
+;   line   38 jmp y--, quad       side 0       side-set pins (value): tick 1 + 2k (k = 0..3)
+;   line   39 in pins, 4          side 0 [1]   side-set pins (value): tick 2 + 2k (k = 0..3)
+;   line   40 in pins, 4          side 0       side-set pins (value): tick 4 + 2k (k = 0..2)
+;   line   25 out x, 16           side 0       waits for TX FIFO word (autopull): from tick 5, 7
+;   line   37 in pins, 4          side 1       waits for RX FIFO space (autopush): from tick 8
+;   line   39 in pins, 4          side 0 [1]   waits for RX FIFO space (autopush): from tick 8
+;   line   40 in pins, 4          side 0       waits for RX FIFO space (autopush): from tick 8
 ; DATA CAN MOVE A PIN WRITE OR AN EVENT:
-;   line 33 `jmp x--, dummy      side 0` decides on X: with side-set, the copies run different instructions on the same tick (`in pins, 4          side 1` and `nop                 side 1`), so data chooses the side-set value written or when a pulse ends
-;   line 27 `jmp x--, single     side 1` decides on X: one copy writes side-set pins (value), the other side-set pins (value), OUT pins (value) on the same tick
-;   line 36 `jmp y--, quad       side 0` decides on Y: with side-set, the copies run different instructions on the same tick (`in pins, 4          side 0 [1]` and `in pins, 4          side 1`), so data chooses the side-set value written or when a pulse ends
+;   line 35 `jmp x--, dummy      side 0` decides on X: with side-set, the copies run different instructions on the same tick (`in pins, 4          side 1` and `nop                 side 1`), so data chooses the side-set value written or when a pulse ends
+;   line 29 `jmp x--, single     side 1` decides on X: one copy writes side-set pins (value), the other side-set pins (value), OUT pins (value) on the same tick
+;   line 38 `jmp y--, quad       side 0` decides on Y: with side-set, the copies run different instructions on the same tick (`in pins, 4          side 0 [1]` and `in pins, 4          side 1`), so data chooses the side-set value written or when a pulse ends
 ```
 </details>
 
@@ -1846,31 +1847,28 @@ instructions are anchors (`--config`).
 <details id="spi_device"><summary><b>spi_device</b>: data can move a write</summary>
 
 ```
-; timing: spi_device (19 words; config: autopush at 8)
+; timing: spi_device (20 words; config: PUSH_THRESH 8)
 ; after restart (first tick = 0):
-;   line   19 wait 0 pin 2                     waits for pin IN_BASE+2 = 0: from tick 0
-; after `wait 0 pin 2` (line 19) completes:
-;   line   20 set pindirs, 1                   SET pins (direction): tick 1
-;   line   23 out pins, 1                      OUT pins (value): tick 4
-;   line   26 wait 1 pin 1                     waits for pin IN_BASE+1 = 1 (or pin, armed by wake): from tick 6
-; after `wait 0 pin 1` (line 34) completes:
-;   line   36 out pins, 1                      OUT pins (value): tick 2
-;   line   39 set pindirs, 0                   SET pins (direction): tick 2
-;   line   19 wait 0 pin 2                     waits for pin IN_BASE+2 = 0: from tick 4
-;   line   26 wait 1 pin 1                     waits for pin IN_BASE+1 = 1 (or pin, armed by wake): from tick 5
-; after `wait 1 pin 1` (line 26) completes:
-;   line   39 set pindirs, 0                   SET pins (direction): tick 2
-;   line   19 wait 0 pin 2                     waits for pin IN_BASE+2 = 0: from tick 4
-;   line   28 in pins, 1                       waits for RX FIFO space (autopush): from tick 2
-;   line   34 wait 0 pin 1                     waits for pin IN_BASE+1 = 0 (or pin, armed by wake): from tick 5
-; after `in pins, 1` (line 28) completes:
-;   line   34 wait 0 pin 1                     waits for pin IN_BASE+1 = 0 (or pin, armed by wake): from tick 5
+;   line   27 wait 0 pin 2                     waits for pin IN_BASE+2 = 0: from tick 0
+; after `wait 0 pin 2` (line 27) completes:
+;   line   28 set pindirs, 1                   SET pins (direction): tick 1
+;   line   31 out pins, 1                      OUT pins (value): tick 4
+;   line   34 wait 1 pin 1                     waits for pin IN_BASE+1 = 1 (or pin, armed by wake): from tick 6
+; after `wait 0 pin 1` (line 43) completes:
+;   line   45 out pins, 1                      OUT pins (value): tick 2
+;   line   48 set pindirs, 0                   SET pins (direction): tick 2
+;   line   27 wait 0 pin 2                     waits for pin IN_BASE+2 = 0: from tick 4
+;   line   34 wait 1 pin 1                     waits for pin IN_BASE+1 = 1 (or pin, armed by wake): from tick 5
+; after `wait 1 pin 1` (line 34) completes:
+;   line   48 set pindirs, 0                   SET pins (direction): tick 2
+;   line   27 wait 0 pin 2                     waits for pin IN_BASE+2 = 0: from tick 4
+;   line   43 wait 0 pin 1                     waits for pin IN_BASE+1 = 0 (or pin, armed by wake): from tick 5, 8
 ; DATA CAN MOVE A PIN WRITE OR AN EVENT:
-;   line 19 `wait 0 pin 2` decides on pin 0, which the program also writes with data (line 23, `out pins, 1`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
-;   line 34 `wait 0 pin 1` decides on pin 0, which the program also writes with data (line 23, `out pins, 1`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
-;   line 26 `wait 1 pin 1` decides on pin 0, which the program also writes with data (line 23, `out pins, 1`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
-;   line 35 `jmp pin, deselected` decides on input pin JMP_PIN: one copy writes OUT pins (value), the other SET pins (direction) on the same tick
-;   line 27 `jmp pin, deselected` decides on input pin JMP_PIN: one copy writes nothing, the other SET pins (direction) on the same tick
+;   line 27 `wait 0 pin 2` decides on pin 0, which the program also writes with data (line 31, `out pins, 1`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 43 `wait 0 pin 1` decides on pin 0, which the program also writes with data (line 31, `out pins, 1`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 34 `wait 1 pin 1` decides on pin 0, which the program also writes with data (line 31, `out pins, 1`) (the pin map is not given, so the pass assumes they can be the same pin): the level the wait reads can follow that write (the pad reads its own output back; an open-drain bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks
+;   line 44 `jmp pin, deselected` decides on input pin JMP_PIN: one copy writes OUT pins (value), the other SET pins (direction) on the same tick
+;   line 35 `jmp pin, deselected` decides on input pin JMP_PIN: one copy writes nothing, the other SET pins (direction) on the same tick
 ```
 </details>
 
@@ -1879,13 +1877,13 @@ instructions are anchors (`--config`).
 ```
 ; timing: spi_fast (2 words; config: autopull at 16)
 ; after restart (first tick = 0):
-;   line   22 out pins, 1     side 0           side-set pins (value): tick 0
-;   line   22 out pins, 1     side 0           waits for TX FIFO word (autopull): from tick 0
-; after `out pins, 1     side 0` (line 22) completes:
-;   line   22 out pins, 1     side 0           OUT pins (value) (as it completes): tick 0
-;   line   22 out pins, 1     side 0           side-set pins (value), OUT pins (value): tick 2 + 2k (k = 0..15)
-;   line   23 in pins, 1      side 1           side-set pins (value): tick 1 + 2k (k = 0..15)
-;   line   22 out pins, 1     side 0           waits for TX FIFO word (autopull): from tick 32
+;   line   24 out pins, 1     side 0           side-set pins (value): tick 0
+;   line   24 out pins, 1     side 0           waits for TX FIFO word (autopull): from tick 0
+; after `out pins, 1     side 0` (line 24) completes:
+;   line   24 out pins, 1     side 0           OUT pins (value) (as it completes): tick 0
+;   line   24 out pins, 1     side 0           side-set pins (value), OUT pins (value): tick 2 + 2k (k = 0..15)
+;   line   25 in pins, 1      side 1           side-set pins (value): tick 1 + 2k (k = 0..15)
+;   line   24 out pins, 1     side 0           waits for TX FIFO word (autopull): from tick 32
 ; not flagged (autopull at 16): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens. Tested, not proved: docs/timing-soundness.md
 ```
 </details>

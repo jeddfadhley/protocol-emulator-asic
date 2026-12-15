@@ -407,7 +407,10 @@
   // ---------------------------------------------------------------- examples
 
   const bytesOf = (s) => [...s].map((ch) => ch.charCodeAt(0) & 0xff);
-  const UART_DIV = 3, UART_CPB = 8 * (UART_DIV + 1);
+  const UART_DIV = 3;
+  // Clocks per UART bit of engine e (8 ticks a bit) under the live engine
+  // settings, so a divider the visitor types (53: 115,200 baud) is honoured.
+  const uartCpb = (cfgs, e = 0) => 8 * (((cfgs && cfgs[e] && cfgs[e].clkdiv) ?? UART_DIV) + 1);
 
   const EXAMPLES = [
     {
@@ -421,12 +424,13 @@
       loopback: true, pinSet: 1 << 12, drain: [false, true],
       inputs: [{ id: "text", label: "Text to send", value: "Hi from Chronium!" }],
       setup: (h, inp) => h.send(0, bytesOf(inp.text)),
-      clocks: (inp) => (inp.text.length + 2) * 10 * UART_CPB,
+      // long enough for the slower of the sender and the receiver
+      clocks: (inp, cfgs) => (inp.text.length + 2) * 10 * Math.max(uartCpb(cfgs, 0), uartCpb(cfgs, 1)),
       expect: (inp) => inp.text,   // the page warns when engine 1 reads back anything else
       pins: [[12, "TX (pin 12)"]],
       note: "Engine 0 sends text as a UART, the format of every serial port. Each byte is a low start bit, 8 data bits (least significant first) and a high stop bit. Engine 1 reads it back through the on-chip loopback, so two programs talk with no wires. 32 clocks per bit (1.56 Mbaud) so the whole message fits on screen. On the board, CLKDIV 53 gives 115,200 baud.",
       decode(s) {
-        const frames = decodeUart(s.trace, 12, UART_CPB);
+        const frames = decodeUart(s.trace, 12, uartCpb(s.cfgs, 0));
         return {
           marks: frames.map((f) => ({ start: f.start, end: f.end, pin: 12, label: f.value >= 32 && f.value < 127 ? String.fromCharCode(f.value) : "0x" + f.value.toString(16), bad: !f.ok })),
           text: { label: "Engine 1 received", value: s.received[1].map((w) => String.fromCharCode(w & 0xff)).join("") },
@@ -598,7 +602,7 @@
     },
   ];
 
-  const api = { CLK_HZ, Session, Trace, EXAMPLES, DEFAULT_CFG, cfgOf, configWrites, decodeUart, decodeWs2812,
+  const api = { CLK_HZ, uartCpb, Session, Trace, EXAMPLES, DEFAULT_CFG, cfgOf, configWrites, decodeUart, decodeWs2812,
     decodeVga, decodeNotes, audioSamples, textPicture, emuPicture, pictureWords, wires, stateDigest };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PEMU_PLAY = api;

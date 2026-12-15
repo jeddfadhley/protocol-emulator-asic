@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from evidence_table import Report, Unavailable, junit, layout, lockstep, mutations, render
+from evidence_table import Report, Unavailable, junit, layout, lockstep, mutations, render, reproduce
 
 
 class EvidenceTests(unittest.TestCase):
@@ -79,6 +79,27 @@ class EvidenceTests(unittest.TestCase):
         self.write("matrix.json", [{"id": 0}, {"id": 0}])
         with self.assertRaisesRegex(Unavailable, "duplicate IDs"):
             mutations(self.root, "matrix")
+
+    def test_reproduce_summary_in_reproduce_py_format(self):
+        """The summary.txt that tools/reproduce.py writes (its header and
+        'Verification claims:' section) is read; a SKIP is not a pass."""
+        text = ("Chronium reproduce (full)\n\n"
+                "Check                     Result  Time    Reproduced here\n"
+                "------------------------  ------  ------  ----\n"
+                "Model, assembler and fw   PASS    1m 2s   900 passed\n"
+                "Lockstep co-simulation    SKIP    0s      needs iverilog\n\n"
+                "Verification claims:\n  REPRODUCED                      x\n\n"
+                "Total time 1m 2s. No stage failed.\n")
+        path = self.root / "summary.txt"
+        path.write_text(text)
+        value, ok = reproduce(path)
+        self.assertFalse(ok)
+        self.assertIn("1/2 stages passed", value)
+        path.write_text(text.replace("SKIP    0s      needs iverilog", "PASS    9s      ok"))
+        self.assertTrue(reproduce(path)[1])
+        path.write_text(text.replace("Chronium", "PEMU"))
+        with self.assertRaisesRegex(Unavailable, "summary missing"):
+            reproduce(path)
 
 
 if __name__ == "__main__":
