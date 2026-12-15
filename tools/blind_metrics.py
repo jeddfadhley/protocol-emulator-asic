@@ -13,10 +13,9 @@ No model session is started. The inputs are:
    self-tests: stranger/rx/<decoder>/selftest.txt (receive round, main) and
    stranger/r5/<decoder>/selftest.txt (Round 5, branch stranger-round5).
 2. Cost to a newcomer. The programmer sessions' transcripts: stranger/transcripts*/
-   (tests 1 and 2, the sweep, Rounds 3 and 4, the receive round, all on main), and,
-   when present on this machine, the Round 5 and cross-vendor phase A harness logs
-   (~/stranger-r5p-logs/<decoder>/transcript.jsonl, ~/stranger-xvp-a-logs/<decoder>/
-   transcript.codex.jsonl; the paths run_round5.sh and run_xvendor.sh write). `refresh`
+   (tests 1 and 2, the sweep, Rounds 3, 4 and 5, the receive round, all in the repository),
+   and, when present on this machine, the cross-vendor phase A harness logs
+   (~/stranger-xvp-a-logs/<decoder>/transcript.codex.jsonl; the path run_xvendor.sh writes). `refresh`
    writes one row per session to stranger/metrics/sessions.tsv; rounds whose logs are
    not on this machine keep their rows from the committed file.
 3. Real limits. A fixed list of quotes from NOTES.md files and results pages; `write`
@@ -51,10 +50,10 @@ REPO_ROUNDS = [
     ("round 3", "transcripts-round3", "*.jsonl"),
     ("round 4", "transcripts-round4", "*.jsonl"),
     ("receive", "transcripts-receive", "programmer-*.jsonl"),
+    ("round 5", "transcripts-round5", "programmer-*.jsonl"),
 ]
 # Rounds whose logs live only on the machine that ran them (paths from the round scripts).
 PRIVATE_ROUNDS = [
-    ("round 5", os.path.join(HOME, "stranger-r5p-logs"), "transcript.jsonl"),
     ("cross-vendor A", os.path.join(HOME, "stranger-xvp-a-logs"), "transcript.codex.jsonl"),
 ]
 ROUND_ORDER = ["test 1", "test 2", "sweep", "round 3", "round 4", "receive", "round 5",
@@ -525,8 +524,7 @@ def page():
             w(f"| {rnd} | no data | | | | | |")
             continue
         have.add(rnd)
-        where = {"round 5": "harness logs on the machine that ran it (`~/stranger-r5p-logs/`), not in the repo",
-                 "cross-vendor A": "harness logs on the machine that ran it (`~/stranger-xvp-a-logs/`), not in the repo"}
+        where = {"cross-vendor A": "harness logs on the machine that ran it (`~/stranger-xvp-a-logs/`), not in the repo"}
         src = where.get(rnd, "`" + os.path.dirname(rr[0]["source"]) + "/`")
         turns = med_range([r["turns"] for r in rr]) if rr[0]["turns"] != "" else "not comparable"
         w(f"| {rnd} | {len(rr)} | {med_range([r['runs'] for r in rr])} | {med_range([r['commands'] for r in rr])} | "
@@ -559,7 +557,7 @@ def page():
     w("Every session is counted, whatever its grade. Test 1 includes swim, which was not judged. "
       "The sweep includes the six attempts that were not counted. "
       "The cross-vendor round (GPT through Codex) is still being judged. Its row is cost only. "
-      "Round 5 and the cross-vendor round have no transcripts in the repository yet, so their rows "
+      "The cross-vendor round has no transcripts in the repository yet, so its rows "
       "can be recomputed only on the machine that holds the logs. "
       "Every round that wrote firmware has a row. Round 6 wrote none: it reran earlier hand-ins on a board.")
     w("")
