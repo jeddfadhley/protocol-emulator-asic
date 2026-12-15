@@ -168,3 +168,39 @@ relays agree.
   "added" file is the review itself. Section 4 says "ir_nec's notes" about
   a trial run that hit its time limit; it is ir_nec's final message in its
   transcript, not its NOTES.md.
+
+## 6. Judge 2 rerun after a harness fault, 15 Dec 2026 (written before the rerun is dispatched)
+
+- **Cancelled run.** sigrok.yaml run
+  [49386261810](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49386261810)
+  (commit `1e2ef45b`, dispatched 14 Dec 20:33Z) waited in the queue; its
+  `export` job started at 22:35:09Z and was cancelled at 04:35:25Z on 15 Dec
+  by GitHub's 6-hour cap on a hosted job. The `apt` and `source` jobs were
+  skipped. It gave no verdict for any decoder.
+- **Cause.** The export job regenerates, in one job, every
+  `stranger/*/attempt.py` on the branch (every earlier round's attempts as
+  well as Round 5's) and the independent checks at real speed. The 68 Round 5
+  hand-ins alone took about 3.0 hours on the Mac in judge 1 (ir_irmp 68
+  million clocks, cec, the IR decoders). A harness fault, not a verdict on any
+  hand-in.
+- **Rerun (coordinator's decision, a labelled rerun after a harness fault).**
+  sigrok.yaml gets `set=round5`. The judge is unchanged: the same export and
+  compare commands, decoders at the pinned commit, Ubuntu's sigrok-cli package
+  (apt) and sigrok-cli 0.7.2 with libsigrokdecode built at the pinned commit
+  (source), ir_irmp source build only with libirmp from the pinned source,
+  and the independent and stacked real-speed checks. Two things change:
+  1. The export runs as 8 jobs. Jobs s0-s5 each export the hand-ins that
+     [sigrok-shards.txt](results-round5/sigrok-shards.txt) lists for them:
+     the 67 hand-ins other than ir_irmp, balanced by judge 1's wall time.
+     Job `irmp` exports ir_irmp-r5. Job `indep` runs the independent and
+     stacked checks. The `apt` and `source` jobs take all the exported
+     traces and compare each suite. That makes 10 jobs.
+  2. Only the 68 `*-r5` hand-ins are exported, not the earlier rounds'
+     attempts.
+
+  The `irmp` job fetches the pinned decoder source before it builds
+  libirmp. In one job, the export before it had already fetched that
+  source.
+- **Result of record.** The rerun is judge 2's result of record. Every outcome,
+  FAIL included, is published in ROUND5-RESULTS.md. The headline rule is the
+  sealed one (judges 1 + 2 + 3 + 4, no host help, no breach).

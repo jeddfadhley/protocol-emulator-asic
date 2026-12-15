@@ -54,6 +54,11 @@ on:
         description: 'Run only the real-world receive job'
         type: boolean
         default: false
+      set:
+        description: 'all (one export job) or round5 (only the 68 *-r5 hand-ins, export split over jobs; stranger/results-round5/sigrok-shards.txt)'
+        type: choice
+        options: [all, round5]
+        default: all
   workflow_call:
     inputs:
       ref:
@@ -64,6 +69,15 @@ jobs:
   export:
     if: ${{ !inputs.realrx }}
     runs-on: ubuntu-24.04
+    # set=round5 (ROUND5-DEVIATIONS.md section 6): the same steps, split into
+    # jobs: s0-s5 export the hand-ins listed in sigrok-shards.txt, irmp exports
+    # ir_irmp-r5, indep the independent and stacked checks. Default: one job.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(inputs.set == 'round5' && '["s0","s1","s2","s3","s4","s5","irmp","indep"]' || '["all"]') }}
+    env:
+      SHARD: ${{ matrix.shard }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -82,19 +96,30 @@ jobs:
         # for a while: the stand-in called start() before metadata(), and the swim decoder,
         # which reads the samplerate in start(), crashed it. Fixed in sw/pemu/sigrok.py the
         # same day; a decoder that raises now fails only its own attempt, see judge.py.)
+        if: ${{ env.SHARD != 'irmp' }}
         run: |
+          if [ "$SHARD" = all ] || [ "$SHARD" = indep ]; then
           cd sw && python -m pemu.sigrok_cli export-independent --timing all ../out/independent
-          cd .. && python stranger/judge.py --export out/stranger \
+          cd ..
+          fi
+          if [ "$SHARD" = all ]; then
+          python stranger/judge.py --export out/stranger \
             $(for d in stranger/*/attempt.py; do basename $(dirname $d); done | grep -vx 'ir_irmp-r5') \
             || echo "::warning::some stranger attempts could not be loaded; they are FAIL and the rest are still judged"
+          elif [ "$SHARD" != indep ]; then
+          python stranger/judge.py --export out/stranger-$SHARD \
+            $(awk -v s="$SHARD" '$1 == s {$1 = ""; print}' stranger/results-round5/sigrok-shards.txt) \
+            || echo "::warning::some stranger attempts could not be loaded; they are FAIL and the rest are still judged"
+          fi
       - name: Round 5's ir_irmp hand-in, with libirmp built from the pinned source
         # As round 4 (branch stranger-round4): ir_irmp calls the IRMP C library
         # through ctypes, so it is exported apart, to out/stranger-irmp/, and
         # judged only by the source job (ROUND5-PREREG.md: "ir_irmp: source
         # build only, as in round 4"). Added 14 Dec (ROUND5-DEVIATIONS.md).
-        if: hashFiles('stranger/ir_irmp-r5/attempt.py') != ''
+        if: ${{ hashFiles('stranger/ir_irmp-r5/attempt.py') != '' && (env.SHARD == 'all' || env.SHARD == 'irmp') }}
         run: |
           sudo apt-get update && sudo apt-get install -y libglib2.0-dev
+          (cd sw && python -c "from pemu import sigrok; print(sigrok.decoders_dir())")   # the pinned source (in one job, the export above fetched it)
           mkdir -p $HOME/irmp
           cc -shared -O2 -fPIC -I$(python -c "import sysconfig; print(sysconfig.get_paths()['include'])") \
             $(pkg-config --cflags glib-2.0) -o $HOME/irmp/libirmp.so \
@@ -103,10 +128,11 @@ jobs:
           LD_LIBRARY_PATH=$HOME/irmp python stranger/judge.py --export out/stranger-irmp ir_irmp-r5 \
             || echo "::warning::the ir_irmp hand-in could not be exported; it is FAIL"
       - name: Export the stacked device decoders (a separate count)
+        if: ${{ env.SHARD == 'all' || env.SHARD == 'indep' }}
         run: cd sw && python -m pemu.sigrok_cli export-independent --timing stacked ../out/stacked
       - uses: actions/upload-artifact@v7
         with:
-          name: sigrok-traces
+          name: ${{ env.SHARD == 'all' && 'sigrok-traces' || format('sigrok-traces-{0}', env.SHARD) }}
           path: out/
 
   apt:
@@ -117,9 +143,16 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.sha }}
       - uses: actions/download-artifact@v7
+        if: ${{ inputs.set != 'round5' }}
         with:
           name: sigrok-traces
           path: out/
+      - uses: actions/download-artifact@v7
+        if: ${{ inputs.set == 'round5' }}
+        with:
+          pattern: sigrok-traces-*
+          path: out/
+          merge-multiple: true
       - name: Install sigrok-cli (Ubuntu package)
         run: |
           sudo apt-get update && sudo apt-get install -y sigrok-cli
@@ -136,7 +169,7 @@ jobs:
           echo "## Ubuntu sigrok-cli, Ubuntu decoders (report only)" >> $GITHUB_STEP_SUMMARY
           cd sw
           rc=0
-          for suite in independent stranger; do
+          for suite in independent $(cd ../out && ls -d stranger stranger-s* 2>/dev/null); do
             python -m pemu.sigrok_cli compare --no-fail "../out/$suite/manifest.json" | tee "../ubuntu-$suite.txt" || rc=1
           done
           echo "## Stacked device decoders, Ubuntu decoders (report only; separate count)" >> $GITHUB_STEP_SUMMARY
@@ -150,7 +183,7 @@ jobs:
           echo "## Ubuntu sigrok-cli, decoders at the pinned commit" >> $GITHUB_STEP_SUMMARY
           cd sw
           rc=0
-          for suite in independent stranger; do
+          for suite in independent $(cd ../out && ls -d stranger stranger-s* 2>/dev/null); do
             python -m pemu.sigrok_cli compare "../out/$suite/manifest.json" | tee "../$suite.txt" || rc=1
           done
           exit "$rc"
@@ -172,6 +205,7 @@ jobs:
             ubuntu-*.txt
             independent.txt
             stranger.txt
+            stranger-s*.txt
 
       - uses: actions/upload-artifact@v7
         if: always()
@@ -187,9 +221,16 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.sha }}
       - uses: actions/download-artifact@v7
+        if: ${{ inputs.set != 'round5' }}
         with:
           name: sigrok-traces
           path: out/
+      - uses: actions/download-artifact@v7
+        if: ${{ inputs.set == 'round5' }}
+        with:
+          pattern: sigrok-traces-*
+          path: out/
+          merge-multiple: true
       - name: Pinned commit
         id: pin
         run: echo "commit=$(sed -n 's/^COMMIT = "\(.*\)"/\1/p' sw/pemu/sigrok.py)" >> $GITHUB_OUTPUT
@@ -228,7 +269,7 @@ jobs:
           echo "## sigrok-cli 0.7.2 + libsigrokdecode built at the pinned commit" >> $GITHUB_STEP_SUMMARY
           cd sw
           rc=0
-          for suite in independent stranger; do
+          for suite in independent $(cd ../out && ls -d stranger stranger-s* 2>/dev/null); do
             python -m pemu.sigrok_cli compare --cli $HOME/srd/bin/sigrok-cli "../out/$suite/manifest.json" | tee "../$suite.txt" || rc=1
           done
           exit "$rc"
@@ -271,6 +312,7 @@ jobs:
           path: |
             independent.txt
             stranger.txt
+            stranger-s*.txt
             stranger-irmp.txt
 
   realrx:
