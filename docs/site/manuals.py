@@ -32,12 +32,17 @@ def manuals(render):
         ("assembler", "Assembler"), ("worked-example-uart-transmitter", "Worked example: UART transmitter"),
         ("host-side", "Host side")]]
     docs = {}
-    for name, title, items in [("isa", "Instruction set and registers", topics), ("programming", "Assembly programming", tutorial)]:
-        body = f'<header class="extra-title"><h1>{title}</h1></header><article class="manual">'
+    # One Manual page (site review, 15 Dec): the instruction set, the assembly guide and the pinout, each section keeping the
+    # anchors its old page had (isa.html, programming.html and info.html redirect here with their hash).
+    body = ('<header class="extra-title"><h1>Manual</h1><p class="intro">The instruction set, how to write and load a program, '
+            'and the pins. Each section links the complete manual on GitHub.</p></header>')
+    for section, title, name, items in [("instruction-set", "Instruction set and registers", "isa", topics),
+                                        ("programming", "Assembly programming", "programming", tutorial)]:
+        body += f'<article class="manual" id="{section}"><h2>{title}</h2>'
         for anchor, label, content in items:
             body += (f'<details id="{anchor}"><summary>{escape(label)}</summary>'
                      f'<div class="manual-content">{render(content)}</div></details>')
-        docs[name] = body + '<p>' + source(f"docs/{name}.md", "Complete manual on GitHub") + '</p></article>'
+        body += '<p>' + source(f"docs/{name}.md", "Complete manual on GitHub") + '</p></article>'
     inventory = (DOCS / "new-protocols.md").read_text()
     lines = inventory.split("| **Protocols** |", 1)[1].split("\n")[1:]
     rows = []
@@ -54,7 +59,8 @@ def manuals(render):
     # The superoptimiser's shorter variants: their own table in new-protocols.md, kept whole.
     short = inventory.split("Shorter versions found with the superoptimiser", 1)[1].split("\n## ", 1)[0]
     table += "\n\nShorter versions found with the superoptimiser" + short
-    docs["new-protocols"] = ('<header class="extra-title"><h1>Firmware protocol catalogue</h1></header>'
+    docs["new-protocols"] = ('<header class="extra-title"><h1>Programs</h1><p class="intro">Every program the chip ships, '
+                             'with its size in instruction words.</p></header>'
                              '<article class="manual" id="every-program-with-its-size"><p>'
                              + source("docs/new-protocols.md#every-program-with-its-size", "Inventory and program sizes")
                              + '</p>' + render(table) + '</article>')
@@ -62,7 +68,6 @@ def manuals(render):
     specs = {
         "ethernet": ("Ethernet firmware", excerpt((DOCS / "ethernet.md").read_text(),
                      "## What the chip does, and what the host does")),
-        "info": ("Datasheet and pinout", pin_table),
         "fpga": ("FPGA setup", "The Basys 3 bitstream builds in CI ([run 48274166148](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48274166148)). <span class=\"num\" data-num=\"fpga\">The design runs on the board: bring-up and self-test pass, and the timing was measured with a 5 ns probe ([board results](https://jeddfadhley.github.io/protocol-emulator-asic/verification.html#on-the-board)).</span> "
                  
                  "[Rerun scope](../stranger/README.md#rule-8-reruns-on-the-rtl)\n\n"
@@ -77,6 +82,9 @@ def manuals(render):
                       + render(contents, {"media/print/lab-checklist.pdf": "media/print/lab-checklist.pdf"})
                       + '<p>' + source(f"docs/{name}.md", "Complete technical record on GitHub")
                       + '</p></article>')
+    body += ('<article class="manual" id="pinout"><h2>Pinout</h2>' + render(pin_table)
+             + '<p>' + source("docs/info.md", "Complete datasheet on GitHub") + '</p></article>')
+    docs["manual"] = body
     docs["ai-usage"] = ai_usage(render)
     return {name: re.sub(r"<table>.*?</table>", card_table, body, flags=re.S) for name, body in docs.items()}
 
@@ -101,6 +109,10 @@ def ai_usage(render):
     """Plain AI disclosure: who did what and what checked the AI's work. The full account is on GitHub."""
     glance = excerpt((DOCS / "ai-usage.md").read_text(), "## At a glance")
     glance = "\n".join(line for line in glance.splitlines() if not line.startswith("!["))
+    # The paragraph after the bullets restated them (site review, 15 Dec): keep its first sentence only.
+    glance = re.sub(r"(The competition allows AI tools if the write-up says how they were used\.)\s+This page is that account\..*?test, a proof or a CI run has not checked\.",
+                    r"\1", glance, flags=re.S)
+    assert "This page is that account" not in glance
     # The excerpt's in-page links point at sections of the full document, which this page does not carry.
     glance = re.sub(r"\]\((#[a-z0-9-]+)\)", lambda m: f"]({REPO}/blob/{REV}/docs/ai-usage.md{m[1]})", glance)
     checked = """The AI's claims are not accepted on its word. They rest on checks that anyone can rerun from the repository:

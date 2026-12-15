@@ -1088,6 +1088,7 @@ SOURCES = {
     "board-record-pass": (["docs/fpga.md", "test/board/README.md"], "of those runs, the ones that passed"),
     "board-record-fail": (["docs/fpga.md", "test/board/README.md"], "of those runs, the ones that failed (all published)"),
     "rtl-protocols": (["docs/protocol-coverage.md", "tools/protocol_count.py"], "distinct real-world protocols a program passed its judge for on the RTL"),
+    "rtl-protocols-blind-only": (["docs/protocol-coverage.md", "tools/protocol_count.py"], "real-world protocols on the RTL that only blind hand-ins cover, no shipped program"),
     "invented-protocols": (["docs/protocol-coverage.md", "tools/protocol_count.py"], "invented protocols passing on the RTL, counted apart from real-world ones"),
 }
 

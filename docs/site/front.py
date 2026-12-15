@@ -9,7 +9,6 @@ import re
 from html import escape, unescape
 
 from components import DOCS, REPO, REV, draw_results, maple, maple_figure, playground, source
-from results import signatures
 from scrolly import scrolly
 from sitenums import BRIEF_PS2, SCORECARD, COUNT_ENUM, COUNT_GL60, COUNT_GLWIRES, COUNT_SOAK2, SOAK2_LIMIT, LANDING_CONDITION, WHO_AGENTS, WHO_HAD, CLAIM_HOST, CLAIM_ONE, CLAIM_SCOPE, COUNT_DECODERS, COUNT_MUTATION, COUNT_TESTS, LANDING_IS, QUALIFYING, STORY_CLAIM, BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, COVERED_SENTENCE, LIMITS, MEASUREMENT, N, STORY_CONDITION, LANDING_WHAT, STORY_LINE, STORY_SENTENCE, STORY_SHORT, IR_SUMMARY, TIMING_ABOVE, TIMING_CLAIM, run, t
 
@@ -59,7 +58,7 @@ def phone_flow(steps, cls=""):
 
 LADDER = [("Model", "the spec, in Python, from the manual"), ("RTL", "Verilog; matches the model every clock"),
           ("Gates", "routed netlist; 2,813 of 2,813 points equal"), ("Layout", "routed chip; read back from the GDS and proved equal to the RTL"),
-          ("Board", "Basys 3 FPGA; self-tests pass; 9–10 Dec: 9 passes, 4 failures")]
+          ("Board", f"Basys 3 FPGA; nine protocols met real devices; Round 8: {N['round8']} blind transmitters decode")]
 HOW_IT_RUNS = [("Host", "computer or microcontroller"), ("SPI, 4 pins", "loads the programs once"),
                ("Chronium", "engines 0, 1 and 2 each run their own program"), ("20 pins", "to the device or wire (UART, USB, ...)")]
 
@@ -95,14 +94,14 @@ def hero():
 <p class="lab entry">Jane Street × Tiny Tapeout</p>
 <h1 class="pix">Chronium</h1>
 <p class="desc">{escape(LANDING_WHAT)}</p>
-<p class="lede">{escape(LANDING_IS)}</p>
-<p class="hero-limits">{escape(LANDING_CONDITION)}</p>
-<p class="hero-actions"><a class="pix-btn" href="writeup.html">Read the write-up</a>
-<a class="pix-btn secondary" href="playground/index.html">Playground</a></p>
-<p class="hero-status">FPGA · No silicon yet · <a href="judges.html">Submission summary →</a></p></div>
+<p class="lede">In a blind test, AI agents new to the project wrote transmitters for sigrok’s logic decoders, working from the manual and the programming tools. {t("round5")} passed every check.</p>
+<p class="hero-limits">Results come from simulation and an FPGA board, not silicon, and the timing proof covers {t("timing-fixed")} of the {t("timing-writers")} programs that drive pins.</p>
+<p class="hero-actions"><a class="pix-btn" href="judges.html">Submission summary (5 min)</a>
+<a class="pix-btn secondary" href="writeup.html">Read the write-up</a></p>
+<p class="hero-status">FPGA · No silicon yet · <a href="playground/index.html">Playground →</a></p></div>
 <figure class="hero-claim"><a href="figures/wu-claim-hero.svg" aria-label="Enlarge the UART timing comparison"><img src="figures/wu-claim-hero.svg" width="600" height="446" fetchpriority="high" decoding="async"
 alt="Two programs send 0x55 and 0x0F. The branching example runs up to 400 ns late. With Chronium’s shipped UART transmitter, six edges disappear and none shifts."></a>
-<figcaption><span class="big">{escape(STORY_SHORT)}</span> Top: branching on data makes edges late. Bottom: Chronium’s UART keeps every edge on its tick.</figcaption></figure></div>'''
+<figcaption><span class="big">{escape(STORY_SHORT)}</span> {escape(LANDING_CONDITION)} Top: branching on data makes edges late. Bottom: Chronium’s UART keeps every edge on its tick.</figcaption></figure></div>'''
 
 
 def usb_point():
@@ -134,18 +133,18 @@ def stats():
         ("rtl-new-pass", "Model and RTL", "Passed both tests. The Verilog rerun used the SPI pins. Three of the model passes failed here.", "draws-on-the-chip", "Why three failed"),
         ("round7c-new", "FPGA subset", f"Passed both judges on a Basys 3 board in Round 7c, the first complete run. A partial rerun after a wiring fix, 7d, passed {t('round7d-new')}. The 26 include ir_irmp.", "round-7", "Board record"),
     ]
-    items = "".join(stat(t(key), f'{say} <a href="results.html#{anchor}">{label}</a>', title)
+    items = "".join(stat(t(key), f'{say} <a href="evidence.html#{anchor}">{label}</a>', title)
                     for key, title, say, anchor, label in tests)
     return f'''<section class="home-tests"><h2>Can it learn a new protocol?</h2>
 <p>The test covered transmitters for {t("blind-new-count")} sigrok decoders with no existing Chronium program.
-The targets included {t("blind-new")}. <a href="results.html">Compare all results →</a></p>
+The targets included {t("blind-new")}. <a href="evidence.html#blind-tests">Compare all results →</a></p>
 <div class="stats">{items}</div></section>'''
 
 
 def protocol_row():
-    return f'''<section class="proto" id="protocols"><h2>From layout to FPGA</h2>
-<p>The {t("programs")} programs include four shortened variants and span {t("protocols")} protocols.
-<a href="new-protocols.html#every-program-with-its-size">Browse the firmware →</a></p>
+    return f'''<section class="proto" id="protocols"><h2>A real layout, running on an FPGA</h2>
+<p>The chip ships {t("programs")} programs for {t("protocols")} protocols. Blind agents’ programs added {t("rtl-protocols-blind-only")} more, so {t("rtl-protocols")} real-world protocols run on the chip design.
+<a href="new-protocols.html#every-program-with-its-size">Browse the programs →</a></p>
 <div class="hardware">{layout_band()}{usb_point()}</div></section>'''
 
 
@@ -156,9 +155,9 @@ def limits_list():
 
 # Old links into the former single long page. index.html sends these hashes to their new pages.
 OLD_ANCHORS = {
-    "evidence": "verification.html", "verification": "verification.html", "reproduce": "writeup.html#check-it-yourself",
-    "limits-and-reproduction": "writeup.html#what-it-does-not-do", "the-timing-guarantee": "verification.html#timing-proof",
-    "protocol-draw-results": "results.html", "maple-bus": "results.html#maple-bus",
+    "evidence": "evidence.html", "verification": "evidence.html", "reproduce": "writeup.html#check-it-yourself",
+    "limits-and-reproduction": "writeup.html#what-it-does-not-do", "the-timing-guarantee": "evidence.html#timing-proof",
+    "protocol-draw-results": "evidence.html#blind-tests", "maple-bus": "writeup.html#can-it-learn-a-new-protocol",
     "hardware-and-area": "writeup.html#hardware-and-area", "limits": "writeup.html#what-it-does-not-do", "serial-playground": "playground/index.html", "timing": "playground/index.html",
 }
 
@@ -271,14 +270,14 @@ def evidence_detail():
          f"{t('blind-total')}: {escape(BLIND_HEADLINE)} {escape(BLIND_SUBLINE)} {escape(BLIND_RTL)}"
          + f" {run('rtl-all68-run', 'RTL run')}",
          f"Real devices. The agents could read the decoder source and run the judge. On the RTL over SPI, 65 of the 68 decode. Receivers were tested separately: in a kit-only blind round, {t('receive-pass')} of {t('receive-drawn')} drawn protocols were received exactly on the model and the RTL, judged against hidden signals checked by sigrok.",
-         '<a href="results.html">Results</a> · ' + source("docs/verification.md#later-rounds", "Later rounds") + ' · '
+         '<a href="#blind-tests">Blind tests</a> · ' + source("stranger/ROUND5-RESULTS.md", "Round 5") + ' · '
          + source("docs/protocol-coverage.md", "Protocol coverage") + ' · ' + source("docs/spec-judges.md", "Spec judges")),
         ("FPGA board (Basys 3)",
          f"Self-tests pass; VGA runs on a monitor; the reflex band is {t('reflex-band')} wide under every traffic case, except 8 of 20,000 edges during program writes, one clock later; "
          f"the bridge kept {t('bridge-board')} frames in a 120 ns band (position corrected by one clock after the run). "
          + escape(COUNT_SOAK2),
          "A 5 ns sampling probe; scope screenshots and single captures from one lab session, with no event counts. " + escape(SOAK2_LIMIT),
-         '<a href="#on-the-board">Below</a> · ' + source("docs/board-soak-2026-12-11.md", "Second soak")),
+         '<a href="bench.html">Real-device record</a> · ' + source("docs/lab-2026-12-14.md", "Lab record") + ' · ' + source("docs/verification.md#lab-session-10-december-every-result", "10 Dec session")),
         ("Layout sign-off", f"Passes the template STA at {t('signoff-clock')} (generic I/O constraints, one RC corner) on the routed {t('tile')}; slow-corner setup margin "
          f"{t('signoff-slack')}. {TIMING_CLAIM} Input hold is negative ({t('input-hold')} slow) if an input may change at the clock edge; every input pin enters a "
          f"two-flop synchroniser, so a change moves by at most one clock. About 30% of standard-cell area is repair buffers, mostly hold fixing against 0.5 to 0.7 ns clock skew. "
@@ -309,22 +308,19 @@ def evidence_plain():
          "The SRAM blocks are black boxes."),
         (f"{t('eq-points')} of {t('eq-points')} comparison points are equal between the routed gates and the RTL.",
          "Speed, which rests on static timing. The full suite with wire delays ran at one corner at 50 MHz."),
-        (f"{t('blind-total')} sigrok decoders accept a transmitter that a fresh AI agent wrote without seeing any program for its protocol, on the model.",
-         f"Real devices. Receivers only in a separate blind round, where {t('receive-pass')} of {t('receive-drawn')} passed in simulation. On the RTL over SPI, 65 of the 68 decode. Among new targets, {t('rtl-new-decoded')} decode on RTL, including the uncounted follow-up."),
-        (f"{t('reflex-band')}, one clock, is the width of the chip’s reaction-time band on the board. During program writes, 8 of 20,000 edges came one clock later.",
-         "Data independence, which the proof covers. The probe samples every 5 ns, and the scope pictures are single captures. One board, an FPGA."),
+        (f"In Round 5, {t('round5')} transmitters written blind passed every judge (the model, sigrok-cli and the RTL) with no host help.",
+         f"Real devices. Receivers, tested in smaller rounds ({t('receive-pass')} of {t('receive-drawn')} in the receive test). One AI family set, wrote and reviewed the tasks."),
+        (f"All nine competition protocols exchanged data with real devices. Blind transmitters replayed from the pins: {t('round8')} in Round 8. The reaction-time band is {t('reflex-band')}, one clock.",
+         "Silicon. The FPGA uses its own memories in place of the chip’s. PS/2’s result of record is a FAIL."),
         (f"{t('run-clock')} is the guaranteed clock, and every setup check passes there under our own constraints.",
          "Faster clocks, where our own constraints can miss, and real pad loads."),
     ]
 
 
 def evidence_rows():
-    """(method, shows, does not cover, record): a plain sentence, then the full text in a fold when it says more."""
-    def cell(plain, full):
-        if len(re.sub(r"<[^>]+>", "", full)) < 100:      # already one short sentence: no fold
-            return f'<p>{full}</p>'
-        return f'<p>{plain}</p><details><summary>More</summary><p>{full}</p></details>'
-    return [(m, cell(p, shows), cell(q, gap), link)
+    """(method, shows, does not cover, record): one plain sentence a cell."""
+    # Evidence page (site review, 15 Dec): one plain sentence a cell, no folds; the full text is docs/verification.md.
+    return [(m, f'<p>{p}</p>', f'<p>{q}</p>', link)
             for (m, shows, gap, link), (p, q) in zip(evidence_detail(), evidence_plain(), strict=True)]
 
 
@@ -352,7 +348,7 @@ python3 test/stranger_rtl.py test1 test2        # blind draws on the RTL
 def verification_limits():
     extra = ('<ul class="limits"><li>Timed gate level leaves out three long bit-error-rate tests; the SRAM macros run untimed (Icarus cannot read their SDF entries). '
              + run("gl-timed-run", "Timed run") + '</li><li>' + escape(SOAK2_LIMIT) + '</li><li>The lockstep test is only as good as the model, which was written from the same specification.</li></ul>')
-    return (limits_list() + extra + '<p><a href="results.html#draws-on-the-chip">FlexRay and LFAST on the chip</a> · '
+    return (limits_list() + extra + '<p>'
             + source("docs/verification.md", "Full verification records") + '</p>')
 
 
@@ -422,19 +418,29 @@ def the_chip():
             + '</tbody></table></div>')
 
 
-def verification_page(render):
-    # The page's one scroll moment: the evidence ladder, a rung a screen. The static ladder is its fallback.
+def evidence_page(render=None):
+    """Verification and Results in one page (site review, 15 Dec): the five-step ladder, the blind tests (Round 5 and Round 8
+    first, earlier rounds in one short table), what each check shows and does not cover, and the limits. Everything else is
+    docs/verification.md on GitHub. Every id the old verification.html and results.html carried is kept here, so their
+    redirects (build_site.RETIRED) can pass the hash through."""
     hook = scrolly("ladder", '<figure class="hook"><img src="figures/wu-ladder.svg" width="800" height="200" alt="Five steps left to right: model, RTL, '
                    'gates, layout and board, each checked against the one before">'
                    '</figure>' + phone_flow(LADDER, "ladder"))
     hook += '<p class="judges-link"><a href="writeup.html#check-it-yourself">Try the six checks</a></p>'
-    return doc("Verification", "How the chip was checked, what each check shows, and what it does not.", hook,
-               [("evidence", "What each check shows"), ("guarantee", "Which programs carry the guarantee"), ("on-the-board", "On the FPGA board"), ("the-chip", "The chip"), ("limits", "Limits")],
-            chapter("evidence", "What each check shows", '<span id="timing-proof"></span>' + evidence_table())
-            + chapter("guarantee", "Which programs carry the guarantee", guarantee_split())
-            + chapter("on-the-board", "On the FPGA board", on_the_board())
-            + chapter("the-chip", "The chip", the_chip())
-            + chapter("limits", "Limits", verification_limits()), next_page("results.html", "protocol results"))
+    old_results = "".join(f'<span id="{a}"></span>' for a in ("how-it-works", "how-the-draw-worked", "rounds", "verdicts", "why-two-fail"))
+    board = (f'<p><span id="on-the-board"></span><span id="lab-devices"></span><span id="lab-14-dec"></span><span id="the-chip"></span>'
+             f'On a Basys 3 FPGA board, Chronium exchanged data with real devices in all nine competition protocols; '
+             f'every test was declared before it ran and every run is published, failures included. '
+             f'<a href="bench.html">The real-device record</a> · <a href="writeup.html#measured-on-an-fpga-board">Board measurements in the write-up</a> · '
+             + source("docs/verification.md#lab-session-10-december-every-result", "Lab session of 10 December") + '</p>')
+    guarantee = (f'<p><span id="guarantee"></span>The timing guarantee covers {t("timing-fixed")} of the {t("timing-writers")} shipped programs that drive pins. '
+                 f'The timing tool flags the other {t("timing-flagged")}. {source("docs/timing-table.md", "Which programs, and why")} · '
+                 + source("docs/verification.md", "Full verification records") + '</p>')
+    return doc("Evidence", "What was tested, what each check shows, and what it does not cover.", hook,
+               [("blind-tests", "Blind tests"), ("evidence", "What each check shows"), ("limits", "Limits")],
+               chapter("blind-tests", "Blind tests", old_results + blind_tests())
+               + chapter("evidence", "What each check shows", '<span id="timing-proof"></span>' + guarantee + evidence_table() + board)
+               + chapter("limits", "Limits", verification_limits()), next_page("demos.html", "demos"))
 
 
 # ---------------------------------------------------------------- results
@@ -442,27 +448,6 @@ def verification_page(render):
 def rev_source(rev_key, path, label):
     """A source link pinned to a branch commit that is not yet on the lock (marked in sitenums)."""
     return f'<a href="{REPO}/blob/{N[rev_key]}/{path}">{escape(label)}</a>'
-
-
-PIX = '<svg class="pix-icon" viewBox="0 0 16 16" width="48" height="48" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="{}"/></svg>'
-# 16 by 16 pixel icons: a sealed box, lines of a program, a square wave under a lens, a tick.
-BLIND_ICONS = ["M2 5h12v9h-12zM3 6v7h10v-7zM1 2h14v3h-14zM2 3v1h12v-1zM6 8h4v1h-4z",
-               "M2 2h12v12h-12zM3 3v10h10v-10zM4 5h4v1h-4zM6 7h5v1h-5zM6 9h3v1h-3zM4 11h5v1h-5z",
-               "M1 10h3v-6h4v6h3v-6h4v1h-3v6h-5v-6h-2v6h-5zM1 13h14v1h-14z",
-               "M2 7h2v4h-2zM4 9h2v4h-2zM6 9h2v4h-2zM8 7h2v4h-2zM10 5h2v4h-2zM12 3h2v4h-2z"]
-
-
-def blind_steps():
-    """How an attempt runs, as four cards: very short text; the rules are in the fold under them."""
-    cards = [("A sealed brief", "A fresh agent gets the manual, examples, tools, the judge and decoder source. No program for its protocol."),
-             ("It writes a program", "One transmitter, for one sigrok decoder, in Chronium’s assembly."),
-             ("sigrok judges", "sigrok’s own decoder reads the pins of the reference model."),
-             (f"{t('blind-total')} pass", "A pass counts only if every judge passed and no rule was broken.")]
-    for _, say in cards:
-        assert len(say.split()) <= 18, say
-    return ('<ol class="blind-steps">' + "".join(
-        f'<li>{PIX.format(icon)}<span class="lab">Step {i + 1}</span><h3>{head}</h3><p>{say}</p></li>'
-        for i, ((head, say), icon) in enumerate(zip(cards, BLIND_ICONS))) + '</ol>')
 
 
 # The 3D layer view in the write-up's "Hardware and area" (owner, 11 Dec: in place of the static layer figure, which stays
@@ -558,7 +543,7 @@ def nine_cards():
     rows, runs, _ = build()
     tiles = nine_protocols(rows)
     assert sum(len(r["runs"]) for t in tiles for r in t["rows"]) == len(runs), "every run of record belongs to one protocol"
-    word = {"pass": "Pass", "fail": "FAIL", "fault": "Harness fault"}
+    word = {"pass": "Pass", "fail": "FAIL", "fault": "Test rig fault"}
     mark = lambda kind: f'<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" shape-rendering="crispEdges">{pixel_mark(kind)}</svg>'
     sq = lambda kind: f'<span class="psq {kind}">{mark(kind)}</span>'
     cards = []
@@ -579,89 +564,49 @@ def nine_cards():
             f'<p class="rounds-sum nine-key">{key}<span>One square per 14 Dec run of record, in order.</span></p></div>')
 
 
-def rounds():
-    """Every round as one small card, in order: its counted passes, what was different, the public randomness
-    round that seeded its judge, and its record. Round 6, the board run, is the last card and is not in the sum."""
-    cards = [("Test 1", "9 of 10", "Ten decoders drawn at random. SWIM was not judged.", "34613812", source("stranger/README.md", "Record")),
-             ("Test 2", N["draw2-model"], "Ten more, drawn from the rest of the pool.", "34621612", source("stranger/README.md#results-of-test-2", "Record")),
-             ("The sweep", N["sweep-strict"], "28 of the 30 not yet drawn. Five more passed but broke a rule.", "34625212", source("stranger/SWEEP-RESULTS.md", "Record")),
-             ("Round 3", N["round3"], "The 18 shipped protocols and Z80, rewritten with the project’s programs withheld.", N["round3-drand"], rev_source("round3-rev", "stranger/ROUND3-RESULTS.md", "Record")),
-             ("Round 4", N["round4"], "Second attempts, by fresh agents, at the 8 still without a counted pass.", N["round4-drand"], source("stranger/ROUND4-RESULTS.md", "Record"))]
-    counted = [int(big.split()[0]) for _, big, *_ in cards]
-    # Rounds 6, 7c and 7d reran earlier attempts on a board: they add no decoder to the count. Round 6 had one judge of two;
-    # 7c and 7d had both (docs/lab-2026-12-14.md, "Blind transmitters").
+def blind_tests():
+    """Round 5 and Round 8 lead; Rounds 1 to 4 and the board replays before Round 8 sit in one short table. Their full
+    record is stranger/README.md and docs/verification.md."""
     lab = f"{REPO}/blob/{REV}/docs/lab-2026-12-14.md"
-    board = [("Round 6", N["round6"], "The same attempts on an FPGA board’s pins. The second judge never ran.", None,
-              f'<a href="{REPO}/blob/main/stranger/ROUND6-BOARD-RESULTS.md">Record</a>'),
-             ("Round 7c", N["round7c"], "The same 37 on the board, both judges. The result of record.", "both",
-              f'<a href="{lab}#round-7c">Record</a>'),
-             ("Round 7d", N["round7d"], f"A partial rerun after a wiring fix: {N['round7d-ran']} run, i2c and wiegand not.", "both",
-              f'<a href="{lab}#round-7d">Record</a>')]
-    assert sum(counted) == int(N["blind-counted"].split()[0]), counted          # 9 + 10 + 22 + 19 + 7 = 67
-    for _, _, say, _, _ in cards + board:
-        assert len(say.split()) <= 14, say
-    badge = lambda drand: ('<span class="rc-badge" title="The stand-in and sigrok-cli 0.7.2 on GitHub">both judges</span>' if drand == "both"
-                           else f'<span class="rc-badge" title="The public drand beacon round that seeded the judge">drand {drand}</span>' if drand
-                           else '<span class="rc-badge" title="One judge of the two the rules require">stand-in judge only</span>')
-    out = "".join(f'<li><span class="lab">{name}</span><b class="big">{big}</b><p>{say}</p>'
-                  f'<p class="rc-foot">{badge(drand)}{link}</p></li>'
-                  for name, big, say, drand, link in cards + board)
-    total = " + ".join(str(n) for n in counted)
-    return (f'<ol class="rounds">{out}</ol>'
-            f'<p class="rounds-sum">{total} = {t("blind-counted")} counted. ir_irmp, the 68th target, passed in a follow-up and is not counted. Rounds 6, 7c and 7d reran earlier attempts on a board and add nothing to the count.</p>')
-
-
-def results_page():
-    rules = f'''<span id="how-the-draw-worked"></span><p>{escape(COUNT_DECODERS)} Each attempt gave one decoder to one fresh AI agent. The agent had the manual, the example programs, the assembler, the reference model, the judge and the decoder’s source. It had no project history and no program for its protocol. It could run the judge. {source("stranger/README.md", "Rules and transcripts")} · {source("stranger/SWEEP.md", "The catalogue")}</p>
-<p>The host could load firmware and supply data. The firmware had to do the protocol work. Two counted passes used host help. For morse, the host looks up the dot-dash table. For usb_power_delivery, the host computes the CRC-32.</p>
-<p>A decoder counts only if every judge passed it and the attempt broke no rule. {t("round3-strict")} counted at the first attempt. {t("blind-second")} more counted at a second attempt, by a fresh agent, in Round 4. Total: {t("blind-counted")}. The counting rules were fixed before Round 3 and applied to all rounds. Five passes in the sweep broke an access rule and are not counted, which is why the sweep’s raw total after Round 3 was {t("round3-raw")}. Test 1’s nine counted passes were written for an earlier manual and pass unchanged on this chip’s model. The sweep’s attempts were committed after its seed was published. Rounds 3 and 4 committed theirs before. {source("stranger/SWEEP-RESULTS.md", "Sweep results")}</p>
-<p>Two further judges, private container replays of sigrok-cli, were declared in advance for Rounds 3 and 4. They ran on 10 December: {t("judge-replays")}. {source("stranger/REPLAYS-RESULTS.md", "Replay results")}</p>
-<p><b>ir_irmp, the 68th target: passed in a follow-up, not counted.</b> In Round 4 <code>ir_irmp</code> was not judged by sigrok-cli because of a fault in the project’s own workflow step, <a href="{REPO}/commit/{N["irmp-fix-rev"]}">since fixed</a>. Under the rules it is not counted. The follow-up {run("irmp-run", "run")} judged the same attempt with the same seed. sigrok-cli 0.7.2 with libirmp gave 8 of 8 frames identical to the project’s own copy of the decoder. It is graded pass with host help, because the host forms NEC’s inverted command byte, and it declares a 2 MHz chip clock. {source("stranger/ROUND4-RESULTS.md", "Round 4 results")}</p>'''
-    round3 = f'''<p>Round 3 gave the 18 protocols the project already ships, plus Z80, to fresh agents in isolated sandboxes, with the project’s own programs for each protocol withheld. The rules and a prediction were published before any agent ran, and a public drand beacon (round {t("round3-drand")}) seeded the judge. Result: {t("round3")} pass every public judge, and no attempt broke a rule. {rev_source("round3-rev", "stranger/ROUND3-RESULTS.md", "Round 3 results")} · {run("round3-run", "sigrok run")}</p>
-'''
-    round4 = f'''<p>Round 4 gave the 8 decoders still without a strict pass (five whose earlier pass broke an access rule, SWIM and RC-5 after harness faults, and ir_irmp, never attempted) to fresh agents under Round 3’s isolation. The rules were published before any agent ran, and a public drand beacon (round {t("round4-drand")}) seeded the judge. Result: {t("round4")} pass sigrok-cli (jitter, pjdl, st7735, cjtag, qi, swim, ir_rc5), with no rule broken; the eighth is ir_irmp, <a href="#how-it-works">the follow-up</a>. {source("stranger/ROUND4.md", "Round 4 rules")} · {source("stranger/ROUND4-RESULTS.md", "Round 4 results")} · {run("round4-run", "sigrok run")}</p>
-'''
-    r6 = f"{REPO}/blob/main/stranger/ROUND6-BOARD-RESULTS.md"
-    round6 = f'''<p>Round 6 ran the earlier attempts, unchanged, on an FPGA board. A logic analyser recorded the real pins, and the same decoders judged the recording. Of the 68 attempts, 37 could be captured with four channels and no answering device. The rules and a prediction were <a href="{REPO}/blob/{N["round6-prereg-rev"]}/stranger/ROUND6-BOARD.md">published before the run</a>.</p>
-<p>Result: {t("round6")} decode, by the stand-in judge only. {t("round6-fail")} failed and {t("round6-harness")} were harness faults, where the test rig failed. The rules need two judges for a PASS, and the second judge never ran. So the {t("round6", "19")} is a one-judge count.</p>
-<p>The prediction was {t("round6-predicted-pass")} passes and {t("round6-predicted-fail")} FAILs. Five of the {t("round6-predicted-fail")} failed as predicted. The sixth, ook, became a harness fault. The other {t("round6-unexpected")} failures were not predicted.</p>
-<p>Each read from the board took {t("round6-link-ms")} on the host. The prediction had modelled 1 ms. Programs that wait on the host ran out of data mid-frame. The captures show this cause for {t("round6-shown")} of the {t("round6-unexpected")} unexpected failures. It is not proven for the other 3. The run’s manifest also misnames the folders of {t("round6-misnamed")} retried attempts. Round 6 adds nothing to the {t("blind-counted")}. <a href="{r6}">Round 6 results</a></p>
-'''
-    lab = f"{REPO}/blob/{REV}/docs/lab-2026-12-14.md"
-    round7 = f'''<p>On 14 December the same 37 attempts ran on the board again, with a 1 ms host read in place of 16 ms. Both judges ran: the stand-in and sigrok-cli 0.7.2 on GitHub.</p>
-<p>Round 7c was the first complete run and is the result of record: {t("round7c")} passed. New targets: {t("round7c-new")}. Seven unexpected failures came from a wiring error. The bench instructions left out the input grounds, so a reset strap read high. Harness faults: counter, spdif and stepper_motor. {run("round7c-run", "Judge run")}</p>
-<p>Round 7d was a partial rerun with the inputs grounded. It ran {t("round7d-ran")} attempts; i2c and wiegand passed in 7c and were not rerun. Result: {t("round7d")}. New targets: {t("round7d-new")}. All seven that failed unexpectedly in 7c passed. The six FAILs matched the published prediction: the host could not write data fast enough. Harness faults: counter and stepper_motor. {run("round7d-run", "Judge run")}</p>
-<p>The 26 new targets include ir_irmp, which the model score leaves out. It passed in both rounds. No pass from an earlier round counts towards a later one. <a href="{lab}#blind-transmitters">Lab record, attempt by attempt</a></p>
-'''
-    fail = f'''<span id="verdicts"></span><span id="why-two-fail"></span><p>The counts above come from a Python model of the chip. All 68 attempts were then rerun on the RTL, the chip’s design in Verilog, with every host access sent over the SPI pins. {t("rtl-all68")} decode. The RTL equals the model on every clock in all 68. {run("rtl-all68-run", "RTL run")} · {source("stranger/RTL-SPI-ALL.md", "Rules of the rerun")}</p>
-<p>Three do not decode on the RTL. The FlexRay attempt and test 1’s LFAST attempt need a host word every {t("flexray-clocks")} to 160 clocks, and an SPI write takes about {t("spi-write-clocks")}, so the FIFO empties mid-frame. A later LFAST attempt that makes no host reads passes on the RTL. dcf77 declares a 10 kHz chip clock, and at that clock the SPI host’s timing makes it miss the first minute marker. {source("docs/blind-controls.md", "Method")} · {source("test/stranger_slowhost.py", "Host-rate experiment")} · {source("stranger/README.md#grades", "Per-decoder grades")}</p>'''
-    maple_text = '''<p>Maple uses two wires: each in turn carries a bit while the other says when to read it. A frame ends with the exclusive-or (XOR) of its bytes. The chip has no XOR instruction, so the agent set the CRC polynomial to x⁸ + 1: shifting the bytes through the checksum unit then computes their XOR.</p>'''
-    maple_after = f'''<p>The decoder recovered 24 of 24 payload bytes across six frames with no warnings. The functional gate-level trace matched the RTL for all {t("gl-clocks")} clocks. {source("stranger/results-rule8/test2/maple_bus.rtl.json", "RTL result")} · {source("stranger/maple_bus/NOTES.md", "The agent’s notes")}</p>'''
-    under = (f'<p class="grid-note">The 68 are {t("blind-split")}. {t("blind-new")} were new to the chip; {t("blind-shipped")} are protocols it already ships, '
-             f'rewritten in Round 3 with the chip’s own programs for them withheld. Each trace is a decoder’s pins in its judged run on the reference model. '
-             f'Passing sigrok is not the timing guarantee. Of the {t("timing-writers")} shipped programs that drive pins, {t("timing-fixed")} carry it and the timing tool flags {t("timing-flagged")}. <a href="verification.html#guarantee">Which ones</a>. <a href="{REPO}/blob/main/docs/site/results_trace.py">How the traces were recorded</a></p>')
-    summary = f"""<div class="tw decoder-summary"><table>
-<caption>Transmitters decoded by sigrok</caption>
-<thead><tr><th scope="col">Test</th><th scope="col">New targets</th><th scope="col">All targets</th></tr></thead>
-<tbody>
-<tr><th scope="row"><a href="#how-it-works">Python model</a></th><td>{t("blind-new-pass")}</td><td>{t("blind-counted")}</td></tr>
-<tr><th scope="row"><a href="#draws-on-the-chip">RTL over SPI</a></th><td>{t("rtl-new-decoded")}</td><td>{t("rtl-all68")}</td></tr>
-<tr><th scope="row"><a href="#round-7">FPGA, Round 7c, both judges</a></th><td>{t("round7c-new")}</td><td>{t("round7c")}</td></tr>
-<tr><th scope="row"><a href="#round-7">FPGA, Round 7d rerun, {t("round7d-ran")} run</a></th><td>{t("round7d-new")}</td><td>{t("round7d")}</td></tr>
-<tr><th scope="row"><a href="#round-6">FPGA, Round 6, one judge</a></th><td>{t("round6-new")}</td><td>{t("round6")}</td></tr>
-</tbody></table></div>
-<p class="grid-note">Real devices on the Basys 3: <a href="bench.html">the 14 December test matrix</a>, with every run published.</p>
-<p class="grid-note">The model count includes retries. The host used SPI in the Verilog (RTL) rerun. The RTL count includes <code>ir_irmp</code>, a follow-up excluded from the model score. Of the new targets, {t('rtl-new-pass')} passed both. On the FPGA only the stand-in judged Round 6; both judges ran in Rounds 7c and 7d. The 26 new FPGA targets include <code>ir_irmp</code>.</p>"""
-    return doc("Protocol results", "Could Chronium transmit a protocol it had no program for? Fresh AI agents wrote a transmitter for each of 50 new targets and rewrote 18 existing ones. They could read the sigrok decoder source and run the judge.", summary + signatures() + under,
-               [("how-it-works", "How the tests work"), ("rounds", "Every round"),
-                ("draws-on-the-chip", "The same attempts on the RTL"), ("maple-bus", "Worked example: Maple Bus")],
-            chapter("how-it-works", "How the tests work", blind_steps()
-                    + f'<details class="blind-rules"><summary>The rules, the counting and the exceptions</summary>{rules}</details>')
-            + chapter("rounds", "Every round", rounds()
-                      + '<details class="blind-rules"><summary>Rounds 3, 4, 6 and 7 in full</summary>'
-                      + f'<h3 id="round-3">Round 3</h3>{round3}<h3 id="round-4">Round 4</h3>{round4}<h3 id="round-6">Round 6 on the FPGA</h3>{round6}<h3 id="round-7">Rounds 7c and 7d on the FPGA</h3>{round7}</details>')
-            + chapter("draws-on-the-chip", "The same attempts on the RTL", fail)
-            + chapter("maple-bus", "Worked example: Maple Bus", maple_text + maple() + maple_after), next_page("demos.html", "demos"))
+    r5 = (f'<p>In <a href="{REPO}/blob/{REV}/stranger/ROUND5-RESULTS.md">Round 5</a>, fresh AI agents wrote a transmitter for each of sigrok’s 68 logic decoders. '
+          f'Each had a protocol, the manual and the programming tools, but no example programs and no decoder code. A public random draw set the test '
+          f'messages after the programs were handed in. {t("round5")} passed every judge (the model, sigrok-cli and the RTL) with no host help. '
+          f'I had predicted {t("round5-predicted")}.</p>'
+          '<figure class="sum-fig"><img src="figures/wu-round5-68.svg" width="800" height="528" loading="lazy" decoding="async" '
+          'alt="A grid of 68 squares, one per sigrok logic decoder. 65 pass every judge. spi and wiegand, outlined in orange with a cross, passed on the model '
+          'but failed on the RTL. avr_pdi, outlined in cyan with a plus, needed host help."></figure>'
+          '<p class="grid-note">spi and wiegand failed on the chip design because their test set-up left one reset pin unset. The failing spi is a blind '
+          'agent’s program, not the shipped SPI program. avr_pdi needed the host’s help, so it is not counted.</p>')
+    rows = [(f"{REPO}/blob/{REV}/stranger/ROUND5-RESULTS.md", "Round 5", "Transmitters for all 68 sigrok decoders", t("round5"), t("round5-predicted")),
+            (f"{REPO}/blob/{REV}/stranger/RECEIVE-RESULTS.md", "Receive test", f"Receivers for {t('receive-drawn')} randomly chosen decoders",
+             f'{t("receive-pass")} of {t("receive-drawn")}', t("receive-predicted")),
+            (f"{REPO}/blob/{REV}/stranger/XVENDOR-RESULTS.md", "GPT, a different AI family", "Receivers for 30 decoders", t("xvendor-b"), t("xvendor-b-predicted")),
+            (f"{REPO}/blob/{REV}/stranger/INVENTED-RESULTS.md", "Invented protocols", "Programs for protocols invented for the test",
+             f'Claude {t("invented-claude")}, GPT {t("invented-gpt")}', f'{t("invented-claude-predicted")} and {t("invented-gpt-predicted")}')]
+    heads = ["Blind test", "What the agents wrote", "Passed", "Predicted"]
+    table = ('<div class="tw"><table class="stack"><thead><tr>' + "".join(f'<th scope="col">{h}</th>' for h in heads) + '</tr></thead><tbody>'
+             + "".join(f'<tr><th scope="row"><a href="{u}">{n}</a></th>' + labelled([w, p, q], heads[1:]) + '</tr>' for u, n, w, p, q in rows)
+             + '</tbody></table></div>')
+    r8 = (f'<p><span id="round-6"></span><span id="round-7"></span><b>On the board.</b> <a href="{REPO}/blob/{REV}/stranger/ROUND6B-RESULTS.md">Round 8</a> '
+          f'(recorded as Round 6B) replayed 37 earlier blind transmitters on the Basys 3, with the chip’s packet RAM and DMA feeding the data. '
+          f'{t("round8")} decoded, by both judges; I had predicted {t("round8-predicted")}. When the host fed each word over USB instead, the same 37 gave '
+          f'{t("round6")} in Round 6 (one judge), {t("round7c")} in <a href="{lab}#round-7c">Round 7c</a> and {t("round7d")} in the partial rerun, '
+          f'<a href="{lab}#round-7d">Round 7d</a>. Those programs came from the earlier rounds, whose agents could read the decoder code.</p>')
+    earlier = [("Tests 1 and 2", f"9 of 10 and {t('draw2-model')}", source("stranger/README.md", "Record")),
+               ("The sweep", t("sweep-strict"), source("stranger/SWEEP-RESULTS.md", "Record")),
+               ('<span id="round-3"></span>Round 3: protocols the chip ships, its programs withheld', t("round3"), rev_source("round3-rev", "stranger/ROUND3-RESULTS.md", "Record")),
+               ('<span id="round-4"></span>Round 4: second attempts by fresh agents', t("round4"), source("stranger/ROUND4-RESULTS.md", "Record")),
+               ('<span id="draws-on-the-chip"></span>The same attempts on the RTL over SPI', "All but FlexRay, LFAST and dcf77 decode",
+                source("stranger/RTL-SPI-ALL.md", "Rules") + " · " + run("rtl-all68-run", "Run"))]
+    eh = ["Round", "Result", "Record"]
+    etable = ('<div class="tw"><table class="stack"><thead><tr>' + "".join(f'<th scope="col">{h}</th>' for h in eh) + '</tr></thead><tbody>'
+              + "".join(f'<tr><th scope="row">{n}</th>' + labelled([r, l], eh[1:]) + '</tr>' for n, r, l in earlier) + '</tbody></table></div>')
+    early = (f'<h3 id="earlier-rounds">Earlier rounds</h3><p>Before Round 5, agents could read the decoder code and run the judge, and a second '
+             f'attempt by a fresh agent was allowed. These rounds ran on the Python model. Their summed count is in '
+             + source("docs/verification.md#blind-tests-rounds-and-counts", "the verification records") + '.</p>' + etable
+             + '<p class="grid-note"><span id="maple-bus"></span>The Maple Bus transmitter, which turned the checksum unit into an XOR, is in '
+               '<a href="writeup.html#can-it-learn-a-new-protocol">the write-up</a>.</p>')
+    return r5 + '<p>The table compares each blind test with the prediction published before it ran.</p>' + table + r8 + early
 
 
 # ---------------------------------------------------------------- demos
@@ -688,8 +633,8 @@ def demos_page():
                        f"Basys 3 FPGA board. {source('sw/programs/vga_sync.pasm', 'vga_sync.pasm')}",
                        video, "On the board", "media/board/basys3-vga-clip.mp4")
             + quadrant("audio-board", "Live on the FPGA", "The board plays the tune below through a speaker. Chronium configures the SGTL5000 audio codec over I²C.",
-                       shield, "Codec test", "verification.html#lab-devices")
-            + quadrant("audio", "Audio", "Three engines play a band on ten pins, in simulation. Tap the roll to jump.", audio, "Full piano roll", "listen.html")
+                       shield, "Codec test", "bench.html#p-ic")
+            + quadrant("audio", "Audio", "Three engines play a band on ten pins, in simulation. Tap the roll to jump.", audio, "How the band plays", "#smooth-grooves-band")
             + '</div>')
     lab = "test/board/2026-12-10-lab"
     def clip(name, w, h, label, sound):
@@ -724,7 +669,19 @@ def demos_page():
                       for name, vis, say, link in cards) + '</div></section>')
     grid += more
     return ('<div class="demos-head"><h1 class="phone-title">Demos</h1><p>Video, audio and real devices, all from programs on three engines.</p></div>'
-            + grid + '<span id="bridge"></span><span id="maple"></span><span id="on-the-board"></span>' + next_page("reference.html", "reference"))
+            + grid + band_section() + '<p class="tour-line">Explore the signed-off layout layer by layer: <a href="tour.html">take the layout tour →</a></p>'
+            + '<span id="bridge"></span><span id="maple"></span><span id="on-the-board"></span>' + next_page("playground/index.html", "playground"))
+
+
+def band_section():
+    """The former Audio page (listen.html, folded in 15 Dec): the full piano roll and how the band plays."""
+    from build_site import render_md
+    text = (DOCS / "listen.md").read_text().split("\n", 1)[1]          # drop its "# Audio demo" title
+    text = re.sub(r"<script[^>]*>.*?</script>\s*", "", text, flags=re.S)      # demos.html loads the band scripts once
+    text = re.sub(r'<div class="listen".*?</div>\s*</div>\s*', "", text, flags=re.S)  # the player above is the same recording
+    text = text.replace("## How the band plays", '<span id="how-the-band-plays"></span>\n\n### How the band plays')
+    return ('<section class="band-full" id="smooth-grooves-band"><span id="smooth-grooves"></span><span id="sg-band"></span><h2>The band</h2>'
+            f'{render_md(text)}</section>')
 
 
 # ---------------------------------------------------------------- for judges
@@ -760,6 +717,7 @@ def judges_page(text=None, render=None):
         caption = f"<figcaption>{cap}</figcaption>" if cap else ""
         return f'<figure class="{kind}">{"".join(pics)}{caption}</figure>'
     body = re.sub(r"<p>((?:\s*<img [^>]*>)+)\s*(?:<em>((?:(?!</p>).)*?)</em>)?\s*</p>", figure, body, flags=re.S)
+    body = phone_picture(body)   # the block diagram's phone drawing below 820 px (site review, 15 Dec)
     return doc(escape(heading), lead, "", [], f'<article class="judges">{body}</article>',
                next_page("writeup.html", "the write-up"))
 
@@ -892,6 +850,9 @@ def writeup_page(text, render, extra=None):
             f'poster="{stem}-poster.png" aria-description="{still.group(1)}"><source src="{stem}.webm" type="video/webm">'
             f'<source src="{stem}.mp4" type="video/mp4"></video><figcaption>{still.group(2)} '
             '<a class="tour-cta" href="tour.html">Take the layout tour</a></figcaption>', 1)
+    # The layout tour is linked from the layout section (site review, 15 Dec: the tour left the top nav).
+    markup, n = re.subn(r'(<figure class="wu-fig">\s*<img [^>]*pemu-v5-pixel-exploded-hero-1280\.png[^>]*>)\s*</figure>',
+                        r'\1<figcaption><a class="tour-cta" href="tour.html">Take the layout tour</a></figcaption></figure>', markup, count=1)
     # The claim is the page's H1, in the pixel font like the landing page's big line; the lead and the story follow it,
     # then the scroll moment.
     lead = inline(statement[0]).replace("https://jeddfadhley.github.io/protocol-emulator-asic/", "") if statement else "How the chip works and how it was checked."
@@ -903,7 +864,7 @@ def writeup_page(text, render, extra=None):
         story = f'<div class="writeup wu-story"><div class="body">{prose}</div></div>'
     return doc(subtitle or "Write-up", lead, hook, contents,
                f'<article class="writeup">{markup}</article>',
-               next_page("verification.html", "verification"), story=story)
+               next_page("evidence.html", "evidence"), story=story)
 
 
 def stack_table(body):
