@@ -291,6 +291,95 @@ async def test_reset_strap(dut):
     assert int(dut.uo_out.value) & 0x7F == 0
 
 
+async def _strap_scenario(b):
+    """A program's test asking for the strap, then working: the same call
+    sequence as sw/tests/test_bench_api.py strapped_scenario."""
+    from pemu import EngineConfig, assemble
+    from pemu.model import A_PIN_CLR
+    await b.reset(strap=1)
+    await b.run(10)
+    await b.write(A_PIN_CLR, 1 << 9)
+    await b.setup(0, assemble(".wrap_target\nset pins, 1 [3]\nset pins, 0 [3]\n.wrap"), 0,
+                  EngineConfig(set_base=10, set_count=1))
+    await b.start(1)
+    await b.run(40)
+
+
+async def _model_trace(scenario):
+    from pemu.bench import ModelBench
+    from pemu.sigrok import Trace
+    m = ModelBench()
+    tr = m.monitor(Trace(m))
+    await scenario(m)
+    return tr.samples
+
+
+@cocotb.test()
+async def test_bench_reset_strap_model_and_rtl(dut):
+    """bench.reset(strap=1), the documented way for a program's test to ask
+    for the reset strap (docs/programming.md, "Test bench"), gives the same
+    pins on the model bench and on the RTL from clock 0, and the stranger
+    harness's lockstep model is reset the same way: the RTL's pins equal the
+    model's on every clock of the run."""
+    from pemu.sigrok import Trace
+    from test_stranger_rtl import StrangerBench
+    gates = os.environ.get("GATES") == "yes"
+    b = StrangerBench(dut, lockstep=not gates, cap=0)
+    tr = b.monitor(Trace(b))
+    await b.start_clock()
+    await _strap_scenario(b)
+    model = await _model_trace(_strap_scenario)
+    rtl = tr.samples
+    # before the first host write lands, the RTL trace equals the model's
+    # clock for clock (the host is slower over SPI after that)
+    assert rtl[:10] == model[:10], (rtl[:10], model[:10])
+    assert (rtl[0] >> 8) & 0x7F == 0x7F
+    assert not (rtl[-1] >> 9) & 1 and not (model[-1] >> 9) & 1
+    assert {(v >> 10) & 1 for v in rtl[-20:]} == {0, 1}
+    if not gates:
+        assert b.mismatch is None, b.mismatch
+        assert b.compared == len(rtl)
+    with_error = None
+    try:
+        await b.reset(strap=1)
+    except RuntimeError as e:
+        with_error = e
+    assert with_error is not None, "reset after clock 0 must be refused"
+
+
+@cocotb.test()
+async def test_bench_reset_strap_lockstep_control(dut):
+    """Negative control for the test above: strap the RTL but not the
+    lockstep model, and the lockstep must catch it at clock 0."""
+    if os.environ.get("GATES") == "yes":
+        return  # no lockstep model at gate level
+    from test_stranger_rtl import StrangerBench
+    b = StrangerBench(dut, lockstep=True, cap=0)
+    await b.start_clock()
+    await RtlBench.reset(b, strap=1)   # the RTL only
+    await b.run(5)
+    assert b.mismatch is not None and b.mismatch[0] == 0, b.mismatch
+
+
+@cocotb.test()
+async def test_bench_reset_strap_rtl_bench(dut):
+    """bench.reset(strap=1) on the plain RtlBench, as start_clock(strap=1)
+    in test_reset_strap: pins 8-14 high, PIN_OUT reads 0x7F00."""
+    b = await bench(dut)
+    await b.reset(strap=1)
+    assert b.cycles == 0
+    assert int(dut.uo_out.value) & 0x7F == 0x7F
+    await b.run(20)
+    assert int(dut.uo_out.value) & 0x7F == 0x7F
+    c0 = b.cycles
+    assert await b.read(A_PIN_OUT) == 0x7F00
+    # docs/programming.md "Test bench": a read or a write is 204 clocks here
+    assert b.cycles - c0 == 204
+    c0 = b.cycles
+    await b.write(A_PIN_OUT, 0x7F00)
+    assert b.cycles - c0 == 204
+
+
 @cocotb.test()
 async def test_uart_print_115200(dut):
     """Run the board driver's synchronous SPI transactions on the chip pins."""
