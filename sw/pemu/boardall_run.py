@@ -21,7 +21,7 @@ from .model import A_CTRL, A_CTRL2, A_IMEM_PAGE, A_IMEM_SEL, A_RAM_ADDR, A_RAM_D
 HERE = os.path.dirname(os.path.abspath(__file__))
 SW = os.path.dirname(HERE)
 ROOT = os.path.dirname(SW)
-MAX_WINDOWS = 64              # declared: more windows than this is a harness limit, reported
+MAX_WINDOWS = 1024            # declared: 4,194,304 changes; more is a harness limit, reported
 
 
 def _ba():
@@ -107,13 +107,13 @@ def sim_unit(out, name, exe, windows=None, prog=None, keep=False, plus=()):
             expect.append(what)
 
     send(b"v", 6, "ident")
-    for b, n in clear_cmds():
-        send(b, n, "clear")
     send(b"z", 1, "z")
     for e in prog:
         send(R.cmd_hex("w", e, 9), 0, None)
     send(b"q", R.STATUS_LEN + 2, "loaded")
     for w in range(n_win):
+        for b, n in clear_cmds():        # every run starts from cleared memories
+            send(b, n, "clear")
         send(window_cmds(T, w), 0, None)
         send(b"g", 1, "go")
         lines.append("W")
@@ -188,14 +188,14 @@ def board_unit(out, name, board):
     T = info["clocks"]
     t0 = time.time()
     rec = dict(ident=board.x(b"v", 6).decode(), windows=[])
-    for b, n in clear_cmds():
-        board.x(b, n)
     board.x(b"z", 1)
     chunk = b"".join(R.cmd_hex("w", e, 9) for e in prog)
     board.s.write(chunk)
     rec["loaded"] = board.status()["loaded"]
     w, depth = 0, _ba().RECORDER_DEPTH
     while True:
+        for b, n in clear_cmds():        # every run starts from cleared memories
+            board.x(b, n)
         board.s.write(window_cmds(T, w))
         board.x(b"g", 1)
         while True:
@@ -269,8 +269,15 @@ def judge_record(info, ref_ev, rec):
                     first_clock, first_index = (min(a[0], b[0]) if a and b else t), w * depth + k
                     first = _diff_text(t, a and a[1], b and b[1]) + f" (change {w * depth + k})"
                     if a and b and a[0] != b[0]:
-                        first = (f"change {w * depth + k}: board at clock {b[0]}, model at clock {a[0]}: "
-                                 + _diff_text(a[0], a[1], b[1]))
+                        # compare the two pin states at the earlier of the two clocks
+                        i = w * depth + k
+                        if b[0] < a[0]:
+                            model_now = ref_ev[i - 1][1] if i else None
+                            d = _diff_text(b[0], model_now, b[1])
+                        else:
+                            board_now = got[k - 1][1] if k else None
+                            d = _diff_text(a[0], a[1], board_now)
+                        first = (f"change {i}: board changes at clock {b[0]}, model at clock {a[0]}: " + d)
                 problems.append(tag + f"entries differ from change {w * depth + k}")
                 break
         compared += min(len(want), len(got))
@@ -364,6 +371,8 @@ def main(a, units):
         scratch = os.environ.get("BOARDALL_SIM_BUILD") or os.path.join(out, "_simbuild")
         exe = build_sim(scratch)
 
+        names = [n for n in names if os.path.exists(os.path.join(out, n, "ref.json"))]
+
         def one(name):
             info = json.load(open(os.path.join(out, name, "ref.json")))
             if not info.get("fits", False):
@@ -407,7 +416,8 @@ def main(a, units):
         if a.witness:
             ledger = dict(json.load(open(a.ledger))) if a.ledger else {}
             v = write_witness(out, a.witness, done, src, units, ledger,
-                              "board-all: every program on the Basys 3, edge for edge with the model",
+                              ("SIMULATION STAND-IN, not a board run. " if src == "sim" else "")
+                              + "board-all: every program on the Basys 3, edge for edge with the model",
                               "Trace-based lockstep co-simulation: each unit's inputs played into the chip "
                               "from block RAM at 50 MHz, every output change recorded with its clock "
                               "number, compared with the Python model's trace.")

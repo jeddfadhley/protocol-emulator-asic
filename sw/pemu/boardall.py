@@ -375,7 +375,8 @@ def make_ref(u, out, cap=CLOCK_CAP):
                     excluded="the scenario stops before the first clock")
         json.dump(info, open(os.path.join(d, "ref.json"), "w"), indent=1)
         return info
-    rec = dict(in_t=list(b.in_t), in_v=list(b.in_v), out_t=list(b.out_t), out_v=list(b.out_v), T=T)
+    rec = dict(in_t=b.in_t, in_v=b.in_v, out_t=b.out_t, out_v=b.out_v, T=T)   # arrays: less memory
+    del b
     with gzip.open(ref_path(out, u), "wb") as f:
         pickle.dump(rec, f)
     prog = R.encode(rec["in_t"], rec["in_v"])
@@ -390,6 +391,9 @@ def make_ref(u, out, cap=CLOCK_CAP):
                 crc_in=f"{ci:08x}", crc_out=f"{co:08x}",
                 ref_sha256=hashlib.sha256(open(ref_path(out, u), "rb").read()).hexdigest())
     info["fits"] = len(prog) <= PLAYER_DEPTH
+    if not info["fits"]:
+        info["excluded"] = (f"stimulus needs {len(prog):,} player entries; the player holds "
+                            f"{PLAYER_DEPTH:,} (inputs cannot be split into windows)")
     json.dump(info, open(os.path.join(d, "ref.json"), "w"), indent=1)
     return info
 
@@ -401,6 +405,89 @@ def load_ref(out, name):
 
 def read_prog(out, name):
     return [int(x, 16) for x in open(os.path.join(out, name, "prog.hex")).read().split()]
+
+
+# ------------------------------------------------------------------ counting units
+
+# The protocol each shipped program speaks (sigrok decoder ids where one exists),
+# so shipped programs and hand-ins count in one unit. Non-protocol tools
+# (edge capture, replay, music, a pin reflex) are their own kind.
+PROTOCOL = {
+    "autobaud": "uart", "uart_rx": "uart", "uart_tx": "uart", "uart_tx_min": "uart",
+    "bert_rx": "bert/prbs", "prbs_tx": "bert/prbs",
+    "can_rx": "can", "can_rx_line": "can", "can_tx": "can",
+    "dali": "dali", "dht22": "am230x", "dmx_rx": "dmx512", "dmx_bridge_rx": "dmx512",
+    "dshot": "dshot", "eth_rx": "ethernet-10base-t", "eth_rx_fcs": "ethernet-10base-t",
+    "eth_rx_line": "ethernet-10base-t", "eth_trigger": "ethernet-10base-t",
+    "eth_tx": "ethernet-10base-t", "eth_tx_fcs": "ethernet-10base-t",
+    "hdlc_rx": "hdlc", "hdlc_tx": "hdlc", "i2c_master": "i2c", "i2c_stream": "i2c", "smbus_pec": "i2c",
+    "i2s": "i2s", "irda_rx": "irda", "irda_tx": "irda", "irda_tx_min": "irda", "jtag": "jtag",
+    "lin": "lin", "mdio": "mdio", "nec_ir": "ir_nec", "onewire": "onewire_link", "pdm_mic": "pdm",
+    "ps2_host": "ps2", "pulse_bits": "pulse-width bits", "qspi_read": "qspi", "quadrature": "quadrature",
+    "sbus_rx": "sbus", "sd_cmd": "sdcard_spi", "sent_rx": "sent", "spi_device": "spi", "spi_fast": "spi",
+    "spi_master": "spi", "swd": "swd", "usb_fs_rx": "usb_signalling", "usb_ls_dev": "usb_signalling",
+    "usb_ls_hid": "usb_signalling", "usb_ls_rx": "usb_signalling", "usb_ls_tx": "usb_signalling",
+    "vga_car": "vga", "vga_pixels": "vga", "vga_plasma": "vga", "vga_scene": "vga", "vga_sync": "vga",
+    "wiegand": "wiegand", "ws2812": "rgb_led_ws281x", "ws2812_bridge": "rgb_led_ws281x",
+    "edge_stamp": "(tool) edge capture", "edge_stamp_any_min": "(tool) edge capture",
+    "edge_stamp_min": "(tool) edge capture", "record": "(tool) edge capture",
+    "replay": "(tool) replay", "replay_ir": "(tool) replay", "reflex": "(tool) reflex",
+    "conductor": "(music)", "dac": "(music)", "drums": "(music)", "edges": "(music)", "synth": "(music)",
+    "tone": "(music)",
+}
+# hand-in directory names that are the same protocol as a sigrok id under another name
+ALIAS = {"rgb_led_ws281x": "rgb_led_ws281x", "spi": "spi", "uart": "uart", "i2c": "i2c"}
+
+
+def unit_protocols(info, u):
+    """Protocols a unit exercises: a hand-in's decoder, or the shipped
+    programs it ran (loaded and enabled for at least one clock)."""
+    if u.kind == "attempt":
+        return {ALIAS.get(u.protocol, u.protocol)}
+    out = set()
+    for name, n in (info.get("ran") or {}).items():
+        base = name.split(" ")[0]
+        if n > 0 and base in PROTOCOL:
+            out.add(PROTOCOL[base])
+    return out
+
+
+def report(out, units):
+    """Counts in three units (programs, distinct protocols, authors), per set."""
+    rows = []
+    for u in units:
+        p = os.path.join(out, u.name, "ref.json")
+        if not os.path.exists(p):
+            continue
+        info = json.load(open(p))
+        rows.append((u, info))
+    progs_ran, progs_inc = set(), set()
+    groups = {}
+    for u, info in rows:
+        inc = bool(info.get("fits"))
+        g = groups.setdefault(u.author, dict(units=0, included=0, excluded=[], protocols=set(),
+                                             protocols_inc=set(), programs=set()))
+        g["units"] += 1
+        g["included"] += inc
+        if not inc:
+            g["excluded"].append((u.name, info.get("excluded") or info.get("status")))
+        pr = unit_protocols(info, u)
+        g["protocols"] |= pr
+        if inc:
+            g["protocols_inc"] |= pr
+        if u.kind != "attempt":
+            for name, n in (info.get("ran") or {}).items():
+                base = name.split(" ")[0]
+                if n > 0 and base in SHIPPED:
+                    g["programs"].add(base)
+                    progs_ran.add(base)
+                    if inc:
+                        progs_inc.add(base)
+        else:
+            g["programs"].add(u.arg[1])
+    return dict(groups=groups, shipped_programs_run=sorted(progs_ran),
+                shipped_programs_included=sorted(progs_inc),
+                shipped_programs_not_run=sorted(set(SHIPPED) - progs_ran))
 
 
 # ------------------------------------------------------------------ CLI
@@ -459,6 +546,24 @@ def main(argv=None):
             for name, info in ex.map(_ref_worker, jobs):
                 print(json.dumps({k: info.get(k) for k in ("unit", "status", "clocks", "in_changes", "prog_entries",
                                                            "events", "windows", "wall_s")}), flush=True)
+        return 0
+    if a.cmd == "report":
+        r = report(a.out, us)
+        allp, allp_inc = set(), set()
+        print("| authors | units | included | programs | distinct protocols (included) |")
+        print("|---|---:|---:|---:|---:|")
+        for k, g in sorted(r["groups"].items()):
+            allp |= g["protocols"]
+            allp_inc |= g["protocols_inc"]
+            print(f"| {k} | {g['units']} | {g['included']} | {len(g['programs'])} | "
+                  f"{len(g['protocols'])} ({len(g['protocols_inc'])}) |")
+        print(f"\nshipped programs run: {len(r['shipped_programs_run'])} of {len(SHIPPED)}; "
+              f"in included units: {len(r['shipped_programs_included'])}")
+        print("not run:", r["shipped_programs_not_run"])
+        print(f"distinct protocols, all sets: {len(allp)} ({len(allp_inc)} in included units)")
+        for k, g in sorted(r["groups"].items()):
+            for name, why in g["excluded"]:
+                print(f"excluded: {name}: {why}")
         return 0
     from . import boardall_run
     return boardall_run.main(a, us)

@@ -609,12 +609,13 @@ module rec_player #(
 );
   // program memory (block RAM: registered read)
   reg [35:0] mem [0:(1 << AW) - 1];
-  reg [35:0] q;
-  reg [AW-1:0] raddr;
-  reg          ren;
+  reg [35:0] q;                // = mem[pc] when qv
+  reg          qv;
+  reg [AW-1:0] npc;           // the entry to read at this edge (combinational)
+  wire         factive;
   always @(posedge clk) begin
     if (we) mem[waddr] <= wdata;
-    if (ren) q <= mem[raddr];
+    if (factive) q <= mem[npc];
   end
 
   // item queues: CHANGE {t, value}, BYTE {t, flags, byte}
@@ -628,25 +629,46 @@ module rec_player #(
   wire [47:0] c_head = cq[crp[3:0]];
   wire [41:0] b_head = bq[brp[3:0]];
 
-  // fetcher
-  localparam [1:0] F_ADDR = 2'd0, F_DATA = 2'd1, F_END = 2'd2;
-  reg [1:0]    fstate;
+  // fetcher: one entry per clock. q holds mem[pc]; npc picks the next.
+  reg          fend;           // END reached or program error
   reg [AW-1:0] pc;
   reg [31:0]   acc_t;
   reg [AW-1:0] s_pc0, s_pc1;
   reg [17:0]   s_rem0, s_rem1;
   reg [1:0]    sp;
-  reg          c_push, b_push;
-  reg [47:0]   c_in;
-  reg [41:0]   b_in;
-
   wire [1:0]  op = q[35:34];
   wire [17:0] dt = q[33:16];
   wire [31:0] t_new = acc_t + {14'd0, dt};
   wire        top_hit = (sp == 2'd1 && s_pc0 == pc) || (sp == 2'd2 && s_pc1 == pc);
   wire [17:0] top_rem = (sp == 2'd2) ? s_rem1 : s_rem0;
 
-  assign ready = fstate == F_END || c_full || b_full;
+  assign ready = fend || c_full || b_full;
+  assign factive = rst_n && (prime || start || running);
+
+  // what the fetcher does with q this clock
+  reg f_cpush, f_bpush, f_err, f_end, f_pop, f_push, f_dec;
+  always @(*) begin
+    npc = pc;
+    f_cpush = 1'b0; f_bpush = 1'b0; f_err = 1'b0; f_end = 1'b0;
+    f_pop = 1'b0; f_push = 1'b0; f_dec = 1'b0;
+    if (qv && !fend) begin
+      case (op)
+        2'd0: if (!c_full) begin f_cpush = 1'b1; npc = pc + 1'b1; end
+        2'd2: if (!b_full) begin f_bpush = 1'b1; npc = pc + 1'b1; end
+        2'd1: begin
+          if (top_hit) begin
+            if (top_rem == 18'd1) begin f_pop = 1'b1; npc = pc + 1'b1; end
+            else begin f_dec = 1'b1; npc = pc - q[AW-1:0]; end
+          end else if (sp == 2'd2 || dt == 18'd0 || q[15:0] == 16'd0 || {1'b0, q[15:0]} > {1'b0, pc}) begin
+            f_err = 1'b1;
+          end else begin
+            f_push = 1'b1; npc = pc - q[AW-1:0];
+          end
+        end
+        default: f_end = 1'b1;
+      endcase
+    end
+  end
 
   // output stage
   reg [31:0] tnext;            // the clock whose value is computed at this edge
@@ -687,11 +709,9 @@ module rec_player #(
   end
 
   always @(posedge clk) begin
-    c_push <= 1'b0;
-    b_push <= 1'b0;
-    ren    <= 1'b0;
     if (!rst_n || !(prime || start || running)) begin
-      fstate   <= F_ADDR;
+      fend     <= 1'b0;
+      qv       <= 1'b0;
       pc       <= {AW{1'b0}};
       acc_t    <= 32'd0;
       sp       <= 2'd0;
@@ -701,63 +721,23 @@ module rec_player #(
       val      <= reset_in;
       if (!rst_n || clear) begin underrun <= 1'b0; err <= 1'b0; end
     end else begin
-      // ---- fetch: a read is in flight while ren; q is valid the clock after ----
-      case (fstate)
-        F_ADDR: begin
-          raddr  <= pc;
-          ren    <= 1'b1;
-          fstate <= F_DATA;
-        end
-        F_DATA: if (!ren) begin
-          case (op)
-            2'd0: if (!c_full && !c_push) begin
-              c_in   <= {t_new, q[15:0]};
-              c_push <= 1'b1;
-              acc_t  <= t_new;
-              pc     <= pc + 1'b1;
-              raddr  <= pc + 1'b1;
-              ren    <= 1'b1;
-            end
-            2'd2: if (!b_full && !b_push) begin
-              b_in   <= {t_new, q[9:0]};
-              b_push <= 1'b1;
-              acc_t  <= t_new;
-              pc     <= pc + 1'b1;
-              raddr  <= pc + 1'b1;
-              ren    <= 1'b1;
-            end
-            2'd1: begin
-              if (top_hit) begin
-                if (top_rem == 18'd1) begin
-                  sp    <= sp - 2'd1;
-                  pc    <= pc + 1'b1;
-                  raddr <= pc + 1'b1;
-                end else begin
-                  if (sp == 2'd2) s_rem1 <= s_rem1 - 18'd1;
-                  else            s_rem0 <= s_rem0 - 18'd1;
-                  pc    <= pc - q[AW-1:0];
-                  raddr <= pc - q[AW-1:0];
-                end
-                ren <= 1'b1;
-              end else if (sp == 2'd2 || dt == 18'd0 || q[15:0] == 16'd0 || {1'b0, q[15:0]} > {1'b0, pc}) begin
-                err    <= 1'b1;
-                fstate <= F_END;
-              end else begin
-                if (sp == 2'd0) begin s_pc0 <= pc; s_rem0 <= dt; end
-                else            begin s_pc1 <= pc; s_rem1 <= dt; end
-                sp    <= sp + 2'd1;
-                pc    <= pc - q[AW-1:0];
-                raddr <= pc - q[AW-1:0];
-                ren   <= 1'b1;
-              end
-            end
-            default: fstate <= F_END;
-          endcase
-        end
-        default: ;
-      endcase
-      if (c_push) begin cq[cwp[3:0]] <= c_in; cwp <= cwp + 5'd1; end
-      if (b_push) begin bq[bwp[3:0]] <= b_in; bwp <= bwp + 5'd1; end
+      // ---- fetch ----
+      qv <= 1'b1;
+      pc <= npc;
+      if (f_cpush) begin cq[cwp[3:0]] <= {t_new, q[15:0]}; cwp <= cwp + 5'd1; acc_t <= t_new; end
+      if (f_bpush) begin bq[bwp[3:0]] <= {t_new, q[9:0]};  bwp <= bwp + 5'd1; acc_t <= t_new; end
+      if (f_err) begin err <= 1'b1; fend <= 1'b1; end
+      if (f_end) fend <= 1'b1;
+      if (f_pop) sp <= sp - 2'd1;
+      if (f_dec) begin
+        if (sp == 2'd2) s_rem1 <= s_rem1 - 18'd1;
+        else            s_rem0 <= s_rem0 - 18'd1;
+      end
+      if (f_push) begin
+        if (sp == 2'd0) begin s_pc0 <= pc; s_rem0 <= dt; end
+        else            begin s_pc1 <= pc; s_rem1 <= dt; end
+        sp <= sp + 2'd1;
+      end
 
       // ---- output: the value for clock tnext ----
       if (step) begin
