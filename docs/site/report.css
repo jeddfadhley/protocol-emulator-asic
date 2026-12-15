@@ -990,3 +990,11 @@ a.psq:hover,a.psq:focus-visible {transform:translate(-1px,-1px);box-shadow:3px 3
 video[data-toggle] {cursor:pointer}
 video[data-toggle]:focus-visible {outline-offset:-3px}
 .quad video.fill {background:center/contain no-repeat url("media/video/title-poster.png")}
+/* Submission summary (owner, 15 Dec): no side bar on this page, so the whole column is centred, text included.
+   Tables and lists stay left-aligned inside a centred block so they still scan. */
+.doc-main:has(.judges) {margin:0 auto}
+.doc-main:has(.judges) .doc-head, .doc-main:has(.judges) .doc-head .lead {text-align:center;margin-left:auto;margin-right:auto}
+.report .judges h2, .report .judges h3, .report .judges > p, .report .judges p {text-align:center;margin-left:auto;margin-right:auto}
+.report .judges table {margin-left:auto;margin-right:auto}
+.report .judges table td, .report .judges table th {text-align:left}
+.report .judges ul, .report .judges ol {display:table;margin-left:auto;margin-right:auto;text-align:left}
