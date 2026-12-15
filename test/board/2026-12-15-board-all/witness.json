@@ -1,0 +1,4724 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "board-all: every program on the Basys 3, edge for edge with the model",
+ "summary": "Trace-based lockstep co-simulation: each unit's inputs played into the chip from block RAM at 50 MHz, every output change recorded with its clock number, compared with the Python model's trace.",
+ "folder": "test/board/2026-12-15-board-all",
+ "ledger": {
+  "sessions": [
+   {
+    "started": "2026-12-15 22:39:41 GMT",
+    "note": "HEAD 4709702e3d51b2f676359dbbc7bbc57594100cb9, amendment 1",
+    "port": "cu.usbserial-210183BFCE3D1"
+   }
+  ],
+  "bitstream": {
+   "file": "pemu_basys3_rec.bit",
+   "sha256": "88718f5ff0d4ad14e70dea3e213732cc710a9c6dc786c138917a17c3b0f4a1b6"
+  },
+  "tool_commit": "4709702e3d51b2f676359dbbc7bbc57594100cb9",
+  "board": "Digilent Basys 3 (XC7A35T), pemu_basys3_rec, 50 MHz"
+ },
+ "commands": [
+  "python3 -m pemu.boardall ref OUT --set ...   # the model runs (references)",
+  "python3 -m pemu.boardall board OUT ...    # the runs",
+  "python3 -m pemu.boardall judge OUT --witness DIR"
+ ],
+ "captures": [],
+ "limits": [
+  {
+   "param": "s-check_id: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-check_id/record.json.gz",
+    "ref": "units/s-check_id/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-uart_tx: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-uart_tx/record.json.gz",
+    "ref": "units/s-uart_tx/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-uart_tx_timing: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-uart_tx_timing/record.json.gz",
+    "ref": "units/s-uart_tx_timing/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-uart_rx: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-uart_rx/record.json.gz",
+    "ref": "units/s-uart_rx/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-uart_loopback: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-uart_loopback/record.json.gz",
+    "ref": "units/s-uart_loopback/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-spi: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-spi/record.json.gz",
+    "ref": "units/s-spi/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-sd_cmd: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-sd_cmd/record.json.gz",
+    "ref": "units/s-sd_cmd/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-spi_master_fast_read: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-spi_master_fast_read/record.json.gz",
+    "ref": "units/s-spi_master_fast_read/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-spi_master_read_6mhz: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-spi_master_read_6mhz/record.json.gz",
+    "ref": "units/s-spi_master_read_6mhz/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-spi_master_read_3mhz: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-spi_master_read_3mhz/record.json.gz",
+    "ref": "units/s-spi_master_read_3mhz/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-spi_master_read_limit: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-spi_master_read_limit/record.json.gz",
+    "ref": "units/s-spi_master_read_limit/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-spi_master_v4_read: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-spi_master_v4_read/record.json.gz",
+    "ref": "units/s-spi_master_v4_read/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-i2c: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-i2c/record.json.gz",
+    "ref": "units/s-i2c/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-i2c_timeout: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-i2c_timeout/record.json.gz",
+    "ref": "units/s-i2c_timeout/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-ws2812: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-ws2812/record.json.gz",
+    "ref": "units/s-ws2812/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-edge_stamp: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-edge_stamp/record.json.gz",
+    "ref": "units/s-edge_stamp/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-single_step: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-single_step/record.json.gz",
+    "ref": "units/s-single_step/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-program_memory: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-program_memory/record.json.gz",
+    "ref": "units/s-program_memory/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-usb_ls_tx: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-usb_ls_tx/record.json.gz",
+    "ref": "units/s-usb_ls_tx/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-eth_loopback: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-eth_loopback/record.json.gz",
+    "ref": "units/s-eth_loopback/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-eth_tx: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-eth_tx/record.json.gz",
+    "ref": "units/s-eth_tx/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-eth_rx: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-eth_rx/record.json.gz",
+    "ref": "units/s-eth_rx/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-eth_rx_drift: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-eth_rx_drift/record.json.gz",
+    "ref": "units/s-eth_rx_drift/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-eth_rx_long: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-eth_rx_long/record.json.gz",
+    "ref": "units/s-eth_rx_long/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-eth_ping: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-eth_ping/record.json.gz",
+    "ref": "units/s-eth_ping/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-usb_ls_rx: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-usb_ls_rx/record.json.gz",
+    "ref": "units/s-usb_ls_rx/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-usb_ls_rx_slow: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-usb_ls_rx_slow/record.json.gz",
+    "ref": "units/s-usb_ls_rx_slow/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-usb_ls_rx_fast: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-usb_ls_rx_fast/record.json.gz",
+    "ref": "units/s-usb_ls_rx_fast/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-usb_loopback: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-usb_loopback/record.json.gz",
+    "ref": "units/s-usb_loopback/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-onewire: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-onewire/record.json.gz",
+    "ref": "units/s-onewire/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-onewire_absent: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-onewire_absent/record.json.gz",
+    "ref": "units/s-onewire_absent/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-nec_ir: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-nec_ir/record.json.gz",
+    "ref": "units/s-nec_ir/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-nec_ir_tolerance: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-nec_ir_tolerance/record.json.gz",
+    "ref": "units/s-nec_ir_tolerance/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-nec_ir_fast: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-nec_ir_fast/record.json.gz",
+    "ref": "units/s-nec_ir_fast/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-nec_ir_midframe: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-nec_ir_midframe/record.json.gz",
+    "ref": "units/s-nec_ir_midframe/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-ps2: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-ps2/record.json.gz",
+    "ref": "units/s-ps2/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-ps2_busy: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-ps2_busy/record.json.gz",
+    "ref": "units/s-ps2_busy/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-ps2_glitch: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-ps2_glitch/record.json.gz",
+    "ref": "units/s-ps2_glitch/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-swd: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-swd/record.json.gz",
+    "ref": "units/s-swd/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-swd_errors: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-swd_errors/record.json.gz",
+    "ref": "units/s-swd_errors/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-can_tx: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-can_tx/record.json.gz",
+    "ref": "units/s-can_tx/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-can_arbitration: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-can_arbitration/record.json.gz",
+    "ref": "units/s-can_arbitration/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-can_busy: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-can_busy/record.json.gz",
+    "ref": "units/s-can_busy/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-can_rx: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-can_rx/record.json.gz",
+    "ref": "units/s-can_rx/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-can_rx_bad_crc: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-can_rx_bad_crc/record.json.gz",
+    "ref": "units/s-can_rx_bad_crc/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-spi_device: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-spi_device/record.json.gz",
+    "ref": "units/s-spi_device/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-spi_device_abort: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-spi_device_abort/record.json.gz",
+    "ref": "units/s-spi_device_abort/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-encoder: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-encoder/record.json.gz",
+    "ref": "units/s-encoder/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-encoder_fast: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-encoder_fast/record.json.gz",
+    "ref": "units/s-encoder_fast/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-dht22: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-dht22/record.json.gz",
+    "ref": "units/s-dht22/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-dht22_absent: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-dht22_absent/record.json.gz",
+    "ref": "units/s-dht22_absent/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-dmx_rx: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-dmx_rx/record.json.gz",
+    "ref": "units/s-dmx_rx/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-vga: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-vga/record.json.gz",
+    "ref": "units/s-vga/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-music_box: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-music_box/record.json.gz",
+    "ref": "units/s-music_box/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-midi_synth: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-midi_synth/record.json.gz",
+    "ref": "units/s-midi_synth/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-lin: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-lin/record.json.gz",
+    "ref": "units/s-lin/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-lin_clock_tolerance: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-lin_clock_tolerance/record.json.gz",
+    "ref": "units/s-lin_clock_tolerance/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-lin_bad_headers: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-lin_bad_headers/record.json.gz",
+    "ref": "units/s-lin_bad_headers/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-dali: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-dali/record.json.gz",
+    "ref": "units/s-dali/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-dali_tolerance: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-dali_tolerance/record.json.gz",
+    "ref": "units/s-dali_tolerance/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-dali_broken_answer: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-dali_broken_answer/record.json.gz",
+    "ref": "units/s-dali_broken_answer/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-wiegand: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-wiegand/record.json.gz",
+    "ref": "units/s-wiegand/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-wiegand_timing: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-wiegand_timing/record.json.gz",
+    "ref": "units/s-wiegand_timing/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-jtag: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-jtag/record.json.gz",
+    "ref": "units/s-jtag/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-jtag_edge: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-jtag_edge/record.json.gz",
+    "ref": "units/s-jtag_edge/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-mdio: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-mdio/record.json.gz",
+    "ref": "units/s-mdio/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-mdio_absent: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-mdio_absent/record.json.gz",
+    "ref": "units/s-mdio_absent/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-i2s: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-i2s/record.json.gz",
+    "ref": "units/s-i2s/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-i2s_stream: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-i2s_stream/record.json.gz",
+    "ref": "units/s-i2s_stream/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-i2s_oneshot: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-i2s_oneshot/record.json.gz",
+    "ref": "units/s-i2s_oneshot/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-sbus: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-sbus/record.json.gz",
+    "ref": "units/s-sbus/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-sbus_realspeed: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-sbus_realspeed/record.json.gz",
+    "ref": "units/s-sbus_realspeed/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-dshot600: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-dshot600/record.json.gz",
+    "ref": "units/s-dshot600/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-dshot300: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-dshot300/record.json.gz",
+    "ref": "units/s-dshot300/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-pdm_sine: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-pdm_sine/record.json.gz",
+    "ref": "units/s-pdm_sine/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-pdm_silence: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-pdm_silence/record.json.gz",
+    "ref": "units/s-pdm_silence/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-irda_tx: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-irda_tx/record.json.gz",
+    "ref": "units/s-irda_tx/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-irda_rx: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-irda_rx/record.json.gz",
+    "ref": "units/s-irda_rx/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-irda_rx_slow: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-irda_rx_slow/record.json.gz",
+    "ref": "units/s-irda_rx_slow/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-irda_rx_fast: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-irda_rx_fast/record.json.gz",
+    "ref": "units/s-irda_rx_fast/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-irda_loopback: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-irda_loopback/record.json.gz",
+    "ref": "units/s-irda_loopback/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-hdlc_tx: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-hdlc_tx/record.json.gz",
+    "ref": "units/s-hdlc_tx/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-hdlc_rx: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-hdlc_rx/record.json.gz",
+    "ref": "units/s-hdlc_rx/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-hdlc_rx_fast: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-hdlc_rx_fast/record.json.gz",
+    "ref": "units/s-hdlc_rx_fast/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-hdlc_loopback: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-hdlc_loopback/record.json.gz",
+    "ref": "units/s-hdlc_loopback/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-sent: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-sent/record.json.gz",
+    "ref": "units/s-sent/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-sent_slow: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-sent_slow/record.json.gz",
+    "ref": "units/s-sent_slow/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-sent_bad_crc: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-sent_bad_crc/record.json.gz",
+    "ref": "units/s-sent_bad_crc/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-replay: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-replay/record.json.gz",
+    "ref": "units/s-replay/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-replay_min_gap: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-replay_min_gap/record.json.gz",
+    "ref": "units/s-replay_min_gap/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-replay_slow: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-replay_slow/record.json.gz",
+    "ref": "units/s-replay_slow/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-replay_ir: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-replay_ir/record.json.gz",
+    "ref": "units/s-replay_ir/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-eth_trigger: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-eth_trigger/record.json.gz",
+    "ref": "units/s-eth_trigger/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-eth_trigger_phase: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-eth_trigger_phase/record.json.gz",
+    "ref": "units/s-eth_trigger_phase/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-bert_prbs7_reference: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-bert_prbs7_reference/record.json.gz",
+    "ref": "units/s-bert_prbs7_reference/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-bert_prbs15_reference: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-bert_prbs15_reference/record.json.gz",
+    "ref": "units/s-bert_prbs15_reference/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-bert_loopback: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-bert_loopback/record.json.gz",
+    "ref": "units/s-bert_loopback/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-bert_errors: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-bert_errors/record.json.gz",
+    "ref": "units/s-bert_errors/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-bert_external: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-bert_external/record.json.gz",
+    "ref": "units/s-bert_external/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-bert_late_start: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-bert_late_start/record.json.gz",
+    "ref": "units/s-bert_late_start/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-bert_foreign_source: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-bert_foreign_source/record.json.gz",
+    "ref": "units/s-bert_foreign_source/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-bert_wrong_sequence: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-bert_wrong_sequence/record.json.gz",
+    "ref": "units/s-bert_wrong_sequence/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-bert_sync_window: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-bert_sync_window/record.json.gz",
+    "ref": "units/s-bert_sync_window/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-bert_ram_full: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-bert_ram_full/record.json.gz",
+    "ref": "units/s-bert_ram_full/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-bert_line_stuck: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-bert_line_stuck/record.json.gz",
+    "ref": "units/s-bert_line_stuck/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-bert_long_run: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-bert_long_run/record.json.gz",
+    "ref": "units/s-bert_long_run/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-bert_jitter: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-bert_jitter/record.json.gz",
+    "ref": "units/s-bert_jitter/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-bert_frequency_offset: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-bert_frequency_offset/record.json.gz",
+    "ref": "units/s-bert_frequency_offset/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-autodetect_uart: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-autodetect_uart/record.json.gz",
+    "ref": "units/s-autodetect_uart/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-autodetect_dmx: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-autodetect_dmx/record.json.gz",
+    "ref": "units/s-autodetect_dmx/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-autodetect_sbus: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-autodetect_sbus/record.json.gz",
+    "ref": "units/s-autodetect_sbus/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-autodetect_nec: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-autodetect_nec/record.json.gz",
+    "ref": "units/s-autodetect_nec/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-autodetect_sent: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-autodetect_sent/record.json.gz",
+    "ref": "units/s-autodetect_sent/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-autodetect_irda: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-autodetect_irda/record.json.gz",
+    "ref": "units/s-autodetect_irda/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-autodetect_dshot: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-autodetect_dshot/record.json.gz",
+    "ref": "units/s-autodetect_dshot/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-autodetect_ws2812: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-autodetect_ws2812/record.json.gz",
+    "ref": "units/s-autodetect_ws2812/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-autodetect_pwm: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-autodetect_pwm/record.json.gz",
+    "ref": "units/s-autodetect_pwm/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-autodetect_onewire: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-autodetect_onewire/record.json.gz",
+    "ref": "units/s-autodetect_onewire/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-autodetect_manchester: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-autodetect_manchester/record.json.gz",
+    "ref": "units/s-autodetect_manchester/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-autodetect_i2c: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-autodetect_i2c/record.json.gz",
+    "ref": "units/s-autodetect_i2c/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-autodetect_spi: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-autodetect_spi/record.json.gz",
+    "ref": "units/s-autodetect_spi/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-autodetect_prbs: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-autodetect_prbs/record.json.gz",
+    "ref": "units/s-autodetect_prbs/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-autodetect_lin: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-autodetect_lin/record.json.gz",
+    "ref": "units/s-autodetect_lin/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-autodetect_ps2: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-autodetect_ps2/record.json.gz",
+    "ref": "units/s-autodetect_ps2/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-autodetect_wiegand: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-autodetect_wiegand/record.json.gz",
+    "ref": "units/s-autodetect_wiegand/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-xray_calibrate: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-xray_calibrate/record.json.gz",
+    "ref": "units/s-xray_calibrate/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-xray_self_glitch: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-xray_self_glitch/record.json.gz",
+    "ref": "units/s-xray_self_glitch/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-xray_ws2812_threshold: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-xray_ws2812_threshold/record.json.gz",
+    "ref": "units/s-xray_ws2812_threshold/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-xray_uart_vote: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-xray_uart_vote/record.json.gz",
+    "ref": "units/s-xray_uart_vote/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-xray_self_map: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-xray_self_map/record.json.gz",
+    "ref": "units/s-xray_self_map/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-spi_25mhz: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-spi_25mhz/record.json.gz",
+    "ref": "units/s-spi_25mhz/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-qspi: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-qspi/record.json.gz",
+    "ref": "units/s-qspi/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-qspi_too_slow: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-qspi_too_slow/record.json.gz",
+    "ref": "units/s-qspi_too_slow/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-smbus_pec: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-smbus_pec/record.json.gz",
+    "ref": "units/s-smbus_pec/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-smbus_pec_errors: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-smbus_pec_errors/record.json.gz",
+    "ref": "units/s-smbus_pec_errors/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-three_protocols: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-three_protocols/record.json.gz",
+    "ref": "units/s-three_protocols/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-music_three_voices: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-music_three_voices/record.json.gz",
+    "ref": "units/s-music_three_voices/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-eth_tx_fcs: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-eth_tx_fcs/record.json.gz",
+    "ref": "units/s-eth_tx_fcs/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-eth_rx_fcs: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-eth_rx_fcs/record.json.gz",
+    "ref": "units/s-eth_rx_fcs/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-eth_rx_fcs_full: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-eth_rx_fcs_full/record.json.gz",
+    "ref": "units/s-eth_rx_fcs_full/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-eth_loopback_fcs: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-eth_loopback_fcs/record.json.gz",
+    "ref": "units/s-eth_loopback_fcs/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-usb_fs_rx: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-usb_fs_rx/record.json.gz",
+    "ref": "units/s-usb_fs_rx/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-usb_fs_rx_slow: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-usb_fs_rx_slow/record.json.gz",
+    "ref": "units/s-usb_fs_rx_slow/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-eth_rx_line: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-eth_rx_line/record.json.gz",
+    "ref": "units/s-eth_rx_line/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-can_rx_line: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-can_rx_line/record.json.gz",
+    "ref": "units/s-can_rx_line/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-can_rx_line_bad_crc: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-can_rx_line_bad_crc/record.json.gz",
+    "ref": "units/s-can_rx_line_bad_crc/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-usb_device_enum: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-usb_device_enum/record.json.gz",
+    "ref": "units/s-usb_device_enum/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-usb_device_robust: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-usb_device_robust/record.json.gz",
+    "ref": "units/s-usb_device_robust/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "s-usb_hid_keyboard: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/s-usb_hid_keyboard/record.json.gz",
+    "ref": "units/s-usb_hid_keyboard/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "c-band: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/c-band/record.json.gz",
+    "ref": "units/c-band/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "c-vga_scene: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/c-vga_scene/record.json.gz",
+    "ref": "units/c-vga_scene/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "c-plasma: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/c-plasma/record.json.gz",
+    "ref": "units/c-plasma/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "c-dmx_bridge: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/c-dmx_bridge/record.json.gz",
+    "ref": "units/c-dmx_bridge/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "c-dac: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/c-dac/record.json.gz",
+    "ref": "units/c-dac/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "c-i2c_stream: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/c-i2c_stream/record.json.gz",
+    "ref": "units/c-i2c_stream/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "c-i2c_stream_fm: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/c-i2c_stream_fm/record.json.gz",
+    "ref": "units/c-i2c_stream_fm/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "o-reflex: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/o-reflex/record.json.gz",
+    "ref": "units/o-reflex/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "o-uart_tx_min: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/o-uart_tx_min/record.json.gz",
+    "ref": "units/o-uart_tx_min/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "o-irda_tx_min: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/o-irda_tx_min/record.json.gz",
+    "ref": "units/o-irda_tx_min/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "o-edge_stamp_min: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/o-edge_stamp_min/record.json.gz",
+    "ref": "units/o-edge_stamp_min/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "o-edge_stamp_any_min: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/o-edge_stamp_any_min/record.json.gz",
+    "ref": "units/o-edge_stamp_any_min/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "o-autobaud: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "shipped / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/o-autobaud/record.json.gz",
+    "ref": "units/o-autobaud/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "test1-swim: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "test1 / blind:test1",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/test1-swim/record.json.gz",
+    "ref": "units/test1-swim/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "test1-cec: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "test1 / blind:test1",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/test1-cec/record.json.gz",
+    "ref": "units/test1-cec/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "test1-aud: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "test1 / blind:test1",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/test1-aud/record.json.gz",
+    "ref": "units/test1-aud/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "test1-lfast: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "test1 / blind:test1",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/test1-lfast/record.json.gz",
+    "ref": "units/test1-lfast/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "test1-seven_segment: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "test1 / blind:test1",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/test1-seven_segment/record.json.gz",
+    "ref": "units/test1-seven_segment/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "test1-usb_power_delivery: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "test1 / blind:test1",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/test1-usb_power_delivery/record.json.gz",
+    "ref": "units/test1-usb_power_delivery/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "test1-morse: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "test1 / blind:test1",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/test1-morse/record.json.gz",
+    "ref": "units/test1-morse/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "test1-rc_encode: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "test1 / blind:test1",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/test1-rc_encode/record.json.gz",
+    "ref": "units/test1-rc_encode/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "test1-sda2506: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "test1 / blind:test1",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/test1-sda2506/record.json.gz",
+    "ref": "units/test1-sda2506/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "test1-microwire: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "test1 / blind:test1",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/test1-microwire/record.json.gz",
+    "ref": "units/test1-microwire/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "test2-sle44xx: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "test2 / blind:test2",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/test2-sle44xx/record.json.gz",
+    "ref": "units/test2-sle44xx/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "test2-em4305: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "test2 / blind:test2",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/test2-em4305/record.json.gz",
+    "ref": "units/test2-em4305/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "test2-ir_sirc: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "test2 / blind:test2",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/test2-ir_sirc/record.json.gz",
+    "ref": "units/test2-ir_sirc/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "test2-ir_rc6: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "test2 / blind:test2",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/test2-ir_rc6/record.json.gz",
+    "ref": "units/test2-ir_rc6/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "test2-tdm_audio: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "test2 / blind:test2",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/test2-tdm_audio/record.json.gz",
+    "ref": "units/test2-tdm_audio/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "test2-t55xx: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "test2 / blind:test2",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/test2-t55xx/record.json.gz",
+    "ref": "units/test2-t55xx/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "test2-maple_bus: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "test2 / blind:test2",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/test2-maple_bus/record.json.gz",
+    "ref": "units/test2-maple_bus/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "test2-xy2-100: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "test2 / blind:test2",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/test2-xy2-100/record.json.gz",
+    "ref": "units/test2-xy2-100/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "test2-flexray: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "test2 / blind:test2",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/test2-flexray/record.json.gz",
+    "ref": "units/test2-flexray/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "test2-dsi: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "test2 / blind:test2",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/test2-dsi/record.json.gz",
+    "ref": "units/test2-dsi/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-ac97: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-ac97/record.json.gz",
+    "ref": "units/sweep-ac97/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-avr_pdi: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-avr_pdi/record.json.gz",
+    "ref": "units/sweep-avr_pdi/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-caliper: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-caliper/record.json.gz",
+    "ref": "units/sweep-caliper/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-cjtag: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-cjtag/record.json.gz",
+    "ref": "units/sweep-cjtag/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-counter: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-counter/record.json.gz",
+    "ref": "units/sweep-counter/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-dcf77: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-dcf77/record.json.gz",
+    "ref": "units/sweep-dcf77/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-em4100: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-em4100/record.json.gz",
+    "ref": "units/sweep-em4100/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-guess_bitrate: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-guess_bitrate/record.json.gz",
+    "ref": "units/sweep-guess_bitrate/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-ieee488: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-ieee488/record.json.gz",
+    "ref": "units/sweep-ieee488/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-jitter: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-jitter/record.json.gz",
+    "ref": "units/sweep-jitter/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-lpc: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-lpc/record.json.gz",
+    "ref": "units/sweep-lpc/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-mcs48: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-mcs48/record.json.gz",
+    "ref": "units/sweep-mcs48/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-miller: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-miller/record.json.gz",
+    "ref": "units/sweep-miller/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-numbers_and_state: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-numbers_and_state/record.json.gz",
+    "ref": "units/sweep-numbers_and_state/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-ook: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-ook/record.json.gz",
+    "ref": "units/sweep-ook/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-parallel: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-parallel/record.json.gz",
+    "ref": "units/sweep-parallel/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-pjdl: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-pjdl/record.json.gz",
+    "ref": "units/sweep-pjdl/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-pwm: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-pwm/record.json.gz",
+    "ref": "units/sweep-pwm/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-qi: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-qi/record.json.gz",
+    "ref": "units/sweep-qi/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-sae_j1850_vpw: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-sae_j1850_vpw/record.json.gz",
+    "ref": "units/sweep-sae_j1850_vpw/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-sdq: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-sdq/record.json.gz",
+    "ref": "units/sweep-sdq/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-signature: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-signature/record.json.gz",
+    "ref": "units/sweep-signature/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-spdif: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-spdif/record.json.gz",
+    "ref": "units/sweep-spdif/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-st7735: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-st7735/record.json.gz",
+    "ref": "units/sweep-st7735/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-stepper_motor: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-stepper_motor/record.json.gz",
+    "ref": "units/sweep-stepper_motor/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-timing: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-timing/record.json.gz",
+    "ref": "units/sweep-timing/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "sweep-tlc5620: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "sweep / blind:sweep",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/sweep-tlc5620/record.json.gz",
+    "ref": "units/sweep-tlc5620/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round3-am230x: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round3 / blind:round3",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round3-am230x/record.json.gz",
+    "ref": "units/round3-am230x/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round3-can: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round3 / blind:round3",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round3-can/record.json.gz",
+    "ref": "units/round3-can/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round3-dali: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round3 / blind:round3",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round3-dali/record.json.gz",
+    "ref": "units/round3-dali/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round3-graycode: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round3 / blind:round3",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round3-graycode/record.json.gz",
+    "ref": "units/round3-graycode/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round3-i2c: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round3 / blind:round3",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round3-i2c/record.json.gz",
+    "ref": "units/round3-i2c/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round3-i2s: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round3 / blind:round3",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round3-i2s/record.json.gz",
+    "ref": "units/round3-i2s/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round3-ir_nec: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round3 / blind:round3",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round3-ir_nec/record.json.gz",
+    "ref": "units/round3-ir_nec/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round3-jtag: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round3 / blind:round3",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round3-jtag/record.json.gz",
+    "ref": "units/round3-jtag/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round3-mdio: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round3 / blind:round3",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round3-mdio/record.json.gz",
+    "ref": "units/round3-mdio/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round3-onewire_link: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round3 / blind:round3",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round3-onewire_link/record.json.gz",
+    "ref": "units/round3-onewire_link/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round3-ps2: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round3 / blind:round3",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round3-ps2/record.json.gz",
+    "ref": "units/round3-ps2/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round3-rgb_led_ws281x: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round3 / blind:round3",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round3-rgb_led_ws281x/record.json.gz",
+    "ref": "units/round3-rgb_led_ws281x/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round3-sdcard_sd: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round3 / blind:round3",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round3-sdcard_sd/record.json.gz",
+    "ref": "units/round3-sdcard_sd/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round3-spi: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round3 / blind:round3",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round3-spi/record.json.gz",
+    "ref": "units/round3-spi/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round3-swd: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round3 / blind:round3",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round3-swd/record.json.gz",
+    "ref": "units/round3-swd/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round3-uart: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round3 / blind:round3",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round3-uart/record.json.gz",
+    "ref": "units/round3-uart/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round3-usb_signalling: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round3 / blind:round3",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round3-usb_signalling/record.json.gz",
+    "ref": "units/round3-usb_signalling/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round3-wiegand: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round3 / blind:round3",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round3-wiegand/record.json.gz",
+    "ref": "units/round3-wiegand/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round3-z80: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round3 / blind:round3",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round3-z80/record.json.gz",
+    "ref": "units/round3-z80/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round4-jitter-r4: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round4 / blind:round4",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round4-jitter-r4/record.json.gz",
+    "ref": "units/round4-jitter-r4/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round4-pjdl-r4: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round4 / blind:round4",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round4-pjdl-r4/record.json.gz",
+    "ref": "units/round4-pjdl-r4/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round4-st7735-r4: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round4 / blind:round4",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round4-st7735-r4/record.json.gz",
+    "ref": "units/round4-st7735-r4/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round4-cjtag-r4: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round4 / blind:round4",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round4-cjtag-r4/record.json.gz",
+    "ref": "units/round4-cjtag-r4/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round4-qi-r4: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round4 / blind:round4",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round4-qi-r4/record.json.gz",
+    "ref": "units/round4-qi-r4/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round4-swim-r4: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round4 / blind:round4",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round4-swim-r4/record.json.gz",
+    "ref": "units/round4-swim-r4/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round4-ir_rc5-r4: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round4 / blind:round4",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round4-ir_rc5-r4/record.json.gz",
+    "ref": "units/round4-ir_rc5-r4/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "round4-ir_irmp-r4: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "round4 / blind:round4",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/round4-ir_irmp-r4/record.json.gz",
+    "ref": "units/round4-ir_irmp-r4/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "receive-microwire-rx: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "receive / blind:receive",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/receive-microwire-rx/record.json.gz",
+    "ref": "units/receive-microwire-rx/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "receive-usb_power_delivery-rx: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "receive / blind:receive",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/receive-usb_power_delivery-rx/record.json.gz",
+    "ref": "units/receive-usb_power_delivery-rx/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "receive-tlc5620-rx: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "receive / blind:receive",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/receive-tlc5620-rx/record.json.gz",
+    "ref": "units/receive-tlc5620-rx/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "receive-sae_j1850_vpw-rx: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "receive / blind:receive",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/receive-sae_j1850_vpw-rx/record.json.gz",
+    "ref": "units/receive-sae_j1850_vpw-rx/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "receive-st7735-rx: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "receive / blind:receive",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/receive-st7735-rx/record.json.gz",
+    "ref": "units/receive-st7735-rx/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "receive-ir_rc5-rx: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "receive / blind:receive",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/receive-ir_rc5-rx/record.json.gz",
+    "ref": "units/receive-ir_rc5-rx/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "receive-maple_bus-rx: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "receive / blind:receive",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/receive-maple_bus-rx/record.json.gz",
+    "ref": "units/receive-maple_bus-rx/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "receive-sda2506-rx: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "receive / blind:receive",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/receive-sda2506-rx/record.json.gz",
+    "ref": "units/receive-sda2506-rx/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "example-example_spi: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "example / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/example-example_spi/record.json.gz",
+    "ref": "units/example-example_spi/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "example-example_uart: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "example / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/example-example_uart/record.json.gz",
+    "ref": "units/example-example_uart/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "example-example_uart_rx-rx: differences from the model",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "example / shipped",
+   "measure": {
+    "kind": "boardall_diff",
+    "file": "units/example-example_uart_rx-rx/record.json.gz",
+    "ref": "units/example-example_uart_rx-rx/ref.json.gz"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "PASS"
+  }
+ ],
+ "notes": [],
+ "verdict": "PASS"
+}
