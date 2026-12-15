@@ -97,6 +97,18 @@ Mode 0, MSB first, SCK at most clk / 8. A frame is `CS_N` low, command byte `{R/
 0x78/0x79  BANK/CTRL2  BANK=1 puts engine 2 at 0x40. CTRL2[0] is EN2
 ```
 
+**Host SPI timing.** The chip shifts MISO (`uo_out[7]`) 2 to 3 clocks after it sees SCK fall. The host samples MISO on the next SCK rise.
+
+| clk, SCK = clk / 8 | SCK fall to MISO valid, chip pins | SCK low | Left for host setup |
+|---|---|---|---|
+| 50 MHz, 6.25 MHz | 39.5 to 72.1 ns | 80 ns | 7.9 ns |
+| 66 MHz, 8.25 MHz | 29.8 to 57.5 ns | 60.6 ns | 3.1 ns |
+
+- Measured: clock edge to `uo_out[7]` at the tile is 0.94, 1.36 and 2.09 ns at the fast, typical and slow corners ([STA](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48443093657) of the routed layout).
+- Assumed: 5 ns through each pad, Tiny Tapeout's estimate. The minimum assumes 0 ns pads.
+- The limit stays SCK at clk / 8, set by the input sampler. MISO alone needs an SCK low phase of 3 clocks plus 12.1 ns plus the host's setup.
+- The demo board's MicroPython SPI is far slower. A PIO host at clk / 8 should sample MISO late in the SCK high phase. RP2350 inputs pass a 2-cycle synchroniser, 20 ns at the 100 MHz system clock. After the next SCK fall, MISO holds for the table's minimum.
+
 ### More demos
 
 Also copy `sw/board/pemu_board.py` and `sw/board/pemu_demos.py`. Let `p = pemu_board.Pemu(pemu_board.TTBoardSpi())`.
