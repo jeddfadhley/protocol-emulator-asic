@@ -1,0 +1,12 @@
+bitstream.file: pemu_basys3.bit
+bitstream.sha256: 350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f
+board.chip_id: 0x5045
+board.clock_hz: 50000000
+board.name: Digilent Basys 3
+board.port: usbserial
+board.version: 5
+date: 2026-12-14
+host.platform: macOS-14.5-arm64-arm-64bit
+host.python: 3.12.9
+host_tool_commit: f8c9a93ef95acc9c06553f0836acfbe613ba133b
+probe: CAN peer: logic-level wired-AND bench bus, no transceivers (two 1N5819 Schottky diodes, 2.2 kOhm pull-up to 3.3 V; the topology of the 14 Dec CAN rows, Siemens AP2921, which used 4.7 kOhm): off-spec; outside ISO 11898-2 for any controller

@@ -1,0 +1,52 @@
+>>> L
+F 0 562 4 0307CB0D
+F 1 648 0 
+F 2 000 6 000102030405
+F 3 7E1 3 000000
+F 4 42F 7 17CFC8AC7A1FB0
+F 5 66C 1 FF
+F 6 508 5 5794D19E2C
+F 7 07F 6 BC634533FEB9
+F 8 610 8 55AA55AA55AA55AA
+F 9 7CD 7 FFFFFFFFFFFFFF
+F 10 795 3 000000
+F 11 1BB 2 55AA
+F 12 54E 4 00010203
+F 13 199 5 0001020304
+F 14 48C 1 8A
+F 15 517 3 5023BC
+F 16 0E2 0 
+F 17 284 4 35E49559
+F 18 3A0 1 FF
+F 19 72B 8 55AA55AA55AA55AA
+F 20 589 0 
+F 21 4E6 2 19A3
+F 22 7EF 1 B8
+F 23 1B9 5 55AA55AA55
+end 24
+>>> G
+T 0 562 4 tec_max=0 us=161
+T 1 648 0 tec_max=0 us=93
+T 2 000 6 tec_max=0 us=205
+T 3 7E1 3 tec_max=0 us=151
+T 4 42F 7 tec_max=0 us=208
+T 5 66C 1 tec_max=0 us=111
+T 6 508 5 tec_max=0 us=175
+T 7 07F 6 tec_max=0 us=191
+T 8 610 8 tec_max=0 us=218
+T 9 7CD 7 tec_max=0 us=225
+T 10 795 3 tec_max=0 us=149
+T 11 1BB 2 tec_max=0 us=125
+T 12 54E 4 tec_max=0 us=165
+T 13 199 5 tec_max=0 us=181
+T 14 48C 1 tec_max=0 us=109
+T 15 517 3 tec_max=0 us=141
+T 16 0E2 0 tec_max=0 us=93
+T 17 284 4 tec_max=0 us=155
+T 18 3A0 1 tec_max=0 us=111
+T 19 72B 8 tec_max=0 us=217
+T 20 589 0 tec_max=0 us=93
+T 21 4E6 2 tec_max=0 us=123
+T 22 7EF 1 tec_max=0 us=111
+T 23 1B9 5 tec_max=0 us=168
+done 24 tec_start=0 tec_max=0 tec_end=0 rec_end=0 abort=-1

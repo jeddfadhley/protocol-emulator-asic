@@ -1,0 +1,55 @@
+2026-12-14T21:54:56.147Z  24 declared standard data frames, seed 20261214, 500 kbit/s; Chronium can_rx, TXD JA7 (pin 4), RXD JC3 (pin 11), clock 50 MHz
+2026-12-14T21:54:56.634Z  sender's table: equals the declared list (24 frames)
+2026-12-14T21:54:56.634Z  G: the sender sends 24 frames, 250 us apart
+2026-12-14T21:54:56.794Z    sender: T 0 562 4 tec_max=0 us=161
+2026-12-14T21:54:56.796Z    sender: T 1 648 0 tec_max=0 us=93
+2026-12-14T21:54:56.796Z    sender: T 2 000 6 tec_max=0 us=205
+2026-12-14T21:54:56.796Z    sender: T 3 7E1 3 tec_max=0 us=151
+2026-12-14T21:54:56.796Z    sender: T 4 42F 7 tec_max=0 us=208
+2026-12-14T21:54:56.796Z    sender: T 5 66C 1 tec_max=0 us=111
+2026-12-14T21:54:56.796Z    sender: T 6 508 5 tec_max=0 us=175
+2026-12-14T21:54:56.796Z    sender: T 7 07F 6 tec_max=0 us=191
+2026-12-14T21:54:56.796Z    sender: T 8 610 8 tec_max=0 us=218
+2026-12-14T21:54:56.796Z    sender: T 9 7CD 7 tec_max=0 us=225
+2026-12-14T21:54:56.796Z    sender: T 10 795 3 tec_max=0 us=149
+2026-12-14T21:54:56.796Z    sender: T 11 1BB 2 tec_max=0 us=125
+2026-12-14T21:54:56.796Z    sender: T 12 54E 4 tec_max=0 us=165
+2026-12-14T21:54:56.796Z    sender: T 13 199 5 tec_max=0 us=181
+2026-12-14T21:54:56.796Z    sender: T 14 48C 1 tec_max=0 us=109
+2026-12-14T21:54:56.796Z    sender: T 15 517 3 tec_max=0 us=141
+2026-12-14T21:54:56.796Z    sender: T 16 0E2 0 tec_max=0 us=93
+2026-12-14T21:54:56.796Z    sender: T 17 284 4 tec_max=0 us=155
+2026-12-14T21:54:56.796Z    sender: T 18 3A0 1 tec_max=0 us=111
+2026-12-14T21:54:56.796Z    sender: T 19 72B 8 tec_max=0 us=217
+2026-12-14T21:54:56.796Z    sender: T 20 589 0 tec_max=0 us=93
+2026-12-14T21:54:56.796Z    sender: T 21 4E6 2 tec_max=0 us=123
+2026-12-14T21:54:56.796Z    sender: T 22 7EF 1 tec_max=0 us=111
+2026-12-14T21:54:56.796Z    sender: T 23 1B9 5 tec_max=0 us=168
+2026-12-14T21:54:56.796Z    sender: done 24 tec_start=0 tec_max=0 tec_end=0 rec_end=0 abort=-1
+2026-12-14T21:54:56.869Z  sender: done 24, abort -1, TEC start 0 max 0 end 0
+2026-12-14T21:54:56.869Z  Chronium decoded 24 frames: 0 missing, 0 extra, 0 repeated, 0 with an error; order same as declared
+2026-12-14T21:54:56.869Z    received 562#0307CB0D
+2026-12-14T21:54:56.869Z    received 648#
+2026-12-14T21:54:56.869Z    received 000#000102030405
+2026-12-14T21:54:56.869Z    received 7E1#000000
+2026-12-14T21:54:56.869Z    received 42F#17CFC8AC7A1FB0
+2026-12-14T21:54:56.869Z    received 66C#FF
+2026-12-14T21:54:56.869Z    received 508#5794D19E2C
+2026-12-14T21:54:56.869Z    received 07F#BC634533FEB9
+2026-12-14T21:54:56.870Z    received 610#55AA55AA55AA55AA
+2026-12-14T21:54:56.870Z    received 7CD#FFFFFFFFFFFFFF
+2026-12-14T21:54:56.870Z    received 795#000000
+2026-12-14T21:54:56.870Z    received 1BB#55AA
+2026-12-14T21:54:56.870Z    received 54E#00010203
+2026-12-14T21:54:56.870Z    received 199#0001020304
+2026-12-14T21:54:56.870Z    received 48C#8A
+2026-12-14T21:54:56.870Z    received 517#5023BC
+2026-12-14T21:54:56.870Z    received 0E2#
+2026-12-14T21:54:56.870Z    received 284#35E49559
+2026-12-14T21:54:56.870Z    received 3A0#FF
+2026-12-14T21:54:56.870Z    received 72B#55AA55AA55AA55AA
+2026-12-14T21:54:56.870Z    received 589#
+2026-12-14T21:54:56.870Z    received 4E6#19A3
+2026-12-14T21:54:56.870Z    received 7EF#B8
+2026-12-14T21:54:56.870Z    received 1B9#55AA55AA55
+2026-12-14T21:54:56.872Z  GO: CAN receive, 24 chosen frames from the C2000
