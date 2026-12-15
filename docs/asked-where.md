@@ -64,9 +64,9 @@ Sources: **JS** is [Jane Street's announcement and FAQ](https://blog.janestreet.
 
 | # | Asked for | Source | Where | What is there | Pending merge |
 |---|---|---|---|---|---|
-| S1 | "common UART baud rates, SPI modes 0-3, I2C at 100 and 400 kHz" | JS FAQ | [Spec audit](spec-audit.md#per-protocol) | UART at 9,600 and 115,200 Bd, SPI mode 0, I²C at 100 and 400 kHz, against datasheet limits. **GAP:** no shipped program for SPI modes 1 to 3 |  |
+| S1 | "common UART baud rates, SPI modes 0-3, I2C at 100 and 400 kHz" | JS FAQ | [Spec audit](spec-audit.md#per-protocol) · [SPI modes 1 to 3](new-protocols.md#spi-modes-1-to-3-and-an-i2c-target) | UART at 9,600 and 115,200 Bd, SPI modes 0 to 3, I²C at 100 and 400 kHz, against datasheet limits. Modes 1 to 3 are firmware added on 15 Dec, outside the counted runs |  |
 | S2 | "Running protocols concurrently ... is a plus" | JS FAQ | [Two protocols at once](writeup.md#two-protocols-at-once) | DMX512 in and WS2812 out on two engines | `swap3`: three protocols at once on the board |
-| S3 | "supporting both controller and target roles, is a plus" | JS FAQ | [README: required protocols](../README.md#required-protocols) | SPI as controller and device. USB as device. **GAP:** I²C has no target program |  |
+| S3 | "supporting both controller and target roles, is a plus" | JS FAQ | [README: required protocols](../README.md#required-protocols) · [I²C target](new-protocols.md#spi-modes-1-to-3-and-an-i2c-target) | SPI and I²C as controller and target. USB as device. The I²C target is firmware added on 15 Dec, outside the counted runs |  |
 | S4 | "the more of the protocol work ... your chip does itself" | JS FAQ | [ISA: receive line decoding](isa.md#26-receive-line-decoding) · [Ethernet: chip and host](ethernet.md#what-the-chip-does-and-what-the-host-does) | On-chip NRZI, Manchester, unstuffing and CRC-32. The host does IP |  |
 
 ## What to submit

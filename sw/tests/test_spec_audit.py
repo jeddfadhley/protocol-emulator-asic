@@ -102,6 +102,29 @@ def test_clocked_buses_within_spec():
         assert not out(audit(proto)), proto
 
 
+def test_added_programs_within_spec():
+    """The programs added for the brief (sw/programs/added): SPI modes 1-3
+    against the W25Q128JV and the I2C target against UM10204, every
+    parameter measured and within its limit."""
+    for proto in ("spi_modes", "i2c_target"):
+        rows = audit(proto)
+        assert not out(rows), proto
+        assert all(r.n for r in rows), [(r.program, r.limit.param) for r in rows if not r.n]
+
+
+def test_i2c_target_audit_can_fail():
+    """Negative control: an SDA change 1 clock after SCL falls is caught
+    by the 300 ns hold row, and one while SCL is high by the data-validity row."""
+    from pemu.spec_audit import OE
+    sda, scl = 4, 5
+    oe = 1 << OE(sda)
+    hi_scl = 1 << scl | 1 << sda
+    s = [hi_scl, hi_scl, 1 << sda, 0 | oe, 0 | oe, 1 << scl | oe, 1 << scl | oe, 1 << scl | 1 << sda]
+    m = a.i2c_target_measure(s, sda, scl, 50e6)
+    assert m["internal SDA hold"] == [20.0]
+    assert m["SDA changes while SCL is high"] == [1]
+
+
 def test_dmx_receiver_negative_control():
     """The receiver check can fail: bits 15% off are not decoded."""
     assert a.dmx_case(50e6, 88, 8, 4.0)[1] == 1

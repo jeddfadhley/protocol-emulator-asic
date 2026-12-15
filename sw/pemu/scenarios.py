@@ -729,3 +729,6 @@ from .usbdev import USB_SCENARIOS  # noqa: E402
 SCENARIOS += USB_SCENARIOS
 from .usbhid import HID_SCENARIOS  # noqa: E402
 SCENARIOS += HID_SCENARIOS
+# The brief's SPI modes 1-3 and I2C target (sw/programs/added, not in the counted 72)
+from .scenarios_brief import BRIEF_SCENARIOS  # noqa: E402
+SCENARIOS += BRIEF_SCENARIOS

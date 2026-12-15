@@ -386,7 +386,7 @@ def check_program_sizes(bad):
     from pemu import asm
     def words(name):
         try:
-            r = asm.assemble((ROOT / "sw" / "programs" / f"{name}.pasm").read_text())
+            r = asm.assemble((ROOT / "sw" / "programs" / f"{name}.pasm").read_text())  # name may be added/<program>
         except Exception:
             return None  # needs host constants (e.g. vga_scene); not checkable alone
         w = r.words if hasattr(r, "words") else (r[0] if isinstance(r, tuple) else r)
@@ -402,7 +402,7 @@ def check_program_sizes(bad):
             continue
         if col < 0 or col >= len(cells):
             continue
-        names = re.findall(r"\(\.\./sw/programs/(\w+)\.pasm\)", " ".join(cells[:col]))
+        names = re.findall(r"\(\.\./sw/programs/((?:added/)?\w+)\.pasm\)", " ".join(cells[:col]))
         sizes = re.findall(r"\d+", cells[col])
         if names and len(names) == len(sizes):
             for n, z in zip(names, sizes):
