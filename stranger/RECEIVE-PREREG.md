@@ -45,7 +45,7 @@ with the host on the real, slow SPI port?
 
 ## Roles
 
-As Round 5 ([ROUND5-PREREG.md](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/ROUND5-PREREG.md),
+As Round 5 ([ROUND5-PREREG.md](https://github.com/jeddfadhley/protocol-emulator-asic/blob/stranger-round5/stranger/ROUND5-PREREG.md),
 "Roles"), with the same session rules: every session is a fresh Claude Code
 session (`claude -p`, model Claude Opus 5.5, `claude-opus-5-5`), no human
 help, tools Read, Write, Edit, Glob, Grep, Bash only, no network, web, MCP,
