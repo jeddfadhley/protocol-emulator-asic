@@ -53,7 +53,7 @@ SECTIONS = [("judges.html", "Summary"), ("writeup.html", "Write-up"), ("verifica
             ("demos.html", "Demos"), ("tour.html", "Tour"), ("playground/index.html", "Playground"), ("reference.html", "Reference")]
 SECTION_OF = {"power.html": "reference.html", "bench.html": "results.html", "listen.html": "demos.html", "viewer.html": "tour.html",
               **{f"{name}.html": "reference.html" for name in REFERENCE if name != "verification"}}
-LOCAL_PAGES = {f"{name}.md": f"{name}.html" for name in ("isa", "programming", "new-protocols", "info", "ai-usage", "listen", "power")}
+LOCAL_PAGES = {f"{name}.md": f"{name}.html" for name in ("isa", "programming", "new-protocols", "info", "ai-usage", "listen", "power", "judges")}
 
 
 # Paints the page-transition band (transition.css): each navigation picks one family of adjacent
