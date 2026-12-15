@@ -1,0 +1,165 @@
+{
+ "protocol": "i2s",
+ "round": "round3",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo2 inverted on clocks 2141-2151 (around the uo0 edges at 2144 and 2148)",
+   "standin": {
+    "verdict": "PASS",
+    "texts": 16,
+    "expected": 16,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo2 edge at clock 2172 moved 9 clocks later (past the next two uo0 edges)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "expected": 16,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 8
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo0 held at 0 from clock 2152 to the end (513 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 8,
+    "expected": 16,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 8
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 8,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "i2s_tx.pasm:21 `jmp x--, lbit   side 0b01`: 0b01 -> 0b0",
+   "judge": "i2s: FAIL  (8728 clocks, decoder i2s)",
+   "seconds": 0.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "warnings": 31,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "i2s_tx.pasm:30 `set x, 14       side 0b01`: 0b01 -> 0b10",
+   "judge": "i2s: FAIL  (8728 clocks, decoder i2s)",
+   "seconds": 0.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "warnings": 29,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "i2s_tx.pasm:27 `out pins, 1     side 0b10`: 1 -> 2",
+   "judge": "i2s: PASS  (8728 clocks, decoder i2s)",
+   "seconds": 0.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "inside the judged messages",
+    "note": "the sequence of wire values differs from change 38 of 1044 (clean) / 1044 (changed), first at clock 180: inside the judged messages (clean messages span 40-4,132)"
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "i2s_tx.pasm:28-29 swapped: `jmp x--, rbit   side 0b11` / `out pins, 1     side 0b00`",
+   "judge": "i2s: FAIL  (9457 clocks, decoder i2s)",
+   "seconds": 0.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "warnings": 29,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 0.2,
+ "expected": 16,
+ "decoder": "i2s",
+ "judge_export_verdict": "PASS",
+ "samples": 8728,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 16,
+   "expected": 16,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 16,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 3,
+ "wall_s": 1.4
+}

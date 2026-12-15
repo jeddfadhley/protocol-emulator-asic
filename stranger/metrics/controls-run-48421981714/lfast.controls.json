@@ -1,0 +1,165 @@
+{
+ "protocol": "lfast",
+ "round": "test1",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo0 inverted for T = 10 clocks at clock 9671 (inside a 30-clock run)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 192,
+    "expected": 192,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 89
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 192,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo0 edge at clock 9691 moved 6 clocks later (0.6 T, T = 10 clocks)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 121,
+    "expected": 192,
+    "same_texts": false,
+    "warnings": 31,
+    "first_diff": 89
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 173,
+    "warnings": 12,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo0 held at 0 from clock 9691 to the end (443 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 108,
+    "expected": 192,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 89
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 108,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "lfast_tx.pasm:21 `set y, 1`: 1 -> 0",
+   "judge": "lfast: FAIL  (19879 clocks, decoder lfast)",
+   "seconds": 0.5,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 114,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "lfast_tx.pasm:19 `set y, 21`: 21 -> 20",
+   "judge": "lfast: FAIL  (19879 clocks, decoder lfast)",
+   "seconds": 0.5,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 114,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "lfast_tx.pasm:37 `set x, 23`: 23 -> 22",
+   "judge": "lfast: PASS  (19810 clocks, decoder lfast)",
+   "seconds": 0.5,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 192,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (887 changes); timing only: largest change of one interval 10 clocks (4% of that interval)",
+    "max_rel": 0.03773584905660377
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "lfast_tx.pasm:35-36 swapped: `jmp x--, bitloop` / `set pins, 0`",
+   "judge": "lfast: FAIL  (28444 clocks, decoder lfast)",
+   "seconds": 0.7,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 266,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 0.7,
+ "expected": 192,
+ "decoder": "lfast",
+ "judge_export_verdict": "PASS",
+ "samples": 19879,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 192,
+   "expected": 192,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 192,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 3.3
+}

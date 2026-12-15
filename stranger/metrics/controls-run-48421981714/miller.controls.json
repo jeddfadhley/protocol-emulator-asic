@@ -1,0 +1,175 @@
+{
+ "protocol": "miller",
+ "round": "sweep",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo4 inverted for T = 89 clocks at clock 98911 (inside a 580-clock run)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 14,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 5
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 14,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo4 edge at clock 98666 moved 54 clocks later (0.6 T, T = 89 clocks)",
+   "standin": {
+    "verdict": "PASS",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null
+   },
+   "decoder_output_changed": false,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo4 held at 1 from clock 98666 to the end (289 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 6,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 5
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 6,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "miller_tx.pasm:21 `set pins, 0      [3]`: 3 -> 2",
+   "judge": "miller: PASS  (394325 clocks, decoder miller)",
+   "seconds": 12.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (578 changes); timing only: largest change of one interval 29 clocks (25% of that interval)",
+    "max_rel": 0.25
+   }
+  },
+  {
+   "kind": "const",
+   "what": "miller_tx.pasm:22 `set pins, 1      [8]`: 1 -> 2",
+   "judge": "miller: FAIL  (397370 clocks, decoder miller)",
+   "seconds": 11.9,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 79,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "miller_tx.pasm:30 `nop              [7]`: 7 -> 8",
+   "judge": "miller: PASS  (401198 clocks, decoder miller)",
+   "seconds": 11.7,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (578 changes); timing only: largest change of one interval 29 clocks (8% of that interval)",
+    "max_rel": 0.08333333333333333
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "miller_tx.pasm:43-44 swapped: `nop` / `set pins, 0      [3]`",
+   "judge": "miller: PASS  (397370 clocks, decoder miller)",
+   "seconds": 11.5,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (578 changes); timing only: largest change of one interval 29 clocks (25% of that interval)",
+    "max_rel": 0.25
+   }
+  }
+ ],
+ "judge_s": 11.4,
+ "expected": 12,
+ "decoder": "miller",
+ "judge_export_verdict": "PASS",
+ "samples": 397370,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 12,
+   "expected": 12,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 12,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 60.5
+}

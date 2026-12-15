@@ -1,0 +1,126 @@
+{
+ "protocol": "guess_bitrate",
+ "round": "sweep",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo0 inverted for T = 448 clocks at clock 189979 (inside a 3432-clock run)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 7,
+    "expected": 11,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 5
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 7,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo0 edge at clock 191919 moved 269 clocks later (0.6 T, T = 448 clocks)",
+   "standin": {
+    "verdict": "PASS",
+    "texts": 11,
+    "expected": 11,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null
+   },
+   "decoder_output_changed": false,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 11,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo0 held at 0 from clock 191919 to the end (48 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 5,
+    "expected": 11,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 5
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 5,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "nrz_frames.pasm:16 `out pins, 1`: 1 -> 2",
+   "judge": "guess_bitrate: FAIL  (304076 clocks, decoder guess_bitrate)",
+   "seconds": 6.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "nrz_frames.pasm:19-20 swapped: `jmp x--, dly` / `jmp !osre, bit`",
+   "judge": "guess_bitrate: FAIL  (304076 clocks, decoder guess_bitrate)",
+   "seconds": 6.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 2,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 6.3,
+ "expected": 11,
+ "decoder": "guess_bitrate",
+ "judge_export_verdict": "PASS",
+ "samples": 304076,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 11,
+   "expected": 11,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 11,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 1,
+ "wall_s": 19.1
+}

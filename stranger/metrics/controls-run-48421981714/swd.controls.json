@@ -1,0 +1,175 @@
+{
+ "protocol": "swd",
+ "round": "round3",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uio0 inverted on clocks 11515-11537 (around the uo0 edges at 11522 and 11530)",
+   "standin": {
+    "verdict": "PASS",
+    "texts": 24,
+    "expected": 24,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null
+   },
+   "decoder_output_changed": false,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 24,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uio0 edge at clock 11174 moved 17 clocks later (past the next two uo0 edges)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 24,
+    "expected": 24,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 11
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 24,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo0 held at 0 from clock 11530 to the end (1299 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 24,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 12
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "swd_host.pasm:45 `nop                 side 1 [1]`: 1 -> 0",
+   "judge": "swd: PASS  (24781 clocks, decoder swd)",
+   "seconds": 0.6,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 24,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (2872 changes); timing only: largest change of one interval 4 clocks (50% of that interval)",
+    "max_rel": 0.5
+   }
+  },
+  {
+   "kind": "const",
+   "what": "swd_host.pasm:33 `mov x, osr          side 1 [1]`: 1 -> 0",
+   "judge": "swd: PASS  (24781 clocks, decoder swd)",
+   "seconds": 0.6,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 24,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (2872 changes); timing only: largest change of one interval 4 clocks (50% of that interval)",
+    "max_rel": 0.5
+   }
+  },
+  {
+   "kind": "const",
+   "what": "swd_host.pasm:60 `in pins, 1          side 0 [1]`: 1 -> 0",
+   "judge": "swd: PASS  (23791 clocks, decoder swd)",
+   "seconds": 0.6,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 24,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (2872 changes); timing only: largest change of one interval 4 clocks (50% of that interval)",
+    "max_rel": 0.5
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "swd_host.pasm:74-75 swapped: `out pins, 1         side 0 [1]` / `jmp y--, wloop      side 1 [1]`",
+   "judge": "swd: FAIL  (1083 clocks, decoder swd)  [scenario raised AssertionError('0x7000')]",
+   "seconds": 0.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 0.6,
+ "expected": 24,
+ "decoder": "swd",
+ "judge_export_verdict": "PASS",
+ "samples": 24943,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 24,
+   "expected": 24,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 24,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 2.7
+}

@@ -1,0 +1,165 @@
+{
+ "protocol": "uart",
+ "round": "round3",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uio0 inverted for T = 432 clocks at clock 55644 (inside a 2592-clock run)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 25,
+    "expected": 25,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 12
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 25,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uio0 edge at clock 54564 moved 260 clocks later (0.6 T, T = 432 clocks)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 25,
+    "expected": 25,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 12
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 25,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uio0 held at 1 from clock 54564 to the end (70 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "expected": 25,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 12
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "uart_tx.pasm:10 `set x, 7`: 7 -> 8",
+   "judge": "uart: FAIL  (121905 clocks, decoder uart)",
+   "seconds": 3.8,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 25,
+    "warnings": 25,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "uart_tx.pasm:13 `jmp x--, bitloop [6]`: 6 -> 5",
+   "judge": "uart: FAIL  (100305 clocks, decoder uart)",
+   "seconds": 3.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 20,
+    "warnings": 10,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "uart_tx.pasm:10 `set x, 7`: 7 -> 6",
+   "judge": "uart: FAIL  (100305 clocks, decoder uart)",
+   "seconds": 3.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 19,
+    "warnings": 11,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "uart_tx.pasm:8-9 swapped: `pull` / `set pins, 0      [6]`",
+   "judge": "uart: PASS  (111483 clocks, decoder uart)",
+   "seconds": 3.5,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 25,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "inside the judged messages",
+    "note": "the sequence of wire values differs from change 141 of 141 (clean) / 142 (changed), first at clock 109,428: inside the judged messages (clean messages span 2,294-109,447)"
+   }
+  }
+ ],
+ "judge_s": 3.5,
+ "expected": 25,
+ "decoder": "uart",
+ "judge_export_verdict": "PASS",
+ "samples": 111105,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 25,
+   "expected": 25,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 25,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 18.2
+}

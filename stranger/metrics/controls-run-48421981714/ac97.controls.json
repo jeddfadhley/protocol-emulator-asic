@@ -1,0 +1,165 @@
+{
+ "protocol": "ac97",
+ "round": "sweep",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo2 inverted on clocks 3208-3212 (around the uo0 edges at 3209 and 3211)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 78,
+    "expected": 78,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 38
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 78,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo2 edge at clock 3107 moved 5 clocks later (past the next two uo0 edges)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 78,
+    "expected": 78,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 37
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 78,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo0 held at 1 from clock 3209 to the end (1540 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 38,
+    "expected": 78,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 38
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 38,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "ac97_out.pasm:15 `nop                 side 0`: 0 -> 1",
+   "judge": "ac97: PASS  (6472 clocks, decoder ac97)",
+   "seconds": 0.4,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 78,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "before the first judged message",
+    "note": "the sequence of wire values differs from change 4 of 3080 (clean) / 3079 (changed), first at clock 137: before the first judged message (clean messages span 143-6,287)"
+   }
+  },
+  {
+   "kind": "const",
+   "what": "ac97_out.pasm:17 `set x, 13           side 2`: 13 -> 14",
+   "judge": "ac97: FAIL  (6472 clocks, decoder ac97)",
+   "seconds": 0.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 77,
+    "warnings": 7,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "ac97_out.pasm:17 `set x, 13           side 2`: 2 -> 3",
+   "judge": "ac97: FAIL  (6472 clocks, decoder ac97)",
+   "seconds": 0.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 77,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "ac97_out.pasm:15-16 swapped: `nop                 side 0` / `nop                 side 3`",
+   "judge": "ac97: FAIL  (6472 clocks, decoder ac97)",
+   "seconds": 0.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 77,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 0.6,
+ "expected": 78,
+ "decoder": "ac97",
+ "judge_export_verdict": "PASS",
+ "samples": 6472,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 78,
+   "expected": 78,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 78,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 1,
+ "wall_s": 2.6
+}

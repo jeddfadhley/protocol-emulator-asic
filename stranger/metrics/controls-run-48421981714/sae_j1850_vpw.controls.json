@@ -1,0 +1,165 @@
+{
+ "protocol": "sae_j1850_vpw",
+ "round": "sweep",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo0 inverted for T = 3200 clocks at clock 836951 (inside a 10000-clock run)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 36,
+    "expected": 42,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 20
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 36,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo0 edge at clock 888351 moved 1920 clocks later (0.6 T, T = 3200 clocks)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 42,
+    "expected": 42,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 20
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 42,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo0 held at 0 from clock 888351 to the end (174 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 20,
+    "expected": 42,
+    "same_texts": false,
+    "warnings": 1,
+    "first_diff": 20
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 20,
+    "warnings": 1,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "j1850_vpw_tx.pasm:68 `set pins, 0`: 0 -> 1",
+   "judge": "sae_j1850_vpw: FAIL  (2196006 clocks, decoder sae_j1850_vpw)",
+   "seconds": 35.9,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 5,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "j1850_vpw_tx.pasm:25 `out y, 16`: 16 -> 15",
+   "judge": "sae_j1850_vpw: FAIL  (2047806 clocks, decoder sae_j1850_vpw)",
+   "seconds": 33.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 40,
+    "warnings": 1,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "j1850_vpw_tx.pasm:54 `jmp x--, al     [3]`: 3 -> 2",
+   "judge": "sae_j1850_vpw: PASS  (2151756 clocks, decoder sae_j1850_vpw)",
+   "seconds": 35.3,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 42,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (349 changes); timing only: largest change of one interval 750 clocks (12% of that interval)",
+    "max_rel": 0.1171875
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "j1850_vpw_tx.pasm:33-34 swapped: `jmp x--, sof    [7]` / `jmp pair`",
+   "judge": "sae_j1850_vpw: FAIL  (2138406 clocks, decoder sae_j1850_vpw)",
+   "seconds": 35.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 35.8,
+ "expected": 42,
+ "decoder": "sae_j1850_vpw",
+ "judge_export_verdict": "PASS",
+ "samples": 2196006,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 42,
+   "expected": 42,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 42,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 179.7
+}

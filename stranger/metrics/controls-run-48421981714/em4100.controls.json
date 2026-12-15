@@ -1,0 +1,170 @@
+{
+ "protocol": "em4100",
+ "round": "sweep",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo0 inverted for T = 12800 clocks at clock 27067 (inside a 66802-clock run)",
+   "standin": {
+    "verdict": "PASS",
+    "texts": 3,
+    "expected": 3,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 3,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo0 edge at clock 2473268 moved 7680 clocks later (0.6 T, T = 12800 clocks)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 2,
+    "expected": 3,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 1
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 2,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo0 held at 1 from clock 2473268 to the end (147 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 1,
+    "expected": 3,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 1
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 1,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "em4100_tx.pasm:36 `mov pins, x [31]`: 31 -> 30",
+   "judge": "em4100: PASS  (5060071 clocks, decoder em4100)",
+   "seconds": 84.9,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 3,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (294 changes); timing only: largest change of one interval 400 clocks (3% of that interval)",
+    "max_rel": 0.03125
+   }
+  },
+  {
+   "kind": "const",
+   "what": "em4100_tx.pasm:22 `set y, 0`: 0 -> 1",
+   "judge": "em4100: FAIL  (5070073 clocks, decoder em4100)",
+   "seconds": 85.0,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "em4100_tx.pasm:33 `mov pins, ~x [29]`: 29 -> 28",
+   "judge": "em4100: PASS  (5060071 clocks, decoder em4100)",
+   "seconds": 84.1,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 3,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (294 changes); timing only: largest change of one interval 400 clocks (3% of that interval)",
+    "max_rel": 0.03125
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "em4100_tx.pasm:27-28 swapped: `set pins, 0 [27]` / `jmp x--, hdr [1]`",
+   "judge": "em4100: FAIL  (4801273 clocks, decoder em4100)",
+   "seconds": 79.5,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 83.6,
+ "expected": 3,
+ "decoder": "em4100",
+ "judge_export_verdict": "PASS",
+ "samples": 5070073,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 3,
+   "expected": 3,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 3,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 1,
+ "wall_s": 426.7
+}

@@ -1,0 +1,169 @@
+{
+ "protocol": "lpc",
+ "round": "sweep",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uio3 inverted on clocks 1109-1119 (around the uio5 edges at 1112 and 1116)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "expected": 16,
+    "same_texts": true,
+    "warnings": 2,
+    "first_diff": null
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "warnings": 2,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uio3 edge at clock 1032 moved 9 clocks later (past the next two uio5 edges)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "expected": 16,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 7
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uio5 held at 1 from clock 1116 to the end (269 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "why": "decoder raised ValueError('negative shift count')"
+   },
+   "decoder_output_changed": null,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "warnings": 10,
+    "rc": 0,
+    "stderr": [
+     "srd: ValueError: Protocol decoder instance lpc-1: : negative shift count",
+     "ValueError: negative shift count"
+    ]
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "lpc_host.pasm:17 `pull block           side 1 [3]`: 3 -> 4",
+   "judge": "lpc: PASS  (2263 clocks, decoder lpc)",
+   "seconds": 0.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (600 changes); timing only: largest change of one interval 1 clocks (25% of that interval)",
+    "max_rel": 0.25
+   }
+  },
+  {
+   "kind": "const",
+   "what": "lpc_host.pasm:40 `nop                  side 1 [3]`: 3 -> 4",
+   "judge": "lpc: PASS  (2260 clocks, decoder lpc)",
+   "seconds": 0.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (600 changes); timing only: largest change of one interval 1 clocks (25% of that interval)",
+    "max_rel": 0.25
+   }
+  },
+  {
+   "kind": "const",
+   "what": "lpc_host.pasm:33 `nop                  side 0 [3]`: 3 -> 2",
+   "judge": "lpc: FAIL  (2230 clocks, decoder lpc)  [scenario raised AssertionError(([224, 0, 144, 32, 32, 0, 144, 176, 64, 64, 240, 176, 160, 16, 192, 80], [231, 9, 155, 40, 37, 0, 151, 190, 71, 65, 253, 191, 173",
+   "seconds": 0.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "lpc_host.pasm:19-20 swapped: `nop                  side 1 [3]` / `set pins, 0b10000    side 0 [3]`",
+   "judge": "lpc: FAIL  (2245 clocks, decoder lpc)  [scenario raised AssertionError(([], [(4, 1815147041), (0, 60134), (4, 1744788465), (0, 7546), (4, 3771470005), (0, 34764), (0, 38900), (4, 2442619460), (0, 5313",
+   "seconds": 0.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 0.2,
+ "expected": 16,
+ "decoder": "lpc",
+ "judge_export_verdict": "PASS",
+ "samples": 2245,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 16,
+   "expected": 16,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 16,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 1.3
+}

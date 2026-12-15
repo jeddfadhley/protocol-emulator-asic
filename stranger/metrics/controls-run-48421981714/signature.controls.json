@@ -1,0 +1,170 @@
+{
+ "protocol": "signature",
+ "round": "sweep",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo3 inverted on clocks 3145-3155 (around the uo2 edges at 3148 and 3152)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 6
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo3 edge at clock 3088 moved 9 clocks later (past the next two uo2 edges)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 6
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo2 held at 1 from clock 3140 to the end (766 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 6,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 6
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 6,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "signature_tx.pasm:21 `set pins, 0     side 1`: 0 -> 1",
+   "judge": "signature: PASS  (7683 clocks, decoder signature)",
+   "seconds": 0.4,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "inside the judged messages",
+    "note": "the sequence of wire values differs from change 6 of 1551 (clean) / 1540 (changed), first at clock 48: inside the judged messages (clean messages span 36-6,236)"
+   }
+  },
+  {
+   "kind": "const",
+   "what": "signature_tx.pasm:15 `set pins, 1     side 1`: 1 -> 0",
+   "judge": "signature: FAIL  (7683 clocks, decoder signature)",
+   "seconds": 0.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "signature_tx.pasm:20 `nop             side 0  [1]`: 1 -> 0",
+   "judge": "signature: PASS  (7662 clocks, decoder signature)",
+   "seconds": 0.4,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (1551 changes); timing only: largest change of one interval 2 clocks (50% of that interval)",
+    "max_rel": 0.5
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "signature_tx.pasm:17-18 swapped: `out pins, 1     side 1  [1]` / `jmp x--, bit    side 0  [1]`",
+   "judge": "signature: FAIL  (1820037 clocks, decoder signature)",
+   "seconds": 62.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 31,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 0.4,
+ "expected": 12,
+ "decoder": "signature",
+ "judge_export_verdict": "PASS",
+ "samples": 7683,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 12,
+   "expected": 12,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 12,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 1,
+ "wall_s": 63.9
+}
