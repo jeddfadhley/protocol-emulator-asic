@@ -1,6 +1,6 @@
 <testsuites name="results">
   <testsuite name="all" package="all">
     <property name="random_seed" value="1797354383" />
-    <testcase name="test_swap3_rtl" classname="test_swap3_rtl" file="/private/tmp/claude-504/s/077942782422/scratchpad/s3rec/test/test_swap3_rtl.py" lineno="74" time="45.31363105773926" sim_time_ns="6898329.0" ratio_time="152235.18484338748" />
+    <testcase name="test_swap3_rtl" classname="test_swap3_rtl" file="<repo>/test/test_swap3_rtl.py" lineno="74" time="45.31363105773926" sim_time_ns="6898329.0" ratio_time="152235.18484338748" />
   </testsuite>
 </testsuites>
