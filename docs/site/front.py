@@ -6,9 +6,9 @@ which is rendered whole on the Write-up page. Text written here is kept short.
 import json
 from pathlib import Path
 import re
-from html import escape
+from html import escape, unescape
 
-from components import REPO, REV, draw_results, maple, maple_figure, playground, source
+from components import DOCS, REPO, REV, draw_results, maple, maple_figure, playground, source
 from results import signatures
 from scrolly import scrolly
 from sitenums import BRIEF_PS2, SCORECARD, COUNT_ENUM, COUNT_GL60, COUNT_GLWIRES, COUNT_SOAK2, SOAK2_LIMIT, LANDING_CONDITION, WHO_AGENTS, WHO_HAD, CLAIM_HOST, CLAIM_ONE, CLAIM_SCOPE, COUNT_DECODERS, COUNT_MUTATION, COUNT_TESTS, LANDING_IS, QUALIFYING, STORY_CLAIM, BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, COVERED_SENTENCE, LIMITS, MEASUREMENT, N, STORY_CONDITION, LANDING_WHAT, STORY_LINE, STORY_SENTENCE, STORY_SHORT, IR_SUMMARY, TIMING_ABOVE, TIMING_CLAIM, run, t
@@ -18,7 +18,8 @@ bridge_source = source  # the bridge is on the lock commit
 
 def labelled(cells, headers):
     """Table cells with data-label, so narrow screens can show each row as a card."""
-    return "".join(f'<td data-label="{h}">{c}</td>' for c, h in zip(cells, headers, strict=True))
+    plain = [escape(unescape(re.sub(r"<[^>]+>", "", h))) for h in headers]   # a heading may hold a link (judges page)
+    return "".join(f'<td data-label="{h}">{c}</td>' for c, h in zip(cells, plain, strict=True))
 
 
 def chapter(anchor, heading, body, sub="", label=""):
@@ -726,72 +727,30 @@ def demos_page():
 POST = "https://blog.janestreet.com/protocol-emulator-asic-competition/"
 
 
-def judges_page():
-    """What the competition asks for, one card each, in the competition's order (owner, 11 Dec: cards, not a table).
-    A card: the criterion, one big number or verdict, one sentence of at most 20 words, a status chip and one link.
-    A muted line carries a caveat only where the card would mislead without it. Every number comes from sitenums."""
-    # (criterion, big, sentence, caveat, status, link)
-    cards = [
-        ("New decoder targets", N["blind-new-pass"],
-         f"After retries, sigrok accepted these new transmitters on the Python model. The targets span {N['blind-new']}.",
-         f"Fresh AI agents could inspect each decoder and run the judge. {t('rtl-new-pass')} passed both model and RTL. "
-         f"On the FPGA board both judges passed {t('round7c-new')} new targets in Round 7c, the result of record, and {t('round7d-new')} in the partial rerun 7d.",
-         "Simulated", "results.html"),
-        ("Protocols demonstrated", f"{N['protocols']} protocols",
-         "The firmware covers all nine named protocols, including both SPI roles, low-speed USB and 10 Mbit/s Ethernet.",
-         'The <a href="writeup.html#named-protocols">nine-protocol figure</a> gives each protocol its peer device and bench runs. USB and Ethernet use host software.',
-         "Simulated", "new-protocols.html#every-program-with-its-size"),
-        ("Reusing hardware", "Maple Bus",
-         "A new transmitter computes the Dreamcast controller checksum with the CRC unit. The instruction set has no XOR.",
-         "Setting the polynomial to x⁸ + 1 gives the XOR of the bytes. The decoder recovered all 24 payload bytes.",
-         "Simulated", "results.html#maple-bus"),
-        ("Concurrent protocols", "Three engines",
-         "The engines run their own programs at once. On the board, one received DMX512 while another drove WS2812 LEDs.",
-         f"The host stayed idle after setup. The probe measured timing for {t('bridge-board')} frames. The predicted window needed a one-clock correction. The probe did not decode the LED data.",
-         "On the board", "writeup.html#two-protocols-at-once"),
-        ("Verification approach", f"{N['pad-outputs']} outputs",
-         "With fixed branches and waits, changing data cannot shift edge times on any protocol output.",
-         f"The assembler qualifies {t('timing-fixed')} of the {t('timing-writers')} programs that drive pins. "
-         f"Separate {run('ni-all-run', 'end-to-end proofs')} succeeded for {t('ni-all-pass')}. The other {t('ni-all-unknown')} were inconclusive.",
-         "Proved", "verification.html#timing-proof"),
-        ("Verification: the timing tool", N["enum-holes-of"],
-         "A bounded search found zero cases where data shifted an edge in a program the tool approved.",
-         f"The tool left {t('enum-incomplete')} variants unfinished. Those were excluded from the approved set. The tool itself remains unproved.",
-         "Simulated", "verification.html#tool-tests"),
-        ("Gate-level simulation", N["gl60-count"],
-         f"Chip tests pass on the routed gates at {N['gl60-clock'].split()[0]} and {N['signoff-clock']}, at the slow, typical and fast corners.",
-         f"Cell delays, memories untimed. With wire delays added, {t('glw-count')} pass at {t('run-clock')}, typical corner. Speed rests on static timing.",
-         "Simulated", "verification.html#timed-gates"),
-        ("A passing layout", "0 errors",
-         "The layout passes the design-rule, netlist-match and antenna checks, and Tiny Tapeout’s precheck.",
-         f"Placed cells fill {t('area-util')} of the core on {t('tile')}.",
-         "Signed off", f"{REPO}/blob/{REV}/README.md#claims-evidence-rerun"),
-        ("Does it work on hardware?", "On an FPGA",
-         "A codec, an I²C target and a network stack answered it, and a Mac took it as a USB keyboard.",
-         f"An FPGA board runs the same design. The chip has yet to be fabricated. An overnight soak sent {t('soak2-bert-bits')} loopback bits with {t('soak2-bert-errors')} errors.",
-         "On the board", "verification.html#on-the-board"),
-        ("Manual, assembler, examples", f"{N['programs']} programs",
-         "The assembler checks timing before the program runs.",
-         'Read the <a href="programming.html">assembly guide</a> or <a href="playground/index.html#tour">step through the UART transmitter</a> in your browser.',
-         "Written", "new-protocols.html#every-program-with-its-size"),
-        ("A readable write-up, and how AI was used", "Design decisions",
-         "The write-up explains the architecture, the verification method, the failures and the limits.",
-         'A separate page names what each AI tool wrote and where it was wrong: <a href="ai-usage.html">How AI was used</a>.',
-         "Written", "writeup.html"),
-        ("Can I check it myself?", "5 checks",
-         "Four local commands and a CI run each have an expected result.", "",
-         "Run it yourself", "writeup.html#check-it-yourself"),
-    ]
-    chip = {"Proved": "proved", "Simulated": "sim", "Signed off": "signed", "On the board": "board", "Written": "written", "Run it yourself": "run"}
-    out = ""
-    for what, big, say, caveat, status, link in cards:
-        assert len(re.sub(r"<[^>]+>", "", say).split()) <= 20, say
-        out += (f'<li><span class="lab">{what}</span><b class="big">{big}</b><p class="say">{say}</p>'
-                + (f'<p class="caveat">{caveat}</p>' if caveat else '')
-                + f'<p class="rc-foot"><span class="rc-badge chip-{chip[status]}">{status}</span><a href="{link}" aria-label="Evidence for {escape(what)}">Evidence →</a></p></li>')
-    grid = scorecard_html() + f'<ol class="rounds crit">{out}</ol>'
-    return doc("For judges", f'The <a href="{POST}">competition</a> puts flexibility first. Can new firmware add a protocol to the same chip? <a href="writeup.html">Read the write-up →</a>',
-               "", [], grid, next_page("writeup.html", "the write-up"))
+def judges_page(text=None, render=None):
+    """docs/judges.md, whole, in document order, so the site page and the markdown cannot drift: the title, the one-line
+    description, the scorecard (scorecard_html in place of the generated markdown block), then one chapter per '## '
+    heading. Tables become labelled cards on phones. render: build_site.judges_render (links to site pages where they
+    exist, to GitHub otherwise)."""
+    if text is None:
+        text = (DOCS / "judges.md").read_text()
+    if render is None:
+        from build_site import judges_render as render
+    start, end = "<!-- scorecard:start -->", "<!-- scorecard:end -->"
+    assert text.count(start) == 1 and text.count(end) == 1 and text.index(start) < text.index(end), "docs/judges.md: one scorecard block"
+    top, rest = text.split(start, 1)
+    rest = rest.split(end, 1)[1]
+    heading, lead = re.fullmatch(r"# (.+?)\n+(.+?)\s*", top, flags=re.S).groups()
+    assert "\n\n" not in lead, "docs/judges.md: one paragraph between the title and the scorecard"
+    lead = re.fullmatch(r"<p>(.*)</p>", render(lead).strip(), flags=re.S)[1]
+    parts = re.split(r"^## (.+)$", rest, flags=re.M)
+    assert not parts[0].strip() and len(parts) > 1, "docs/judges.md: '## ' sections follow the scorecard"
+    body = ""
+    for name, contents in zip(parts[1::2], parts[2::2], strict=True):
+        markup = re.sub(r"<table>.*?</table>", lambda m: stack_table(m[0]), render(contents), flags=re.S)
+        body += chapter(re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"), escape(name), markup)
+    return doc(escape(heading), lead, "", [], scorecard_html() + f'<article class="judges">{body}</article>',
+               next_page("writeup.html", "the write-up"))
 
 
 # ---------------------------------------------------------------- write-up

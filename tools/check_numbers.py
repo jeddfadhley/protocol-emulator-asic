@@ -75,8 +75,9 @@ def md_blocks(md):
 
 
 def html_blocks(markup):
-    """Cards, stat blocks, table rows and paragraphs of a rendered page as text."""
-    markup = re.sub(r"<(script|style)\b.*?</\1>", "", markup, flags=re.S)
+    """Cards, stat blocks, table rows and paragraphs of a rendered page as text. Code is left out, as in md_blocks:
+    the judges page is docs/judges.md rendered, and its expected command output is not a headline count."""
+    markup = re.sub(r"<(script|style|code|pre)\b.*?</\1>", "", markup, flags=re.S)
     markup = re.sub(r"</(li|div|tr|section|header|figure)>", "\n\n", markup)
     text = html.unescape(re.sub(r"<[^>]+>", " ", markup))
     return [re.sub(r"\s+", " ", b).strip() for b in re.split(r"\n\s*\n", text) if b.strip()]

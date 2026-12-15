@@ -156,13 +156,28 @@ def render_md(text, local_links=None):
         if urlsplit(url).scheme or url.startswith("#"):
             return m[0]
         path, separator, fragment = url.partition("#")
+        if local_links and url in local_links:   # a section that has another name on the site
+            return f'href="{html.escape(local_links[url])}"'
         if local_links and path in local_links and (not fragment or fragment in ON_SITE_ANCHORS.get(path, {fragment})):
             return f'href="{html.escape(local_links[path] + separator + fragment)}"'
         rel = posixpath.normpath(posixpath.join("docs", url))
+        if (ROOT / rel.split("#")[0]).is_dir():
+            return f'href="{REPO}/tree/{source_revision(rel)}/{html.escape(rel)}"'
         if not (ROOT / rel.split("#")[0]).is_file():
             MISSING.append(rel)
         return f'href="{REPO}/blob/{source_revision(rel)}/{html.escape(rel)}"'
     return rename(sized_images(re.sub(r'href="([^"]+)"', evidence, body)))
+
+
+# docs/judges.md on the site: the write-up, the manuals and three Verification sections are site pages; the rest is GitHub.
+JUDGES_LINKS = {**LOCAL_PAGES, "writeup.md": "writeup.html",
+                "verification.md#1-verification-matrix": "verification.html#evidence",
+                "verification.md#2-the-timing-guarantee-step-by-step": "verification.html#timing-proof",
+                "verification.md#4-known-limits": "verification.html#limits"}
+
+
+def judges_render(text):
+    return render_md(text, JUDGES_LINKS)
 
 
 def image_size(path):
@@ -450,9 +465,9 @@ def main(output, viewer_dir=None):
         description="Estimated power of the Chronium tile: about 13 mW at 50 MHz, typical corner, from gate-level simulation."))
     (out / "reference.html").write_text(page("Reference · Chronium", reference(viewer), "reference.html", ["margins.js"], styles=["extras.css"],
         description="Chronium's manuals: instruction set, assembly guide, protocol catalogue, datasheet, power estimate and the AI disclosure."))
-    # For judges: the criteria mapped to the evidence (rival scan, 10 Dec). Linked from the footer and the write-up's top.
-    (out / "judges.html").write_text(page("For judges · Chronium", judges_page(), "judges.html", ["report.js", "margins.js"],
-        description="What the competition asks for, and where Chronium's evidence for each point is."))
+    # For judges: docs/judges.md, rendered whole (15 Dec). Linked from the header, the footer and the landing page.
+    (out / "judges.html").write_text(page("For judges · Chronium", judges_page((DOCS / "judges.md").read_text(), judges_render), "judges.html", ["report.js", "margins.js"],
+        description="Ten minutes for judges: the scorecard, three checks to run, each criterion with its strongest evidence, and what is weak."))
     for name, (title, url) in RETIRED.items():
         (out / name).parent.mkdir(parents=True, exist_ok=True)
         (out / name).write_text(redirect(title, url, "../" if "/" in name else ""))
