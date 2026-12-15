@@ -46,7 +46,7 @@ PASSMAP = LinearSegmentedColormap.from_list("pass", [FAIL, "#a9cbf2", BLUE])
 plt.rcParams.update({"font.size": 9, "axes.edgecolor": INK2, "axes.labelcolor": INK,
                      "xtick.color": INK2, "ytick.color": INK2, "axes.titlesize": 10,
                      "figure.facecolor": "white", "axes.facecolor": "white"})
-PROCS = max(1, mp.cpu_count() - 1)
+PROCS = int(os.environ.get("XRAY_PROCS", 0)) or max(1, mp.cpu_count() - 1)  # XRAY_PROCS caps the load
 
 
 def save(fig, name):
@@ -112,7 +112,7 @@ def fig_ws(quick):
             ax.axvspan(d, d + tau, color=ORANGE, alpha=0.12, lw=0)
         ax.plot([400], [800], marker="o", ms=5, color=INK, mfc="white")
         osc = (f"oscillator {tau:.0f} ns ({1000 / tau:.1f} MHz)\nsamples {rep['ns']} ticks after "
-               f"the edge" if tau else "no oscillator slower than\none 20 ns PEMU clock seen")
+               f"the edge" if tau else "no oscillator slower than\none 20 ns Chronium clock seen")
         ax.set_title(f"{cls}-like LED (invented parameters)", loc="left", fontsize=10, color=INK)
         ax.text(0.02, 0.03, f"threshold {d:.0f} ns\n{osc}\nreset after {rep['reset_us'][0]:.0f} us",
                 transform=ax.transAxes, fontsize=8, color=INK, va="bottom",
@@ -122,7 +122,7 @@ def fig_ws(quick):
         ax.set_ylim(ys[0] * 20 - 10 * step, ys[-1] * 20 + 10 * step)
     axs[0].set_ylabel("high time of a 1 bit, T1H (ns)")
     fig.suptitle("WS2812 X-ray: where LED 1 reads every test bit right (blue), measured through "
-                 "its data out.\nLines: the threshold PEMU inferred; orange band: one tick of the "
+                 "its data out.\nLines: the threshold Chronium inferred; orange band: one tick of the "
                  "LED's own oscillator (bits there read at random). Circle: datasheet 400/800 ns.\n"
                  "White cells in the SK6812 panel's left column (140 ns high) and top row (1100 ns "
                  "high leaves 150 ns low): a pulse, high or low, shorter than one tick (152 ns)\n"
@@ -247,7 +247,7 @@ def fig_self(study):
     axs[2].set_xlabel("baud error of the sender (%)")
     axs[2].set_ylabel("every rising edge late by (ns)")
     axs[2].set_title("0x55: baud error x distortion", loc="left")
-    fig.suptitle(f"PEMU X-rays its own uart_rx (CLKDIV {st_['div']}, 625 kbaud, loopback, real "
+    fig.suptitle(f"Chronium X-rays its own uart_rx (CLKDIV {st_['div']}, 625 kbaud, loopback, real "
                  f"firmware on the model). Blue: byte received right. Orange line: predicted from "
                  f"uart_rx's instruction timing alone.\n{st_['cells']} cells in {st_['shots']} "
                  f"shots: {st_['mismatched_cells']} cells and {st_['mismatched_shots']} shots differ "
