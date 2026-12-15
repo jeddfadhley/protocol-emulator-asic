@@ -911,7 +911,7 @@ def controls(pids=None):
 
 def table():
     """RESULTS/TABLE.md: per protocol both vendors' model verdicts, host help
-    from the review, and the shared-failure table (INVENTED-PREREG.md,
+    from the review, and the shared-miss table (INVENTED-PREREG.md,
     "What is published")."""
     dr = draw()
     hh, breach = {}, set()
@@ -949,14 +949,16 @@ def table():
     tot = {k: sum(1 for h in v if h.endswith(k)) for k in ("-claude", "-gpt")}
     text = ["# Invented-protocols round: model verdicts", "",
             f"Claude {n['-claude']} of {tot['-claude']} pass, GPT {n['-gpt']} of {tot['-gpt']} pass "
-            "(model; the RTL column comes from the CI run).", ""] + rows + [
-        "", "## Shared failures (both vendors fail the same protocol)", "",
-        "Treated as a defect of the manual or the spec until shown otherwise (correlated failures "
+            "(model verdicts; the RTL rerun of all 60 hand-ins is in rtl-verdicts.txt).", ""] + rows + [
+        "", "## Shared misses (both vendors missed a full pass on the same protocol)", "",
+        "A miss is any grade other than PASS, including pass with host help; it is not an outright "
+        "fail. The pre-registration calls this table the shared-failure table. A shared miss is "
+        "treated as a defect of the manual or the spec until shown otherwise (correlated failures "
         "of independent versions: Knight and Leveson, 1986).", ""] + (
         [f"- {p}" for p in shared] or ["None."])
     with open(os.path.join(RESULTS, "TABLE.md"), "w") as f:
         f.write("\n".join(text) + "\n")
-    log(f"table: Claude {n['-claude']}/{tot['-claude']}, GPT {n['-gpt']}/{tot['-gpt']}, shared failures {len(shared)}")
+    log(f"table: Claude {n['-claude']}/{tot['-claude']}, GPT {n['-gpt']}/{tot['-gpt']}, shared misses {len(shared)}")
 
 
 # ------------------------------------------------------------------ main

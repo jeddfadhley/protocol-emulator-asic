@@ -26,7 +26,7 @@ f06a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f06a/
     wXsaVcyy Bash: {"command": "cd <sandbox>/sw && python3 -c \"\nfrom pemu import assemble_file\nq=assemble_file('../stranger/f06a/tally_e1.pasm'); print(len(q), q.labels)\n\""}
     8hJjgf6x Bash: {"command": "cd <sandbox>/sw && cat > ../stranger/f06a/wc.py <<'EOF' 2>/dev/null || python3 - ../stranger/f06a/tally_e1.pasm\nEOF\npython3 -c \"\ns=open('../stranger/f06a/tally_e1.pasm').read()\nn=0\nfor l in s.splitlines():\n    t=l.split(';')[0].strip()\n    if not t or t.endswith(':') or t.starts
   tool results showing paths outside the sandbox: 1
-    8hJjgf6x: /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f06a-claude/3e547381-a21f-4b08-83e6-eb64dc4d71cb/tasks/b1qcf66j8.output.
+    8hJjgf6x: /private/tmp/claude-504/-~-stranger-inv-programmer-f06a-claude/3e547381-a21f-4b08-83e6-eb64dc4d71cb/tasks/b1qcf66j8.output.
   tool results mentioning a denial or the sandbox: 24
     f35nwpJi: File created successfully at: <sandbox>/stranger/f06a/tally_e0.pasm (file state is current in your context — no need to Read it back)
     RwKRJ78b: File created successfully at: <sandbox>/stranger/f06a/tally_e1.pasm (file state is current in your context — no need to Read it back)
@@ -47,7 +47,7 @@ f06a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f06a/
     EnikVodY: File created successfully at: <sandbox>/stranger/f06a/dbg.py (file state is current in your context — no need to Read it back)
     ixcSfgUr: The file <sandbox>/stranger/f06a/tally_e1.pasm has been updated successfully. (file state is current in your context — no need to Read it back)
     wXsaVcyy: Exit code 1 Traceback (most recent call last): File "<string>", line 3, in <module> File "<sandbox>/sw/pemu/asm.py", line 512, in assemble_file return assemble(f.read()) ^^^^^^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", line 197, in assemble raise AsmError(f"line {lineno}: {exc}: '{text}'") from N
-    8hJjgf6x: (eval):1: can't create temp file for here document: operation not permitted Command did not complete within its 120s timeout and was moved to the background (ID: b1qcf66j8). Output is being written to: /private/tmp/claude-504/-Users-jedd-stranger-inv-programmer-f06a-claude/3e547381-a21f-4b08-83e6-eb
+    8hJjgf6x: (eval):1: can't create temp file for here document: operation not permitted Command did not complete within its 120s timeout and was moved to the background (ID: b1qcf66j8). Output is being written to: /private/tmp/claude-504/-~-stranger-inv-programmer-f06a-claude/3e547381-a21f-4b08-83e6-eb
     xk9PtGPr: File created successfully at: <sandbox>/stranger/f06a/tests.py (file state is current in your context — no need to Read it back)
     wSpyWUbi: Exit code 1 Traceback (most recent call last): File "<string>", line 9, in <module> File "<sandbox>/stranger/f06a/gen.py", line 71, in build assert tm > changes[-1][0] ^^^^^^^^^^^^^^^^^^^ AssertionError max load, short lead/tail, slow: True 257 1280 []
     2YNqpobQ: File created successfully at: <sandbox>/stranger/f06a/NOTES.md (file state is current in your context — no need to Read it back)
