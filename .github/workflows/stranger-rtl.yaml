@@ -26,6 +26,9 @@
 #
 # Run: gh workflow run stranger-rtl.yaml [-f gds_run_id=<id>] [-f gl_cap=1000000]
 #      gh workflow run stranger-rtl.yaml --ref stranger-round5 -f set=round5
+#      gh workflow run stranger-rtl.yaml --ref round5-controls -f set=r5controls
+#      (set=r5controls: only the Round 5 controls, r5-controls.yaml, called from here;
+#      stranger/ROUND5-CONTROLS.md)
 name: stranger-rtl
 
 on:
@@ -40,9 +43,9 @@ on:
         type: string
         default: '1000000'
       set:
-        description: 'rule8 (published rule-8 groups) or round5 (Round 5 judge 4, RTL only)'
+        description: 'rule8 (published rule-8 groups), round5 (Round 5 judge 4, RTL only) or r5controls (Round 5 controls, r5-controls.yaml)'
         type: choice
-        options: [rule8, round5]
+        options: [rule8, round5, r5controls]
         default: rule8
       lock_ref:
         description: 'set=round5: the commit whose src/ and model must equal this one'
@@ -90,7 +93,12 @@ env:
   GL_CAP: ${{ inputs.gl_cap || '1000000' }}
 
 jobs:
+  r5controls:
+    if: ${{ inputs.set == 'r5controls' }}
+    uses: ./.github/workflows/r5-controls.yaml
+
   plan:
+    if: ${{ inputs.set != 'r5controls' }}
     runs-on: ubuntu-24.04
     outputs:
       groups: ${{ steps.m.outputs.groups }}
@@ -241,7 +249,7 @@ jobs:
 
   summary:
     needs: attempt
-    if: always()
+    if: ${{ always() && inputs.set != 'r5controls' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
