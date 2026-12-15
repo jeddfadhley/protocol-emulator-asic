@@ -76,6 +76,9 @@ jobs:
         run: |
           cd formal && python3 niall2/build.py
           NIALL_LADDER=6,12 python3 niall2/control.py --out ../niall2-out --budget-min 45
+      - name: Negative control 2 - each added helper, made false, must fail its own assertion
+        run: |
+          cd formal && python3 niall2/mutant.py --out ../niall2-out
       - uses: actions/upload-artifact@v4
         if: always()
         with:

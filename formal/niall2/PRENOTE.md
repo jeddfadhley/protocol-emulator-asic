@@ -61,10 +61,15 @@ The run also has a negative control, `formal/niall2/control.py`.
 It runs the same prover with every added invariant on `formal/leak/leak_tx.pasm`, where one data bit picks a branch.
 The control must end FAIL. A control that passes voids the follow-up.
 
+That FAIL comes from the claim-only search, which drops every helper, so it does not test the added invariants.
+A second control, `formal/niall2/mutant.py`, does. It makes one added invariant false at a time, five in all.
+Each false invariant must fail its own assertion in the base case or the induction step at k = 6.
+A false invariant that passes both voids the follow-up.
+
 ## Pilots already run, not verdicts
 
 The invariants were developed on a Mac on 15 Dec 2026 with Yosys 0.69 and Yices 2.7.0. The counted run used Yosys 0.71+234 and Yices 2.8.0.
-With the harnesses hashed in `harness.sha256`, all eight pilots ended PASS at k = 6 with no helper dropped, and the control ended FAIL.
+With the harnesses hashed in `harness.sha256`, all eight pilots ended PASS at k = 6 with no helper dropped, the control ended FAIL and the five mutants were caught.
 Each pilot took under 90 seconds. Induction-step CTIs before that were read to pick the invariants, as said above.
 These pilots are disclosed so the counted follow-up is not mistaken for a first look.
 
