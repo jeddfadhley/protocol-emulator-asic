@@ -1,110 +1,54 @@
 <!-- The site promotes the first figure. Keep the reproduction table machine-readable for tools/readme_literal.py and repro-check. -->
 
-# Chronium: a verified protocol emulator that keeps time
+# Chronium: a programmable protocol chip that keeps time
 
-In [Round 5](../stranger/ROUND5-RESULTS.md), **65 of 68** transmitters written blind for Chronium, a programmable protocol chip awaiting fabrication, passed every judge.
+Chronium is a programmable protocol chip designed for fabrication on Tiny Tapeout. Load a new program to change protocols.
 
-I wanted to switch protocols by loading a program and still predict pin timing. Chronium has three programmable engines, laid out for IHP 130 nm and tested on an FPGA board.
+A protocol is a timing agreement. A UART receiver samples at fixed intervals, so a slow branch in the transmitter can corrupt a bit.
 
-Fresh AI agents targeted [all 68 decoders in sigrok’s `libsigrokdecode` that read raw logic signals](../stranger/ROUND5-PREREG.md#scope), commit `71f4514`. That’s 61 protocols and 7 measurement decoders. Other decoders build on these. Earlier programmers saw decoder source. Round 5 programmers didn’t. Only first hand-ins counted. I published them before drand supplied the random test seed.
+Round 5 was a blind test using sigrok, an open-source logic analyser toolkit. Fresh AI agents wrote transmitters for all its raw logic decoders without seeing examples or decoder source.
 
-The examiner, programmer and reviewer were all Claude Opus. Judging started three days late, after the seed became public. Three programs needed [a harness fix and rerun](../stranger/ROUND5-DEVIATIONS.md) to pass on the Verilog design, or RTL.
+In simulation, **[65 of 68](../stranger/ROUND5-RESULTS.md) first attempts passed** decoding, timing and host traffic checks plus replay on the Verilog design, or RTL. The [median programming session](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/ROUND5-EFFORT.md) took `8.3 minutes`. Each passing program handled the protocol without help from the host computer. Claude Opus set the tasks, wrote the transmitters and reviewed them.
 
-**[Judges, start here](judges.md)** · Ten minutes · [Limits](#limits) · [Check it yourself](#check-it-yourself).
+A tested but unproved tool finds 17 of 48 pin-driving programs qualify, meaning data cannot shift when pins may change.
 
-| Test | Predicted beforehand | Result |
-|---|---|---|
-| [Round 5](../stranger/ROUND5-RESULTS.md) | 50 passes | 65 of 68 without host help or breaches |
-| [Flexibility](protocol-coverage.md) | — | **64 real-world protocols demonstrated on the RTL** |
-| [Timing](timing-soundness.md#per-program-proofs) | — | 9 of 17 proved end to end, 8 inconclusive |
-| [Real devices](lab-2026-12-14.md) | — | 9 of 9 brief protocols exchanged data, PS/2 record FAIL |
-
-Branching on a bit can delay an edge. If branches and waits ignore the data, the program fixes when a pin can change. An unproved tool finds 17 of 48 pin-driving programs qualify.
+[Judges, start here](judges.md) for a ten-minute tour of the evidence and its [limits](#limits).
 
 ![Two panels, each sending the bytes 0x55 and 0x0F. Top, a transmitter that tests each bit and branches: its edges land up to 400 ns after the dashed tick lines, depending on the data. Bottom, the shipped Chronium transmitter: with the second byte 6 edges vanish and none moves. Both traces come from the chip's Python model, and the top program was written for this comparison, not shipped](figures/wu-claim.svg)
 
-*Chronium’s UART keeps both bytes on the same schedule in simulation.*
-
-## Can it learn a new protocol?
-
-Maple Bus ends a frame with the XOR of its bytes. Chronium has no XOR instruction. The [Round 5 programmer](../stranger/maple_bus-r5/handin.py) set the checksum unit’s polynomial to x⁸ + 1. It then accumulated the XOR as it sent each byte.
-
-```python
-    cfg = EngineConfig(clkdiv=0, set_base=0, set_count=2, out_base=0, out_count=2,
-                       in_right=True, crc_out=True, crc_poly=0x0100, crc_init=0)
-```
-
-[sigrok accepted the result](../stranger/results-round5/judge2-4/sigrok-source-judging-stranger-s4.txt).
-
-```text
-**maple_bus-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
-```
-
-### The blind rounds
-
-The kit included a task sheet, manual, assembler, model and runner. Hidden tests judged receivers. Verilator checked RTL against the model every clock. `sigrok-cli` checked receiver inputs.
-
-| Round | Programmer saw | Predicted passes and range | Passed | Simulation |
-|---|---|---|---|---|
-| [Round 5, Claude](../stranger/ROUND5-RESULTS.md) | Kit, no examples or judge | 50, 42 to 58 | **65 of 68** | Model, sigrok, limits, RTL |
-| [Claude receivers](../stranger/RECEIVE-RESULTS.md) | Kit | 3, 1 to 5 | 8 of 8 | Model, RTL |
-| [GPT receivers A](../stranger/XVENDOR-RESULTS.md) | Kit, tests already public outside it | 6, 4 to 8 | 8 of 8 | Model, RTL |
-| [GPT receivers B](../stranger/XVENDOR-RESULTS.md) | Kit | 17, 11 to 23 | **29 of 30** | Model, RTL |
-| [Invented, Claude](../stranger/INVENTED-RESULTS.md) | Kit | 21, 14 to 27 | 27 of 30 | Model, RTL |
-| [Invented, GPT](../stranger/results-invented/TABLE.md) | Same tasks | 19, 12 to 27 | 23 of 30 | Model, RTL |
-| [Earlier transmitters, five rounds](verification.md#blind-tests-rounds-and-counts) | Shipped examples, judge, decoder source | — | 67 of 68 with retries | Python model |
-
-Round 5, the Claude receivers and phase B beat their ranges. In Round 5 only `avr_pdi` needed host help. `spi` and `wiegand` failed on RTL.
-
-Before each draw, the cross-vendor reviewer [reported no host help or breaches](../stranger/XVENDOR-RESULTS.md). [Literal scoring differs](#rests-on-our-own-reading).
-
-Chronium already had programs for 18 earlier targets. With retries, 49 of 50 new targets passed on the model. [46 of 50 passed both model and RTL](../stranger/RTL-SPI-ALL-RESULTS.md). Two model passes used host help. Ubuntu’s [packaged `0.5.3`](../stranger/SWEEP-RESULTS.md) lists fewer decoders with `sigrok-cli -L`.
-
-Claude invented 36 protocols and published their hashes. A public draw picked thirty. [RTL matched the model every clock for all 60 hand-ins](../stranger/results-invented/rtl-verdicts.txt). None failed outright. Every miss earned “pass with host help”. The host [preloaded packet RAM with a constant lookup table](../stranger/results-invented/review.md). I predicted four shared misses. The three shared misses were receivers, `f03b`, `f05b` and `f18b`. The [manual](programming.md) now explains how firmware fills tables.
-
-[RTL totals](protocol-coverage.md#rules) include host-assisted passes. LIN and MIDI count separately from UART.
-
-- Transmit 58, receive 49, both roles 43.
-- Only from blind hand-ins, 37 protocols.
-- Invented protocols counted separately, 27 without host help.
-- Excluded seven measurement decoders and seven signal formats.
-- [Shipped catalogue](new-protocols.md#every-program-with-its-size), 72 programs covering 27 protocols.
-
-I excluded 10,000 randomly drawn variants of one transmitter. The generator couldn’t build 4,767 at the requested rates. That fell within the [predicted range](../sw/tests/SWEEP-PROTOCOLS.md). All [5,233 feasible variants passed](../sw/tests/sweep-protocols/record/REPORT.md) on the model. They covered 96.9% of parameter pairs. The [RTL sample passed 40 of 40](../sw/tests/sweep-protocols/record/RTL-SAMPLE.md) in lockstep.
-
-### Three protocols at once
-
-Direct memory access, or DMA, fed UART and SPI from circular buffers on the FPGA. I [reloaded the third engine](../test/board/declarations/2026-12-14-swap3.md) 20 times between WS2812 and I²C. Neither stream shifted by one clock (20 ns) on the wire. [16 of 16 checks passed](../test/board/2026-12-14-lab/swap3/verdict.json).
-
-- UART at `115,741 Bd` sent 676,558 frames without gaps or framing errors.
-- SPI at `961.5 kHz` sent 3,512,898 correct words.
-- WS2812 sent 5,223,883 correct bytes. [All `41,791,064` bits met WS2812B V5 timing](verification.md#records-behind-the-write-up) for highs and in-phase lows.
-- I²C passed all ten phases at both ends.
-
-UART start intervals and SPI periods stayed within ten nanoseconds of their means. Both off-record [controls failed](../test/board/2026-12-14-lab/README.md). `freeze1` stalled UART one clock per swap. The checker [caught a `25 ns` deviation](../test/board/2026-12-14-lab/diag/swap3-control-freeze1/verdict.json). `imem7` overwrote every program. Across [sixteen RTL swaps](../test/swap3-rtl/README.md) with three seeds, unaffected pins matched an undisturbed run every clock.
+*Above, branching can delay an edge. Below, changing bytes can remove edges without shifting the others.*
 
 ## How it works
 
-A protocol is a timing agreement. A UART receiver samples the wire at set times. If a 1 takes longer to send than a 0, the receiver can misread a bit.
-
-Like the RP2040’s [programmable I/O](programming.md#appendix-chronium-compared-with-rp2040-pio-and-ti-pru), or PIO, Chronium gives instructions predictable timing.
-
-| Task | Demo board’s RP2350B PIO | Chronium |
-|---|---|---|
-| UART, SPI, LEDs | Faster, mature, already fitted | Separate chip |
-| CAN acknowledgement | [can2040](https://github.com/KevinOConnor/can2040) needs CPU | Engine checks and answers |
-| USB reply | [Pico-PIO-USB](https://github.com/sekigon-gonnoc/Pico-PIO-USB) needs CPU | Engine replies |
-| Ethernet checksum | [Pico-10BASE-T](https://github.com/kingyoPiyo/Pico-10BASE-T) prepares it | Engine appends it |
-
-I’d use PIO for simple jobs and Chronium for time-critical replies. I compared source without side-by-side builds.
+Each engine is a small processor that runs its own program. The host loads programs over the SPI serial link, then starts the engines.
 
 ![Block diagram: a host talks SPI to the chip; three engine slices, each with a program SRAM, an engine, a CRC unit and a line decoder, share the pins, a packet RAM with DMA and a multiply-accumulate unit](figures/v5-block-diagram.svg)
 
-*The host loads programs over SPI. Each engine has its own checksum unit and line decoder.*
+The three engines fetch instructions simultaneously, so each needs its own single-port memory. Each memory holds 512 instructions. A fourth engine [failed to route](asked-where.md).
 
-A fourth engine [failed to route](asked-where.md). Simultaneous fetches need separate single-port memories. Each holds 512 instructions. DMA feeds frames from shared packet RAM. [Four clocks per SPI half-cycle](isa.md) limit program writes to one per `16 × 8 = 128` clocks.
+A program counter tracks the next instruction, while registers `X` and `Y` hold values or count loops. Shift registers assemble incoming bits into words and send outgoing words a bit at a time.
 
-A tick lasts `CLKDIV + 1` clocks. Instructions take `1 + delay` ticks plus waits. The [UART transmitter](../sw/programs/uart_tx.pasm) starts with `X = 7`.
+To send a frame, the host can preload packet RAM, a shared memory for messages. Direct memory access, or DMA, moves words between that memory and each engine’s queues. The engine can then send the frame without waiting for the host between bytes. The channels share a port, so a busy channel can starve lower-priority ones.
+
+Each engine has a line decoder and a cyclic redundancy check unit, or CRC. The CRC updates a checksum bit by bit, so a CAN receiver can validate and acknowledge frames without waiting for the host.
+
+### Writing a program
+
+The [instruction set](isa.md) follows the RP2040’s programmable I/O, or PIO. An instruction can also change extra pins at no time cost, for example to clock out a bit.
+
+| Instruction | What the engine does |
+|---|---|
+| `JMP` | Branches, optionally testing a condition |
+| `WAIT` | Waits for a level or event |
+| `IN`, `OUT` | Shifts bits in or out |
+| `PUSH`, `PULL` | Queues input or fetches output |
+| `MOV` | Copies or transforms a value |
+| `SET` | Writes a constant |
+| `MPUT`, `MGET` | Accesses the shared multiply-accumulate unit |
+
+A tick is the engine’s unit of time and lasts `CLKDIV + 1` chip clocks. Instructions take one tick plus the delay in brackets and any time spent waiting.
+
+The [UART transmitter](../sw/programs/uart_tx.pasm) starts with the line high and `X = 7`.
 
 ```
 .wrap_target
@@ -118,11 +62,19 @@ bitloop:
 .wrap
 ```
 
-The jump tests a counter. Every bit takes eight ticks.
+The jump tests the counter regardless of the bit value, so every data bit follows the same path.
 
 ![The UART transmitter's instructions laid on a tick ruler: each data bit is 8 ticks, so bit 3 starts at tick 33, which is 165 clocks or 3.30 microseconds at 50 MHz](figures/wu-tick-ruler.svg)
 
-The assembler counts from `pull`.
+If the next byte is late, `pull` extends the idle time. Otherwise each bit takes the same time.
+
+| Bit | Instructions | Ticks with data ready |
+|---|---|---|
+| Start | `set pins` | `1 + 7 = 8` |
+| Data | `out` and `jmp` | `1 + (1 + 6) = 8` |
+| Stop | `set pins`, `set x`, `pull` | `6 + 1 + 1 = 8` |
+
+The assembler lists each possible write from the first `pull` onwards.
 
 ```text
 ; after `pull` (line 8) completes:
@@ -133,127 +85,211 @@ The assembler counts from `pull`.
 ; not flagged (X = 7): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens. Tested, not proved: docs/timing-soundness.md
 ```
 
-### Three timing checks
+### Why use Chronium instead of PIO?
 
-**Published limits.** At 50 MHz, [168 of 169 parameters](spec-audit.md) met spec across twenty protocols. Only the Modbus stop bit missed. On ideal model pins, [34 of 48 programs met every checked limit](spec-judges.md). Two violated limits. Twelve had no checkable spec. All 48 of 48 controls failed.
+Chronium can answer without waiting for a CPU. The comparison uses source code without side-by-side builds.
 
-**Timing classes.** I [declared timing classes](../sw/tests/TIMING-ALL72.md) for every shipped program. A [private runner](../sw/tests/TIMING-ALL72-RESULTS.md) tested the model with a bounded set of values. These are tests, not proofs.
-
-| Class | Observed | Exceptions |
+| Task | Demo board’s RP2350B PIO | Chronium firmware |
 |---|---|---|
-| Fixed | Sixteen | `vga_sync` not exercised |
-| Payload-blind | Nine | `swd` moved up to `57 ticks` |
-| Follows line | Six | `dali` moved up to `8,954 ticks`, open drain only |
-| Timing is data | Five | Replay alignment missed |
-| Bounded | Two | `ws2812_bridge` exceeded its bound in one of seven environments |
-| Not exercised | 6 of 73 | Includes `vga_sync` |
-| No pins | Twenty-five | — |
+| UART, SPI, LEDs | Faster, mature, already fitted | Separate chip |
+| CAN acknowledgement | [can2040](https://github.com/KevinOConnor/can2040) needs CPU | Engine checks and answers |
+| USB reply | [Pico-PIO-USB](https://github.com/sekigon-gonnoc/Pico-PIO-USB) needs CPU | Engine answers |
+| Ethernet checksum | [Pico-10BASE-T](https://github.com/kingyoPiyo/Pico-10BASE-T) prepares it | `eth_tx_fcs` appends it |
 
-I reclassified `swd` and `dali` as bounded.
+On the FPGA bench the host did CAN transmit CRC and bit stuffing, supplied USB descriptors and built Ethernet frames including checksums.
 
-**Timing guarantee.** The [assembler’s tested but unproved check](timing-table.md) qualifies 17 of 48 pin-driving programs. A solver [proved 9 of 17 end to end](timing-soundness.md#per-program-proofs). Eight hit solver limits.
+<a id="can-it-run-protocols-nobody-wrote-for-it"></a>
 
-Only UART transmit and the SPI controller qualify among the brief’s protocols. Seven allow edges to move by design, regardless of solver depth.
+## Can it learn a new protocol?
 
-- I²C stretches clocks. PS/2 follows the device clock.
-- CAN arbitrates. USB inserts bits.
-- Ethernet, JTAG and SWD take variable lengths.
+The [Maple Bus transmitter](../stranger/maple_bus-r5/handin.py) can XOR its bytes without an XOR instruction. Setting the CRC polynomial to x⁸ + 1 makes the checksum unit accumulate that XOR during transmission.
 
-[Theorem one](../formal/ni_timing.v) ties timing to program decisions. The [pad proof](verification-details.md#the-property-in-standard-terms-and-why-it-is-not-vacuous) checks a `2-safety` hyperproperty by self-composition. Two chips run identical code with different data. Configuration, host schedule and decision inputs agree. Their opportunities to change pins match every half clock, indefinitely. Cover checks reach every specified case. A deliberately leaky program fails.
+```python
+    cfg = EngineConfig(clkdiv=0, set_base=0, set_count=2, out_base=0, out_count=2,
+                       in_right=True, crc_out=True, crc_poly=0x0100, crc_init=0)
+```
 
-[Bounded cycle-exact proofs](../formal/prog/) cover `uart_tx`, `uart_rx`, `spi_master`, `i2c_master` with stretching and `eth_tx`. They exclude the shipped `eth_tx_fcs`.
+Both the local decoder and [sigrok’s command-line tool](../stranger/results-round5/judge2-4/sigrok-source-judging-stranger-s4.txt) accepted the result.
+
+```text
+**maple_bus-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+```
+
+Agents got a task sheet, manual, assembler, runner and Python model, a chip simulator. Verilator, an RTL simulator, compared the pins with the model on every clock. Hidden tests scored receivers, so sigrok checked only their input signals.
+
+Round 5, Claude receivers and GPT receivers B all exceeded the ranges published beforehand.
+
+| Simulation | Predicted passes and range | Passed unaided |
+|---|---|---|
+| [Round 5](../stranger/ROUND5-RESULTS.md) | 50, 42 to 58 | 65 of 68 |
+| [Claude receivers](../stranger/RECEIVE-RESULTS.md) | 3, 1 to 5 | 8 of 8 |
+| [GPT receivers A](../stranger/XVENDOR-RESULTS.md), tests already public | 6, 4 to 8 | 8 of 8 |
+| [GPT receivers B](../stranger/XVENDOR-RESULTS.md) | 17, 11 to 23 | 29 of 30 |
+| [Invented, Claude](../stranger/INVENTED-RESULTS.md) | 21, 14 to 27 | 27 of 30 |
+| [Invented, GPT](../stranger/results-invented/TABLE.md) | 19, 12 to 27 | 23 of 30 |
+
+I published submissions before a public draw chose the Round 5 test inputs. [Review and judging](../stranger/ROUND5-DEVIATIONS.md) started three days late, with inputs already public. Three programs passed only after a test rig fix and RTL rerun.
+
+Only `avr_pdi` required host assistance, and no agent accessed forbidden material. Both `spi` and `wiegand` failed RTL replay because only the model rig applied their reset setting. Despite a “does not fit” prediction, `z80` passed because its [task](../stranger/r5/z80/TASK.md) omitted the `16-bit` address bus.
+
+For randomly drawn protocols invented by Claude, every program matched the model on RTL. All [shared misses](../stranger/INVENTED-RESULTS.md#shared-misses) were receivers using host-built lookup tables.
+
+<a id="not-only-protocols"></a>
+
+### What counts as a protocol?
+
+Several programs can implement the same protocol, and some decoders simply measure signals.
+
+| Count | Scope |
+|---|---|
+| [68 decoders](../stranger/ROUND5-PREREG.md#scope) | Raw logic at `71f4514`, including measurements |
+| [64 real-world protocols on RTL](protocol-coverage.md#rules) | Includes host contributions, excludes measurements, generic formats and inventions |
+| [72 shipped programs](new-protocols.md#every-program-with-its-size) | 27 protocols |
+| [`73` timing configurations](verification.md#counting-programs) | `pulse_bits` uses two settings |
+
+[Earlier rounds](verification.md#blind-tests-rounds-and-counts) allowed examples, decoder source and retries. The [sweep](../sw/tests/sweep-protocols/record/REPORT.md) varied one transmitter.
+
+<a id="two-protocols-at-once"></a>
+
+### Three protocols at once
+
+On the FPGA, DMA fed UART and SPI while the third engine switched between WS2812 and I²C through 20 reloads. During [five trials](../test/board/declarations/2026-12-14-swap3.md), the agents fixed a checker overrun and amended the plan. Neither stream [shifted a clock](../test/board/2026-12-14-lab/swap3/verdict.json) on the wire. UART start intervals and SPI periods stayed within one `10 ns` checker step of their means.
+
+## Does it keep time?
+
+Among the competition’s nine protocols, only UART transmit has an end-to-end timing proof. The SPI controller qualifies but remains unproved, and seven protocols move edges by design. I²C stretches clocks, PS/2 follows the device clock, CAN arbitrates and USB inserts bits. Ethernet, JTAG and SWD allow variable lengths.
+
+The [solver proved 9 of 17](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/ni-all-results.md) qualifying configurations end to end.
+
+| Outcome | Count | Programs or reason |
+|---|---|---|
+| Proved | `7` | `dac`, `dshot`, `i2s`, `irda_tx`, `sd_cmd`, `uart_tx`, `ws2812` |
+| Shortened variants proved | `2` | `irda_tx_min`, `uart_tx_min` |
+| Inconclusive | `6` | Induction failed at deepest step tried, including `spi_master` and `reflex` |
+| Inconclusive | `2` | Induction step timed out |
+
+The [pad proof](verification-details.md#the-property-in-standard-terms-and-why-it-is-not-vacuous) runs identical code on two copies with different data. With identical configuration, host schedule and branch and wait decisions, opportunities to change pins match every half clock indefinitely. The proof leaves memory, SPI slave, line decoder and multiply-accumulate outputs unconstrained. Checks reach each case and reject a deliberately leaky program.
+
+[Bounded proofs](../formal/prog/) cover UART, SPI, I²C with clock stretching and `eth_tx`, excluding the shipped `eth_tx_fcs`.
+
+### What the tests saw
+
+At 50 MHz, [168 of 169 parameters](spec-audit.md) met specification. On ideal pins [34 of 48 programs](spec-judges.md) met every checked limit. Modbus and VGA failed, while the rest lacked verifiable specifications.
+
+A [private runner](../sw/tests/TIMING-ALL72-RESULTS.md) tested the model with finite inputs, including reruns after fixes.
+
+| Timing behaviour | Configurations |
+|---|---|
+| Fixed | `16` |
+| Independent of payload | `9` |
+| Follows line (`can_rx` took no transmit words) | `6` |
+| Encodes data | `5` |
+| Within bounds | `2` |
+| `swd` shifted up to `57 ticks` | `1` |
+| `dali` shifted up to `8,954 ticks` on open drain only | `1` |
+| `ws2812_bridge` exceeded bound in `1 of 7` environments | `1` |
+| Checker misaligned `replay` intervals | `1` |
+| Incompletely exercised, including `vga_sync` | `6` |
+| No pin writes | `25` |
+| **Total** | **`73`** |
 
 ## Measured on an FPGA board
 
-### A scope and real devices (10 December)
-
-![Two scope traces with infinite persistence. Top, a tone program the timing tool flags: edges at irregular positions. Bottom, the UART transmitter: every edge on a line a whole number of 8.64 microsecond bit times after the trigger, nothing between](figures/scope-grid.svg)
-
-*The [scope](verification.md#lab-session-10-december-every-result) shows irregular tone edges above, UART on its grid below.*
-
-![Three histograms of the reflex delay on the board, with no traffic, with the host busy talking to the chip, and with the host rewriting a program. Each bar is one 5 ns sample. Every bar lies inside the pink predicted band, one clock plus one sample (25 ns) wide, and matches the outlined expected heights; in the last case 8 of 20,000 edges lie in a second, labelled band one clock later, which the proof allows during program-memory writes](figures/wu-board-reflex.svg)
-
-*[Input-to-response delay](board-probe.md) varies by one clock. Program writes occasionally add another.*
-
-### The nine protocols in the brief
-
 <a id="named-protocols"></a>
+<a id="the-nine-protocols-in-the-brief"></a>
 
-On a Basys 3 FPGA, Chronium exchanged data with real devices over all nine protocols. For PS/2 the result of record is a FAIL, and the pass came on a rerun that met the rerun rule only in part.
+On a Basys 3 FPGA, Chronium exchanged data with real devices over all nine protocols. PS/2 remains a FAIL because the successful rerun met only part of the rerun rule.
 
 ![Nine tiles, one per protocol in the brief, each with its peer device, a one-line result and one square per 14 December run of record. UART, XIAO RP2040 and CP2102: transmit passed at all 3 rates; receive passed at the 2 lower rates and FAILed at 1.56 MBd; runs: harness fault, harness fault, harness fault, pass (two host-link timeouts and one board unplugged from USB). SPI, Pico: controller FAIL, then passed on rerun 2; harness fault, FAIL, pass, pass. I²C, SGTL5000 and RP2040: both devices answered (10 Dec). USB, a Mac: typed into a Mac (10 Dec). Ethernet, XIAO: lwIP answered 10 of 10 pings (10 Dec). JTAG, ESP32: passed once scans were split; pass, FAIL, FAIL, FAIL, pass. SWD, RP2040: port IDs and a boot ROM word, first run; pass. PS/2, PIC24 bridge: FAIL (typo, LED errors), passed on rerun 2; harness fault, FAIL, pass. CAN, Teensy FlexCAN and TI C2000: transmit FAIL, then passed; receive passed from a Teensy and from a C2000; FAIL, FAIL, FAIL, pass, FAIL, FAIL, pass, pass, pass.](figures/wu-nine-real.svg)
 
-| Protocol | Peer | Result | Rerun |
-|---|---|---|---|
-| [UART](lab-2026-12-14.md#uart) | XIAO, CP2102 | Fast receive FAIL | Lower rates passed with retries |
-| [SPI](lab-2026-12-14.md#spi) | Pico | Device GO, controller FAIL | GO after reset |
-| [I²C](../test/board/2026-12-10-lab/README.md) | SGTL5000, RP2040 | Codec and our script answered | — |
-| [USB](lab-2026-12-14.md#usb) | Mac | Mac accepted keystrokes | — |
-| [Ethernet](lab-2026-12-14.md#ethernet) | XIAO | Our firmware’s lwIP answered 10 of 10 pings | — |
-| [JTAG](lab-2026-12-14.md#jtag) | ESP32 | BYPASS failed | Passed after host tool split scans |
-| [SWD](lab-2026-12-14.md#swd) | RP2040 | IDs and ROM word | — |
-| [PS/2](lab-2026-12-14.md#ps2) | PIC24 bridge | First rerun FAIL | Second passed after typo fix. LED errors unexplained |
-| [CAN](lab-2026-12-14.md#can) | Teensy, TI C2000 | Teensy TX FAIL, RX FAIL. C2000 [FAIL](../test/board/2026-12-14-lab/can-chosen-c2000/README.md) | Teensy TX GO, RX GO with a revised sender. [C2000 GO](../test/board/2026-12-14-lab/can-chosen-c2000-rerun1/README.md), 24 of 24 frames |
+Our firmware ran on the Ethernet peer and one I²C device. The [lab log](lab-2026-12-14.md) keeps the first complete result alongside each rerun.
 
-The [C2000 host test](../test/board/declarations/2026-12-14-can-chosen-c2000.md) recorded FAIL, then GO on rerun 1 after the bus pull-up was connected. Chronium decoded and acknowledged every frame. The transmit error counter stayed at zero.
+| Protocol | Initial failure | Rerun |
+|---|---|---|
+| SPI | Chronium as controller | Passed after reset |
+| JTAG | ESP32 BYPASS | Passed after host split scans |
+| PS/2 | PIC24 bridge | Typo fixed, LED errors unexplained |
+| CAN | Teensy TX and RX | Both passed, RX sender revised |
+| CAN | TI C2000 [missing pull-up](../test/board/2026-12-14-lab/can-chosen-c2000/README.md) | [First rerun with pull-up](../test/board/2026-12-14-lab/can-chosen-c2000-rerun1/README.md) passed 24 of 24 frames, no transmit errors |
 
 ![A dark text-editor window holding the word Chronium in ASCII art, a drawing of a chip labelled CHRONIUM v5, IHP 130 nm, 0x5045, and two lines: Typed by Chronium, acting as a USB keyboard. Low speed USB, bit by bit, at 50 MHz. Hello, Mac!](media/board/usb-keyboard-mac-textedit.png)
 
-*Typed by Chronium. [Clip](media/board/usb-keyboard-mac.mp4)*
+*Chronium [typed this](media/board/usb-keyboard-mac.mp4) into a Mac over USB.*
 
-| [Runs of record](../test/board/2026-12-14-lab/README.md) | Total | PASS | FAIL |
+I published every failure and counted [scheduled runs](../test/board/README.md) with saved records, including reruns and rig faults.
+
+| Runs | Total | Passed | Failed |
 |---|---|---|---|
-| 9–14 December | 34 | 18 | 16 |
-| Of those, 14 December | 26 | 13 | 13 |
+| Counted runs, 9–14 December | 34 | 18 | 16 |
+| Counted runs on 14 December | 26 | 13 | 13 |
+| Separate diagnostics | 41 | 4 | 37 |
 
-I published every FAIL, including two harness faults, and 41 off-record diagnostics. All [83 witness folders](../test/board/README.md) verified. Six declared rows never ran.
+<a id="a-scope-and-real-devices-10-december"></a>
 
-## From model to layout
+![Two scope traces with infinite persistence. Top, a tone program the timing tool flags: edges at irregular positions. Bottom, the UART transmitter: every edge on a line a whole number of 8.64 microsecond bit times after the trigger, nothing between](figures/scope-grid.svg)
 
-I used yosys-smtbmc for proofs, cocotb with Icarus for chip tests, Verilator for replay and sigrok for decoding.
+*The tone above has irregular edges while the UART edges below stay on their grid.*
 
-| [Gate tests passed](../README.md#claims-evidence-rerun) | Cell delays only, three corners | [With wire delays and setup/hold](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48674232422) |
-|---|---|---|
-| 178 of 178 | 50 MHz | — |
-| 181 of 181 | 60 MHz and 66 MHz | 50 MHz typical only |
+![Three histograms of the reflex delay on the board, with no traffic, with the host busy talking to the chip, and with the host rewriting a program. Each bar is one 5 ns sample. Every bar lies inside the pink predicted band, one clock plus one sample (25 ns) wide, and matches the outlined expected heights; in the last case 8 of 20,000 edges lie in a second, labelled band one clock later, which the proof allows during program-memory writes](figures/wu-board-reflex.svg)
 
-Memories are untimed throughout. All [507 violations](gl-slow66.md) involved reset or synchronisers.
+*The [response delay](board-probe.md) varied by one clock, with program writes occasionally adding another.*
+
+## Will it work on the demo board?
+
+The design meets setup timing at its specified 50 MHz, but the loader has run only in simulation.
 
 ### Hardware and area
 
 ![Exploded view of the signed-off layout, drawn from the GDS: metal layers lifted apart above the cells and the four SRAM blocks](media/render/pemu-v5-pixel-exploded-hero-1280.png)
 
-*The [layout](v5-layout-notes.md#lock-layout-sign-off) fills 8 × 4 tiles. Cells and memories occupy 61.4% of the core.*
+The [layout](v5-layout-notes.md#lock-layout-sign-off) passed precheck, and [additional checks](signoff-extra.md) assumed slower pads than the template specifies.
 
-The layout passes at 66 MHz under the template’s four-nanosecond I/O constraints. Only 50 MHz [passed every setup case](signoff-extra.md) under my constraints. Worst slack was +1.399 ns. Input hold can be negative. Reset is unsynchronised.
+| Sign-off | Result |
+|---|---|
+| Area | 8 × 4 tiles, 61.4% utilisation |
+| [Placed cells](verification.md#records-behind-the-write-up) | 40,549 including memories, excluding fill |
+| DRC, LVS, antenna | Clean |
+| [Estimated power](power.md), typical 50 MHz | 14.18 mW Ethernet loopback |
+| Worst setup, `5 ns` pads, `45–55%` duty | +1.399 ns at 50 MHz |
+| Hold | `+0.110 ns` between registers (fast), `−1.372 ns` worst input |
+| Slow, `5 ns` pads, 60 MHz | `−0.101 ns` at `55%` duty |
+| Slow, `5 ns` pads, 66 MHz | `−0.026 ns` at `50%` and `−0.783 ns` at `55%` |
+| Template `4 ns` pads, 66 MHz | Pass at `0.000 ns`, slow corner, `55%` duty, nominal RC |
 
-**[External hardware / Pmods](tt-demoboard.md#pins-and-pmods)**
+Falling-edge outputs fail first because only the low phase remains to reach the pads. Input hold is negative at every corner, so change inputs away from rising edges. Reset is unsynchronised, so release it with the clock stopped and chip select high.
 
-Loopback needs none. Transceivers connect through Pmods.
+### From model to layout
+
+Gate simulations checked functionality with delays, adding three tests in later runs.
+
+| Delays and checks | Clock | Corners | Passed per corner |
+|---|---|---|---|
+| Cells only | 50 MHz | Slow, typical, fast | 178 of 178 |
+| Cells only | 60 MHz and 66 MHz | Slow, typical, fast | 181 of 181 |
+| Cells, wires, setup and hold | 50 MHz | Typical | [`181 of 181`](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48674232422) |
+
+The last run reported [507 timing violations](gl-slow66.md), all involving reset or input synchronisers. Memories ran untimed, so only static analysis checked memory speed.
+
+In [Round 6](../stranger/ROUND6-BOARD-RESULTS.md), the local decoder read 19 of 37 earlier blind transmitters on the FPGA. The prediction was 31 and the second required checker never ran. Host reads took 16 ms, starving some programs mid-frame. Preload frames on the demo board so DMA can feed the engines independently.
 
 ## What the checks caught
 
-I wish I’d timed the [host link](../stranger/ROUND6-BOARD-RESULTS.md) sooner. Reads took 16 ms.
+Gate simulation caught a pin dropping as reset released it. By planting faults, the agents found [six incorrect signals](../stranger/ROUND5-CONTROLS-RESULTS.md) that passed every Round 5 check.
 
-- [Gate simulation](verification.md#3-two-bugs-found-by-verification) caught a pin dropping as reset released it.
-- WS2812 decoded but [failed V5](verification.md#records-behind-the-write-up). The [11-tick replacement passed](../test/board/2026-12-14-lab/swap3/README.md).
-- Tests caught [271 of 300 mutations](../README.md#claims-evidence-rerun) as declared and [282 of 300](verification.md#4a-the-tool-chosen-mutants-that-survived) on final RTL. Of the 18 left, 15 cannot change the chip's behaviour (12 proved by an equivalence check, 3 argued) and 3 were test gaps, now closed.
+<a id="what-is-claimed-and-how-it-is-checked"></a>
 
-I corrupted signals, messages and programs.
+These checks used yosys-smtbmc for proofs and cocotb with Icarus for chip tests.
 
-| Controls | Predicted beforehand | Rejected | What got through |
-|---|---|---|---|
-| [Round 5](../stranger/ROUND5-CONTROLS-RESULTS.md) | [434, 390 to 480](../stranger/ROUND5-CONTROLS.md) | 514 of 607 | Both judges agreed. Seventy-nine within tolerance, eight ignored, six real weaknesses |
-| [Invented](../stranger/INVENTED-RESULTS.md#controls) | All or all but one | 531 of 533 | Prediction missed. Damage hit an idle gap and unsampled data |
-| [Variant sweep](../sw/tests/sweep-protocols/record/ACCEPTED-CONTROL.md) | — | 179 of 180 | The net rate error stayed within tolerance on a short frame |
-
-## How I used AI
-
-I wrote no code. I made decisions, ran the 14 December bench and board reruns, and wrote the title, opening, problem and Key takeaways.
-
-[`Claude Opus 5.5`](ai-usage.md) built most hardware, software, tests and proofs. `Claude Fable 5.2` proposed designs and reviewed claims. OpenAI’s GPT `gpt-6.3-astra` via Codex wrote much of this write-up, all thirty-eight cross-vendor hand-ins and thirty invented-round hand-ins. GPT contributed RTL, timing, layout and proofs.
-
-I used flat Claude and ChatGPT subscriptions. The AI cost about $2,000 by my estimate, and the [blind-round sessions](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/ai-usage.md#costs) within that would have been about $300 at list API prices. I paid no API bills. GitHub Actions time worth about $1,800 at list price was free for a public repository. Private runs used my own PCs.
+| Claim | Checked by | Rerun |
+|---|---|---|
+| Round 5 transmitters | Model, limits, sigrok, RTL | [Procedure](../stranger/ROUND5-PREREG.md#procedure), `set=round5` |
+| Protocol coverage | RTL verdicts | `python3 tools/protocol_count.py --check` |
+| Fixed timing | Pad and program proofs | [Proof commands](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/ni-all-results.md) |
+| Devices answered | Captures | `python3 tools/check_witness.py` |
+| Reload preserved timing | UART, SPI intervals | [Swap procedure](../test/board/declarations/2026-12-14-swap3.md) |
+| Layout equals RTL | GDS read-back proof excludes SRAM contents, catches planted open and short | [`layout-eq` workflow](layout-eq.md#evidence) |
+| Setup timing | Static analysis | `signoff-extra` workflow |
+| [RTL faults caught](verification.md#4a-the-tool-chosen-mutants-that-survived) | 271 of 300 blind, 282 of 300 after 5 targeted tests, counting hangs | `mutation` workflow |
 
 ## Limits
 
@@ -261,51 +297,50 @@ I used flat Claude and ChatGPT subscriptions. The AI cost about $2,000 by my est
 
 ### Breaks a published spec
 
-- **Modbus and VGA.** Without parity, DMA-fed `uart_tx` sends one stop bit where Modbus requires two. [`vga_sync`](spec-judges.md#violations) produces `25.000 MHz`, below VESA’s `25.175 MHz ±0.5%`.
-- **CAN.** At 66 MHz, [`can_rx` misses tolerance](spec-judges.md#clock-ratio-sweep) from `125 kbit/s` up. The wired-AND bench bus lacked transceivers, outside `ISO 11898-2`. The C2000 sent standard IDs at `500 kbit/s`.
-- **Wiring.** Ethernet used two logic wires. USB missed electrical limits.
+- Without parity, Modbus over DMA lacks a second stop bit, and VGA runs below tolerance. At 66 MHz the [CAN receiver](spec-judges.md#clock-ratio-sweep) misses tolerance from `125 kbit/s` upwards.
+- CAN lacked transceivers, Ethernet used logic wires and USB missed electrical limits.
 
 ### Rests on our own reading
 
-- **Judging.** Claude wrote every task sheet, hidden test and ruling. Counting host lookups literally gives [24 of 30](../stranger/XVENDOR-RESULTS.md) in phase B. Counting `ir_rc6` as a breach gives 23 of 30. A kit test wrongly expected no hand-ins.
-- **Weak judges.** Six wrong traces passed. The judges missed two each for `ieee488` and `sle44xx`, plus `lpc` and `signature`.
-- **Harness.** [Round 5](../stranger/ROUND5-DEVIATIONS.md) split sigrok jobs after GitHub’s six-hour cap. Only the model bench honoured reset requests for `spi` and `wiegand`. RTL pins matched their lockstep model throughout.
-- **Ambiguous clock.** Our [`aud` sheet](../stranger/XVENDOR-RESULTS.md#analysis-of-the-aud-failure) left the reference edge open. Tests spaced falls evenly. GPT assumed regular rises with one clock spare. On model and RTL, `wait` began high and missed a rise. It needed low first.
-- **UART glitches.** At 1,562,500 Bd the payload matched despite 4 stray bytes and 1 overflow. [Simulated glitches](uart-rx-limits.md) on the unpulled input reproduce both. Setup glitches are likely but unproven.
+- Before each draw Claude accepted GPT’s host work and found no forbidden access. Counting host lookups literally gives [24 of 30](../stranger/XVENDOR-RESULTS.md) for GPT receivers B. Disallowing `ir_rc6` as well gives 23 of 30.
+- After GitHub’s timeout, [split jobs](../stranger/ROUND5-DEVIATIONS.md) recorded all sigrok verdicts including `ir_irmp` before an IRMP library check failed on missing earlier-round traces. The [receiver workflow](../stranger/XVENDOR-RESULTS.md#deviations) failed because a stale test expected no submissions.
+- With `aud`’s reference edge unspecified, GPT expected regular rises and missed one when tests spaced falls evenly.
 
 ### Never tested
 
-- **Silicon.** The [demo-board loader](tt-demoboard.md) ran only in simulation. Static timing uses IHP’s Liberty files. [Greyhound](https://github.com/mole99/greyhound-ihp-bringup/tree/main/greyhound_v1) ran its CPU with `1024x16` RAM on SG13G2 without a published memory test. A [smaller SRAM](https://tinytapeout.com/chips/ttihp0p2/039) passed a read/write test. I found no `512x16` result, no SG13CMOS5L result and no access-time measurements.
-- **UART streams.** The proof covers one frame. [Gapless streams fail](uart-rx-limits.md) above `+1.3%` in simulation. A `0.4`-bit gap restores the single-frame range.
-- **Reload.** Only engine two, never at gate level. During five off-record trials I fixed checker overrun and [amended the declaration](../test/board/declarations/2026-12-14-swap3.md) before recording. Resolution was ten nanoseconds, five for UART. No LEDs. Reset gap untested. Only simulation checked chip select.
-- **Host help.** The host did CAN transmit CRC and stuffing, USB descriptors and Ethernet framing.
+- [Greyhound](https://github.com/mole99/greyhound-ihp-bringup/tree/main/greyhound_v1) ran `1024x16` RAM on SG13G2 without a published memory test. No `512x16` silicon result or measured access time was found.
+- UART receive is proved for one frame, but [gapless streams](uart-rx-limits.md) fail above `+1.3%` in simulation. Input glitches reproduce the fast run’s stray bytes and overflow but remain unconfirmed.
+- Only simulation checked chip select during reloads, which gate tests excluded.
 
-[Full limits and proof assumptions](verification.md#4-known-limits)
+## How I used AI
+
+I edited the title, opening, problem and Key takeaways and wrote no code.
+
+[`Claude Opus 5.5`](ai-usage.md) built most hardware, software, tests and proofs while `Claude Fable 5.2` reviewed claims and proposed designs. Claude wrote every task sheet, hidden test and ruling. OpenAI’s `gpt-6.3-astra` via Codex contributed RTL, timing, layout, proofs and much of this write-up, plus receivers and invented-protocol programs.
+
+I used flat Claude and ChatGPT subscriptions. The AI cost about $2,000 by my estimate, and the [blind-round sessions](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/ai-usage.md#costs) within that would have been about $300 at list API prices. I paid no API bills. GitHub Actions time worth about $1,800 at list price was free for a public repository. Private runs used my own PCs.
 
 ## Key takeaways
 
-I set out to make pin timing predictable. The WS2812 test taught me why predictability alone is insufficient. A decoder read the message even though the pulses fell outside the specified limits. Checking the schedule against the datasheet mattered just as much as proving it stayed fixed.
+A decoder accepted WS2812 pulses outside the manufacturer’s limits, so decoding alone could hide a timing error. The [11-tick replacement](../test/board/2026-12-14-lab/swap3/README.md) met the WS2812B revision V5 pulse limits on the wire. No LEDs were attached and the stream included no reset gap to test.
 
-Some transmitters that passed in RTL ran out of data mid-frame because the board’s host link was too slow.
+I wish I’d tested the host link sooner, because simulation underestimated read times.
 
-Independent checks gave me confidence in the AI-built hardware. Other people built sigrok’s decoders, the sign-off tools and the devices on my bench.
+## Try it
+
+Change the byte in the [UART playground](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html#uart) and watch which edges disappear. Running `sw/hello_uart.py` prints `Hi`.
+
+For the demo board, [copy the loader files](tt-demoboard.md), turn off the input switches and run `chronium.hello()` in MicroPython after importing `chronium`. The onboard UART should read `Hello from Chronium` without wiring. Add pull-ups, line drivers or transceivers through the Pmod headers for external buses.
 
 ## Check it yourself
 
-The [Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1) has everything installed.
-
-- macOS: `brew install python@3.12 yosys yices2`
-- Ubuntu 24.04: `sudo apt install python3-venv python3-dev iverilog make`, plus [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build/releases) at the end of `PATH`
-
-Once, from the repository root: `python3.12 -m venv .venv && . .venv/bin/activate && pip install -r test/requirements.txt`
+Run these commands from the repository root in the [Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1), which includes all the tools. Continuous integration fails if the quoted UART timing verdict changes.
 
 | Check | Run | You should see |
 | --- | --- | --- |
 | 1. UART | `(cd sw && python3 hello_uart.py)` | `Hi` |
-| 2. Engine proof | `./reproduce.sh --only ni` | `PASS  both theorems proved (unbounded), 17/17 weakened versions refuted` |
-| 3. Lockstep (`./reproduce.sh --only cosim -j4`) | [CI](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48377560550) | lockstep, 1,000 runs × 20,000 clocks (20 million) |
-| 4. Earlier Maple Bus | `python3 stranger/judge.py maple_bus` | `maple_bus: PASS  (29032 clocks, decoder maple_bus)` |
+| 2. Engine proof | `./reproduce.sh --only ni` | `PASS  both theorems proved (unbounded), 17/17` negative checks refuted |
+| 3. Clock comparison (`./reproduce.sh --only cosim -j4`) | [CI](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48377560550) | Pins match, 1,000 runs × 20,000 clocks |
+| 4. Earlier Maple Bus judge, a decoder check | `python3 stranger/judge.py maple_bus` | `maple_bus: PASS  (29032 clocks, decoder maple_bus)` |
 | 5. Decoders | `./reproduce.sh --only sigrok` | `PASS  28/28 checks pass` |
 | 6. UART timing | `(cd sw && python3 -m pemu.asm --timing programs/uart_tx.pasm)` | `not flagged (X = 7): data cannot move a pin write to another tick` |
-
-[CI](../tools/readme_literal.py) fails if the quoted timing verdict changes. On macOS, run check 3 in the Codespace.
