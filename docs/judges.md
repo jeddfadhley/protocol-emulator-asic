@@ -29,8 +29,9 @@ Each result below sits beside the prediction I published before the test.
 | [GPT, a different AI family](../stranger/XVENDOR-RESULTS.md) | Receivers for 30 decoders | 29 of 30 | 17 |
 | [Invented protocols](../stranger/INVENTED-RESULTS.md) | Programs for protocols invented for the test | Claude 27 of 30, GPT 23 of 30 | 21 and 19 |
 
-![A grid of 68 squares, one per sigrok logic decoder, in alphabetical order. 65 are green: they passed every judge in Round 5 with no host help. spi and wiegand have pink outlines and a cross: they passed on the model but failed on the RTL, whose test bench left one reset pin unset. avr_pdi has an orange outline and a plus: it passed with host help, so it is not counted](figures/wu-round5-68.svg)
-*Round 5, one square per decoder. Green squares passed; pink squares failed on the chip design; the orange one needed the host's help. The failing spi is a blind agent's program, not the shipped SPI program.*
+<!-- round5-grid -->
+
+*Round 5, one tile per decoder. Green tiles passed; pink tiles with a cross failed on the chip design; the orange tile with a plus needed the host's help. The failing spi is a blind agent's program, not the shipped SPI program.*
 
 The [Maple Bus transmitter](../stranger/maple_bus-r5/handin.py) needed a checksum, a value that helps detect errors. Maple Bus calculates it by combining bytes with an operation called XOR. Chronium lacks that instruction, so the agent programmed the engine’s checksum unit to perform it. The decoder accepted the result.
 
@@ -49,9 +50,6 @@ The board also replayed transmitters from earlier blind tests. Waiting on the ho
 ## 3. What the architecture makes possible
 
 **It keeps time.** If a program takes a different path for each bit value, one path may take longer. The timing tool looks for programs where data cannot change which instructions run or how long they wait. The tool identified 17 of the 48 programs that send signals through the chip’s pins as having fixed timing.
-
-![Two panels, each sending the bytes 0x55 and 0x0F. Top, a transmitter that tests each bit and branches: its edges land up to 400 ns after the dashed tick lines, depending on the data. Bottom, the shipped Chronium transmitter: with the second byte 6 edges vanish and none moves. Both traces come from the chip's Python model, and the top program was written for this comparison, not shipped](figures/wu-claim.svg)
-*Above, a program that tests each bit before sending it delays some edges. Below, Chronium’s UART program: a different byte removes edges but moves none.*
 
 In those programs, the instructions set the moments when a pin can change. The data determines whether it does. A mathematical proof [establishes this rule](verification.md#2-the-timing-guarantee-step-by-step) for the chip design. Separate proofs cover **all 17** programs, including the UART transmitter and SPI controller.
 

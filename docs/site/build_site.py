@@ -406,7 +406,7 @@ def main(output, viewer_dir=None):
     for f in sorted((DOCS / "media/chip3d").iterdir()):
         (out / "media/chip3d").mkdir(parents=True, exist_ok=True)
         shutil.copyfile(f, out / "media/chip3d" / f.name)
-    for name in ["chip3d.js", "vendor/three-chip.min.js", "vendor/three-LICENSE.txt", "vendor/SHA256SUMS", "report.js", "nav.js", "report.css", "transition.css", "extras.css", "tour.js", "tour.css", "scrolly.js", "scrolly.css", "results.js", "results.css", "bench.css", "margins.js", "scrolly_branchy.pasm", "maple-frame.json", "og-keepstime.jpg", "favicon.svg",
+    for name in ["chip3d.js", "vendor/three-chip.min.js", "vendor/three-LICENSE.txt", "vendor/SHA256SUMS", "report.js", "nav.js", "report.css", "transition.css", "extras.css", "tour.js", "tour.css", "scrolly.js", "scrolly.css", "results.js", "results.css", "sumfigs.js", "sumfigs.css", "bench.css", "margins.js", "scrolly_branchy.pasm", "maple-frame.json", "og-keepstime.jpg", "favicon.svg",
                  "vapor.css", "vapor.js", *vapor.ASSETS,
                  "favicon.ico", "favicon-32.png", "apple-touch-icon.png", "fonts/chronium-pixel.ttf",
                  "brand/mark.svg", "brand/favicon-16.png"]:
@@ -431,7 +431,7 @@ def main(output, viewer_dir=None):
     (out / "index.html").write_text(page("Chronium: a verified protocol emulator that keeps time", landing(), "index.html", ["report.js"],
         description=LANDING_DESC))
     (out / "writeup.html").write_text(page("Write-up · Chronium", writeup_page((DOCS / "writeup.md").read_text(),
-        lambda md: render_md(md, LOCAL_PAGES), {"area": lambda: area(viewer)}), "writeup.html", scripts + ["scrolly.js", "margins.js"], styles=["scrolly.css"],
+        lambda md: render_md(md, LOCAL_PAGES), {"area": lambda: area(viewer)}), "writeup.html", scripts + ["scrolly.js", "margins.js", "sumfigs.js"], styles=["scrolly.css", "sumfigs.css"],
         description="How Chronium works, how its timing claim was proved and measured, what the new-protocol tests showed, and its limits."))
     (out / "verification.html").write_text(page("Verification · Chronium", verification_page(render_md), "verification.html", ["report.js", "scrolly.js", "margins.js"], styles=["scrolly.css"],
         description="How Chronium was checked, from model to layout to an FPGA board: what each check shows and what it does not cover."))
@@ -466,7 +466,7 @@ def main(output, viewer_dir=None):
     (out / "reference.html").write_text(page("Reference · Chronium", reference(viewer), "reference.html", ["margins.js"], styles=["extras.css"],
         description="Chronium's manuals: instruction set, assembly guide, protocol catalogue, datasheet, power estimate and the AI disclosure."))
     # Submission summary: docs/judges.md, rendered whole (the URL stays judges.html). Linked from the header, the footer and the landing page.
-    (out / "judges.html").write_text(page("Submission summary · Chronium", judges_page((DOCS / "judges.md").read_text(), judges_render), "judges.html", ["report.js", "margins.js"],
+    (out / "judges.html").write_text(page("Submission summary · Chronium", judges_page((DOCS / "judges.md").read_text(), judges_render), "judges.html", ["report.js", "margins.js", "sumfigs.js"], styles=["sumfigs.css"],
         description="Chronium in five minutes: what is new, the flexibility evidence, the protocols shown, how it was verified, the limits and how AI was used."))
     for name, (title, url) in RETIRED.items():
         (out / name).parent.mkdir(parents=True, exist_ok=True)

@@ -10,6 +10,7 @@ from html import escape, unescape
 
 from components import DOCS, REPO, REV, draw_results, maple, maple_figure, playground, source
 from results import signatures
+from sumfigs import block_diagram, replay_bars, round5_grid, tests_bars
 from scrolly import scrolly
 from sitenums import BRIEF_PS2, SCORECARD, COUNT_ENUM, COUNT_GL60, COUNT_GLWIRES, COUNT_SOAK2, SOAK2_LIMIT, LANDING_CONDITION, WHO_AGENTS, WHO_HAD, CLAIM_HOST, CLAIM_ONE, CLAIM_SCOPE, COUNT_DECODERS, COUNT_MUTATION, COUNT_TESTS, LANDING_IS, QUALIFYING, STORY_CLAIM, BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, COVERED_SENTENCE, LIMITS, MEASUREMENT, N, STORY_CONDITION, LANDING_WHAT, STORY_LINE, STORY_SENTENCE, STORY_SHORT, IR_SUMMARY, TIMING_ABOVE, TIMING_CLAIM, run, t
 
@@ -195,7 +196,7 @@ def svg_size(path):
 
 
 def phone_picture(markup):
-    """Every figures/scope-NAME.svg picture, the reflex chart, the nine-protocol tiles, the Round 5 grid and the block diagram get their figures/NAME-phone.svg twin
+    """Every figures/scope-NAME.svg picture, the reflex chart, the nine-protocol tiles and the block diagram get their figures/NAME-phone.svg twin
     below 820 px."""
     def one(m):
         phone = FIGS / (m[1] + "-phone.svg")
@@ -203,7 +204,7 @@ def phone_picture(markup):
             return m[0]
         w, h = svg_size(phone)
         return f'<picture><source media="(max-width:820px)" srcset="figures/{m[1]}-phone.svg" width="{w}" height="{h}">{m[0]}</picture>'
-    return re.sub(r'<img [^>]*?src="figures/(scope-[a-z]+|wu-board-reflex|wu-nine-real|wu-round5-68|v5-block-diagram)\.svg"[^>]*>', one, markup)
+    return re.sub(r'<img [^>]*?src="figures/(scope-[a-z]+|wu-board-reflex|wu-nine-real|v5-block-diagram)\.svg"[^>]*>', one, markup)
 
 
 def scope_figure(name):
@@ -776,9 +777,7 @@ def summary_cards(markup):
     def one(m):
         heads, rows = cells(m[0])
         if heads == ["Blind test", "What the agents wrote", "Passed", "Predicted"]:
-            items = [f'<li><span class="lab">{test}</span><b class="big">{passed.replace(", ", ",<br>")}</b><p>{wrote}</p>'
-                     f'<p class="rc-foot"><span>Predicted: {pred}</span></p></li>' for test, wrote, passed, pred in rows]
-            return f'<ol class="rounds sum-cards sum-tests">{"".join(items)}</ol>'
+            return tests_bars(rows)   # bars of passes against the prediction (SITE-RULES 3.0); sumfigs.py
         if heads == ["Claim", "Check", "Record"]:
             items = [f'<li><span class="lab">Claim</span><b class="big">{claim}</b><p>{check}</p>'
                      f'<p class="rc-foot"><span>{record}</span></p></li>' for claim, check, record in rows]
@@ -818,12 +817,20 @@ def judges_page(text=None, render=None):
                       lambda m: nine_cards() + (f'<p class="rounds-sum">{m[1]}</p>' if m[1] else ""), body, flags=re.S)
     assert n <= 1, "docs/judges.md: one nine-protocol figure"
 
+    # The block diagram as the page's own markup (owner, 15 Dec: no border, "do it in site"); the markdown keeps the drawing.
+    body, n = re.subn(r'<p>\s*<img [^>]*src="figures/v5-block-diagram\.svg"[^>]*>\s*(?:<em>((?:(?!</p>).)*?)</em>)?\s*</p>',
+                      lambda m: block_diagram(m[1] or ""), body, count=1, flags=re.S)
+    assert n == 1, "docs/judges.md: the block diagram"
     def figure(m):
         pics, cap = re.findall(r"<img [^>]*>", m[1]), m[2]
         kind = "sum-fig sum-pair" if len(pics) > 1 else "sum-fig"
         caption = f"<figcaption>{cap}</figcaption>" if cap else ""
         return f'<figure class="{kind}">{"".join(pics)}{caption}</figure>'
     body = re.sub(r"<p>((?:\s*<img [^>]*>)+)\s*(?:<em>((?:(?!</p>).)*?)</em>)?\s*</p>", figure, body, flags=re.S)
+    # The Round 5 grid is an in-page figure (owner, 15 Dec: interactive, not a picture): <!-- round5-grid --> and the
+    # italic line after it, its caption.
+    body, n = re.subn(r'<!-- round5-grid -->\s*<p>\s*<em>((?:(?!</p>).)*?)</em>\s*</p>', lambda m: round5_grid(m[1]), body, flags=re.S)
+    assert n == 1, "docs/judges.md: one <!-- round5-grid --> marker with its italic caption"
     body = phone_picture(body)   # the block diagram's phone drawing below 820 px (site review, 15 Dec)
     return doc(escape(heading), lead, "", [], f'<article class="judges">{body}</article>',
                next_page("writeup.html", "the write-up"))
@@ -865,6 +872,12 @@ def writeup_page(text, render, extra=None):
     markup = re.sub(r'(id="what-is-claimed-and-how-it-is-checked".*?)(<table>.*?</table>)', lambda m: m.group(1) + stack_table(m.group(2)).replace("stack checks", "stack model-table", 1), markup, count=1, flags=re.S)
     # So does the Limits table: one card per limit.
     markup = re.sub(r'(id="limits".*?)(<table>.*?</table>)', lambda m: m.group(1) + stack_table(m.group(2)).replace("stack checks", "stack limits-table", 1), markup, count=1, flags=re.S)
+    # The board replays become an in-page bar figure (SITE-RULES 3.0); the markdown table stays the source (sumfigs.py).
+    def replays(m):
+        rows = [[c.strip() for c in re.findall(r"<td\b[^>]*>(.*?)</td>", r, re.S)] for r in re.findall(r"<tr>\s*<td\b.*?</tr>", m[0], re.S)]
+        return replay_bars(rows)
+    markup, n = re.subn(r'<div class="tw"><table>\s*<thead>\s*<tr>\s*<th>Board replay</th>.*?</table></div>', replays, markup, count=1, flags=re.S)
+    assert n == 1, "the write-up's board-replay table"
     components = {"playground": playground, "maple": maple, "draws": draw_results, **(extra or {})}
     for name, make in components.items():
         marker = f"<!-- {name} -->"
