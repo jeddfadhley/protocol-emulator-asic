@@ -282,7 +282,7 @@ without a conclusive result.
 | Proved | `dac`, `dshot`, `i2s`, `irda_tx`, `irda_tx_min`, `sd_cmd`, `uart_tx`, `uart_tx_min`, `ws2812` |
 | Inconclusive | `pdm_mic`, `prbs_tx`, `reflex`, `spi_fast`, `spi_master`, `vga_pixels`, `vga_plasma`, `vga_sync` |
 
-The [rules](https://github.com/jeddfadhley/protocol-emulator-asic/blob/ni-all/formal/niall/RULES.md)
+The [rules](https://github.com/jeddfadhley/protocol-emulator-asic/blob/6ad9b957/formal/niall/RULES.md)
 specify the host schedule, external inputs and memory assumptions. A green
 workflow job means the check ran. Its log gives the solver verdict.
 
