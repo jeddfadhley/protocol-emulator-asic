@@ -1,0 +1,15 @@
+[receive round taskreview]
+all: 0 read-only files changed, 0 removed, 0 files added outside stranger/all/; 0 files in its $TMPDIR
+  python access log: 2 processes, 0 entries outside the sandbox and Python:
+  transcript: 28 tool calls, 0 to review (outside paths, network, git, other tools):
+  tool results showing paths outside the sandbox: 2
+    ewo3SyXg: /tmp/claude-504
+    7BBtTKCf: /tmp/claude-504/cmp.py
+  tool results mentioning a denial or the sandbox: 7
+    DVnUTXMD: You review the task sheets of a published, pre-registered test (the cross-vendor receive round; XVENDOR-PREREG.md in this directory, with RECEIVE-PREREG.md, which it cites, "Review of task sheets"). Each task sheet tasks/<decoder>/TASK.md was written by an examiner from a public protocol spec and fr
+    fGDnRoLr: 16:sheet alone, with no decoder, no judge, no signal generator and no example 61:| task-sheet reviewer, one session | `review-tasks.md` | the 8 task sheets, their decoders, the leak scan, the template, this file | hand-ins (none exist) | 62:| hand-in reviewer, one session, before the seed | `review.
+    JPjAypJQ: # Receive round: 8 drawn protocols, received by the chip, kit-only, hidden generators **Status: pre-registration.** The commit that adds this file is pushed to `origin/stranger-receive` before the draw's randomness exists and before any session of this round runs; the push is the timestamp. Nothing 
+    JiaetZPZ: Exit code 1 (eval):1: can't create temp file for here document: operation not permitted
+    EoxUosLo: File created successfully at: <sandbox>/.cmp_tmp.py (file state is current in your context — no need to Read it back)
+    7BBtTKCf: Exit code 2 python3: can't open file '/tmp/claude-504/cmp.py': [Errno 1] Operation not permitted
+    4uEW6DvN: File created successfully at: <sandbox>/stranger/all/review-tasks.md (file state is current in your context — no need to Read it back)
