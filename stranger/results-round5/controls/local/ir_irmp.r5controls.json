@@ -1,0 +1,180 @@
+{
+ "decoder": "ir_irmp",
+ "protocol": "ir_irmp-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo0 inverted for T = 28125 clocks at clock 41627329 (inside a 84375-clock run)",
+   "limits": [
+    "transmission #7 at 768.422 ms: 33.0 bits + stop burst, want 32 + stop burst"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 11,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 7,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 41542954 moved 16875 clocks later (0.6 T, T = 28125 clocks)",
+   "limits": [
+    "transmission #7 at 768.422 ms: burst 28 is 900.0 us, want 562.5 us +-5%"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 11,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 7,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 1 from clock 41542954 to the end (281 edges removed or merged)",
+   "limits": [
+    "8 transmissions, want 12 (frames and repeat codes)",
+    "transmission #7 at 768.422 ms: 28.0 bits + stop burst, want 32 + stop burst"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 8,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 7,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 4 of 8, value ['repeats']: 0 -> 1",
+   "expected_changed": true,
+   "limits": [
+    "12 transmissions, want 13 (frames and repeat codes)",
+    "transmission #9 at 984.827 ms: is a frame, want a repeat"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 13,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 4 of 8 removed",
+   "expected_changed": true,
+   "limits": [
+    "12 transmissions, want 11 (frames and repeat codes)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 11,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "nec_tx.pasm:81 `jmp stp            side 1 [2]`: 2 -> 1",
+   "judge": "ir_irmp-r5: PASS  (67959199 clocks, decoder ir_irmp)",
+   "seconds": 979.4,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (562 changes); timing only: largest change of one interval 1125 clocks (1% of that interval)",
+    "max_rel": 0.01
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "nec_tx.pasm:34 `b1: out x, 1           side 0 [15]`: 15 -> 14",
+   "judge": "ir_irmp-r5: PASS  (67959199 clocks, decoder ir_irmp)",
+   "seconds": 967.0,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (562 changes); timing only: largest change of one interval 18000 clocks (4% of that interval)",
+    "max_rel": 0.04
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "nec_tx.pasm:44 `nop                side 0 [8]`: 8 -> 7",
+   "judge": "ir_irmp-r5: PASS  (67959199 clocks, decoder ir_irmp)",
+   "seconds": 972.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (562 changes); timing only: largest change of one interval 18000 clocks (4% of that interval)",
+    "max_rel": 0.04
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "nec_tx.pasm:36-37 swapped: `jmp !x, z1         side 1 [15]` / `nop                side 1 [15]`",
+   "judge": "ir_irmp-r5: FAIL  (67959199 clocks, decoder ir_irmp)  [scenario raised AssertionError('round 5: transmission #4 at 444.017 ms: space after burst 0 is 922.5 us, want 562.5 or 1687.5 us +-5%; transmissi",
+   "seconds": 970.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  }
+ ],
+ "judge_s": 981.6,
+ "judge_line": "ir_irmp-r5: PASS  (67959199 clocks, decoder ir_irmp)",
+ "judge_export_verdict": "PASS",
+ "expected": 12,
+ "messages": 8,
+ "samples": 67959199,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 12,
+   "expected": 12,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 1,
+ "pasm_files": [
+  "nec_tx.pasm"
+ ],
+ "wall_s": 4999.9
+}

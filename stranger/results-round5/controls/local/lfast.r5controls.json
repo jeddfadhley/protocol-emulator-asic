@@ -1,0 +1,171 @@
+{
+ "decoder": "lfast",
+ "protocol": "lfast-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo0 inverted for T = 10 clocks at clock 15806 (inside a 30-clock run)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 250,
+    "expected": 250,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 158,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 15826 moved 6 clocks later (0.6 T, T = 10 clocks)",
+   "limits": [
+    "frame #7: edge at clock 15832 is 4 clocks off the 5 Mbit/s bit grid (bit 165.6)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 250,
+    "expected": 250,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 158,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 15826 to the end (511 edges removed or merged)",
+   "limits": [
+    "frame #8: missing"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 173,
+    "expected": 250,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 158,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value ['data', 5]: 158 -> 159",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 250,
+    "expected": 250,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [
+    "frame #6: edge at clock 14176 is 3 clocks off the 5 Mbit/s bit grid (bit 103.7)",
+    "frame #6: header [0, 1, 0, 0, 1, 1, 0, 0] but the message needs [1, 0, 1, 1, 0, 0, 0, 0]",
+    "frame #6: sleep bit is not 0"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 250,
+    "expected": 242,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "lfast_tx.pasm:50 `set pins, 0 [19]`: 19 -> 18",
+   "judge": "lfast-r5: PASS  (34858 clocks, decoder lfast)",
+   "seconds": 0.7,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (1023 changes); timing only: largest change of one interval 1 clocks (2% of that interval)",
+    "max_rel": 0.025
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "lfast_tx.pasm:69 `set pins, 0 [31]`: 31 -> 30",
+   "judge": "lfast-r5: PASS  (34858 clocks, decoder lfast)",
+   "seconds": 0.7,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (1023 changes); timing only: largest change of one interval 1 clocks (1% of that interval)",
+    "max_rel": 0.006369426751592357
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "lfast_tx.pasm:57 `out pins, 1 [9]`: 1 -> 2",
+   "judge": "lfast-r5: FAIL  (34881 clocks, decoder lfast)  [scenario raised AssertionError('round 5: frame #0: header [0, 0, 0, 1, 1, 1, 0, 0] but the message needs [1, 0, 0, 0, 1, 1, 1, 0]')]",
+   "seconds": 0.7,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "lfast_tx.pasm:27-28 swapped: `set x, 7` / `set y, 16`",
+   "judge": "lfast-r5: FAIL  (34881 clocks, decoder lfast)  [scenario raised AssertionError('round 5: frame #0: header [1, 1, 1, 0, 1, 1, 1, 0] but the message needs [1, 0, 0, 0, 1, 1, 1, 0]')]",
+   "seconds": 0.7,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  }
+ ],
+ "judge_s": 0.7,
+ "judge_line": "lfast-r5: PASS  (34881 clocks, decoder lfast)",
+ "judge_export_verdict": "PASS",
+ "expected": 250,
+ "messages": 12,
+ "samples": 34881,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 250,
+   "expected": 250,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "lfast_tx.pasm"
+ ],
+ "wall_s": 3.6
+}

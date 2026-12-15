@@ -1,0 +1,290 @@
+{
+ "decoder": "usb_signalling",
+ "protocol": "usb_signalling-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo0 inverted for T = 33 clocks at clock 13384 (inside a 133-clock run)",
+   "limits": [
+    "EOP SE0 at clock 13384 is not followed by J (7.1.7.4.2)",
+    "packet 6: transition at clock 13467 is -332 ns off the previous one (7.1.13.1 TUDJ1 +-95 ns)",
+    "packet 6: paired transitions at clocks 13417..13501 are -318 ns off (7.1.13.1 TUDJ2 +-150 ns)",
+    "packet 6: 74 bit times before the EOP, the spec's encoding has 82 (7.1.9)",
+    "packet 7: 0 clocks of idle before it, need 2 bit times (66.6 clocks) (7.1.18.1)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 704,
+    "expected": 776,
+    "same_texts": false,
+    "warnings": 1,
+    "first_diff": 344,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 19234 moved 168 clocks later (past the next two uo1 edges)",
+   "limits": [
+    "SE1 inside the packet at clock 19234 (7.1.7.1)",
+    "SE1 inside the packet at clock 19401 (7.1.7.1)",
+    "12 packets on the wire, 13 messages"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 783,
+    "expected": 776,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 513,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo1 held at 1 from clock 13301 to the end (225 edges removed or merged)",
+   "limits": [
+    "SE1 inside the packet at clock 13334 (7.1.7.1)",
+    "SE1 outside a packet at clock 13501 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 13567 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 13701 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 13867 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 14101 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 14201 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 14467 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 14601 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 14767 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 15034 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 15134 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 15401 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 15467 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 15834 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 16101 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 16167 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 16234 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 16301 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 16501 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 16601 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 16734 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 16801 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 16934 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 17001 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 17167 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 17267 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 17334 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 17567 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 17834 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 17967 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 18067 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 18167 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 18234 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 18367 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 18434 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 18534 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 18667 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 18734 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 18801 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 18967 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 19067 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 19201 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 19567 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 19634 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 19701 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 19767 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 20001 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 20067 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 20334 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 20401 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 20467 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 20534 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 20734 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 20834 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 21034 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 21167 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 21234 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 21301 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 21401 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 21534 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 21901 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 21967 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 22034 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 22101 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 22301 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 22401 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 22867 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 23334 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 23801 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 24267 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 24734 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 25134 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 25234 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 25301 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 25701 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 25767 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 25834 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 25901 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 26034 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 26201 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 26467 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 26534 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 26601 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 26667 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 26834 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 26901 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 27034 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 27134 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 27334 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 27401 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 27534 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 27667 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 27901 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 27967 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 28034 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 28101 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 28201 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 28301 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 28401 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 28534 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 28701 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 28867 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 28967 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 29067 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 29267 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 29367 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 29467 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 29534 (USB 2.0 7.1.7)",
+    "SE1 outside a packet at clock 29634 (USB 2.0 7.1.7)",
+    "6 packets on the wire, 13 messages"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 522,
+    "expected": 776,
+    "same_texts": false,
+    "warnings": 1,
+    "first_diff": 417,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 13, value ['data', 5]: 116 -> 117",
+   "expected_changed": true,
+   "limits": [
+    "packet 6: 82 bit times before the EOP, the spec's encoding has 81 (7.1.9)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 776,
+    "expected": 776,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 13 removed",
+   "expected_changed": true,
+   "limits": [
+    "13 packets on the wire, 12 messages"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 776,
+    "expected": 696,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "bitclock.pasm:12 `nop          [1]`: 1 -> 2",
+   "judge": "usb_signalling-r5: PASS  (40138 clocks, decoder usb_signalling)",
+   "seconds": 0.9,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (460 changes); timing only: largest change of one interval 3 clocks (3% of that interval)",
+    "max_rel": 0.029411764705882353
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "usb_ls_tx.pasm:43 `wait 1 flag 0`: 1 -> 0",
+   "judge": "usb_signalling-r5: FAIL  (38543 clocks, decoder usb_signalling)  [scenario raised AssertionError(\"round 5: packet 0: data rate 3.1779 Mb/s, need 1.4775 .. 1.5225 (7.1.11, Table 7-10 TLDRATE); packet 0",
+   "seconds": 0.8,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "usb_ls_tx.pasm:30 `clr flag, 1`: 1 -> 0",
+   "judge": "usb_signalling-r5: FAIL  (41975 clocks, decoder usb_signalling)  [scenario raised AssertionError(\"round 5: packet 2: 32 bit times before the EOP, the spec's encoding has 16 (7.1.9); packet 5: 32 bit t",
+   "seconds": 1.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "bitclock.pasm:11-12 swapped: `set flag, 0  [31]` / `nop          [1]`",
+   "judge": "usb_signalling-r5: PASS  (39841 clocks, decoder usb_signalling)",
+   "seconds": 0.9,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (460 changes); timing only: largest change of one interval 2 clocks (6% of that interval)",
+    "max_rel": 0.06060606060606061
+   }
+  }
+ ],
+ "judge_s": 0.9,
+ "judge_line": "usb_signalling-r5: PASS  (39841 clocks, decoder usb_signalling)",
+ "judge_export_verdict": "PASS",
+ "expected": 776,
+ "messages": 13,
+ "samples": 39841,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 776,
+   "expected": 776,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "bitclock.pasm",
+  "usb_ls_tx.pasm"
+ ],
+ "wall_s": 4.7
+}

@@ -1,0 +1,158 @@
+{
+ "decoder": "guess_bitrate",
+ "protocol": "guess_bitrate-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uio0 inverted for T = 1600 clocks at clock 634223 (inside a 12800-clock run)",
+   "limits": [
+    "character at 625423: edge 8800 clocks after the start bit is not k x bit time (1600 +/- 1 %) (MIDI 1.0 Hardware)",
+    "character at 625423: edge 10400 clocks after the start bit is not k x bit time (1600 +/- 1 %) (MIDI 1.0 Hardware)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 4,
+    "expected": 4,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "uio0 edge at clock 646223 moved 960 clocks later (0.6 T, T = 1600 clocks)",
+   "limits": [
+    "character at 641423: edge 5760 clocks after the start bit is not k x bit time (1600 +/- 1 %) (MIDI 1.0 Hardware)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 6,
+    "expected": 4,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 3,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.cut",
+   "what": "uio0 held at 1 from clock 646223 to the end (88 edges removed or merged)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 3,
+    "expected": 4,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 3,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 5 of 11, value [6]: 240 -> 241",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 4,
+    "expected": 3,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 5 of 11 removed",
+   "expected_changed": false,
+   "limits": [],
+   "standin": {
+    "verdict": "PASS",
+    "texts": 4,
+    "expected": 4,
+    "same_texts": true,
+    "warnings": 0,
+    "decoder_verdict": "PASS"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "midi_tx.pasm:9 `set pins, 0      [7]`: 0 -> 1",
+   "judge": "guess_bitrate-r5: FAIL  (970887 clocks, decoder guess_bitrate)  [scenario raised AssertionError('round 5: character at 660623: stop bit is not logical 1 (MIDI 1.0 Hardware); rising edge at 687823 outs",
+   "seconds": 14.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "midi_tx.pasm:11 `out pins, 1`: 1 -> 2",
+   "judge": "guess_bitrate-r5: FAIL  (970887 clocks, decoder guess_bitrate)",
+   "seconds": 14.6,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "midi_tx.pasm:13 `set pins, 1      [5]`: 1 -> 0",
+   "judge": "guess_bitrate-r5: FAIL  (970887 clocks, decoder guess_bitrate)  [scenario raised AssertionError('round 5: character at 1423: stop bit is not logical 1 (MIDI 1.0 Hardware); rising edge at 27023 outside",
+   "seconds": 14.7,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "midi_tx.pasm:13-14 swapped: `set pins, 1      [5]` / `set x, 7`",
+   "judge": "guess_bitrate-r5: FAIL  (970887 clocks, decoder guess_bitrate)  [scenario raised AssertionError('round 5: character at 641423: edge 14600 clocks after the start bit is not k x bit time (1600 +/- 1 %) ",
+   "seconds": 14.6,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  }
+ ],
+ "judge_s": 14.1,
+ "judge_line": "guess_bitrate-r5: PASS  (970887 clocks, decoder guess_bitrate)",
+ "judge_export_verdict": "PASS",
+ "expected": 4,
+ "messages": 11,
+ "samples": 970887,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 4,
+   "expected": 4,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "midi_tx.pasm"
+ ],
+ "wall_s": 74.0
+}

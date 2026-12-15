@@ -1,0 +1,180 @@
+{
+ "decoder": "maple_bus",
+ "protocol": "maple_bus-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uio0 inverted on clocks 207985-208022 (around the uio1 edges at 207997 and 208010)",
+   "limits": [
+    "SDCKA edge 20 ns from SDCKB fall at clock 207984 (min 100 ns)",
+    "SDCKB edge 0 ns from SDCKA fall at clock 208023 (min 100 ns)",
+    "frame 7: bit 1 clocked on the wrong line"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 1772,
+    "expected": 2792,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 996,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "uio0 edge at clock 286812 moved 26 clocks later (past the next two uio1 edges)",
+   "limits": [
+    "SDCKA edge 20 ns from SDCKB fall at clock 286837 (min 100 ns)",
+    "SDCKB edge 20 ns from SDCKA fall at clock 286838 (min 100 ns)",
+    "frame 7: bit 3150 clocked on the wrong line"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 2161,
+    "expected": 2792,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 1385,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.cut",
+   "what": "uio1 held at 1 from clock 286587 to the end (11466 edges removed or merged)",
+   "limits": [
+    "frame 7: bit 3141 clocked on the wrong line"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 1384,
+    "expected": 2792,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 1384,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value ['words', 22]: 2147483646 -> 2147483647",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 2792,
+    "expected": 2792,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [
+    "frame 6: bit 1929 clocked on the wrong line"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 2792,
+    "expected": 2556,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "maple_tx.pasm:39 `set pins, 1      [10]`: 10 -> 9",
+   "judge": "maple_bus-r5: PASS  (575270 clocks, decoder maple_bus)",
+   "seconds": 10.0,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (41490 changes); timing only: largest change of one interval 1 clocks (8% of that interval)",
+    "max_rel": 0.08333333333333333
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "maple_tx.pasm:51 `set pins, 3      [12]`: 12 -> 13",
+   "judge": "maple_bus-r5: PASS  (580957 clocks, decoder maple_bus)",
+   "seconds": 9.6,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (41490 changes); timing only: largest change of one interval 1 clocks (7% of that interval)",
+    "max_rel": 0.07142857142857142
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "maple_tx.pasm:28 `set pins, 2      [12]`: 2 -> 3",
+   "judge": "maple_bus-r5: FAIL  (575270 clocks, decoder maple_bus)  [scenario raised AssertionError('round 5: SDCKB edge 0 ns from SDCKA fall at clock 143 (min 100 ns); SDCKA edge 0 ns from SDCKB fall at clock 14",
+   "seconds": 9.7,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "maple_tx.pasm:28-29 swapped: `set pins, 2      [12]` / `set x, 3`",
+   "judge": "maple_bus-r5: PASS  (575270 clocks, decoder maple_bus)",
+   "seconds": 9.7,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (41490 changes); timing only: largest change of one interval 1 clocks (7% of that interval)",
+    "max_rel": 0.07142857142857142
+   }
+  }
+ ],
+ "judge_s": 9.8,
+ "judge_line": "maple_bus-r5: PASS  (575270 clocks, decoder maple_bus)",
+ "judge_export_verdict": "PASS",
+ "expected": 2792,
+ "messages": 12,
+ "samples": 575270,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 2792,
+   "expected": 2792,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "maple_tx.pasm"
+ ],
+ "wall_s": 51.2
+}

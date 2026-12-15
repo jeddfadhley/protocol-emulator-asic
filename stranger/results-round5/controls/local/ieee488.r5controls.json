@@ -1,0 +1,195 @@
+{
+ "decoder": "ieee488",
+ "protocol": "ieee488-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uio0 inverted for T = 10 clocks at clock 87961 (inside a 400-clock run)",
+   "limits": [],
+   "standin": {
+    "verdict": "PASS",
+    "texts": 251,
+    "expected": 251,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": false
+  },
+  {
+   "id": "wire.shift",
+   "what": "uio0 edge at clock 87766 moved 101 clocks later (past the next two uio1 edges)",
+   "limits": [],
+   "standin": {
+    "verdict": "PASS",
+    "texts": 251,
+    "expected": 251,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": false
+  },
+  {
+   "id": "wire.cut",
+   "what": "uio1 held at 0 from clock 87856 to the end (252 edges removed or merged)",
+   "limits": [
+    "byte #125: DAV false at clock 87860 while NDAC true (data not accepted)",
+    "byte #126: DAV false at clock 88200 while NDAC true (data not accepted)",
+    "byte #127: DAV false at clock 88384 while NDAC true (data not accepted)",
+    "byte #128: DAV false at clock 88658 while NDAC true (data not accepted)",
+    "byte #129: DAV false at clock 89228 while NDAC true (data not accepted)",
+    "byte #130: DAV false at clock 89883 while NDAC true (data not accepted)",
+    "byte #131: DAV false at clock 92493 while NDAC true (data not accepted)",
+    "byte #132: DAV false at clock 92637 while NDAC true (data not accepted)",
+    "byte #133: DAV false at clock 93017 while NDAC true (data not accepted)",
+    "byte #134: DAV false at clock 93297 while NDAC true (data not accepted)",
+    "byte #135: DAV false at clock 93830 while NDAC true (data not accepted)",
+    "byte #136: DAV false at clock 94035 while NDAC true (data not accepted)",
+    "byte #137: DAV false at clock 94745 while NDAC true (data not accepted)",
+    "byte #138: DAV false at clock 97285 while NDAC true (data not accepted)",
+    "byte #139: DAV false at clock 97469 while NDAC true (data not accepted)",
+    "byte #140: DAV false at clock 97939 while NDAC true (data not accepted)",
+    "byte #141: DAV false at clock 98472 while NDAC true (data not accepted)",
+    "byte #142: DAV false at clock 98631 while NDAC true (data not accepted)",
+    "byte #143: DAV false at clock 98891 while NDAC true (data not accepted)",
+    "byte #144: DAV false at clock 99531 while NDAC true (data not accepted)",
+    "byte #145: DAV false at clock 102111 while NDAC true (data not accepted)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 251,
+    "expected": 251,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": false
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 5 of 11, value ['end']: True -> False",
+   "expected_changed": false,
+   "limits": [
+    "byte #133: EOI true, END says false"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 251,
+    "expected": 251,
+    "same_texts": true,
+    "warnings": 0,
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 5 of 11 removed",
+   "expected_changed": true,
+   "limits": [
+    "byte #133: EOI true, END says false",
+    "byte #245: EOI false, END says true"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 251,
+    "expected": 246,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "gpib_tx.pasm:34 `nop                 side 1 [15]`: 15 -> 14",
+   "judge": "ieee488-r5: PASS  (195748 clocks, decoder ieee488)",
+   "seconds": 4.0,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (1778 changes); timing only: largest change of one interval 1 clocks (3% of that interval)",
+    "max_rel": 0.030303030303030304
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "gpib_tx.pasm:26 `out y, 7            side 1`: 1 -> 0",
+   "judge": "ieee488-r5: FAIL  (195772 clocks, decoder ieee488)  [scenario raised AssertionError('round 5: byte #0: DIO/ATN/EOI changed 62 clocks before DAV true (T1 >= 100 clocks, 488.1 SH); byte #0: DAV false at",
+   "seconds": 4.0,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "gpib_tx.pasm:59 `nop                 side 1 [15]`: 15 -> 14",
+   "judge": "ieee488-r5: PASS  (195682 clocks, decoder ieee488)",
+   "seconds": 4.0,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (1778 changes); timing only: largest change of one interval 1 clocks (3% of that interval)",
+    "max_rel": 0.02857142857142857
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "gpib_tx.pasm:28-29 swapped: `jmp !x, data        side 1` / `set pins, 0b01      side 1`",
+   "judge": "ieee488-r5: PASS  (195769 clocks, decoder ieee488)",
+   "seconds": 4.3,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "values",
+    "where": "inside the judged messages",
+    "note": "the sequence of wire values differs from change 430 of 1778 (clean) / 1780 (changed), first at clock 40,871: inside the judged messages (clean messages span 177-175,657)"
+   }
+  }
+ ],
+ "judge_s": 4.2,
+ "judge_line": "ieee488-r5: PASS  (195769 clocks, decoder ieee488)",
+ "judge_export_verdict": "PASS",
+ "expected": 251,
+ "messages": 11,
+ "samples": 195769,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 251,
+   "expected": 251,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "gpib_tx.pasm"
+ ],
+ "wall_s": 21.5
+}

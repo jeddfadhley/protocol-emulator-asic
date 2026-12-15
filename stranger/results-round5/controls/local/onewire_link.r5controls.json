@@ -1,0 +1,173 @@
+{
+ "decoder": "onewire_link",
+ "protocol": "onewire_link-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uio0 inverted for T = 250 clocks at clock 2193779 (inside a 3250-clock run)",
+   "limits": [
+    "low 30.00 us at 2192279: neither write-1 (< 15 us) nor write-0 (>= 60 us) [DS18B20 tLOW1, tLOW0]",
+    "slot at 2192279 lasts 35.00 us, < 60 us slot + 1 us recovery [DS18B20 tSLOT, tREC]",
+    "low 30.00 us at 2194029: neither write-1 (< 15 us) nor write-0 (>= 60 us) [DS18B20 tLOW1, tLOW0]",
+    "slot at 2194029 lasts 40.00 us, < 60 us slot + 1 us recovery [DS18B20 tSLOT, tREC]",
+    "each message must be one reset then its bytes' slots [DS18B20 'Transaction Sequence']: slots per reset [96, 96, 128, 104, 24, 40]..., want [96, 96, 128, 104, 24, 40]... (12 resets, want 12)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 983,
+    "expected": 984,
+    "same_texts": false,
+    "warnings": 2,
+    "first_diff": 489,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "uio0 edge at clock 2196029 moved 150 clocks later (0.6 T, T = 250 clocks)",
+   "limits": [],
+   "standin": {
+    "verdict": "PASS",
+    "texts": 984,
+    "expected": 984,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.cut",
+   "what": "uio0 held at 1 from clock 2196029 to the end (1008 edges removed or merged)",
+   "limits": [
+    "each message must be one reset then its bytes' slots [DS18B20 'Transaction Sequence']: slots per reset [96, 96, 128, 104, 24, 40]..., want [96, 96, 128, 104, 24, 40]... (7 resets, want 12)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 490,
+    "expected": 984,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 490,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value [0]: 85 -> 84",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 984,
+    "expected": 984,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [
+    "each message must be one reset then its bytes' slots [DS18B20 'Transaction Sequence']: slots per reset [96, 96, 128, 104, 24, 40]..., want [96, 96, 128, 104, 24, 40]... (12 resets, want 11)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 984,
+    "expected": 904,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "onewire_tx.pasm:20 `out y, 1            side 0`: 1 -> 2",
+   "judge": "onewire_link-r5: FAIL  (27344117 clocks, decoder onewire_link)  [scenario raised AssertionError('round 5: finish: past MAX_CLOCKS 27344000; 27344117 clocks, more than MAX_CLOCKS 27344000')]",
+   "seconds": 400.7,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "onewire_tx.pasm:16 `set y, 24           side 0`: 0 -> 1",
+   "judge": "onewire_link-r5: PASS  (4354482 clocks, decoder onewire_link)",
+   "seconds": 64.0,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (2017 changes); timing only: largest change of one interval 250 clocks (1% of that interval)",
+    "max_rel": 0.01389043227025225
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "onewire_tx.pasm:22 `nop                 side 0 [11]`: 11 -> 12",
+   "judge": "onewire_link-r5: PASS  (4490377 clocks, decoder onewire_link)",
+   "seconds": 66.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (2017 changes); timing only: largest change of one interval 250 clocks (7% of that interval)",
+    "max_rel": 0.07142857142857142
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "onewire_tx.pasm:21-22 swapped: `jmp !y, zero        side 1` / `nop                 side 0 [11]`",
+   "judge": "onewire_link-r5: FAIL  (5671328 clocks, decoder onewire_link)",
+   "seconds": 83.8,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true
+  }
+ ],
+ "judge_s": 63.3,
+ "judge_line": "onewire_link-r5: PASS  (4354482 clocks, decoder onewire_link)",
+ "judge_export_verdict": "PASS",
+ "expected": 984,
+ "messages": 12,
+ "samples": 4354482,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 984,
+   "expected": 984,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 1,
+ "pasm_files": [
+  "onewire_tx.pasm"
+ ],
+ "wall_s": 688.7
+}

@@ -1,0 +1,153 @@
+{
+ "decoder": "parallel",
+ "protocol": "parallel-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "ui1 inverted for T = 155 clocks at clock 54968 (inside a 1130-clock run)",
+   "limits": [],
+   "standin": {
+    "verdict": "PASS",
+    "texts": 159,
+    "expected": 159,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "ui1 edge at clock 54001 moved 130 clocks later (past the next two uo0 edges)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 158,
+    "expected": 159,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 80,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 1 from clock 53675 to the end (160 edges removed or merged)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 79,
+    "expected": 159,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 79,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 5 of 11, value [6]: 71 -> 70",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 159,
+    "expected": 159,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 5 of 11 removed",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 159,
+    "expected": 152,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "parallel_tx.pasm:9 `wait 0 pin 0`: 0 -> 1",
+   "judge": "parallel-r5: FAIL  (300034 clocks, decoder parallel)  [scenario raised AssertionError('round 5: send #0: TX FIFO never drained')]",
+   "seconds": 6.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "parallel_tx.pasm:12 `set pins, 0      [31]`: 0 -> 1",
+   "judge": "parallel-r5: FAIL  (34201 clocks, decoder parallel)",
+   "seconds": 0.8,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "parallel_tx.pasm:9 `wait 0 pin 0`: 0 -> 1",
+   "judge": "parallel-r5: FAIL  (300034 clocks, decoder parallel)  [scenario raised AssertionError('round 5: send #0: TX FIFO never drained')]",
+   "seconds": 5.9,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "parallel_tx.pasm:11-12 swapped: `nop              [17]` / `set pins, 0      [31]`",
+   "judge": "parallel-r5: FAIL  (117110 clocks, decoder parallel)  [scenario raised AssertionError('round 5: byte #1 (nStrobe falls at clock 62): data setup 640 ns < 750 ns; byte #2 (nStrobe falls at clock 542): d",
+   "seconds": 2.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  }
+ ],
+ "judge_s": 2.3,
+ "judge_line": "parallel-r5: PASS  (117110 clocks, decoder parallel)",
+ "judge_export_verdict": "PASS",
+ "expected": 159,
+ "messages": 11,
+ "samples": 117110,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 159,
+   "expected": 159,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 2,
+ "pasm_files": [
+  "parallel_tx.pasm"
+ ],
+ "wall_s": 18.0
+}

@@ -1,0 +1,194 @@
+{
+ "decoder": "ir_nec",
+ "protocol": "ir_nec-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo0 inverted for T = 376 clocks at clock 34385092 (inside a 85728-clock run)",
+   "limits": [
+    "burst at clock 34385092 has no 38 kHz carrier (one pulse of 376 clocks)",
+    "281 bursts on the wire, the messages need 280",
+    "frame #6 after burst 16 at clock 34315720: space 834.7 us, want 1687.5 us",
+    "frame #6 burst 17 at clock 34385092: mark 7.5 us, want 562.5 us",
+    "frame #6 after burst 17 at clock 34385092: space 853.5 us, want 1687.5 us",
+    "frame #6 after burst 25 at clock 35215112: space 1695.8 us, want 562.5 us",
+    "frame #7 starts 67.47 ms after the previous start, want at least 108 ms -5 %",
+    "frame #7 burst 0 at clock 35777232: mark 552.7 us, want 9000.0 us",
+    "frame #7 after burst 0 at clock 35777232: space 39953.8 us, want 4500.0 us",
+    "frame #7 burst 1 at clock 37802556: mark 9001.4 us, want 562.5 us",
+    "frame #7 after burst 1 at clock 37802556: space 4500.7 us, want 1687.5 us",
+    "frame #7 after burst 8 at clock 39152208: space 1695.8 us, want 562.5 us",
+    "frame #7 after burst 16 at clock 39658116: space 571.5 us, want 1687.5 us"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 8,
+    "expected": 8,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 3,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 34335460 moved 226 clocks later (0.6 T, T = 376 clocks)",
+   "limits": [
+    "burst at clock 34315720: carrier period 1542 clocks, want 1316 +-5 % (38 kHz)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 8,
+    "expected": 8,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": false
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 34335460 to the end (9732 edges removed or merged)",
+   "limits": [
+    "125 bursts on the wire, the messages need 280",
+    "transmission #6 (frame) missing"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 3,
+    "expected": 8,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 3,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 4 of 8, value ['address']: 127 -> 126",
+   "expected_changed": false,
+   "limits": [
+    "frame #7 after burst 1 at clock 38477664: space 1695.8 us, want 562.5 us",
+    "frame #7 after burst 9 at clock 39320844: space 571.5 us, want 1687.5 us"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 8,
+    "expected": 8,
+    "same_texts": true,
+    "warnings": 0,
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 4 of 8 removed",
+   "expected_changed": true,
+   "limits": [
+    "280 bursts on the wire, the messages need 246",
+    "frame #7 after burst 2 at clock 38590088: space 1695.8 us, want 562.5 us",
+    "frame #7 after burst 3 at clock 38702512: space 1695.8 us, want 562.5 us",
+    "frame #7 after burst 5 at clock 38927360: space 1695.8 us, want 562.5 us",
+    "frame #7 after burst 6 at clock 39039784: space 1695.8 us, want 562.5 us",
+    "frame #7 after burst 10 at clock 39377056: space 571.5 us, want 1687.5 us",
+    "frame #7 after burst 11 at clock 39433268: space 571.5 us, want 1687.5 us",
+    "frame #7 after burst 13 at clock 39545692: space 571.5 us, want 1687.5 us",
+    "frame #7 after burst 14 at clock 39601904: space 571.5 us, want 1687.5 us",
+    "frame #7 after burst 17 at clock 39826752: space 571.5 us, want 1687.5 us",
+    "frame #7 after burst 21 at clock 40107812: space 1695.8 us, want 562.5 us",
+    "frame #7 after burst 22 at clock 40220236: space 1695.8 us, want 562.5 us",
+    "frame #7 after burst 25 at clock 40501296: space 1695.8 us, want 562.5 us"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 8,
+    "expected": 7,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "nec_tx.pasm:88 `set x, 20 [3]`: 3 -> 2",
+   "judge": "ir_nec-r5: PASS  (62898854 clocks, decoder ir_nec)",
+   "seconds": 1099.4,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (19465 changes); timing only: largest change of one interval 188 clocks (1% of that interval)",
+    "max_rel": 0.006369426751592357
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "nec_tx.pasm:61 `set pins, 1 [1]`: 1 -> 2",
+   "judge": "ir_nec-r5: FAIL  (63911798 clocks, decoder ir_nec)  [scenario raised AssertionError('round 5: burst at clock 678384: carrier period 1504 clocks, want 1316 +-5 % (38 kHz); burst at clock 794756: carrie",
+   "seconds": 1263.6,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "nec_tx.pasm:82 `jmp hmi [1]`: 1 -> 2",
+   "judge": "ir_nec-r5: FAIL  (63632054 clocks, decoder ir_nec)  [scenario raised AssertionError('round 5: burst at clock 3276: carrier period 1504 clocks, want 1316 +-5 % (38 kHz); burst at clock 5462796: carrier",
+   "seconds": 1122.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "nec_tx.pasm:27-28 swapped: `pull block` / `mov y, ~osr`",
+   "judge": "ir_nec-r5: FAIL  (64587470 clocks, decoder ir_nec)  [scenario raised AssertionError('round 5: frame #0 after burst 9 at clock 1352928: space 1695.8 us, want 562.5 us; frame #0 after burst 11 at clock ",
+   "seconds": 1041.6,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  }
+ ],
+ "judge_s": 1110.1,
+ "judge_line": "ir_nec-r5: PASS  (62901110 clocks, decoder ir_nec)",
+ "judge_export_verdict": "PASS",
+ "expected": 8,
+ "messages": 8,
+ "samples": 62901110,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 8,
+   "expected": 8,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "nec_tx.pasm"
+ ],
+ "wall_s": 5789.9
+}

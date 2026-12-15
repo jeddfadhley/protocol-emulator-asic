@@ -1,0 +1,161 @@
+{
+ "decoder": "tdm_audio",
+ "protocol": "tdm_audio-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo2 inverted on clocks 20643-20647 (around the uo0 edges at 20644 and 20646)",
+   "limits": [
+    "data/frame sync changed 0 ns before the rising edge at sample 20648: setup must be >= 0.2T = 16.3 ns, hold >= 0 (I2S Timing)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 360,
+    "expected": 360,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 179,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo2 edge at clock 20126 moved 5 clocks later (past the next two uo0 edges)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 360,
+    "expected": 360,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 171,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 20650 to the end (10241 edges removed or merged)",
+   "limits": [
+    "bit clock stopped 0 bit clocks after the frame sync at sample 20648: a frame is 256",
+    "bit clock paused after frame 21 (sample 20648), inside a message: the frames of one message are back to back",
+    "21 frames on the wire, the messages have 40"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 180,
+    "expected": 360,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 180,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value [0, 10]: -7221 -> -7222",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 360,
+    "expected": 360,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [
+    "40 frames on the wire, the messages have 37"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 360,
+    "expected": 333,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "tdm_tx.pasm:33 `out pins, 1      side 2 [1]`: 2 -> 3",
+   "judge": "tdm_audio-r5: FAIL  (51140 clocks, decoder tdm_audio)  [scenario raised AssertionError('round 5: bit clock stopped 255 bit clocks after the frame sync at sample 168: a frame is 256; bit clock paused a",
+   "seconds": 1.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "tdm_tx.pasm:30 `jmp idle         side 1 [1]`: 1 -> 0",
+   "judge": "tdm_audio-r5: FAIL  (51140 clocks, decoder tdm_audio)  [scenario raised AssertionError('round 5: bit clock high for 20 ns at sample 41128: tHC must be >= 0.35T = 28.5 ns (I2S Timing)')]",
+   "seconds": 1.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "tdm_tx.pasm:32 `nop              side 1`: 1 -> 2",
+   "judge": "tdm_audio-r5: FAIL  (51140 clocks, decoder tdm_audio)  [scenario raised AssertionError('round 5: bit clock high for 20 ns at sample 1188: tHC must be >= 0.35T = 28.5 ns (I2S Timing); bit clock high fo",
+   "seconds": 1.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "tdm_tx.pasm:20-21 swapped: `mov x, y         side 0` / `nop              side 1 [1]`",
+   "judge": "tdm_audio-r5: FAIL  (51140 clocks, decoder tdm_audio)  [scenario raised AssertionError('round 5: bit clock period 60 ns at sample 171: T must be 73.2..89.5 ns (12.288 MHz +-10%, I2S Timing); bit clock",
+   "seconds": 1.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  }
+ ],
+ "judge_s": 1.1,
+ "judge_line": "tdm_audio-r5: PASS  (51140 clocks, decoder tdm_audio)",
+ "judge_export_verdict": "PASS",
+ "expected": 360,
+ "messages": 12,
+ "samples": 51140,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 360,
+   "expected": 360,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "tdm_tx.pasm"
+ ],
+ "wall_s": 5.8
+}
