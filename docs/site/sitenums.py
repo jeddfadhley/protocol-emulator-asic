@@ -475,6 +475,115 @@ N = {
     "engines": "three",
 }
 N["enum-holes-of"] = f"{N['enum-holes']} of {N['enum-qualified']}"
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Numbers read from the results files themselves (added 15 Dec for the write-up rewrite, E brief items 1-22). Each key is
+# parsed from the file its SOURCES entry names, so a results file and the pages cannot drift apart: if a file's wording
+# changes, the import fails here instead of a page going stale. The pattern after each key says what is read.
+_ROOT = __import__("pathlib").Path(__file__).resolve().parents[2]
+
+
+def _grab(rel, pattern, flags=0):
+    """The groups of the first match of pattern in a repository file; fails loudly if the file no longer says it."""
+    m = re.search(pattern, (_ROOT / rel).read_text(), flags)
+    assert m, f"sitenums: {rel} no longer matches {pattern!r}"
+    return m.groups()
+
+
+def _c(n):
+    """An integer as the pages write it: 10000 -> '10,000'."""
+    return f"{int(n):,}"
+
+
+# Round 5 (stranger/ROUND5-RESULTS.md): 68 transmitters written blind, judged by the model, sigrok-cli and the RTL.
+_r5 = "stranger/ROUND5-RESULTS.md"
+N["round5"], = _grab(_r5, r"\*\*(\d+ of \d+) pass\*\* every judge")
+N["round5-predicted"], N["round5-range"] = _grab(_r5, r"Prediction \(written before any session\): (\d+) of 68, range (\d+ to \d+)")
+N["round5-fail"], _r5pass, N["round5-hosthelp"] = _grab(_r5, r"Grades: fail (\d+), pass (\d+), pass with host help (\d+)")
+N["round5-breaches"], = _grab(_r5, r"Breaches: (\d+)")
+N["round5-rtl-run"], = _grab(_r5, r"set=round5 run \[(\d+)\]")
+N["round5-rtl-rerun"], = _grab(_r5, r"labelled rerun \[(\d+)\]")
+N["round5-sigrok-run"], = _grab(_r5, r"set=round5 rerun \[(\d+)\]")
+assert int(N["round5-fail"]) + int(_r5pass) + int(N["round5-hosthelp"]) == 68 and N["round5"] == f"{_r5pass} of 68"
+# Round 5 controls (stranger/ROUND5-CONTROLS-RESULTS.md, prediction in stranger/ROUND5-CONTROLS.md).
+_r5c = "stranger/ROUND5-CONTROLS-RESULTS.md"
+N["round5-controls"], = _grab(_r5c, r"\*\*(\d+ of \d+) controls rejected\*\*")
+_weak, _tol, _ign = _grab(_r5c, r"Accepted controls by reading: weakness (\d+), tolerance (\d+), ignored (\d+)\.")
+N["round5-controls-weak"] = _weak
+N["round5-controls-run"], = _grab(_r5c, r"GitHub run \[(\d+)\]")
+_pred, _lo, _hi = _grab("stranger/ROUND5-CONTROLS.md", r"\| \*\*total\*\* \| \*\*\d+\*\* \| \*\*(\d+)\*\* \| \*\*(\d+)-(\d+)\*\*")
+N["round5-controls-predicted"], N["round5-controls-range"] = _pred, f"{_lo} to {_hi}"
+_rej, _run = map(int, N["round5-controls"].split(" of "))
+assert _run - _rej == int(_weak) + int(_tol) + int(_ign), "round5-controls: accepted = weakness + tolerance + ignored"
+# Cross-vendor round (stranger/XVENDOR-RESULTS.md): receivers written by OpenAI GPT agents from the manual.
+_xv = "stranger/XVENDOR-RESULTS.md"
+for _ph in ("a", "b"):
+    _tot, _ok, _p, _plo, _phi = _grab(_xv, rf"\| {_ph.upper()} \| (\d+) \| \*\*(\d+)\*\* \| (\d+) \((\d+) to (\d+)\) \|")
+    N[f"xvendor-{_ph}"], N[f"xvendor-{_ph}-predicted"], N[f"xvendor-{_ph}-range"] = f"{_ok} of {_tot}", _p, f"{_plo} to {_phi}"
+N["xvendor-b-literal"], = _grab(_xv, r"would be \*\*(\d+ of \d+)\*\*\.")
+N["xvendor-b-literal-rc6"], = _grab(_xv, r"phase B would be \*\*(\d+ of \d+)\*\* with the line above")
+N["xvendor-run-a"], N["xvendor-run-b"] = re.findall(r"actions/runs/(\d+)", _grab(_xv, r"(\| RTL in lockstep \(Verilator\) \|[^\n]*)")[0])[:2]
+# Invented protocols (stranger/INVENTED-RESULTS.md): 30 drawn from 36 sealed, each written by Claude and by GPT.
+_inv = "stranger/INVENTED-RESULTS.md"
+N["invented-claude"], N["invented-gpt"] = _grab(_inv, r"\*\*Claude (\d+ of \d+) pass, GPT (\d+ of \d+) pass\*\*")
+N["invented-claude-predicted"], N["invented-claude-range"] = _grab(_inv, r"\| Claude passes \(of 30\) \| (\d+) \((\d+ to \d+)\)")
+N["invented-gpt-predicted"], N["invented-gpt-range"] = _grab(_inv, r"\| GPT passes \(of 30\) \| (\d+) \((\d+ to \d+)\)")
+N["invented-shared-predicted"], N["invented-shared"] = _grab(_inv, r"\| shared failures \(shared misses\) \| (\d+) \([^)]*\) \| (\d+) \|")
+N["invented-controls"], = _grab(_inv, r"\| controls rejected \|[^|]*\|[^|(]*\((\d+ of \d+)\)")
+N["invented-rtl"], = _grab(_inv, r"\*\*(\d+ of \d+) PASS\*\*, model and RTL equal")
+N["invented-rtl-run"], = _grab(_inv, r"invented\.yaml run \[(\d+)\]")
+N["invented-pool"], N["invented-drawn"] = _grab(_inv, r"pool sealed \((\d+) eligible.*?drand round \d+; (\d+) entered", re.S)
+# Coverage sweep (sw/tests/sweep-protocols/record): 10,000 random variants of one parametrised program, not protocols.
+_sw = "sw/tests/sweep-protocols/record/"
+_v, _ok, _bad, _inf = _grab(_sw + "REPORT.md", r"Variants: (\d+)\. PASS (\d+), FAIL (\d+), INFEASIBLE (\d+)")
+N["sweep-variants"], N["sweep-pass"], N["sweep-fail"], N["sweep-infeasible"] = _c(_v), _c(_ok), _bad, _c(_inf)
+assert int(_ok) + int(_bad) + int(_inf) <= int(_v)
+N["sweep-pairwise"], = (f"{p}%" for p in _grab(_sw + "REPORT.md", r"\(([\d.]+) %\)"))
+N["sweep-rtl"], = _grab(_sw + "RTL-SAMPLE.md", r"\*\*Result: (\d+ of \d+) PASS")
+N["sweep-rtl-run"], = _grab(_sw + "RTL-SAMPLE.md", r"Run: \[(\d+)\]")
+N["sweep-controls"], = _grab(_sw + "ACCEPTED-CONTROL.md", r"gives (\d+ of \d+) controls rejected")
+# Spec judges (docs/spec-judges.md) and the spec audit (docs/spec-audit.md): layer 1 of the timing story.
+N["spec-within"], N["spec-violate"], N["spec-nospec"] = _grab(
+    "docs/spec-judges.md", r"\*\*Summary: (\d+ of \d+) pin-driving programs meet every checked limit[^;]*; (\d+) violate[^;]*; (\d+) have no")
+assert int(N["spec-within"].split()[0]) + int(N["spec-violate"]) + int(N["spec-nospec"]) == int(N["spec-within"].split()[-1]) == int(N["timing-writers"])
+_neg = (_ROOT / "docs/spec-judges.md").read_text().split("## Negative controls", 1)[1].split("\n## ", 1)[0]
+_rows = [l for l in _neg.splitlines() if l.startswith("| `")]
+N["spec-controls"] = f"{sum('fails, as it must' in l for l in _rows)} of {len(_rows)}"
+N["spec-audit-50"], N["spec-audit-protocols"] = _grab("docs/spec-audit.md", r"\*\*Summary: (\d+ of \d+) parameters within spec across (\d+) protocols at 50 MHz")
+# Live swap (test/board/declarations/2026-12-14-swap3.md, witness test/board/2026-12-14-lab/swap3/verdict.json).
+N["swap3-reloads"], = _grab("test/board/declarations/2026-12-14-swap3.md", r"swapped from WS2812 to I2C and back (\d+) times")
+_sv = __import__("json").loads((_ROOT / "test/board/2026-12-14-lab/swap3/verdict.json").read_text())
+assert _sv["go"] is True
+N["swap3-checks"] = f"{sum(c['ok'] for c in _sv['checks'])} of {len(_sv['checks'])}"
+N["swap3-uart-frames"] = _c(next(c["value"] for c in _sv["checks"] if c["check"] == "UART: frames received"))
+N["swap3-spi-words"] = _c(next(c["value"] for c in _sv["checks"] if c["check"].startswith("SPI: every word")).split(" of ")[1])
+N["swap3-ws-bytes"] = _c(next(c["value"] for c in _sv["checks"] if c["check"].startswith("WS2812: every byte")).split(" of ")[1])
+# One clock at the guaranteed clock (the swap's "did not change by one clock (20 ns)").
+N["clock-ns"] = f"{1000 // int(N['run-clock'].split()[0])} ns"
+# CAN receive of chosen frames from a TI C2000 (test/board/2026-12-14-lab/can-chosen-c2000-rerun1; run A FAILed first).
+_cc = "test/board/2026-12-14-lab/can-chosen-c2000-rerun1/README.md"
+assert _grab(_cc, r"Verdict: \*\*(\w+)\*\*") == ("PASS",)
+_sent, = _grab(_cc, r"sender frames sent \('done N'\) \| \d+ to \d+ \| (\d+), n")
+_miss, = _grab(_cc, r"\| frames missing \| 0 to 0 \| (\d+), n")
+N["can-chosen"] = f"{int(_sent) - int(_miss)} of {_sent}"
+# Board runs of record against real devices, 9 to 14 Dec (docs/fpga.md, "On a real Basys 3 against real devices").
+N["board-record-runs"], N["board-record-pass"], N["board-record-fail"] = _grab("docs/fpga.md", r"(\d+) runs of record, (\d+) PASS and (\d+) FAIL")
+assert int(N["board-record-pass"]) + int(N["board-record-fail"]) == int(N["board-record-runs"])
+# Counts that follow from keys above, stated on their own in the write-up.
+N["program-variants"] = str(int(N["programs"]) - int(N["programs-gl"]))   # machine-shortened variants (COUNT_PROGRAMS)
+N["blind-first-new"] = str(int(N["blind-first"]) - int(N["blind-shipped"]))  # new targets passed at the first attempt
+N["mutate-added"] = "5"   # tests written against the survivors before the final-RTL rerun (COUNT_MUTATION)
+# The XIAO hardware UART into uart_rx FAIL (test/board/2026-12-09-xiao-uart-hw-reverse; LIMITS[0]).
+N["uart-rx-fail-rate"] = "1,562,500 Bd"
+assert f"{N['program-variants']} machine-shortened" in COUNT_PROGRAMS and f"after {N['mutate-added']} tests" in COUNT_MUTATION
+assert N["uart-rx-fail-rate"] in LIMITS[0]
+# Protocols demonstrated on the RTL (docs/protocol-coverage.md, generated by tools/protocol_count.py; check_numbers keeps it current).
+_pc = "docs/protocol-coverage.md"
+N["rtl-protocols"], N["rtl-protocols-tx"], N["rtl-protocols-rx"], N["rtl-protocols-both"] = _grab(
+    _pc, r"\| real-world protocols \| \*\*(\d+)\*\* \| (\d+) \| (\d+) \| (\d+) \|")
+N["invented-protocols"], N["invented-protocols-strict"] = _grab(_pc, r"\| invented protocols [^|]*\| \*\*(\d+)\*\* \((\d+) without host help\)")
+N["rtl-protocols-blind-only"], = _grab(_pc, r"(\d+) only from blind hand-ins")
 # The canonical limits carry N's board counts: {key} in a limit is N[key] ("{round7c-new}" is the first number of "12 of 26").
 LIMITS = [re.sub(r"\{([a-z0-9-]+)\}", lambda m: N[m[1]].split(" of ")[0] if m[1].endswith("-new") else N[m[1]], lim) for lim in LIMITS]
 
@@ -522,8 +631,126 @@ COVERED_SENTENCE = (f"The guarantee holds today for {N['timing-fixed']} of the {
 #   - the write-up's prose (tables, captions, code, headings and pictures not counted) is at most WRITEUP_PROSE_MAX words.
 # The README's opening is checked the same way (README_LEAD_NUMS). The landing page, info.yaml, docs/info.md and the
 # playground still carry STORY_SENTENCE and STORY_CONDITION.
-WRITEUP_LEAD_NUMS = ["blind-new-pass", "timing-fixed", "timing-writers"]
+# The flexibility number the opening must state. The E rewrite (15 Dec) switches it to "round5" (65 of 68).
+WRITEUP_LEAD_FLEX = "blind-new-pass"
+WRITEUP_LEAD_NUMS = [WRITEUP_LEAD_FLEX, "timing-fixed", "timing-writers"]
 README_LEAD_NUMS = ["blind-new-pass", "blind-counted", "timing-fixed", "timing-writers"]
+# Every number in docs/writeup.md (prose, tables, headings and captions; not code, alt text, comments or the sections in
+# WRITEUP_NUM_SKIP) must be one of these, checked by tools/selfcheck.py (check_writeup_numbers):
+#   1. a sitenums value written out whole: "65 of 68" (also "65 of the 68", "65/68"), "50 MHz", "+1.399 ns", "3,738,048";
+#      a value with a unit carries its unit, so "20 ns" never matches a bare "20";
+#   2. a small bare count (under 1,000, no comma), or either side of a ratio, with a context word in its sentence: the key's
+#      regex below must match in that sentence, cut to WRITEUP_NUM_WINDOW characters each side (prose), or in the table row
+#      and its header row (tables); case is ignored;
+#   3. inside a phrase on WRITEUP_NUM_ALLOW (dates, section numbers, figure sizes, product names, the worked example).
+# A new number in a rewrite needs a sitenums value and, if it is a small bare count, a context entry here.
+WRITEUP_NUM_WINDOW = 60
+WRITEUP_NUM_SKIP = ["Check it yourself"]  # run word for word by tools/readme_literal.py and the repro-check workflow
+WRITEUP_NUM_CONTEXT = {
+    # Timing and programs.
+    "timing-writers": r"programs|drive pins|pin-driving",
+    "timing-fixed": r"qualif|guarantee|pad proof",
+    "timing-flagged": r"flagged",
+    "ni-all-pass": r"proved|end to end|qualif",
+    "ni-all-unknown": r"inconclusive|solver limit",
+    "programs": r"programs|catalogue|ship",
+    "protocols": r"protocols|catalogue",
+    "program-variants": r"variants|shortened",
+    "glp-programs": r"programs|firmware",
+    "pad-outputs": r"pins|outputs",
+    "engines": r"engines",
+    # Verification records.
+    "glw-violations": r"violations",
+    "mutate-yosys": r"RTL|bugs|planted|tests",
+    "mutate-blind": r"bugs|planted|caught|tests",
+    "mutate-added": r"tests",
+    "mutate-survivors": r"left|surviv",
+    "mutate-equivalent": r"no output|equivalent",
+    "mutate-gaps": r"gaps",
+    "bridge-board": r"frames",
+    # Earlier blind rounds (the text the E rewrite removes).
+    "blind-new-count": r"new targets|New|new protocols",
+    "blind-shipped": r"rewr|Rewritten|existing|shipped",
+    "blind-first": r"first attempt",
+    "blind-first-new": r"first attempt",
+    "blind-new-pass": r"new|New|retries",
+    "blind-counted": r"decoders|retries|All 68",
+    "rtl-new-decoded": r"RTL",
+    "rtl-new-pass": r"new targets|passed both",
+    "rtl-all68": r"RTL|SPI pins",
+    "round6": r"Round 6|decoded|Stand-in|analyser|unchanged transmitters",
+    "round6-fail": r"rejected",
+    "round6-harness": r"faults|rig",
+    "round6-predicted-pass": r"predict",
+    "round6-unexpected": r"predicted passes",
+    "round6-shown": r"ran out|mid-frame",
+    "round7c": r"7c",
+    "round7d": r"7d",
+    "round7d-ran": r"7d|ran|Attempts",
+    "receive-drawn": r"drawn|draw|receivers",
+    "receive-pass": r"hand-ins|receivers|All \d+ passed",
+    "receive-predicted": r"predicted",
+    "witness-folders": r"board records|witness",
+    "witness-recorded-fail": r"FAIL",
+    # E rewrite (15 Dec): new evidence.
+    "round5": r"Round 5|blind|transmitters|first hand-in|every judge|submitted",
+    "round5-predicted": r"predict",
+    "round5-fail": r"fail|Verilog|RTL|reset",
+    "round5-hosthelp": r"host help|host",
+    "round5-breaches": r"breach|rule break",
+    "round5-controls": r"broken|controls|rejected",
+    "round5-controls-predicted": r"predict",
+    "round5-controls-weak": r"weakness",
+    "xvendor-a": r"GPT|OpenAI|other vendor|another vendor|receivers",
+    "xvendor-b": r"GPT|OpenAI|other vendor|another vendor|receivers",
+    "xvendor-a-predicted": r"predict",
+    "xvendor-b-predicted": r"predict",
+    "xvendor-b-literal": r"literal",
+    "invented-claude": r"Claude|invented",
+    "invented-gpt": r"GPT|invented",
+    "invented-claude-predicted": r"predict",
+    "invented-gpt-predicted": r"predict",
+    "invented-shared": r"shared",
+    "invented-shared-predicted": r"predict",
+    "invented-drawn": r"invented|drew|drawn|draw",
+    "invented-pool": r"invented|sealed|published",
+    "invented-rtl": r"Verilog|RTL|clock for clock",
+    "invented-protocols": r"invented",
+    "invented-protocols-strict": r"invented|host help",
+    "rtl-protocols": r"protocols",
+    "rtl-protocols-tx": r"transmit|TX",
+    "rtl-protocols-rx": r"receive|RX",
+    "rtl-protocols-both": r"both roles",
+    "rtl-protocols-blind-only": r"only from blind|blind hand-ins",
+    "sweep-rtl": r"sample|Verilog|RTL",
+    "spec-within": r"meet|limit|spec",
+    "spec-violate": r"break|violat",
+    "spec-nospec": r"no checkable|no spec|no public",
+    "swap3-reloads": r"reload|swap",
+    "can-chosen": r"frames|C2000|CAN",
+    "brief-board": r"brief|nine|real devices",
+    "board-record-runs": r"runs of record|counted runs",
+    "board-record-pass": r"runs of record|counted runs",
+    "board-record-fail": r"runs of record|counted runs",
+    "witness-count": r"witness|record|folders",
+}
+WRITEUP_NUM_ALLOW = [
+    r"\b\d{1,2}(?:–\d{1,2})? (?:December|Dec)\b", r"\b(?:December|Dec) 20\d\d\b",   # dates
+    r"^#+ \d+(?:\.\d+)*\b", r"\bsection \d+\b",                                       # section numbers
+    r"\b\d+ × \d+ µm\b",                                                              # figure sizes
+    r"\bRound \d+\b", r"\bBasys 3\b", r"\bPython 3\.\d+\b", r"\bIHP 130 nm\b",         # names
+    r"\bx⁸ \+ 1\b",                                                                   # the Maple Bus CRC polynomial
+    # The worked UART example in "How it works": numbers read off the listing printed above them.
+    r"\ba [01] takes (?:longer|as long)[^.]*\ba [01]\b", r"\bholds 512 instructions\b", r"‹code› to 7\b",
+    r"\bbit \d+ starts at tick \d+, or [\d.]+ µs\b", r"\bticks 1, 9, 17 and so on through 73\b",
+]
+# Phrases in the 14 Dec write-up that the cut plan (private/drafts/writeup-cut-plan-2026-12-15.md) removes. Delete this
+# list with the rewrite; until then the old fixed patterns (selfcheck --legacy-writeup) still pin most of them.
+WRITEUP_NUM_ALLOW_LEGACY = [
+    r"^\| 6 \|", r"\b1 ms\b", r"\bLater runs have 3 more tests\b", r"\b10 kHz\b", r"\b8\.64 µs grid at 54 clocks\b",
+    r"\b5 ns for sampling\b", r"\b39\.655 to 39\.775 µs\b", r"\b6 of its 11\b", r"\b28% of wires\b", r"\b97% of its\b",
+    r"\b11-tick\b", r"\b4 stray bytes and 1 overflow\b", r"\b57,870 Bd\b",
+]
 WRITEUP_READER_MAX = 2550  # owner, 14 Dec 2026: +50 for the declared failure disclosures of the 14 Dec bench day
 WRITEUP_PROSE_MAX = 2700
 WRITEUP_LEAD_SENTENCE_MAX = 25
@@ -664,6 +891,54 @@ SOURCES = {
     "soak2-bert-bits": (["docs/board-soak-2026-12-11.md", "docs/media/overnight-2026-12-11/summary.json"], "loopback bits in the second overnight soak"),
     "soak2-bert-errors": (["docs/board-soak-2026-12-11.md"], "bit errors in those bits"),
     "engines": (["src/pe_core.v", "test/test_cosim.py"], "engines on the chip; tests run all three at once"),
+    # Added 15 Dec for the write-up rewrite (E brief). Each value is parsed from the first file listed (see the block after N).
+    "round5": (["stranger/ROUND5-RESULTS.md", "run 49386267443", "run 49498730089", "run 49464691117"],
+               "Round 5: 68 transmitters written blind by fresh agents, first hand-in, passing every judge (model, sigrok-cli, RTL) with no host help"),
+    "round5-predicted": (["stranger/ROUND5-RESULTS.md", "stranger/ROUND5-PREREG.md"], "Round 5 passes predicted before any session (of 68)"),
+    "round5-range": (["stranger/ROUND5-RESULTS.md"], "the predicted range for Round 5 passes"),
+    "round5-fail": (["stranger/ROUND5-RESULTS.md", "stranger/ROUND5-DEVIATIONS.md"], "Round 5 hand-ins graded fail (spi, wiegand: RTL harness lacks the reset-strap hook, deviation 8)"),
+    "round5-hosthelp": (["stranger/ROUND5-RESULTS.md"], "Round 5 hand-ins graded pass with host help (avr_pdi)"),
+    "round5-breaches": (["stranger/ROUND5-RESULTS.md"], "Round 5 rule breaches found by the hand-in review"),
+    "round5-controls": (["stranger/ROUND5-CONTROLS-RESULTS.md", "run 49435013498"],
+                        "deliberately broken versions of the 68 Round 5 hand-ins (wire, message and program faults) that the judges rejected"),
+    "round5-controls-predicted": (["stranger/ROUND5-CONTROLS.md"], "rejections predicted before the controls ran (total row)"),
+    "round5-controls-range": (["stranger/ROUND5-CONTROLS.md"], "the predicted range of rejections"),
+    "round5-controls-weak": (["stranger/ROUND5-CONTROLS-RESULTS.md"], "accepted controls read as real judge weaknesses"),
+    "xvendor-a": (["stranger/XVENDOR-RESULTS.md", "run 49412510915", "run 49504565904"], "phase A: 8 receivers written by OpenAI GPT agents passing every judge"),
+    "xvendor-b": (["stranger/XVENDOR-RESULTS.md", "run 49504565904"],
+                  "phase B: 30 receivers written by OpenAI GPT agents passing every judge, under the reviewer's rulings pushed before the seed"),
+    "xvendor-a-predicted": (["stranger/XVENDOR-RESULTS.md", "stranger/XVENDOR-PREREG.md"], "phase A passes predicted beforehand"),
+    "xvendor-b-predicted": (["stranger/XVENDOR-RESULTS.md", "stranger/XVENDOR-PREREG.md"], "phase B passes predicted beforehand"),
+    "xvendor-b-range": (["stranger/XVENDOR-RESULTS.md"], "the predicted range for phase B passes"),
+    "xvendor-b-literal": (["stranger/XVENDOR-RESULTS.md"], "phase B under the literal reading of host help (five name lookups count)"),
+    "xvendor-b-literal-rc6": (["stranger/XVENDOR-RESULTS.md"], "phase B under the literal reading of both host help and the ir_rc6 breach"),
+    "invented-claude": (["stranger/INVENTED-RESULTS.md", "stranger/results-invented/TABLE.md"], "30 invented protocols drawn after sealing, written blind by Claude, passing with no host help"),
+    "invented-gpt": (["stranger/INVENTED-RESULTS.md", "stranger/results-invented/TABLE.md"], "the same 30 written blind by OpenAI GPT, passing with no host help"),
+    "invented-claude-predicted": (["stranger/INVENTED-RESULTS.md", "stranger/INVENTED-PREREG.md"], "Claude passes predicted before the draw"),
+    "invented-gpt-predicted": (["stranger/INVENTED-RESULTS.md", "stranger/INVENTED-PREREG.md"], "GPT passes predicted before the draw"),
+    "invented-shared": (["stranger/INVENTED-RESULTS.md"], "protocols where both vendors missed a full pass (all host help)"),
+    "invented-controls": (["stranger/INVENTED-RESULTS.md", "stranger/results-invented/controls.txt"], "invented-round controls rejected"),
+    "invented-rtl": (["stranger/INVENTED-RESULTS.md", "run 49539663737"], "invented-round hand-ins passing on the RTL in lockstep with the model"),
+    "sweep-variants": (["sw/tests/sweep-protocols/record/REPORT.md"], "random protocol variants drawn by the coverage sweep (not protocols)"),
+    "sweep-pass": (["sw/tests/sweep-protocols/record/REPORT.md"], "sweep variants the generator could build that passed on the model (all of them)"),
+    "sweep-infeasible": (["sw/tests/sweep-protocols/record/REPORT.md"], "sweep variants the test generator could not build"),
+    "sweep-rtl": (["sw/tests/sweep-protocols/record/RTL-SAMPLE.md", "run 49452956239"], "sampled sweep variants passing on the RTL in lockstep, from the verdict files"),
+    "sweep-controls": (["sw/tests/sweep-protocols/record/ACCEPTED-CONTROL.md", "sw/tests/sweep-protocols/record/controls.txt"], "sweep controls rejected"),
+    "spec-within": (["docs/spec-judges.md"], "pin-driving programs meeting every checked published limit at 50 MHz"),
+    "spec-violate": (["docs/spec-judges.md"], "pin-driving programs breaking at least one published limit (uart_tx, vga_sync)"),
+    "spec-nospec": (["docs/spec-judges.md"], "pin-driving programs with no checkable public timing specification"),
+    "spec-controls": (["docs/spec-judges.md"], "spec-judge negative controls that fail, as they must (rows of its table)"),
+    "spec-audit-50": (["docs/spec-audit.md"], "timing parameters within spec at 50 MHz across the audited protocols"),
+    "swap3-reloads": (["test/board/declarations/2026-12-14-swap3.md", "test/board/2026-12-14-lab/swap3"], "live reloads of engine 2 while engines 0 and 1 ran, run of record"),
+    "swap3-checks": (["test/board/2026-12-14-lab/swap3/verdict.json"], "checks of the swap3 GO rule that passed in the run of record"),
+    "clock-ns": (["docs/signoff-extra.md"], "one clock period at the guaranteed clock run-clock"),
+    "can-chosen": (["test/board/2026-12-14-lab/can-chosen-c2000-rerun1/README.md", "test/board/declarations/2026-12-14-can-chosen-c2000.md"],
+                   "declared frames from a TI C2000 received exactly by can_rx on the Basys 3, rerun 1 after run A FAILed"),
+    "board-record-runs": (["docs/fpga.md", "test/board/README.md"], "board runs of record against real devices, 9 to 14 Dec, FAILs included"),
+    "board-record-pass": (["docs/fpga.md", "test/board/README.md"], "of those runs, the ones that passed"),
+    "board-record-fail": (["docs/fpga.md", "test/board/README.md"], "of those runs, the ones that failed (all published)"),
+    "rtl-protocols": (["docs/protocol-coverage.md", "tools/protocol_count.py"], "distinct real-world protocols a program passed its judge for on the RTL"),
+    "invented-protocols": (["docs/protocol-coverage.md", "tools/protocol_count.py"], "invented protocols passing on the RTL, counted apart from real-world ones"),
 }
 
 # ---------------------------------------------------------------------------------------------------------------------
