@@ -60,7 +60,7 @@ The fault is in the bitstream, not in the chip, the driver or the wiring.
 
 ## What happens next
 
-The declaration's Amendment 1 names the fix (both memories in 8-bit lanes), the new bitstream and a fresh run of all 247 units into a new output folder and a new witness folder. This folder stays.
+The declaration's Amendment 1 names the fix (both memories built from memories of 4,096 words of 8 bits), the new bitstream and a fresh run of all 247 units into a new output folder and a new witness folder. This folder stays.
 
 ## Files
 
