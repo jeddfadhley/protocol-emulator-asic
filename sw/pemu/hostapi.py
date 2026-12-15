@@ -1,8 +1,10 @@
 """Host operations shared by the model and RTL benches.
 
 A bench provides: async write(addr, value), async read(addr, pop=True),
-async run(n), async run_until(cond, limit), plus gpio()/ui()/monitor() to
-attach device models. This mixin adds the higher-level host operations.
+async run(n), async run_until(cond, limit), async reset(strap=0) (before
+the first clock only), plus gpio()/ui()/monitor() to attach device models.
+This mixin adds the higher-level host operations. docs/programming.md,
+"Test bench", documents them for programmers.
 """
 
 from .host import config_writes, load_writes, start_writes
@@ -44,7 +46,13 @@ class HostApi:
         return await self.banked(engine, lambda: self.read(engine_base(engine) + R_STATUS, pop=False))
 
     async def send(self, engine, words, polls=100_000):
-        """Push words, polling STATUS for TX FIFO space when needed."""
+        """Push words, polling STATUS for TX FIFO space when needed. A push
+        into a full TX FIFO is lost (only STATUS.TX_OVERFLOW records it), so
+        use this rather than push() for more than one word. Gives up with
+        TimeoutError after `polls` STATUS reads for one word; a read is 3
+        clocks on the model bench, so raise `polls` (or poll yourself with
+        run() between reads) for an engine that takes a word less often than
+        every 300,000 clocks."""
         level = 4
         for w in words:
             for _ in range(polls):

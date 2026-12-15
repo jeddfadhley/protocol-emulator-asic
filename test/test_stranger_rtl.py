@@ -35,6 +35,12 @@ The host is slower over SPI (one register write is about 220 clocks, against
 for clock: the protocol frames are the same, the gaps between them can
 differ. That is why the model is replayed with the RTL's own bus traffic.
 
+An attempt that wants the reset strap (pins 8-14 high from clock 0) calls
+`await bench.reset(strap=1)` before its first clock, as on the model bench;
+the RTL and the lockstep model are then both reset with the strap
+(docs/programming.md, "Test bench"). Attempts written before the call
+existed never make it, so their results do not change.
+
 STRANGER_SELFTEST=<clock> flips one of the model's pins at that clock, to
 show the lockstep catches it (the test must then fail).
 
@@ -98,7 +104,7 @@ class StrangerBench(RtlBench):
         d = self.dut
         cocotb.start_soon(Clock(d.clk, 20, unit="ns").start())
         d.ena.value = 1
-        d.ui_in.value = self.spi_bits
+        d.ui_in.value = self.spi_bits | (1 << 7 if strap else 0)
         d.uio_in.value = 0xFF
         d.rst_n.value = 0
         words = fill_srams(d)   # PEMU_MEMINIT (default zero); the model gets the same
@@ -108,9 +114,21 @@ class StrangerBench(RtlBench):
             self.model.imem = [list(words[f"u_core.u_imem{e}"])
                                for e in range(len(self.model.imem))]
             self.model.ram = list(words["u_core.u_pram"])
+            if strap:
+                self.model.reset(strap=1)
         await ClockCycles(d.clk, 10)
         d.rst_n.value = 1
+        if strap:
+            await ClockCycles(d.clk, 2)   # as RtlBench.start_clock
+            d.ui_in.value = self.spi_bits
         cocotb.start_soon(self._pins())
+
+    async def reset(self, strap=0):
+        """RtlBench.reset (a strapped reset requested by the program's test
+        before clock 0), with the lockstep model reset the same way."""
+        await super().reset(strap)
+        if self.model is not None:
+            self.model.reset(strap=strap)
 
     async def _pins(self):
         """RtlBench._pins plus the model: at each falling edge, compare the
@@ -121,6 +139,8 @@ class StrangerBench(RtlBench):
         released = 0
         while True:
             await FallingEdge(d.clk)
+            if self.held:   # in a bench.reset(): no clock of the run
+                continue
             pin_out, pin_oe, _ = self.outputs(miso=False)
             if m is not None and self.cycles == self.selftest:
                 m.pin_out ^= 1 << 12    # STRANGER_SELFTEST: the check must catch this

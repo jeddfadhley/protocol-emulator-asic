@@ -2,7 +2,8 @@
 
 The bench API is async so that the same test scenarios (scenarios.py) run
 here and on the RTL under cocotb (test/rtl_bench.py), where every host access
-goes over the SPI interface.
+goes over the SPI interface. docs/programming.md, "Test bench", lists the
+calls a program's test may use.
 """
 
 from .model import Core
@@ -41,6 +42,19 @@ class ModelBench(HostApi):
     def monitor(self, dev):
         self.monitors.append(dev)
         return dev
+
+    # ----- reset -----
+
+    async def reset(self, strap=0):
+        """Reset the chip again, before clock 0, with ui_in[7] = `strap` while
+        reset is held (docs/isa.md section 1, the reset strap): strap=1 starts
+        pins 8-14 high. RtlBench.reset does the same on the RTL. The reset
+        clocks are not recorded, so the first recorded clock already shows
+        the strapped levels. Only allowed before the first clock."""
+        if self.cycles:
+            raise RuntimeError("bench.reset() must come before the first clock "
+                               "(make it the first call in setup())")
+        self.core.reset(strap=strap)
 
     # ----- clocking -----
 

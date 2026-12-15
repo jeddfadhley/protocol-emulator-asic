@@ -139,6 +139,7 @@ class RtlBench(HostApi):
         self.spi_bits = 1 << CS_BIT
         self.cycles = 0
         self.wires = 0xFF
+        self.held = False   # in a bench.reset(): the pin tasks neither step nor count
 
     async def start_clock(self, strap=0):
         # 20 ns (50 MHz) unless PEMU_CLK_NS says otherwise (sdf.mk uses it to
@@ -165,6 +166,27 @@ class RtlBench(HostApi):
         d.ui_in.value = self.spi_bits
         cocotb.start_soon(self._pins())
         cocotb.start_soon(self._half_clock())
+
+    async def reset(self, strap=0):
+        """Reset the chip again, before clock 0, with ui_in[7] = `strap` while
+        reset is held and for 2 clocks after, as start_clock(strap) does:
+        strap=1 starts pins 8-14 high (docs/isa.md section 1). The same call
+        as ModelBench.reset, so a program's test asks for the strap the same
+        way on both benches. The reset clocks are not stepped or counted:
+        devices and monitors see clock 0 after it, with the strapped levels.
+        The SRAMs keep their contents. Only allowed before the first clock."""
+        if self.cycles:
+            raise RuntimeError("bench.reset() must come before the first clock "
+                               "(make it the first call in setup())")
+        d = self.dut
+        self.held = True
+        d.ui_in.value = self.spi_bits | (1 << 7 if strap else 0)
+        d.rst_n.value = 0
+        await ClockCycles(d.clk, 10)
+        d.rst_n.value = 1
+        await ClockCycles(d.clk, 2)   # hold the strap past reset (start_clock)
+        d.ui_in.value = self.spi_bits
+        self.held = False
 
     # ----- wiring (same as ModelBench) -----
 
@@ -198,6 +220,8 @@ class RtlBench(HostApi):
         d = self.dut
         while True:
             await FallingEdge(d.clk)
+            if self.held:
+                continue
             pin_out, pin_oe, _ = self.outputs(miso=False)
             wires, uio, ui = resolve(pin_out, pin_oe, self.dev_low, self.ui_drive,
                                      self.dev_high, self.pulldown)
@@ -231,6 +255,9 @@ class RtlBench(HostApi):
             pin_out, pin_oe, _ = self.outputs(miso=False)
             second, _, _ = resolve(pin_out, pin_oe, self.dev_low, self.ui_drive,
                                    self.dev_high, self.pulldown)
+            if self.held:   # in a bench.reset(): not a clock of the run
+                await RisingEdge(d.clk)
+                continue
             for dev in self.monitors:
                 if getattr(dev, "half_clock", False):
                     dev.step2(first, second)

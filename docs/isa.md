@@ -72,6 +72,10 @@ burst, but neither changes a register, pin, flag or FIFO
 the host SPI `CS_N`, `SCK` and `MOSI` (also readable as pins 12-14, which is
 harmless).
 
+Engines read the Input column. So `PINS`, `WAIT` and `jmp pin` on pins 8-14
+see `ui_in`, not the levels the chip drives on `uo_out`. To read back an
+output, use loopback mode (below).
+
 The chip holds three 16-bit pin registers: `PIN_OUT` (value), `PIN_OE`
 (direction, 1 = drive) and `PIN_LATE` (below). `PIN_OE` resets to 0, so pins
 0-7 float until configured. `PIN_OUT` resets to 0, except that pins 8-14
@@ -193,7 +197,8 @@ N+1 clocks. On each tick:
    autopush/autopull that cannot proceed, or `mput`/`mget` while the MAC is
    busy). A stalled instruction runs again on the next tick.
 3. When it completes, `PC` moves on and the delay counter loads the
-   instruction's delay field.
+   instruction's delay field. So during the delay ticks, `PC` (and the PC
+   in `STATUS`) already shows the next instruction.
 
 So every instruction takes exactly `1 + delay` ticks, plus any stall ticks
 (proved for every instruction: the formal block of `src/pe_engine.v`, run by
@@ -318,7 +323,12 @@ CRC = (CRC << 1) ^ (fb ? CRCPOLY : 0)
 ```
 
 When `SHIFT.CRC_IN` is set, every completed `IN src, 1` feeds its bit. When
-`SHIFT.CRC_OUT` is set, every completed `OUT dst, 1` feeds its bit. Reading
+`SHIFT.CRC_OUT` is set, every completed `OUT dst, 1` feeds its bit, whatever
+the destination: `out null, 1` and `out x, 1` feed it too. An `IN` or `OUT`
+with n > 1 never feeds the CRC. With `CRC_IN`, `CRC_OUT` and `CRC_FCS` all
+clear, only `MOV CRC` changes `CRC`, so a program can use it as a spare
+register. `CRCPOLY` = 0x8000 with the low 15 bits of `CRC` at 0 makes
+`CRC[15]` the parity of the bits fed. Reading
 `CRC` (`MOV`/`IN`) returns the left-justified value, so `MOV OSR, CRC`
 followed by MSB-first `OUT` sends the CRC most significant bit first.
 
@@ -375,6 +385,11 @@ bits fed in wire order (each byte LSB first). The FCS is `~{V, H}` sent bit
 If the TX FIFO is full at the start of a clock, a host push is dropped and
 sets `TX_OVERFLOW` even if the engine pulls a word on that clock
 (`sw/tests/test_spec_clarifications.py:test_d1_host_push_into_full_tx_fifo_on_pull`).
+
+The OSR count is the number of bits already shifted out: 0 means full, 16
+means empty. `MOV` and `IN` from `OSR` read its current, shifted value and
+change neither the OSR nor its count. A `pull` without `ifempty` replaces
+the OSR whatever its count.
 
 A threshold field of 0 means 16. Counts saturate at 16. `IN` without a push
 adds n to the ISR count, and the ISR keeps the newest 16 bits
@@ -584,7 +599,8 @@ Every instruction is 16 bits:
 ```
 
 The top `SIDE_COUNT` bits of [12:8] are the side-set value. The rest are the
-delay (0-31 with no side-set). Bit counts written `n` below are encoded in
+delay: 0-31 with no side-set, then 0-15, 0-7 or 0-3 with 1, 2 or 3
+side-set bits. Bit counts written `n` below are encoded in
 [3:0], with 0 meaning 16.
 
 | Op  | Name      | Operands |
@@ -656,7 +672,7 @@ NULL (the assembler does not emit it;
 
 ### MOV destinations and ops
 
-Destinations: `0 PINS` (`OUT_COUNT` bits at `OUT_BASE`), `1 X`, `2 Y`,
+Destinations: `0 PINS` (the low `OUT_COUNT` bits of the value at `OUT_BASE`), `1 X`, `2 Y`,
 `3 CRC` (`V`), `4 PINDIRS` (`OUT_COUNT` bits at `OUT_BASE`), `5 PC`,
 `6 ISR` (count = 0), `7 OSR` (count = 0).
 
@@ -696,7 +712,12 @@ clears it.
 `ORIGIN` (`PROG[3:0]` × 4) offsets within the page: the fetched word is
 `{PC[8:6], (PC[5:0] + ORIGIN) mod 64}`. Jump targets are relative to
 `ORIGIN`, so a program of up to 64 words runs unchanged at any `ORIGIN`. A
-longer program uses `ORIGIN` = 0.
+longer program uses `ORIGIN` = 0. `PCn` and the PC in `STATUS` are relative
+to `ORIGIN` too: they give the word's index in the program. A restart sets
+the PC to 0, the program's first word, whatever `WRAP_BOTTOM` is.
+
+A `skip` before `page n` + `jmp` cancels only the `page`. The `jmp` then
+goes to its word in the current page.
 
 ### PUSH / PULL
 
@@ -717,7 +738,9 @@ longer program uses `ORIGIN` = 0.
 ### Pin writes
 
 Writing n bits at base b sets pin `(b + k) mod 16` to bit k of the value.
-Within one engine, side-set wins over the instruction's own pin write, and
+For side-set, bit k of the side value goes to `SIDE_BASE + k`. Side-set and
+the instruction's own pin write in the same tick reach the pins on the same
+clock edge, unless the write is `late`. Within one engine, side-set wins over the instruction's own pin write, and
 the `DIFF` mirror (section 1) is applied after that. Across engines, engine
 2 wins over engine 1 and engine 1 over engine 0, and a host write to
 `PIN_OUT` or `PIN_OE` wins over all of them (`PIN_SET` and `PIN_CLR` win
@@ -903,7 +926,7 @@ instruction-memory window read 0; writes to read-only registers are ignored
 | 0x71        | IMEM_PAGE | [2:0]: the 64-word page that the `IMEM` window writes. Reset 0. |
 | 0x72, 0x74  | DMA0_ADDR, DMA1_ADDR | [9:0] ADDR, [15] DIR (3a). With `BANK.ENG`: 0x72 is channel 2; 0x74 reads 0 and ignores writes. |
 | 0x73, 0x75  | DMA0_COUNT, DMA1_COUNT | [10:0] COUNT; 0x7FF never runs out. With `BANK.ENG`: 0x73 is channel 2; 0x75 reads 0 and ignores writes. |
-| 0x76, 0x77  | PC0, PC1 | read only: the engine's 9-bit PC. With `BANK.ENG`: 0x76 is PC2; 0x77 reads 0. |
+| 0x76, 0x77  | PC0, PC1 | read only: the engine's 9-bit PC, relative to `ORIGIN`. With `BANK.ENG`: 0x76 is PC2; 0x77 reads 0. |
 | 0x78        | BANK     | [0] ENG: 0x40-0x5F and 0x72-0x77 address engine and channel 2 (above). [1] EXT: the engine blocks address extension registers (below). With both bits set: engine 2's extension registers at 0x40. Reset 0. |
 | 0x79        | CTRL2    | CTRL's layout for engine 2: [0] EN2 (reads back; [1] reads 0). Write-only pulses: [4] RESTART2, [6] STEP2, [8] FLUSH2. Reset 0. |
 | 0x7A        | MAC_CTRL | [1:0] OWNER engine (0-2; 3 names no engine), [2] EN, [15] BUSY (read only). A write aborts a running command. Reset 0. |
@@ -914,7 +937,7 @@ Engine block offsets:
 
 | Off | Name     | Reset  | Fields |
 |-----|----------|--------|--------|
-| 0x0 | CLKDIV   | 0      | tick every CLKDIV+1 clocks |
+| 0x0 | CLKDIV   | 0      | 16 bits: tick every CLKDIV+1 clocks (1 to 65,536) |
 | 0x1 | PROG     | 0xFC00 | [3:0] ORIGIN / 4, [9:4] WRAP_BOTTOM[5:0], [15:10] WRAP_TOP[5:0] |
 | 0x2 | PINMAP   | 0      | [3:0] OUT_BASE, [7:4] SET_BASE, [11:8] SIDE_BASE, [15:12] IN_BASE |
 | 0x3 | PINCFG   | 0      | [3:0] OUT_COUNT (0 = 16), [6:4] SET_COUNT (0-5; 6 and 7 act as 5), [8:7] SIDE_COUNT (0-3), [9] SIDE_PINDIR, [10] DIFF, [11] reads 0, [15:12] JMP_PIN |

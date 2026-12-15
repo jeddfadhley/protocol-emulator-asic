@@ -45,6 +45,9 @@ configuration (shipped programs use the scenarios' own). The table for
 every shipped program, checked against the model, is in
 [timing-table.md](timing-table.md).
 
+`--timing` runs [`sw/pemu/timing.py`](../sw/pemu/timing.py). `--help` lists
+only the plain assembler options.
+
 Run it from `sw/`, or put `sw/` on `PYTHONPATH`. From Python,
 `pemu.assemble(text)` returns a `Program` with `.code`, `.wrap_bottom`,
 `.wrap_top`, `.side_count` and `.trap`.
@@ -67,6 +70,22 @@ Comments start with `;` or `//`. Numbers are decimal, `0x` hex or `0b`
 binary. With `.side_set n`, every instruction must carry a `side` value, and
 the delay field shrinks to `5 - n` bits. A program can be up to 512
 instructions long.
+
+| Side-set bits | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|
+| Largest delay | 31 | 15 | 7 | 3 |
+
+Points that are easy to miss:
+
+- A restarted engine starts at word 0 of the program, not at `.wrap_target`.
+- `set` takes a number from 0 to 31 or a `.define`. It does not take a label.
+- The assembler has no expressions. A `.define` names one number, so `[H-2]` or `set x, N+1` is an error.
+- Flag writes need a comma: `set flag, 2` and `clr flag, 2`. Flag tests take none: `wait 1 flag 2`, `skip flag 2`.
+- `push` and `pull` block unless you write `noblock`.
+- There is no `.org` or alignment directive. Pad with `nop` to place code at the start of a page.
+- `jmp` to a label works only inside the jump's own 64-word page. `ljmp [cond,] label` reaches any word.
+- `ljmp` is two instructions, `page` then `jmp`. A `skip` before it cancels only the `page`, so the `jmp` lands in the current page. Skip over a short `jmp` to the `ljmp` instead.
+- A constant wider than 5 bits is built in the ISR, with autopush off. Use `set x, k` then `in x, 5` for each 5-bit piece, most significant first, then `mov x, isr`.
 
 ### Instructions
 
@@ -115,7 +134,10 @@ bitloop:
 .wrap
 ```
 
-One bit is 8 ticks, so `CLKDIV = clk / (8 * baud) - 1`. The host configures
+One bit is 8 ticks, so `CLKDIV = clk / (8 * baud) - 1`. At 50 MHz and
+115,200 baud that is 53.25. Round to the nearest whole number. CLKDIV 53
+gives 432 clocks per bit, 0.47 % fast, which a UART receiver accepts.
+Check the rounding error against your protocol's tolerance. The host configures
 `out_base = set_base = TX pin`, `set_count = 1`, LSB-first (`out_right`), and
 `X = 7`. Every low and high run on the pin is a whole number of bit times
 (`sw/pemu/scenarios.py:uart_tx_timing`, run on the model and on the RTL).
@@ -170,6 +192,153 @@ when using an uneven duty cycle. Hold `CS_N` low through the final SCK falling
 edge of each frame. See the [SPI timing requirements in the ISA](isa.md#spi-timing-requirements)
 for how the core samples these signals and the tests that check them.
 
+## Test bench
+
+A program's test drives the chip through a **bench** object. `ModelBench`
+([`sw/pemu/bench.py`](../sw/pemu/bench.py)) runs the cycle-exact model.
+`RtlBench` ([`test/rtl_bench.py`](../test/rtl_bench.py)) runs the RTL under
+cocotb and sends every host access over SPI. Both offer the same async
+calls, so one test runs on both.
+
+```python
+import asyncio
+import os
+
+from pemu import EngineConfig, assemble_file
+from pemu.bench import ModelBench
+from pemu.sigrok import Trace
+
+HERE = os.path.dirname(os.path.abspath(__file__))   # find files next to this one
+TX = 8                                              # engine pin 8 = uo_out[0]
+
+
+async def wait_idle(bench, engine, pull_pc=0):
+    """Until the TX FIFO is empty and the engine is stalled at its pull."""
+    while True:
+        s = await bench.status(engine)
+        pc = (s & 31) | (s >> 15) << 5              # STATUS splits the PC
+        if (s >> 5) & 7 == 0 and (s >> 11) & 1 and pc == pull_pc:
+            return
+        await bench.run(100)
+
+
+async def main(bench):
+    await bench.reset(strap=1)                      # optional: TX high from clock 0
+    prog = assemble_file(os.path.join(HERE, "uart_tx.pasm"))
+    cfg = EngineConfig(clkdiv=53, out_base=TX, set_base=TX, set_count=1,
+                       out_right=True, x=7)
+    await bench.setup(0, prog, 0, cfg)              # load and configure engine 0
+    await bench.start(1 << 0)                       # enable and restart engine 0
+    await bench.send(0, list(b"Hello"))             # one byte per word, waits for room
+    await wait_idle(bench, 0)                       # the last stop bit has begun
+    await bench.run(432)                            # and has ended
+
+
+b = ModelBench()
+trace = b.monitor(Trace(b))
+asyncio.run(main(b))
+```
+
+It expects the worked example above saved as `uart_tx.pasm` next to the
+test file. Run it with `sw/` on `PYTHONPATH`. The test
+`sw/tests/test_bench_api.py:test_programming_md_bench_example` runs this
+example and decodes the bytes.
+
+**Calls.** Every call is `await`ed except the last three rows.
+
+| Call | What it does |
+|---|---|
+| `reset(strap=1)` | Resets the chip again with the reset strap, so pins 8-14 start high (below) |
+| `setup(engine, prog, origin, cfg)` | Loads a program and writes the engine's configuration |
+| `start(mask)` | Enables and restarts the engines in `mask` on one clock |
+| `write(addr, value)` | One register write |
+| `read(addr, pop=True)` | One register read. `pop=False` leaves a FIFO word in place. |
+| `push(engine, word)` | One write to the TX FIFO. The word is lost if the FIFO is full. |
+| `send(engine, words, polls=100_000)` | Pushes each word, reading `STATUS` until there is room |
+| `status(engine)` | Reads `STATUS` |
+| `pop(engine)`, `drain(engine, n)` | Reads one RX FIFO word, or waits for n of them |
+| `ram_write(addr, words)`, `dma(channel, addr, count)` | Fills the packet RAM and starts a DMA channel |
+| `flags()`, `flag_set(mask)`, `flag_clr(mask)` | Reads or changes the event flags |
+| `run(n)`, `run_until(cond, limit)` | Lets n clocks pass, or clocks until `cond()` is true |
+| `cycles` | The clocks run so far |
+| `monitor(dev)` | Attaches a recorder, such as `Trace`, that sees the pins every clock |
+| `gpio(dev)`, `ui(dev, bit)` | Attaches a device model to pins 0-7 or to one `ui_in` bit |
+
+`EngineConfig` fields map to the engine registers in isa.md section 4:
+`clkdiv`, `out_base`, `out_count`, `set_base`, `set_count`, `side_base`,
+`in_base`, `jmp_pin`, `diff`, `in_right`, `out_right`, `autopush`,
+`autopull`, `push_thresh`, `pull_thresh`, the `crc_*` fields, `timeout`,
+`x` and `y`. [`sw/pemu/host.py`](../sw/pemu/host.py) shows the packing.
+
+**Time.** Clocks pass only while your code awaits a bench call. A call
+returns after its own clocks have run. So `send()` can return while words
+still wait in the FIFO. A test that must see the last bit on the wire waits
+for it, as `wait_idle` does above.
+
+| Call | Model bench | RTL bench |
+|---|---|---|
+| `write` | 1 clock | 204 clocks, one SPI frame at clk/8 |
+| `read` | 3 clocks | 204 clocks |
+| `run(n)` | n clocks | n clocks |
+
+The engines run the same on both benches. Only the gaps between host
+accesses differ. A program that needs a word from the host at a fixed time
+should get it from the FIFO or the packet RAM well before then. A test may
+call `run(n)` at any point, for example to hold idle levels before the first
+message. The model runs about 60,000 clocks per second on a laptop.
+
+**The TX FIFO holds 4 words.** A push into a full TX FIFO is lost. The only
+record is the sticky `TX_OVERFLOW` bit, `STATUS[14]`. Use `send()`, which
+reads `STATUS` before each push and pushes only when there is room. A
+`STATUS` read changes nothing on the chip.
+
+`send()` gives up after 100,000 `STATUS` reads for one word. That is about
+300,000 clocks on the model bench. A slow protocol may take longer than that
+to free a FIFO slot. Pass a larger `polls`, or write your own loop with
+`run()` between reads.
+
+**When is the last word out?** `STATUS` has no single "idle" bit. Test three
+fields together, as `wait_idle` does above:
+
+| Field | Bits | Idle value |
+|---|---|---|
+| TX level | `[7:5]` | 0 |
+| `STALLED` | `[11]` | 1: the last tick stalled |
+| PC | `[4:0]`, with `[15]` as PC bit 5 | the word of the `pull` that waits |
+
+The PC counts from `ORIGIN`, so it is the word's index in the assembled
+program. During an instruction's delay ticks the PC already shows the next
+instruction. A delay tick also clears `STALLED`. The three fields agree only
+once the engine is stalled at the `pull`.
+
+**The trace.** `Trace` records one integer per clock. Its bits are:
+
+| Bits | Signal |
+|---|---|
+| 0-7 | The `uio` wires, after the devices. A released pin reads 1, pulled up. |
+| 8-14 | `uo_out[0]` to `uo_out[6]`, engine pins 8-14 |
+| 15 | `ui_in[7]` |
+| 16-23 | `ui_in` as the devices drive it |
+
+So engine pin p is `(sample >> p) & 1` for p from 0 to 14. Released `uio`
+pins show as 1, which is why an unused low byte reads `0xff`. The trace holds
+every clock, so the run's end is `len(trace.samples)`, not the last edge.
+
+**The reset strap.** Pins 8-14 come out of reset at the level of `ui_in[7]`
+(isa.md section 1). Both benches hold it low, so these pins start low. A
+test that needs them high from clock 0, such as an idle-high chip select,
+calls `await bench.reset(strap=1)` first. The bench then resets the chip
+again with `ui_in[7]` high. The reset clocks are not counted or recorded.
+The call is refused after the first clock.
+
+`reset(strap=1)` works the same on `ModelBench`, on `RtlBench` and in the
+stranger RTL harness ([`test/test_stranger_rtl.py`](../test/test_stranger_rtl.py)),
+which also resets its lockstep model with the strap.
+`test/test.py:test_bench_reset_strap_model_and_rtl` checks that the model
+and the RTL show the same pins from clock 0. The call was added on
+15 Dec 2026, after the blind rounds. No earlier hand-in uses it, and no
+earlier result changes.
+
 ## Tips
 
 - **Count ticks per bit first**, then choose `CLKDIV`. Make every path
@@ -177,6 +346,19 @@ for how the core samples these signals and the tests that check them.
   exactly `1 + delay` ticks plus any stalls (isa.md 2.1).
 - **Wrap is free.** `.wrap` costs no cycles, so use it instead of a trailing
   `jmp`.
+- **Lookup tables live in the packet RAM, and firmware can fill them.**
+  The multiply-accumulate unit gives one engine a port into the 1,024-word
+  packet RAM (isa.md 8). The host makes that engine the owner once, by
+  writing its number with EN set to `MAC_CTRL` (0x7A), for example
+  `write(0x7A, 0 | 4)` for engine 0. The engine then writes with
+  `mput mac.pw, x` (pointer) and `mput mac.wr, y` (`RAM[PW] <- y`, `PW += 1`,
+  2 clocks), and reads with `mput mac.rd, x` then `mget y, mac.rdq`
+  (2 clocks). So a CRC step table, a symbol table or a modulo table can be
+  built by the firmware at start-up, before the signal, with a loop and
+  `mov x, x + y`. In the project's blind rounds, a table the host computes
+  from the spec and writes into the RAM counts as host help; one the engine
+  builds itself does not. The unit is the RAM's last user (host, then DMA,
+  then the unit), so DMA traffic can delay a read by a few clocks.
 - **Branch on data** with `out x, 1` followed by `jmp !x, ...`.
 - **Compare and branch on anything:** `skip <cond>` then `jmp`.
   A cancelled instruction still takes its tick, so both outcomes take the
@@ -188,7 +370,8 @@ for how the core samples these signals and the tests that check them.
   ends on whichever happens first. Re-test afterwards (`jmp pin`) to see
   which it was.
 - **Safe power-up levels:** tie `ui_in[7]` high and the dedicated
-  outputs start high instead of low.
+  outputs start high instead of low. In a test, `bench.reset(strap=1)`
+  does this ("Test bench", above).
 - **Open-drain** (I2C, 1-Wire): keep `PIN_OUT` at 0 and drive `pindirs`.
   Side-set can drive directions too (`.side_set 1 pindirs`).
 - **Timeouts** make protocols robust: `wait 1 pin 1 timeout` with
