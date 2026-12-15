@@ -1,0 +1,70 @@
+{
+ "job": "uart_tx",
+ "verdict": "PASS",
+ "k": 6,
+ "why": "k-induction closed at depth 6 half clocks",
+ "engines": [
+  {
+   "engine": 0,
+   "program": "uart_tx",
+   "config": {
+    "out_base": 8,
+    "set_base": 8,
+    "set_count": 1,
+    "out_right": true,
+    "x": 7
+   },
+   "data_regs": [],
+   "tool_cfg": "X = 7, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0 LINE_EN 0",
+   "tool_flagged": false,
+   "tool_flags": [],
+   "words": 6
+  }
+ ],
+ "script_writes": 13,
+ "env_mask": 0,
+ "harness_sha256": "44313eddac575f1340f3e594f17c4d21a739714726491a9707c1b0ddd5676b8b",
+ "harness": "uart_tx/k6_d0.v",
+ "dropped_helpers": [],
+ "dropped_not_inductive": [],
+ "cover": "PASSED",
+ "solver_seconds": 34.1,
+ "steps": [
+  {
+   "tag": "k6_d0.bmc",
+   "mode": "bmc",
+   "depth": 6,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 0.8,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k6_d0.ind",
+   "mode": "ind",
+   "depth": 6,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 17.6,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "cover",
+   "mode": "cover",
+   "depth": 215,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 15.7,
+   "failed_lines": [],
+   "failed_files": []
+  }
+ ],
+ "wall_seconds": 37.4,
+ "github_run_id": "48915501079",
+ "github_sha": "6ad9b95736d7dc31a928dfa61779f675d6ff4dc1",
+ "github_server_url": "https://github.com",
+ "github_repository": "jeddfadhley/protocol-emulator-asic",
+ "github_job": "prove"
+}

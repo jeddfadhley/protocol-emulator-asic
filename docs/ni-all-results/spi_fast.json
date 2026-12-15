@@ -1,0 +1,251 @@
+{
+ "job": "spi_fast",
+ "verdict": "UNKNOWN",
+ "k": null,
+ "why": "k-induction did not close within the ladder or the time limit; claim-only BMC found no counterexample (PASSED, depth 78 clocks)",
+ "engines": [
+  {
+   "engine": 0,
+   "program": "spi_fast",
+   "config": {
+    "out_base": 8,
+    "in_base": 10,
+    "side_base": 9,
+    "autopull": true
+   },
+   "data_regs": [],
+   "tool_cfg": "autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 10 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0 LINE_EN 0",
+   "tool_flagged": false,
+   "tool_flags": [],
+   "words": 2
+  }
+ ],
+ "script_writes": 12,
+ "env_mask": 0,
+ "harness_sha256": "a556c10a38bbcb7590a5d03333c44b581973c4bef5102fb1a01d6a18371cd4c3",
+ "harness": "spi_fast/k96_d6.v",
+ "dropped_helpers": [
+  "h_e0_rx_count",
+  "h_e0_done",
+  "h_e0_fetch",
+  "h_e0_pc",
+  "h_e0_stalled",
+  "h_e0_osr_cnt"
+ ],
+ "dropped_not_inductive": [
+  "h_e0_rx_count",
+  "h_e0_done",
+  "h_e0_fetch",
+  "h_e0_pc",
+  "h_e0_stalled",
+  "h_e0_osr_cnt"
+ ],
+ "cover": "PASSED",
+ "solver_seconds": 637.9,
+ "steps": [
+  {
+   "tag": "k6_d0.bmc",
+   "mode": "bmc",
+   "depth": 6,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 0.6,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k6_d0.ind",
+   "mode": "ind",
+   "depth": 6,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 5.2,
+   "failed_lines": [
+    128
+   ],
+   "failed_files": [
+    "k6_d0.v"
+   ]
+  },
+  {
+   "tag": "k12_d0.bmc",
+   "mode": "bmc",
+   "depth": 12,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 0.8,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k12_d0.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 6.4,
+   "failed_lines": [
+    128
+   ],
+   "failed_files": [
+    "k12_d0.v"
+   ]
+  },
+  {
+   "tag": "k12_d1.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 32.0,
+   "failed_lines": [
+    110,
+    122
+   ],
+   "failed_files": [
+    "k12_d1.v"
+   ]
+  },
+  {
+   "tag": "k12_d3.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 28.8,
+   "failed_lines": [
+    110,
+    117
+   ],
+   "failed_files": [
+    "k12_d3.v"
+   ]
+  },
+  {
+   "tag": "k12_d5.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 15.5,
+   "failed_lines": [
+    96
+   ],
+   "failed_files": [
+    "k12_d5.v"
+   ]
+  },
+  {
+   "tag": "k24_d5.bmc",
+   "mode": "bmc",
+   "depth": 24,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 1.6,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k24_d5.ind",
+   "mode": "ind",
+   "depth": 24,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 32.5,
+   "failed_lines": [
+    120
+   ],
+   "failed_files": [
+    "k24_d5.v"
+   ]
+  },
+  {
+   "tag": "k24_d6.ind",
+   "mode": "ind",
+   "depth": 24,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 19.3,
+   "failed_lines": [
+    96
+   ],
+   "failed_files": [
+    "k24_d6.v"
+   ]
+  },
+  {
+   "tag": "k48_d6.bmc",
+   "mode": "bmc",
+   "depth": 48,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 6.7,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k48_d6.ind",
+   "mode": "ind",
+   "depth": 48,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 46.0,
+   "failed_lines": [
+    96
+   ],
+   "failed_files": [
+    "k48_d6.v"
+   ]
+  },
+  {
+   "tag": "k96_d6.bmc",
+   "mode": "bmc",
+   "depth": 96,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 111.4,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k96_d6.ind",
+   "mode": "ind",
+   "depth": 96,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 149.0,
+   "failed_lines": [
+    96
+   ],
+   "failed_files": [
+    "k96_d6.v"
+   ]
+  },
+  {
+   "tag": "failsearch.bmc",
+   "mode": "bmc",
+   "depth": 78,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 173.2,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "cover",
+   "mode": "cover",
+   "depth": 214,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 8.9,
+   "failed_lines": [],
+   "failed_files": []
+  }
+ ],
+ "wall_seconds": 652.7,
+ "github_run_id": "48915501079",
+ "github_sha": "6ad9b95736d7dc31a928dfa61779f675d6ff4dc1",
+ "github_server_url": "https://github.com",
+ "github_repository": "jeddfadhley/protocol-emulator-asic",
+ "github_job": "prove"
+}
