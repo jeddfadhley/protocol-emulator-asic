@@ -236,7 +236,7 @@ I published every failure and counted [scheduled runs](../test/board/README.md) 
 
 ## Will it work on the demo board?
 
-The design meets setup timing at its specified 50 MHz, but the loader has run only in simulation. On 15 December the bring-up ladder (`python3 -m pemu.fpga bringup`) ran on the Basys 3 FPGA with the lock RTL, not the real demo board. It passed `11 of 11` times and a ten-minute soak ([SOAK]), all [off-record](../test/board/2026-12-15-bringup/README.md), meaning outside the counted runs.
+The design meets setup timing at its specified 50 MHz, but the demo-board loader has not yet run on a real demo board; it is tested against a stand-in for the board's software. On 15 December the bring-up ladder (`python3 -m pemu.fpga bringup`) ran on the Basys 3 FPGA with the lock RTL, not the real demo board. It passed `11 of 11` times and a ten-minute soak of 168 runs with no failure, all [off-record](../test/board/2026-12-15-bringup/README.md), meaning outside the counted runs.
 
 ### Hardware and area
 
