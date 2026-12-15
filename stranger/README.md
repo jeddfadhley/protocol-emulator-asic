@@ -15,6 +15,8 @@ Round 3 (2026-12-09) gave the 19 decoders never written blind to fresh agents: 1
 
 Round 4 (2026-12-09) gave the last 8 decoders to fresh agents: 7 of 8 pass every judge, 0 breaches (sigrok run 48389448499); ir_irmp was not judged by sigrok-cli because of a harness fault, and passed with host help in a follow-up judged after the fix (run 48418378555), not counted in Round 4. Rules in [ROUND4.md](ROUND4.md), results in [ROUND4-RESULTS.md](ROUND4-RESULTS.md). Blind coverage under the pre-registered rules is **67 of 68**: 60 counted by the end of Round 3 (test 1: 9, test 2: 10, the sweep: 22, Round 3: 19, each at its first attempt) and 7 in Round 4; with ir_irmp's labelled follow-up, every one of sigrok's 68 logic decoders has a blind transmitter that sigrok accepts. All were judged on the reference model. The public sigrok-cli runs are 48380874842 (the 60) and 48389448499 (Round 4). The private container replays of judges (2) and (3), pre-registered in ROUND3.md and ROUND4.md, ran on 10 Dec and agree with them: 28 agree, 0 differ ([REPLAYS-RESULTS.md](REPLAYS-RESULTS.md)).
 
+Round 5 (judged 14-15 Dec 2026) gave all 68 decoders to fresh agents: 65 of 68 pass every judge with no host help and no breach ([ROUND5-RESULTS.md](ROUND5-RESULTS.md); controls: [ROUND5-CONTROLS-RESULTS.md](ROUND5-CONTROLS-RESULTS.md)). It was run after the 67-of-68 count and is not part of it. Rounds after Round 4: [docs/verification.md](../docs/verification.md#later-rounds).
+
 ## The draw
 
 - **Pool** ([pool.txt](pool.txt)): every protocol decoder in sigrok, the

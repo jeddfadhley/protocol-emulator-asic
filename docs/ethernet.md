@@ -5,7 +5,7 @@
 - Real 10 Mbit/s Ethernet (10BASE-T) with **no Ethernet hardware**: `eth_tx` is 16 instructions, `eth_rx` 15.
 - The packet RAM and DMA feed them at wire speed; the host handles ARP, ping and UDP.
 - A trigger can send a reply exactly 9.70 µs after a matching frame, with no host involved.
-- Tested in simulation against a laptop model; not yet connected to a real laptop.
+- Tested in simulation against a laptop model; not yet connected to a real laptop. On the FPGA board, lwIP on a XIAO RP2040 answered the address request and 10 of 10 pings over two logic wires, without a transformer or link pulses ([lab record](lab-2026-12-14.md#ethernet)).
 
 ![10BASE-T waveform from eth_tx: Manchester-coded preamble, start-of-frame delimiter and broadcast address on TD+ and TD-](figures/ethernet.svg)
 

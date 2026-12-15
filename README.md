@@ -18,7 +18,7 @@ Most protocols are defined by their timing. The other end reads the wire at set 
 <!-- scorecard slots, filled only when merged: board-all -->
 <!-- scorecard:end -->
 
-- **It runs protocols we never wrote.** The chip had no program for 50 of sigrok's logic-level decoders. Fresh AI agents wrote a transmitter for each, and the decoders accepted 49. Over the full set they accepted 67 of 68.
+- **It runs protocols we never wrote.** The chip had no program for 50 of sigrok's logic-level decoders. Fresh AI agents wrote a transmitter for each, and the decoders accepted 49. Over the full set they accepted 67 of 68. A later round, [Round 5](stranger/ROUND5-RESULTS.md), gave all 68 to fresh agents: 65 of 68 passed every judge.
 - **The timing is proved, then measured.** A proof on the whole chip's design backs the timing claim. On an FPGA board, the measured spread was one clock wide.
 - **Real devices answered.** On the same board, an audio codec, an I²C target and a network stack each answered Chronium. A Mac took the board as a [USB keyboard](test/board/2026-12-10-usb-keyboard-mac-session/README.md).
 
