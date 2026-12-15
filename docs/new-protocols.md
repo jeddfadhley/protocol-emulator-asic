@@ -92,6 +92,24 @@ correctness proof (bounded solver checks and tests only):
 | [`uart_tx_min`](../sw/programs/uart_tx_min.pasm) | 5 | 6 | by hand, then checked by the tool |
 | [`irda_tx_min`](../sw/programs/irda_tx_min.pasm) | 7 | 8 | by hand, then checked by the tool |
 
+## SPI modes 1 to 3 and an I2C target
+
+The competition brief asks for SPI modes 0 to 3 and for both controller and target roles. `spi_master` covers mode 0 only, and no program made the chip an I²C target. Five programs close both gaps. They are firmware only and were written on 15 Dec 2026, after the counted runs. The counts on this page leave them out, and they live in `sw/programs/added/`.
+
+| Program | Instructions | What it does | Timing tool |
+|---|---|---|---|
+| [`spi_master_mode1`](../sw/programs/added/spi_master_mode1.pasm) | 7 | SPI controller, mode 1 | not flagged |
+| [`spi_master_mode2`](../sw/programs/added/spi_master_mode2.pasm) | 4 | SPI controller, mode 2: `spi_master` with SCK inverted | not flagged |
+| [`spi_master_mode3`](../sw/programs/added/spi_master_mode3.pasm) | 7 | SPI controller, mode 3: `spi_master_mode1` with SCK inverted | not flagged |
+| [`spi_device_modes`](../sw/programs/added/spi_device_modes.pasm) | 19 | SPI device in any mode. Y sets the phase, and the clock polarity needs no setting | flagged |
+| [`i2c_target`](../sw/programs/added/i2c_target.pasm) | 63 | I²C target with a 7-bit address. It ACKs, takes written bytes and answers reads from the TX FIFO | flagged |
+
+Each program runs on the Python model and on the RTL against a device or controller model. sigrok's decoder reads the same bytes from the pins ([`scenarios_brief.py`](../sw/pemu/scenarios_brief.py)). The controllers run at SCK of a quarter, an eighth and a sixteenth of the clock. The device runs at a sixteenth and a thirty-second. The I²C target answers at 100 and 400 kHz and never stretches the clock. The [spec audit](spec-audit.md#spi-controller-modes-1-to-3-added-programs) checks the pins against the W25Q128JV flash and the [I²C specification](spec-audit.md#i2c-target-added-program).
+
+The two flagged programs follow a clock from outside, so the bus decides when they act. `spi_device` and `i2c_master` are flagged too.
+
+The limits are in each program's header. A mode 1 or mode 3 controller reads a device that answers within 4 × (CLKDIV + 1) − 2 clocks, as `spi_master` does. The SPI device needs at least 8 clocks between clock edges. With CPHA 0 it drops the reply byte due after a frame's last byte, as `spi_device` does. None of the five ran in the gate-level runs or the end-to-end proof.
+
 ## The blind test: five protocols after the first freeze
 
 The competition's main question is flexibility: can the chip be

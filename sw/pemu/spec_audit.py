@@ -61,6 +61,7 @@ def program(name, proposed=False):
     return assemble_file(os.path.join(PROPOSED if proposed else PROGRAMS, name + ".pasm"))
 
 
+
 # ----- documents -------------------------------------------------------------------
 
 DOCS = {
@@ -1439,6 +1440,136 @@ _spi = [Limit("SCK frequency (0x03 read)", None, 50, "MHz", "W25Q128JV", "9.6 AC
         Limit("tCHDX (MOSI hold)", 2, None, "ns", "W25Q128JV", "9.6 AC Electrical Characteristics")]
 case("spi", "spi_master", "SCK = clock / 4", _spi)(lambda clock: spi_measure(clock, "spi_master"))
 case("spi", "spi_fast", "SCK = clock / 2", _spi)(lambda clock: spi_measure(clock, "spi_fast"))
+
+
+# =====================================================================================
+# SPI modes 1-3 (sw/programs/added: spi_master_mode1/2/3) against the same flash
+# =====================================================================================
+
+protocol("spi_modes", "SPI controller, modes 1 to 3 (added programs)", "W25Q128JV",
+         notes="Programs in sw/programs/added, written after the counted runs (not among the 72 "
+               "shipped programs). The W25Q128JV supports modes 0 and 3 only, so its limits are "
+               "the part's for mode 3; for modes 1 and 2 the same numbers are applied to the "
+               "edge that samples MOSI (the falling edge in mode 1 and 2, the rising edge in "
+               "mode 3), as a stand-in for a part in that mode. Times are whole clocks.")
+
+
+def spi_mode_measure(clock, mode):
+    from . import scenarios_brief as sb
+
+    async def scen(b):
+        got, dev, _ = await sb.spi_mode_run(b, mode, 0)
+        assert got == sb.REPLY and dev.received == sb.SENT
+    s = cached(f"spi_mode{mode}", scen)
+    # Only while CS is low, where the device listens: enabling the outputs
+    # moves SCK and MOSI together before CS falls (CPOL 0)
+    cs = [i for i, v in edges(s, sb.CS)]
+    s = s[cs[0]:cs[1] + 1]
+    cpol, cpha = mode >> 1, mode & 1
+    sample_rising = (cpol == 0) != (cpha == 1)
+    per = clk_periods(s, sb.SCK)
+    hi, lo = high_low(s, sb.SCK, burst_gap=8)
+    st, hd = setup_hold(s, sb.SCK, sb.MOSI, active=int(sample_rising))
+    ns = 1e9 / clock
+    return ("CLKDIV 0 (SCK = clock / 4), 8 bytes each way",
+            {"SCK frequency (0x03 read)": [clock / p / 1e6 for p in per if p < 16],
+             "SCK frequency (other)": [clock / p / 1e6 for p in per if p < 16],
+             "tCLH": [h * ns for h in hi], "tCLL": [l * ns for l in lo],
+             "tDVCH (MOSI set-up)": [x * ns for x in st], "tCHDX (MOSI hold)": [x * ns for x in hd]})
+
+
+for _m in (1, 2, 3):
+    case("spi_modes", f"spi_master_mode{_m}", f"mode {_m}, SCK = clock / 4", _spi)(
+        lambda clock, m=_m: spi_mode_measure(clock, m))
+
+
+# =====================================================================================
+# I2C target (sw/programs/added/i2c_target): the chip's own SDA edges
+# =====================================================================================
+
+protocol("i2c_target", "I2C target (added program)", "UM10204",
+         notes="Program in sw/programs/added, written after the counted runs (not among the 72 "
+               "shipped programs). A target drives only SDA (ACK bits and read data), so only "
+               "its SDA edges are measured; SCL comes from a controller model "
+               "(pemu.scenarios_brief.I2cController) run at the specification's minimum tLOW "
+               "(4.7 us, 1.3 us), the worst case for set-up. tVD;ACK is the time from SCL "
+               "falling to the chip's SDA change at the start of each acknowledge bit; tVD;DAT "
+               "the same for the other bits. The 300 ns row is the internal SDA hold UM10204 "
+               "asks of every device, which the program gives with a delay.")
+
+
+def _i2c_target_limits(mode):
+    sm = mode == "Sm"
+    T = "Table 11"
+    return [
+        Limit("tHD;DAT", 0, None, "us", "UM10204", T + " (I2C-bus devices)"),
+        Limit("internal SDA hold", 300, None, "ns", "UM10204",
+              T + ", table notes (a device must internally provide a hold time of at least 300 ns)"),
+        Limit("tVD;DAT", None, 3.45 if sm else 0.9, "us", "UM10204", T),
+        Limit("tVD;ACK", None, 3.45 if sm else 0.9, "us", "UM10204", T),
+        Limit("tSU;DAT", 250 if sm else 100, None, "ns", "UM10204", T),
+        Limit("SDA changes while SCL is high", 0, 0, "count", "UM10204",
+              "3.1.3 Data validity (SDA stable while SCL is HIGH)"),
+    ]
+
+
+def i2c_target_measure(s, sda, scl, clock):
+    """The chip's SDA edges (its output enable changed) against SCL."""
+    us = 1e6 / clock
+    out = {"tHD;DAT": [], "internal SDA hold": [], "tVD;DAT": [], "tVD;ACK": [], "tSU;DAT": [],
+           "SDA changes while SCL is high": [0]}
+    last_fall, n_fall, pending = None, 0, None
+    prev = s[0]
+    for i in range(1, len(s)):
+        v = s[i]
+        if v == prev:
+            continue
+        d_scl = ((v ^ prev) >> scl) & 1
+        d_sda = ((v ^ prev) >> sda) & 1
+        scl_now, sda_now = (v >> scl) & 1, (v >> sda) & 1
+        chip = ((v ^ prev) >> OE(sda)) & 1
+        if d_sda and scl_now and not d_scl:
+            if chip:
+                out["SDA changes while SCL is high"][0] += 1
+            elif sda_now == 0:
+                n_fall = -1                      # a START: the next fall ends it
+        if d_scl and scl_now and pending is not None:
+            out["tSU;DAT"].append((i - pending) * 1e9 / clock)
+            pending = None
+        if d_scl and not scl_now:
+            last_fall = i
+            n_fall += 1
+            pending = None
+        if chip and d_sda and not scl_now and last_fall is not None:
+            t = (i - last_fall) * us
+            out["tHD;DAT"].append(t)
+            out["internal SDA hold"].append(t * 1e3)
+            out["tVD;ACK" if n_fall % 9 == 8 else "tVD;DAT"].append(t)
+            pending = i
+        prev = v
+    return out
+
+
+def i2c_target_run(clock, mode):
+    from . import scenarios_brief as sb
+    low_us, high_us = (4.7, 5.3) if mode == "Sm" else (1.3, 1.2)
+    low, high = round(low_us * clock / 1e6), round(high_us * clock / 1e6)
+
+    async def scen(b):
+        sb.I2C_RATES["audit"] = (low, high)
+        try:
+            ctl, got, _ = await sb.i2c_target_run(b, "audit")
+        finally:
+            del sb.I2C_RATES["audit"]
+        assert [r["acks"] for r in ctl.results] == [[True] * 5, [True] * 3, [False], [True]], ctl.results
+    s = record(scen, clock)
+    return (f"CLKDIV 0; controller SCL low {low_us} us, high {high_us} us",
+            i2c_target_measure(s, sb.SDA, sb.SCL, clock))
+
+
+for _mode in ("Sm", "Fm"):
+    case("i2c_target", "i2c_target", f"{'Standard-mode 100 kHz' if _mode == 'Sm' else 'Fast-mode 400 kHz'}",
+         _i2c_target_limits(_mode))(lambda clock, m=_mode: i2c_target_run(clock, m))
 
 
 # =====================================================================================
