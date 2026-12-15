@@ -41,3 +41,15 @@ is a FAIL. In one 1 MiB run, every byte arrived correctly. But 4 stray bytes and
 
 The likely cause is glitches on that pin. This is likely, not proven. Nobody
 captured the pin during the run.
+
+## A firmware fix, not shipped
+
+[`uart_rx_stream`](../sw/programs/added/uart_rx_stream.md), 15 words, re-arms
+the start-bit wait at tick 77 and pushes the byte during the next frame's start
+delay. On the model it takes back-to-back frames up to 3.9% fast. On the RTL
+([`test/test_uart_stream_rtl.py`](../test/test_uart_stream_rtl.py)) it passed
+back to back at 3.0% fast and 4.0% slow, two stop bits at 2.5% fast, and lone
+bytes, with every clock equal to the model; the shipped `uart_rx` failed at
+3.0% fast there, as the model predicts. Its formal proof covers single frames
+only. It is an added program, not one of the 72.
+
