@@ -119,8 +119,8 @@ In simulation, reads from the host link took less time than they did on the boar
 | Board replay | How `send()` fed the engines | Decoded |
 |---|---|---|
 | [Round 6](../stranger/ROUND6-BOARD-RESULTS.md) | Word by word from the host | 19 of 37, one decoder only |
-| Round 7c | Word by word from the host | 21 of 37 |
-| Round 7d, a partial rerun | Word by word from the host | 27 of 37 |
+| [Round 7c](lab-2026-12-14.md#round-7c) | Word by word from the host | 21 of 37 |
+| [Round 7d](lab-2026-12-14.md#round-7d), a partial rerun | Word by word from the host | 27 of 37 |
 | [Round 8](../stranger/ROUND6B-RESULTS.md) | Packet RAM and DMA | 36 of 37 |
 
 I predicted 34 before Round 8 ran. A second, independent decoder agreed on every Round 8 result. The Round 8 count is never added to the earlier counts.
@@ -135,7 +135,7 @@ The [layout](v5-layout-notes.md#lock-layout-sign-off) fills a block of eight til
 
 <a id="what-is-claimed-and-how-it-is-checked"></a>
 
-Simulating the individual logic gates caught a pin falling low as reset ended. With delays through both gates and wires included, [181 of 181 chip tests passed](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48674232422) at the sign-off clock. The only reported timing violations involved reset or circuits that synchronise incoming signals. With gate delays alone, the tests also passed at 60 MHz and 66 MHz.
+Simulating the individual logic gates caught a pin falling low as reset ended. With delays through both gates and wires included, [181 of 181 chip tests passed](gl-slow66.md) at the sign-off clock and the typical corner. The only reported timing violations involved reset or circuits that synchronise incoming signals. With gate delays alone, the tests also passed at 60 MHz and 66 MHz.
 
 A separate proof showed that the layout read back from the final file [matches the RTL](layout-eq.md#evidence). That proof excludes memory contents.
 
@@ -172,6 +172,6 @@ Run these commands from the repository root in the [Codespace](https://codespace
 | 1. UART | `(cd sw && python3 hello_uart.py)` | `Hi` |
 | 2. Engine proof | `./reproduce.sh --only ni` | `PASS  both theorems proved (unbounded), 17/17` negative checks refuted |
 | 3. Clock comparison | `./reproduce.sh --only cosim -j4` | Pins match, 1,000 runs × 20,000 clocks in [CI](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48377560550) |
-| 4. Earlier Maple Bus judge, a decoder check | `python3 stranger/judge.py maple_bus` | `maple_bus: PASS  (29032 clocks, decoder maple_bus)` |
+| 4. Maple Bus judge, a decoder check on an earlier round’s program | `python3 stranger/judge.py maple_bus` | `maple_bus: PASS  (29032 clocks, decoder maple_bus)` |
 | 5. Decoders | `./reproduce.sh --only sigrok` | `PASS  28/28 checks pass` |
 | 6. UART timing | `(cd sw && python3 -m pemu.asm --timing programs/uart_tx.pasm)` | `not flagged (X = 7): data cannot move a pin write to another tick` |

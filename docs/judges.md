@@ -1,11 +1,13 @@
 # Submission summary
 
-Chronium is a programmable protocol chip, designed for fabrication on Tiny Tapeout. A protocol sets the rules for how devices exchange signals. A fixed circuit cannot learn a new protocol. With Chronium, you add a protocol by loading a short program over a connection called SPI. The chip has three small processors called engines. Each runs its own program and can draw data from shared memory without waiting for a computer.
+Chronium is a programmable protocol chip, designed for fabrication on Tiny Tapeout. A protocol sets the rules for how devices exchange signals. A fixed circuit cannot learn a new protocol. With Chronium, you add a protocol by loading a short program over a connection called SPI. The chip has three small processors called engines. Each runs its own program and can draw data from shared memory without waiting for the host computer.
 
 ![Block diagram: a host talks SPI to the chip; three engine slices, each with a program SRAM, an engine, a CRC unit and a line decoder, share the pins, a packet RAM with DMA and a multiply-accumulate unit](figures/v5-block-diagram.svg)
 *Three engines share the pins, a packet memory and a multiply unit. A host loads programs over SPI.*
 
-**What is new here.** Can Chronium handle protocols its designers never considered? In a blind test, AI agents new to the project wrote transmitters, programs that send signals. On the first attempt, **65 of 68** transmitters passed every check in simulation without help from the computer.
+Sections 1 to 4 follow the judging criteria in order.
+
+**What is new here.** In a blind test, AI agents new to the project wrote transmitters, programs that send signals, for 68 decoders nobody here chose. On the first attempt, **65 of 68** passed every check in simulation. The host computer did none of the protocol work.
 
 A late signal can make a device read the wrong bit. For some programs, a proof shows that changing the data cannot shift the timing. On an FPGA, a chip you can reconfigure, three protocols ran at once. While one engine switched protocols, the others kept sending data on schedule.
 
@@ -24,17 +26,17 @@ The table compares the results with predictions I published before each test.
 |---|---|---|---|
 | [Round 5](../stranger/ROUND5-RESULTS.md) | Transmitters for all 68 sigrok decoders | 65 of 68 | 50 |
 | [Receive test](../stranger/RECEIVE-RESULTS.md) | Receivers for 8 randomly chosen decoders | 8 of 8 | 3 |
-| [Different AI family](../stranger/XVENDOR-RESULTS.md) | Receivers in the larger of two phases | 29 of 30 | 17 |
+| [GPT, a different AI family](../stranger/XVENDOR-RESULTS.md) | Receivers for 30 decoders | 29 of 30 | 17 |
 | [Invented protocols](../stranger/INVENTED-RESULTS.md) | Programs for protocols invented for the test | Claude 27 of 30, GPT 23 of 30 | 21 and 19 |
 
-![A grid of 68 squares, one per sigrok logic decoder, in alphabetical order. 65 are filled: they passed every judge in Round 5 with no host help. spi and wiegand have dashed pink outlines: they passed on the model but failed on the RTL, whose bench skipped the reset strap. avr_pdi has a dashed lavender outline: it passed with host help, so it is not counted](figures/wu-round5-68.svg)
-*Round 5, one square per decoder. The three dashed squares failed one check or needed help from the computer.*
+![A grid of 68 squares, one per sigrok logic decoder, in alphabetical order. 65 are filled: they passed every judge in Round 5 with no host help. spi and wiegand have thick orange outlines and a cross: they passed on the model but failed on the RTL, whose test bench left one reset pin unset. avr_pdi has a thick cyan outline and a plus: it passed with host help, so it is not counted](figures/wu-round5-68.svg)
+*Round 5, one square per decoder. Orange squares failed on the chip design; the cyan one needed the host's help. The failing spi is a blind agent's program, not the shipped SPI program.*
 
 The [Maple Bus transmitter](../stranger/maple_bus-r5/handin.py) needed a checksum, a value that helps detect errors. Maple Bus calculates it by combining bytes with an operation called XOR. Chronium lacks that instruction, so the agent programmed the engine’s checksum unit to perform it. The decoder accepted the result.
 
 ## 2. Which protocols are demonstrated
 
-In simulation, programs for [64 real-world protocols](protocol-coverage.md) passed their tests, some with help from the computer. On a Basys 3 FPGA board, Chronium exchanged signals with real devices over all nine competition protocols. The [lab log](lab-2026-12-14.md) records failures alongside reruns.
+In simulation, programs for [64 real-world protocols](protocol-coverage.md) passed their tests on the chip design, some with help from the host. The chip ships programs for 27 of them; blind agents’ programs added the rest. On a Basys 3 FPGA board, Chronium exchanged signals with real devices over all nine competition protocols. The [lab log](lab-2026-12-14.md) records failures alongside reruns.
 
 | Protocol | Real device | Result |
 |---|---|---|
@@ -43,7 +45,7 @@ In simulation, programs for [64 real-world protocols](protocol-coverage.md) pass
 | I²C | SGTL5000 audio codec | The audio chip returned its ID and the values written to it. |
 | USB | A Mac | Chronium typed text as a low-speed keyboard. |
 | Ethernet | XIAO RP2040 running lwIP | The device answered all ten pings over logic wires. |
-| JTAG | ESP32 | Passed after the computer split its scans into shorter ones. |
+| JTAG | ESP32 | Passed after the host split its scans into shorter ones. |
 | SWD | RP2040 | Chronium read the port IDs on the first run. |
 | PS/2 | The board's keyboard bridge | FAIL under the original rule. A later rerun passed. |
 | CAN | Teensy and TI C2000 | Sending failed first, then passed. Receiving passed. |
@@ -51,11 +53,11 @@ In simulation, programs for [64 real-world protocols](protocol-coverage.md) pass
 ![A dark text-editor window holding the word Chronium in ASCII art, a drawing of a chip labelled CHRONIUM v5, IHP 130 nm, 0x5045, and two lines: Typed by Chronium, acting as a USB keyboard. Low speed USB, bit by bit, at 50 MHz. Hello, Mac!](media/board/usb-keyboard-mac-textedit.png) ![The bench: the Basys 3 FPGA board on a desk, wired through a breadboard to a USB-C plug with bare wires that goes into the Mac behind it](media/board/usb-keyboard-mac-poster.jpg)
 *What Chronium [typed into a Mac](media/board/usb-keyboard-mac.mp4) as a USB keyboard, and the bench. The board drives the USB data wires at low speed, 1.5 Mbit/s.*
 
-The board also replayed transmitters from earlier blind tests. Waiting on the computer, some ran out of data mid-message: in Round 7c, 21 of 37 decoded. Once the chip’s own memory fed the data, in [Round 8](../stranger/ROUND6B-RESULTS.md), 36 of 37 did.
+The board also replayed transmitters from earlier blind tests. Waiting on the host, some ran out of data mid-message: in Round 7c, 21 of 37 decoded. Once the chip’s own memory fed the data, in [Round 8](../stranger/ROUND6B-RESULTS.md) (recorded as Round 6B), 36 of 37 did.
 
 ## 3. What the architecture makes possible
 
-**It keeps time.** If a program takes a different path for each bit value, one path may take longer. The timing tool looks for programs where data cannot change which instructions run or how long they wait. The tool identified 17 of the 48 programs that send signals through the chip’s pins.
+**It keeps time.** If a program takes a different path for each bit value, one path may take longer. The timing tool looks for programs where data cannot change which instructions run or how long they wait. The tool identified 17 of the 48 programs that send signals through the chip’s pins as having fixed timing.
 
 ![Two panels, each sending the bytes 0x55 and 0x0F. Top, a transmitter that tests each bit and branches: its edges land up to 400 ns after the dashed tick lines, depending on the data. Bottom, the shipped Chronium transmitter: with the second byte 6 edges vanish and none moves. Both traces come from the chip's Python model, and the top program was written for this comparison, not shipped](figures/wu-claim.svg)
 *Above, a program that tests each bit before sending it delays some edges. Below, Chronium’s UART program: a different byte removes edges but moves none.*
@@ -65,9 +67,6 @@ In those programs, the instructions set the moments when a pin can change. The d
 **Three protocols at once.** On the board, one engine sent UART while another sent SPI. The third switched 20 times between I²C and WS2812, a protocol for LEDs. A separate board measured every UART byte and SPI clock period. Neither stream [shifted by a full clock cycle](../test/board/2026-12-14-lab/swap3/verdict.json).
 
 ## 4. How it was built and verified
-
-![Formal methods, constrained random testing and AI-assisted checks, all resting on the layout checks](figures/v5-verification-layers.svg)
-*Three kinds of checks, all resting on the layout checks.*
 
 ![Exploded view of the signed-off layout, drawn from the GDS: metal layers lifted apart above the cells and the four SRAM blocks](media/render/pemu-v5-pixel-exploded-hero-1280.png)
 *The signed-off layout, drawn from the final file: three engines and four memory blocks.*
@@ -93,10 +92,9 @@ The records below show how the agents checked each claim.
 - **PS/2 remains a FAIL.** The first counted run failed and the passing rerun fixed only one of two faults.
 - **Timing proof.** Each proof covers one program in one configuration. The timing tool that selects those programs has been tested but remains unproved.
 
-## 5. How AI was used
+<a id="5-how-ai-was-used"></a>
 
-![Who did what: the owner decides and runs the hardware, Claude writes the RTL, firmware, tests and docs, GPT wrote RTL and timing fixes, proof work, write-up text and blind-round hand-ins, tests and proofs check both, reviewer agents attack the claims, results are published with run IDs](figures/v5-who-did-what.svg)
-*Who did each part of the work, and which tests and proofs check the results.*
+## How AI was used
 
 I set the goals, made the design decisions, wrote the predictions and ran the board tests. The agents wrote all the code. The [AI usage page](ai-usage.md) lists their contributions, mistakes and the checks that caught them.
 
