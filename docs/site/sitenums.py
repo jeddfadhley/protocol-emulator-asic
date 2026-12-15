@@ -170,6 +170,14 @@ N = {
     "round7d-new": "18 of 26",
     "round7d-ran": "35",
     "round7d-run": "49287676525",
+    # Round 8 (stranger/ROUND6B-RESULTS.md, 15 Dec): the same 37 on the Basys 3, send() carried by packet RAM and DMA, both
+    # judges. Owner's prediction 34, range 30 to 36. Never added to rounds 6, 7c or 7d. Added for the 1,500-word trial write-up.
+    "round8": "36 of 37",
+    "round8-predicted": "34",
+    # Bring-up ladder on the Basys 3, 15 Dec, off-record (test/board/2026-12-15-bringup/README.md): first run + 10 repeats
+    # all passed; the 10-minute soak ran the ladder 168 times with 0 failures. Added for the 1,500-word trial write-up.
+    "bringup-pass": "11",
+    "bringup-soak": "168",
     # Round 6 (stranger/ROUND6-BOARD-RESULTS.md): the earlier attempts on a Basys 3, pins recorded by a logic analyser,
     # 10 Dec. Stand-in judge only: the second judge did not run, so no attempt is a PASS under the pre-registered rule.
     "round6": "19 of 37",
@@ -757,6 +765,10 @@ WRITEUP_NUM_CONTEXT = {
     "round7c": r"7c",
     "round7d": r"7d",
     "round7d-ran": r"7d|ran|Attempts",
+    "round8": r"replay|Round 8|transmitters",
+    "round8-predicted": r"predict",
+    "bringup-pass": r"ladder|bring-up|self-test",
+    "bringup-soak": r"soak",
     "receive-drawn": r"drawn|draw|receivers",
     "receive-pass": r"hand-ins|receivers|All \d+ passed",
     "receive-predicted": r"predicted",
