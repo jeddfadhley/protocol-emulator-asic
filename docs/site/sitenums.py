@@ -4,6 +4,8 @@ Each value is shown inside <span class="num" data-num="KEY">. Change a number he
 tools/selfcheck.py checks README.md against these values.
 Sources are the lock-candidate documents (README.md, docs/verification.md) unless noted.
 """
+import re
+
 from components import REPO
 
 RUNS = f"{REPO}/actions/runs/"
@@ -115,7 +117,8 @@ LIMITS = [
     "No silicon. The same RTL runs on a Basys 3 FPGA board. A XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. An SGTL5000 audio codec and an RP2040's I²C block have answered over I²C. A Raspberry Pi Pico's hardware SPI port exchanged data with it on 14 Dec: Chronium as device passed on its first run, and as controller it failed once and passed on the second rerun. A Mac enumerated the board as a low-speed USB keyboard and took the text it typed: two runs on one Mac, with the descriptors and key codes chosen by Python on that Mac. An lwIP network stack answered pings over two 3.3 V logic wires, with frames built by the host, not through an Ethernet transformer.",
     # Program qualification comes from the assembler. The ni-all run tests the qualifying set separately.
     "The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (17 of the 48 programs that drive pins), and 9 of those 17 are proved end to end. The other 8 results were inconclusive.",
-    "The blind transmitters were judged in simulation, apart from 37 rerun on an FPGA board. There both judges passed 21 of 37 in Round 7c and 27 of 37 in the partial rerun 7d, which ran 35. The agents could read the decoder source.",
+    # Numbers from N (round7c, round7d and their -new counts), filled in after N below.
+    "The blind transmitters were judged in simulation, apart from 37 rerun on an FPGA board. There both judges passed {round7c} in Round 7c, the result of record, and {round7d} in the partial rerun 7d, which ran {round7d-ran}. Of the 26 new targets among the 37, {round7c-new} passed in 7c and {round7d-new} in 7d. The agents could read the decoder source.",
     "Through SPI a register write takes about 220 clocks, too slow to feed the blind FlexRay attempt and test 1's LFAST attempt as written. A later LFAST attempt that makes no host reads passes on the RTL.",
     # Fix round 3 after judge round 8 (judge 2): 50 MHz is the guaranteed clock; what misses above it is said here, in Limits.
     "The guaranteed clock is 50 MHz. Under our own timing constraints, 60 MHz passes with 5 ns pads at a 50% duty cycle (+0.733 ns) and misses by 0.101 ns at the slow corner when the clock is high for 55% of the period (a local run, signoff/sta-60mhz-local.txt). 66 MHz passes with 4 ns pad delays and misses by up to 0.8 ns with 5 ns pads, on falling-edge-to-pad paths.",
@@ -444,7 +447,36 @@ N = {
     "bridge-window": "1,982 to 1,988 clocks",
     "bridge-us": "39.64 to 39.76 µs",
     "bridge-frames": "1,160",
+    # Ratios the pages state that are fixed by the keys above (asserts at the end of this file tie them together), so that
+    # every "X of Y" on a headline page is a value here (tools/check_numbers.py).
+    "blind-first-of68": "60 of 68",
+    "timing-fixed-of": "17 of 48",
+    "timing-flagged-of": "31 of 48",
+    "pad-neg-caught": "48 of 48",   # formal-pads run 48342880770: 48/48 counterexamples
+    "gl-zero-delay": "181 of 184",  # gds run 48342849016, zero-delay gate level, 3 skipped
+    "round6-shipped": "10 of 11",
+    "round7c-shipped": "9 of 11",
+    "reflex-late": "8 of 20,000",
+    "timing-writers-of-configs": "48 of 73",
+    "blind-new-of68": "50 of 68",
+    "round6-shown-of": "6 of 9",
+    "witness-fail-of": "4 of 13",   # 9-10 Dec board records (docs/writeup.md, "What the checks caught")   # docs/board-probe.md: program-memory writes, one clock later
+    # Board witness folders on main (test/board/README.md): python3 tools/check_witness.py --expect-at-least 73 reports
+    # "73 of 73 witnesses hold" (each recorded verdict, PASS or FAIL, recomputes from its raw data).
+    "witness-count": "73",
+    "witness-hold": "73 of 73",
+    # The nine protocols the brief names, each exchanging data with a real device on the Basys 3 (docs/lab-2026-12-14.md,
+    # the bench page, docs/writeup.md "The nine protocols in the brief").
+    "brief-board": "9 of 9",
+    # sw/tests/TIMING-ALL72-RESULTS.md: a pre-registered run gave each of the 73 configurations a checked timing class
+    # (tested, not proved); 6 were not driven far enough to judge.
+    "timing-classed": "73",
+    "timing-unexercised": "6",
+    "engines": "three",
 }
+N["enum-holes-of"] = f"{N['enum-holes']} of {N['enum-qualified']}"
+# The canonical limits carry N's board counts: {key} in a limit is N[key] ("{round7c-new}" is the first number of "12 of 26").
+LIMITS = [re.sub(r"\{([a-z0-9-]+)\}", lambda m: N[m[1]].split(" of ")[0] if m[1].endswith("-new") else N[m[1]], lim) for lim in LIMITS]
 
 
 def t(key, text=None):
@@ -502,7 +534,7 @@ WRITEUP_LEAD_SENTENCE_MAX = 25
 # TIMING_ABOVE is what misses above 50 MHz and goes in a limit column or the Limits list, never beside the claim.
 GL_SCOPE = "cell delays from the sign-off SDF, SRAM macros untimed, no wire (interconnect) delays, no setup/hold checks"
 TIMING_CLAIM = (f"The guaranteed clock is {N['run-clock']}: our own timing constraints pass there (worst setup slack {N['sdc-50-worst']} over every corner, pad delay and duty cycle). "
-                f"Gate-level simulation passes at {N['run-clock']} and at {N['signoff-clock']} on all three corners with {GL_SCOPE}: "
+                f"Gate-level simulation passes at {N['run-clock']}, {N['gl60-clock']} and {N['signoff-clock']} on all three corners with {GL_SCOPE}: "
                 f"it shows the logic is right with cell delays, not that the layout meets a clock speed; speed rests on the static timing.")
 TIMING_ABOVE = (f"Above {N['run-clock']} our own constraints can miss: at {N['signoff-clock']} they pass with 4 ns pad delays and miss by up to {N['sdc-66-miss']} with 5 ns pads (falling-edge-to-pad paths); "
                 f"at 60 MHz they pass with 5 ns pads at a 50% duty cycle ({N['sdc-60-tt10']}) and miss by {N['sdc-60-miss']} at the slow corner if the clock is high for 55% of the period.")
@@ -530,4 +562,160 @@ DESCRIPTION = (f"{STORY_SHORT} {STORY_LINE} {STORY_SENTENCE} {STORY_CONDITION} A
                f"{BLIND_TOTAL} of sigrok's logic-level decoders accept a transmitter written blind by a fresh AI agent "
                f"under the pre-registered rules ({N['blind-first']} of 68 at the first attempt), judged on the reference model; the 68th in one "
                f"labelled follow-up. Runs on a Basys 3 FPGA board; our own timing constraints pass at {N['run-clock']}; "
-               f"gate-level simulation with cell delays only passes at {N['run-clock']} and {N['signoff-clock']} on three corners.")
+               f"gate-level simulation with cell delays only passes at {N['run-clock']}, {N['gl60-clock']} and {N['signoff-clock']} on three corners.")
+
+# The derived ratios equal the counts they come from.
+assert N["blind-first-of68"] == f"{N['blind-first']} of 68"
+assert N["timing-fixed-of"] == f"{N['timing-fixed']} of {N['timing-writers']}"
+assert N["timing-flagged-of"] == f"{N['timing-flagged']} of {N['timing-writers']}"
+assert int(N["timing-fixed"]) + int(N["timing-flagged"]) == int(N["timing-writers"])
+assert N["pad-neg-caught"] == f"{N['pad-neg']} of {N['pad-neg']}"
+assert N["round6-shipped"] == f"{int(N['round6'].split()[0]) - int(N['round6-new'].split()[0])} of 11"
+assert N["round7c-shipped"] == f"{int(N['round7c'].split()[0]) - int(N['round7c-new'].split()[0])} of 11"
+assert N["timing-writers-of-configs"] == f"{N['timing-writers']} of {N['timing-configs']}"
+assert N["blind-new-of68"] == f"{N['blind-new-count']} of 68"
+assert N["round6-shown-of"] == f"{N['round6-shown']} of {N['round6-unexpected']}"
+assert N["witness-fail-of"] == f"{N['witness-recorded-fail']} of {N['witness-folders']}"
+assert N["witness-hold"] == f"{N['witness-count']} of {N['witness-count']}"
+assert int(N["timing-classed"]) == int(N["timing-configs"])
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Where each headline number comes from, and what it counts. Every number README.md, docs/writeup.md, docs/judges.md
+# and the site's landing and judges pages state as a headline has an entry; tools/check_numbers.py fails if one is
+# missing, if a source path does not exist, or if a page states a ratio that is not a value of N.
+# A source is a repository path (a results file or a witness folder) or "run NNN" (a GitHub Actions run of this
+# repository). The basis says what is counted, over what, and where.
+SOURCES = {
+    # Blind transmitters (stranger/README.md rules; stranger/SWEEP.md fixes the 68 and the 18 already shipped).
+    "blind-new-pass": (["stranger/ROUND3-RESULTS.md", "stranger/ROUND4-RESULTS.md", "stranger/SWEEP.md", "run 48389448499"],
+                       "sigrok decoders the chip had no program for (50 of the 68 logic-level decoders) that accepted a transmitter "
+                       "written by a fresh AI agent; Python model, after retries, counted under the rules fixed before Round 3"),
+    "blind-new-count": (["stranger/SWEEP.md"], "sigrok's 68 logic-level decoders less the 18 the chip already had a program for"),
+    "blind-new": (["stranger/SWEEP.md"], "the 50 new targets split into protocols and the 7 pre-registered measurement decoders"),
+    "blind-counted": (["stranger/ROUND3-RESULTS.md", "stranger/ROUND4-RESULTS.md", "run 48389448499"],
+                      "all 68 sigrok logic-level decoders; Python model; 60 at the first attempt plus 7 second attempts in Round 4; "
+                      "ir_irmp's follow-up pass not counted"),
+    "blind-total": (["stranger/ROUND4-RESULTS.md"], "as blind-counted (HEADLINE_MODE strict)"),
+    "blind-first": (["stranger/ROUND3-RESULTS.md", "run 48380874842"], "first attempts that passed, cumulative over tests 1 and 2, the sweep and Round 3"),
+    "blind-first-of68": (["stranger/ROUND3-RESULTS.md"], "blind-first over all 68 decoders"),
+    "blind-split": (["stranger/SWEEP.md"], "the 68 decoders by kind"),
+    "rtl-all68": (["stranger/RTL-SPI-ALL-RESULTS.md", "run 48439202059"],
+                  "all 68 attempts (the uncounted follow-up included) rerun on the frozen RTL with every host access over SPI; decoded by sigrok"),
+    "rtl-new-pass": (["stranger/RTL-SPI-ALL-RESULTS.md", "run 48439202059"], "new targets that passed on the model (counted) and on the RTL"),
+    "round6": (["stranger/ROUND6-BOARD-RESULTS.md"], "the 37 attempts the analyser could capture, on a Basys 3, Round 6, stand-in judge only (no PASS under the rule)"),
+    "round6-new": (["stranger/ROUND6-BOARD-RESULTS.md"], "round6 counted over the 26 new targets among the 37"),
+    "round6-shipped": (["stranger/ROUND6-BOARD-RESULTS.md"], "round6 counted over the 11 already-shipped decoders among the 37"),
+    "round7c-shipped": (["docs/lab-2026-12-14.md"], "round7c counted over the 11 already-shipped decoders among the 37"),
+    "round7c": (["docs/lab-2026-12-14.md", "run 49268770868"], "the same 37 on the Basys 3, Round 7c (first complete run, result of record), both judges"),
+    "round7c-new": (["docs/lab-2026-12-14.md", "run 49268770868"], "round7c counted over the 26 new targets among the 37 (ir_irmp-r4 included)"),
+    "round7d": (["docs/lab-2026-12-14.md", "run 49287676525"], "partial rerun 7d with the inputs grounded, both judges; 35 run, i2c and wiegand carried from 7c"),
+    "round7d-new": (["docs/lab-2026-12-14.md", "run 49287676525"], "round7d counted over the 26 new targets"),
+    "receive-pass": (["stranger/RECEIVE-RESULTS.md", "run 48807536113"],
+                     "first hand-ins of the 8 drawn receive decoders that decoded the hidden signal; judged in simulation, on the model and the RTL"),
+    "receive-drawn": (["stranger/RECEIVE-PREREG.md", "stranger/RECEIVE-RESULTS.md"], "decoders drawn by drand quicknet 34706812"),
+    # Programs and protocols.
+    "programs": (["sw/programs", "docs/new-protocols.md"], ".pasm files in sw/programs: 68 full programs and 4 superoptimiser variants"),
+    "protocols": (["docs/new-protocols.md"], "distinct protocols the shipped programs implement"),
+    "usb-dev": (["sw/programs/usb_ls_dev.pasm"], "assembled instruction words"),
+    "usb-hid": (["sw/programs/usb_ls_hid.pasm"], "assembled instruction words"),
+    "eth-tx-fcs": (["sw/programs/eth_tx_fcs.pasm"], "assembled instruction words"),
+    "eth-rx-line": (["sw/programs/eth_rx_line.pasm"], "assembled instruction words"),
+    "usb-status": (["test/board/2026-12-10-usb-keyboard-mac-session/README.md"], "what the USB device programs have shown, in simulation and from the board"),
+    # Timing.
+    "timing-writers": (["docs/timing-table.md"], "shipped program configurations that write a pin (73 less the 25 that write none)"),
+    "timing-fixed": (["docs/timing-table.md"], "configurations the assembler's timing tool does not flag (tested, not proved)"),
+    "timing-flagged": (["docs/timing-table.md"], "pin-writing configurations the timing tool flags"),
+    "timing-fixed-of": (["docs/timing-table.md"], "timing-fixed over timing-writers"),
+    "timing-flagged-of": (["docs/timing-table.md"], "timing-flagged over timing-writers"),
+    "timing-classed": (["sw/tests/TIMING-ALL72-RESULTS.md", "sw/tests/TIMING-ALL72.md"],
+                       "configurations given a checked timing class by the pre-registered run (model, bounded data values; tested, not proved)"),
+    "timing-unexercised": (["sw/tests/TIMING-ALL72-RESULTS.md"], "configurations that run did not drive far enough to judge"),
+    "pad-outputs": (["formal/ni_pad.sh", "run 48342880770"], "protocol output pins the whole-chip pad proof covers"),
+    "pad-neg-caught": (["formal/ni_pad_sanity.sh", "run 48342880770"], "deliberately broken proof versions that fail, as they must"),
+    "ni-all-pass": (["run 48915501079"], "qualifying programs proved end to end (9 PASS, 8 UNKNOWN, 0 FAIL)"),
+    "ni-all-run": (["run 48915501079"], "the ni-all counted run"),
+    "ni-all-unknown": (["run 48915501079"], "qualifying programs whose end-to-end proof hit a depth or time limit"),
+    "enum-holes": (["docs/timing-soundness.md", "docs/media/overnight-2026-12-11/summary.json"], "tool-approved variants whose timing the data changed"),
+    "enum-qualified": (["docs/timing-soundness.md", "docs/media/overnight-2026-12-11/summary.json"], "variants the tool approved, six instruction sets"),
+    "enum-incomplete": (["docs/timing-soundness.md"], "variants the tool could not finish (counted as not qualified)"),
+    "enum-holes-of": (["docs/timing-soundness.md"], "enum-holes over enum-qualified"),
+    # Gates, layout and clock.
+    "gl-timed-count": (["run 48388480514"], "chip tests with cell delays at 50 MHz, per corner (slow, typical, fast); 3 long BERT tests left out"),
+    "gl60-count": (["docs/gl-slow66.md", "run 48647611197"], "chip tests with cell delays at 60 MHz, each of three corners (later test list)"),
+    "gl60-clock": (["run 48647611197"], "the clock of that run (CLK_NS 16.667)"),
+    "gl-timed-66-count": (["docs/signoff-extra.md", "run 48442610619"], "chip tests with cell delays at 66 MHz (CLK_NS 15.15), each of three corners"),
+    "glw-count": (["docs/gl-slow66.md", "run 48674232422"], "chip tests with wire delays and setup/hold checks, typical corner, 50 MHz"),
+    "gl-zero-delay": (["run 48342849016"], "zero-delay gate-level chip tests in the sign-off run, 3 skipped"),
+    "run-clock": (["docs/signoff-extra.md", "run 48443093657"], "the guaranteed clock: every setup check passes under our own constraints"),
+    "signoff-clock": (["run 48342849016"], "the clock the layout passes the template STA at (generic I/O constraints, one RC corner)"),
+    "signoff-slack": (["run 48342849016"], "worst setup slack, slow corner, template STA"),
+    "tile": (["info.yaml", "run 48342849016"], "Tiny Tapeout tiles the layout fills"),
+    "area-util": (["run 48342849016"], "placed cells, SRAM macros included, as a share of the core area"),
+    "eq-points": (["run 48392034294"], "sequential equivalence comparison points, routed netlist against the RTL"),
+    "isa-run": (["formal/isa.sh", "run 48385506852"], "ISA conformance proof run"),
+    "lockstep-ci": (["run 48377560550"], "RTL against the model every clock in each CI run"),
+    "long-clocks": (["run 48377560550"], "random clocks in the long lockstep run"),
+    # Board.
+    "brief-board": (["docs/lab-2026-12-14.md", "test/board/README.md"],
+                    "protocols the competition brief names that exchanged data with a real device from the Basys 3 FPGA board"),
+    "witness-count": (["test/board/README.md", "tools/check_witness.py"], "board witness folders on main, PASS and FAIL both kept"),
+    "witness-hold": (["tools/check_witness.py"], "witness folders whose recorded verdict recomputes from the raw data"),
+    "bridge-board": (["docs/bridge.md", "docs/board-probe.md"], "DMX-to-WS2812 frames timed by the probe on the board"),
+    "soak2-bert-bits": (["docs/board-soak-2026-12-11.md", "docs/media/overnight-2026-12-11/summary.json"], "loopback bits in the second overnight soak"),
+    "soak2-bert-errors": (["docs/board-soak-2026-12-11.md"], "bit errors in those bits"),
+    "engines": (["src/pe_core.v", "test/test_cosim.py"], "engines on the chip; tests run all three at once"),
+}
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The scorecard: five numbers at the top of the README, docs/judges.md, the landing page and the judges page.
+# tools/check_numbers.py --write regenerates the README and docs/judges.md blocks from this list; the site renders it
+# (front.scorecard_html). Each entry: the big number (an N key), a short head, one sentence, its basis (what is counted,
+# over what) and the link to the evidence. "slots" name unmerged branches whose results will update the entry once merged;
+# a slot is never shown on a page and states no result.
+SCORECARD = [
+    dict(key="blind-new-pass", head="New protocols",
+         say=f"Fresh AI agents wrote transmitters for {N['blind-new-count']} sigrok decoders the chip had no program for. "
+             f"The decoders accepted {N['blind-new-pass'].split()[0]}.",
+         basis=f"On the Python model, after retries, under rules fixed in advance. {N['rtl-new-pass'].split()[0]} also pass on the RTL.",
+         link="docs/verification.md#blind-tests-rounds-and-counts", slots=["stranger-round5", "stranger-xvendor"]),
+    dict(key="blind-counted", head="Catalogue coverage",
+         say=f"Of sigrok's 68 logic-level decoders, {N['blind-counted'].split()[0]} accepted a transmitter written blind.",
+         basis=f"On the Python model. {N['blind-first']} passed at the first attempt. The 68th passed only after a rig fix and is not counted.",
+         link="docs/verification.md#blind-tests-rounds-and-counts", slots=["stranger-round5"]),
+    dict(key="programs", head="Programs shipped", big=f"{N['programs']} programs",
+         say=f"The firmware covers {N['protocols']} protocols. Each protocol is a program, not a circuit.",
+         basis=f"Files in sw/programs: {N['programs-gl']} full programs and 4 machine-shortened variants. {N['timing-writers']} of them drive pins.",
+         link="docs/new-protocols.md#every-program-with-its-size", slots=[]),
+    dict(key="brief-board", head="Real devices",
+         say="On an FPGA board, Chronium exchanged data with real devices over all nine protocols in the brief.",
+         basis=f"An FPGA, not the chip. Board runs are kept in {N['witness-count']} witness folders, FAILs included, and a script rechecks each folder.",
+         link="docs/lab-2026-12-14.md", slots=["can-chosen", "swap3", "board-all"]),
+    dict(key="timing-fixed-of", head="Timing guarantee",
+         say=f"For {N['timing-fixed']} of the {N['timing-writers']} shipped programs that drive pins, d" + CLAIM_ONE[1:],
+         basis=("A solver proves the hardware rule at the pads. A tested, unproved tool decides which programs qualify. "
+                f"A declared run tested a timing class for every shipped program, and {N['timing-unexercised']} could not be fully exercised."),
+         link="docs/timing-table.md", slots=[]),
+]
+SCORECARD_SLOTS = {  # branch -> what it may change once merged (no result is stated until then)
+    "stranger-round5": "a second blind round over all 68 decoders",
+    "stranger-xvendor": "a blind round written by another vendor's agents",
+    "can-chosen": "CAN frames chosen in advance, on the board",
+    "swap3": "protocol swaps on the board",
+    "board-all": "every shipped program on the board",
+}
+for _e in SCORECARD:
+    _e.setdefault("big", N[_e["key"]])
+    assert _e["key"] in SOURCES, _e["key"]
+    assert all(s in SCORECARD_SLOTS for s in _e["slots"]), _e["slots"]
+    assert len(_e["say"].split()) <= 25 and len(_e["basis"].split()) <= 40, _e["key"]
+
+
+def scorecard_md(repo_root_rel=""):
+    """The scorecard as markdown, for README.md ("") and docs/judges.md ("../"). Generated: do not edit by hand."""
+    rows = ["| | Result | Basis |", "|---|---|---|"]
+    for e in SCORECARD:
+        rows.append(f"| **{e['big']}** | {e['head']}. {e['say']} | {e['basis']} [Evidence]({repo_root_rel}{e['link']}) |")
+    slots = sorted({s for e in SCORECARD for s in e["slots"]})
+    return ("<!-- scorecard: generated from docs/site/sitenums.py SCORECARD by tools/check_numbers.py --write; do not edit -->\n"
+            + "\n".join(rows) + "\n"
+            + f"<!-- scorecard slots, filled only when merged: {', '.join(slots)} -->")

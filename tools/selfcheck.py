@@ -11,11 +11,13 @@
 4. Superseded numbers do not appear on any public page.
 5. No merge-conflict markers (<<<<<<<, =======, >>>>>>> at line start) in any tracked file.
 6. Every tracked .js file passes `node --check`.
-7. Commit links on public pages point at commits in this branch's history.
+7. Commit links on public pages point at commits in this branch's history, or on a pushed branch (a record not yet on main).
 8. docs/board-soak.md's counts equal the sitenums soak-* keys, and docs/verification.md links it.
 9. The write-up stays short: at most WRITEUP_PROSE_MAX words of prose (tables, captions, code, headings and pictures
    are not counted), and in its opening (everything above the first "## " heading, the first figure's caption
    included) no sentence over WRITEUP_LEAD_SENTENCE_MAX words, no parenthesis and no semicolon.
+10. tools/check_numbers.py: the scorecard is current, every headline number has a source and basis in sitenums.SOURCES,
+   and every ratio on the README, write-up, judges page and the site's landing and judges pages is a sitenums value.
 """
 import re
 import sys
@@ -118,8 +120,9 @@ WRITEUP_NUMS = [
     (r"\| RTL through the SPI pins \| (\d+) \| \d+ \| \d+ \|", "rtl-new-decoded", lambda v: v.split()[0]),
     (r"\| RTL through the SPI pins \| \d+ \| (\d+) \| \d+ \|", "blind-shipped", None),
     (r"\| RTL through the SPI pins \| \d+ \| \d+ \| (\d+) \|", "rtl-all68", lambda v: v.split(" of ")[0]),
-    (r"\| FPGA board, one judge, \d+ run \| (\d+ of \d+) \|", "round6-new", None),
-    (r"\| FPGA board, one judge, \d+ run \| [^|]+\| [^|]+\| (\d+ of \d+) \|", "round6", None),
+    (r"\| FPGA board, both judges, Round 7c \| (\d+ of \d+) \|", "round7c-new", None),
+    (r"\| FPGA board, both judges, Round 7c \| [^|]+\| (\d+ of \d+) \|", "round7c-shipped", None),
+    (r"\| FPGA board, both judges, Round 7c \| [^|]+\| [^|]+\| (\d+ of \d+) \|", "round7c", None),
     (r"\| New (\d+) \| Rewritten \d+ \|", "blind-new-count", None),
     (r"\| New \d+ \| Rewritten (\d+) \|", "blind-shipped", None),
     (r"The (\d+) new RTL successes include `ir_irmp`", "rtl-new-decoded", lambda v: v.split()[0]),
@@ -127,7 +130,7 @@ WRITEUP_NUMS = [
     (r"\| All (\d+) \|", "blind-counted", lambda v: v.split()[-1]),
     (r"tool passed ([\d,]+) variants", "enum-qualified", None),
     (r"left ([\d,]+) unfinished", "enum-incomplete", None),
-    (r"\[(\d+ of \d+) do\]", "gl60-count", None),
+    (r"MHz\]\([^)]*\), (\d+ of \d+) do\.", "gl60-count", None),
     (r"\[(\d+) violations\]", "glw-violations", None),
     (r"Of the (\d+) left", "mutate-survivors", None),
     (r"\[(\d+) change no output", "mutate-equivalent", None),
@@ -445,8 +448,11 @@ def main():
             continue
         for sha in set(re.findall(r"protocol-emulator-asic/(?:blob|tree|commit)/([0-9a-f]{7,40})", p.read_text())):
             r = subprocess.run(["git", "merge-base", "--is-ancestor", sha, "HEAD"], cwd=ROOT, capture_output=True)
-            if r.returncode:
-                bad.append(f"{rel}: commit {sha} is not in this branch's history")
+            # A permalink into a record kept on a pushed branch (a pre-registration not yet on main) is also stable.
+            pushed = r.returncode and subprocess.run(["git", "branch", "-r", "--contains", sha], cwd=ROOT,
+                                                     capture_output=True, text=True).stdout.strip()
+            if r.returncode and not pushed:
+                bad.append(f"{rel}: commit {sha} is not in this branch's history or on a pushed branch")
     for rel in PUBLIC + ["info.yaml", "docs/playground/template.html"]:
         if rel == "docs/writeup.md" or not (ROOT / rel).exists() or rel.endswith("selfcheck.py"):
             continue
@@ -506,6 +512,8 @@ def main():
     if "configurations" in hero:
         bad.append('front.py hero(): says "configurations"; the landing page and the write-up say "programs"')
     check_writeup(bad)
+    import check_numbers  # the scorecard, the sources and every ratio on the headline pages (tools/check_numbers.py)
+    check_numbers.check(bad)
     check_power(bad)
     check_soak(bad)
     check_chip3d(bad)

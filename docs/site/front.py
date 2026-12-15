@@ -11,7 +11,7 @@ from html import escape
 from components import REPO, REV, draw_results, maple, maple_figure, playground, source
 from results import signatures
 from scrolly import scrolly
-from sitenums import COUNT_ENUM, COUNT_GL60, COUNT_GLWIRES, COUNT_SOAK2, SOAK2_LIMIT, LANDING_CONDITION, WHO_AGENTS, WHO_HAD, CLAIM_HOST, CLAIM_ONE, CLAIM_SCOPE, COUNT_DECODERS, COUNT_MUTATION, COUNT_TESTS, LANDING_IS, QUALIFYING, STORY_CLAIM, BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, COVERED_SENTENCE, LIMITS, MEASUREMENT, N, STORY_CONDITION, LANDING_WHAT, STORY_LINE, STORY_SENTENCE, STORY_SHORT, IR_SUMMARY, TIMING_ABOVE, TIMING_CLAIM, run, t
+from sitenums import SCORECARD, COUNT_ENUM, COUNT_GL60, COUNT_GLWIRES, COUNT_SOAK2, SOAK2_LIMIT, LANDING_CONDITION, WHO_AGENTS, WHO_HAD, CLAIM_HOST, CLAIM_ONE, CLAIM_SCOPE, COUNT_DECODERS, COUNT_MUTATION, COUNT_TESTS, LANDING_IS, QUALIFYING, STORY_CLAIM, BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, COVERED_SENTENCE, LIMITS, MEASUREMENT, N, STORY_CONDITION, LANDING_WHAT, STORY_LINE, STORY_SENTENCE, STORY_SHORT, IR_SUMMARY, TIMING_ABOVE, TIMING_CLAIM, run, t
 
 bridge_source = source  # the bridge is on the lock commit
 
@@ -67,6 +67,15 @@ def stat(big, say, sub=""):
     """The site's one stat block: a big number or statement in the pixel font, an optional sub-line, its explanation in
     the sans under it."""
     return f'<div class="stat"><p class="big">{big}</p>' + (f'<p class="stat-sub">{sub}</p>' if sub else '') + f'<p class="say">{say}</p></div>'
+
+
+def scorecard_html():
+    """The five-number scorecard (sitenums.SCORECARD), the same block on the landing and judges pages and, as markdown,
+    in README.md and docs/judges.md. Each number keeps its basis in the muted line under it."""
+    items = "".join(f'<div class="stat"><p class="lab">{escape(e["head"])}</p><p class="big">{t(e["key"], e["big"])}</p>'
+                    f'<p class="say">{escape(e["say"])}</p><p class="basis">{escape(e["basis"])} '
+                    f'<a href="{REPO}/blob/{REV}/{e["link"]}">Evidence →</a></p></div>' for e in SCORECARD)
+    return f'<section class="scoreline scorecard" id="scorecard" aria-label="Scorecard">{items}</section>'
 
 
 def next_page(url, label):
@@ -155,7 +164,7 @@ def landing():
                  'if(m[h])location.replace(m[h]);})();</script>')
     # Owner's site review (10 Dec): the interactive timing figure repeated the hero figure and is gone from this page.
     # It lives in the playground, one button away.
-    return redirects + hero() + stats() + protocol_row()
+    return redirects + hero() + scorecard_html() + stats() + protocol_row()
 
 
 # ---------------------------------------------------------------- scope figures (lab session, 10 Dec)
@@ -724,7 +733,7 @@ def judges_page():
         ("New decoder targets", N["blind-new-pass"],
          f"After retries, sigrok accepted these new transmitters on the Python model. The targets span {N['blind-new']}.",
          f"Fresh AI agents could inspect each decoder and run the judge. {t('rtl-new-pass')} passed both model and RTL. "
-         f"On the FPGA board both judges passed {t('round7c-new')} in Round 7c, and {t('round7d-new')} in a partial rerun.",
+         f"On the FPGA board both judges passed {t('round7c-new')} new targets in Round 7c, the result of record, and {t('round7d-new')} in the partial rerun 7d.",
          "Simulated", "results.html"),
         ("Protocols demonstrated", f"{N['protocols']} protocols",
          "The firmware covers all nine named protocols, including both SPI roles, low-speed USB and 10 Mbit/s Ethernet.",
@@ -734,21 +743,21 @@ def judges_page():
          "A new transmitter computes the Dreamcast controller checksum with the CRC unit. The instruction set has no XOR.",
          "Setting the polynomial to x⁸ + 1 gives the XOR of the bytes. The decoder recovered all 24 payload bytes.",
          "Simulated", "results.html#maple-bus"),
-        ("Concurrent protocols", "Two engines",
-         "One engine receives DMX512 lighting data while another drives a WS2812 LED strip. The host stays idle after setup.",
-         f"The probe measured timing for {t('bridge-board')} frames. The predicted window needed a one-clock correction. The probe did not decode the LED data.",
+        ("Concurrent protocols", "Three engines",
+         "The engines run their own programs at once. On the board, one received DMX512 while another drove WS2812 LEDs.",
+         f"The host stayed idle after setup. The probe measured timing for {t('bridge-board')} frames. The predicted window needed a one-clock correction. The probe did not decode the LED data.",
          "On the board", "writeup.html#two-protocols-at-once"),
         ("Verification approach", f"{N['pad-outputs']} outputs",
          "With fixed branches and waits, changing data cannot shift edge times on any protocol output.",
          f"The assembler qualifies {t('timing-fixed')} of the {t('timing-writers')} programs that drive pins. "
          f"Separate {run('ni-all-run', 'end-to-end proofs')} succeeded for {t('ni-all-pass')}. The other {t('ni-all-unknown')} were inconclusive.",
          "Proved", "verification.html#timing-proof"),
-        ("Verification: the timing tool", f"{N['enum-holes']} of {N['enum-qualified']}",
+        ("Verification: the timing tool", N["enum-holes-of"],
          "A bounded search found zero cases where data shifted an edge in a program the tool approved.",
          f"The tool left {t('enum-incomplete')} variants unfinished. Those were excluded from the approved set. The tool itself remains unproved.",
          "Simulated", "verification.html#tool-tests"),
         ("Gate-level simulation", N["gl60-count"],
-         f"The chip tests pass on the routed gates at {N['gl60-clock']}, at the slow, typical and fast corners.",
+         f"Chip tests pass on the routed gates at {N['gl60-clock'].split()[0]} and {N['signoff-clock']}, at the slow, typical and fast corners.",
          f"Cell delays, memories untimed. With wire delays added, {t('glw-count')} pass at {t('run-clock')}, typical corner. Speed rests on static timing.",
          "Simulated", "verification.html#timed-gates"),
         ("A passing layout", "0 errors",
@@ -778,7 +787,7 @@ def judges_page():
         out += (f'<li><span class="lab">{what}</span><b class="big">{big}</b><p class="say">{say}</p>'
                 + (f'<p class="caveat">{caveat}</p>' if caveat else '')
                 + f'<p class="rc-foot"><span class="rc-badge chip-{chip[status]}">{status}</span><a href="{link}" aria-label="Evidence for {escape(what)}">Evidence →</a></p></li>')
-    grid = f'<ol class="rounds crit">{out}</ol>'
+    grid = scorecard_html() + f'<ol class="rounds crit">{out}</ol>'
     return doc("For judges", f'The <a href="{POST}">competition</a> puts flexibility first. Can new firmware add a protocol to the same chip? <a href="writeup.html">Read the write-up →</a>',
                "", [], grid, next_page("writeup.html", "the write-up"))
 

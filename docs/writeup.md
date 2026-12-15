@@ -91,7 +91,7 @@ The 50 new targets comprised 43 protocols and 7 measurement decoders. Agents rew
 
 A Dreamcast controller’s [Maple Bus frame](https://jeddfadhley.github.io/protocol-emulator-asic/results.html#maple-bus) ends with the XOR of its bytes. Chronium has no XOR instruction. The agent set the CRC polynomial to x⁸ + 1. The CRC unit then computed XOR.
 
-![A fresh AI agent writes a transmitter using the manual, examples and decoder source. Sigrok decodes 67 of 68 on the model and 65 on the RTL. One judge decodes 19 of 37 on the board in Round 6.](figures/wu-blind-flow.svg)
+![A fresh AI agent writes a transmitter using the manual, examples and decoder source. Sigrok decodes 67 of 68 on the model and 65 on the RTL. Both judges pass 21 of 37 on the board in Round 7c.](figures/wu-blind-flow.svg)
 
 *RTL means the Verilog design. The analyser could capture 37 transmitters.*
 
@@ -100,7 +100,7 @@ A Dreamcast controller’s [Maple Bus frame](https://jeddfadhley.github.io/proto
 | Python model, first attempt | 42 | 18 | 60 |
 | Python model, after retries | 49 | 18 | 67 |
 | RTL through the SPI pins | 47 | 18 | 65 |
-| FPGA board, one judge, 37 run | 9 of 26 | 10 of 11 | 19 of 37 |
+| FPGA board, both judges, Round 7c | 12 of 26 | 9 of 11 | 21 of 37 |
 
 I [excluded five passes](verification.md#blind-tests-rounds-and-counts) after agents read shared files. Fresh agents redid those and two unsuccessful attempts. Two passes used host help. Two used slower clocks.
 
@@ -114,7 +114,7 @@ In Round 6 the FPGA board ran 37 unchanged transmitters against a prediction of 
 | [7c](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/lab-2026-12-14.md#round-7c) | 1 ms | 37 | Both | 21/37 | `counter`, `spdif`, `stepper_motor` |
 | [7d](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/lab-2026-12-14.md#round-7d) | 1 ms | 35 | Both | 27/37 | `counter`, `stepper_motor` |
 
-Claude’s bench instructions omitted the input grounds in 7c. I grounded the inputs for the partial rerun in 7d. I did not rerun `i2c` or `wiegand`. All six failures in 7d [matched the prediction](https://github.com/jeddfadhley/protocol-emulator-asic/blob/round7-board/stranger/ROUND7-BOARD.md#prediction).
+Claude’s bench instructions omitted the input grounds in 7c. I grounded the inputs for the partial rerun in 7d. I did not rerun `i2c` or `wiegand`. All six failures in 7d [matched the prediction](https://github.com/jeddfadhley/protocol-emulator-asic/blob/a8853688/stranger/ROUND7-BOARD.md#prediction).
 
 I [published receiver rules](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/RECEIVE-PREREG.md) before a random draw of 8 protocols. [All 8 first hand-ins](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/RECEIVE-RESULTS.md) exactly decoded a hidden, timing-varied signal on the model and [RTL](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48807536113). I predicted 3.
 
@@ -168,7 +168,7 @@ A scope can catch a late edge. It can’t try every message.
 | One engine's instructions follow the manual | [Proved](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48385506852) tick by tick, for any instruction word. Host accesses, tick scheduling and the shared core are outside the proof |
 | The RTL core equals the Python model | [Equal on every clock](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48377560550) of 20 million random clocks. The bench bypasses SPI, and both were written from one spec |
 | The gates and the layout equal the RTL | [Equal](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48392034294) at 2,813 comparison points. The GDS layout [matches the gates](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48418705299) |
-| The gates work with delays | Chip tests with cell delays, memories untimed, long bit-error tests excluded. At 50 MHz, [178 of 178](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48388480514) pass at three corners. Later runs have 3 more tests. At 60 MHz, [181 of 181 do](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48647611197). [181 of 181](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48674232422) pass with wire delays at 50 MHz, typical corner. Its [507 violations](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/gl-slow66.md#60-mhz-and-wire-delays-11-december) all fall in reset or on synchronisers |
+| The gates work with delays | Chip tests with cell delays, memories untimed, long bit-error tests excluded. At 50 MHz, [178 of 178](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48388480514) pass at three corners. Later runs have 3 more tests. At [60 MHz](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48647611197) and [66 MHz](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48442610619), 181 of 181 do. [181 of 181](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48674232422) pass with wire delays at 50 MHz, typical corner. Its [507 violations](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/gl-slow66.md#60-mhz-and-wire-delays-11-december) all fall in reset or on synchronisers |
 | Shipped firmware runs on the gates | The 68 full programs ran with cell delays at 50 MHz, typical corner. [Every compared output pin equals the model](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48646348452) on every clock. MISO and the 4 shortened variants are left out |
 | The tests notice bugs | A tool planted 300 bugs in a run declared in advance. The tests [caught 271 of 300](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47550608043), and 282 on the final RTL, with 5 tests added. Of the 18 left, [15 change no output and 3 were test gaps](verification.md#4a-the-tool-chosen-mutants-that-survived), now closed |
 | The layout meets 50 MHz setup | Under my own constraints, the [worst setup slack is +1.399 ns](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48443093657) over every corner |
