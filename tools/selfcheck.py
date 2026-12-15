@@ -196,7 +196,7 @@ VERIFICATION_NUMS = [
     (r"folders, (\d+) record a FAIL", "witness-recorded-fail", None),
     (r"±150 ns: ([\d,]+ to [\d,]+ ns) and", "ws2812-t0l", None),
     (r"ns and ([\d,]+ to [\d,]+ ns)\s", "ws2812-t1l", None),
-    (r"commit/([0-9a-f]{8})\)\);\s+the new widths", "ws2812-fix-rev", None),
+    (r"commit/([0-9a-f]{8})\)\);\s+that run.s verdict stays FAIL", "ws2812-fix-rev", None),
     (r"template STA at (\d+ MHz)", "signoff-clock", None),
     (r"with (\+[\d.]+ ns) of setup slack", "signoff-slack", None),
     (r"miss by up to ([\d.]+ ns) with 5 ns pad", "sdc-66-miss", None),
