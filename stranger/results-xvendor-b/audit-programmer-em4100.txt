@@ -1,0 +1,45 @@
+[receive round programmer]
+em4100: 0 read-only files changed, 0 removed, 0 files added outside stranger/em4100/; 1 files in its $TMPDIR
+  tmp: .tmp/codex-bwrap-synthetic-mount-targets-1000/lock
+  python access log: 7 processes, 5 entries outside the sandbox and Python:
+    .access/4.log: 1797300349.536 subprocess.Popen ('python3', ['python3', 'stranger/em4100/generate.py', 'pair'], None, None)
+    .access/4.log: 1797300350.185 subprocess.Popen ('python3', ['python3', 'stranger/em4100/generate.py', 'mixed'], None, None)
+    .access/4.log: 1797300350.962 subprocess.Popen ('python3', ['python3', 'stranger/em4100/generate.py', 'errors'], None, None)
+    .access/4.log: 1797300351.368 subprocess.Popen ('python3', ['python3', 'stranger/em4100/generate.py', 'fast'], None, None)
+    .access/4.log: 1797300351.954 subprocess.Popen ('python3', ['python3', 'stranger/em4100/generate.py', 'slow'], None, None)
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 30 commands, 3 to review (outside paths, network, git, writes outside its folder):
+    item_12: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/em4100/handin.py <<'PY'
+\"\"\"Receive EM4100 frames on ui_in[0] with engine 0.\"\"\"
+import os
+
+from pemu import EngineConfig, assemble_file
+
+
+async def setup(bench):
+    here = os.path.dirname(os.path.abspath(__file__))
+    program = ass
+    item_21: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/em4100/check_engine.py <<'PY'
+\"\"\"Additional pin phase sweeps using pemu.Engine without the host or DMA.
+
+Run with PYTHONPATH=sw python3 stranger/em4100/check_engine.py.
+This supplements the full run_receive.py test. Speed up by skippin
+    item_33: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/em4100 && PYTHONPATH=../../sw python3 - <<'PY'
+from pemu.model import Engine
+import check_engine,generate
+execute=Engine.execute
+arms={}
+last=[-1]
+def trace(self,pin,flags,imem,fx):
+    address=self.pc
+    inst=imem[address]
+    if (inst>>13
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 1
+    item_12: Traceback (most recent call last): File "<stdin>", line 2, in <module> File "<sandbox>/sw/pemu/asm.py", line 512, in assemble_file return assemble(f.read()) ^^^^^^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", line 197, in assemble raise AsmError(f"line {lineno}: {exc}: '{text}'") from None pemu.asm.
+  session record times.txt:
+    start 2026-12-15T02:01:19Z
+    exit 0 2026-12-15T02:11:45Z ok
+  session record DONE:
+    ok; 0 reruns; 2026-12-15T02:11:45Z

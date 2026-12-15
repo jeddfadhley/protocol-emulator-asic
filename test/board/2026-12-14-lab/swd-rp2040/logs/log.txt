@@ -1,0 +1,16 @@
+2026-12-14T13:40:41.840Z  peer: Raspberry Pi Pico (RP2040): its own SWD port is the target; firmware any (the debug port does not depend on the firmware; e.g. pico-examples blink) not relevant to the test (https://github.com/raspberrypi/pico-examples), unmodified; image SHA-256 55f95ba47a35504c024c42d656aee3706b0108a58df5acacceaafe208d67458b
+2026-12-14T13:40:41.933Z  Chronium swd.pasm: SWDIO pin 4, SWCLK pin 5, SWCLK 1041.7 kHz (CLKDIV 11); target rp2040
+2026-12-14T13:40:42.429Z  core 0: TARGETSEL 0x01002927, DPIDR 0x0bc12477
+2026-12-14T13:40:42.429Z  DPIDR fields: designer 0x23b (ARM), version 2 (DPv2), MIN 1, PARTNO 0xbc, revision 0; equals 0x0BC12477 (OpenOCD's RP2040 value)
+2026-12-14T13:40:43.421Z  TARGETID 0x01002927, DLPIDR 0x00000001 (instance 0)
+2026-12-14T13:40:43.821Z  control (no such DP): TARGETSEL 0x71002927, DPIDR read: no response (0b111)
+2026-12-14T13:40:44.317Z  core 1: TARGETSEL 0x11002927, DPIDR 0x0bc12477
+2026-12-14T13:40:44.813Z  core 0 again: TARGETSEL 0x01002927, DPIDR 0x0bc12477
+2026-12-14T13:40:46.573Z  CTRL/STAT 0xf0000000; AP IDR 0x04770031; word at 0x00000010 = 0x0201754d ('M' 'u' 0x01, bootrom version 2)
+2026-12-14T13:40:46.573Z    ok   core 0 answered after TARGETSEL
+2026-12-14T13:40:46.573Z    ok   DPIDR designer ARM (0x23B), version 2, RAO
+2026-12-14T13:40:46.573Z    ok   TARGETID[27:0] = 0x1002927
+2026-12-14T13:40:46.573Z    ok   control TARGETSEL got no answer
+2026-12-14T13:40:46.573Z    ok   core 1 answered after TARGETSEL
+2026-12-14T13:40:46.573Z    ok   bootrom word 0x10 = 'M' 'u' 0x01 + version
+2026-12-14T13:40:46.573Z  GO: RP2040 debug port read over SWD

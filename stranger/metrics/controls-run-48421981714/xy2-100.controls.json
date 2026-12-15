@@ -1,0 +1,165 @@
+{
+ "protocol": "xy2-100",
+ "round": "test2",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo0 inverted on clocks 5817-5854 (around the uo1 edges at 5828 and 5843)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 24,
+    "expected": 24,
+    "same_texts": false,
+    "warnings": 1,
+    "first_diff": 12
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 24,
+    "warnings": 1,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo0 edge at clock 5660 moved 25 clocks later (past the next two uo1 edges)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 24,
+    "expected": 24,
+    "same_texts": false,
+    "warnings": 1,
+    "first_diff": 11
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 24,
+    "warnings": 1,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo1 held at 1 from clock 5828 to the end (481 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 24,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 12
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "xy2_tx.pasm:23 `mov osr, crc        side 0b01`: 0b01 -> 0b10",
+   "judge": "xy2-100: PASS  (17854 clocks, decoder xy2-100)",
+   "seconds": 0.7,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 24,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "inside the judged messages",
+    "note": "the sequence of wire values differs from change 81 of 998 (clean) / 986 (changed), first at clock 974: inside the judged messages (clean messages span 107-11,600)"
+   }
+  },
+  {
+   "kind": "const",
+   "what": "xy2_tx.pasm:15 `set x, 1            side 0b10 [D]`: 0b10 -> 0b1",
+   "judge": "xy2-100: FAIL  (17854 clocks, decoder xy2-100)",
+   "seconds": 0.7,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 24,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "xy2_tx.pasm:21 `out pins, 1         side 0b11 [D]`: 1 -> 2",
+   "judge": "xy2-100: FAIL  (17854 clocks, decoder xy2-100)",
+   "seconds": 0.7,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 24,
+    "warnings": 11,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "xy2_tx.pasm:15-16 swapped: `set x, 1            side 0b10 [D]` / `set pins, 0         side 0b11 [D]`",
+   "judge": "xy2-100: FAIL  (17854 clocks, decoder xy2-100)",
+   "seconds": 0.7,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 24,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 1.1,
+ "expected": 24,
+ "decoder": "xy2-100",
+ "judge_export_verdict": "PASS",
+ "samples": 17854,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 24,
+   "expected": 24,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 24,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 4.3
+}

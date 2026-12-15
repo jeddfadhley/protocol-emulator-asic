@@ -1,9 +1,18 @@
 name: gds
 
+# Runs only when the chip or its tests change (the RTL is frozen); start by hand for the final tag.
 on:
   push:
+    paths: ['src/**', 'info.yaml', 'test/**', '!test/board/**', '.github/workflows/gds.yaml']
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   gds:
     runs-on: ubuntu-24.04
@@ -17,6 +26,11 @@ jobs:
         uses: TinyTapeout/tt-gds-action@ttihp27a
         with:
           pdk: ihp-sg13cmos5l
+
+      - name: Check post-route setup and hold slack
+        shell: bash
+        run: |
+          python3 tools/routed_sta.py runs/wokwi --check-slack | tee -a "$GITHUB_STEP_SUMMARY"
 
   precheck:
     needs: gds

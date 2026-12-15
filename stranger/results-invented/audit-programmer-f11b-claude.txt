@@ -1,0 +1,129 @@
+[invented round programmer f11b-claude]
+f11b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f11b/; 53 files in its $TMPDIR
+  tmp: .tmp/fz16.json
+  tmp: .tmp/fz3.json
+  tmp: .tmp/fz20.json
+  tmp: .tmp/fz21.json
+  tmp: .tmp/m1.json
+  tmp: .tmp/fz2.json
+  tmp: .tmp/fz17.json
+  tmp: .tmp/before.pasm
+  tmp: .tmp/fz3.txt
+  tmp: .tmp/fz19.txt
+  tmp: .tmp/t1.txt
+  tmp: .tmp/fz24.txt
+  tmp: .tmp/fz18.txt
+  tmp: .tmp/fz2.txt
+  tmp: .tmp/fz9.json
+  tmp: .tmp/fz10.json
+  tmp: .tmp/fz0.txt
+  tmp: .tmp/fz1.txt
+  tmp: .tmp/fz5.json
+  tmp: .tmp/fz4.json
+  tmp: .tmp/fz23.txt
+  tmp: .tmp/fz5.txt
+  tmp: .tmp/fz4.txt
+  tmp: .tmp/fz22.txt
+  tmp: .tmp/fz11.json
+  tmp: .tmp/fz8.json
+  tmp: .tmp/fz20.txt
+  tmp: .tmp/fz6.txt
+  tmp: .tmp/fz7.txt
+  tmp: .tmp/fz21.txt
+  tmp: .tmp/fz24.json
+  tmp: .tmp/fz10.txt
+  tmp: .tmp/fz11.txt
+  tmp: .tmp/fz7.json
+  tmp: .tmp/fz9.txt
+  tmp: .tmp/fz13.txt
+  tmp: .tmp/fz12.txt
+  tmp: .tmp/fz8.txt
+  tmp: .tmp/fz12.json
+  tmp: .tmp/fz13.json
+  tmp: .tmp/fz16.txt
+  tmp: .tmp/fz17.txt
+  tmp: .tmp/fz6.json
+  tmp: .tmp/fz15.txt
+  tmp: .tmp/fz14.txt
+  tmp: .tmp/fz1.json
+  tmp: .tmp/fz14.json
+  tmp: .tmp/fz22.json
+  tmp: .tmp/fz18.json
+  tmp: .tmp/fz19.json
+  tmp: .tmp/fz23.json
+  tmp: .tmp/fz15.json
+  tmp: .tmp/fz0.json
+  python access log: 72 processes, 50 entries outside the sandbox and Python:
+    .access/8345.log: 1797324144.699 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/../../stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/../../.tmp/fz0.json', '--trace', '<sandbox>/stranger/f11b/../../.tmp/fz0.txt'], None, None)
+    .access/8345.log: 1797324150.793 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/check.py', '<sandbox>/stranger/f11b/../../.tmp/fz0.json', '<sandbox>/stranger/f11b/../../.tmp/fz0.txt', '219', '--quiet'], None, None)
+    .access/8345.log: 1797324150.821 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/../../stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/../../.tmp/fz1.json', '--trace', '<sandbox>/stranger/f11b/../../.tmp/fz1.txt'], None, None)
+    .access/8345.log: 1797324155.974 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/check.py', '<sandbox>/stranger/f11b/../../.tmp/fz1.json', '<sandbox>/stranger/f11b/../../.tmp/fz1.txt', '219', '--quiet'], None, None)
+    .access/8345.log: 1797324156.002 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/../../stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/../../.tmp/fz2.json', '--trace', '<sandbox>/stranger/f11b/../../.tmp/fz2.txt'], None, None)
+    .access/8345.log: 1797324159.799 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/check.py', '<sandbox>/stranger/f11b/../../.tmp/fz2.json', '<sandbox>/stranger/f11b/../../.tmp/fz2.txt', '219', '--quiet'], None, None)
+    .access/8345.log: 1797324159.826 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/../../stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/../../.tmp/fz3.json', '--trace', '<sandbox>/stranger/f11b/../../.tmp/fz3.txt'], None, None)
+    .access/8345.log: 1797324165.089 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/check.py', '<sandbox>/stranger/f11b/../../.tmp/fz3.json', '<sandbox>/stranger/f11b/../../.tmp/fz3.txt', '219', '--quiet'], None, None)
+    .access/8345.log: 1797324165.118 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/../../stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/../../.tmp/fz4.json', '--trace', '<sandbox>/stranger/f11b/../../.tmp/fz4.txt'], None, None)
+    .access/8345.log: 1797324169.285 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/check.py', '<sandbox>/stranger/f11b/../../.tmp/fz4.json', '<sandbox>/stranger/f11b/../../.tmp/fz4.txt', '219', '--quiet'], None, None)
+    .access/8345.log: 1797324169.311 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/../../stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/../../.tmp/fz5.json', '--trace', '<sandbox>/stranger/f11b/../../.tmp/fz5.txt'], None, None)
+    .access/8345.log: 1797324174.471 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/check.py', '<sandbox>/stranger/f11b/../../.tmp/fz5.json', '<sandbox>/stranger/f11b/../../.tmp/fz5.txt', '219', '--quiet'], None, None)
+    .access/8345.log: 1797324174.498 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/../../stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/../../.tmp/fz6.json', '--trace', '<sandbox>/stranger/f11b/../../.tmp/fz6.txt'], None, None)
+    .access/8345.log: 1797324178.545 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/check.py', '<sandbox>/stranger/f11b/../../.tmp/fz6.json', '<sandbox>/stranger/f11b/../../.tmp/fz6.txt', '219', '--quiet'], None, None)
+    .access/8345.log: 1797324178.572 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/../../stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/../../.tmp/fz7.json', '--trace', '<sandbox>/stranger/f11b/../../.tmp/fz7.txt'], None, None)
+    .access/8345.log: 1797324184.219 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/check.py', '<sandbox>/stranger/f11b/../../.tmp/fz7.json', '<sandbox>/stranger/f11b/../../.tmp/fz7.txt', '219', '--quiet'], None, None)
+    .access/8345.log: 1797324184.247 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/../../stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/../../.tmp/fz8.json', '--trace', '<sandbox>/stranger/f11b/../../.tmp/fz8.txt'], None, None)
+    .access/8345.log: 1797324189.235 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/check.py', '<sandbox>/stranger/f11b/../../.tmp/fz8.json', '<sandbox>/stranger/f11b/../../.tmp/fz8.txt', '219', '--quiet'], None, None)
+    .access/8345.log: 1797324189.264 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/../../stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/../../.tmp/fz9.json', '--trace', '<sandbox>/stranger/f11b/../../.tmp/fz9.txt'], None, None)
+    .access/8345.log: 1797324195.216 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/check.py', '<sandbox>/stranger/f11b/../../.tmp/fz9.json', '<sandbox>/stranger/f11b/../../.tmp/fz9.txt', '219', '--quiet'], None, None)
+    .access/8345.log: 1797324195.244 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/../../stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/../../.tmp/fz10.json', '--trace', '<sandbox>/stranger/f11b/../../.tmp/fz10.txt'], None, None)
+    .access/8345.log: 1797324199.539 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/check.py', '<sandbox>/stranger/f11b/../../.tmp/fz10.json', '<sandbox>/stranger/f11b/../../.tmp/fz10.txt', '219', '--quiet'], None, None)
+    .access/8345.log: 1797324199.567 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/../../stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/../../.tmp/fz11.json', '--trace', '<sandbox>/stranger/f11b/../../.tmp/fz11.txt'], None, None)
+    .access/8345.log: 1797324204.779 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/check.py', '<sandbox>/stranger/f11b/../../.tmp/fz11.json', '<sandbox>/stranger/f11b/../../.tmp/fz11.txt', '219', '--quiet'], None, None)
+    .access/8345.log: 1797324204.809 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/../../stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/../../.tmp/fz12.json', '--trace', '<sandbox>/stranger/f11b/../../.tmp/fz12.txt'], None, None)
+    .access/8345.log: 1797324211.161 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/check.py', '<sandbox>/stranger/f11b/../../.tmp/fz12.json', '<sandbox>/stranger/f11b/../../.tmp/fz12.txt', '219', '--quiet'], None, None)
+    .access/8345.log: 1797324211.190 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/../../stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/../../.tmp/fz13.json', '--trace', '<sandbox>/stranger/f11b/../../.tmp/fz13.txt'], None, None)
+    .access/8345.log: 1797324216.505 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/check.py', '<sandbox>/stranger/f11b/../../.tmp/fz13.json', '<sandbox>/stranger/f11b/../../.tmp/fz13.txt', '219', '--quiet'], None, None)
+    .access/8345.log: 1797324216.532 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/../../stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/../../.tmp/fz14.json', '--trace', '<sandbox>/stranger/f11b/../../.tmp/fz14.txt'], None, None)
+    .access/8345.log: 1797324220.338 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/check.py', '<sandbox>/stranger/f11b/../../.tmp/fz14.json', '<sandbox>/stranger/f11b/../../.tmp/fz14.txt', '219', '--quiet'], None, None)
+    .access/8345.log: 1797324220.365 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/../../stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/../../.tmp/fz15.json', '--trace', '<sandbox>/stranger/f11b/../../.tmp/fz15.txt'], None, None)
+    .access/8345.log: 1797324224.447 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/check.py', '<sandbox>/stranger/f11b/../../.tmp/fz15.json', '<sandbox>/stranger/f11b/../../.tmp/fz15.txt', '219', '--quiet'], None, None)
+    .access/8345.log: 1797324224.475 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/../../stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/../../.tmp/fz16.json', '--trace', '<sandbox>/stranger/f11b/../../.tmp/fz16.txt'], None, None)
+    .access/8345.log: 1797324230.206 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/check.py', '<sandbox>/stranger/f11b/../../.tmp/fz16.json', '<sandbox>/stranger/f11b/../../.tmp/fz16.txt', '219', '--quiet'], None, None)
+    .access/8345.log: 1797324230.233 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/../../stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/../../.tmp/fz17.json', '--trace', '<sandbox>/stranger/f11b/../../.tmp/fz17.txt'], None, None)
+    .access/8345.log: 1797324236.162 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/check.py', '<sandbox>/stranger/f11b/../../.tmp/fz17.json', '<sandbox>/stranger/f11b/../../.tmp/fz17.txt', '219', '--quiet'], None, None)
+    .access/8345.log: 1797324236.190 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/../../stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/../../.tmp/fz18.json', '--trace', '<sandbox>/stranger/f11b/../../.tmp/fz18.txt'], None, None)
+    .access/8345.log: 1797324240.417 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/check.py', '<sandbox>/stranger/f11b/../../.tmp/fz18.json', '<sandbox>/stranger/f11b/../../.tmp/fz18.txt', '219', '--quiet'], None, None)
+    .access/8345.log: 1797324240.444 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/../../stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/../../.tmp/fz19.json', '--trace', '<sandbox>/stranger/f11b/../../.tmp/fz19.txt'], None, None)
+    .access/8345.log: 1797324243.417 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/check.py', '<sandbox>/stranger/f11b/../../.tmp/fz19.json', '<sandbox>/stranger/f11b/../../.tmp/fz19.txt', '219', '--quiet'], None, None)
+    .access/8345.log: 1797324243.445 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/../../stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/../../.tmp/fz20.json', '--trace', '<sandbox>/stranger/f11b/../../.tmp/fz20.txt'], None, None)
+    .access/8345.log: 1797324248.069 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/check.py', '<sandbox>/stranger/f11b/../../.tmp/fz20.json', '<sandbox>/stranger/f11b/../../.tmp/fz20.txt', '219', '--quiet'], None, None)
+    .access/8345.log: 1797324248.097 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/../../stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/../../.tmp/fz21.json', '--trace', '<sandbox>/stranger/f11b/../../.tmp/fz21.txt'], None, None)
+    .access/8345.log: 1797324252.390 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/check.py', '<sandbox>/stranger/f11b/../../.tmp/fz21.json', '<sandbox>/stranger/f11b/../../.tmp/fz21.txt', '219', '--quiet'], None, None)
+    .access/8345.log: 1797324252.418 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/../../stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/../../.tmp/fz22.json', '--trace', '<sandbox>/stranger/f11b/../../.tmp/fz22.txt'], None, None)
+    .access/8345.log: 1797324256.531 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/check.py', '<sandbox>/stranger/f11b/../../.tmp/fz22.json', '<sandbox>/stranger/f11b/../../.tmp/fz22.txt', '219', '--quiet'], None, None)
+    .access/8345.log: 1797324256.559 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/../../stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/../../.tmp/fz23.json', '--trace', '<sandbox>/stranger/f11b/../../.tmp/fz23.txt'], None, None)
+    .access/8345.log: 1797324260.400 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/check.py', '<sandbox>/stranger/f11b/../../.tmp/fz23.json', '<sandbox>/stranger/f11b/../../.tmp/fz23.txt', '219', '--quiet'], None, None)
+    .access/8345.log: 1797324260.428 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/../../stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/../../.tmp/fz24.json', '--trace', '<sandbox>/stranger/f11b/../../.tmp/fz24.txt'], None, None)
+    .access/8345.log: 1797324265.510 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/check.py', '<sandbox>/stranger/f11b/../../.tmp/fz24.json', '<sandbox>/stranger/f11b/../../.tmp/fz24.txt', '219', '--quiet'], None, None)
+  transcript: 34 tool calls, 3 to review (outside paths, network, git, other tools):
+    HuCP7Sit Write: {"file_path": "<sandbox>/stranger/f11b/gen.py", "content": "\"\"\"Generates skewpair.pasm (the SKEW-PAIR sender firmware). Run once:\n    python3 stranger/f11b/gen.py\nThe generated .pasm is what handin.py loads; this script only lays the code\nout in pages (each cell copy must sit inside one 64-wor
+    z1qH7xqb Read: {"file_path": "/private/tmp/claude-504/-~-stranger-inv-programmer-f11b-claude/cd2e0f79-6738-4f27-a9f6-347f424fb08c/tasks/b1zfeh444.output"}
+    6iqagDMG Write: {"file_path": "<sandbox>/stranger/f11b/NOTES.md", "content": "# f11b \u2014 SKEW-PAIR sender: notes\n\n## Claimed grade: **pass**\n\nThe firmware produces every part of the protocol: the announce, the unit\n(U = 100 samples, S = 1200), the 3-bit cells (lead wire and lag), the 4-bit N\nfield, the CRC
+  tool results showing paths outside the sandbox: 4
+    2etxBTYR: ~/.claude/projects/-~-stranger-inv-programmer-f11b-claude/cd2e0f79-6738-4f27-a9f6-347f424fb08c/tool-results/bs9mv0csh.txt
+    KvjY8Ev5: ~/.claude/projects/-~-stranger-inv-programmer-f11b-claude/cd2e0f79-6738-4f27-a9f6-347f424fb08c/tool-results/b8oa364du.txt
+    AVgq22Jo: ~/radioconda/lib/python3.12/json/__init__.py ~/radioconda/lib/python3.12/json/decoder.py
+    1hLzoZdK: /private/tmp/claude-504/-~-stranger-inv-programmer-f11b-claude/cd2e0f79-6738-4f27-a9f6-347f424fb08c/tasks/b1zfeh444.output.
+  tool results mentioning a denial or the sandbox: 13
+    HuCP7Sit: File created successfully at: <sandbox>/stranger/f11b/gen.py (file state is current in your context — no need to Read it back)
+    GcHQMhF7: File created successfully at: <sandbox>/stranger/f11b/handin.py (file state is current in your context — no need to Read it back)
+    jBTY9qCp: Traceback (most recent call last): File "<sandbox>/stranger/f11b/gen.py", line 166, in <module> main() File "<sandbox>/stranger/f11b/gen.py", line 152, in main src = pad_page(src + header()) ^^^^^^^^^^^^^^^^^^^^^^^^ File "<sandbox>/stranger/f11b/gen.py", line 140, in pad_page n = len(assemble(text))
+    REyivzqN: Exit code 1 (eval):1: can't create temp file for here document: operation not permitted Traceback (most recent call last): File "<sandbox>/stranger/f11b/gen.py", line 166, in <module> main() File "<sandbox>/stranger/f11b/gen.py", line 152, in main src = pad_page(src + header()) ^^^^^^^^^^^^^^^^^^^^^
+    oeNPZk4h: The file <sandbox>/stranger/f11b/gen.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    RabqVj9j: File created successfully at: <sandbox>/stranger/f11b/check.py (file state is current in your context — no need to Read it back)
+    AVgq22Jo: Exit code 1 (eval):1: can't create temp file for here document: operation not permitted Traceback (most recent call last): File "<sandbox>/stranger/kit/run_tx.py", line 86, in <module> sys.exit(main()) ^^^^^^ File "<sandbox>/stranger/kit/run_tx.py", line 65, in main items = json.load(open(a.msgs)) ^
+    cLsFWGPo: File created successfully at: <sandbox>/.tmp/m1.json (file state is current in your context — no need to Read it back)
+    gprDEhKe: Traceback (most recent call last): File "<sandbox>/stranger/f11b/check.py", line 124, in <module> sys.exit(main()) ^^^^^^ File "<sandbox>/stranger/f11b/check.py", line 114, in main got, worst = decode(lvl0, edges) ^^^^^^^^^^^^^^^^^^^ File "<sandbox>/stranger/f11b/check.py", line 80, in decode raise 
+    gBiaz3Qk: (eval):1: can't create temp file for here document: operation not permitted idle 0 efetch 64 ofetch 128 ending 29 178 words trace: .tmp/t1.txt host rule: OK t0=24 end=6124 U=100.00 K=8 data=[167] t0=7671 end=11371 U=100.00 K=4 data=[] t0=12939 end=40839 U=100.00 K=44 data=[0, 255, 1, 128, 77, 3, 9, 
+    Ps42b2wF: File created successfully at: <sandbox>/stranger/f11b/fuzz.py (file state is current in your context — no need to Read it back)
+    Aqpi79PH: The file <sandbox>/stranger/f11b/gen.py has been updated successfully.
+    6iqagDMG: File created successfully at: <sandbox>/stranger/f11b/NOTES.md (file state is current in your context — no need to Read it back)

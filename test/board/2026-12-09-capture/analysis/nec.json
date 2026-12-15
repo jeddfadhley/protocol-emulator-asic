@@ -1,0 +1,65 @@
+{
+ "name": "nec",
+ "setting": "replay.pasm, NEC unit 562.5 us (4.5 us ticks), demodulated, pin 7",
+ "xdiv": 200,
+ "ts_ns": 1000.0,
+ "trig": [
+  7,
+  0
+ ],
+ "model_edges": 72,
+ "model_s": 84.9,
+ "samples_needed": 123376,
+ "xiao": {
+  "complete": true,
+  "mode": "capture",
+  "mhz_asked": 200,
+  "sys_hz": 200000000,
+  "div": 200,
+  "trig_pin": 3,
+  "samples": 123380,
+  "trig_level": 0,
+  "words": 12338,
+  "words_asked": 12338
+ },
+ "source": "board (Basys 3) captured by XIAO RP2040",
+ "timing": {
+  "pairs": 72,
+  "edges_pin7": [
+   72,
+   72
+  ],
+  "ppm": 3.805512476695583,
+  "offset_ns": -842.2303746806251,
+  "resid_max_ns": 842.2303746806251,
+  "resid_rms_ns": 289.5024817949219,
+  "raw_max_ns": 1000.0,
+  "ts_ns": 1000.0,
+  "within_1_sample": 72,
+  "span_us": 120375.0
+ },
+ "pad_samples": 64,
+ "decoders": [
+  {
+   "name": "nec",
+   "ok": true,
+   "got": [
+    "Address: 0x04",
+    "Address#: 0xFB",
+    "Command: 0x08",
+    "Command#: 0xF7",
+    "Repeat code"
+   ],
+   "want": [
+    "Address: 0x04",
+    "Address#: 0xFB",
+    "Command: 0x08",
+    "Command#: 0xF7",
+    "Repeat code"
+   ],
+   "problems": [],
+   "n_problems": 0
+  }
+ ],
+ "samples": 123444
+}

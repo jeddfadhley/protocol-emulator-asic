@@ -1,0 +1,241 @@
+{
+ "decoder": "cec",
+ "protocol": "cec-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uio0 inverted for T = 30000 clocks at clock 34621059 (inside a 90000-clock run)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 9,
+    "expected": 10,
+    "same_texts": false,
+    "warnings": 108,
+    "first_diff": 5,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 9,
+    "warnings": 108,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uio0 edge at clock 33481059 moved 18000 clocks later (0.6 T, T = 30000 clocks)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 9,
+    "expected": 10,
+    "same_texts": false,
+    "warnings": 117,
+    "first_diff": 5,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 9,
+    "warnings": 117,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uio0 held at 1 from clock 33481059 to the end (460 edges removed or merged)",
+   "limits": [
+    "the last frame does not end with EOM=1 and its ACK bit (CEC 6.1.2)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 5,
+    "expected": 10,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 5,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 5,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 5 of 10, value ['src']: 9 -> 8",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "expected": 10,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 5 of 10 removed",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "expected": 9,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "cec_tx.pasm:32 `out null, 6`: 6 -> 5",
+   "judge": "cec-r5: FAIL  (67781080 clocks, decoder cec)  [scenario raised AssertionError('round 5: frame at 114.481 ms starts before the previous frame ended with EOM=1; frame at 571.521 ms starts before the pre",
+   "seconds": 884.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 8,
+    "warnings": 279,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "cec_tx.pasm:60 `in x, 8`: 8 -> 9",
+   "judge": "cec-r5: PASS  (66581283 clocks, decoder cec)",
+   "seconds": 883.3,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "identical",
+    "note": "the decoder's wires are identical, clock for clock"
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "cec_tx.pasm:51 `nop [12]`: 12 -> 11",
+   "judge": "cec-r5: PASS  (66130593 clocks, decoder cec)",
+   "seconds": 864.9,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (921 changes); timing only: largest change of one interval 1000 clocks (2% of that interval)",
+    "max_rel": 0.022222716060356897
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "cec_tx.pasm:69-70 swapped: `out x, 1 [28]` / `jmp bitlow`",
+   "judge": "cec-r5: FAIL  (69766191 clocks, decoder cec)  [scenario raised AssertionError('round 5: frame at 115.721 ms starts before the previous frame ended with EOM=1; frame at 264.861 ms starts before the pre",
+   "seconds": 909.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 1,
+    "warnings": 393,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 869.1,
+ "judge_line": "cec-r5: PASS  (66581283 clocks, decoder cec)",
+ "judge_export_verdict": "PASS",
+ "expected": 10,
+ "messages": 10,
+ "samples": 66581283,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 10,
+   "expected": 10,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 10,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 1,
+ "pasm_files": [
+  "cec_tx.pasm"
+ ],
+ "wall_s": 4526.0
+}

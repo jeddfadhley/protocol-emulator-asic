@@ -1,0 +1,160 @@
+{
+ "decoder": "caliper",
+ "protocol": "caliper-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo1 inverted on clocks 5014117-5015090 (around the uo0 edges at 5014441 and 5014766)",
+   "limits": [
+    "packet #5: DATA changes at sample 5015091, inside [rising edge 5015091 - 2 us, falling edge 5015416)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": false
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo1 edge at clock 5010216 moved 651 clocks later (past the next two uo0 edges)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 5,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 6000791 to the end (288 edges removed or merged)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 6,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 6,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value ['negative']: 1 -> 0",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 11,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "caliper.pasm:26 `jmp x--, bitloop    side 1 [10]`: 10 -> 9",
+   "judge": "caliper-r5: PASS  (11109705 clocks, decoder caliper)",
+   "seconds": 203.0,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (584 changes); timing only: largest change of one interval 25 clocks (8% of that interval)",
+    "max_rel": 0.07692307692307693
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "caliper.pasm:17 `in null, 2          side 0`: 2 -> 1",
+   "judge": "caliper-r5: FAIL  (11116810 clocks, decoder caliper)",
+   "seconds": 276.8,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "caliper.pasm:29 `mov isr, null       side 0`: 0 -> 1",
+   "judge": "caliper-r5: FAIL  (11116810 clocks, decoder caliper)  [scenario raised AssertionError('round 5: packet #0 has 25 clock pulses, not 24; packet #0: clock period 7.50 us at sample 15741 (allowed 10-16 us",
+   "seconds": 169.7,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "caliper.pasm:15-16 swapped: `mov isr, null       side 0` / `in osr, 1           side 0`",
+   "judge": "caliper-r5: FAIL  (11116810 clocks, decoder caliper)",
+   "seconds": 171.7,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true
+  }
+ ],
+ "judge_s": 191.0,
+ "judge_line": "caliper-r5: PASS  (11116810 clocks, decoder caliper)",
+ "judge_export_verdict": "PASS",
+ "expected": 12,
+ "messages": 12,
+ "samples": 11116810,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 12,
+   "expected": 12,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "caliper.pasm"
+ ],
+ "wall_s": 1041.2
+}

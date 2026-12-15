@@ -1,0 +1,30 @@
+ok   broken controls: 4 defined (need >= 2)
+ok   TASK.md one page: 70 lines, 4157 characters (at most 70, 5200)
+ok   selftest-1 messages: 12 messages, 33 expected texts, payload bits [88, 104, 112, 88, 96, 136]...
+ok   selftest-2 messages: 12 messages, 33 expected texts, payload bits [112, 224, 112, 104, 96, 88]...
+ok   selftest-3 messages: 12 messages, 28 expected texts, payload bits [96, 72, 104, 48, 72, 112]...
+ok   selftest-1 good length: 1286800 clocks (MAX_CLOCKS 6000000)
+ok   selftest-1 good (must PASS): 33 texts match, limits met
+ok   selftest-1 broken codex_speed (must FAIL): limits: message 0: mark at clock 1000 is 500 clocks, want 600 +-5% (ITU-R M.1677-1 2.1); message 0: space at clock 1500 is 500 clocks, want 600 +-5% (ITU-R M.1677-1 2.2); message 0: mark at clock 2000 is 1500 clocks, want 1800 +-5% (ITU-R M.1677-1 2.1)
+ok   selftest-1 broken inverted_keying (must FAIL): texts differ at #0: got ['e', 'e'], want ['a', 'i'] (31 vs 33 texts)
+ok   selftest-1 broken run_on_messages (must FAIL): texts differ at #5: got ['egc+uli2', '-944am('], want ['e', 'gc+uli2'] (22 vs 33 texts)
+ok   selftest-1 broken short_word_space (must FAIL): texts differ at #1: got ['e', 't'], want ['i', 'a'] (31 vs 33 texts)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['a', 'i'] (0 vs 33 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['a', 'i'], want ['4sz6', 'é5'] (33 vs 33 texts)
+ok   selftest-2 good length: 1262800 clocks (MAX_CLOCKS 6000000)
+ok   selftest-2 good (must PASS): 33 texts match, limits met
+ok   selftest-2 broken codex_speed (must FAIL): limits: message 0: mark at clock 1000 is 500 clocks, want 600 +-5% (ITU-R M.1677-1 2.1); message 0: space at clock 1500 is 500 clocks, want 600 +-5% (ITU-R M.1677-1 2.2); message 0: mark at clock 2000 is 500 clocks, want 600 +-5% (ITU-R M.1677-1 2.1)
+ok   selftest-2 broken inverted_keying (must FAIL): texts differ at #0: got ['hxeuh', 'i..-....'], want ['4sz6', 'é5'] (30 vs 33 texts)
+ok   selftest-2 broken run_on_messages (must FAIL): texts differ at #3: got ['w4vya7n9', '3ny'], want ['w', '4vya7n9'] (22 vs 33 texts)
+ok   selftest-2 broken short_word_space (must FAIL): texts differ at #1: got ['l5', 'sdwg'], want ['é5', 'bdwg'] (30 vs 33 texts)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['4sz6', 'é5'] (0 vs 33 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['4sz6', 'é5'], want ['a', 'i'] (33 vs 33 texts)
+ok   selftest-3 good length: 1379200 clocks (MAX_CLOCKS 6000000)
+ok   selftest-3 good (must PASS): 28 texts match, limits met
+ok   selftest-3 broken codex_speed (must FAIL): texts differ at #0: got ['-..--', '938v0@7tln'], want [',', '938v0@7tln'] (28 vs 28 texts)
+ok   selftest-3 broken inverted_keying (must FAIL): texts differ at #0: got ['ese', 'eeeWAITetee..-...teeeeneiaevnue'], want [',', '938v0@7tln'] (27 vs 28 texts)
+ok   selftest-3 broken run_on_messages (must FAIL): texts differ at #1: got ['938v0@7tlnn', 'n'], want ['938v0@7tln', 'n'] (17 vs 28 texts)
+ok   selftest-3 broken short_word_space (must FAIL): texts differ at #1: got ['---.38v0@7tln', 'e'], want ['938v0@7tln', 'n'] (27 vs 28 texts)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want [',', '938v0@7tln'] (0 vs 28 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got [',', '938v0@7tln'], want ['a', 'i'] (28 vs 33 texts)
+SELFTEST OK

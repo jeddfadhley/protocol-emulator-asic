@@ -1,0 +1,2 @@
+1796813326.846 start ['.tmp/seeds.py', 'a']
+1796813405.304 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/wiegand/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)

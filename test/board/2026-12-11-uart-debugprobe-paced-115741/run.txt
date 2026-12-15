@@ -1,0 +1,3 @@
+cd sw
+git checkout a1d6bfa1629d97559e33213bbdfd2a0f20b9f4f1
+python3 -m pemu.uart_debugprobe --uart /dev/cu.usbmodem1102 --bit <pemu_basys3.bit> --rates 115741 --seed 202 --out ../test/board/2026-12-11-uart-debugprobe-paced-115741 --peer-board Seeed XIAO RP2040 --peer-fw raspberrypi/debugprobe --peer-fw-version debugprobe-v2.3.1 --peer-fw-url https://github.com/raspberrypi/debugprobe/releases/tag/debugprobe-v2.3.1 --peer-fw-image <debugprobe_on_pico.uf2> --peer-fw-sha 6649ebba11df46cfa6cfa1faec9706bd21303893cf3f1e40067284bd4e3792d4 --note declared in test/board/declarations/2026-12-11-uart-debugprobe-paced.md (a1d6bfa1)

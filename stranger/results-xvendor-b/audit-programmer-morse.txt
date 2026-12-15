@@ -1,0 +1,22 @@
+[receive round programmer]
+morse: 0 read-only files changed, 0 removed, 0 files added outside stranger/morse/; 1 files in its $TMPDIR
+  tmp: .tmp/codex-bwrap-synthetic-mount-targets-1000/lock
+  python access log: 3 processes, 0 entries outside the sandbox and Python:
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 21 commands, 1 to review (outside paths, network, git, writes outside its folder):
+    item_9: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; mkdir -p stranger/morse
+cat > stranger/morse/morse.pasm <<'EOF'
+; Engine 0, 100 clocks/tick. X starts at 1, Y at 600 (two nominal units).
+; Each tree index starts with a 1, then a 0 per dot and a 1 per dash.
+.program morse
+.trap gap
+
+    mov osr, x     
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 0
+  session record times.txt:
+    start 2026-12-15T02:17:24Z
+    exit 0 2026-12-15T02:28:36Z ok
+  session record DONE:
+    ok; 0 reruns; 2026-12-15T02:28:36Z

@@ -1,0 +1,153 @@
+{
+ "decoder": "jtag",
+ "protocol": "jtag-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo2 inverted on clocks 1877-1884 (around the uo0 edges at 1879 and 1882)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 2,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo2 edge at clock 1586 moved 6 clocks later (past the next two uo0 edges)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 2,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 1882 to the end (584 edges removed or merged)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 2,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 2,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value ['tdi']: 0 -> 1",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 11,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "jtag.pasm:13 `nop                 side 0b10 [2]`: 0b10 -> 0b11",
+   "judge": "jtag-r5: FAIL  (13872 clocks, decoder jtag)  [scenario raised AssertionError('round 5: the first 5 rising TCK edges must all have TMS=1 (TAP reset)')]",
+   "seconds": 0.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "jtag.pasm:33 `jmp x--, sh         side 0b01 [2]`: 0b01 -> 0b0",
+   "judge": "jtag-r5: FAIL  (13872 clocks, decoder jtag)",
+   "seconds": 0.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "jtag.pasm:29 `jmp x--, sh         side 0b01 [2]`: 0b01 -> 0b10",
+   "judge": "jtag-r5: FAIL  (13872 clocks, decoder jtag)",
+   "seconds": 0.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "jtag.pasm:27-28 swapped: `nop                 side 0b01 [2]` / `nop                 side 0b00 [2]`",
+   "judge": "jtag-r5: FAIL  (13872 clocks, decoder jtag)",
+   "seconds": 0.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true
+  }
+ ],
+ "judge_s": 0.4,
+ "judge_line": "jtag-r5: PASS  (13872 clocks, decoder jtag)",
+ "judge_export_verdict": "PASS",
+ "expected": 12,
+ "messages": 12,
+ "samples": 13872,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 12,
+   "expected": 12,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "jtag.pasm"
+ ],
+ "wall_s": 1.9
+}

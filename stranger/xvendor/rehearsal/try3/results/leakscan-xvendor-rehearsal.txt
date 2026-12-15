@@ -1,0 +1,1 @@
+wiegand: 2 decoder strings, 0 code-like lines; strings: ['Bits', 'bits']

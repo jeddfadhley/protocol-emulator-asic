@@ -1,0 +1,175 @@
+{
+ "protocol": "dsi",
+ "round": "test2",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo4 inverted for T = 41664 clocks at clock 4368236 (inside a 382788-clock run)",
+   "standin": {
+    "verdict": "PASS",
+    "texts": 16,
+    "expected": 16,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null
+   },
+   "decoder_output_changed": false,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo4 edge at clock 3989354 moved 24999 clocks later (0.6 T, T = 41664 clocks)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 14,
+    "expected": 16,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 7
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 14,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo4 held at 1 from clock 3989354 to the end (56 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 6,
+    "expected": 16,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 6
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 6,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "dsi_tx.pasm:26 `jmp y--, gap     [15]`: 15 -> 16",
+   "judge": "dsi: PASS  (10449909 clocks, decoder dsi)",
+   "seconds": 165.0,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (112 changes); timing only: largest change of one interval 20832 clocks (5% of that interval)",
+    "max_rel": 0.05442176870748299
+   }
+  },
+  {
+   "kind": "const",
+   "what": "dsi_tx.pasm:24 `set y, 7`: 7 -> 6",
+   "judge": "dsi: PASS  (10449909 clocks, decoder dsi)",
+   "seconds": 164.3,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (112 changes); timing only: largest change of one interval 41664 clocks (11% of that interval)",
+    "max_rel": 0.10884353741496598
+   }
+  },
+  {
+   "kind": "const",
+   "what": "dsi_tx.pasm:19 `mov pins, ~x     [15]`: 15 -> 14",
+   "judge": "dsi: PASS  (10449909 clocks, decoder dsi)",
+   "seconds": 167.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (112 changes); timing only: largest change of one interval 2604 clocks (6% of that interval)",
+    "max_rel": 0.0625
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "dsi_tx.pasm:19-20 swapped: `mov pins, ~x     [15]` / `mov pins, x      [13]`",
+   "judge": "dsi: FAIL  (10449909 clocks, decoder dsi)",
+   "seconds": 167.0,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 164.5,
+ "expected": 16,
+ "decoder": "dsi",
+ "judge_export_verdict": "PASS",
+ "samples": 10449909,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 16,
+   "expected": 16,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 16,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 961.2
+}

@@ -141,38 +141,40 @@ class WiegandReader:
 
 # ----- scenarios -----
 
-def wiegand_cfg():
-    return EngineConfig(clkdiv=WG_DIV, in_base=D0_PIN, jmp_pin=D1_PIN,
+def wiegand_cfg(div=WG_DIV):
+    return EngineConfig(clkdiv=div, in_base=D0_PIN, jmp_pin=D1_PIN,
                         autopush=True, push_thresh=15, timeout=FRAME_GAP_US)
 
 
-async def wiegand_run(b, frames, timing, nwords):
-    reader = WiegandReader(frames, WG_US, timing)
+async def wiegand_run(b, frames, timing, nwords, div=WG_DIV):
+    us = div + 1
+    reader = WiegandReader(frames, us, timing)
     d0, d1 = reader.ports()
     b.ui(d0, D0_UI)
     b.ui(d1, D0_UI + 1)
-    await b.setup(0, program("wiegand"), 0, wiegand_cfg())
+    await b.setup(0, program("wiegand"), 0, wiegand_cfg(div))
     await b.dma(0, 0, 32, rx=True)                 # everything goes to the packet RAM
     await b.start(1)
     await b.run(50)
     reader.go = True
-    await b.run_until(lambda: reader.done, limit=400_000)
+    await b.run_until(lambda: reader.done, limit=400_000 * us // WG_US)
     addr, _ = await b.dma_state(0)
     assert addr == nwords, (addr, nwords)
     return split_frames(await b.ram_read(0, addr))
 
 
-async def wiegand(b):
+async def wiegand(b, div=WG_DIV):
     """A 26-bit H10301 card, a 34-bit card and a 26-bit frame with a flipped
     data bit: all bits and counts arrive, facility and card numbers decode,
-    and the host's parity check catches the damaged frame."""
+    and the host's parity check catches the damaged frame. `div`: CLKDIV,
+    WG_DIV (fast) or REAL_CLKDIV (real time at 50 MHz)."""
     good26 = h10301(123, 45678)
     good34 = wiegand34(1234, 56789)
     bad26 = h10301(200, 1001)
     bad26[17] ^= 1                                  # one data bit wrong: odd parity fails
     rng = random.Random(26)
     timing = lambda f, i: (rng.choice([40, 50, 60]), rng.randrange(950, 1500))  # noqa: E731
-    frames = await wiegand_run(b, [good26, good34, bad26], timing, nwords=3 + 4 + 3)
+    frames = await wiegand_run(b, [good26, good34, bad26], timing, nwords=3 + 4 + 3, div=div)
     assert frames == [good26, good34, bad26], frames
     assert decode_card(frames[0]) == (123, 45678, True)
     assert decode_card(frames[1]) == (1234, 56789, True)

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 490" width="800" height="490" font-family="Helvetica, Arial, sans-serif" role="img">
+<title>The stranger test protocol</title>
+<desc>Rules and the pool of 28 eligible sigrok decoders are committed and tagged before the draw. A public drand beacon round that did not yet exist selects ten protocols. For each, a fresh AI agent in a sandbox made from the pre-registration commit writes the firmware and host script with no human help. The program runs on the reference model and, separately, on the RTL over SPI. Unmodified sigrok decoders judge the pin traces, and every result is published.</desc>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1A1A1A"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B6B6B"/></marker><marker id="aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B4315C"/></marker></defs>
+<rect width="800" height="490" fill="#FFFFFF"/>
+<text x="16" y="28" font-size="18" fill="#1A1A1A" font-weight="700">The stranger test: pre-registered draw, blind agent, sigrok judge</text>
+<text x="16" y="50" font-size="13" fill="#6B6B6B">Second draw, 7 December 2026. Steps run left to right; nothing after the draw changes the rules.</text>
+<rect x="16" y="78" width="176" height="116" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.5"/>
+<text x="104" y="112.54" font-size="14" fill="#1A1A1A" text-anchor="middle" font-weight="700">1  Pre-register</text>
+<text x="104" y="131.54" font-size="13" fill="#6B6B6B" text-anchor="middle">rules, pool of 28</text>
+<text x="104" y="150.54" font-size="13" fill="#6B6B6B" text-anchor="middle">decoders, manual</text>
+<text x="104" y="169.54" font-size="13" fill="#6B6B6B" text-anchor="middle">tagged in git</text>
+<line x1="193" y1="136" x2="213" y2="136" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="214" y="78" width="176" height="116" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.5"/>
+<text x="302" y="112.54" font-size="14" fill="#1A1A1A" text-anchor="middle" font-weight="700">2  Public draw</text>
+<text x="302" y="131.54" font-size="13" fill="#6B6B6B" text-anchor="middle">drand round</text>
+<text x="302" y="150.54" font-size="13" fill="#6B6B6B" text-anchor="middle">34621612, a future</text>
+<text x="302" y="169.54" font-size="13" fill="#6B6B6B" text-anchor="middle">round; picks 10</text>
+<line x1="391" y1="136" x2="411" y2="136" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="412" y="78" width="176" height="116" rx="4" fill="#F6E3EA" stroke="#B4315C" stroke-width="1.5"/>
+<text x="500" y="112.54" font-size="14" fill="#1A1A1A" text-anchor="middle" font-weight="700">3  Blind agent</text>
+<text x="500" y="131.54" font-size="13" fill="#6B6B6B" text-anchor="middle">fresh session each,</text>
+<text x="500" y="150.54" font-size="13" fill="#6B6B6B" text-anchor="middle">no project history,</text>
+<text x="500" y="169.54" font-size="13" fill="#6B6B6B" text-anchor="middle">no human help</text>
+<line x1="589" y1="136" x2="609" y2="136" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="610" y="78" width="176" height="116" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.5"/>
+<text x="698" y="112.54" font-size="14" fill="#1A1A1A" text-anchor="middle" font-weight="700">4  Run</text>
+<text x="698" y="131.54" font-size="13" fill="#6B6B6B" text-anchor="middle">reference model;</text>
+<text x="698" y="150.54" font-size="13" fill="#6B6B6B" text-anchor="middle">RTL with host over</text>
+<text x="698" y="169.54" font-size="13" fill="#6B6B6B" text-anchor="middle">SPI (separately)</text>
+<rect x="16" y="220" width="740" height="92" rx="4" fill="#FFFFFF" stroke="#B4315C" stroke-width="1.25" stroke-dasharray="5 3"/>
+<text x="28" y="242" font-size="13" fill="#B4315C" font-weight="700">Inside the agent's sandbox (made from the pre-registration commit)</text>
+<text x="28" y="264" font-size="13" fill="#1A1A1A">Can read: the manual, example programs, assembler, reference model, judge and target sigrok decoder.</text>
+<text x="28" y="284" font-size="13" fill="#1A1A1A">Must deliver: firmware that does the protocol work and a host script that only loads it and supplies data.</text>
+<text x="28" y="302" font-size="13" fill="#6B6B6B">No access to later commits, other agents or a person.</text>
+<line x1="500" y1="194" x2="500" y2="220" stroke="#B4315C" stroke-width="1.25" stroke-dasharray="3 3"/>
+<rect x="16" y="342" width="240" height="90" rx="4" fill="#F6E3EA" stroke="#B4315C" stroke-width="1.5"/>
+<text x="136" y="373.04" font-size="14" fill="#1A1A1A" text-anchor="middle" font-weight="700">5  Judge</text>
+<text x="136" y="392.04" font-size="13" fill="#6B6B6B" text-anchor="middle">unmodified sigrok decoder</text>
+<text x="136" y="411.04" font-size="13" fill="#6B6B6B" text-anchor="middle">on the recorded pins</text>
+<rect x="280" y="342" width="240" height="90" rx="4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.5"/>
+<text x="400" y="373.04" font-size="14" fill="#1A1A1A" text-anchor="middle" font-weight="700">6  Publish everything</text>
+<text x="400" y="392.04" font-size="13" fill="#6B6B6B" text-anchor="middle">grades, transcripts,</text>
+<text x="400" y="411.04" font-size="13" fill="#6B6B6B" text-anchor="middle">failures included</text>
+<rect x="544" y="342" width="240" height="90" rx="4" fill="#F2F2F2" stroke="#6B6B6B" stroke-width="1.5"/>
+<text x="664" y="373.04" font-size="14" fill="#1A1A1A" text-anchor="middle" font-weight="700">Result, test 2</text>
+<text x="664" y="392.04" font-size="13" fill="#6B6B6B" text-anchor="middle">model: 10/10, sigrok-cli</text>
+<text x="664" y="411.04" font-size="13" fill="#6B6B6B" text-anchor="middle">RTL: 9/10, decoder harness</text>
+<line x1="256" y1="387" x2="278" y2="387" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="520" y1="387" x2="542" y2="387" stroke="#1A1A1A" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M698.0,194 L698.0,206 L770,206 L770,330 L136,330 L136,340" fill="none" stroke="#1A1A1A" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ah)"/>
+<text x="16" y="456" font-size="12" fill="#6B6B6B">RTL failure: FlexRay. Its host refills the FIFO over SPI more slowly than the program consumes it (docs/writeup.md).</text>
+<text x="16" y="478" font-size="11" fill="#6B6B6B">Sources: stranger/README.md (Stranger test 2, Results of test 2, Rule 8), stranger/prompt.txt, docs/writeup.md.</text>
+</svg>

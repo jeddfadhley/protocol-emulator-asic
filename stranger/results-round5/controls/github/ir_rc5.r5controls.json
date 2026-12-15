@@ -1,0 +1,254 @@
+{
+ "decoder": "ir_rc5",
+ "protocol": "ir_rc5-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo0 inverted for T = 44448 clocks at clock 25418743 (inside a 4586478-clock run)",
+   "limits": [
+    "frame 4: edge interval 45420.3 us at clock 27734206, want 888.9 us +-5 %",
+    "frames 3 and 4 start 69.42 ms apart, want >= 108.09 ms",
+    "frame 5: edge interval 92618.5 us at clock 33520780, want 888.9 us +-5 %",
+    "frames 4 and 5 start 68.53 ms apart, want >= 108.09 ms",
+    "frame 6: edge interval 889.0 us at clock 34720876, want 1777.8 us +-5 %",
+    "frame 7: edge interval 91729.6 us at clock 45093928, want 888.9 us +-5 %",
+    "extra burst at clock 46249576 after 8 frames"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "expected": 16,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 23147728 moved 26669 clocks later (0.6 T, T = 44448 clocks)",
+   "limits": [
+    "frame 3: edge interval 1422.3 us at clock 23174397, want 888.9 us +-5 %"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "expected": 16,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 1 from clock 23147728 to the end (93 edges removed or merged)",
+   "limits": [
+    "only 4 frames for 8 messages"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 8,
+    "expected": 16,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 8,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 8,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 4 of 8, value ['command']: 52 -> 53",
+   "expected_changed": true,
+   "limits": [
+    "frame 4: edge interval 889.0 us at clock 28845406, want 1777.8 us +-5 %"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "expected": 16,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 4 of 8 removed",
+   "expected_changed": true,
+   "limits": [
+    "frame 4: edge interval 1777.9 us at clock 28000894, want 888.9 us +-5 %",
+    "frame 5: edge interval 889.0 us at clock 33743020, want 1777.8 us +-5 %",
+    "frame 6: edge interval 1777.9 us at clock 39574042, want 888.9 us +-5 %",
+    "extra burst at clock 45093928 after 7 frames"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "expected": 14,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "rc5_tx.pasm:13 `set x, 24`: 24 -> 23",
+   "judge": "ir_rc5-r5: PASS  (45101147 clocks, decoder ir_rc5)",
+   "seconds": 653.9,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (186 changes); timing only: largest change of one interval 180570 clocks (4% of that interval)",
+    "max_rel": 0.03937007874015748
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "rc5_tx.pasm:30 `in osr, 1`: 1 -> 2",
+   "judge": "ir_rc5-r5: FAIL  (46545307 clocks, decoder ir_rc5)  [scenario raised AssertionError('round 5: frame 0: edge interval 889.0 us at clock 4587910, want 1777.8 us +-5 %; frame 1: edge interval 889.0 us at",
+   "seconds": 678.9,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "rc5_tx.pasm:23 `set x, 1`: 1 -> 0",
+   "judge": "ir_rc5-r5: FAIL  (46545307 clocks, decoder ir_rc5)  [scenario raised AssertionError('round 5: frame 0: edge interval 889.0 us at clock 4587910, want 1777.8 us +-5 %; frame 1: edge interval 889.0 us at",
+   "seconds": 676.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "rc5_tx.pasm:25-26 swapped: `out null, 9` / `out x, 1`",
+   "judge": "ir_rc5-r5: FAIL  (46545307 clocks, decoder ir_rc5)  [scenario raised AssertionError('round 5: frame 0: edge interval 889.0 us at clock 4632358, want 1777.8 us +-5 %; frame 1: edge interval 889.0 us at",
+   "seconds": 679.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 680.7,
+ "judge_line": "ir_rc5-r5: PASS  (46545307 clocks, decoder ir_rc5)",
+ "judge_export_verdict": "PASS",
+ "expected": 16,
+ "messages": 8,
+ "samples": 46545307,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 16,
+   "expected": 16,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 16,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "rc5_tx.pasm"
+ ],
+ "wall_s": 3447.2
+}

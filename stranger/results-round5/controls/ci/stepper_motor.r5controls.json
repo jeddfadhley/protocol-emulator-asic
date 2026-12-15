@@ -1,0 +1,243 @@
+{
+ "decoder": "stepper_motor",
+ "protocol": "stepper_motor-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo1 inverted on clocks 559240-559988 (around the uo0 edges at 559489 and 559739)",
+   "limits": [
+    "DIR changed 20 ns after STEP rise at clock 559239 (< 650 ns, DRV8825 7.6 t_H)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 2235,
+    "expected": 2235,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 1118,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 2235,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo1 edge at clock 746989 moved 301 clocks later (past the next two uo0 edges)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 2235,
+    "expected": 2235,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 1492,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 2235,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 559739 to the end (2236 edges removed or merged)",
+   "limits": [
+    "1118 STEP pulses, the moves need 2236"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 1117,
+    "expected": 2235,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 1117,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 1117,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 7 of 14, value []: -49 -> -50",
+   "expected_changed": true,
+   "limits": [
+    "2236 STEP pulses, the moves need 2237"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 2235,
+    "expected": 2236,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 2235,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 7 of 14 removed",
+   "expected_changed": true,
+   "limits": [
+    "2236 STEP pulses, the moves need 2187"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 2235,
+    "expected": 2186,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 2235,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "stepdir.pasm:24 `jmp x--, step       side 0 [8]`: 0 -> 1",
+   "judge": "stepper_motor-r5: FAIL  (1129578 clocks, decoder stepper_motor)  [scenario raised AssertionError('round 5: STEP high 1800 ns at clock 2049 (< 1.9 us, DRV8825 7.6 t_WH); STEP high 1800 ns at clock 2649",
+   "seconds": 17.5,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 2249,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "stepdir.pasm:17 `jmp x--, dirhi      side 0`: 0 -> 1",
+   "judge": "stepper_motor-r5: FAIL  (1129578 clocks, decoder stepper_motor)  [scenario raised AssertionError('round 5: STEP high 200 ns at clock 2179 (< 1.9 us, DRV8825 7.6 t_WH); STEP low 1000 ns at clock 2189 (",
+   "seconds": 17.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 2244,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "stepdir.pasm:19 `set pins, 1         side 0 [4]`: 4 -> 3",
+   "judge": "stepper_motor-r5: PASS  (1129375 clocks, decoder stepper_motor)",
+   "seconds": 17.3,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 2235,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (4478 changes); timing only: largest change of one interval 10 clocks (20% of that interval)",
+    "max_rel": 0.2
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "stepdir.pasm:10-11 swapped: `mov x, osr          side 0` / `skip xneg           side 0`",
+   "judge": "stepper_motor-r5: FAIL  (8000078 clocks, decoder stepper_motor)  [scenario raised AssertionError('round 5: send #5: past MAX_CLOCKS 8000000; 8000078 clocks, more than MAX_CLOCKS 8000000')]",
+   "seconds": 122.0,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 15999,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 17.2,
+ "judge_line": "stepper_motor-r5: PASS  (1129578 clocks, decoder stepper_motor)",
+ "judge_export_verdict": "PASS",
+ "expected": 2235,
+ "messages": 14,
+ "samples": 1129578,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 2235,
+   "expected": 2235,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 2235,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 1,
+ "pasm_files": [
+  "stepdir.pasm"
+ ],
+ "wall_s": 193.9
+}

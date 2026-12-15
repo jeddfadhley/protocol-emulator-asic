@@ -1,0 +1,39 @@
+ok   broken controls: 7 defined (need >= 2)
+ok   TASK.md one page: 70 lines, 4600 characters (at most 70, 5200)
+ok   selftest-1 messages: 11 messages, 11 expected texts, payload bits [64, 200, 16, 40, 56, 16]...
+ok   selftest-2 messages: 11 messages, 11 expected texts, payload bits [224, 16, 24, 104, 16, 16]...
+ok   selftest-3 messages: 11 messages, 11 expected texts, payload bits [168, 64, 16, 16, 24, 16]...
+ok   selftest-1 good length: 26675000 clocks (MAX_CLOCKS 94000000)
+ok   selftest-1 good (must PASS): 11 texts match, limits met
+ok   selftest-1 broken checksum_without_header (must FAIL): limits: packet 0 (clock 100000): checksum 0xe1, should be 0x90; packet 1 (clock 3300000): checksum 0x99, should be 0x6a; packet 2 (clock 11000000): checksum 0x4e, should be 0x51
+ok   selftest-1 broken even_parity (must FAIL): 74 warning/error annotations (byte-error)
+ok   selftest-1 broken msb_first (must FAIL): texts differ at #0: got ['Unknown', 'Unknown'], want ['Identification: Version = 9.4, Manufacturer = a059, Device = 3152b6d9', 'Unknown'] (2 vs 11 texts)
+ok   selftest-1 broken no_checksum (must FAIL): texts differ at #0: got [], want ['Identification: Version = 9.4, Manufacturer = a059, Device = 3152b6d9', 'Unknown'] (0 vs 11 texts)
+ok   selftest-1 broken no_gap_between_packets (must FAIL): texts differ at #5: got [], want ['Control Error: -1', 'Configuration: Power Class = 0, Maximum Power = 56, Prop = 1,Count = 1, Window Size = 8, Window Offset = 1'] (5 vs 11 texts)
+ok   selftest-1 broken short_preamble_8 (must FAIL): limits: packet 0 (clock 100000): preamble of 8 ONE bits (need 11..25); packet 1 (clock 2875000): preamble of 8 ONE bits (need 11..25); packet 2 (clock 10325000): preamble of 8 ONE bits (need 11..25)
+ok   selftest-1 broken slow_clock_6pct (must FAIL): limits: packet 0 (clock 100000): bit at clock 100000 lasts 26600 clocks (f_CLK 2 kHz +-4 %: 24038..26042); packet 1 (clock 3498400): bit at clock 3498400 lasts 26600 clocks (f_CLK 2 kHz +-4 %: 24038..26042); packet 2 (clock 11684800): bit at clock 11684800 lasts 26600 clocks (f_CLK 2 kHz +-4 %: 24038..26042)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['Identification: Version = 9.4, Manufacturer = a059, Device = 3152b6d9', 'Unknown'] (0 vs 11 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['Identification: Version = 9.4, Manufacturer = a059, Device = 3152b6d9', 'Unknown'], want ['Unknown', 'Received Power: 124'] (11 vs 11 texts)
+ok   selftest-2 good length: 28600000 clocks (MAX_CLOCKS 94000000)
+ok   selftest-2 good (must PASS): 11 texts match, limits met
+ok   selftest-2 broken checksum_without_header (must FAIL): limits: packet 0 (clock 100000): checksum 0x66, should be 0x99; packet 1 (clock 8800000): checksum 0x7c, should be 0x78; packet 2 (clock 10175000): checksum 0x34, should be 0x17
+ok   selftest-2 broken even_parity (must FAIL): 81 warning/error annotations (byte-error)
+ok   selftest-2 broken msb_first (must FAIL): texts differ at #1: got ['Unknown', 'Unknown'], want ['Received Power: 124', 'Unknown'] (4 vs 11 texts)
+ok   selftest-2 broken no_checksum (must FAIL): texts differ at #0: got [], want ['Unknown', 'Received Power: 124'] (0 vs 11 texts)
+ok   selftest-2 broken no_gap_between_packets (must FAIL): texts differ at #1: got ['Unknown', 'Proprietary'], want ['Received Power: 124', 'Unknown'] (6 vs 11 texts)
+ok   selftest-2 broken short_preamble_8 (must FAIL): limits: packet 0 (clock 100000): preamble of 8 ONE bits (need 11..25); packet 1 (clock 8375000): preamble of 8 ONE bits (need 11..25); packet 2 (clock 9500000): preamble of 8 ONE bits (need 11..25)
+ok   selftest-2 broken slow_clock_6pct (must FAIL): limits: packet 0 (clock 100000): bit at clock 100000 lasts 26600 clocks (f_CLK 2 kHz +-4 %: 24038..26042); packet 1 (clock 9350400): bit at clock 9350400 lasts 26600 clocks (f_CLK 2 kHz +-4 %: 24038..26042); packet 2 (clock 10807000): bit at clock 10807000 lasts 26600 clocks (f_CLK 2 kHz +-4 %: 24038..26042)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['Unknown', 'Received Power: 124'] (0 vs 11 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['Unknown', 'Received Power: 124'], want ['Identification: Version = 9.4, Manufacturer = a059, Device = 3152b6d9', 'Unknown'] (11 vs 11 texts)
+ok   selftest-3 good length: 30800000 clocks (MAX_CLOCKS 94000000)
+ok   selftest-3 good (must PASS): 11 texts match, limits met
+ok   selftest-3 broken checksum_without_header (must FAIL): limits: packet 0 (clock 100000): checksum 0x2e, should be 0xcc; packet 1 (clock 6875000): checksum 0x6a, should be 0x1b; packet 2 (clock 9900000): checksum 0xff, should be 0xfc
+ok   selftest-3 broken even_parity (must FAIL): 89 warning/error annotations (byte-error)
+ok   selftest-3 broken msb_first (must FAIL): texts differ at #0: got ['Unknown', 'Unknown'], want ['Proprietary', 'Identification: Version = 6.4, Manufacturer = 2d1f, Device = 202f4477'] (5 vs 11 texts)
+ok   selftest-3 broken no_checksum (must FAIL): texts differ at #0: got [], want ['Proprietary', 'Identification: Version = 6.4, Manufacturer = 2d1f, Device = 202f4477'] (0 vs 11 texts)
+ok   selftest-3 broken no_gap_between_packets (must FAIL): texts differ at #1: got ['Unknown', 'Unknown'], want ['Identification: Version = 6.4, Manufacturer = 2d1f, Device = 202f4477', 'Control Error: -1'] (5 vs 11 texts)
+ok   selftest-3 broken short_preamble_8 (must FAIL): limits: packet 0 (clock 100000): preamble of 8 ONE bits (need 11..25); packet 1 (clock 6450000): preamble of 8 ONE bits (need 11..25); packet 2 (clock 9225000): preamble of 8 ONE bits (need 11..25)
+ok   selftest-3 broken slow_clock_6pct (must FAIL): limits: packet 0 (clock 100000): bit at clock 100000 lasts 26600 clocks (f_CLK 2 kHz +-4 %: 24038..26042); packet 1 (clock 7302200): bit at clock 7302200 lasts 26600 clocks (f_CLK 2 kHz +-4 %: 24038..26042); packet 2 (clock 10514400): bit at clock 10514400 lasts 26600 clocks (f_CLK 2 kHz +-4 %: 24038..26042)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['Proprietary', 'Identification: Version = 6.4, Manufacturer = 2d1f, Device = 202f4477'] (0 vs 11 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['Proprietary', 'Identification: Version = 6.4, Manufacturer = 2d1f, Device = 202f4477'], want ['Identification: Version = 9.4, Manufacturer = a059, Device = 3152b6d9', 'Unknown'] (11 vs 11 texts)
+SELFTEST OK

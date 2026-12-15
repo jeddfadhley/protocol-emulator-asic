@@ -1,0 +1,112 @@
+{
+ "protocol": "x00a-invdry-claude",
+ "level": "rtl",
+ "seed": "x00a-invdry:dry-run",
+ "clocks": 226253,
+ "wall_s": 18.8,
+ "sim": "verilator",
+ "verdict": "PASS",
+ "why": null,
+ "lockstep": {
+  "clocks_compared": 226253,
+  "reads_compared": 376,
+  "match": true,
+  "first_mismatch": null
+ },
+ "report": {
+  "protocol": "x00a",
+  "direction": "tx",
+  "corner": null,
+  "messages": 13,
+  "bench": "StrangerBench",
+  "host_problems": [],
+  "host_words": [
+   [
+    "send #0",
+    18,
+    20
+   ],
+   [
+    "send #1",
+    4,
+    6
+   ],
+   [
+    "send #2",
+    17,
+    19
+   ],
+   [
+    "send #3",
+    3,
+    5
+   ],
+   [
+    "send #4",
+    13,
+    15
+   ],
+   [
+    "send #5",
+    17,
+    19
+   ],
+   [
+    "send #6",
+    13,
+    15
+   ],
+   [
+    "send #7",
+    6,
+    8
+   ],
+   [
+    "send #8",
+    9,
+    11
+   ],
+   [
+    "send #9",
+    16,
+    18
+   ],
+   [
+    "send #10",
+    9,
+    11
+   ],
+   [
+    "send #11",
+    14,
+    16
+   ],
+   [
+    "send #12",
+    3,
+    5
+   ],
+   [
+    "finish",
+    0,
+    4
+   ]
+  ],
+  "capture_clocks": 199316,
+  "clocks": 226253,
+  "ref": {
+   "accepts": true,
+   "exact": true,
+   "problems": [],
+   "matched": 13
+  },
+  "dec2": {
+   "accepts": true,
+   "exact": true,
+   "problems": [],
+   "matched": 13
+  },
+  "verdict": "PASS",
+  "why": []
+ }
+}

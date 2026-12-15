@@ -1,0 +1,245 @@
+{
+ "decoder": "ook",
+ "protocol": "ook-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo0 inverted for T = 24414 clocks at clock 19248327 (inside a 646658-clock run)",
+   "limits": [
+    "gap of 6.22 ms before the frame at 19248327 (at least 10 ms)",
+    "gap of 5.73 ms before the frame at 19583863 (at least 10 ms)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 747,
+    "expected": 747,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 747,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 20536009 moved 14649 clocks later (0.6 T, T = 24414 clocks)",
+   "limits": [
+    "frame at 19583863: an edge 12609 clocks off the bit grid (limit 4883, 10 % of a bit)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 748,
+    "expected": 747,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 371,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 748,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 20536009 to the end (631 edges removed or merged)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 372,
+    "expected": 747,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 372,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 372,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 4 of 8, value ['flags']: 3 -> 2",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 747,
+    "expected": 747,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 747,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 4 of 8 removed",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 747,
+    "expected": 635,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 747,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "ook_tx.pasm:99 `jmp x--, gap [31]`: 31 -> 30",
+   "judge": "ook-r5: PASS  (41747400 clocks, decoder ook)",
+   "seconds": 1096.3,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 747,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (1263 changes); timing only: largest change of one interval 20032 clocks (3% of that interval)",
+    "max_rel": 0.030977734753146177
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "ook_tx.pasm:71 `mov x, ~x [2]`: 2 -> 1",
+   "judge": "ook-r5: PASS  (41839535 clocks, decoder ook)",
+   "seconds": 1125.5,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 747,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (1263 changes); timing only: largest change of one interval 626 clocks (3% of that interval)",
+    "max_rel": 0.02564102564102564
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "ook_tx.pasm:32 `jmp x--, pre [6]`: 6 -> 7",
+   "judge": "ook-r5: FAIL  (42027814 clocks, decoder ook)  [scenario raised AssertionError('round 5: frame at 5087: an edge 7987 clocks off the bit grid (limit 4883, 10 % of a bit); frame at 5744881: an edge 7688 ",
+   "seconds": 1106.8,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 747,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "ook_tx.pasm:31-32 swapped: `set pins, 0 [31]` / `jmp x--, pre [6]`",
+   "judge": "ook-r5: FAIL  (38222114 clocks, decoder ook)  [scenario raised AssertionError('round 5: line high for 691104 clocks at 5087 (more than one bit); line high for 691104 clocks at 5269121 (more than one b",
+   "seconds": 1008.0,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 558,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 1083.4,
+ "judge_line": "ook-r5: PASS  (41907634 clocks, decoder ook)",
+ "judge_export_verdict": "PASS",
+ "expected": 747,
+ "messages": 8,
+ "samples": 41907634,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 747,
+   "expected": 747,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 747,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "ook_tx.pasm"
+ ],
+ "wall_s": 5579.0
+}

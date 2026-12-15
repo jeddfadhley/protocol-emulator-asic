@@ -1,0 +1,20 @@
+# spi_master, mode 0, CLKDIV 0: SCK period 4 clocks (2 low, 2 high).
+# Clock 0: the host pushes 0x9F00; the device answers 0xA5.
+# bits: bit number at each SCK rise (MSB first)
+clock     0         10        20        30    (1 column = 1 clock)
+        ..|.........|.........|.........|.......
+bits         7   6   5   4   3   2   1   0
+        __
+CS_N      |_____________________________________
+             __  __  __  __  __  __  __  __
+SCK     _____| |_| |_| |_| |_| |_| |_| |_| |____
+            ____        ________________________
+MOSI    ____|   |_______|
+        ________    ____        ____    ________
+MISO            |___|   |_______|   |___|
+
+runs, in clocks, from clock -2:
+CS_N    1x2 0x38
+SCK     0x5 1x2 0x2 1x2 0x2 1x2 0x2 1x2 0x2 1x2 0x2 1x2 0x2 1x2 0x2 1x2 0x5
+MOSI    0x4 1x4 0x8 1x24
+MISO    1x8 0x4 1x4 0x8 1x4 0x4 1x8

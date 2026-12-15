@@ -1,0 +1,36 @@
+{
+ "protocol": "rc_encode-r5",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "rc_encode-r5:cd78b987276db0e8951f7c77bb2bf33a47652bcf5c0d63416cf21f46b9b9ec15",
+ "clocks": 25814931,
+ "wall_s": 2185.9,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 11,
+ "decoded": 11,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 25814931,
+  "reads_compared": 218016,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "Address 0x42 28 A",
+  "Address 0x0 0 0",
+  "Address 0x55 55 5",
+  "Address 0x0 0 8",
+  "Address 0x70 E 7",
+  "Address 0x37 4D 0",
+  "Address 0x15 73 A",
+  "Address 0x26 5B D",
+  "Address 0xFF FF F",
+  "Address 0xFF DF F",
+  "Address 0xAA AA A"
+ ]
+}

@@ -1,0 +1,174 @@
+{
+ "decoder": "can",
+ "protocol": "can-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uio0 inverted for T = 100 clocks at clock 65523 (inside a 301-clock run)",
+   "limits": [
+    "frame 4 (id 0x0): bit 115 of 124: falling edge at clock 65523, expected falling at 65723 +-7.3 (wrong bit or bit time)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 61,
+    "expected": 61,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "uio0 edge at clock 65824 moved 60 clocks later (0.6 T, T = 100 clocks)",
+   "limits": [
+    "frame 4 (id 0x0): bit 116 of 124: rising edge at clock 65884, expected rising at 65824 +-2.6 (wrong bit or bit time)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 61,
+    "expected": 61,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": false
+  },
+  {
+   "id": "wire.cut",
+   "what": "uio0 held at 1 from clock 65824 to the end (261 edges removed or merged)",
+   "limits": [
+    "frame 5: no start of frame"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 38,
+    "expected": 61,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 38,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value ['rtr']: 0 -> 1",
+   "expected_changed": false,
+   "limits": [
+    "frame 6 (id 0x7ef): bit 14 of 47: falling edge at clock 76723, expected falling at 76823 +-10.5 (wrong bit or bit time)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 61,
+    "expected": 61,
+    "same_texts": true,
+    "warnings": 0,
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": false,
+   "limits": [
+    "frame 6 (id 0x9fc6c6a): bit 2 of 110: rising edge at clock 75523, expected rising at 75623 +-4.2 (wrong bit or bit time)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 61,
+    "expected": 61,
+    "same_texts": true,
+    "warnings": 0,
+    "decoder_verdict": "PASS"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "can_tx.pasm:8 `set y, 12`: 12 -> 11",
+   "judge": "can-r5: PASS  (131120 clocks, decoder can)",
+   "seconds": 3.0,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (523 changes); timing only: largest change of one interval 100 clocks (8% of that interval)",
+    "max_rel": 0.08340283569641367
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "can_tx.pasm:130 `out null, 14`: 14 -> 15",
+   "judge": "can-r5: FAIL  (131809 clocks, decoder can)  [scenario raised AssertionError('round 5: frame 0 (id 0x0): bit 16 of 123: falling edge at clock 3123, expected falling at 3223 +-7.3 (wrong bit or bit time",
+   "seconds": 3.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "metronome.pasm:8 `nop         [31]`: 31 -> 30",
+   "judge": "can-r5: PASS  (131117 clocks, decoder can)",
+   "seconds": 3.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (523 changes); timing only: largest change of one interval 21 clocks (4% of that interval)",
+    "max_rel": 0.039603960396039604
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "can_tx.pasm:215-216 swapped: `set x, 28` / `jmp send2`",
+   "judge": "can-r5: FAIL  (179669 clocks, decoder can)  [scenario raised AssertionError('round 5: frame 0 (id 0x0): bit 59 of 123: rising edge at clock 7423, expected rising at 7523 +-8.9 (wrong bit or bit time)'",
+   "seconds": 4.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  }
+ ],
+ "judge_s": 3.4,
+ "judge_line": "can-r5: PASS  (132389 clocks, decoder can)",
+ "judge_export_verdict": "PASS",
+ "expected": 61,
+ "messages": 12,
+ "samples": 132389,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 61,
+   "expected": 61,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "can_tx.pasm",
+  "metronome.pasm"
+ ],
+ "wall_s": 17.2
+}

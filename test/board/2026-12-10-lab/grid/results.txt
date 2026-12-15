@@ -1,0 +1,4 @@
+contrast_tone_flagged = 1
+uart_baud = 115741
+uart_bit_clocks = 432
+uart_uart_tx_flagged = 0

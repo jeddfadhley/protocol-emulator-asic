@@ -1,0 +1,244 @@
+{
+ "decoder": "i2s",
+ "protocol": "i2s-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo2 inverted on clocks 28232-28254 (around the uo0 edges at 28239 and 28247)",
+   "limits": [
+    "WS/SD change at clock 28255 together with SCK rising (hold thtr >= 0 needs the change after the edge)",
+    "right-channel word #27: got 80000001, want 00000001 (55 vs 55 words)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 55,
+    "expected": 55,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 55,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo2 edge at clock 26407 moved 17 clocks later (past the next two uo0 edges)",
+   "limits": [
+    "right-channel word #25: got d389493d, want d38b493d (55 vs 55 words)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 55,
+    "expected": 55,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 55,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 28231 to the end (3521 edges removed or merged)",
+   "limits": [
+    "1761 SCK rising edges, want 3521 (1 + 64 per frame)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 28,
+    "expected": 55,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 28,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 28,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value [0, 0]: 1 -> 0",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 55,
+    "expected": 55,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 55,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [
+    "3521 SCK rising edges, want 3265 (1 + 64 per frame)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 55,
+    "expected": 51,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 55,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "i2s_tx.pasm:17 `jmp x--, lbits  side 0b01 [7]`: 0b01 -> 0b10",
+   "judge": "i2s-r5: FAIL  (58414 clocks, decoder i2s)  [scenario raised AssertionError('round 5: 1871 SCK rising edges, want 3521 (1 + 64 per frame)')]",
+   "seconds": 1.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 55,
+    "warnings": 109,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "i2s_tx.pasm:11 `nop             side 0b01 [7]`: 0b01 -> 0b10",
+   "judge": "i2s-r5: FAIL  (58414 clocks, decoder i2s)  [scenario raised AssertionError('round 5: 3520 SCK rising edges, want 3521 (1 + 64 per frame)')]",
+   "seconds": 1.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 55,
+    "warnings": 1,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "i2s_tx.pasm:13 `out pins, 1     side 0b00 [7]`: 7 -> 6",
+   "judge": "i2s-r5: PASS  (58357 clocks, decoder i2s)",
+   "seconds": 1.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 55,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (7043 changes); timing only: largest change of one interval 1 clocks (12% of that interval)",
+    "max_rel": 0.125
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "i2s_tx.pasm:13-14 swapped: `out pins, 1     side 0b00 [7]` / `set x, 29       side 0b01 [7]`",
+   "judge": "i2s-r5: FAIL  (2000004 clocks, decoder i2s)  [scenario raised AssertionError('round 5: finish: past MAX_CLOCKS 2000000; 2000004 clocks, more than MAX_CLOCKS 2000000')]",
+   "seconds": 45.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 55,
+    "warnings": 109,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 1.5,
+ "judge_line": "i2s-r5: PASS  (58414 clocks, decoder i2s)",
+ "judge_export_verdict": "PASS",
+ "expected": 55,
+ "messages": 12,
+ "samples": 58414,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 55,
+   "expected": 55,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 55,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 1,
+ "pasm_files": [
+  "i2s_tx.pasm"
+ ],
+ "wall_s": 50.8
+}

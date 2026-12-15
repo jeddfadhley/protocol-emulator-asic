@@ -21,3 +21,9 @@ __pycache__/
 test/results_cosim.xml
 .claude/
 build/
+tt-support-tools/
+ll/
+test/stranger_out/
+.venv/
+evidence/
+test/gl_claim_out/

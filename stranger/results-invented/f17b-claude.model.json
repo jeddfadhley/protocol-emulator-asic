@@ -1,0 +1,106 @@
+{
+ "direction": "tx",
+ "name": "f17b-claude",
+ "pid": "f17b",
+ "vendor": "claude",
+ "seed": "f17b-inv:d47bc43f402ff0a1fb7aa6e875781039578ac1c0c29066dd2a99e3efcf5ba9fa",
+ "runs": [
+  {
+   "protocol": "f17b",
+   "direction": "tx",
+   "corner": null,
+   "messages": 13,
+   "bench": "ModelBench",
+   "host_problems": [],
+   "host_words": [
+    [
+     "send #0",
+     16,
+     20
+    ],
+    [
+     "send #1",
+     16,
+     20
+    ],
+    [
+     "send #2",
+     2,
+     6
+    ],
+    [
+     "send #3",
+     16,
+     20
+    ],
+    [
+     "send #4",
+     3,
+     7
+    ],
+    [
+     "send #5",
+     1,
+     5
+    ],
+    [
+     "send #6",
+     2,
+     6
+    ],
+    [
+     "send #7",
+     3,
+     7
+    ],
+    [
+     "send #8",
+     1,
+     5
+    ],
+    [
+     "send #9",
+     2,
+     6
+    ],
+    [
+     "send #10",
+     16,
+     20
+    ],
+    [
+     "send #11",
+     16,
+     20
+    ],
+    [
+     "send #12",
+     16,
+     20
+    ],
+    [
+     "finish",
+     0,
+     4
+    ]
+   ],
+   "capture_clocks": 385943,
+   "clocks": 386086,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 13
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 13
+   },
+   "verdict": "PASS",
+   "why": [],
+   "wall_s": 7.3
+  }
+ ]
+}

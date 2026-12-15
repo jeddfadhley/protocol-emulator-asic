@@ -1,0 +1,4 @@
+1796812400.953 start ['stranger/judge.py', '--export', 'stranger/onewire_link/export', 'onewire_link']
+1796812437.264 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/onewire_link/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796812438.073 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/onewire_link/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796812438.091 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/onewire_link/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)

@@ -1,0 +1,32 @@
+read_json gold_step.json
+read_verilog rtag.v
+hierarchy -check -top gold
+proc
+flatten -noscopeinfo
+opt -fast
+design -stash gold
+read_json gate_step.json
+read_verilog rtag.v
+hierarchy -check -top gate
+proc
+flatten -noscopeinfo
+opt -fast
+design -copy-from gold gold
+miter -equiv -ignore_gold_x -make_outcmp -flatten gold gate miter
+hierarchy -top miter
+# Keep the individual comparator names for diagnostics, prove their AND.
+opt -fast
+check -assert
+xprop -formal -assume-def-inputs
+chformal -assume -remove
+techmap
+opt -fast
+aigmap
+delete t:$scopeinfo
+clean
+check -assert
+select -assert-none c:* t:$_AND_ %d t:$_NOT_ %d
+write_aiger -symbols checks.aig
+delete -output w:cmp_*
+clean
+write_aiger -symbols step.aig

@@ -1,0 +1,79 @@
+sigrok-cli 0.7.2
+
+Libraries and features:
+- libsigrok 0.5.2/5:1:1 (rt: 0.5.2/5:1:1).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - libzip 1.7.3
+  - libserialport 0.1.1/1:0:1 (rt: 0.1.1/1:0:1)
+  - libusb-1.0 1.0.27.11882 API 0x0100010a
+  - hidapi 0.14.0
+  - bluez 5.72
+  - libftdi 1.5
+  - Host: x86_64-pc-linux-gnu, little-endian.
+  - SCPI backends: TCP, serial, USBTMC.
+- libsigrokdecode 0.6.0-git-71f4514/4:0:0 (rt: 0.6.0-git-71f4514/4:0:0).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - Python 3.12.3 / 0x30c03f0 (API 1013, ABI 3)
+  - Host: x86_64-pc-linux-gnu, little-endian.
+
+sigrok-cli: `sigrok-cli 0.7.2`
+
+```
+sigrok-cli 0.7.2
+
+Libraries and features:
+- libsigrok 0.5.2/5:1:1 (rt: 0.5.2/5:1:1).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - libzip 1.7.3
+  - libserialport 0.1.1/1:0:1 (rt: 0.1.1/1:0:1)
+  - libusb-1.0 1.0.27.11882 API 0x0100010a
+  - hidapi 0.14.0
+  - bluez 5.72
+  - libftdi 1.5
+  - Host: x86_64-pc-linux-gnu, little-endian.
+  - SCPI backends: TCP, serial, USBTMC.
+- libsigrokdecode 0.6.0-git-71f4514/4:0:0 (rt: 0.6.0-git-71f4514/4:0:0).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - Python 3.12.3 / 0x30c03f0 (API 1013, ABI 3)
+  - Host: x86_64-pc-linux-gnu, little-endian.
+```
+
+| check | file | sigrok-cli -P | samples | stand-in anns | sigrok-cli anns | classes read: same | all anns: same |
+|---|---|---|---|---|---|---|---|
+| caliper-r5 | `caliper-r5.sr` | `caliper:clk=uo0:data=uo1:timeout_ms=10:unit=keep:changes=no` | 11116810 | 12 | 12 | yes | yes |
+| counter-r5 | `counter-r5.sr` | `counter:data=uo0:reset=uo1:data_edge=rising:divider=0:reset_edge=falling:edge_off=0:word_off=0:dead_cycles=0:start_with_reset=no` | 276153 | 68776 | 68776 | yes | yes |
+| ieee488-r5 | `ieee488-r5.sr` | `ieee488:nrfd=uio0:ndac=uio1:dav=uio2:eoi=uio3:atn=uio4:dio1=uio5:dio2=uio6:dio3=uio7:dio4=uo0:dio5=uo1:dio6=uo2:dio7=uo3:dio8=uo4:iec_periph=no:delim=none:atn_parity=no` | 195769 | 512 | 512 | yes | yes |
+| ir_sirc-r5 | `ir_sirc-r5.sr` | `ir_sirc:ir=uo0:polarity=active-low` | 28816418 | 216 | 216 | yes | yes |
+| lfast-r5 | `lfast-r5.sr` | `lfast:data=uo0` | 34881 | 2603 | 2603 | yes | yes |
+| ook-r5 | `ook-r5.sr` | `ook:data=uo0:invert=no:decodeas=Manchester:preamble=1111:preamlen=7:diffmanvar=1` | 41907634 | 755 | 755 | yes | yes |
+| seven_segment-r5 | `seven_segment-r5.sr` | `seven_segment:a=uio0:b=uio1:c=uio2:d=uio3:e=uio4:f=uio5:g=uio6:dp=uio7:polarity=common-anode:show_unknown=yes` | 741024 | 20 | 20 | yes | yes |
+| swd-r5 | `swd-r5.sr` | `swd:swclk=uo0:swdio=uio0:strict_start=no` | 73394 | 47 | 47 | yes | yes |
+| swim-r5 | `swim-r5.sr` | `swim:swim=uio0:debug=no` | 1061237 | 7872 | 7872 | yes | yes |
+| timing-r5 | `timing-r5.sr` | `timing:data=uo0:avg_period=100:edge=any:delta=no:format=full` | 14274726 | 378 | 378 | yes | yes |
+
+**caliper-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**counter-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**ieee488-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**ir_sirc-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**lfast-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**ook-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**seven_segment-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**swd-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**swim-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**timing-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+10/10 decoder runs identical between the stand-in and sigrok-cli.
+Stranger verdicts (PASS needs both judges): caliper-r5: PASS, counter-r5: PASS, ieee488-r5: PASS, ir_sirc-r5: PASS, lfast-r5: PASS, ook-r5: PASS, seven_segment-r5: PASS, swd-r5: PASS, swim-r5: PASS, timing-r5: PASS

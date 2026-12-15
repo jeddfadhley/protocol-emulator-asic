@@ -1,0 +1,175 @@
+{
+ "protocol": "am230x",
+ "round": "round3",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uio0 inverted for T = 400 clocks at clock 1152721 (inside a 4300-clock run)",
+   "standin": {
+    "verdict": "PASS",
+    "texts": 40,
+    "expected": 40,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 40,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uio0 edge at clock 1155471 moved 240 clocks later (0.6 T, T = 400 clocks)",
+   "standin": {
+    "verdict": "PASS",
+    "texts": 40,
+    "expected": 40,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 40,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uio0 held at 1 from clock 1155471 to the end (344 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 20,
+    "expected": 40,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 20
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 20,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "am230x_sensor.pasm:12 `wait 1 pin 0         [14]`: 14 -> 15",
+   "judge": "am230x: PASS  (2330240 clocks, decoder am230x)",
+   "seconds": 70.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 40,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (689 changes); timing only: largest change of one interval 100 clocks (6% of that interval)",
+    "max_rel": 0.0625
+   }
+  },
+  {
+   "kind": "const",
+   "what": "am230x_sensor.pasm:12 `wait 1 pin 0         [14]`: 14 -> 13",
+   "judge": "am230x: PASS  (2329040 clocks, decoder am230x)",
+   "seconds": 68.7,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 40,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (689 changes); timing only: largest change of one interval 100 clocks (6% of that interval)",
+    "max_rel": 0.0625
+   }
+  },
+  {
+   "kind": "const",
+   "what": "am230x_sensor.pasm:35 `set pindirs, 0       [14]`: 14 -> 15",
+   "judge": "am230x: PASS  (2337641 clocks, decoder am230x)",
+   "seconds": 68.8,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 40,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (689 changes); timing only: largest change of one interval 100 clocks (7% of that interval)",
+    "max_rel": 0.06666666666666667
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "am230x_sensor.pasm:21-22 swapped: `pull` / `mov y, y + osr`",
+   "judge": "am230x: FAIL  (2329742 clocks, decoder am230x)",
+   "seconds": 68.5,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 40,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 68.6,
+ "expected": 40,
+ "decoder": "am230x",
+ "judge_export_verdict": "PASS",
+ "samples": 2329640,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 40,
+   "expected": 40,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 40,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 1,
+ "wall_s": 352.6
+}

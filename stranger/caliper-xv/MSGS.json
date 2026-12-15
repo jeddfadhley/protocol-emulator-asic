@@ -1,0 +1,50 @@
+[
+  {
+    "msg": {
+      "value": 0,
+      "negative": false,
+      "inch": false
+    },
+    "bits": 18
+  },
+  {
+    "msg": {
+      "value": 65535,
+      "negative": true,
+      "inch": true
+    },
+    "bits": 18
+  },
+  {
+    "msg": {
+      "value": 12345,
+      "negative": true,
+      "inch": false
+    },
+    "bits": 18
+  },
+  {
+    "msg": {
+      "value": 43690,
+      "negative": false,
+      "inch": true
+    },
+    "bits": 18
+  },
+  {
+    "msg": {
+      "value": 21845,
+      "negative": true,
+      "inch": true
+    },
+    "bits": 18
+  },
+  {
+    "msg": {
+      "value": 0,
+      "negative": true,
+      "inch": true
+    },
+    "bits": 18
+  }
+]

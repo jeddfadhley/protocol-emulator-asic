@@ -1,0 +1,49 @@
+ok   corners: ['fast', 'slow', 'close'] (need >= 2)
+ok   signal pins: bits [16] (uio 0-7 = bits 0-7; ui_in 0-3, 7 = bits 16-19, 23)
+ok   TASK.md one page: 45 lines, 5199 characters (at most 70, 5200)
+ok   selftest-1 messages: 8 messages (JSON round trip same), 472 expected texts, payload bits [54, 54, 54, 54, 54, 54]...
+ok   selftest-2 messages: 8 messages (JSON round trip same), 472 expected texts, payload bits [54, 54, 54, 54, 54, 54]...
+ok   selftest-3 messages: 8 messages (JSON round trip same), 472 expected texts, payload bits [54, 54, 54, 54, 54, 54]...
+ok   selftest-1 signal random shape: 24086723 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal random (must PASS): 472 texts match
+ok   selftest-1 signal again shape: 24086888 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal again (must PASS): 472 texts match
+ok   selftest-1 signal fast shape: 24085000 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal fast (must PASS): 472 texts match
+ok   selftest-1 signal slow shape: 24087500 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal slow (must PASS): 472 texts match
+ok   selftest-1 signal close shape: 24085000 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal close (must PASS): 472 texts match
+ok   selftest-1 varied: two timing seeds give different signals
+ok   selftest-1 corners differ: every corner gives a different signal
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['Bit 0: 0', 'Bit 1: 0'] (0 vs 472 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #1: got ['Bit 1: 0', 'Bit 2: 0'], want ['Bit 1: 1', 'Bit 2: 1'] (472 vs 472 texts)
+ok   selftest-2 signal random shape: 24085343 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal random (must PASS): 472 texts match
+ok   selftest-2 signal again shape: 24086915 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal again (must PASS): 472 texts match
+ok   selftest-2 signal fast shape: 24085000 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal fast (must PASS): 472 texts match
+ok   selftest-2 signal slow shape: 24087500 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal slow (must PASS): 472 texts match
+ok   selftest-2 signal close shape: 24085000 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal close (must PASS): 472 texts match
+ok   selftest-2 varied: two timing seeds give different signals
+ok   selftest-2 corners differ: every corner gives a different signal
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['Bit 0: 0', 'Bit 1: 1'] (0 vs 472 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #1: got ['Bit 1: 1', 'Bit 2: 1'], want ['Bit 1: 0', 'Bit 2: 0'] (472 vs 472 texts)
+ok   selftest-3 signal random shape: 24086132 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal random (must PASS): 472 texts match
+ok   selftest-3 signal again shape: 24086182 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal again (must PASS): 472 texts match
+ok   selftest-3 signal fast shape: 24085000 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal fast (must PASS): 472 texts match
+ok   selftest-3 signal slow shape: 24087500 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal slow (must PASS): 472 texts match
+ok   selftest-3 signal close shape: 24085000 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal close (must PASS): 472 texts match
+ok   selftest-3 varied: two timing seeds give different signals
+ok   selftest-3 corners differ: every corner gives a different signal
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['Bit 0: 0', 'Bit 1: 1'] (0 vs 472 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #1: got ['Bit 1: 1', 'Bit 2: 1'], want ['Bit 1: 0', 'Bit 2: 0'] (472 vs 472 texts)
+SELFTEST OK

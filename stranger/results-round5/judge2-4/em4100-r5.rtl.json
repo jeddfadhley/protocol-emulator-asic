@@ -1,0 +1,37 @@
+{
+ "protocol": "em4100-r5",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "em4100-r5:cd78b987276db0e8951f7c77bb2bf33a47652bcf5c0d63416cf21f46b9b9ec15",
+ "clocks": 20079915,
+ "wall_s": 2786.8,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 12,
+ "decoded": 12,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 20079915,
+  "reads_compared": 18128,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "Tag: 5F7208EB6D",
+  "Tag: 0000000000",
+  "Tag: 8000000000",
+  "Tag: EEA9E12BB6",
+  "Tag: 9D61D1D21C",
+  "Tag: 7F7F7F7F7F",
+  "Tag: FFFFFFFFFF",
+  "Tag: 0000000001",
+  "Tag: 3D07E551D9",
+  "Tag: A84359A4C6",
+  "Tag: 0180000001",
+  "Tag: A55AA55AA5"
+ ]
+}

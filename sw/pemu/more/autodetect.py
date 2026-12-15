@@ -24,9 +24,11 @@ signals have 8-clock pulses, and a "glitch" as long as a real pulse cannot
 be told from one.
 
 NEGATIVES are signals the classifier does not claim to support (CAN, USB
-low speed, Sony SIRC, raw NRZ data, 9-bit UART, a bouncing button, random
-edges) or supports only generically (RC-5 and DALI are reported as
-"Manchester", a square wave as "PWM"); the right answer is given with each.
+low speed, raw NRZ data, a bouncing button, random edges) or supports only
+generically (RC-5 and DALI are reported as "Manchester", a square wave as
+"PWM"); the right answer is given with each. Sony SIRC and 9-bit UART
+started here as negatives and are recognised since the real-capture round
+(their expected answers changed with it).
 
 What was simulated: the device models drive the chip model's input pin
 clock by clock; the chip records (record.pasm, DMA) and decodes with the
@@ -794,8 +796,8 @@ NEGATIVES = {
     "nrz": _neg("unknown", _nrz, lambda r: r.randrange(2)),
     "can": _neg("unknown", _can),
     "usb_ls": _neg("unknown", _usb_ls),
-    "sirc": _neg("unknown", _sirc),
-    "uart9": _neg("unknown", _uart9),
+    "sirc": _neg("Sony SIRC", _sirc),          # (supported since the real-capture round)
+    "uart9": _neg("UART", _uart9),             # (9 data bits: likewise)
     "bounce": _neg("unknown", _bounce),
     "grid_noise": _neg("unknown", _grid_noise, lambda r: r.randrange(2)),
     "noise": gen_noise,

@@ -1,0 +1,33 @@
+ok   broken controls: 5 defined (need >= 2)
+ok   TASK.md one page: 70 lines, 3738 characters (at most 70, 5200)
+ok   selftest-1 messages: 11 messages, 11 expected texts, payload bits [24, 24, 24, 24, 24, 24]...
+ok   selftest-2 messages: 11 messages, 11 expected texts, payload bits [24, 24, 24, 24, 24, 24]...
+ok   selftest-3 messages: 11 messages, 11 expected texts, payload bits [24, 24, 24, 24, 24, 24]...
+ok   selftest-1 good length: 25348535 clocks (MAX_CLOCKS 60000000)
+ok   selftest-1 good (must PASS): 11 texts match, limits met
+ok   selftest-1 broken data_reversed (must FAIL): limits: word #1: bits C0..C19 D0..D3 101111101001000001000010, want 101111101001000001000100; word #2: bits C0..C19 D0..D3 011001100001001011100011, want 011001100001001011101100; word #3: bits C0..C19 D0..D3 010101010101010101010101, want 010101010101010101011010
+ok   selftest-1 broken msb_first (must FAIL): texts differ at #1: got ['Address 0x4 E9 B', 'Address 0x2E 61 6'], want ['Address 0x7D 9 2', 'Address 0x66 48 7'] (11 vs 11 texts)
+ok   selftest-1 broken no_data (must FAIL): texts differ at #1: got ['Invalid address as not all bits are 0 or 1', 'Invalid address as not all bits are 0 or 1'], want ['Address 0x7D 9 2', 'Address 0x66 48 7'] (7 vs 11 texts)
+ok   selftest-1 broken short_sync (must FAIL): limits: word #0 sync: low 20.00T, want >= 31T -10 % (EV1527 preamble timing)
+ok   selftest-1 broken slow_unit (must FAIL): limits: word #0 bit 0: high 1.29T low 3.86T, not 1T+3T or 3T+1T (+-10 %) (EV1527 data code timing)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['Address 0x0 0 0', 'Address 0x7D 9 2'] (0 vs 11 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['Address 0x0 0 0', 'Address 0x7D 9 2'], want ['Address 0x49 8C 8', 'Address 0x0 0 0'] (11 vs 11 texts)
+ok   selftest-2 good length: 25348535 clocks (MAX_CLOCKS 60000000)
+ok   selftest-2 good (must PASS): 11 texts match, limits met
+ok   selftest-2 broken data_reversed (must FAIL): limits: word #0: bits C0..C19 D0..D3 100100100011000100011100, want 100100100011000100010011; word #2: bits C0..C19 D0..D3 111111111111011111111011, want 111111111111011111111101; word #3: bits C0..C19 D0..D3 111011111000010110000111, want 111011111000010110001110
+ok   selftest-2 broken msb_first (must FAIL): texts differ at #0: got ['Address 0x11 23 9', 'Address 0x0 0 0'], want ['Address 0x49 8C 8', 'Address 0x0 0 0'] (11 vs 11 texts)
+ok   selftest-2 broken no_data (must FAIL): texts differ at #1: got ['Invalid address as not all bits are 0 or 1', 'Invalid address as not all bits are 0 or 1'], want ['Address 0x0 0 0', 'Address 0xFF EF F'] (8 vs 11 texts)
+ok   selftest-2 broken short_sync (must FAIL): limits: word #0 sync: low 20.00T, want >= 31T -10 % (EV1527 preamble timing)
+ok   selftest-2 broken slow_unit (must FAIL): limits: word #0 bit 0: high 3.86T low 1.29T, not 1T+3T or 3T+1T (+-10 %) (EV1527 data code timing)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['Address 0x49 8C 8', 'Address 0x0 0 0'] (0 vs 11 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['Address 0x49 8C 8', 'Address 0x0 0 0'], want ['Address 0x0 0 0', 'Address 0x7D 9 2'] (11 vs 11 texts)
+ok   selftest-3 good length: 25348535 clocks (MAX_CLOCKS 60000000)
+ok   selftest-3 good (must PASS): 11 texts match, limits met
+ok   selftest-3 broken data_reversed (must FAIL): limits: word #1: bits C0..C19 D0..D3 101010101010101010101010, want 101010101010101010100101; word #2: bits C0..C19 D0..D3 100011010010111000110101, want 100011010010111000111010; word #3: bits C0..C19 D0..D3 111111111110111111111110, want 111111111110111111110111
+ok   selftest-3 broken msb_first (must FAIL): texts differ at #0: got ['Address 0xC6 74 8', 'Address 0xAA AA A'], want ['Address 0xE1 32 6', 'Address 0x55 55 5'] (11 vs 11 texts)
+ok   selftest-3 broken no_data (must FAIL): texts differ at #1: got ['Invalid address as not all bits are 0 or 1', 'Invalid address as not all bits are 0 or 1'], want ['Address 0x55 55 5', 'Address 0xB1 74 C'] (8 vs 11 texts)
+ok   selftest-3 broken short_sync (must FAIL): limits: word #0 sync: low 20.00T, want >= 31T -10 % (EV1527 preamble timing)
+ok   selftest-3 broken slow_unit (must FAIL): limits: word #0 bit 0: high 3.86T low 1.29T, not 1T+3T or 3T+1T (+-10 %) (EV1527 data code timing)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['Address 0xE1 32 6', 'Address 0x55 55 5'] (0 vs 11 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['Address 0xE1 32 6', 'Address 0x55 55 5'], want ['Address 0x0 0 0', 'Address 0x7D 9 2'] (11 vs 11 texts)
+SELFTEST OK

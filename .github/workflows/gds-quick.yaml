@@ -63,10 +63,15 @@ concurrency:
   group: ${{ github.workflow == 'gds-quick' && format('{0}-{1}', github.workflow, github.ref) || format('gds-quick-call-{0}-{1}-{2}', github.run_id, github.run_attempt, inputs.label) }}
   cancel-in-progress: true
 
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   layout:
     name: layout (${{ inputs.label || 'quick' }}, ${{ inputs.mode || 'quick' }})
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write   # the live heartbeat writes to the `progress` branch only
     timeout-minutes: 300
     env:
       PDK: ihp-sg13cmos5l
@@ -111,6 +116,8 @@ jobs:
 
       - name: Run LibreLane
         id: flow
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           case "$MODE" in
             quick) DEFAULT_TO=OpenROAD.STAMidPNR-3 ;;
@@ -122,11 +129,19 @@ jobs:
           echo "to_step=$TO" >> $GITHUB_OUTPUT
           mkdir -p runs/wokwi
           start=$(date +%s)
+          # Live progress (tools/progress_heartbeat.py): every 3 min a one-line JSON status goes to
+          # the `progress` branch; tools/runs_status.py reads it while the run is going.
+          rm -f .hb-stop
+          python3 tools/progress_heartbeat.py --job "$LABEL" --run-dir runs/wokwi \
+            --console gds-console.log --stop-file .hb-stop 2> heartbeat.log &
+          HB=$!
           set +e
           python -m librelane --docker-no-tty --dockerized --pdk $PDK \
             --run-tag wokwi --force-run-dir runs/wokwi --hide-progress-bar \
-            $TO_ARG src/config_merged.json
-          rc=$?
+            $TO_ARG src/config_merged.json 2>&1 | tee gds-console.log
+          rc=${PIPESTATUS[0]}
+          echo "$rc" > .hb-stop
+          timeout 90 tail --pid=$HB -f /dev/null; kill $HB 2>/dev/null; tail -n 3 heartbeat.log
           set -e
           echo "rc=$rc" >> $GITHUB_OUTPUT
           echo "runtime=$(( $(date +%s) - start ))" >> $GITHUB_OUTPUT
@@ -160,6 +175,7 @@ jobs:
           if-no-files-found: warn
           path: |
             src/config_merged.json
+            heartbeat.log
             runs/wokwi/*.log
             runs/wokwi/resolved.json
             runs/wokwi/*/*.log

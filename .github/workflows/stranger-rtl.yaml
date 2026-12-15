@@ -1,0 +1,342 @@
+# Stranger tests, rule 8: every passing attempt rerun on the RTL and on the
+# gate-level netlist (stranger/README.md, "Rule 8: reruns on the RTL").
+#
+# One job per attempt (test 1's ten from stranger/, test 2's ten, and test 1's
+# separately labelled v5 run from branch v5-stranger):
+#   rtl  test/test_stranger_rtl.py on Verilator: the attempt, unchanged, with
+#        the judge's seed, every host access over SPI; the RTL's pins compared
+#        with the reference model every clock; the stand-in sigrok decoder's
+#        verdict on the RTL's trace. Full length (cec is about 38 million
+#        clocks, ~1 h).
+#   gl   the same attempt on the gate-level netlist of the gds run (Icarus,
+#        functional cell models, no delays), its trace compared clock for
+#        clock with the RTL's, and the decoder's verdict. Capped at gl_cap
+#        clocks (the long attempts then compare and decode a prefix; the
+#        result says so).
+# summary: one table in the run summary. Fails if the RTL ever differs from
+# the model, the gate level from the RTL, or a verdict differs from the one
+# published in stranger/rule8-verdicts.txt.
+#
+# set=round5 (Round 5, judge 4, stranger/ROUND5-PREREG.md; added 14 Dec, see
+# stranger/ROUND5-DEVIATIONS.md): the hand-ins listed in
+# stranger/results-round5/rtl-list.txt (those that pass judge 1), RTL only,
+# one job each; first checks that src/ and sw/pemu/model.py equal the lock
+# commit (lock_ref, 05ab6850). The summary tabulates every RTL verdict and
+# compares it with the model's PASS; it does not fail on a difference.
+#
+# set=blind60: instead, all 60 blind passes (stranger/blind60.txt: test 1,
+# test 2, the sweep and round 3), RTL only, one job each; first checks that
+# src/ and sw/pemu/model.py equal the lock commit (lock_ref). The summary
+# compares each RTL verdict with the model verdict (PASS for all 60) and
+# lists every difference; it does not fail on them.
+#
+# set=controls: only the negative controls of the blind judge
+# (blind-controls.yaml, called from here).
+#
+# Run: gh workflow run stranger-rtl.yaml [-f gds_run_id=<id>] [-f gl_cap=1000000]
+#      gh workflow run stranger-rtl.yaml -f set=round5
+#      gh workflow run stranger-rtl.yaml -f set=blind60
+#      gh workflow run stranger-rtl.yaml -f set=controls
+#      gh workflow run stranger-rtl.yaml -f set=r5controls
+#      (set=r5controls: only the Round 5 controls, r5-controls.yaml, called from here;
+#      stranger/ROUND5-CONTROLS.md)
+name: stranger-rtl
+
+on:
+  workflow_dispatch:
+    inputs:
+      gds_run_id:
+        description: 'gds.yaml run whose netlist the gate-level runs use'
+        type: string
+        default: '47723215536'
+      gl_cap:
+        description: 'gate level: clocks per attempt at most (0 = no cap)'
+        type: string
+        default: '1000000'
+      set:
+        description: 'rule8 (published rule-8 groups, RTL and gate level), round5 (Round 5 judge 4, RTL only), blind60 (all 60 blind passes, RTL), controls (blind-controls.yaml) or r5controls (Round 5 controls, r5-controls.yaml)'
+        type: choice
+        options: [rule8, round5, blind60, controls, r5controls]
+        default: rule8
+      list:
+        description: 'set=round5: the hand-in list (default stranger/results-round5/rtl-list.txt)'
+        type: string
+        default: 'stranger/results-round5/rtl-list.txt'
+      lock_ref:
+        description: 'set=round5 or blind60: the commit whose src/ and model must equal this one'
+        type: string
+        default: '05ab6850'
+  workflow_call:
+    inputs:
+      ref:
+        description: Immutable source revision supplied by the caller
+        type: string
+        default: ''
+      attempts_ref:
+        description: Revision of the separate v5 stranger attempt fixtures
+        type: string
+        default: origin/v5-stranger
+      rtl_only:
+        type: boolean
+        default: false
+  schedule:
+    - cron: '17 3 * * 0'    # weekly
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'sw/pemu/model.py'
+      - 'sw/pemu/sigrok.py'
+      - 'stranger/*/attempt.py'
+      - 'stranger/*/*.pasm'
+      - 'test/test_stranger_rtl.py'
+      - 'test/stranger_rtl.py'
+      - 'test/rtl_bench.py'
+      - '.github/workflows/stranger-rtl.yaml'
+
+concurrency:
+  group: stranger-rtl-${{ github.workflow == 'stranger-rtl' && github.ref || github.run_id }}${{ inputs.set && inputs.set != 'rule8' && format('-{0}', inputs.set) || '' }}
+  cancel-in-progress: true
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  OSS_CAD_DATE: '2026-11-01'
+  GDS_RUN: ${{ inputs.gds_run_id || '47723215536' }}
+  GL_CAP: ${{ inputs.gl_cap || '1000000' }}
+
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
+jobs:
+  controls:
+    if: ${{ inputs.set == 'controls' }}
+    uses: ./.github/workflows/blind-controls.yaml
+
+  r5controls:
+    if: ${{ inputs.set == 'r5controls' }}
+    uses: ./.github/workflows/r5-controls.yaml
+
+  plan:
+    if: ${{ inputs.set != 'controls' && inputs.set != 'r5controls' }}
+    runs-on: ubuntu-24.04
+    outputs:
+      groups: ${{ steps.m.outputs.groups }}
+      slots: ${{ steps.m.outputs.slots }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - id: m
+        env:
+          SET: ${{ inputs.set || 'rule8' }}
+          R5LIST: ${{ inputs.list || 'stranger/results-round5/rtl-list.txt' }}
+        run: |
+          if [ "$SET" = round5 ]; then
+            n=$(grep -v '^#' $R5LIST | grep -c .)
+            echo 'groups=["round5"]' >> "$GITHUB_OUTPUT"
+          elif [ "$SET" = blind60 ]; then
+            n=60
+            echo 'groups=["blind60"]' >> "$GITHUB_OUTPUT"
+          else
+            n=10
+            echo 'groups=["test1","test2","v5run"]' >> "$GITHUB_OUTPUT"
+          fi
+          echo "slots=$(python3 -c "import json,sys;print(json.dumps(['a%d'%i for i in range(int(sys.argv[1]))]))" "$n")" >> "$GITHUB_OUTPUT"
+
+  attempt:
+    needs: plan
+    if: ${{ inputs.set != 'controls' && inputs.set != 'r5controls' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ fromJSON(needs.plan.outputs.groups) }}
+        proto: ${{ fromJSON(needs.plan.outputs.slots) }}
+    name: ${{ matrix.group }} ${{ matrix.proto }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          fetch-depth: 0
+
+      - name: Which attempt
+        id: which
+        env:
+          GROUP: ${{ matrix.group }}
+          SLOT: ${{ matrix.proto }}
+          ATTEMPTS_REF: ${{ inputs.attempts_ref || 'origin/v5-stranger' }}
+          LOCK_REF: ${{ inputs.lock_ref || '05ab6850' }}
+          R5LIST: ${{ inputs.list || 'stranger/results-round5/rtl-list.txt' }}
+        run: |
+          k=${SLOT#a}
+          case $GROUP in
+            test1) list=$(grep -v '^#' stranger/drawn1.txt | grep .); dir=stranger ;;
+            test2) list=$(sed -n 's/^ *[0-9][0-9]*\. //p' stranger/draw2.txt); dir=stranger ;;
+            round5) list=$(grep -v '^#' "$R5LIST" | grep .); dir=stranger
+                    git diff --stat --exit-code "$LOCK_REF" HEAD -- src sw/pemu/model.py \
+                      || { echo "::error::src/ or sw/pemu/model.py differ from $LOCK_REF"; exit 1; }
+                    mkdir -p out && echo "src/ and sw/pemu/model.py identical to $LOCK_REF ($(git rev-parse "$LOCK_REF")); run on $(git rev-parse HEAD)" | tee out/lock.txt ;;
+            blind60) list=$(grep -v '^#' stranger/blind60.txt | awk '{print $2}'); dir=stranger
+                     git diff --stat --exit-code "$LOCK_REF" HEAD -- src sw/pemu/model.py \
+                       || { echo "::error::src/ or sw/pemu/model.py differ from $LOCK_REF"; exit 1; }
+                     mkdir -p out && echo "src/ and sw/pemu/model.py identical to $LOCK_REF ($(git rev-parse "$LOCK_REF")); run on $(git rev-parse HEAD)" | tee out/lock.txt ;;
+            v5run) list=$(grep -v '^#' stranger/drawn1.txt | grep .); dir=v5run/stranger
+                   mkdir -p v5run && git archive "$ATTEMPTS_REF" stranger | tar -x -C v5run ;;
+          esac
+          p=$(echo "$list" | sed -n "$((k + 1))p")
+          echo "proto=$p" >> "$GITHUB_OUTPUT"; echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          echo "$GROUP slot $k: $p from $dir"
+
+      - name: Install iverilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+
+      - run: pip install -r test/requirements.txt
+
+      - name: Cache OSS CAD Suite
+        id: oss
+        uses: actions/cache@v6
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-x64-${{ env.OSS_CAD_DATE }}
+
+      - name: Install OSS CAD Suite (Verilator)
+        if: steps.oss.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${OSS_CAD_DATE}/oss-cad-suite-linux-x64-$(echo ${OSS_CAD_DATE} | tr -d -).tgz" \
+            | tar -xz -C ~
+
+      - name: libirmp for ir_irmp (set=round5; as sigrok.yaml's export job)
+        if: ${{ steps.which.outputs.proto == 'ir_irmp-r5' }}
+        run: |
+          sudo apt-get install -y libglib2.0-dev
+          (cd sw && python -c "from pemu import sigrok; print(sigrok.decoders_dir())")
+          mkdir -p $HOME/irmp
+          cc -shared -O2 -fPIC -I$(python -c "import sysconfig; print(sysconfig.get_paths()['include'])") \
+            $(pkg-config --cflags glib-2.0) -o $HOME/irmp/libirmp.so \
+            build/libsigrokdecode/irmp/irmp-main-sharedlib.c $(pkg-config --libs glib-2.0)
+          echo "LD_LIBRARY_PATH=$HOME/irmp" >> "$GITHUB_ENV"
+
+      - name: RTL (Verilator), lockstep with the model
+        env:
+          PROTO: ${{ steps.which.outputs.proto }}
+          DIR: ${{ steps.which.outputs.dir }}
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          python test/stranger_rtl.py --sim verilator --dir "$DIR" --out out "$PROTO" || true
+          tail -3 out/$PROTO.rtl.log
+
+      - name: Gate-level netlist and cell models from the gds run
+        if: ${{ !inputs.rtl_only && inputs.set != 'round5' && inputs.set != 'blind60' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GDS_RUN" -R "$GITHUB_REPOSITORY" -n tt_submission -D sub
+          cp sub/tt_submission/tt_um_*.v test/gate_level_netlist.v
+          SHA=$(jq -r .commit sub/tt_submission/commit_id.json)
+          git diff --quiet "$SHA" HEAD -- src macro \
+            && echo "gds run $GDS_RUN ($SHA): src/ and macro/ identical to this commit" | tee out/gds.txt \
+            || echo "::warning::src/ or macro/ changed since gds run $GDS_RUN ($SHA)" | tee out/gds.txt
+          PDK=$(jq -r .PDK sub/tt_submission/pdk.json); VER=$(jq -r .PDK_VERSION sub/tt_submission/pdk.json)
+          L=pdk/$PDK/libs.ref; B="https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/$VER/$PDK/libs.ref"
+          C=${PDK#ihp-}
+          mkdir -p $L/${C}_stdcell/verilog $L/${C}_io/verilog
+          curl -fsSL "$B/${C}_stdcell/verilog/${C}_stdcell.v" -o $L/${C}_stdcell/verilog/${C}_stdcell.v
+          curl -fsSL "$B/${C}_stdcell/verilog/${C}_udp.v" -o $L/${C}_stdcell/verilog/${C}_udp.v
+          curl -fsSL "$B/${C}_io/verilog/${C}_io.v" -o $L/${C}_io/verilog/${C}_io.v
+
+      - name: Gate level (Icarus), compared with the RTL trace
+        if: ${{ !inputs.rtl_only && inputs.set != 'round5' && inputs.set != 'blind60' }}
+        env:
+          PROTO: ${{ steps.which.outputs.proto }}
+          DIR: ${{ steps.which.outputs.dir }}
+        run: |
+          export PDK_ROOT=$PWD/pdk
+          python test/stranger_rtl.py --sim icarus --gates --cap "$GL_CAP" --dir "$DIR" --out out "$PROTO" || true
+          tail -3 out/$PROTO.gl.log
+
+      - name: Label and upload
+        if: always()
+        env:
+          GROUP: ${{ matrix.group }}
+          RTL_ONLY: ${{ inputs.rtl_only || inputs.set == 'round5' || inputs.set == 'blind60' }}
+        run: |
+          mkdir -p up/$GROUP && cp out/*.json out/*.log out/*.txt up/$GROUP/ 2>/dev/null || true
+          if [ "$RTL_ONLY" != true ]; then cp out/*.trace.gz up/$GROUP/ 2>/dev/null || true; fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: stranger-rtl-${{ matrix.group }}-${{ matrix.proto }}
+          path: up/
+          retention-days: 30
+
+  summary:
+    needs: attempt
+    if: ${{ always() && inputs.set != 'controls' && inputs.set != 'r5controls' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: stranger-rtl-*
+          path: up
+          merge-multiple: true
+      - name: Table (set=round5)
+        if: ${{ inputs.set == 'round5' }}
+        shell: bash
+        env:
+          R5LIST: ${{ inputs.list || 'stranger/results-round5/rtl-list.txt' }}
+        run: |
+          # every hand-in in rtl-list.txt passed judge 1 (the model)
+          grep -v '^#' "$R5LIST" | grep . | awk '{print "round5", $1, "rtl PASS"}' > up/expected.txt
+          { echo "### round5 (RTL)"; echo; cat up/round5/lock.txt 2>/dev/null | head -1; echo
+            python3 test/stranger_rtl.py --table up/round5 || true; echo
+            python3 test/stranger_rtl.py --check up up/expected.txt || true; } | tee round5-rtl.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Table (set=blind60)
+        if: ${{ inputs.set == 'blind60' }}
+        shell: bash
+        run: |
+          # the model verdict of every blind pass is PASS (stranger/ROUND3-RESULTS.md, "Counts")
+          grep -v '^#' stranger/blind60.txt | awk '{print "blind60", $2, "rtl PASS"}' > up/expected.txt
+          { echo "### blind60 (RTL)"; echo; cat up/blind60/lock.txt 2>/dev/null | head -1; echo
+            python3 test/stranger_rtl.py --table up/blind60 || true; echo
+            python3 test/stranger_rtl.py --check up up/expected.txt || true; } | tee blind60-rtl.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Table
+        if: ${{ inputs.set != 'round5' && inputs.set != 'blind60' }}
+        shell: bash
+        env:
+          RTL_ONLY: ${{ inputs.rtl_only }}
+        run: |
+          verdicts=stranger/rule8-verdicts.txt
+          if [ "$RTL_ONLY" = true ]; then
+            awk '$3 == "rtl"' "$verdicts" > expected.txt
+            verdicts=expected.txt
+          fi
+          cp "$verdicts" up/expected.txt
+          rc=0
+          for g in test1 test2 v5run; do
+            { echo "### $g"; echo; cat up/$g/gds.txt 2>/dev/null | head -1; echo
+              python3 test/stranger_rtl.py --table up/$g || true; echo; } >> "$GITHUB_STEP_SUMMARY"
+          done
+          python3 test/stranger_rtl.py --check up "$verdicts" | tee -a "$GITHUB_STEP_SUMMARY" || rc=1
+          exit $rc
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: stranger-verdicts
+          path: |
+            up/*/*.rtl.json
+            up/*/lock.txt
+            up/expected.txt
+            blind60-rtl.md

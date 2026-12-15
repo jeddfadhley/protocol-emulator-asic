@@ -1,0 +1,33 @@
+[invented round programmer f13a-gpt]
+f13a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f13a/; 1 files in its $TMPDIR
+  tmp: .tmp/codex-bwrap-synthetic-mount-targets-1000/lock
+  python access log: 0 processes, 0 entries outside the sandbox and Python:
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 33 commands, 4 to review (outside paths, network, git, writes outside its folder):
+    item_16: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=sw; cat > stranger/f13a/runs.pasm <<'EOF'
+.program runs
+; Engine 0. OSR = +30, CRC = -60, CRC_X = -219, Y counts down from 5.
+; Flag 0 hands off a complete row to engine 1. Flag 1 means gap due.
+; Flag 2 means receiving, flag 7 latches errors.
+    item_17: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=sw; sed -i '"'$d'"' stranger/f13a/runs.pasm
+cat >> stranger/f13a/runs.pasm <<'EOF'
+; TIMEOUT=264. A symbol wait that never sees an edge traps at 289.
+; Engine 1 must be expecting the gap and we must be at a block boundary.
+; Any fall in clocks
+    item_21: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=sw; cat > stranger/f13a/blocks.pasm <<'EOF'
+.program blocks
+; Engine 1, MAC owner. CRC = DMA0 row address, CRC_X = remaining
+; payload blocks (zero for header). OUT takes low bits first.
+next:
+    wait 1 flag 0
+    skip "'!flag 1            ; 
+    item_39: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=sw; cat > stranger/f13a/NOTES.md <<'EOF'
+# QUINTRUN receiver
+
+**Claimed grade — pass.** The three engines find the edges, time and classify
+runs, correct every block, assemble the values and check framing. The host
+loads fixed coefficients and
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 1
+    item_21: Traceback (most recent call last): File "<stdin>", line 2, in <module> File "<sandbox>/sw/pemu/asm.py", line 512, in assemble_file return assemble(f.read()) ^^^^^^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", line 197, in assemble raise AsmError(f"line {lineno}: {exc}: '{text}'") from None pemu.asm.

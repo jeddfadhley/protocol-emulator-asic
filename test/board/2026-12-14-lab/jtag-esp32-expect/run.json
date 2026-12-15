@@ -1,0 +1,61 @@
+{
+ "device": "jtag_target",
+ "started_utc": "2026-12-14T12:41:08.142Z",
+ "command": "python3 -m pemu.jtag_target --expect 0x120034E5 --bit <pemu_basys3.bit> --note second, exact-ID run (declared): --expect 0x120034E5; peer ESP32 dev board from the tech hub, ESP32-WROOM-32 (original ESP32); 4.7 kOhm TDO pull-up; HEAD 6efed817; run by Claude --out <jtag-esp32-expect>",
+ "commit": "6efed8170017b61dac15e4ca00ef594b2a3e4fc4",
+ "dirty": false,
+ "host": {
+  "platform": "macOS-14.5-arm64-arm-64bit",
+  "python": "3.12.9"
+ },
+ "bitstream": {
+  "file": "pemu_basys3.bit",
+  "sha256": "350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f"
+ },
+ "peer": {
+  "board": "STM32F103C8 \"Blue Pill\" (record the chip marking: clones are common)",
+  "firmware": "any stock firmware (the TAP does not depend on it)",
+  "url": "n/a",
+  "version": "not relevant to the test",
+  "licence": "n/a",
+  "image": null,
+  "image_sha256": null,
+  "modified": false,
+  "written_by_us": false
+ },
+ "board": {
+  "port": "usbserial",
+  "clock_hz": 50000000,
+  "chip_id": 20549,
+  "version": 5
+ },
+ "result": {
+  "chain": [],
+  "taps": 0,
+  "ir_capture": 18446744073709551615,
+  "ir_capture_low2": 3,
+  "ir_bits_at_least": 0,
+  "bypass_pattern": 2332686035,
+  "bypass_out": 1099511627775,
+  "bypass_delay": null,
+  "checks": {
+   "at least one TAP": false,
+   "every IDCODE well formed (LSB 1, JEDEC id not 0 or 0x7F)": true,
+   "every --expect IDCODE read (0x120034e5)": false,
+   "IR capture ends in 01 (IEEE 1149.1)": false,
+   "BYPASS delay = number of TAPs": false
+  },
+  "expect": [
+   302003429
+  ],
+  "tck_hz": 1041666.6666666666,
+  "seed": 3884237022,
+  "go": false,
+  "arm_dp": [],
+  "expect_found": {
+   "0x120034e5": 0
+  },
+  "bypass_excess": 99
+ },
+ "finished_utc": "2026-12-14T12:41:09.410Z"
+}

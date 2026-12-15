@@ -1,0 +1,81 @@
+{
+ "direction": "tx",
+ "name": "f12b-claude",
+ "pid": "f12b",
+ "vendor": "claude",
+ "seed": "f12b-inv:d47bc43f402ff0a1fb7aa6e875781039578ac1c0c29066dd2a99e3efcf5ba9fa",
+ "runs": [
+  {
+   "protocol": "f12b",
+   "direction": "tx",
+   "corner": null,
+   "messages": 8,
+   "bench": "ModelBench",
+   "host_problems": [],
+   "host_words": [
+    [
+     "send #0",
+     2,
+     6
+    ],
+    [
+     "send #1",
+     2,
+     6
+    ],
+    [
+     "send #2",
+     9,
+     16
+    ],
+    [
+     "send #3",
+     4,
+     9
+    ],
+    [
+     "send #4",
+     4,
+     9
+    ],
+    [
+     "send #5",
+     6,
+     12
+    ],
+    [
+     "send #6",
+     9,
+     16
+    ],
+    [
+     "send #7",
+     5,
+     10
+    ],
+    [
+     "finish",
+     0,
+     4
+    ]
+   ],
+   "capture_clocks": 165014,
+   "clocks": 165110,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 8
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 8
+   },
+   "verdict": "PASS",
+   "why": [],
+   "wall_s": 3.6
+  }
+ ]
+}

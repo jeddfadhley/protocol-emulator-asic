@@ -1,0 +1,10 @@
+# Cross-vendor round, phase A (XVENDOR-PREREG.md): the receive round's 8 decoders
+# (receive.txt), with their sealed task sheets and hidden tests, unchanged.
+microwire
+usb_power_delivery
+tlc5620
+sae_j1850_vpw
+st7735
+ir_rc5
+maple_bus
+sda2506

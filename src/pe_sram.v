@@ -90,18 +90,48 @@ module pe_sram #(
 `else
   // Plain synchronous array (Icarus and Verilator): `mem` is what the
   // testbenches clear and read. Under Verilator, unwritten words read 0.
+  //
+  // Power-up test modes (simulation only; without them nothing changes):
+  //   +pemu_meminit=<seed>  every word, and the output register, start with
+  //                         pseudo-random contents made from <seed> and the
+  //                         instance's name, as real SRAM powers up. The
+  //                         generator is written out here, so both Icarus
+  //                         and Verilator fill the same words.
+  //   +pemu_meminit_x       every word starts X (Icarus; Verilator has no X).
+  // The cocotb benches do the same at every reset from PEMU_MEMINIT
+  // (test/rtl_bench.py fill_srams), at gate level too.
   reg [15:0] mem[0:(1 << AW) - 1];
   reg [15:0] q;
 `ifdef VERILATOR
 `define PEMU_SRAM_CLEAR
 `endif
-`ifdef PEMU_SRAM_CLEAR
-  integer k;
+  integer k, n_seed;
+  reg [31:0] h;
+  reg [8*96-1:0] me;
   initial begin
+`ifdef PEMU_SRAM_CLEAR
     for (k = 0; k < (1 << AW); k = k + 1) mem[k] = 16'h0000;
     q = 16'h0000;
-  end
 `endif
+    if ($value$plusargs("pemu_meminit=%d", n_seed)) begin
+      // FNV-1a over the instance name, then one xorshift32 step per word
+      $sformat(me, "%m");
+      h = 32'h811C9DC5 ^ n_seed;
+      for (k = 0; k < 96; k = k + 1)
+        if (me[8*k +: 8] != 8'd0) h = (h ^ {24'd0, me[8*k +: 8]}) * 32'h01000193;
+      if (h == 32'd0) h = 32'd1;
+      for (k = 0; k <= (1 << AW); k = k + 1) begin
+        h = h ^ (h << 13);
+        h = h ^ (h >> 17);
+        h = h ^ (h << 5);
+        if (k < (1 << AW)) mem[k] = h[31:16];
+        else q = h[31:16];
+      end
+    end else if ($test$plusargs("pemu_meminit_x")) begin
+      for (k = 0; k < (1 << AW); k = k + 1) mem[k] = 16'hxxxx;
+      q = 16'hxxxx;
+    end
+  end
   always @(posedge clk) begin
     if (we) mem[addr] <= wdata;
     else if (re) q <= mem[addr];

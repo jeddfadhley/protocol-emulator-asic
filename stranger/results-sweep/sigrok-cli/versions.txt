@@ -1,0 +1,42 @@
+sigrok-cli 0.7.2
+
+Libraries and features:
+- libsigrok 0.5.2/5:1:1 (rt: 0.5.2/5:1:1).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - libzip 1.7.3
+  - libserialport 0.1.1/1:0:1 (rt: 0.1.1/1:0:1)
+  - libusb-1.0 1.0.27.11882 API 0x0100010a
+  - hidapi 0.14.0
+  - bluez 5.72
+  - libftdi 1.5
+  - Host: aarch64-unknown-linux-gnu, little-endian.
+  - SCPI backends: TCP, serial, USBTMC.
+- libsigrokdecode 0.5.3/6:1:2 (rt: 0.5.3/6:1:2).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - Python 3.12.2 / 0x30c02f0 (API 1013, ABI 3)
+  - Host: aarch64-unknown-linux-gnu, little-endian.
+ii  libsigrok-dev:arm64         0.5.2-5.1build2                   arm64        sigrok hardware driver library - development files
+ii  libsigrok4t64:arm64         0.5.2-5.1build2                   arm64        sigrok hardware driver library - shared library
+ii  libsigrokdecode4:arm64      0.5.3-4build3                     arm64        sigrok protocol decoding library - shared library
+ii  sigrok-cli                  0.7.2-1build2                     arm64        command-line frontend for the sigrok software
+sigrok-cli 0.7.2
+
+Libraries and features:
+- libsigrok 0.5.2/5:1:1 (rt: 0.5.2/5:1:1).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - libzip 1.7.3
+  - libserialport 0.1.1/1:0:1 (rt: 0.1.1/1:0:1)
+  - libusb-1.0 1.0.27.11882 API 0x0100010a
+  - hidapi 0.14.0
+  - bluez 5.72
+  - libftdi 1.5
+  - Host: aarch64-unknown-linux-gnu, little-endian.
+  - SCPI backends: TCP, serial, USBTMC.
+- libsigrokdecode 0.6.0-git-71f4514/4:0:0 (rt: 0.6.0-git-71f4514/4:0:0).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - Python 3.12.3 / 0x30c03f0 (API 1013, ABI 3)
+  - Host: aarch64-unknown-linux-gnu, little-endian.

@@ -159,7 +159,8 @@ edge_stamp_any (variant spec: also stamps an initial falling edge; 2 words)
     up to latency (151 s; one extra leading word allowed);
     scenarios.edge_stamp PASS (825 clocks).
 
-ws2812 (shipped 4 is minimal for the shipped bit-exact waveform:
+ws2812 (shipped 4 is minimal for the bit-exact waveform shipped until 2026-12-09, highs 2/7
+  ticks; the program now has 6 words for highs 3/6, inside the WS2812 datasheet windows, not re-searched:
 constant 10-tick bits, high 2 or 7 ticks)
     superopt.py ws2812 --kmin 3 --kmax 3 --yices
       k=3: UNSAT on 3 test environments after 2 round(s), 155.6 s

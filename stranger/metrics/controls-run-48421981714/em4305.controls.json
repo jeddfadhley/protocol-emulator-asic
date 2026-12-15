@@ -1,0 +1,159 @@
+{
+ "protocol": "em4305",
+ "round": "test2",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo0 inverted for T = 200 clocks at clock 2875726 (inside a 8000-clock run)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 30,
+    "expected": 34,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 16
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 30,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo0 edge at clock 2870426 moved 120 clocks later (0.6 T, T = 200 clocks)",
+   "standin": {
+    "verdict": "PASS",
+    "texts": 34,
+    "expected": 34,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null
+   },
+   "decoder_output_changed": false,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 34,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo0 held at 0 from clock 2870426 to the end (9848 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "expected": 34,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 16
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "em4305_mod.pasm:24 `skip !flag 1       side 0`: 1 -> 2",
+   "judge": "em4305: FAIL  (5670760 clocks, decoder em4305)",
+   "seconds": 125.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "em4305_mod.pasm:31 `set x, 23          side 0`: 23 -> 24",
+   "judge": "em4305: PASS  (5883970 clocks, decoder em4305)",
+   "seconds": 129.9,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 34,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "after the last judged message",
+    "note": "the sequence of wire values differs from change 19679 of 19697 (clean) / 19679 (changed), first at clock 5,810,526: after the last judged message (clean messages span 207,826-5,504,526)"
+   }
+  },
+  {
+   "kind": "const",
+   "what": "em4305_mod.pasm:17 `set y, 13          side 0 [9]`: 13 -> 14",
+   "judge": "em4305: FAIL  (6037980 clocks, decoder em4305)",
+   "seconds": 134.7,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "em4305_mod.pasm:31-32 swapped: `set x, 23          side 0` / `zl: jmp x--, zl        side 0 [15]`",
+   "judge": "no verdict in 756.2660837173462 s (stopped)",
+   "seconds": 756.3,
+   "standin": {
+    "verdict": "FAIL",
+    "why": "no verdict in 756.2660837173462 s (stopped)"
+   },
+   "no_verdict": true
+  }
+ ],
+ "judge_s": 126.0,
+ "expected": 34,
+ "decoder": "em4305",
+ "judge_export_verdict": "PASS",
+ "samples": 5813959,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 34,
+   "expected": 34,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 34,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 1,
+ "wall_s": 1282.5
+}

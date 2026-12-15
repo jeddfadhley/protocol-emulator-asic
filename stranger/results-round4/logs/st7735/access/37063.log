@@ -1,0 +1,3 @@
+1796841705.659 start ['stranger/judge.py', '--export', '.tmp/exp', 'st7735']
+1796841705.834 subprocess.Popen ('git', ['git', '-C', '~/stranger-r4/st7735/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796841705.854 subprocess.Popen ('git', ['git', '-C', '~/stranger-r4/st7735/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)

@@ -1,0 +1,92 @@
+# Timing non-interference proved at the chip's pads (two-chip miter, both clock edges).
+# Theorem P + UART + lemmas + model check, and the 48 sanity mutations; theorem C in parallel;
+# vacuity covers and the leaking-program negative control in a third job.
+# See docs/verification-details.md (section 3). By hand: gh workflow run formal-pads.yaml
+# The reflex latency theorem (formal/lat_reflex.sh) runs here too, and alone
+# with: gh workflow run formal-pads.yaml -f reflex_only=true
+name: formal-pads
+
+on:
+  workflow_dispatch:
+    inputs:
+      reflex_only:
+        description: Run only the reflex theorem
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      ref:
+        description: Immutable source revision supplied by the caller
+        type: string
+        default: ''
+
+concurrency:
+  group: formal-pads-${{ github.workflow == 'formal-pads' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
+jobs:
+  reflex:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - name: Install OSS CAD Suite (Yosys, yosys-smtbmc, Yices)
+        uses: YosysHQ/setup-oss-cad-suite@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Reflex theorem (A CLKDIV 0, B IMEM writes, D any CLKDIV 1-15), covers, checks that must fail
+        run: formal/lat_reflex.sh
+
+  formal-pads:
+    if: ${{ !inputs.reflex_only }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - name: Install OSS CAD Suite (Yosys, yosys-smtbmc, Yices)
+        uses: YosysHQ/setup-oss-cad-suite@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: formal/ni_pad.sh (P, UART, lemmas)
+        run: NI_PAD_ONLY="xh foot pins P uart" formal/ni_pad.sh
+      - name: formal/ni_pad_sanity.sh
+        run: NI_JOBS=4 formal/ni_pad_sanity.sh
+
+  formal-pads-ct:
+    if: ${{ !inputs.reflex_only }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - name: Install OSS CAD Suite (Yosys, yosys-smtbmc, Yices)
+        uses: YosysHQ/setup-oss-cad-suite@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: formal/ni_pad.sh (C)
+        run: NI_PAD_ONLY=C formal/ni_pad.sh
+
+  # Vacuity: covers under theorem P's and C's own assumptions, and a
+  # deliberately leaking program that must fail at the pads
+  formal-pads-vacuity:
+    if: ${{ !inputs.reflex_only }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - name: Install OSS CAD Suite (Yosys, yosys-smtbmc, Yices)
+        uses: YosysHQ/setup-oss-cad-suite@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: formal/ni_pad.sh (leak, P_cover, C_cover)
+        run: NI_PAD_ONLY="leak P_cover C_cover" formal/ni_pad.sh

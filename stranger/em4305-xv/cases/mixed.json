@@ -1,0 +1,53 @@
+[
+  {
+    "msg": {
+      "cmd": "read",
+      "addr": 9
+    },
+    "bits": 7
+  },
+  {
+    "msg": {
+      "cmd": "read",
+      "addr": 7
+    },
+    "bits": 7
+  },
+  {
+    "msg": {
+      "cmd": "disable",
+      "data": 4294967295
+    },
+    "bits": 35
+  },
+  {
+    "msg": {
+      "cmd": "login",
+      "data": 0
+    },
+    "bits": 35
+  },
+  {
+    "msg": {
+      "cmd": "protect",
+      "data": 2164489978
+    },
+    "bits": 35
+  },
+  {
+    "msg": {
+      "cmd": "write",
+      "addr": 15,
+      "data": 19088743
+    },
+    "bits": 39
+  },
+  {
+    "msg": {
+      "cmd": "write",
+      "addr": 0,
+      "data": 4275878552
+    },
+    "bits": 39
+  }
+]

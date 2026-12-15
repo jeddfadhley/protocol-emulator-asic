@@ -1,0 +1,76 @@
+sigrok-cli 0.7.2
+
+Libraries and features:
+- libsigrok 0.5.2/5:1:1 (rt: 0.5.2/5:1:1).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - libzip 1.7.3
+  - libserialport 0.1.1/1:0:1 (rt: 0.1.1/1:0:1)
+  - libusb-1.0 1.0.27.11882 API 0x0100010a
+  - hidapi 0.14.0
+  - bluez 5.72
+  - libftdi 1.5
+  - Host: x86_64-pc-linux-gnu, little-endian.
+  - SCPI backends: TCP, serial, USBTMC.
+- libsigrokdecode 0.5.3/6:1:2 (rt: 0.5.3/6:1:2).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - Python 3.12.2 / 0x30c02f0 (API 1013, ABI 3)
+  - Host: x86_64-pc-linux-gnu, little-endian.
+
+sigrok-cli: `sigrok-cli 0.7.2`
+
+```
+sigrok-cli 0.7.2
+
+Libraries and features:
+- libsigrok 0.5.2/5:1:1 (rt: 0.5.2/5:1:1).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - libzip 1.7.3
+  - libserialport 0.1.1/1:0:1 (rt: 0.1.1/1:0:1)
+  - libusb-1.0 1.0.27.11882 API 0x0100010a
+  - hidapi 0.14.0
+  - bluez 5.72
+  - libftdi 1.5
+  - Host: x86_64-pc-linux-gnu, little-endian.
+  - SCPI backends: TCP, serial, USBTMC.
+- libsigrokdecode 0.5.3/6:1:2 (rt: 0.5.3/6:1:2).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - Python 3.12.2 / 0x30c02f0 (API 1013, ABI 3)
+  - Host: x86_64-pc-linux-gnu, little-endian.
+```
+
+| check | file | sigrok-cli -P | samples | stand-in anns | sigrok-cli anns | classes read: same | all anns: same |
+|---|---|---|---|---|---|---|---|
+| avr_pdi-r5 | `avr_pdi-r5.sr` | `avr_pdi:reset=uo0:data=uio0` | 140612 | 2529 | 2529 | yes | yes |
+| dali-r5 | `dali-r5.sr` | `dali:dali=uo0:polarity=active-low` | 19659426 | 295 | 295 | yes | yes |
+| dcf77-r5 | `dcf77-r5.sr` | `dcf77:data=uo0` | 727518 | 913 | 913 | yes | yes |
+| em4305-r5 | `em4305-r5.sr` | `em4305:data=uo0:coilfreq=125000:first_field_stop=40:w_gap=12:w_one_max=32:w_zero_on_min=15:w_zero_off_max=27:em4100_decode=on` | 10767641 | 880 | 880 | yes | yes |
+| i2c-r5 | `i2c-r5.sr` | `i2c:scl=uio0:sda=uio1:address_format=shifted` | 721498 | 1562 | 1562 | yes | yes |
+| sle44xx-r5 | `sle44xx-r5.sr` | `sle44xx:rst=uo0:clk=uo1:io=uio0` | 3557008 | 2805 | 2805 | yes | yes |
+| spi-r5 | `spi-r5.sr` | `spi:clk=uo0:mosi=uo1:cs=uo2:cs_polarity=active-low:cpol=0:cpha=0:bitorder=msb-first:wordsize=8` | 184727 | 3927 | 3927 | yes | yes |
+| tlc5620-r5 | `tlc5620-r5.sr` | `tlc5620:clk=uo0:data=uo1:load=uo2:ldac=uo3:vref_a=3.3:vref_b=3.3:vref_c=3.3:vref_d=3.3` | 19204 | 192 | 192 | yes | yes |
+| wiegand-r5 | `wiegand-r5.sr` | `wiegand:d0=uo0:d1=uo1:active=low:bitwidth_ms=32` | 56788225 | 310 | 310 | yes | yes |
+
+**avr_pdi-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**dali-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**dcf77-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**em4305-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**i2c-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**sle44xx-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**spi-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**tlc5620-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**wiegand-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+9/9 decoder runs identical between the stand-in and sigrok-cli.
+Stranger verdicts (PASS needs both judges): avr_pdi-r5: PASS, dali-r5: PASS, dcf77-r5: PASS, em4305-r5: PASS, i2c-r5: PASS, sle44xx-r5: PASS, spi-r5: PASS, tlc5620-r5: PASS, wiegand-r5: PASS

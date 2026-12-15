@@ -23,7 +23,7 @@ module pe_engine (
     input  wire        freeze,
     // v5 1b: BANK.EXT. The block's offsets address extension registers, so
     // this engine ignores the host port entirely (no write, no FIFO side
-    // effect, reads 0). HOOK:S2 answers offsets 7 and 8 here.
+    // effect, reads 0), except offsets 7 (CRCPOLY_X) and 8 (CRC_X) (v5 S2).
     input  wire        ext,
 
     // Host register port (sel = this engine's block is addressed)
@@ -32,6 +32,15 @@ module pe_engine (
     input  wire        re,
     input  wire        rc,
     input  wire [3:0]  off,
+    // v5-speed: the host's write strobes by offset, decoded and registered
+    // in pe_core (pe_hostdec): hw[k] = a write to offset k of this engine's
+    // block (sel && !ext && we && off == k), hwx = to its extension
+    // registers CRC_X (1) and CRCPOLY_X (0) (sel && ext && we), hfsel = the
+    // FIFO port is addressed (sel && !ext && off == FIFO, for re and rc).
+    // sel, we and off name the same accesses (the formal block assumes it).
+    input  wire [15:0] hw,
+    input  wire [1:0]  hwx,
+    input  wire        hfsel,
     input  wire [15:0] wdata,
     output reg  [15:0] rdata,
 
@@ -59,7 +68,17 @@ module pe_engine (
     input  wire        dma_pop,
     output wire [2:0]  tx_level,
     output wire [2:0]  rx_level,
-    output wire [15:0] rx_word
+    output wire [15:0] rx_word,
+
+    // v5 stage 3: the shared MAC (pe_mac), through op 4 with bit 4 set.
+    // mput: cop_we for one clock with the command index and operand; mget
+    // reads cop_q (pe_mac selects it by cop_idx). Both stall while !cop_ready.
+    // An engine that does not own the MAC sees cop_ready = 1, cop_q = 0.
+    output reg         cop_we,
+    output wire [3:0]  cop_idx,
+    output reg  [15:0] cop_wdata,
+    input  wire        cop_ready,
+    input  wire [15:0] cop_q
 );
 
   // ---------------------------------------------------------------------
@@ -103,6 +122,19 @@ module pe_engine (
     end
   endfunction
 
+  // v5 S2: the 32-bit CRC, {V, H} = {crc, crc_x}, polynomial {crcpoly,
+  // crcpoly_x}. With w32 = 0 this is crc_step on V and H holds. The feedback
+  // tap is V[15] ^ b in both modes.
+  function [31:0] crc_step32(input [15:0] c, input [15:0] h, input [15:0] poly,
+                             input [15:0] polyx, input w32, input b);
+    reg fb;
+    begin
+      fb = c[15] ^ b;
+      crc_step32[31:16] = {c[14:0], w32 & h[15]} ^ (fb ? poly : 16'h0000);
+      crc_step32[15:0]  = w32 ? ({h[14:0], 1'b0} ^ (fb ? polyx : 16'h0000)) : h;
+    end
+  endfunction
+
   // 4-bit count field, 0 means 16
   function [4:0] nfield(input [3:0] f);
     begin
@@ -120,7 +152,8 @@ module pe_engine (
 
   reg [15:0] clkdiv, prog, pinmap, timeout, crcpoly;
   reg [15:0] pincfg;  // only bits in 0xF7FF are stored
-  reg [13:0] shiftcfg;
+  reg [15:0] shiftcfg;  // v5 S2: [14] CRC32, [15] CRC_FCS (v4 stored 0)
+  reg [15:0] crcpoly_x, crc_x;  // v5 S2: the CRC's low halves (extension registers 7, 8)
   reg [14:0] trap;  // v5 1b: [8:0] trap address, [11:9] WRAP_TOP, [14:12] WRAP_BOTTOM high bits
 
   reg [15:0] crc, x, y, isr, osr, to_cnt, time_cnt, divcnt;
@@ -128,6 +161,9 @@ module pe_engine (
   reg [3:0]  page;  // v5 1b: armed `page`: [3] armed, [2:0] page, for the next instruction only
   reg [4:0]  delay, isr_cnt, osr_cnt;
   reg        armed, edge_lvl, stalled, timed_out, rx_ovf, tx_ovf;
+  reg [4:0]  edge_sel;  // pin, any/directed mode and (for directed) polarity
+  wire [4:0] wait_sel = {instr[7] && !instr[3], instr[3:0]};
+  wire       edge_armed = armed && edge_sel == wait_sel;
   reg [5:0]  wake;  // armed WAKE condition: [5] armed, [4:0] condition code
   reg        annul; // a SKIP's condition held: cancel the next instruction
 
@@ -140,8 +176,6 @@ module pe_engine (
   wire [3:0] set_base    = pinmap[7:4];
   wire [3:0] side_base   = pinmap[11:8];
   wire [3:0] in_base     = pinmap[15:12];
-  wire [4:0] out_count   = nfield(pincfg[3:0]);
-  wire [4:0] set_count   = (pincfg[6:4] > 3'd5) ? 5'd5 : {2'b00, pincfg[6:4]};
   wire [1:0] side_count  = pincfg[8:7];
   wire       side_pindir = pincfg[9];
   wire       diff        = pincfg[10];
@@ -154,6 +188,29 @@ module pe_engine (
   wire [4:0] pull_thresh = nfield(shiftcfg[11:8]);
   wire       crc_in      = shiftcfg[12];
   wire       crc_out     = shiftcfg[13];
+  wire       crc32       = shiftcfg[14];
+  wire       crc_fcs     = shiftcfg[15];
+  // v5 S2: what firmware reads as source CRC: with CRC_FCS the next 16 bits
+  // of an Ethernet FCS (complemented, bit-reversed), so OUT_RIGHT sends them
+  wire [15:0] crc_view   = crc_fcs ? bitrev16(~crc) : crc;
+
+  // These masks take effect on the same edge as either configuration write.
+  // The instruction at that edge still uses the old masks and bases.
+  wire [11:0] map_d = hw[R_PINMAP] ? wdata[11:0] : pinmap[11:0];
+  wire [8:0] cfg_d = hw[R_PINCFG] ? wdata[8:0] : pincfg[8:0];
+  wire [2:0] set_width_d = cfg_d[6:4] > 3'd5 ? 3'd5 : cfg_d[6:4];
+  reg [15:0] mov_mask, set_mask, side_mask;
+  always @(posedge clk) begin
+    if (!rst_n) begin
+      mov_mask  <= 16'hffff;  // OUT_COUNT zero encodes 16
+      set_mask  <= 16'h0000;
+      side_mask <= 16'h0000;
+    end else begin
+      mov_mask  <= rotl16(nmask(nfield(cfg_d[3:0])), map_d[3:0]);
+      set_mask  <= rotl16(nmask({2'b00, set_width_d}), map_d[7:4]);
+      side_mask <= rotl16(nmask({3'b000, cfg_d[8:7]}), map_d[11:8]);
+    end
+  end
 
   // ---------------------------------------------------------------------
   // FIFOs
@@ -164,12 +221,11 @@ module pe_engine (
   wire        rx_full  = (rx_count == 3'd4);
 
   // The host pops the RX FIFO when a read of the port commits, provided the
-  // FIFO held data when that read was loaded (so the word it saw is the head).
+  // FIFO still holds the head that was loaded.
   reg  pop_armed;
-  wire hsel        = sel && !ext;  // v5 1b
-  wire host_push   = hsel && we && off == R_FIFO;
-  wire host_load   = hsel && re && off == R_FIFO;
-  wire host_commit = hsel && rc && off == R_FIFO;
+  wire host_push   = hw[R_FIFO];
+  wire host_load   = hfsel && re;
+  wire host_commit = hfsel && rc;
   wire host_pop    = host_commit && pop_armed;
   reg         tx_pop;
   reg         rx_push;
@@ -210,7 +266,7 @@ module pe_engine (
   wire tick = restart ? 1'b0 : (en ? div_hit && !freeze : step);
   wire [15:0] divcnt_d = (restart || !en || tick) ? 16'h0000 :
                          freeze ? divcnt : divcnt + 16'd1;
-  wire [15:0] clkdiv_d = (hsel && we && off == R_CLKDIV) ? wdata : clkdiv;
+  wire [15:0] clkdiv_d = hw[R_CLKDIV] ? wdata : clkdiv;
 
   // ---------------------------------------------------------------------
   // Execute
@@ -230,13 +286,24 @@ module pe_engine (
         3'd1: source = x;
         3'd2: source = y;
         3'd3: source = 16'h0000;
-        3'd4: source = crc;
+        3'd4: source = crc_view;
         3'd5: source = time_cnt;
         3'd6: source = isr;
         default: source = osr;
       endcase
     end
   endfunction
+
+  // v5 stage 3: mput's operand, a 4:1 mux of registers (X, Y, TIME, ISR)
+  assign cop_idx = instr[3:0];
+  always @(*) begin
+    case (instr[6:5])
+      2'd0: cop_wdata = x;
+      2'd1: cop_wdata = y;
+      2'd2: cop_wdata = time_cnt;
+      default: cop_wdata = isr;
+    endcase
+  end
 
   // Conditions for SKIP and WAKE: [4] negates, [3:0] selects. A SKIP
   // tests its own operand, a WAIT the armed WAKE condition, so one
@@ -258,13 +325,45 @@ module pe_engine (
   end
   wire cc_true = cc_raw ^ cc[4];
 
+  // v5-speed: the differential-pair rule asks whether pin OUT_BASE is
+  // written this clock (as a value or as a direction). That depends only on
+  // which instruction this is and on registers, so it is decided here, in
+  // parallel with the pin values, not from the finished 16-bit masks (whose
+  // any-bit-set reductions and fan-out sat at the end of the slowest
+  // memory-to-pin path). The formal block checks both ways agree.
+  wire [15:0] dp_mm    = rotl16(16'h0002, out_base);
+  wire        dp_setb  = set_mask[out_base];
+  wire        dp_sideb = side_mask[out_base];
+  // an OUT's pin write happens unless it stalls for an empty TX FIFO
+  wire        dp_outok = !(autopull && osr_cnt >= pull_thresh && tx_empty);
+  wire [2:0]  dp_dst   = instr[7:5];
+  wire        dp_ins   = (op == 3'd3 && dp_outok) || op == 3'd5 || (op == 3'd7 && dp_setb);
+  wire        dp_out   = (!annul && dp_ins && dp_dst == 3'd0) || (!side_pindir && dp_sideb);
+  wire        dp_oe    = (!annul && dp_ins && dp_dst == 3'd4) || (side_pindir && dp_sideb);
+
+  // The OUT source is known before the instruction arrives. The count
+  // field drives the barrel shifter directly; zero selects all 16 bits.
+  wire [15:0] out_src = (autopull && osr_cnt >= pull_thresh) ? tx_head : osr;
+  wire [15:0] width_mask;
+  genvar k;
+  assign width_mask[15] = instr[3:0] == 0;
+  for (k = 0; k < 15; k = k + 1) begin : g_width
+    assign width_mask[k] = width_mask[15] || instr[3:0] > k[3:0];
+  end
+  wire [31:0] left_shift = {16'b0, out_src} << instr[3:0];
+  wire [15:0] out_data = out_right ? out_src & width_mask :
+                         instr[3:0] == 0 ? out_src : left_shift[31:16];
+  reg [15:0] mov_data;
+
   // Next PC without a jump
   wire [8:0] pc_inc1 = (pc == wrap_top) ? wrap_bottom : pc + 9'd1;
   // Jumps stay in the current page unless `page` armed another one
   wire [2:0] jpage   = page[3] ? page[2:0] : pc[8:6];
 
   // Next-state values computed by the executor
-  reg [15:0] x_n, y_n, isr_n, osr_n, crc_n, to_cnt_n, time_n;
+  reg [15:0] x_n, y_n, isr_n, osr_n, crc_n, crc_x_n, to_cnt_n, time_n;
+  reg [31:0] crc_w;  // a CRC step's result
+  reg        ev_timed_out, ev_rx_ovf;  // v5 S2: this clock raises the sticky bit
   reg [8:0]  pc_n;
   reg [5:0]  wake_n;
   reg [3:0]  page_n;
@@ -275,7 +374,7 @@ module pe_engine (
   // PC), so the next one goes out a clock early: ORIGIN + the next PC. The
   // adds use only registers and the decoded instruction; the late decisions
   // (done, jump, trapped) only pick among the finished candidates.
-  wire [5:0] origin_d = (hsel && we && off == R_PROG) ? {wdata[3:0], 2'b00} : origin;
+  wire [5:0] origin_d = hw[R_PROG] ? {wdata[3:0], 2'b00} : origin;
   wire       f_eval   = tick && delay == 5'd0;
   // ORIGIN offsets within the page, so v4 programs wrap exactly as before
   function [8:0] fa(input [8:0] a, input [5:0] o);
@@ -286,26 +385,69 @@ module pe_engine (
   wire [8:0] f_hold   = fa(pc, origin_d);
   wire [8:0] f_inc    = fa(pc_inc1, origin_d);
   wire [8:0] f_trap   = fa(trap_addr, origin_d);
-  wire [8:0] f_jump   = fa(jump_addr, origin_d);
+  wire [8:0] f_direct = fa({jpage, op[1], instr[4:0]}, origin_d);
+  wire [8:0] f_mov_pc = fa({jpage, mov_data[5:0]}, origin_d);
+  wire [8:0] f_out_pc = fa({jpage, out_data[5:0]}, origin_d);
+  wire fetching = rst_n && f_eval;
+  wire redirect = fetching && jump;
   assign pc_out = pc;
-  assign fetch_addr = !rst_n ? 9'd0 : restart ? {3'b000, origin_d} :
-                      !f_eval ? f_hold :
-                      done ? (jump ? f_jump : f_inc) :
-                      trapped ? f_trap : f_hold;
+  assign fetch_addr = ({9{rst_n && restart}} & {3'b0, origin_d}) |
+                      ({9{rst_n && !restart && (!f_eval || (!done && !trapped))}} & f_hold) |
+                      ({9{fetching && done && !jump}} & f_inc) |
+                      ({9{fetching && trapped}} & f_trap) |
+                      ({9{redirect && (op == 3'd0 || op == 3'd6)}} & f_direct) |
+                      ({9{redirect && op == 3'd5}} & f_mov_pc) |
+                      ({9{redirect && op == 3'd3}} & f_out_pc);
 
-  // Scratch
+  // Executor decisions
   reg        done, trapped, jump, skip;
   reg [8:0]  jump_addr;
   reg        cond;
   reg        p;
-  reg [15:0] v, data, src, wmask;
+  reg [15:0] data;
   reg [31:0] wide;
   reg [4:0]  base_cnt;
   reg [5:0]  cnt_sum;
-  reg [15:0] i_out_mask, i_out_val, i_oe_mask, i_oe_val, i_late;
-  reg [15:0] smask, sval, mb, mm;
+  // Decode writes alongside their data. Side-set also executes on an
+  // annulled instruction and on each tick that retries a stalled one.
+  wire writing = f_eval && !annul;
+  wire do_out = writing && op == 3'd3 && dp_outok;
+  wire do_mov = writing && op == 3'd5;
+  wire do_set = writing && op == 3'd7;
+  wire [15:0] instr_mask = (rotl16(width_mask, out_base) & {16{do_out}}) |
+                           (mov_mask & {16{do_mov}}) | (set_mask & {16{do_set}});
+  wire [15:0] instr_val = (rotl16(out_data, out_base) & {16{do_out}}) |
+                          (rotl16(mov_data, out_base) & mov_mask & {16{do_mov}}) |
+                          (rotl16({11'd0, instr[4:0]}, set_base) & set_mask & {16{do_set}});
+  wire [15:0] i_out_mask = instr_mask & {16{dp_dst == 3'd0}};
+  wire [15:0] i_oe_mask  = instr_mask & {16{dp_dst == 3'd4}};
+  wire [15:0] smask = side_mask & {16{f_eval}};
+  wire [15:0] side_out = smask & {16{!side_pindir}};
+  wire [15:0] side_oe  = smask & {16{side_pindir}};
+  wire [15:0] sval = rotl16({11'd0, side_val}, side_base);
+  wire [15:0] out_mask_before_pair = i_out_mask | side_out;
+  wire [15:0] oe_mask_before_pair = i_oe_mask  | side_oe;
+  wire [15:0] out_before_pair = (instr_val & {16{dp_dst == 3'd0}} & ~side_out) | (sval & side_out);
+  wire [15:0] oe_before_pair = (instr_val & {16{dp_dst == 3'd4}} & ~side_oe) | (sval & side_oe);
+  wire [15:0] late = mov_mask & ~side_out & {16{do_mov && dp_dst == 3'd0 && instr[4:3] == 2'd3}};
+
+  // The second pin of a pair always reads its immediate neighbour,
+  // including the pair that wraps from pin 15 to pin 0.
+  wire [15:0] pair_out = dp_mm & {16{f_eval && diff && dp_out}};
+  wire [15:0] pair_oe  = dp_mm & {16{f_eval && diff && dp_oe}};
+  always @(*) begin
+    out_mask = out_mask_before_pair | pair_out;
+    oe_mask  = oe_mask_before_pair | pair_oe;
+    out_val  = (out_before_pair & ~pair_out) | (~{out_before_pair[14:0], out_before_pair[15]} & pair_out);
+    oe_val   = (oe_before_pair & ~pair_oe) | ({oe_before_pair[14:0], oe_before_pair[15]} & pair_oe);
+    late_val = (late & ~pair_out) | ({late[14:0], late[15]} & pair_out);
+  end
 
   always @(*) begin
+    // crc_view is read only through source(); name it here so that this
+    // block's @(*) sensitivity includes it (simulators do not look inside
+    // functions). Overwritten below.
+    data = crc_view;
     x_n = x;
     y_n = y;
     isr_n = isr;
@@ -313,6 +455,10 @@ module pe_engine (
     osr_n = osr;
     osr_cnt_n = osr_cnt;
     crc_n = crc;
+    crc_x_n = crc_x;
+    crc_w = 32'h0;
+    ev_timed_out = 1'b0;
+    ev_rx_ovf = 1'b0;
     pc_n = pc;
     delay_n = delay;
     armed_n = armed;
@@ -328,20 +474,10 @@ module pe_engine (
 
     tx_pop = 1'b0;
     rx_push = 1'b0;
+    cop_we = 1'b0;
     rx_data = 16'h0000;
     flag_set = 8'h00;
     flag_clr = 8'h00;
-    i_out_mask = 16'h0000;
-    i_out_val = 16'h0000;
-    i_oe_mask = 16'h0000;
-    i_oe_val = 16'h0000;
-    out_mask = 16'h0000;
-    out_val = 16'h0000;
-    late_val = 16'h0000;
-    i_late = 16'h0000;
-    oe_mask = 16'h0000;
-    oe_val = 16'h0000;
-
     done = 1'b1;
     trapped = 1'b0;
     jump = 1'b0;
@@ -349,24 +485,20 @@ module pe_engine (
     jump_addr = 9'd0;
     cond = 1'b0;
     p = 1'b0;
-    v = 16'h0000;
+    mov_data = source(instr[2:0]);
+    if (instr[4:3] == 2'd1) mov_data = ~mov_data;
+    else if (instr[4:3] == 2'd2) mov_data = bitrev16(mov_data);
     data = 16'h0000;
-    src = 16'h0000;
-    wmask = 16'h0000;
     wide = 32'h0;
     base_cnt = 5'd0;
     cnt_sum = 6'd0;
-    smask = 16'h0000;
-    sval = 16'h0000;
-    mb = 16'h0000;
-    mm = 16'h0000;
-
     if (tick) begin
       time_n = time_cnt + 16'd1;
       if (delay != 5'd0) begin
         delay_n = delay - 5'd1;
         stalled_n = 1'b0;
       end else begin
+        armed_n = 1'b0;  // only a stalled edge WAIT carries an observation forward
         // A cancelled instruction (after a SKIP) has no operation, but its
         // side-set and delay happen as usual, so timing never depends on
         // the condition
@@ -402,14 +534,12 @@ module pe_engine (
                 p = pins_rot[{1'b0, instr[2:0]}];
                 if (instr[3]) begin
                   // any edge: a change from the level first seen
-                  done = armed && (p != edge_lvl);
-                  if (!armed) begin
-                    armed_n = 1'b1;
-                    edge_lvl_n = p;
-                  end
+                  done = edge_armed && (p != edge_lvl);
+                  armed_n = 1'b1;
+                  if (!edge_armed) edge_lvl_n = p;
                 end else begin
-                  done = armed && (p == instr[7]);
-                  if (!done && p != instr[7]) armed_n = 1'b1;
+                  done = edge_armed && (p == instr[7]);
+                  armed_n = p != instr[7];
                 end
               end
             endcase
@@ -441,7 +571,11 @@ module pe_engine (
               isr_n = wide[15:0];
               isr_cnt_n = cnt_sum[4:0];
             end
-            if (done && crc_in && n_ins == 5'd1) crc_n = crc_step(crc, crcpoly, data[0]);
+            if (done && crc_in && n_ins == 5'd1) begin
+              crc_w = crc_step32(crc, crc_x, crcpoly, crcpoly_x, crc32, data[0]);
+              crc_n = crc_w[31:16];
+              crc_x_n = crc_w[15:0];
+            end
           end
 
           // ---------------- OUT
@@ -450,39 +584,27 @@ module pe_engine (
               if (tx_empty) begin
                 done = 1'b0;
               end else begin
-                src = tx_head;
                 base_cnt = 5'd0;
                 tx_pop = 1'b1;
               end
             end else begin
-              src = osr;
               base_cnt = osr_cnt;
             end
             if (done) begin
+              data = out_data;
               if (out_right) begin
-                data = src & nmask(n_ins);
-                wide = {16'h0000, src} >> n_ins;
+                wide = {16'h0000, out_src} >> n_ins;
                 osr_n = wide[15:0];
               end else begin
-                wide = {16'h0000, src} << n_ins;
-                data = wide[31:16];
+                wide = {16'h0000, out_src} << n_ins;
                 osr_n = wide[15:0];
               end
               cnt_sum = {1'b0, base_cnt} + {1'b0, n_ins};
               if (cnt_sum > 6'd16) cnt_sum = 6'd16;
               osr_cnt_n = cnt_sum[4:0];
-              wmask = nmask(n_ins);
               case (instr[7:5])
-                3'd0: begin
-                  i_out_mask = rotl16(wmask, out_base);
-                  i_out_val  = rotl16(data & wmask, out_base);
-                end
                 3'd1: x_n = data;
                 3'd2: y_n = data;
-                3'd4: begin
-                  i_oe_mask = rotl16(wmask, out_base);
-                  i_oe_val  = rotl16(data & wmask, out_base);
-                end
                 3'd5: begin
                   jump = 1'b1;
                   jump_addr = {jpage, data[5:0]};
@@ -493,13 +615,35 @@ module pe_engine (
                 end
                 default: ;
               endcase
-              if (crc_out && n_ins == 5'd1) crc_n = crc_step(crc, crcpoly, data[0]);
+              if (crc_out && n_ins == 5'd1) begin
+                crc_w = crc_step32(crc, crc_x, crcpoly, crcpoly_x, crc32, data[0]);
+                crc_n = crc_w[31:16];
+                crc_x_n = crc_w[15:0];
+              end
             end
           end
 
-          // ---------------- PUSH / PULL
+          // ---------------- PUSH / PULL; v5: MPUT / MGET (bit 4 set)
           3'd4: begin
-            if (!instr[7]) begin
+            if (instr[4]) begin
+              // the MAC: wait while it is busy, else one tick
+              done = cop_ready;
+              if (!instr[7]) cop_we = cop_ready;
+              else if (cop_ready) begin
+                case (instr[6:5])
+                  2'd0: x_n = cop_q;
+                  2'd1: y_n = cop_q;
+                  2'd2: begin
+                    isr_n = cop_q;
+                    isr_cnt_n = 5'd16;
+                  end
+                  default: begin
+                    osr_n = cop_q;
+                    osr_cnt_n = 5'd0;
+                  end
+                endcase
+              end
+            end else if (!instr[7]) begin
               if (instr[6] && isr_cnt < push_thresh) begin
                 // if-full and not full: nothing to do
               end else if (rx_full) begin
@@ -509,6 +653,7 @@ module pe_engine (
                   isr_n = 16'h0000;
                   isr_cnt_n = 5'd0;
                   rx_ovf_n = 1'b1;
+                  ev_rx_ovf = 1'b1;
                 end
               end else begin
                 rx_push = 1'b1;
@@ -536,56 +681,39 @@ module pe_engine (
 
           // ---------------- MOV
           3'd5: begin
-            v = source(instr[2:0]);
-            if (instr[4:3] == 2'd1) v = ~v;
-            else if (instr[4:3] == 2'd2) v = bitrev16(v);
-            wmask = nmask(out_count);
             case (instr[7:5])
-              3'd0: begin
-                i_out_mask = rotl16(wmask, out_base);
-                i_out_val  = rotl16(v & wmask, out_base);
-                if (instr[4:3] == 2'd3) i_late = i_out_mask;  // mov pins, src late
-              end
               // op 3 with X or Y: add (mov x, x + src)
-              3'd1: x_n = (instr[4:3] == 2'd3) ? x + v : v;
-              3'd2: y_n = (instr[4:3] == 2'd3) ? y + v : v;
-              3'd3: crc_n = v;
-              3'd4: begin
-                i_oe_mask = rotl16(wmask, out_base);
-                i_oe_val  = rotl16(v & wmask, out_base);
-              end
+              3'd1: x_n = (instr[4:3] == 2'd3) ? x + mov_data : mov_data;
+              3'd2: y_n = (instr[4:3] == 2'd3) ? y + mov_data : mov_data;
+              // v5 S2: op 3 (`mov crc, crc swap`) exchanges V and H
+              3'd3: if (instr[4:3] == 2'd3) begin
+                      crc_n = crc_x;
+                      crc_x_n = crc;
+                    end else crc_n = mov_data;
               3'd5: begin
                 jump = 1'b1;
-                jump_addr = {jpage, v[5:0]};
+                jump_addr = {jpage, mov_data[5:0]};
               end
               3'd6: begin
-                isr_n = v;
+                isr_n = mov_data;
                 isr_cnt_n = 5'd0;
               end
-              default: begin
-                osr_n = v;
+              3'd7: begin
+                osr_n = mov_data;
                 osr_cnt_n = 5'd0;
               end
+              default: ;
             endcase
           end
 
           // ---------------- SET
           3'd7: begin
-            wmask = nmask(set_count);
             case (instr[7:5])
-              3'd0: begin
-                i_out_mask = rotl16(wmask, set_base);
-                i_out_val  = rotl16({11'd0, instr[4:0]} & wmask, set_base);
-              end
               3'd1: x_n = {11'd0, instr[4:0]};
               3'd2: y_n = {11'd0, instr[4:0]};
               3'd3: begin
                 if (instr[4]) flag_clr[instr[2:0]] = 1'b1;
                 else flag_set[instr[2:0]] = 1'b1;
-              end
-              3'd4: begin
-                i_oe_mask = rotl16(wmask, set_base);
-                i_oe_val  = rotl16({11'd0, instr[4:0]} & wmask, set_base);
               end
               3'd6: skip = cc_true;  // SKIP: cancel the next instruction, if cond
               default: ;             // 5 (WAKE), 7 (PAGE, v5) are handled at completion
@@ -594,38 +722,6 @@ module pe_engine (
 
           default: ;
         endcase
-
-        // Side-set wins over the instruction's own pin write
-        smask = rotl16(nmask({3'b000, side_count}), side_base);
-        sval  = rotl16({11'd0, side_val} & nmask({3'b000, side_count}), side_base);
-        if (side_pindir) begin
-          out_mask = i_out_mask;
-          out_val  = i_out_val;
-          late_val = i_late;
-          oe_mask  = i_oe_mask | smask;
-          oe_val   = (i_oe_val & ~smask) | sval;
-        end else begin
-          out_mask = i_out_mask | smask;
-          out_val  = (i_out_val & ~smask) | sval;
-          late_val = i_late & ~smask;
-          oe_mask  = i_oe_mask;
-          oe_val   = i_oe_val;
-        end
-
-        // Differential pair: pin OUT_BASE+1 follows OUT_BASE, value inverted
-        if (diff) begin
-          mb = rotl16(16'h0001, out_base);
-          mm = rotl16(16'h0002, out_base);
-          if ((out_mask & mb) != 16'h0000) begin
-            out_mask = out_mask | mm;
-            out_val  = (out_val & ~mm) | (((out_val & mb) != 16'h0000) ? 16'h0000 : mm);
-            late_val = (late_val & ~mm) | (((late_val & mb) != 16'h0000) ? mm : 16'h0000);
-          end
-          if ((oe_mask & mb) != 16'h0000) begin
-            oe_mask = oe_mask | mm;
-            oe_val  = (oe_val & ~mm) | (((oe_val & mb) != 16'h0000) ? mm : 16'h0000);
-          end
-        end
 
         if (done) begin
           if (jump) pc_n = jump_addr;
@@ -646,6 +742,7 @@ module pe_engine (
           to_cnt_n = 16'h0000;
           armed_n = 1'b0;
           timed_out_n = 1'b1;
+          ev_timed_out = 1'b1;
           stalled_n = 1'b1;
           wake_n = 6'd0;
           page_n = 4'd0;
@@ -660,15 +757,15 @@ module pe_engine (
   // ---------------------------------------------------------------------
   // State update. Host writes come last so they win.
 
-  wire host_w = hsel && we;
-
   always @(posedge clk) begin
     if (!rst_n) begin
       clkdiv <= 16'h0000;
       prog <= 16'hFC00;
       pinmap <= 16'h0000;
       pincfg <= 16'h0000;
-      shiftcfg <= 14'h0000;
+      shiftcfg <= 16'h0000;
+      crcpoly_x <= 16'h0000;
+      crc_x <= 16'h0000;
       timeout <= 16'hFFFF;
       trap <= 15'd0;
       crcpoly <= 16'h0000;
@@ -683,6 +780,7 @@ module pe_engine (
       osr <= 16'h0000;
       osr_cnt <= 5'd16;
       armed <= 1'b0;
+      edge_sel <= 5'd0;
       edge_lvl <= 1'b0;
       to_cnt <= 16'h0000;
       time_cnt <= 16'h0000;
@@ -698,6 +796,7 @@ module pe_engine (
     end else begin
       if (host_load) pop_armed <= (rx_count != 3'd0);
       else if (host_commit) pop_armed <= 1'b0;
+      if (dma_pop || flush) pop_armed <= 1'b0;  // the snapshot's head is gone
 
       if (restart) begin
         pc <= 9'd0;
@@ -718,6 +817,7 @@ module pe_engine (
         x <= x_n;
         y <= y_n;
         crc <= crc_n;
+        crc_x <= crc_x_n;
         pc <= pc_n;
         delay <= delay_n;
         isr <= isr_n;
@@ -725,12 +825,11 @@ module pe_engine (
         osr <= osr_n;
         osr_cnt <= osr_cnt_n;
         armed <= armed_n;
+        if (f_eval && armed_n) edge_sel <= wait_sel;
         edge_lvl <= edge_lvl_n;
         to_cnt <= to_cnt_n;
         time_cnt <= time_n;
         stalled <= stalled_n;
-        timed_out <= timed_out_n;
-        rx_ovf <= rx_ovf_n;
         wake <= wake_n;
         page <= page_n;
         annul <= annul_n;
@@ -738,30 +837,34 @@ module pe_engine (
       divcnt  <= divcnt_d;
       div_hit <= divcnt_d >= clkdiv_d;
 
+      // v5 S2: the sticky bits. A write-1 clear in the clock the engine
+      // raises the bit leaves it set: the new event wins. (v4: the clear won.)
+      timed_out <= (timed_out & ~(hw[R_STATUS] && wdata[12])) | ev_timed_out;
+      rx_ovf    <= (rx_ovf & ~(hw[R_STATUS] && wdata[13])) | ev_rx_ovf;
+
       // v5: a host write that meets a DMA word landing is lost, as if full
       if (host_push && (tx_count == 3'd4 || dma_push)) tx_ovf <= 1'b1;
 
-      if (host_w) begin
-        case (off)
-          R_CLKDIV:  clkdiv <= wdata;
-          R_PROG:    prog <= wdata;
-          R_PINMAP:  pinmap <= wdata;
-          R_PINCFG:  pincfg <= wdata & 16'hF7FF;
-          R_SHIFT:   shiftcfg <= wdata[13:0];
-          R_TIMEOUT: timeout <= wdata;
-          R_TRAP:    trap <= wdata[14:0];
-          R_CRCPOLY: crcpoly <= wdata;
-          R_CRC:     crc <= wdata;
-          R_X:       x <= wdata;
-          R_Y:       y <= wdata;
-          R_STATUS: begin
-            if (wdata[12]) timed_out <= 1'b0;
-            if (wdata[13]) rx_ovf <= 1'b0;
-            if (wdata[14]) tx_ovf <= 1'b0;
-          end
-          default: ;
-        endcase
+      // v5 S2: with BANK.EXT the block's offsets 7 and 8 are the CRC's low
+      // halves; written last, so the host wins
+      if (hwx[0]) crcpoly_x <= wdata;
+      if (hwx[1]) crc_x <= wdata;
+
+      if (hw[R_CLKDIV])  clkdiv <= wdata;
+      if (hw[R_PROG])    prog <= wdata;
+      if (hw[R_PINMAP]) begin
+        pinmap <= wdata;
+        if (wdata[15:12] != in_base) armed <= 1'b0;
       end
+      if (hw[R_PINCFG])  pincfg <= wdata & 16'hF7FF;
+      if (hw[R_SHIFT])   shiftcfg <= wdata;
+      if (hw[R_TIMEOUT]) timeout <= wdata;
+      if (hw[R_TRAP])    trap <= wdata[14:0];
+      if (hw[R_CRCPOLY]) crcpoly <= wdata;
+      if (hw[R_CRC])     crc <= wdata;
+      if (hw[R_X])       x <= wdata;
+      if (hw[R_Y])       y <= wdata;
+      if (hw[R_STATUS] && wdata[14]) tx_ovf <= 1'b0;
     end
   end
 
@@ -769,13 +872,13 @@ module pe_engine (
   // Host read port
 
   always @(*) begin
-    if (ext) rdata = 16'h0000;  // HOOK:S2 extension registers 7, 8
+    if (ext) rdata = (off == R_CRCPOLY) ? crcpoly_x : (off == R_CRC) ? crc_x : 16'h0000;
     else case (off)
       R_CLKDIV:  rdata = clkdiv;
       R_PROG:    rdata = prog;
       R_PINMAP:  rdata = pinmap;
       R_PINCFG:  rdata = pincfg;
-      R_SHIFT:   rdata = {2'b00, shiftcfg};
+      R_SHIFT:   rdata = shiftcfg;
       R_TIMEOUT: rdata = timeout;
       R_TRAP:    rdata = {1'b0, trap};
       R_CRCPOLY: rdata = crcpoly;
@@ -790,6 +893,9 @@ module pe_engine (
     endcase
   end
 
+  // sel and we are read only by the formal block below (hw carries them)
+  wire _unused_bus = &{1'b0, sel, we};
+
   // ---------------------------------------------------------------------
   // Formal properties (formal/run.sh proves these with BMC and k-induction)
 
@@ -800,6 +906,9 @@ module pe_engine (
 
   wire f_host_status_w = sel && we && off == R_STATUS;
 
+  always @(posedge clk) if (f_past_valid && $past(dma_pop || flush))
+    assert (!pop_armed);
+
   // The DMA contract, proven in pe_dma (v5: a DMA word may land with a host
   // write, which then counts as an overflow)
   always @(*) begin
@@ -808,6 +917,11 @@ module pe_engine (
     // freeze, restart and step come from different host writes in the
     // previous clock (pe_core), one per clock
     assume (!(freeze && (restart || step)));
+    // v5-speed: the decoded strobes name the host's access (pe_core's
+    // pe_hostdec and BANK; formal/hostdec.v proves the registered decode)
+    assume (hw == ((sel && !ext && we) ? (16'h0001 << off) : 16'h0000));
+    assume (hwx == {sel && ext && we && off == R_CRC, sel && ext && we && off == R_CRCPOLY});
+    assume (hfsel == (sel && !ext && off == R_FIFO));
   end
 
   // v5: the SRAM's address register (a ghost copy here), and the next PC
@@ -815,8 +929,14 @@ module pe_engine (
   reg [8:0] f_fetch_q;
   always @(posedge clk) f_fetch_q <= fetch_addr;
 
+  wire [15:0] dp_mb = rotl16(16'h0001, out_base);
+  wire [2:0] f_set_count = pincfg[6:4] > 3'd5 ? 3'd5 : pincfg[6:4];
   always @(*) begin
     if (f_past_valid) begin
+      // Each cached mask represents the configuration visible to the host.
+      assert (mov_mask == rotl16(nmask(nfield(pincfg[3:0])), out_base));
+      assert (set_mask == rotl16(nmask({2'b0, f_set_count}), set_base));
+      assert (side_mask == rotl16(nmask({3'b0, side_count}), side_base));
       // Shift counts and FIFO levels stay in range
       assert (isr_cnt <= 5'd16);
       assert (osr_cnt <= 5'd16);
@@ -844,9 +964,17 @@ module pe_engine (
     if (tick && delay == 5'd0 && done && jump && page[3]) assert (pc_n[8:6] == page[2:0]);
     if (tick && delay == 5'd0 && done && !jump) assert (pc_n == pc_inc1);
     // the host port does nothing while BANK.EXT is set
-    if (ext) assert (!host_push && !host_load && !host_commit && !host_w && rdata == 16'h0);
+    if (ext) assert (!host_push && !host_load && !host_commit && hw == 16'h0);
+    // ...except the extension registers 7, 8 (v5 S2)
+    if (ext && off != R_CRCPOLY && off != R_CRC) assert (rdata == 16'h0);
     // A frozen engine does nothing
     if (en && freeze) assert (!tick);
+
+    // v5-speed: the early pair-rule decisions equal the masks' own test
+    if (f_past_valid && tick && delay == 5'd0 && diff) begin
+      assert (dp_out == ((out_mask_before_pair & dp_mb) != 16'h0000));
+      assert (dp_oe == ((oe_mask_before_pair & dp_mb) != 16'h0000));
+    end
 
     // Late writes only ever mark pins that are being written
     assert ((late_val & ~out_mask) == 16'h0);
@@ -855,9 +983,9 @@ module pe_engine (
     if (!tick) begin
       assert (out_mask == 16'h0 && oe_mask == 16'h0);
       assert (flag_set == 8'h0 && flag_clr == 8'h0);
-      assert (!tx_pop && !rx_push);
+      assert (!tx_pop && !rx_push && !cop_we);
       assert (pc_n == pc && delay_n == delay && time_n == time_cnt);
-      assert (x_n == x && y_n == y && crc_n == crc);
+      assert (x_n == x && y_n == y && crc_n == crc && crc_x_n == crc_x);
       assert (isr_n == isr && osr_n == osr && to_cnt_n == to_cnt);
     end
 
@@ -880,6 +1008,11 @@ module pe_engine (
       assert (!tx_pop && !rx_push);
     end
 
+    // v5 stage 3: an mput reaches the MAC exactly when it completes, and a
+    // MAC op waits exactly while the MAC is busy
+    assert (cop_we == (tick && delay == 5'd0 && !annul && op == 3'd4 && instr[4] && !instr[7] && done));
+    if (tick && delay == 5'd0 && !annul && op == 3'd4 && instr[4]) assert (done == cop_ready && !trapped);
+
     // Only a WAIT with the T bit can trap
     if (trapped) assert (op == 3'd1 && instr[4]);
 
@@ -897,8 +1030,8 @@ module pe_engine (
     if (tick && delay == 5'd0 && annul) begin
       assert (done && !trapped && pc_n == pc_inc1 && delay_n == dly && !annul_n);
       assert (i_out_mask == 16'h0 && i_oe_mask == 16'h0 && wake_n == 6'd0);
-      assert (flag_set == 8'h0 && flag_clr == 8'h0 && !tx_pop && !rx_push);
-      assert (x_n == x && y_n == y && crc_n == crc && isr_n == isr && osr_n == osr);
+      assert (flag_set == 8'h0 && flag_clr == 8'h0 && !tx_pop && !rx_push && !cop_we);
+      assert (x_n == x && y_n == y && crc_n == crc && crc_x_n == crc_x && isr_n == isr && osr_n == osr);
       assert (isr_cnt_n == isr_cnt && osr_cnt_n == osr_cnt && rx_ovf_n == rx_ovf);
     end
     // The annul flag only changes when an instruction is evaluated
@@ -910,11 +1043,46 @@ module pe_engine (
     end
   end
 
+  // v5 S2: the CRC unit. With CRC32 = 0, V steps exactly as v4's crc_step
+  // and H changes only by a swap or a host write.
+  wire f_eval_ok = tick && delay == 5'd0 && !annul && done;
+  wire f_swap    = f_eval_ok && op == 3'd5 && instr[7:5] == 3'd3 && instr[4:3] == 2'd3;
+  wire f_step    = f_eval_ok && n_ins == 5'd1 &&
+                   ((op == 3'd2 && crc_in) || (op == 3'd3 && crc_out));
+  always @(*) begin
+    if (!crc32 && !f_swap) assert (crc_x_n == crc_x);
+    if (f_step && !crc32) assert (crc_n == crc_step(crc, crcpoly, data[0]));
+    if (f_step) assert (crc_n == crc_w[31:16] && crc_x_n == crc_w[15:0]);
+    if (f_swap) assert (crc_n == crc_x && crc_x_n == crc);
+    if (!f_step && !f_swap && !(f_eval_ok && op == 3'd5 && instr[7:5] == 3'd3))
+      assert (crc_n == crc && crc_x_n == crc_x);
+    // the FCS view
+    if (crc_fcs) assert (source(3'd4) == bitrev16(~crc));
+    else assert (source(3'd4) == crc);
+    // events come only from a trap or a dropped push
+    if (ev_timed_out) assert (trapped && tick);
+    if (ev_rx_ovf) assert (tick && op == 3'd4 && !instr[7] && rx_full);
+  end
+
+  always @(posedge clk) begin
+    if (f_past_valid && $past(rst_n) && rst_n) begin
+      // v5 S2: an event always lands, even against a write-1 clear
+      if ($past(ev_timed_out)) assert (timed_out);
+      if ($past(ev_rx_ovf)) assert (rx_ovf);
+      // ...and a clear without an event clears
+      if ($past(f_host_status_w && !ext && wdata[12]) && !$past(ev_timed_out)) assert (!timed_out);
+      if ($past(f_host_status_w && !ext && wdata[13]) && !$past(ev_rx_ovf)) assert (!rx_ovf);
+      // H moves only by the executor or an extension write
+      if (!$past(sel && ext && we && off == R_CRC)) assert (crc_x == $past(restart ? crc_x : crc_x_n));
+    end
+  end
+
   // A woken WAIT completes on the tick its condition is seen, never earlier
   // and never without one: its own condition, or the armed WAKE condition
   wire f_own_wait = (instr[6:5] == 2'd0) ? (pin_in[instr[3:0]] == instr[7]) :
                     (instr[6:5] == 2'd1) ? (pins_rot[instr[3:0]] == instr[7]) :
-                    (instr[6:5] == 2'd2) ? (flags[instr[2:0]] == instr[7]) : 1'b1;
+                    (instr[6:5] == 2'd2) ? (flags[instr[2:0]] == instr[7]) :
+                    edge_armed && (instr[3] ? (p != edge_lvl) : (p == instr[7]));
   always @(*) begin
     if (tick && delay == 5'd0 && !annul && op == 3'd1 && done)
       assert (f_own_wait || (wake[5] && cc_true));
@@ -929,7 +1097,7 @@ module pe_engine (
       if ($past(trapped) && $past(tick)) begin
         assert (pc == $past(trap_addr));
         assert (delay == 5'd0);
-        if (!$past(f_host_status_w && wdata[12])) assert (timed_out);
+        assert (timed_out);  // v5 S2: even against a clear in the same clock
       end
       // With the divider running, consecutive ticks are CLKDIV + 1 clocks apart
       if ($past(en) && en && $past(tick)) assert (divcnt == 16'h0);

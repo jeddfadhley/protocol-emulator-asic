@@ -1,0 +1,247 @@
+{
+ "decoder": "sda2506",
+ "protocol": "sda2506-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo1 inverted on clocks 3202940-3203688 (around the uo0 edges at 3203189 and 3203439)",
+   "limits": [
+    "@3202940 (64058.80 us): DATA hold after CLK rise 0.02 us < 1 us"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "expected": 13,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 6,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo1 edge at clock 2674339 moved 401 clocks later (past the next two uo0 edges)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "expected": 13,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 5,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 3202939 to the end (160 edges removed or merged)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "expected": 13,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 6,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 13, value ['addr']: 127 -> 126",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "expected": 13,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 13 removed",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "sda2506.pasm:21 `jmp x--, dl         side 0 [1]`: 1 -> 2",
+   "judge": "sda2506-r5: PASS  (6944999 clocks, decoder sda2506)",
+   "seconds": 102.4,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 13,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (420 changes); timing only: largest change of one interval 50 clocks (50% of that interval)",
+    "max_rel": 0.5
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "sda2506.pasm:32 `mov pins, y         side 0 [4]`: 4 -> 3",
+   "judge": "sda2506-r5: PASS  (6940993 clocks, decoder sda2506)",
+   "seconds": 102.0,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 13,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (420 changes); timing only: largest change of one interval 50 clocks (17% of that interval)",
+    "max_rel": 0.16666666666666666
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "sda2506.pasm:38 `jmp y--, inner      side 0 [15]`: 0 -> 1",
+   "judge": "sda2506-r5: FAIL  (6942996 clocks, decoder sda2506)  [scenario raised AssertionError('round 5: @10489 (209.78 us): CLK pulse while CE low; @36089 (721.78 us): CLK pulse while CE low; @36739 (734.78 us",
+   "seconds": 102.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "sda2506.pasm:31-32 swapped: `nop                 side 0 [4]` / `mov pins, y         side 0 [4]`",
+   "judge": "sda2506-r5: PASS  (6942996 clocks, decoder sda2506)",
+   "seconds": 102.1,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 13,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "before the first judged message",
+    "note": "the sequence of wire values differs from change 38 of 420 (clean) / 413 (changed), first at clock 8,839: before the first judged message (clean messages span 9,389-6,930,889)"
+   }
+  }
+ ],
+ "judge_s": 102.1,
+ "judge_line": "sda2506-r5: PASS  (6942996 clocks, decoder sda2506)",
+ "judge_export_verdict": "PASS",
+ "expected": 13,
+ "messages": 13,
+ "samples": 6942996,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 13,
+   "expected": 13,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 13,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "sda2506.pasm"
+ ],
+ "wall_s": 526.2
+}

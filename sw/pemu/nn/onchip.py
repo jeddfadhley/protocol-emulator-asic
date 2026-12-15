@@ -83,6 +83,7 @@ OROW = 2 + (NHID + 1) // 2          # 10 words per output neuron
 OUT_BASE = MODEL + NHID * HROW      # 0x2C0
 PARAM_NAMES = ["S1", "S_out", "thresholds", "K", "unknown", "classes", "features", "hidden", "version", "checksum"]
 NO_ANSWER = 7                       # class field of a "not sure" result word
+ABANDONED = 8                       # a window's answer when it was abandoned (firmware code 8; round 9)
 DIR = os.path.dirname(os.path.abspath(__file__))
 ART_JSON = os.path.join(DIR, "recogniser.json")
 ART_HEX = os.path.join(DIR, "recogniser.hex")
@@ -406,13 +407,35 @@ def window_answer(ram, c, margin, n=N_WIN):
 
 
 def vote(answers):
-    """The wire's class (votes > K_avail / 2), or None; and its vote count."""
+    """The wire's class, or None; and the most-voted class's count.
+    answers: a class (0-6), None (the window was captured but is "not sure")
+    or ABANDONED (16 timeouts: the line stopped). Round 9's rule V9
+    (ROUND9.md), extending round 7's L1 (ROUND7.md, owner 6 Dec 2026): the
+    wire answers when every window that answers names the same class
+    (abstaining or abandoned windows do not count against) and either at
+    least 2 windows answer, or exactly 1 answers and no window is "not sure"
+    (the others were abandoned: a recording that ends, a single burst)."""
     best, nb = None, 0
     for c in range(NOUT):
         n = sum(a == c for a in answers)
         if n > nb:
             best, nb = c, n
-    return (best, nb) if nb * 2 > len(answers) else (None, nb)
+    answering = sum(a is not None and a != ABANDONED for a in answers)
+    unsure = sum(a is None for a in answers)
+    ok = nb == answering and (nb >= 2 or (nb == 1 and unsure == 0))
+    return (best, nb) if ok else (None, nb)
+
+
+def vote_r8(answers):
+    """The rule shipped until round 9 (round 8's FRESH4 run): every answering
+    window agrees and at least 2 answer (abandoned = not sure)."""
+    best, nb = None, 0
+    for c in range(NOUT):
+        n = sum(a == c for a in answers)
+        if n > nb:
+            best, nb = c, n
+    answering = sum(a is not None and a != ABANDONED for a in answers)
+    return (best, nb) if nb == answering and nb >= 2 else (None, nb)
 
 
 def result_word(cls, votes, windows):
@@ -426,7 +449,7 @@ def recognise(ram, windows):
     ans, det = [], []
     for w in windows:
         if w is None:
-            ans.append(None)
+            ans.append(ABANDONED)
             det.append(None)
             continue
         L, ts = w

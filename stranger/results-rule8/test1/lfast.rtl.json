@@ -1,0 +1,23 @@
+{
+ "protocol": "lfast",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "lfast:56798a78a3368b11a17cbb5dff7be263c3eaad9c5ea068a342e4e836d4a53a87",
+ "clocks": 36403,
+ "wall_s": 5.0,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 192,
+ "decoded": 144,
+ "warnings": 58,
+ "verdict": "FAIL",
+ "lockstep": {
+  "clocks_compared": 36403,
+  "reads_compared": 68,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null
+}

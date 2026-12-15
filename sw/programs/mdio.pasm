@@ -25,26 +25,29 @@
 ; RX, for each read: the second turnaround bit (0 = a PHY answered,
 ; 1 = nobody did), then the 16 data bits (0xFFFF from an empty address).
 .side_set 1
+; Every bit is 4 ticks (MDC low on ticks 0-1, high on 2-3), and the gaps
+; between frames are whole bits with MDC low, so frames sent back to back
+; stay on one 4-tick grid: 2 idle bits after a frame (and before the first).
 .wrap_target
 frame:
     pull                side 0          ; the header
     set pins, 1         side 0
     set pindirs, 1      side 0          ; drive MDIO
-    set x, 31           side 0
+    set x, 30           side 0          ; one idle bit
 preamble:
     nop                 side 0 [1]
-    jmp x--, preamble   side 1 [1]      ; 32 ones
-    mov x, osr          side 0
-    skip x<y            side 0 [1]      ; header >= 0x6000: a read
-    jmp read            side 0
-    set x, 31           side 0          ; write: 14 header + 2 turnaround + 16 data
+    jmp x--, preamble   side 1 [1]      ; 31 ones
+    mov x, osr          side 0          ; the 32nd one
+    skip x<y            side 0          ; header >= 0x6000: a read
+    jmp read            side 1
+    set x, 31           side 1          ; write: 14 header + 2 turnaround + 16 data
 write_bit:
     out pins, 1         side 0 [1]
     jmp x--, write_bit  side 1 [1]      ; the PHY samples on the rising edge
-    set pindirs, 0      side 0          ; release MDIO: idle
-    jmp frame           side 0
+    set pindirs, 0      side 0 [3]      ; release MDIO: idle
+    jmp frame           side 0 [3]
 read:
-    set x, 13           side 0
+    set x, 13           side 1
 header_bit:
     out pins, 1         side 0 [1]
     jmp x--, header_bit side 1 [1]
@@ -56,5 +59,5 @@ header_bit:
 read_bit:
     in pins, 1          side 1 [1]      ; sample the bit the PHY set a period ago
     jmp x--, read_bit   side 0 [1]
-    push                side 0
+    push                side 0 [1]
 .wrap

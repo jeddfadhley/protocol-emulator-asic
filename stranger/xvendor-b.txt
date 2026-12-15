@@ -1,0 +1,32 @@
+# Cross-vendor round, phase B (XVENDOR-PREREG.md): every other decoder of pool.txt
+# (pool.txt minus receive.txt), sorted. No draw: all are attempted.
+ac97
+aud
+avr_pdi
+caliper
+cec
+cjtag
+dcf77
+dsi
+em4100
+em4305
+flexray
+ir_rc6
+ir_sirc
+lfast
+lpc
+miller
+morse
+ook
+pjdl
+qi
+rc_encode
+sdq
+seven_segment
+sle44xx
+spdif
+stepper_motor
+swim
+t55xx
+tdm_audio
+xy2-100

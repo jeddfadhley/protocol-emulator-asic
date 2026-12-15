@@ -1,0 +1,5 @@
+1796841796.993 start ['stranger/judge.py', '--export', '.tmp/exp', 'jitter']
+1796841799.529 subprocess.Popen ('git', ['git', '-C', '~/stranger-r4/jitter/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796841799.604 subprocess.Popen ('git', ['git', '-C', '~/stranger-r4/jitter/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796841799.615 subprocess.Popen ('git', ['git', '-C', '~/stranger-r4/jitter/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796841799.628 subprocess.Popen ('git', ['git', '-C', '~/stranger-r4/jitter/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)

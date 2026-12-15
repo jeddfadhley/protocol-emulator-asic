@@ -1,0 +1,35 @@
+[receive round programmer]
+sae_j1850_vpw: 0 read-only files changed, 0 removed, 0 files added outside stranger/sae_j1850_vpw/; 1 files in its $TMPDIR
+  tmp: .tmp/codex-bwrap-synthetic-mount-targets-1000/lock
+  python access log: 4 processes, 0 entries outside the sandbox and Python:
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 17 commands, 3 to review (outside paths, network, git, writes outside its folder):
+    item_10: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/sae_j1850_vpw/vpw.pasm <<'EOF'
+.program vpw
+.trap eof
+
+; Engine 0, one tick per us. IN_BASE = 8 (ui_in[0]), MSB first,
+; autopush every 8 bits. Only the wait inside the frame can time out.
+.wrap_target
+    wait 1 pin 0              ; SOF 
+    item_15: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; python3 - <<'PY'
+import json
+from pathlib import Path
+base = Path('stranger/sae_j1850_vpw')
+edges=[int(v.split()[0]) for v in (base/'matrix.txt').read_text().splitlines()]
+items=json.loads((base/'matrix.json').read_text())
+print('W',sum(it['bits']//8+4 
+    item_17: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/sae_j1850_vpw/NOTES.md <<'EOF'
+# SAE J1850 VPW receiver
+
+**Claimed grade is pass.** Engine 0 runs "'`vpw.pasm`, 12 assembled
+instructions in one page. Engines 1 and 2 are unused. Engine pin 8 reads
+`ui_in[0]`. No instruction writes pins o
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 0
+  session record times.txt:
+    start 2026-12-14T18:57:37Z
+    exit 0 2026-12-14T19:01:28Z ok
+  session record DONE:
+    ok; 0 reruns; 2026-12-14T19:01:28Z

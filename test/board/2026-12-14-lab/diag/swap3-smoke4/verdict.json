@@ -1,0 +1,85 @@
+{
+ "go": true,
+ "checks": [
+  {
+   "check": "checker kept up (no ring overrun)",
+   "ok": true,
+   "value": "0"
+  },
+  {
+   "check": "UART: frames received",
+   "ok": true,
+   "value": "19178"
+  },
+  {
+   "check": "UART: first byte 0 (ring starts at word 0)",
+   "ok": true,
+   "value": "0"
+  },
+  {
+   "check": "UART: 0 sequence gaps",
+   "ok": true,
+   "value": "0"
+  },
+  {
+   "check": "UART: 0 framing errors",
+   "ok": true,
+   "value": "0"
+  },
+  {
+   "check": "UART: every start-to-start interval within 1 PIO sample (10 ns) of the mean",
+   "ok": true,
+   "value": "10 ns"
+  },
+  {
+   "check": "SCK: every period within 1 PIO sample (10 ns) of the mean",
+   "ok": true,
+   "value": "10 ns"
+  },
+  {
+   "check": "SPI: every word equals the ring",
+   "ok": true,
+   "value": "0 of 99579"
+  },
+  {
+   "check": "WS2812: one phase per WS2812 period",
+   "ok": true,
+   "value": "2"
+  },
+  {
+   "check": "WS2812: highs in the V5 windows (0: 220-380 ns, 1: 580-1000 ns)",
+   "ok": true,
+   "value": "0"
+  },
+  {
+   "check": "WS2812: lows inside a phase in 580-1000 ns",
+   "ok": true,
+   "value": "0"
+  },
+  {
+   "check": "WS2812: every byte equals the RAM",
+   "ok": true,
+   "value": "0 of 97588"
+  },
+  {
+   "check": "WS2812: every phase ends on a whole byte",
+   "ok": true,
+   "value": "0"
+  },
+  {
+   "check": "I2C: every written byte ACKed and right (target)",
+   "ok": true,
+   "value": "4 ok, 0 bad"
+  },
+  {
+   "check": "I2C: every result word right (chip: ACKs and read data)",
+   "ok": true,
+   "value": "1"
+  },
+  {
+   "check": "STATUS sticky bits clear, no I2C bus error flag",
+   "ok": true,
+   "value": "['0x84', '0x80', '0x800']"
+  }
+ ]
+}

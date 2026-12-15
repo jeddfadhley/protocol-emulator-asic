@@ -1,0 +1,33 @@
+ok   broken controls: 5 defined (need >= 2)
+ok   TASK.md one page: 70 lines, 3950 characters (at most 70, 5200)
+ok   selftest-1 messages: 12 messages, 82 expected texts, payload bits [24, 30, 12, 42, 96, 6]...
+ok   selftest-2 messages: 12 messages, 88 expected texts, payload bits [12, 48, 6, 18, 96, 96]...
+ok   selftest-3 messages: 12 messages, 82 expected texts, payload bits [24, 18, 96, 60, 6, 30]...
+ok   selftest-1 good length: 2065 clocks (MAX_CLOCKS 4000000)
+ok   selftest-1 good (must PASS): 82 texts match, limits met
+ok   selftest-1 broken clock_too_fast (must FAIL): limits: clock period 40 ns at clock 103 (need >= 41.7 ns, fmax 24 MHz)
+ok   selftest-1 broken msb_first (must FAIL): texts differ at #1: got ['3', '-1'], want ['-16', '-1'] (82 vs 82 texts)
+ok   selftest-1 broken no_end_of_record (must FAIL): texts differ at #8: got ['-25', '30'], want ['0', '-25'] (73 vs 82 texts)
+ok   selftest-1 broken offset_binary (must FAIL): texts differ at #1: got ['16', '31'], want ['-16', '-1'] (82 vs 82 texts)
+ok   selftest-1 broken setup_violation (must FAIL): limits: setup: data changes on the CLK rise at clock 100 (0 ns setup, need >= 15 ns); setup: data changes on the CLK rise at clock 105 (0 ns setup, need >= 15 ns); setup: data changes on the CLK rise at clock 110 (0 ns setup, need >= 15 ns)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['0', '-16'] (0 vs 82 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #1: got ['-16', '-1'], want ['-19', '30'] (82 vs 88 texts)
+ok   selftest-2 good length: 2065 clocks (MAX_CLOCKS 4000000)
+ok   selftest-2 good (must PASS): 88 texts match, limits met
+ok   selftest-2 broken clock_too_fast (must FAIL): limits: clock period 40 ns at clock 103 (need >= 41.7 ns, fmax 24 MHz)
+ok   selftest-2 broken msb_first (must FAIL): texts differ at #4: got ['26', '3'], want ['22', '-16'] (88 vs 88 texts)
+ok   selftest-2 broken no_end_of_record (must FAIL): texts differ at #3: got ['22', '-16'], want ['0', '22'] (78 vs 88 texts)
+ok   selftest-2 broken offset_binary (must FAIL): texts differ at #1: got ['13', '-2'], want ['-19', '30'] (88 vs 88 texts)
+ok   selftest-2 broken setup_violation (must FAIL): limits: setup: data changes on the CLK rise at clock 100 (0 ns setup, need >= 15 ns); setup: data changes on the CLK rise at clock 105 (0 ns setup, need >= 15 ns); setup: data changes on the CLK rise at clock 110 (0 ns setup, need >= 15 ns)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['0', '-19'] (0 vs 88 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #1: got ['-19', '30'], want ['-16', '-1'] (88 vs 82 texts)
+ok   selftest-3 good length: 2065 clocks (MAX_CLOCKS 4000000)
+ok   selftest-3 good (must PASS): 82 texts match, limits met
+ok   selftest-3 broken clock_too_fast (must FAIL): limits: clock period 40 ns at clock 103 (need >= 41.7 ns, fmax 24 MHz)
+ok   selftest-3 broken msb_first (must FAIL): texts differ at #1: got ['22', '21'], want ['26', '-22'] (82 vs 82 texts)
+ok   selftest-3 broken no_end_of_record (must FAIL): texts differ at #5: got ['30', '-21'], want ['0', '30'] (73 vs 82 texts)
+ok   selftest-3 broken offset_binary (must FAIL): texts differ at #1: got ['-6', '10'], want ['26', '-22'] (82 vs 82 texts)
+ok   selftest-3 broken setup_violation (must FAIL): limits: setup: data changes on the CLK rise at clock 100 (0 ns setup, need >= 15 ns); setup: data changes on the CLK rise at clock 105 (0 ns setup, need >= 15 ns); setup: data changes on the CLK rise at clock 110 (0 ns setup, need >= 15 ns)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['0', '26'] (0 vs 82 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #1: got ['26', '-22'], want ['-16', '-1'] (82 vs 82 texts)
+SELFTEST OK

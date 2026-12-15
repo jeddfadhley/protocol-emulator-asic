@@ -1,0 +1,38 @@
+{
+ "sandbox": {
+  "enabled": true,
+  "allowUnsandboxedCommands": false,
+  "autoAllowBashIfSandboxed": true,
+  "network": {
+   "allowedDomains": []
+  },
+  "filesystem": {
+   "denyRead": [
+    "~",
+    "/Users",
+    "~/<projects>/pemu-round3",
+    "~/<projects>",
+    "/private/tmp",
+    "/private/var/folders",
+    "/Volumes"
+   ],
+   "allowRead": [
+    "~/stranger-r3/onewire_link",
+    "~/stranger-r3/onewire_link",
+    "~/radioconda",
+    "~/radioconda",
+    "~/.local/lib/python3.12/site-packages",
+    "~/.claude/shell-snapshots"
+   ]
+  }
+ },
+ "permissions": {
+  "allow": [
+   "Read(/~/stranger-r3/onewire_link/**)",
+   "Glob(/~/stranger-r3/onewire_link/**)",
+   "Grep(/~/stranger-r3/onewire_link/**)",
+   "Write(/~/stranger-r3/onewire_link/**)",
+   "Edit(/~/stranger-r3/onewire_link/**)"
+  ]
+ }
+}

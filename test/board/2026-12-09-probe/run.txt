@@ -1,0 +1,4 @@
+cd sw
+git checkout ca01aff5b51b1b4fd5a8d3add538cf1a9524223e   # branch board-probe
+python3 -m pemu.probe_preflight
+python3 -m pemu.boardprobe all > ../logs/run.log

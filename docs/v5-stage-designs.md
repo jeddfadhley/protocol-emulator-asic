@@ -1,4 +1,4 @@
-# PEMU v5 stage designs (stages 2–7), 5 Dec 2026
+# Chronium v5 stage designs (stages 2–7), 5 Dec 2026
 
 Build-ready designs for parallel branches. Read with `docs/v5-plan.md` and `docs/isa.md`.
 Numbers marked *est.* are estimates, not measurements. Rival designs were not consulted.
@@ -203,7 +203,7 @@ RAM map (1,024 words; a dedicated mode, the host loads the model):
    normalisation is a shift. U and Q by shift-subtract in firmware. About 1 ms *est.*
 3. **Inference:** per neuron `BIAS`, `mput mac.pb`, `RUN 83` (or 16), `mget x, res`, `WR`.
    About 3,100 clocks (62 µs).
-4. **Vote:** up to 5 windows; a window answers when its margin ≥ t (16); majority of answers.
+4. **Vote:** up to 5 windows; a window answers when its margin ≥ t (16); majority of answers. *(Changed 6 Dec to round 7's L1 rule: all answering windows agree, at least 2; ROUND7.md.)*
    The result word goes to the RX FIFO and event flag 7 is set. The host loads the decoder the
    class names; the decoder's own CRC/parity confirms, as the plan says.
 
@@ -244,8 +244,9 @@ Two instructions per bit with `CRC_IN` and autopush to DMA; `jmp pin` handles th
 
 **Clock recovery:** a 16-bit phase accumulator adds `BITINC` every clock (bit rate = clk ×
 BITINC / 65536). An edge on `RX_PIN` re-synchronises it: to 0 for NRZ/NRZI/biphase (bit
-boundary), to 0x8000 for Manchester when the edge falls in the mid-bit window. The line is
-sampled when the phase passes `LINEPH.SAMPLE`.
+boundary), to 0x8000 for Manchester when the edge falls in the mid-bit window. The sample target is
+`LINEPH.SAMPLE` × 256. Manchester delivery follows the window and ordering rules in
+[ISA §2.6](isa.md#26-receive-line-decoding).
 
 | Register | Fields |
 |---|---|

@@ -2,7 +2,7 @@
 
 A fake transport decodes the driver's SPI byte stream into model register
 accesses, so the driver's framing and demo sequences are checked end to end
-(everything except the GPIO bit-banging itself).
+(the GPIO bit-banging is chronium.py's, tested in test_ttboard_loader.py).
 """
 
 import os
@@ -17,6 +17,10 @@ BOARD = os.path.join(os.path.dirname(__file__), "..", "board")
 sys.path.insert(0, BOARD)
 
 import pemu_board  # noqa: E402
+
+
+# Select, reset, clock and the bit-banged SPI pins are chronium.Board's:
+# sw/tests/test_ttboard_loader.py checks them through the pins.
 
 
 class ModelLink:
@@ -38,7 +42,7 @@ class ModelLink:
                 rx += bytes((w >> 8, w & 0xFF))
             else:
                 self.core.clock(we=True, addr=addr, wdata=payload[i] << 8 | payload[i + 1])
-            if not is_port(addr):
+            if not is_port(addr, self.core.bank, self.core.n):
                 addr = (addr + 1) & 0x7F
         for _ in range(self.idle):
             self.core.clock(ui_in=0xFF, uio_in=0xFF)
@@ -109,7 +113,7 @@ def test_ethernet_serves_ping_on_model():
                     rx += bytes((w >> 8, w & 0xFF))
                 else:
                     self._clock(we=True, addr=addr, wdata=payload[i] << 8 | payload[i + 1])
-                if not is_port(addr):
+                if not is_port(addr, self.core.bank, self.core.n):
                     addr = (addr + 1) & 0x7F
             for _ in range(self.idle):
                 self._clock()

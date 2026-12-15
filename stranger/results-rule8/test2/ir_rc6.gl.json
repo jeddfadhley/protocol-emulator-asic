@@ -1,0 +1,24 @@
+{
+ "protocol": "ir_rc6",
+ "level": "gl",
+ "dir": "stranger",
+ "seed": "ir_rc6:8866fddfb76a6858af99c50bcb922f3554673eae2e35fe3753cf7e6de92f206f",
+ "clocks": 1002939,
+ "wall_s": 762.9,
+ "sim": "icarus",
+ "cap": 1000000,
+ "capped": true,
+ "crashed": null,
+ "expected": 8,
+ "decoded": 0,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": null,
+ "vs_rtl": {
+  "clocks_compared": 1002939,
+  "rtl_clocks": 13661767,
+  "first_difference": null,
+  "match": true
+ },
+ "want": null
+}

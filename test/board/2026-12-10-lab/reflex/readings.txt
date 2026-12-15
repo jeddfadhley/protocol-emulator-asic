@@ -1,0 +1,9 @@
+none_visual = green rising edges start ~78 to ~98 ns after CH1 falls at 40 ns/div (band ~20 ns); CH1 undershoot to -1.1 V (long clip leads)  # typed 14:57:48
+none_saved = screenshot+CSV on USB  # typed 14:57:48
+setup = CH1 screw-terminal adapter on JC3 via breadboard, CH2 BNC lead on JB2/JB5, 1:1  # typed 14:57:48
+hammer_visual = solid evenly filled band, onsets ~76 to ~97 ns, width ~20-21 ns read from the photo (40 ns/div), trigger Normal, infinite persistence; same position as none  # typed 14:59:11
+imem_visual = exactly the same band as none and hammer (owner, ~2 min infinite persistence); no +20 ns outliers seen (predicted rare)  # typed 15:00:13
+verdict = PASS  # typed 15:00:13
+screenshot_band = SCR16/17/18 (scope PNG, 2.5 px/ns): at 1.0 V the green band spans 81.6..102.4 ns = 20.8 ns in all three; at 1.65 V 20.8/20.8/21.2 ns; band position identical to 0.4 ns; trace thickness ~3 ns so uncertainty ~+-2 ns; no event count; CSVs 40_04-06 hold C1 only (CH2 not exported)  # typed 15:12:00
+todo = scope delay statistics (min/max/mean/count >=1000) per mode at lab 2 for the +-1 ns claim  # typed 15:12:00
+scope_files = mode mapping inferred from scope timestamps: SCR16+40_04 16:51 none, SCR17+40_05 16:53 hammer, SCR18+40_06 16:54 imem; SCR15 (16:51) is an extra none save; reflex CSVs hold CH1 only  # typed 15:18:41

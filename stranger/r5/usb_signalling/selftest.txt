@@ -1,0 +1,39 @@
+ok   broken controls: 7 defined (need >= 2)
+ok   TASK.md one page: 70 lines, 4617 characters (at most 70, 5200)
+ok   selftest-1 messages: 13 messages, 720 expected texts, payload bits [4, 4, 68, 68, 4, 4]...
+ok   selftest-2 messages: 13 messages, 712 expected texts, payload bits [68, 4, 44, 4, 4, 68]...
+ok   selftest-3 messages: 13 messages, 712 expected texts, payload bits [28, 68, 4, 4, 52, 12]...
+ok   selftest-1 good length: 31436 clocks (MAX_CLOCKS 2000000)
+ok   selftest-1 good (must PASS): 720 texts match, limits met
+ok   selftest-1 broken bit_time_34_clocks (must FAIL): texts differ at #198: got ['0', '0'], want ['1', '1'] (694 vs 720 texts)
+ok   selftest-1 broken crc16_not_inverted (must FAIL): texts differ at #112: got ['0', '1'], want ['1', '0'] (720 vs 720 texts)
+ok   selftest-1 broken data_msb_first (must FAIL): texts differ at #48: got ['1', '0'], want ['0', '0'] (720 vs 720 texts)
+ok   selftest-1 broken eop_one_bit (must FAIL): limits: packet 0: EOP SE0 660 ns, need 1250 .. 1500 ns (7.1.13.2 TLEOPT); packet 1: EOP SE0 660 ns, need 1250 .. 1500 ns (7.1.13.2 TLEOPT); packet 2: EOP SE0 660 ns, need 1250 .. 1500 ns (7.1.13.2 TLEOPT)
+ok   selftest-1 broken no_stuff_before_eop (must FAIL): limits: packet 8: 72 bit times before the EOP, the spec's encoding has 73 (7.1.9) (missing stuff bit before the EOP, 7.1.9.1)
+ok   selftest-1 broken one_bit_gap (must FAIL): limits: packet 1: 33 clocks of idle before it, need 2 bit times (66.7 clocks) (7.1.18.1); packet 2: 33 clocks of idle before it, need 2 bit times (66.6 clocks) (7.1.18.1); packet 3: 33 clocks of idle before it, need 2 bit times (66.7 clocks) (7.1.18.1)
+ok   selftest-1 broken stuff_bit_120ns_late (must FAIL): texts differ at #174: got ['0', '0'], want ['1', '1'] (672 vs 720 texts)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['0', '0'] (0 vs 720 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #8: got ['0', '1'], want ['1', '1'] (720 vs 712 texts)
+ok   selftest-2 good length: 31271 clocks (MAX_CLOCKS 2000000)
+ok   selftest-2 good (must PASS): 712 texts match, limits met
+ok   selftest-2 broken bit_time_34_clocks (must FAIL): texts differ at #286: got ['0', '0'], want ['1', '1'] (686 vs 712 texts)
+ok   selftest-2 broken crc16_not_inverted (must FAIL): texts differ at #80: got ['0', '0'], want ['1', '1'] (712 vs 712 texts)
+ok   selftest-2 broken data_msb_first (must FAIL): texts differ at #129: got ['1', '0'], want ['0', '1'] (712 vs 712 texts)
+ok   selftest-2 broken eop_one_bit (must FAIL): limits: packet 0: EOP SE0 660 ns, need 1250 .. 1500 ns (7.1.13.2 TLEOPT); packet 1: EOP SE0 660 ns, need 1250 .. 1500 ns (7.1.13.2 TLEOPT); packet 2: EOP SE0 660 ns, need 1250 .. 1500 ns (7.1.13.2 TLEOPT)
+ok   selftest-2 broken no_stuff_before_eop (must FAIL): limits: packet 7: 40 bit times before the EOP, the spec's encoding has 41 (7.1.9) (missing stuff bit before the EOP, 7.1.9.1)
+ok   selftest-2 broken one_bit_gap (must FAIL): limits: packet 1: 33 clocks of idle before it, need 2 bit times (66.7 clocks) (7.1.18.1); packet 2: 33 clocks of idle before it, need 2 bit times (66.6 clocks) (7.1.18.1); packet 3: 33 clocks of idle before it, need 2 bit times (66.7 clocks) (7.1.18.1)
+ok   selftest-2 broken stuff_bit_120ns_late (must FAIL): texts differ at #262: got ['0', '0'], want ['1', '1'] (664 vs 712 texts)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['0', '0'] (0 vs 712 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #8: got ['1', '1'], want ['0', '1'] (712 vs 720 texts)
+ok   selftest-3 good length: 31237 clocks (MAX_CLOCKS 2000000)
+ok   selftest-3 good (must PASS): 712 texts match, limits met
+ok   selftest-3 broken bit_time_34_clocks (must FAIL): texts differ at #462: got ['0', '0'], want ['1', '1'] (686 vs 712 texts)
+ok   selftest-3 broken crc16_not_inverted (must FAIL): texts differ at #40: got ['0', '1'], want ['1', '0'] (712 vs 712 texts)
+ok   selftest-3 broken data_msb_first (must FAIL): texts differ at #17: got ['1', '0'], want ['0', '0'] (712 vs 712 texts)
+ok   selftest-3 broken eop_one_bit (must FAIL): limits: packet 0: EOP SE0 660 ns, need 1250 .. 1500 ns (7.1.13.2 TLEOPT); packet 1: EOP SE0 660 ns, need 1250 .. 1500 ns (7.1.13.2 TLEOPT); packet 2: EOP SE0 660 ns, need 1250 .. 1500 ns (7.1.13.2 TLEOPT)
+ok   selftest-3 broken no_stuff_before_eop (must FAIL): limits: packet 0: 56 bit times before the EOP, the spec's encoding has 57 (7.1.9) (missing stuff bit before the EOP, 7.1.9.1)
+ok   selftest-3 broken one_bit_gap (must FAIL): limits: packet 1: 33 clocks of idle before it, need 2 bit times (66.7 clocks) (7.1.18.1); packet 2: 33 clocks of idle before it, need 2 bit times (66.7 clocks) (7.1.18.1); packet 3: 33 clocks of idle before it, need 2 bit times (66.6 clocks) (7.1.18.1)
+ok   selftest-3 broken stuff_bit_120ns_late (must FAIL): texts differ at #438: got ['0', '0'], want ['1', '1'] (662 vs 712 texts)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['0', '0'] (0 vs 712 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #8: got ['1', '1'], want ['0', '1'] (712 vs 720 texts)
+SELFTEST OK

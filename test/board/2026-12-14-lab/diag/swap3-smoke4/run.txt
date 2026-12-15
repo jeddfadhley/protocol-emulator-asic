@@ -1,0 +1,2 @@
+cd sw
+python3 -m pemu.swap3 --checker /dev/cu.usbmodem101 --swaps 2 --ws-ms 500 --bit <pemu_basys3.bit> --uf2 <swap3_checker.uf2 v2> --out ../test/board/2026-12-14-lab/diag/swap3-smoke4

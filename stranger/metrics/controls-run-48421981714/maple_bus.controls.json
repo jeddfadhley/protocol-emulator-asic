@@ -1,0 +1,175 @@
+{
+ "protocol": "maple_bus",
+ "round": "test2",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo0 inverted on clocks 4698-4726 (around the uo1 edges at 4707 and 4717)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "expected": 24,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 12
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo0 edge at clock 5767 moved 26 clocks later (past the next two uo1 edges)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 17,
+    "expected": 24,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 13
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 17,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo1 held at 1 from clock 5672 to the end (247 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "expected": 24,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 13
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "maple_tx.pasm:51 `set y, 3`: 3 -> 4",
+   "judge": "maple_bus: PASS  (29212 clocks, decoder maple_bus)",
+   "seconds": 0.6,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 24,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "inside the judged messages",
+    "note": "the sequence of wire values differs from change 158 of 962 (clean) / 986 (changed), first at clock 1,937: inside the judged messages (clean messages span 977-11,092)"
+   }
+  },
+  {
+   "kind": "const",
+   "what": "maple_tx.pasm:34 `set pins, 1      [1]`: 1 -> 2",
+   "judge": "maple_bus: FAIL  (29032 clocks, decoder maple_bus)",
+   "seconds": 0.6,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "maple_tx.pasm:31 `mov pins, null   [1]`: 1 -> 2",
+   "judge": "maple_bus: PASS  (29131 clocks, decoder maple_bus)",
+   "seconds": 0.6,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 24,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (962 changes); timing only: largest change of one interval 5 clocks (50% of that interval)",
+    "max_rel": 0.5
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "maple_tx.pasm:55-56 swapped: `mov pins, ~null` / `out x, 1`",
+   "judge": "maple_bus: PASS  (29032 clocks, decoder maple_bus)",
+   "seconds": 0.6,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 24,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (962 changes); timing only: largest change of one interval 5 clocks (100% of that interval)",
+    "max_rel": 1.0
+   }
+  }
+ ],
+ "judge_s": 0.8,
+ "expected": 24,
+ "decoder": "maple_bus",
+ "judge_export_verdict": "PASS",
+ "samples": 29032,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 24,
+   "expected": 24,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 24,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 1,
+ "wall_s": 3.6
+}

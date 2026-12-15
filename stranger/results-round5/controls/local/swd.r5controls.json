@@ -1,0 +1,157 @@
+{
+ "decoder": "swd",
+ "protocol": "swd-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uio0 inverted on clocks 26743-26825 (around the uo0 edges at 26770 and 26798)",
+   "limits": [
+    "33 host bits where SWDIO changes while SWCLK is high or on the rising edge (first at clock 26742)",
+    "4 turnaround cycles where SWDIO is driven low (first at clock 36166)",
+    "3 transfers followed by fewer than 8 idle cycles (first ends at clock 35656: 1)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 15,
+    "expected": 15,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 7,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "uio0 edge at clock 32919 moved 56 clocks later (past the next two uo0 edges)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 15,
+    "expected": 15,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 8,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 26798 to the end (936 edges removed or merged)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 7,
+    "expected": 15,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 7,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 8 of 17, value ['data']: 9 -> 8",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 15,
+    "expected": 15,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 8 of 17 removed",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 15,
+    "expected": 14,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "swd.pasm:97 `out null, 2         side 0`: 2 -> 3",
+   "judge": "swd-r5: FAIL  (73394 clocks, decoder swd)",
+   "seconds": 1.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "swd.pasm:45 `set x, 5            side 1`: 5 -> 6",
+   "judge": "swd-r5: FAIL  (73840 clocks, decoder swd)  [scenario raised AssertionError('round 5: 2 transfers followed by fewer than 8 idle cycles (first ends at clock 6238: 0)')]",
+   "seconds": 1.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "swd.pasm:109 `in x, 8             side 0`: 0 -> 1",
+   "judge": "swd-r5: FAIL  (73394 clocks, decoder swd)  [scenario raised AssertionError('round 5: 15 SWCLK phases shorter than 500 ns (first at clock 3673: 1 clocks)')]",
+   "seconds": 1.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "swd.pasm:67-68 swapped: `set y, P_IDLE       side 1` / `jmp bits            side 1`",
+   "judge": "swd-r5: FAIL  (308394 clocks, decoder swd)  [scenario raised AssertionError('round 5: send #3: TX FIFO never drained')]",
+   "seconds": 5.7,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  }
+ ],
+ "judge_s": 1.4,
+ "judge_line": "swd-r5: PASS  (73394 clocks, decoder swd)",
+ "judge_export_verdict": "PASS",
+ "expected": 15,
+ "messages": 17,
+ "samples": 73394,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 15,
+   "expected": 15,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "swd.pasm"
+ ],
+ "wall_s": 11.6
+}

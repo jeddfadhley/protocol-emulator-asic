@@ -1,0 +1,37 @@
+{
+ "protocol": "rc_encode",
+ "level": "gl",
+ "dir": "stranger (branch v5-stranger)",
+ "seed": "rc_encode:56798a78a3368b11a17cbb5dff7be263c3eaad9c5ea068a342e4e836d4a53a87",
+ "clocks": 25295,
+ "wall_s": 22.4,
+ "sim": "icarus",
+ "cap": 1000000,
+ "capped": false,
+ "crashed": null,
+ "expected": 12,
+ "decoded": 12,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": null,
+ "vs_rtl": {
+  "clocks_compared": 25295,
+  "rtl_clocks": 25295,
+  "first_difference": null,
+  "match": true
+ },
+ "want": [
+  "Address 0x52 8D 3",
+  "Address 0x1F 60 0",
+  "Address 0xE4 A9 0",
+  "Address 0x9B C5 D",
+  "Address 0x4A 35 4",
+  "Address 0x2 34 2",
+  "Address 0x1F 67 4",
+  "Address 0xB1 E2 4",
+  "Address 0xFF E7 4",
+  "Address 0x8D 99 7",
+  "Address 0xF7 CA 2",
+  "Address 0x69 B1 3"
+ ]
+}

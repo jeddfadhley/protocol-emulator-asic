@@ -1,0 +1,10 @@
+bitstream.built_by: GitHub Actions run 48342849115 (workflow basys3, branch lock-candidate, commit 05ab6850b6dcfddf8e9023e090f508e95d65de35)
+bitstream.file: pemu_basys3.bit
+bitstream.sha256: 350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f
+board.chip_clock: 50.000 MHz (the bridge's C reply)
+board.chip_id: 0x5045, version 5
+board.host_link: the board's USB-UART bridge to a macOS laptop (port name not kept)
+board.name: Digilent Basys 3 (Xilinx Artix-7 XC7A35T)
+date: 2026-12-09
+host_tool_commit: 5de97808 (branch real-devices; the first runs a55d876c)
+probe: Seeed XIAO RP2040, MicroPython, sw/xiao/uart_hw.py: hardware UARTs (PL011) with DMA; UART clock clk_peri = 48 MHz (reported by the script), so the XIAO's rates are 115,732.4 / 231,604.3 / 1,560,975.6 Bd against Chronium's 115,740.7 / 231,481.5 / 1,562,500 Bd (at most 0.1 % apart)

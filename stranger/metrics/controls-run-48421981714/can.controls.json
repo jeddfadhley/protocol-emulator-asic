@@ -1,0 +1,170 @@
+{
+ "protocol": "can",
+ "round": "round3",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uio0 inverted for T = 100 clocks at clock 49701 (inside a 300-clock run)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 31,
+    "expected": 31,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 17
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 31,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uio0 edge at clock 49901 moved 60 clocks later (0.6 T, T = 100 clocks)",
+   "standin": {
+    "verdict": "PASS",
+    "texts": 31,
+    "expected": 31,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null
+   },
+   "decoder_output_changed": false,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 31,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uio0 held at 1 from clock 49901 to the end (219 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 19,
+    "expected": 31,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 18
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 19,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "can_tx.pasm:34 `set y, 3`: 3 -> 4",
+   "judge": "can: FAIL  (104905 clocks, decoder can)  [scenario raised AssertionError('ACKed 6 of 12 frames')]",
+   "seconds": 2.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 49,
+    "warnings": 8,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "can_tx.pasm:71 `jmp PE0 [1]`: 1 -> 0",
+   "judge": "can: PASS  (105601 clocks, decoder can)",
+   "seconds": 2.0,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 31,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (439 changes); timing only: largest change of one interval 5 clocks (5% of that interval)",
+    "max_rel": 0.05
+   }
+  },
+  {
+   "kind": "const",
+   "what": "can_tx.pasm:53 `jmp S0 [16]`: 16 -> 15",
+   "judge": "can: PASS  (105514 clocks, decoder can)",
+   "seconds": 2.1,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 31,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (439 changes); timing only: largest change of one interval 20 clocks (20% of that interval)",
+    "max_rel": 0.2
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "can_tx.pasm:40-41 swapped: `jmp y--, D1ok` / `jmp S1 [16]`",
+   "judge": "can: FAIL  (115714 clocks, decoder can)  [scenario raised AssertionError('ACKed 9 of 12 frames')]",
+   "seconds": 2.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 63,
+    "warnings": 16,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 2.0,
+ "expected": 31,
+ "decoder": "can",
+ "judge_export_verdict": "PASS",
+ "samples": 105604,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 31,
+   "expected": 31,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 31,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 10.9
+}

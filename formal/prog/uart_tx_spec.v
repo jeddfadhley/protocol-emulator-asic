@@ -18,12 +18,20 @@
 // not asked for, and each frame starting within 3 clocks of its byte being
 // available. (CLKDIV = 0 here; ticks are CLKDIV + 1 clocks apart for any
 // CLKDIV, proven in formal/run.sh.)
+`ifdef UART_TX_MIN
+module uart_tx_min_spec (
+`else
 module uart_tx_spec (
+`endif
     input wire       clk,
     input wire       push_req,   // the host pushes a byte now (any clock)
     input wire [7:0] push_byte   // any value
 );
+`ifdef UART_TX_MIN
+`include "uart_tx_min.vh"
+`else
 `include "uart_tx.vh"
+`endif
 
   localparam TX = 8;
 
@@ -45,19 +53,24 @@ module uart_tx_spec (
   wire [3:0]  off   = in_cfg ? cw[19:16] : 4'hF;
   wire [15:0] wdata = in_cfg ? cw[15:0] : {8'h00, push_byte};
 
-  wire [5:0]  fetch_addr;
+  wire [8:0]  fetch_addr;   // v5: 9-bit PC
+  reg  [8:0]  fetch_q = 9'd0;  // v5: the instruction SRAM's address register: the word comes a clock later
+  always @(posedge clk) fetch_q <= fetch_addr;
   wire [15:0] out_mask, out_val;
 
   pe_engine u_eng (
       .clk(clk), .rst_n(rst_n), .en(started || restart), .restart(restart),
-      .step(1'b0), .flush(1'b0),
+      .step(1'b0), .flush(1'b0), .freeze(1'b0), .ext(1'b0), .pc_out(),  // v5: no host IMEM writes, no extension bank
+      // The chip's host write decode for this engine's base register bank.
+      .hw(sel ? (16'h1 << off) : 16'h0), .hwx(2'b00), .hfsel(sel && off == 4'hf),
       .sel(sel), .we(we), .re(1'b0), .rc(1'b0), .off(off), .wdata(wdata), .rdata(),
-      .fetch_addr(fetch_addr), .instr(rom(fetch_addr)),
+      .fetch_addr(fetch_addr), .instr(rom(fetch_q)),
       .pin_in(16'h0), .flags(8'h0),
       .out_mask(out_mask), .out_val(out_val), .late_val(), .oe_mask(), .oe_val(),
       .flag_set(), .flag_clr(),
       .dma_push(1'b0), .dma_wdata(16'h0), .dma_pop(1'b0),
-      .tx_level(tx_level), .rx_level(), .rx_word());
+      .tx_level(tx_level), .rx_level(), .rx_word(),
+      .cop_we(), .cop_idx(), .cop_wdata(), .cop_ready(1'b1), .cop_q(16'h0));   // v5: the MAC idle (not the owner)
 
   // ---- the TX pin (the host set it high before starting, as uart_tx asks)
   reg line = 1'b1;

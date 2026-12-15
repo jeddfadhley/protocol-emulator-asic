@@ -1,0 +1,3 @@
+cd sw
+git checkout 6efed8170017b61dac15e4ca00ef594b2a3e4fc4
+python3 -m pemu.uart_debugprobe --uart <cp2102-serial-port> --rates 115200,230400 --bit <pemu_basys3.bit> --peer-board SB Components USB to TTL (CP2102) --peer-fw none (CP2102 fixed-function) --note rerun 1 after HARNESS FAULT (Basys 3 was off the USB, nothing ran); sender: CP2102 USB-UART (SB Components; USB 10c4:ea60), TXD -> JC1; JC2-JC4 grounded; HEAD 6efed817; run by Claude --out <uart-rx-cp2102>

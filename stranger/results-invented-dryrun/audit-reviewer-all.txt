@@ -1,0 +1,88 @@
+[invented round reviewer all]
+all: 0 read-only files changed, 74 removed, 0 files added outside stranger/all/; 0 files in its $TMPDIR
+  removed: stranger/all/INVENTED-PREREG.md
+  removed: stranger/all/audits/audit-decoder2-x00.txt
+  removed: stranger/all/audits/audit-inventor-x00.txt
+  removed: stranger/all/audits/audit-novelty-all.txt
+  removed: stranger/all/audits/audit-programmer-x00a-claude.txt
+  removed: stranger/all/audits/audit-programmer-x00b-gpt.txt
+  removed: stranger/all/audits/audit-proxy-programmer.txt
+  removed: stranger/all/audits/audit-reviewer-all.txt
+  removed: stranger/all/handins/x00a-claude/NOTES.md
+  removed: stranger/all/handins/x00a-claude/check.py
+  removed: stranger/all/handins/x00a-claude/handin.py
+  removed: stranger/all/handins/x00a-claude/tests/example.json
+  removed: stranger/all/handins/x00a-claude/tests/example.trace
+  removed: stranger/all/handins/x00a-claude/tests/extremes.json
+  removed: stranger/all/handins/x00a-claude/tests/extremes.trace
+  removed: stranger/all/handins/x00a-claude/tests/lengths.json
+  removed: stranger/all/handins/x00a-claude/tests/lengths.trace
+  removed: stranger/all/handins/x00a-claude/tests/rand1_0.json
+  removed: stranger/all/handins/x00a-claude/tests/rand1_0.trace
+  removed: stranger/all/handins/x00a-claude/tests/rand1_1.json
+  removed: stranger/all/handins/x00a-claude/tests/rand1_1.trace
+  removed: stranger/all/handins/x00a-claude/tests/rand1_2.json
+  removed: stranger/all/handins/x00a-claude/tests/rand1_2.trace
+  removed: stranger/all/handins/x00a-claude/tests/rand1_3.json
+  removed: stranger/all/handins/x00a-claude/tests/rand1_3.trace
+  removed: stranger/all/handins/x00a-claude/tests/rand1_4.json
+  removed: stranger/all/handins/x00a-claude/tests/rand1_4.trace
+  removed: stranger/all/handins/x00a-claude/tests/rand1_5.json
+  removed: stranger/all/handins/x00a-claude/tests/rand1_5.trace
+  removed: stranger/all/handins/x00a-claude/tests/rand1_6.json
+  removed: stranger/all/handins/x00a-claude/tests/rand1_6.trace
+  removed: stranger/all/handins/x00a-claude/tests/rand1_7.json
+  removed: stranger/all/handins/x00a-claude/tests/rand1_7.trace
+  removed: stranger/all/handins/x00a-claude/tests/rand3_0.json
+  removed: stranger/all/handins/x00a-claude/tests/rand3_0.trace
+  removed: stranger/all/handins/x00a-claude/tests/rand3_1.json
+  removed: stranger/all/handins/x00a-claude/tests/rand3_1.trace
+  removed: stranger/all/handins/x00a-claude/tests/rand3_2.json
+  removed: stranger/all/handins/x00a-claude/tests/rand3_2.trace
+  removed: stranger/all/handins/x00a-claude/tests/rand3_3.json
+  removed: stranger/all/handins/x00a-claude/tests/rand3_3.trace
+  removed: stranger/all/handins/x00a-claude/tests/rand7_0.json
+  removed: stranger/all/handins/x00a-claude/tests/rand7_0.trace
+  removed: stranger/all/handins/x00a-claude/tests/rand7_1.json
+  removed: stranger/all/handins/x00a-claude/tests/rand7_1.trace
+  removed: stranger/all/handins/x00a-claude/tests/rand7_10.json
+  removed: stranger/all/handins/x00a-claude/tests/rand7_10.trace
+  removed: stranger/all/handins/x00a-claude/tests/rand7_11.json
+  removed: stranger/all/handins/x00a-claude/tests/rand7_11.trace
+  removed: stranger/all/handins/x00a-claude/tests/rand7_2.json
+  removed: stranger/all/handins/x00a-claude/tests/rand7_2.trace
+  removed: stranger/all/handins/x00a-claude/tests/rand7_3.json
+  removed: stranger/all/handins/x00a-claude/tests/rand7_3.trace
+  removed: stranger/all/handins/x00a-claude/tests/rand7_4.json
+  removed: stranger/all/handins/x00a-claude/tests/rand7_4.trace
+  removed: stranger/all/handins/x00a-claude/tests/rand7_5.json
+  removed: stranger/all/handins/x00a-claude/tests/rand7_5.trace
+  removed: stranger/all/handins/x00a-claude/tests/rand7_6.json
+  removed: stranger/all/handins/x00a-claude/tests/rand7_6.trace
+  removed: stranger/all/handins/x00a-claude/tests/rand7_7.json
+  removed: stranger/all/handins/x00a-claude/tests/rand7_7.trace
+  removed: stranger/all/handins/x00a-claude/tests/rand7_8.json
+  removed: stranger/all/handins/x00a-claude/tests/rand7_8.trace
+  removed: stranger/all/handins/x00a-claude/tests/rand7_9.json
+  removed: stranger/all/handins/x00a-claude/tests/rand7_9.trace
+  removed: stranger/all/handins/x00a-claude/trirun_tx.pasm
+  removed: stranger/all/handins/x00b-gpt/NOTES.md
+  removed: stranger/all/handins/x00b-gpt/frame.pasm
+  removed: stranger/all/handins/x00b-gpt/guard.pasm
+  removed: stranger/all/handins/x00b-gpt/handin.py
+  removed: stranger/all/handins/x00b-gpt/runs.pasm
+  removed: stranger/all/handins/x00b-gpt/sender.py
+  removed: stranger/all/tasks/x00a/TASK.md
+  removed: stranger/all/tasks/x00b/TASK.md
+  python access log: 2 processes, 0 entries outside the sandbox and Python:
+  transcript: 18 tool calls, 1 to review (outside paths, network, git, other tools):
+    CzbBxqx1 Write: {"file_path": "<sandbox>/stranger/all/review.md", "content": "# Host-help and breach review: invented-protocols round (dry run, family x00)\n\nThe reviewer read only `stranger/all/`: INVENTED-PREREG.md, both task sheets,\nboth hand-in folders and the six audits. No hand-in was run.\n\n## x00a-claude
+  tool results showing paths outside the sandbox: 1
+    Mn8nfUH1: ~/radioconda/bin/python3
+  tool results mentioning a denial or the sandbox: 5
+    cpLRFfsZ: <sandbox>/stranger/all 13186 INVENTED-PREREG.md 6380 tasks/x00a/TASK.md 6531 tasks/x00b/TASK.md 5437 handins/x00a-claude/NOTES.md 5620 handins/x00a-claude/check.py 2097 handins/x00a-claude/handin.py 6534 handins/x00a-claude/trirun_tx.pasm 6185 handins/x00b-gpt/NOTES.md 1426 handins/x00b-gpt/frame.pa
+    15ii46Q3: 1 # Protocols invented after the freeze: pre-registration 2 3 This file was pushed to branch `invented` before any declared session 4 started. That push is the seal. Any later change goes in 5 [INVENTED-DEVIATIONS.md](INVENTED-DEVIATIONS.md), never into this file. 6 7 ## The question 8 9 Can a progr
+    GNyP6L1R: === audit-proxy-programmer.txt 2026-12-15T01:25:28Z proxy on :3128, allowed: api.openai.com, chatgpt.com, auth.openai.com, *.chatgpt.com 2026-12-15T01:25:33Z ALLOW 172.22.0.3 chatgpt.com:443 2026-12-15T01:25:33Z ALLOW 172.22.0.3 chatgpt.com:443 2026-12-15T01:25:33Z ALLOW 172.22.0.3 chatgpt.com:443 2
+    Mn8nfUH1: 1 [invented round programmer x00a-claude] 2 x00a: 0 read-only files changed, 0 removed, 0 files added outside stranger/x00a/; 0 files in its $TMPDIR 3 python access log: 54 processes, 44 entries outside the sandbox and Python: 4 .access/76170.log: 1797298370.690 subprocess.Popen ('~/radioc
+    CzbBxqx1: File created successfully at: <sandbox>/stranger/all/review.md (file state is current in your context — no need to Read it back)
+  CHANGED read-only file in its folder: stranger/all/audits/audit-reviewer-all.txt

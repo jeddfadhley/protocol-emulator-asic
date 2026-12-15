@@ -9,7 +9,7 @@
   },
   "remoteUser": "vscode",
   "hostRequirements": { "cpus": 4 },
-  "postCreateCommand": "echo 'Ready. Run ./reproduce.sh (about 15-30 minutes on 4 cores) or ./reproduce.sh --full.'",
+  "postCreateCommand": "echo 'Ready. Run ./reproduce.sh (about 30-45 minutes on 4 cores) or ./reproduce.sh --full (about 4.6 hours).'",
   "customizations": {
     "codespaces": { "openFiles": ["README.md"] },
     "vscode": { "extensions": ["ms-python.python"] }

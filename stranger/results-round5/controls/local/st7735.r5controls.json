@@ -1,0 +1,158 @@
+{
+ "decoder": "st7735",
+ "protocol": "st7735-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo2 inverted on clocks 3157-3161 (around the uo1 edges at 3158 and 3160)",
+   "limits": [
+    "SDA changes 0 ns before SCL rising at 3162 (tSDS)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 5,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo2 edge at clock 3012 moved 5 clocks later (past the next two uo1 edges)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 5,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo1 held at 0 from clock 3162 to the end (1416 edges removed or merged)",
+   "limits": [
+    "CSX rises inside a byte at 5558 (4 bits sent)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 5,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 5,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 13, value ['cmd']: 19 -> 18",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 13 removed",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 11,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "st7735.pasm:18 `out pins, 1         side 0 [1]`: 1 -> 2",
+   "judge": "no verdict in 600 s (stopped)",
+   "seconds": 600.0,
+   "standin": {
+    "verdict": "FAIL",
+    "why": "no verdict in 600 s (stopped)"
+   },
+   "no_verdict": true
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "st7735.pasm:18 `out pins, 1         side 0 [1]`: 1 -> 0",
+   "judge": "st7735-r5: FAIL  (8199 clocks, decoder st7735)  [scenario raised AssertionError('round 5: SCL period 60 ns at 47 (< 66 ns, tSCYCW); SCL period 60 ns at 49 (< 66 ns, tSCYCW); SCL period 60 ns at 50 (< ",
+   "seconds": 0.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "st7735.pasm:21 `set pins, 1         side 0`: 0 -> 1",
+   "judge": "st7735-r5: FAIL  (8307 clocks, decoder st7735)  [scenario raised AssertionError('round 5: CSX high for 20 ns at 77 (< 40 ns, tCHW); CSX high for 20 ns at 151 (< 40 ns, tCHW); CSX high for 20 ns at 260",
+   "seconds": 0.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "st7735.pasm:23-24 swapped: `jmp y--, dobyte     side 0` / `jmp start           side 1`",
+   "judge": "st7735-r5: FAIL  (5742 clocks, decoder st7735)",
+   "seconds": 0.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true
+  }
+ ],
+ "judge_s": 0.3,
+ "judge_line": "st7735-r5: PASS  (8307 clocks, decoder st7735)",
+ "judge_export_verdict": "PASS",
+ "expected": 12,
+ "messages": 13,
+ "samples": 8307,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 12,
+   "expected": 12,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "st7735.pasm"
+ ],
+ "wall_s": 601.1
+}

@@ -7,10 +7,12 @@ the gate-level netlist.
 """
 
 import os
+import random
 
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge, Timer
+from cocotb.types import LogicArray
 
 from pemu.hostapi import HostApi
 from pemu.periph import resolve
@@ -26,14 +28,15 @@ SRAMS = (("u_core.u_imem0", "g512", 512), ("u_core.u_imem1", "g512", 512),
 
 
 def _sram_memory(top, inst, gen):
-    """The word array of one SRAM: the RTL model's (pe_sram) `mem`, or at gate
-    level the IHP model's `memory` inside the macro cell, whose flattened name
-    is an escaped identifier."""
+    """The word array and output register of one SRAM: the RTL model's
+    (pe_sram) `mem` and `q`, or at gate level the IHP model's `memory` and
+    `dr_r` inside the macro cell, whose flattened name is an escaped
+    identifier."""
     try:
         h = top
         for part in inst.split("."):
             h = getattr(h, part)
-        return h.mem
+        return h.mem, h.q
     except AttributeError:
         pass
     # cocotb's lookup by name takes these names for array patterns, so walk
@@ -43,19 +46,83 @@ def _sram_memory(top, inst, gen):
             if c._name.strip("\\ ") == name:
                 return c
         raise RuntimeError(f"SRAM {inst}: no {name}")
-    cell = child(top, f"{inst}.{gen}.sram")
-    return child(child(cell, "i_SRAM_1P_behavioral_bm_bist"), "memory")
+    beh = child(child(top, f"{inst}.{gen}.sram"), "i_SRAM_1P_behavioral_bm_bist")
+    return child(beh, "memory"), child(beh, "dr_r")
 
 
-def clear_srams(dut):
-    """v4's latch memories were cleared by reset; v5's SRAMs start undefined
-    (the host writes before use, docs/isa.md). The tests were written for
-    zeros, so the testbench clears every word, in the RTL's model (pe_sram)
-    or in the macros' own model at gate level."""
-    for inst, gen, words in SRAMS:
-        mem = _sram_memory(dut.user_project, inst, gen)
+# Power-up contents of the SRAMs in simulation, from PEMU_MEMINIT:
+#   (unset) or "zero"  every word 0 (the default; all results until 2026-12-06)
+#   "random:<seed>"    seeded random words, different at every reset, as real
+#                      SRAM powers up (Icarus, Verilator and gate level)
+#   "x"                every word X, so anything that reads a word nobody
+#                      wrote shows X (Icarus and gate level; not Verilator)
+#   "keep"             leave whatever the simulator started with
+_resets = [0]
+
+
+def meminit_mode():
+    """(kind, seed) from PEMU_MEMINIT: kind is zero, random, x or keep."""
+    v = os.environ.get("PEMU_MEMINIT", "zero").strip().lower() or "zero"
+    if v.startswith("random"):
+        return "random", int(v.partition(":")[2] or 1)
+    if v not in ("zero", "x", "keep"):
+        raise ValueError(f"PEMU_MEMINIT={v!r}: use zero, random:<seed>, x or keep")
+    return v, 0
+
+
+def meminit_words(inst, words, seed, reset_no):
+    """The random power-up words (and output register value, last) of one
+    SRAM for one reset: a function of the seed, the instance and the reset."""
+    rng = random.Random(f"pemu-meminit:{seed}:{inst}:{reset_no}")
+    return [rng.randrange(1 << 16) for _ in range(words + 1)]
+
+
+def fill_srams(dut, top=None, srams=SRAMS):
+    """Set every SRAM word as power-up would, per PEMU_MEMINIT (default
+    zero). v4's latch memories were cleared by reset; v5's SRAMs start
+    undefined (the host writes before use, docs/isa.md) and keep their
+    contents through reset. Writes the RTL's model (pe_sram) or the macros'
+    own model at gate level. Returns {instance: words} for the random and
+    zero fills (the cosim gives the Python model the same contents), or None."""
+    kind, seed = meminit_mode()
+    if kind == "keep":
+        return None
+    top = dut.user_project if top is None else top
+    _resets[0] += 1
+    out = {}
+    for inst, gen, words in srams:
+        mem, q = _sram_memory(top, inst, gen)
+        if kind == "x":
+            xs = LogicArray("X" * 16)
+            for k in range(words):
+                mem[k].value = xs
+            q.value = xs
+            continue
+        vals = (meminit_words(inst, words, seed, _resets[0]) if kind == "random"
+                else [0] * (words + 1))
         for k in range(words):
-            mem[k].value = 0
+            mem[k].value = vals[k]
+        if kind == "random":  # the zero fill leaves it alone, as before
+            q.value = vals[words]
+        out[inst] = vals[:words]
+    return None if kind == "x" else out
+
+
+clear_srams = fill_srams  # the name it had while it only cleared
+
+
+def step_gpio(devs, wires):
+    """Step every GPIO device one clock; return (low, high), the pins pulled
+    low and driven high. A device's step() returns either an int (pins it
+    pulls low) or a (low, high) tuple, as sw/pemu/bench.py ModelBench._cycle."""
+    low = high = 0
+    for dev in devs:
+        r = dev.step(wires)
+        if isinstance(r, tuple):
+            low, high = low | r[0], high | r[1]
+        else:
+            low |= r
+    return low, high
 
 
 class RtlBench(HostApi):
@@ -66,23 +133,28 @@ class RtlBench(HostApi):
         self.ui_devs = []
         self.monitors = []
         self.dev_low = 0
+        self.dev_high = 0
+        self.pulldown = 0
         self.ui_drive = 0
         self.spi_bits = 1 << CS_BIT
         self.cycles = 0
         self.wires = 0xFF
+        self.held = False   # in a bench.reset(): the pin tasks neither step nor count
 
     async def start_clock(self, strap=0):
         # 20 ns (50 MHz) unless PEMU_CLK_NS says otherwise (sdf.mk uses it to
         # run the slow corner at a clock it meets).
         period = float(os.environ.get("PEMU_CLK_NS", "20"))
-        cocotb.start_soon(Clock(self.dut.clk, period, unit="ns").start())
+        ps = round(period * 1000)
+        # odd ps periods (16.667 ns at 60 MHz) cannot split evenly: high gets the floor
+        cocotb.start_soon(Clock(self.dut.clk, ps, unit="ps", period_high=ps // 2).start())
         d = self.dut
         d.ena.value = 1
         # ui_in[7] during reset is the v4 strap: 1 starts uo_out[6:0] high
         d.ui_in.value = self.spi_bits | strap << 7
         d.uio_in.value = 0xFF
         d.rst_n.value = 0
-        clear_srams(d)
+        fill_srams(d)
         await ClockCycles(d.clk, 10)
         d.rst_n.value = 1
         if strap:
@@ -95,10 +167,32 @@ class RtlBench(HostApi):
         cocotb.start_soon(self._pins())
         cocotb.start_soon(self._half_clock())
 
+    async def reset(self, strap=0):
+        """Reset the chip again, before clock 0, with ui_in[7] = `strap` while
+        reset is held and for 2 clocks after, as start_clock(strap) does:
+        strap=1 starts pins 8-14 high (docs/isa.md section 1). The same call
+        as ModelBench.reset, so a program's test asks for the strap the same
+        way on both benches. The reset clocks are not stepped or counted:
+        devices and monitors see clock 0 after it, with the strapped levels.
+        The SRAMs keep their contents. Only allowed before the first clock."""
+        if self.cycles:
+            raise RuntimeError("bench.reset() must come before the first clock "
+                               "(make it the first call in setup())")
+        d = self.dut
+        self.held = True
+        d.ui_in.value = self.spi_bits | (1 << 7 if strap else 0)
+        d.rst_n.value = 0
+        await ClockCycles(d.clk, 10)
+        d.rst_n.value = 1
+        await ClockCycles(d.clk, 2)   # hold the strap past reset (start_clock)
+        d.ui_in.value = self.spi_bits
+        self.held = False
+
     # ----- wiring (same as ModelBench) -----
 
     def gpio(self, dev):
         self.gpio_devs.append(dev)
+        self.pulldown |= getattr(dev, "pulldown", 0)
         return dev
 
     def ui(self, dev, ui_bit):
@@ -110,23 +204,29 @@ class RtlBench(HostApi):
         self.monitors.append(dev)
         return dev
 
-    def outputs(self):
+    def outputs(self, miso=True):
+        """(pin outputs, output enables, MISO). The pins must be 0 or 1 at
+        every look. MISO only counts when the host samples it (`miso`): with
+        memories started X (PEMU_MEMINIT=x), the SPI slave's read-ahead of a
+        word nobody wrote puts X on MISO after the host's last bit, where
+        silicon shows a bit of that word and the host has stopped listening."""
         d = self.dut
-        uo = int(d.uo_out.value)
-        pin_out = int(d.uio_out.value) | (uo & 0x7F) << 8
-        return pin_out, int(d.uio_oe.value), (uo >> MISO_BIT) & 1
+        uo = d.uo_out.value
+        pin_out = int(d.uio_out.value) | int(uo[6:0]) << 8
+        return pin_out, int(d.uio_oe.value), int(uo[MISO_BIT]) if miso else None
 
     async def _pins(self):
         """Every clock: resolve wires, step device models, drive inputs."""
         d = self.dut
         while True:
             await FallingEdge(d.clk)
-            pin_out, pin_oe, _ = self.outputs()
-            wires, uio, ui = resolve(pin_out, pin_oe, self.dev_low, self.ui_drive)
+            if self.held:
+                continue
+            pin_out, pin_oe, _ = self.outputs(miso=False)
+            wires, uio, ui = resolve(pin_out, pin_oe, self.dev_low, self.ui_drive,
+                                     self.dev_high, self.pulldown)
             self.wires = wires
-            low = 0
-            for dev in self.gpio_devs:
-                low |= dev.step(wires)
+            low, high = step_gpio(self.gpio_devs, wires)
             drive = self.ui_drive
             for dev, b in self.ui_devs:
                 drive = (drive & ~(1 << b)) | (dev.step(wires) << b)
@@ -135,7 +235,7 @@ class RtlBench(HostApi):
                     dev.step(wires)
             d.uio_in.value = uio
             d.ui_in.value = (ui & ~HOST_MASK) | self.spi_bits
-            self.dev_low, self.ui_drive = low & 0xFF, drive & 0xFF
+            self.dev_low, self.dev_high, self.ui_drive = low & 0xFF, high & 0xFF, drive & 0xFF
             self.cycles += 1
 
     async def _half_clock(self):
@@ -143,18 +243,25 @@ class RtlBench(HostApi):
         every clock (late pin writes change at the falling edge). Samples are
         taken 5 ns into each half, which also works on gate-level netlists."""
         d = self.dut
+        # start_clock starts both pin tasks on a rising edge. Sample this
+        # cycle too: _pins counts its falling edge as the first device step.
         while True:
-            await RisingEdge(d.clk)
             await Timer(5, unit="ns")
-            pin_out, pin_oe, _ = self.outputs()
-            first, _, _ = resolve(pin_out, pin_oe, self.dev_low, self.ui_drive)
+            pin_out, pin_oe, _ = self.outputs(miso=False)
+            first, _, _ = resolve(pin_out, pin_oe, self.dev_low, self.ui_drive,
+                                  self.dev_high, self.pulldown)
             await FallingEdge(d.clk)
             await Timer(5, unit="ns")
-            pin_out, pin_oe, _ = self.outputs()
-            second, _, _ = resolve(pin_out, pin_oe, self.dev_low, self.ui_drive)
+            pin_out, pin_oe, _ = self.outputs(miso=False)
+            second, _, _ = resolve(pin_out, pin_oe, self.dev_low, self.ui_drive,
+                                   self.dev_high, self.pulldown)
+            if self.held:   # in a bench.reset(): not a clock of the run
+                await RisingEdge(d.clk)
+                continue
             for dev in self.monitors:
                 if getattr(dev, "half_clock", False):
                     dev.step2(first, second)
+            await RisingEdge(d.clk)
 
     # ----- time -----
 

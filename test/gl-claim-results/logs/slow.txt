@@ -1,0 +1,162 @@
+dac: glclaim dac slow w0000: 0 pin changes
+dac: glclaim dac slow wFFFF: 1 pin changes
+dac: glclaim dac slow w5555: 639 pin changes
+dac: glclaim dac slow wAAAA: 640 pin changes
+dac: glclaim dac slow rand1: 324 pin changes
+dac: glclaim dac slow rand2: 323 pin changes
+dac: glclaim dac slow rand3: 319 pin changes
+dac: glclaim dac slow rand4: 333 pin changes
+dac: TESTS=1 PASS=1 FAIL=0 SKIP=0
+dshot: glclaim dshot slow w0000: 64 pin changes
+dshot: glclaim dshot slow wFFFF: 64 pin changes
+dshot: glclaim dshot slow w5555: 64 pin changes
+dshot: glclaim dshot slow wAAAA: 64 pin changes
+dshot: glclaim dshot slow rand1: 64 pin changes
+dshot: glclaim dshot slow rand2: 64 pin changes
+dshot: glclaim dshot slow rand3: 64 pin changes
+dshot: glclaim dshot slow rand4: 64 pin changes
+dshot: TESTS=1 PASS=1 FAIL=0 SKIP=0
+i2s: glclaim i2s slow w0000: 798 pin changes
+i2s: glclaim i2s slow wFFFF: 799 pin changes
+i2s: glclaim i2s slow w5555: 1181 pin changes
+i2s: glclaim i2s slow wAAAA: 1182 pin changes
+i2s: glclaim i2s slow rand1: 993 pin changes
+i2s: glclaim i2s slow rand2: 990 pin changes
+i2s: glclaim i2s slow rand3: 996 pin changes
+i2s: glclaim i2s slow rand4: 991 pin changes
+i2s: TESTS=1 PASS=1 FAIL=0 SKIP=0
+irda_tx: glclaim irda_tx slow w0000: 108 pin changes
+irda_tx: glclaim irda_tx slow wFFFF: 12 pin changes
+irda_tx: glclaim irda_tx slow w5555: 60 pin changes
+irda_tx: glclaim irda_tx slow wAAAA: 60 pin changes
+irda_tx: glclaim irda_tx slow rand1: 54 pin changes
+irda_tx: glclaim irda_tx slow rand2: 56 pin changes
+irda_tx: glclaim irda_tx slow rand3: 72 pin changes
+irda_tx: glclaim irda_tx slow rand4: 60 pin changes
+irda_tx: TESTS=1 PASS=1 FAIL=0 SKIP=0
+irda_tx_min: glclaim irda_tx_min slow w0000: 108 pin changes
+irda_tx_min: glclaim irda_tx_min slow wFFFF: 12 pin changes
+irda_tx_min: glclaim irda_tx_min slow w5555: 60 pin changes
+irda_tx_min: glclaim irda_tx_min slow wAAAA: 60 pin changes
+irda_tx_min: glclaim irda_tx_min slow rand1: 54 pin changes
+irda_tx_min: glclaim irda_tx_min slow rand2: 56 pin changes
+irda_tx_min: glclaim irda_tx_min slow rand3: 72 pin changes
+irda_tx_min: glclaim irda_tx_min slow rand4: 60 pin changes
+irda_tx_min: TESTS=1 PASS=1 FAIL=0 SKIP=0
+pdm_mic: glclaim pdm_mic slow w0000: 121 pin changes
+pdm_mic: glclaim pdm_mic slow wFFFF: 121 pin changes
+pdm_mic: glclaim pdm_mic slow w5555: 121 pin changes
+pdm_mic: glclaim pdm_mic slow wAAAA: 121 pin changes
+pdm_mic: glclaim pdm_mic slow rand1: 121 pin changes
+pdm_mic: glclaim pdm_mic slow rand2: 121 pin changes
+pdm_mic: glclaim pdm_mic slow rand3: 121 pin changes
+pdm_mic: glclaim pdm_mic slow rand4: 121 pin changes
+pdm_mic: TESTS=1 PASS=1 FAIL=0 SKIP=0
+prbs_tx: glclaim prbs_tx slow w0000: 40 pin changes
+prbs_tx: glclaim prbs_tx slow wFFFF: 37 pin changes
+prbs_tx: glclaim prbs_tx slow w5555: 47 pin changes
+prbs_tx: glclaim prbs_tx slow wAAAA: 38 pin changes
+prbs_tx: glclaim prbs_tx slow rand1: 42 pin changes
+prbs_tx: glclaim prbs_tx slow rand2: 39 pin changes
+prbs_tx: glclaim prbs_tx slow rand3: 42 pin changes
+prbs_tx: glclaim prbs_tx slow rand4: 38 pin changes
+prbs_tx: TESTS=1 PASS=1 FAIL=0 SKIP=0
+reflex: glclaim reflex slow w0000: 53 pin changes
+reflex: glclaim reflex slow wFFFF: 53 pin changes
+reflex: glclaim reflex slow w5555: 53 pin changes
+reflex: glclaim reflex slow wAAAA: 53 pin changes
+reflex: glclaim reflex slow rand1: 53 pin changes
+reflex: glclaim reflex slow rand2: 53 pin changes
+reflex: glclaim reflex slow rand3: 53 pin changes
+reflex: glclaim reflex slow rand4: 53 pin changes
+reflex: TESTS=1 PASS=1 FAIL=0 SKIP=0
+sd_cmd: glclaim sd_cmd slow w0000: 195 pin changes
+sd_cmd: glclaim sd_cmd slow wFFFF: 201 pin changes
+sd_cmd: glclaim sd_cmd slow w5555: 275 pin changes
+sd_cmd: glclaim sd_cmd slow wAAAA: 277 pin changes
+sd_cmd: glclaim sd_cmd slow rand1: 247 pin changes
+sd_cmd: glclaim sd_cmd slow rand2: 239 pin changes
+sd_cmd: glclaim sd_cmd slow rand3: 245 pin changes
+sd_cmd: glclaim sd_cmd slow rand4: 237 pin changes
+sd_cmd: TESTS=1 PASS=1 FAIL=0 SKIP=0
+spi_fast: glclaim spi_fast slow w0000: 1024 pin changes
+spi_fast: glclaim spi_fast slow wFFFF: 1025 pin changes
+spi_fast: glclaim spi_fast slow w5555: 1535 pin changes
+spi_fast: glclaim spi_fast slow wAAAA: 1536 pin changes
+spi_fast: glclaim spi_fast slow rand1: 1289 pin changes
+spi_fast: glclaim spi_fast slow rand2: 1281 pin changes
+spi_fast: glclaim spi_fast slow rand3: 1278 pin changes
+spi_fast: glclaim spi_fast slow rand4: 1284 pin changes
+spi_fast: TESTS=1 PASS=1 FAIL=0 SKIP=0
+spi_master: glclaim spi_master slow w0000: 65 pin changes
+spi_master: glclaim spi_master slow wFFFF: 66 pin changes
+spi_master: glclaim spi_master slow w5555: 97 pin changes
+spi_master: glclaim spi_master slow wAAAA: 98 pin changes
+spi_master: glclaim spi_master slow rand1: 83 pin changes
+spi_master: glclaim spi_master slow rand2: 81 pin changes
+spi_master: glclaim spi_master slow rand3: 86 pin changes
+spi_master: glclaim spi_master slow rand4: 79 pin changes
+spi_master: TESTS=1 PASS=1 FAIL=0 SKIP=0
+uart_tx: glclaim uart_tx slow w0000: 17 pin changes
+uart_tx: glclaim uart_tx slow wFFFF: 17 pin changes
+uart_tx: glclaim uart_tx slow w5555: 81 pin changes
+uart_tx: glclaim uart_tx slow wAAAA: 65 pin changes
+uart_tx: glclaim uart_tx slow rand1: 43 pin changes
+uart_tx: glclaim uart_tx slow rand2: 43 pin changes
+uart_tx: glclaim uart_tx slow rand3: 47 pin changes
+uart_tx: glclaim uart_tx slow rand4: 37 pin changes
+uart_tx: TESTS=1 PASS=1 FAIL=0 SKIP=0
+uart_tx_min: glclaim uart_tx_min slow w0000: 17 pin changes
+uart_tx_min: glclaim uart_tx_min slow wFFFF: 17 pin changes
+uart_tx_min: glclaim uart_tx_min slow w5555: 81 pin changes
+uart_tx_min: glclaim uart_tx_min slow wAAAA: 65 pin changes
+uart_tx_min: glclaim uart_tx_min slow rand1: 43 pin changes
+uart_tx_min: glclaim uart_tx_min slow rand2: 43 pin changes
+uart_tx_min: glclaim uart_tx_min slow rand3: 47 pin changes
+uart_tx_min: glclaim uart_tx_min slow rand4: 37 pin changes
+uart_tx_min: TESTS=1 PASS=1 FAIL=0 SKIP=0
+vga_pixels: glclaim vga_pixels slow w0000: 39 pin changes
+vga_pixels: glclaim vga_pixels slow wFFFF: 86 pin changes
+vga_pixels: glclaim vga_pixels slow w5555: 543 pin changes
+vga_pixels: glclaim vga_pixels slow wAAAA: 512 pin changes
+vga_pixels: glclaim vga_pixels slow rand1: 297 pin changes
+vga_pixels: glclaim vga_pixels slow rand2: 326 pin changes
+vga_pixels: glclaim vga_pixels slow rand3: 330 pin changes
+vga_pixels: glclaim vga_pixels slow rand4: 253 pin changes
+vga_pixels: TESTS=1 PASS=1 FAIL=0 SKIP=0
+vga_plasma: glclaim vga_plasma slow w0000: 19 pin changes
+vga_plasma: glclaim vga_plasma slow wFFFF: 40 pin changes
+vga_plasma: glclaim vga_plasma slow w5555: 912 pin changes
+vga_plasma: glclaim vga_plasma slow wAAAA: 902 pin changes
+vga_plasma: glclaim vga_plasma slow rand1: 782 pin changes
+vga_plasma: glclaim vga_plasma slow rand2: 909 pin changes
+vga_plasma: glclaim vga_plasma slow rand3: 925 pin changes
+vga_plasma: glclaim vga_plasma slow rand4: 914 pin changes
+vga_plasma: TESTS=1 PASS=1 FAIL=0 SKIP=0
+vga_sync: glclaim vga_sync slow w0000: 128 pin changes
+vga_sync: glclaim vga_sync slow wFFFF: 251 pin changes
+vga_sync: glclaim vga_sync slow w5555: 250 pin changes
+vga_sync: glclaim vga_sync slow wAAAA: 129 pin changes
+vga_sync: glclaim vga_sync slow rand1: 312 pin changes
+vga_sync: glclaim vga_sync slow rand2: 383 pin changes
+vga_sync: glclaim vga_sync slow rand3: 354 pin changes
+vga_sync: glclaim vga_sync slow rand4: 327 pin changes
+vga_sync: TESTS=1 PASS=1 FAIL=0 SKIP=0
+ws2812: glclaim ws2812 slow w0000: 160 pin changes
+ws2812: glclaim ws2812 slow wFFFF: 160 pin changes
+ws2812: glclaim ws2812 slow w5555: 160 pin changes
+ws2812: glclaim ws2812 slow wAAAA: 160 pin changes
+ws2812: glclaim ws2812 slow rand1: 160 pin changes
+ws2812: glclaim ws2812 slow rand2: 160 pin changes
+ws2812: glclaim ws2812 slow rand3: 160 pin changes
+ws2812: glclaim ws2812 slow rand4: 160 pin changes
+ws2812: TESTS=1 PASS=1 FAIL=0 SKIP=0
+uart_tx_branchy: glclaim uart_tx_branchy slow w0000: 17 pin changes
+uart_tx_branchy: glclaim uart_tx_branchy slow wFFFF: 17 pin changes
+uart_tx_branchy: glclaim uart_tx_branchy slow w5555: 81 pin changes
+uart_tx_branchy: glclaim uart_tx_branchy slow wAAAA: 65 pin changes
+uart_tx_branchy: glclaim uart_tx_branchy slow rand1: 43 pin changes
+uart_tx_branchy: glclaim uart_tx_branchy slow rand2: 43 pin changes
+uart_tx_branchy: glclaim uart_tx_branchy slow rand3: 47 pin changes
+uart_tx_branchy: glclaim uart_tx_branchy slow rand4: 37 pin changes
+uart_tx_branchy: TESTS=1 PASS=1 FAIL=0 SKIP=0

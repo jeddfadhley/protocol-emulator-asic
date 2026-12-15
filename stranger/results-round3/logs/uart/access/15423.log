@@ -1,0 +1,9 @@
+1796812606.680 start ['stranger/judge.py', '--export', '.tmp/exp', 'uart']
+1796812610.550 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/uart/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796812610.698 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/uart/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796812610.711 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/uart/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796812610.723 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/uart/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796812610.734 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/uart/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796812610.746 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/uart/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796812610.759 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/uart/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796812610.773 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/uart/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)

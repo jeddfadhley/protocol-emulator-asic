@@ -1,0 +1,71 @@
+name: Random program lockstep
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: First program seed
+        type: number
+        default: 100000
+      suite:
+        description: lockstep (random programs) or timing-enum (the timing pass's bounded exhaustive check)
+        type: choice
+        options: [lockstep, timing-enum]
+        default: lockstep
+      alphabet:
+        description: timing-enum only, full, reduced, micro, regs, prov or fb (regs, prov and fb ignore n)
+        type: string
+        default: full
+      n:
+        description: timing-enum only, program length
+        type: number
+        default: 3
+      shards:
+        description: timing-enum only, number of jobs
+        type: number
+        default: 40
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fuzz-programs-${{ github.ref }}-${{ inputs.suite }}-${{ inputs.alphabet }}-${{ inputs.n }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
+jobs:
+  timing-enum:
+    if: inputs.suite == 'timing-enum'
+    uses: ./.github/workflows/timing-enum.yaml
+    with:
+      alphabet: ${{ inputs.alphabet }}
+      n: ${{ inputs.n }}
+      shards: ${{ inputs.shards }}
+
+  fuzz:
+    if: inputs.suite != 'timing-enum'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install Verilator and Hypothesis
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y verilator
+          python -m pip install hypothesis==6.112.1
+      - name: Compare 24 three-engine cases and fuzz assembler source
+        env:
+          FIRST_SEED: ${{ inputs.seed }}
+        run: |
+          python test/fuzz_programs.py --seed "$FIRST_SEED" --programs 24 \
+            --clocks 1024 --asm-cases 500 --hypothesis 500 --out fuzz-results
+      - name: Archive counts and reduced reproducers
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: program-fuzz-${{ github.run_id }}-${{ github.run_attempt }}
+          path: fuzz-results/

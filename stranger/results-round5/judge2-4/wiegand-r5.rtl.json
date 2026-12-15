@@ -1,0 +1,24 @@
+{
+ "protocol": "wiegand-r5",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "wiegand-r5:cd78b987276db0e8951f7c77bb2bf33a47652bcf5c0d63416cf21f46b9b9ec15",
+ "clocks": 56803949,
+ "wall_s": 4659.4,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": "AssertionError('round 5: pulse width 3.90 us at clock 0 (Tpw must be 20..100 us); pulse interval 0.00 us at clock 0 (Tpi must be 200 us..20 ms)')",
+ "expected": 0,
+ "decoded": 11,
+ "warnings": 0,
+ "verdict": "FAIL",
+ "lockstep": {
+  "clocks_compared": 56803949,
+  "reads_compared": 45758,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": []
+}

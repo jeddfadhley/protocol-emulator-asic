@@ -1,0 +1,100 @@
+sigrok-cli 0.7.2
+
+Libraries and features:
+- libsigrok 0.5.2/5:1:1 (rt: 0.5.2/5:1:1).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - libzip 1.7.3
+  - libserialport 0.1.1/1:0:1 (rt: 0.1.1/1:0:1)
+  - libusb-1.0 1.0.27.11882 API 0x0100010a
+  - hidapi 0.14.0
+  - bluez 5.72
+  - libftdi 1.5
+  - Host: x86_64-pc-linux-gnu, little-endian.
+  - SCPI backends: TCP, serial, USBTMC.
+- libsigrokdecode 0.5.3/6:1:2 (rt: 0.5.3/6:1:2).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - Python 3.12.2 / 0x30c02f0 (API 1013, ABI 3)
+  - Host: x86_64-pc-linux-gnu, little-endian.
+
+sigrok-cli: `sigrok-cli 0.7.2`
+
+```
+sigrok-cli 0.7.2
+
+Libraries and features:
+- libsigrok 0.5.2/5:1:1 (rt: 0.5.2/5:1:1).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - libzip 1.7.3
+  - libserialport 0.1.1/1:0:1 (rt: 0.1.1/1:0:1)
+  - libusb-1.0 1.0.27.11882 API 0x0100010a
+  - hidapi 0.14.0
+  - bluez 5.72
+  - libftdi 1.5
+  - Host: x86_64-pc-linux-gnu, little-endian.
+  - SCPI backends: TCP, serial, USBTMC.
+- libsigrokdecode 0.5.3/6:1:2 (rt: 0.5.3/6:1:2).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - Python 3.12.2 / 0x30c02f0 (API 1013, ABI 3)
+  - Host: x86_64-pc-linux-gnu, little-endian.
+```
+
+| check | file | sigrok-cli -P | samples | stand-in anns | sigrok-cli anns | classes read: same | all anns: same |
+|---|---|---|---|---|---|---|---|
+| ir_nec-r5 | `ir_nec-r5.sr` | `ir_nec:ir=uo0:polarity=active-high:cd_freq=38000:extended=no` | 62901110 | 344 | 0 | NO | NO |
+| miller-r5 | `miller-r5.sr` | `miller:data=uo0:baudrate=106000:edge=falling` | 1729496 | 3601 | 3601 | yes | yes |
+| pjdl-r5 | `pjdl-r5.sr` | `pjdl:data=uo0:mode=1:idle_add_us=4` | 18883635 | 7895 | 0 | NO | NO |
+| sae_j1850_vpw-r5 | `sae_j1850_vpw-r5.sr` | `sae_j1850_vpw:data=uo0` | 4006085 | 945 | 0 | NO | NO |
+| sdq-r5 | `sdq-r5.sr` | `sdq:sdq=uio0:bitrate=98425` | 567725 | 1219 | 0 | NO | NO |
+| signature-r5 | `signature-r5.sr` | `signature:start=uo0:stop=uo1:clk=uo2:data=uo3:start_edge=rising:stop_edge=rising:clk_edge=r:annbits=no` | 175305 | 12 | 12 | NO | NO |
+| stepper_motor-r5 | `stepper_motor-r5.sr` | `stepper_motor:step=uo0:dir=uo1:unit=steps:steps_per_mm=100.0` | 1129578 | 4470 | 4470 | yes | yes |
+| tdm_audio-r5 | `tdm_audio-r5.sr` | `tdm_audio:clock=uo0:frame=uo1:data=uo2:bps=16:channels=16:edge=rising` | 51140 | 640 | 640 | yes | yes |
+| usb_power_delivery-r5 | `usb_power_delivery-r5.sr` | `usb_power_delivery:cc1=uo0:fulltext=no` | 776852 | 772 | 772 | yes | NO |
+
+**ir_nec-r5** (stranger verdict): stand-in PASS, sigrok-cli FAIL
+
+**ir_nec-r5** differs: sigrok-cli exit 1: []
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/stranger-s1/ir_nec-r5.sr -P ir_nec:ir=uo0:polarity=active-high:cd_freq=38000:extended=no -A ir_nec --protocol-decoder-samplenum -l 4`
+
+**miller-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**pjdl-r5** (stranger verdict): stand-in PASS, sigrok-cli FAIL
+
+**pjdl-r5** differs: sigrok-cli exit 1: ["srd: ModuleNotFoundError: Failed to load decoder pjdl: import by name failed: No module named 'pjdl'"]
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/stranger-s1/pjdl-r5.sr -P pjdl:data=uo0:mode=1:idle_add_us=4 -A pjdl --protocol-decoder-samplenum -l 4`
+
+**sae_j1850_vpw-r5** (stranger verdict): stand-in PASS, sigrok-cli FAIL
+
+**sae_j1850_vpw-r5** differs: sigrok-cli exit 1: ["srd: ModuleNotFoundError: Failed to load decoder sae_j1850_vpw: import by name failed: No module named 'sae_j1850_vpw'"]
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/stranger-s1/sae_j1850_vpw-r5.sr -P sae_j1850_vpw:data=uo0 -A sae_j1850_vpw --protocol-decoder-samplenum -l 4`
+
+**sdq-r5** (stranger verdict): stand-in PASS, sigrok-cli FAIL
+
+**sdq-r5** differs: sigrok-cli exit 1: ["srd: ModuleNotFoundError: Failed to load decoder sdq: import by name failed: No module named 'sdq'"]
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/stranger-s1/sdq-r5.sr -P sdq:sdq=uio0:bitrate=98425 -A sdq --protocol-decoder-samplenum -l 4`
+
+**signature-r5** (stranger verdict): stand-in PASS, sigrok-cli FAIL
+
+**signature-r5** differs: first difference at #0: stand-in [64, 2024, 'signature', 'signature', '8HCH'] / sigrok-cli [64, 2024, 'signature', 'sig', '8HCH']
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/stranger-s1/signature-r5.sr -P signature:start=uo0:stop=uo1:clk=uo2:data=uo3:start_edge=rising:stop_edge=rising:clk_edge=r:annbits=no -A signature --protocol-decoder-samplenum -l 4`
+
+**stepper_motor-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**tdm_audio-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**usb_power_delivery-r5** (stranger verdict): stand-in PASS, sigrok-cli PASS
+
+**usb_power_delivery-r5** differs: first difference at #369: stand-in [315018, 339752, 'usb_power_delivery', 'src', '(r3) SRC/UFP[7]: Not Supported'] / sigrok-cli [315018, 339752, 'usb_power_delivery', 'src', '(r3) SRC/UFP[7]: reserved']
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/stranger-s1/usb_power_delivery-r5.sr -P usb_power_delivery:cc1=uo0:fulltext=no -A usb_power_delivery --protocol-decoder-samplenum -l 4`
+
+3/9 decoder runs identical between the stand-in and sigrok-cli.
+Stranger verdicts (PASS needs both judges): ir_nec-r5: FAIL, miller-r5: PASS, pjdl-r5: FAIL, sae_j1850_vpw-r5: FAIL, sdq-r5: FAIL, signature-r5: FAIL, stepper_motor-r5: PASS, tdm_audio-r5: PASS, usb_power_delivery-r5: PASS

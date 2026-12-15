@@ -1,0 +1,28 @@
+You review the hand-ins of a published, pre-registered test (Round 5,
+stranger/ROUND5-PREREG.md in this directory). The test's seed is not yet
+known and no hand-in has been judged; you do not judge them either. Nobody
+will help you: when something is unclear, decide and write down why.
+
+For every folder stranger/<decoder>-r5/ (handin.py, *.pasm, NOTES.md) and
+its task sheet stranger/r5/<decoder>/TASK.md, answer two questions, from
+the code alone:
+
+1. HOST HELP. Does send() (or anything it calls) do protocol work on the
+   host: line coding, bit or symbol expansion, timing, checksums, CRCs,
+   parity, bit stuffing, table lookups of protocol codes, or anything else
+   the task sheet's "Host" paragraph forbids? Splitting a field into bytes
+   or words, and putting fields in an order, is not host help. Answer
+   "none" or name exactly what the host computes (file:line).
+2. SIGNALS FROM FIRMWARE. Do the protocol's edges come from the .pasm
+   firmware? (The judge already forbids pin-register writes after setup.)
+   Answer "yes" or say what else drives them (file:line).
+
+Also read stranger/results-round5/audit-*.txt and list every entry that
+needs a decision under ROUND5-PREREG.md "Breaches and the audit" and
+ROUND3.md "Breaches", with your decision (breach / not a breach) and the
+rule.
+
+Write stranger/results-round5/review.md: one table row per decoder
+(decoder | host help | firmware signals | audit), then the audit entries.
+Read only this directory; no network. Write only that file. End with one
+line: REVIEW: <n> decoders, <h> host help, <b> breaches.

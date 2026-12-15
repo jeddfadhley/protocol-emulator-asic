@@ -1,0 +1,198 @@
+# Invented-protocols round and coverage sweep (stranger/INVENTED-PREREG.md,
+# sw/tests/SWEEP-PROTOCOLS.md): the RTL reruns, on GitHub.
+#
+# Runs on every push to branch invented that is not marked [skip ci].
+#   kit     the organiser's example hand-ins (stranger/invented/example) on
+#           the RTL (Verilator) in lockstep with the model: must PASS. A
+#           harness check, not part of either test.
+#   list    the hand-ins (stranger/<pid>-inv-<vendor>) once the seed
+#           (stranger/invented/beacon-seed.txt) is committed; before that, none.
+#   rtl     one job per hand-in: test/wire_rtl.py (every host access over
+#           SPI, pins compared with the model every clock, both decoders on
+#           the RTL's capture); src/ and sw/pemu/model.py must equal the lock
+#           commit. A FAIL is a result, not a broken build.
+#   sweep   once the sweep's record results are committed
+#           (sw/tests/sweep-protocols/record/results.jsonl): the declared
+#           random sample of feasible variants on the RTL, same harness.
+name: invented
+
+on:
+  push:
+    branches: [invented]
+
+concurrency:
+  group: invented-${{ github.sha }}
+  cancel-in-progress: false
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  OSS_CAD_DATE: '2026-11-01'
+  LOCK_REF: '05ab6850'
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  kit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+      - run: pip install -r test/requirements.txt
+      - name: Cache OSS CAD Suite
+        id: oss
+        uses: actions/cache@v6
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-x64-${{ env.OSS_CAD_DATE }}
+      - name: Install OSS CAD Suite (Verilator)
+        if: steps.oss.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${OSS_CAD_DATE}/oss-cad-suite-linux-x64-$(echo ${OSS_CAD_DATE} | tr -d -).tgz" \
+            | tar -xz -C ~
+      - name: The example hand-ins on the RTL, lockstep with the model
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          git diff --stat --exit-code "$LOCK_REF" HEAD -- src sw/pemu/model.py
+          python test/wire_rtl.py --dir stranger/invented/example --seed dry-run --out out xuart-tx xuart-rx || rc=$?
+          python test/wire_rtl.py --table out >> $GITHUB_STEP_SUMMARY || true
+          exit ${rc:-0}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: invented-kit
+          path: out/
+
+  list:
+    runs-on: ubuntu-24.04
+    outputs:
+      handins: ${{ steps.l.outputs.handins }}
+      n: ${{ steps.l.outputs.n }}
+      sweep: ${{ steps.l.outputs.sweep }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: l
+        run: |
+          names=""
+          if [ -f stranger/invented/beacon-seed.txt ]; then
+            for d in stranger/*-inv-claude stranger/*-inv-gpt; do
+              [ -f "$d/attempt.py" ] && names="$names $(basename $d)"
+            done
+          fi
+          echo "handins=$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1:]))' $names)" >> "$GITHUB_OUTPUT"
+          echo "n=$(echo $names | wc -w)" >> "$GITHUB_OUTPUT"
+          [ -f sw/tests/sweep-protocols/record/results.jsonl ] && echo "sweep=yes" >> "$GITHUB_OUTPUT" || echo "sweep=no" >> "$GITHUB_OUTPUT"
+          echo "hand-ins to judge: ${names:-none (no seed yet)}"
+
+  rtl:
+    needs: list
+    if: needs.list.outputs.n != '0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        handin: ${{ fromJSON(needs.list.outputs.handins) }}
+    name: rtl ${{ matrix.handin }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: The RTL and the model are the lock commit's
+        run: |
+          git diff --stat --exit-code "$LOCK_REF" HEAD -- src sw/pemu/model.py \
+            || { echo "::error::src/ or sw/pemu/model.py differ from $LOCK_REF"; exit 1; }
+          mkdir -p out && echo "src/ and sw/pemu/model.py identical to $LOCK_REF ($(git rev-parse "$LOCK_REF")); run on $(git rev-parse HEAD)" | tee out/lock.txt
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+      - run: pip install -r test/requirements.txt
+      - name: Cache OSS CAD Suite
+        id: oss
+        uses: actions/cache@v6
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-x64-${{ env.OSS_CAD_DATE }}
+      - name: Install OSS CAD Suite (Verilator)
+        if: steps.oss.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${OSS_CAD_DATE}/oss-cad-suite-linux-x64-$(echo ${OSS_CAD_DATE} | tr -d -).tgz" \
+            | tar -xz -C ~
+      - name: RTL (Verilator), lockstep with the model
+        env:
+          H: ${{ matrix.handin }}
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          python test/wire_rtl.py --dir stranger --seed-file stranger/invented/beacon-seed.txt --out out "$H" || true
+          python test/wire_rtl.py --table out >> $GITHUB_STEP_SUMMARY || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: invented-rtl-${{ matrix.handin }}
+          path: out/
+
+  sweep:
+    needs: list
+    if: needs.list.outputs.sweep == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    name: sweep rtl sample ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: The RTL and the model are the lock commit's
+        run: |
+          git diff --stat --exit-code "$LOCK_REF" HEAD -- src sw/pemu/model.py \
+            || { echo "::error::src/ or sw/pemu/model.py differ from $LOCK_REF"; exit 1; }
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+      - run: pip install -r test/requirements.txt
+      - name: Cache OSS CAD Suite
+        id: oss
+        uses: actions/cache@v6
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-x64-${{ env.OSS_CAD_DATE }}
+      - name: Install OSS CAD Suite (Verilator)
+        if: steps.oss.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${OSS_CAD_DATE}/oss-cad-suite-linux-x64-$(echo ${OSS_CAD_DATE} | tr -d -).tgz" \
+            | tar -xz -C ~
+      - name: The declared RTL sample (this shard), lockstep with the model
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          R=sw/tests/sweep-protocols/record
+          B=$(head -1 $R/beacon.txt)
+          K=$(grep -o 'RTL_SAMPLE=[0-9]*' sw/tests/SWEEP-PROTOCOLS.md | head -1 | cut -d= -f2)
+          python tools/protosweep.py rtl-sample --beacon "$B" --k "$K" --results $R/results.jsonl /tmp/sweep-att > /dev/null
+          names=$(awk -v s="$SHARD" 'NR % 4 == s' /tmp/sweep-att/SAMPLE.txt)
+          python test/wire_rtl.py --dir /tmp/sweep-att --seed "$B" --out out $names || true
+          python test/wire_rtl.py --table out >> $GITHUB_STEP_SUMMARY || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: invented-sweep-rtl-${{ matrix.shard }}
+          path: out/

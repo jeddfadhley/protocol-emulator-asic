@@ -1,0 +1,81 @@
+{
+ "checker": "swap3",
+ "version": 2,
+ "sys_hz": 200000000,
+ "cycle_ns": 5,
+ "overrun": 0,
+ "rings": {
+  "uart": [
+   0,
+   4,
+   348566,
+   348566
+  ],
+  "sck": [
+   0,
+   13
+  ],
+  "ws": [
+   0,
+   46
+  ],
+  "spi": [
+   0,
+   1
+  ],
+  "snap": 1
+ },
+ "uart": {
+  "frames": 58093,
+  "seq_err": 0,
+  "framing": 0,
+  "first_byte": 0,
+  "iv_n": 58093,
+  "iv_min": 17279,
+  "iv_max": 17504,
+  "iv_sum": 1003852848,
+  "iv_dev": 224
+ },
+ "sck": {
+  "rises": 4826414,
+  "iv_n": 4826413,
+  "iv_min": 103,
+  "iv_max": 60083,
+  "iv_sum": 1004021181,
+  "iv_dev": 59875
+ },
+ "spi": {
+  "words": 301650,
+  "err": 18,
+  "first_bad": 301632
+ },
+ "ws": {
+  "phases": 11,
+  "bits": 41806752,
+  "bytes": 5225844,
+  "byte_err": 0,
+  "partial": 0,
+  "high_bad": 0,
+  "low_bad": 0,
+  "h0_ns": [
+   355,
+   365
+  ],
+  "h1_ns": [
+   715,
+   725
+  ],
+  "lo_ns": [
+   590,
+   960
+  ]
+ },
+ "i2c": {
+  "wr_ok": 40,
+  "wr_bad": 0,
+  "rd": 40,
+  "ptr": 20,
+  "finish": 30
+ },
+ "go": false
+}

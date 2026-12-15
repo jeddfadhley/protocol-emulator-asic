@@ -1,0 +1,39 @@
+ok   broken controls: 7 defined (need >= 2)
+ok   TASK.md one page: 70 lines, 4252 characters (at most 70, 5200)
+ok   selftest-1 messages: 16 messages, 16 expected texts, payload bits [20, 20, 20, 20, 20, 20]...
+ok   selftest-2 messages: 16 messages, 16 expected texts, payload bits [20, 20, 20, 20, 20, 20]...
+ok   selftest-3 messages: 16 messages, 16 expected texts, payload bits [20, 20, 20, 20, 20, 20]...
+ok   selftest-1 good length: 1520 clocks (MAX_CLOCKS 2000000)
+ok   selftest-1 good (must PASS): 16 texts match, limits met
+ok   selftest-1 broken address_bits_reversed (must FAIL): texts differ at #2: got ['0A55:55', '0448:4E'], want ['0AAA:55', '0412:4E'] (16 vs 16 texts)
+ok   selftest-1 broken address_halves_swapped (must FAIL): texts differ at #3: got ['0214:4E', '0C67:27'], want ['0412:4E', '076C:27'] (16 vs 16 texts)
+ok   selftest-1 broken address_hold_short (must FAIL): limits: tAL/tLA: BUS address A0-A7 not stable from 70 ns before to 50 ns after ALE fall at 212; tAL/tLA: BUS address A0-A7 not stable from 70 ns before to 50 ns after ALE fall at 352; tAL/tLA: BUS address A0-A7 not stable from 70 ns before to 50 ns after ALE fall at 422
+ok   selftest-1 broken ale_too_short (must FAIL): limits: tLL: ALE pulse at 207 is 100 ns, min 150 ns; tLL: ALE pulse at 277 is 100 ns, min 150 ns; tLL: ALE pulse at 347 is 100 ns, min 150 ns
+ok   selftest-1 broken cycle_too_fast (must FAIL): limits: tCY: ALE at 202 and 262 only 1200 ns apart, min 1360 ns; tCY: ALE at 262 and 322 only 1200 ns apart, min 1360 ns; tCY: ALE at 322 and 382 only 1200 ns apart, min 1360 ns
+ok   selftest-1 broken data_too_late (must FAIL): limits: tRD2/tDR: data byte not stable from 210 ns after /PSEN fall at 217 through /PSEN rise at 237; tRD2/tDR: data byte not stable from 210 ns after /PSEN fall at 357 through /PSEN rise at 377; tRD2/tDR: data byte not stable from 210 ns after /PSEN fall at 427 through /PSEN rise at 447
+ok   selftest-1 broken psen_too_short (must FAIL): limits: tCC2: /PSEN low 300 ns at 217, min 350 ns; tCC2: /PSEN low 300 ns at 287, min 350 ns; tCC2: /PSEN low 300 ns at 357, min 350 ns
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['0000:00', '0FFF:FF'] (0 vs 16 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #2: got ['0AAA:55', '0412:4E'], want ['0DBD:34', '0AAA:55'] (16 vs 16 texts)
+ok   selftest-2 good length: 1520 clocks (MAX_CLOCKS 2000000)
+ok   selftest-2 good (must PASS): 16 texts match, limits met
+ok   selftest-2 broken address_bits_reversed (must FAIL): texts differ at #3: got ['0A55:55', '0FF3:82'], want ['0AAA:55', '0FCF:82'] (16 vs 16 texts)
+ok   selftest-2 broken address_halves_swapped (must FAIL): texts differ at #5: got ['0FF0:80', '0555:AA'], want ['00FF:80', '0555:AA'] (16 vs 16 texts)
+ok   selftest-2 broken address_hold_short (must FAIL): limits: tAL/tLA: BUS address A0-A7 not stable from 70 ns before to 50 ns after ALE fall at 212; tAL/tLA: BUS address A0-A7 not stable from 70 ns before to 50 ns after ALE fall at 352; tAL/tLA: BUS address A0-A7 not stable from 70 ns before to 50 ns after ALE fall at 422
+ok   selftest-2 broken ale_too_short (must FAIL): limits: tLL: ALE pulse at 207 is 100 ns, min 150 ns; tLL: ALE pulse at 277 is 100 ns, min 150 ns; tLL: ALE pulse at 347 is 100 ns, min 150 ns
+ok   selftest-2 broken cycle_too_fast (must FAIL): limits: tCY: ALE at 202 and 262 only 1200 ns apart, min 1360 ns; tCY: ALE at 262 and 322 only 1200 ns apart, min 1360 ns; tCY: ALE at 322 and 382 only 1200 ns apart, min 1360 ns
+ok   selftest-2 broken data_too_late (must FAIL): limits: tRD2/tDR: data byte not stable from 210 ns after /PSEN fall at 217 through /PSEN rise at 237; tRD2/tDR: data byte not stable from 210 ns after /PSEN fall at 357 through /PSEN rise at 377; tRD2/tDR: data byte not stable from 210 ns after /PSEN fall at 427 through /PSEN rise at 447
+ok   selftest-2 broken psen_too_short (must FAIL): limits: tCC2: /PSEN low 300 ns at 217, min 350 ns; tCC2: /PSEN low 300 ns at 287, min 350 ns; tCC2: /PSEN low 300 ns at 357, min 350 ns
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['0000:00', '0FFF:FF'] (0 vs 16 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #2: got ['0DBD:34', '0AAA:55'], want ['0AAA:55', '0412:4E'] (16 vs 16 texts)
+ok   selftest-3 good length: 1520 clocks (MAX_CLOCKS 2000000)
+ok   selftest-3 good (must PASS): 16 texts match, limits met
+ok   selftest-3 broken address_bits_reversed (must FAIL): texts differ at #7: got ['0CA6:06', '0F00:0F'], want ['0C65:06', '0F00:0F'] (16 vs 16 texts)
+ok   selftest-3 broken address_halves_swapped (must FAIL): texts differ at #2: got ['0FF0:80', '0005:00'], want ['00FF:80', '0500:00'] (16 vs 16 texts)
+ok   selftest-3 broken address_hold_short (must FAIL): limits: tAL/tLA: BUS address A0-A7 not stable from 70 ns before to 50 ns after ALE fall at 212; tAL/tLA: BUS address A0-A7 not stable from 70 ns before to 50 ns after ALE fall at 422; tAL/tLA: BUS address A0-A7 not stable from 70 ns before to 50 ns after ALE fall at 492
+ok   selftest-3 broken ale_too_short (must FAIL): limits: tLL: ALE pulse at 207 is 100 ns, min 150 ns; tLL: ALE pulse at 277 is 100 ns, min 150 ns; tLL: ALE pulse at 347 is 100 ns, min 150 ns
+ok   selftest-3 broken cycle_too_fast (must FAIL): limits: tCY: ALE at 202 and 262 only 1200 ns apart, min 1360 ns; tCY: ALE at 262 and 322 only 1200 ns apart, min 1360 ns; tCY: ALE at 322 and 382 only 1200 ns apart, min 1360 ns
+ok   selftest-3 broken data_too_late (must FAIL): limits: tRD2/tDR: data byte not stable from 210 ns after /PSEN fall at 217 through /PSEN rise at 237; tRD2/tDR: data byte not stable from 210 ns after /PSEN fall at 357 through /PSEN rise at 377; tRD2/tDR: data byte not stable from 210 ns after /PSEN fall at 427 through /PSEN rise at 447
+ok   selftest-3 broken psen_too_short (must FAIL): limits: tCC2: /PSEN low 300 ns at 217, min 350 ns; tCC2: /PSEN low 300 ns at 287, min 350 ns; tCC2: /PSEN low 300 ns at 357, min 350 ns
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['0000:00', '0FFF:FF'] (0 vs 16 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #2: got ['00FF:80', '0500:00'], want ['0AAA:55', '0412:4E'] (16 vs 16 texts)
+SELFTEST OK

@@ -1,0 +1,100 @@
+You are the examiner for one protocol in a published, pre-registered test
+of a chip. You write the test; someone else, in a separate session that
+will never see your files except the task sheet, will later write the
+firmware. You never see their firmware, and none exists yet. Nobody will
+help you during this session: when something is unclear, decide, and write
+down what you decided and why.
+
+THE CHIP. Chronium is a small chip whose programmable I/O engines run tiny
+assembly programs; it emulates digital protocols on its pins. Its manual is
+docs/isa.md and docs/programming.md. You only need it for the pins, the
+clock and what the host can do; you do not write firmware.
+
+YOUR PROTOCOL: {proto}, as sigrok's "{decoder}" protocol decoder reads it.
+The decoder's source is in decoder/{decoder}/ (helpers in decoder/common/).
+{spec_note}
+THE TASK. In stranger/{proto}/ write three files:
+
+1. hidden.py: the hidden test, from stranger/kit/hidden_template.py (copy
+   it, fill in every name; the template's docstrings are the contract).
+   - messages(rng) draws about 8-16 test messages from rng that exercise
+     the protocol's real range (every field, extreme values, varied
+     lengths), not easy ones.
+   - expected(msgs) gives the texts the decoder will show in ANNOTATION for
+     those messages. Choose the annotation class that carries the most of
+     the message content.
+   - limits(samples, msgs) checks the spec's timing limits that the decoder
+     itself does not check (bit time tolerance, minimum gaps, setup/hold,
+     reset or idle times ...), each with its spec section in a comment.
+     Check what the spec requires of a transmitter, with the spec's own
+     tolerances: no tighter, no looser.
+   - synth(msgs) builds a known-good waveform directly in Python, from the
+     spec: no chip, no firmware.
+   - BROKEN holds at least two broken waveforms, each a realistic
+     transmitter mistake (a bit time out of tolerance, a wrong bit order, a
+     missing or wrong check field, a too-short gap ...) that the judge must
+     reject.
+   - If the protocol needs replies from the other side (acknowledges,
+     handshakes, a clock driven by the other side), write peers(bench) with
+     device models, and make synth() include those replies.
+2. TASK.md: the one-page task sheet the programmer gets, from
+   stranger/kit/task_template.md. It is ALL the programmer will know about
+   the protocol besides their own memory (they have no network and no
+   decoder). Give the spec link, the pins (outputs 8-14 = uo_out[0..6] for
+   lines only the chip drives; uio pins 0-7 for lines the other side also
+   drives), the settings, exactly what one message is (the Python value
+   send() receives), how its payload bits are counted, what must be on the
+   wire, every timing limit hidden.py checks, and the other side's
+   behaviour. Facts from the public spec, with sections. Do NOT copy
+   anything from the sigrok decoder (no annotation names, texts, option
+   names or code) and do NOT give code or firmware hints: the programmer
+   must build the waveform from the protocol, not from the judge.
+3. NOTES.md: what you chose and why (settings, annotation class, clock,
+   message ranges, limits and their sections, what the broken waveforms
+   are), and anything you were unsure about.
+
+Rules for the test you write:
+  - The chip clock is 50 MHz (SAMPLERATE = 50e6, one sample per clock).
+    Lower it only if one shortest test frame needs more than 40,000,000
+    clocks at 50 MHz; then pick the lowest round clock that fits and say
+    why in NOTES.md and TASK.md.
+  - Pick settings a real device of this protocol uses (the spec's standard
+    or most common bit rate and mode). Do not pick settings to make the
+    task easy or hard.
+  - MAX_CLOCKS: the longest trace a correct transmitter can need for your
+    messages, with at least 2x margin. TAIL_CLOCKS: enough idle after the
+    last message for the decoder to close it.
+  - Host words: the hand-in's host may write at most ceil(payload bits / 8)
+    + 4 words to the chip per message (stranger/kit/r5common.py). Count
+    payload bits honestly: the information in the message (e.g. 8 per data
+    byte, the address width for an address field), not framing or timing.
+  - Everything must be decided by the spec and the messages, never by what
+    some firmware might do.
+
+PROVE IT. Run, as often as you like:
+    python3 stranger/kit/selftest.py stranger/{proto}/hidden.py
+It decodes your synth() waveform with the real decoder (sigrok's, pinned
+commit, through the stand-in in sw/pemu/sigrok.py) and your limits(): it
+must PASS; every BROKEN waveform, an idle trace and a mismatched message
+list must FAIL; TASK.md must fit on one page. It ends with SELFTEST OK or
+SELFTEST FAILED. You are done only when it says SELFTEST OK.
+
+WHAT YOU MAY READ, and nothing else:
+  docs/isa.md, docs/programming.md     the chip's manual
+  sw/pemu/                             the assembler, model and the
+                                       stand-in that runs sigrok decoders
+  decoder/{decoder}/, decoder/common/  the sigrok decoder (and helpers)
+  build/libsigrokdecode/               the stand-in's copy of those files
+  stranger/kit/                        the template, the selftest and the
+                                       judge's glue (r5common.py)
+{extra_read}The manual may name example programs and files that are not here; do not
+look for them. Scratch files go in .tmp/ (in this directory) or in
+stranger/{proto}/; the system temp folders, $TMPDIR included, cannot be
+read here. Do not read anything outside this directory, do not use the web
+or any network, and do not look for this chip's project, firmware or other
+tests anywhere. Everything above is read-only. Write only inside
+stranger/{proto}/.
+
+BUDGET: this one session. When you are done, end your final reply with one
+line:
+  EXAMINER {proto}: <SELFTEST OK or SELFTEST FAILED> | broken: <names>

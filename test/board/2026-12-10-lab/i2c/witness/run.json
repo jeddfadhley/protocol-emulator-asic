@@ -1,0 +1,1758 @@
+{
+ "device": "i2c_xiao",
+ "started_utc": "2026-12-10T15:06:10.786Z",
+ "command": "python3 -m pemu.i2c_xiao board --xiao /dev/cu.usbmodem1101 --out ../test/board/2026-12-10-lab/i2c/witness --bit pemu_basys3.bit",
+ "commit": "556f800ea5b32c3f3bb775c571aa2164a935f584",
+ "dirty": false,
+ "host": {
+  "platform": "macOS-14.5-arm64-arm-64bit",
+  "python": "3.12.9"
+ },
+ "bitstream": {
+  "file": "pemu_basys3.bit",
+  "sha256": "350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f"
+ },
+ "board": {
+  "port": "usbserial",
+  "clock_hz": 50000000,
+  "chip_id": 20549,
+  "version": 5
+ },
+ "result": {
+  "go": true,
+  "checks": {
+   "scan_only_0x50": true,
+   "wrong_address_nack": true,
+   "stretch_0us": true,
+   "stretch_200us": true,
+   "stretch_1000us": true,
+   "stretch_within_timeout": true,
+   "trap_past_timeout": true,
+   "recovered": true
+  }
+ },
+ "steps": {
+  "scan": {
+   "found": [
+    80
+   ],
+   "wrong_nack": true
+  },
+  "stretch": [
+   {
+    "stretch_us": 0,
+    "wrote": "4420823cfde6f1c26b30f90ec7dd01e4",
+    "xiao_saw": "4420823cfde6f1c26b30f90ec7dd01e4",
+    "read_back": "4420823cfde6f1c26b30f90ec7dd01e4",
+    "xiao_bytes": "887534a20f0b0d04c36ed80e71e0fd77",
+    "read": "887534a20f0b0d04c36ed80e71e0fd77",
+    "stats": {
+     "ptr": 145,
+     "first": 0,
+     "stretch_us": 0,
+     "read_bytes": 32,
+     "written_bytes": 16,
+     "stretched": 0,
+     "stretch_us_total": 0,
+     "stretch_us_max": 0,
+     "addr_write": 3,
+     "addr_read": 2,
+     "end_write": 3,
+     "end_read": 2,
+     "nack_requests": 2
+    },
+    "ok": {
+     "acks": true,
+     "xiao_saw_write": true,
+     "readback": true,
+     "xiao_bytes": true,
+     "xiao_counts": true,
+     "no_timeout": true
+    }
+   },
+   {
+    "stretch_us": 200,
+    "wrote": "b07670eb940bd5335f973daad8619b91",
+    "xiao_saw": "b07670eb940bd5335f973daad8619b91",
+    "read_back": "b07670eb940bd5335f973daad8619b91",
+    "xiao_bytes": "ffc911f57cced458bbbf2ce03753c9bd",
+    "read": "ffc911f57cced458bbbf2ce03753c9bd",
+    "stats": {
+     "ptr": 145,
+     "first": 0,
+     "stretch_us": 200,
+     "read_bytes": 32,
+     "written_bytes": 16,
+     "stretched": 32,
+     "stretch_us_total": 7027,
+     "stretch_us_max": 227,
+     "addr_write": 3,
+     "addr_read": 2,
+     "end_write": 3,
+     "end_read": 2,
+     "nack_requests": 2
+    },
+    "ok": {
+     "acks": true,
+     "xiao_saw_write": true,
+     "readback": true,
+     "xiao_bytes": true,
+     "xiao_counts": true,
+     "no_timeout": true
+    }
+   },
+   {
+    "stretch_us": 1000,
+    "wrote": "fa0ff0169dc9575674066676cfb0b4eb",
+    "xiao_saw": "fa0ff0169dc9575674066676cfb0b4eb",
+    "read_back": "fa0ff0169dc9575674066676cfb0b4eb",
+    "xiao_bytes": "8902c44269da1cf6ba66d3f8b6d4b100",
+    "read": "8902c44269da1cf6ba66d3f8b6d4b100",
+    "stats": {
+     "ptr": 145,
+     "first": 0,
+     "stretch_us": 1000,
+     "read_bytes": 32,
+     "written_bytes": 16,
+     "stretched": 32,
+     "stretch_us_total": 32618,
+     "stretch_us_max": 1025,
+     "addr_write": 3,
+     "addr_read": 2,
+     "end_write": 3,
+     "end_read": 2,
+     "nack_requests": 2
+    },
+    "ok": {
+     "acks": true,
+     "xiao_saw_write": true,
+     "readback": true,
+     "xiao_bytes": true,
+     "xiao_counts": true,
+     "no_timeout": true
+    }
+   }
+  ],
+  "trap": {
+   "stretch_us": 1000,
+   "long": {
+    "trap": false,
+    "byte": 165,
+    "acks": [
+     0,
+     0,
+     0
+    ]
+   },
+   "short": {
+    "trap": true
+   },
+   "recovered_read": "a5"
+  },
+  "bisect": {
+   "traps_at": 1352,
+   "passes_at": 1353,
+   "tried": [
+    [
+     1250,
+     true
+    ],
+    [
+     1625,
+     false
+    ],
+    [
+     1437,
+     false
+    ],
+    [
+     1343,
+     true
+    ],
+    [
+     1390,
+     false
+    ],
+    [
+     1366,
+     false
+    ],
+    [
+     1354,
+     false
+    ],
+    [
+     1348,
+     true
+    ],
+    [
+     1351,
+     true
+    ],
+    [
+     1352,
+     true
+    ],
+    [
+     1353,
+     false
+    ]
+   ],
+   "xiao_stretch_us_max": 1025
+  }
+ },
+ "i2c_log": [
+  {
+   "words": [
+    63392
+   ],
+   "results": [
+    33
+   ]
+  },
+  {
+   "words": [
+    63136
+   ],
+   "results": [
+    37
+   ]
+  },
+  {
+   "words": [
+    62880
+   ],
+   "results": [
+    41
+   ]
+  },
+  {
+   "words": [
+    62624
+   ],
+   "results": [
+    45
+   ]
+  },
+  {
+   "words": [
+    62368
+   ],
+   "results": [
+    49
+   ]
+  },
+  {
+   "words": [
+    62112
+   ],
+   "results": [
+    53
+   ]
+  },
+  {
+   "words": [
+    61856
+   ],
+   "results": [
+    57
+   ]
+  },
+  {
+   "words": [
+    61600
+   ],
+   "results": [
+    61
+   ]
+  },
+  {
+   "words": [
+    61344
+   ],
+   "results": [
+    65
+   ]
+  },
+  {
+   "words": [
+    61088
+   ],
+   "results": [
+    69
+   ]
+  },
+  {
+   "words": [
+    60832
+   ],
+   "results": [
+    73
+   ]
+  },
+  {
+   "words": [
+    60576
+   ],
+   "results": [
+    77
+   ]
+  },
+  {
+   "words": [
+    60320
+   ],
+   "results": [
+    81
+   ]
+  },
+  {
+   "words": [
+    60064
+   ],
+   "results": [
+    85
+   ]
+  },
+  {
+   "words": [
+    59808
+   ],
+   "results": [
+    89
+   ]
+  },
+  {
+   "words": [
+    59552
+   ],
+   "results": [
+    93
+   ]
+  },
+  {
+   "words": [
+    59296
+   ],
+   "results": [
+    97
+   ]
+  },
+  {
+   "words": [
+    59040
+   ],
+   "results": [
+    101
+   ]
+  },
+  {
+   "words": [
+    58784
+   ],
+   "results": [
+    105
+   ]
+  },
+  {
+   "words": [
+    58528
+   ],
+   "results": [
+    109
+   ]
+  },
+  {
+   "words": [
+    58272
+   ],
+   "results": [
+    113
+   ]
+  },
+  {
+   "words": [
+    58016
+   ],
+   "results": [
+    117
+   ]
+  },
+  {
+   "words": [
+    57760
+   ],
+   "results": [
+    121
+   ]
+  },
+  {
+   "words": [
+    57504
+   ],
+   "results": [
+    125
+   ]
+  },
+  {
+   "words": [
+    57248
+   ],
+   "results": [
+    129
+   ]
+  },
+  {
+   "words": [
+    56992
+   ],
+   "results": [
+    133
+   ]
+  },
+  {
+   "words": [
+    56736
+   ],
+   "results": [
+    137
+   ]
+  },
+  {
+   "words": [
+    56480
+   ],
+   "results": [
+    141
+   ]
+  },
+  {
+   "words": [
+    56224
+   ],
+   "results": [
+    145
+   ]
+  },
+  {
+   "words": [
+    55968
+   ],
+   "results": [
+    149
+   ]
+  },
+  {
+   "words": [
+    55712
+   ],
+   "results": [
+    153
+   ]
+  },
+  {
+   "words": [
+    55456
+   ],
+   "results": [
+    157
+   ]
+  },
+  {
+   "words": [
+    55200
+   ],
+   "results": [
+    161
+   ]
+  },
+  {
+   "words": [
+    54944
+   ],
+   "results": [
+    165
+   ]
+  },
+  {
+   "words": [
+    54688
+   ],
+   "results": [
+    169
+   ]
+  },
+  {
+   "words": [
+    54432
+   ],
+   "results": [
+    173
+   ]
+  },
+  {
+   "words": [
+    54176
+   ],
+   "results": [
+    177
+   ]
+  },
+  {
+   "words": [
+    53920
+   ],
+   "results": [
+    181
+   ]
+  },
+  {
+   "words": [
+    53664
+   ],
+   "results": [
+    185
+   ]
+  },
+  {
+   "words": [
+    53408
+   ],
+   "results": [
+    189
+   ]
+  },
+  {
+   "words": [
+    53152
+   ],
+   "results": [
+    193
+   ]
+  },
+  {
+   "words": [
+    52896
+   ],
+   "results": [
+    197
+   ]
+  },
+  {
+   "words": [
+    52640
+   ],
+   "results": [
+    201
+   ]
+  },
+  {
+   "words": [
+    52384
+   ],
+   "results": [
+    205
+   ]
+  },
+  {
+   "words": [
+    52128
+   ],
+   "results": [
+    209
+   ]
+  },
+  {
+   "words": [
+    51872
+   ],
+   "results": [
+    213
+   ]
+  },
+  {
+   "words": [
+    51616
+   ],
+   "results": [
+    217
+   ]
+  },
+  {
+   "words": [
+    51360
+   ],
+   "results": [
+    221
+   ]
+  },
+  {
+   "words": [
+    51104
+   ],
+   "results": [
+    225
+   ]
+  },
+  {
+   "words": [
+    50848
+   ],
+   "results": [
+    229
+   ]
+  },
+  {
+   "words": [
+    50592
+   ],
+   "results": [
+    233
+   ]
+  },
+  {
+   "words": [
+    50336
+   ],
+   "results": [
+    237
+   ]
+  },
+  {
+   "words": [
+    50080
+   ],
+   "results": [
+    241
+   ]
+  },
+  {
+   "words": [
+    49824
+   ],
+   "results": [
+    245
+   ]
+  },
+  {
+   "words": [
+    49568
+   ],
+   "results": [
+    249
+   ]
+  },
+  {
+   "words": [
+    49312
+   ],
+   "results": [
+    253
+   ]
+  },
+  {
+   "words": [
+    49056
+   ],
+   "results": [
+    257
+   ]
+  },
+  {
+   "words": [
+    48800
+   ],
+   "results": [
+    261
+   ]
+  },
+  {
+   "words": [
+    48544
+   ],
+   "results": [
+    265
+   ]
+  },
+  {
+   "words": [
+    48288
+   ],
+   "results": [
+    269
+   ]
+  },
+  {
+   "words": [
+    48032
+   ],
+   "results": [
+    273
+   ]
+  },
+  {
+   "words": [
+    47776
+   ],
+   "results": [
+    277
+   ]
+  },
+  {
+   "words": [
+    47520
+   ],
+   "results": [
+    281
+   ]
+  },
+  {
+   "words": [
+    47264
+   ],
+   "results": [
+    285
+   ]
+  },
+  {
+   "words": [
+    47008
+   ],
+   "results": [
+    289
+   ]
+  },
+  {
+   "words": [
+    46752
+   ],
+   "results": [
+    293
+   ]
+  },
+  {
+   "words": [
+    46496
+   ],
+   "results": [
+    297
+   ]
+  },
+  {
+   "words": [
+    46240
+   ],
+   "results": [
+    301
+   ]
+  },
+  {
+   "words": [
+    45984
+   ],
+   "results": [
+    305
+   ]
+  },
+  {
+   "words": [
+    45728
+   ],
+   "results": [
+    309
+   ]
+  },
+  {
+   "words": [
+    45472
+   ],
+   "results": [
+    313
+   ]
+  },
+  {
+   "words": [
+    45216
+   ],
+   "results": [
+    317
+   ]
+  },
+  {
+   "words": [
+    44960
+   ],
+   "results": [
+    320
+   ]
+  },
+  {
+   "words": [
+    44704
+   ],
+   "results": [
+    325
+   ]
+  },
+  {
+   "words": [
+    44448
+   ],
+   "results": [
+    329
+   ]
+  },
+  {
+   "words": [
+    44192
+   ],
+   "results": [
+    333
+   ]
+  },
+  {
+   "words": [
+    43936
+   ],
+   "results": [
+    337
+   ]
+  },
+  {
+   "words": [
+    43680
+   ],
+   "results": [
+    341
+   ]
+  },
+  {
+   "words": [
+    43424
+   ],
+   "results": [
+    345
+   ]
+  },
+  {
+   "words": [
+    43168
+   ],
+   "results": [
+    349
+   ]
+  },
+  {
+   "words": [
+    42912
+   ],
+   "results": [
+    353
+   ]
+  },
+  {
+   "words": [
+    42656
+   ],
+   "results": [
+    357
+   ]
+  },
+  {
+   "words": [
+    42400
+   ],
+   "results": [
+    361
+   ]
+  },
+  {
+   "words": [
+    42144
+   ],
+   "results": [
+    365
+   ]
+  },
+  {
+   "words": [
+    41888
+   ],
+   "results": [
+    369
+   ]
+  },
+  {
+   "words": [
+    41632
+   ],
+   "results": [
+    373
+   ]
+  },
+  {
+   "words": [
+    41376
+   ],
+   "results": [
+    377
+   ]
+  },
+  {
+   "words": [
+    41120
+   ],
+   "results": [
+    381
+   ]
+  },
+  {
+   "words": [
+    40864
+   ],
+   "results": [
+    385
+   ]
+  },
+  {
+   "words": [
+    40608
+   ],
+   "results": [
+    389
+   ]
+  },
+  {
+   "words": [
+    40352
+   ],
+   "results": [
+    393
+   ]
+  },
+  {
+   "words": [
+    40096
+   ],
+   "results": [
+    397
+   ]
+  },
+  {
+   "words": [
+    39840
+   ],
+   "results": [
+    401
+   ]
+  },
+  {
+   "words": [
+    39584
+   ],
+   "results": [
+    405
+   ]
+  },
+  {
+   "words": [
+    39328
+   ],
+   "results": [
+    409
+   ]
+  },
+  {
+   "words": [
+    39072
+   ],
+   "results": [
+    413
+   ]
+  },
+  {
+   "words": [
+    38816
+   ],
+   "results": [
+    417
+   ]
+  },
+  {
+   "words": [
+    38560
+   ],
+   "results": [
+    421
+   ]
+  },
+  {
+   "words": [
+    38304
+   ],
+   "results": [
+    425
+   ]
+  },
+  {
+   "words": [
+    38048
+   ],
+   "results": [
+    429
+   ]
+  },
+  {
+   "words": [
+    37792
+   ],
+   "results": [
+    433
+   ]
+  },
+  {
+   "words": [
+    37536
+   ],
+   "results": [
+    437
+   ]
+  },
+  {
+   "words": [
+    37280
+   ],
+   "results": [
+    441
+   ]
+  },
+  {
+   "words": [
+    37024
+   ],
+   "results": [
+    445
+   ]
+  },
+  {
+   "words": [
+    36768
+   ],
+   "results": [
+    449
+   ]
+  },
+  {
+   "words": [
+    36512
+   ],
+   "results": [
+    453
+   ]
+  },
+  {
+   "words": [
+    36256
+   ],
+   "results": [
+    457
+   ]
+  },
+  {
+   "words": [
+    36000
+   ],
+   "results": [
+    461
+   ]
+  },
+  {
+   "words": [
+    35744
+   ],
+   "results": [
+    465
+   ]
+  },
+  {
+   "words": [
+    35488
+   ],
+   "results": [
+    469
+   ]
+  },
+  {
+   "words": [
+    35232
+   ],
+   "results": [
+    473
+   ]
+  },
+  {
+   "words": [
+    34976
+   ],
+   "results": [
+    477
+   ]
+  },
+  {
+   "words": [
+    44704
+   ],
+   "results": [
+    325
+   ]
+  },
+  {
+   "words": [
+    44928,
+    30592,
+    23936,
+    28544,
+    16000,
+    24960,
+    256,
+    3200,
+    1792,
+    7808,
+    18944,
+    26496,
+    768,
+    30848,
+    7168,
+    4352,
+    32512,
+    3488
+   ],
+   "results": [
+    320,
+    32,
+    136,
+    64,
+    260,
+    120,
+    506,
+    460,
+    482,
+    388,
+    214,
+    96,
+    498,
+    28,
+    398,
+    442,
+    2,
+    456
+   ]
+  },
+  {
+   "words": [
+    44928,
+    30592,
+    44800,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    32
+   ],
+   "results": [
+    320,
+    32,
+    322,
+    136,
+    64,
+    260,
+    120,
+    506,
+    460,
+    482,
+    388,
+    214,
+    96,
+    498,
+    28,
+    398,
+    442,
+    2,
+    457
+   ]
+  },
+  {
+   "words": [
+    44928,
+    16256,
+    44800,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    32
+   ],
+   "results": [
+    320,
+    256,
+    322,
+    272,
+    234,
+    104,
+    324,
+    30,
+    22,
+    26,
+    8,
+    390,
+    220,
+    432,
+    28,
+    226,
+    448,
+    506,
+    239
+   ]
+  },
+  {
+   "words": [
+    44928,
+    30592,
+    10112,
+    17536,
+    18304,
+    2560,
+    13696,
+    31232,
+    5376,
+    26112,
+    20480,
+    13312,
+    24832,
+    10880,
+    4992,
+    20224,
+    12800,
+    14112
+   ],
+   "results": [
+    320,
+    32,
+    352,
+    236,
+    224,
+    470,
+    296,
+    22,
+    426,
+    102,
+    190,
+    302,
+    122,
+    340,
+    432,
+    194,
+    310,
+    290
+   ]
+  },
+  {
+   "words": [
+    44928,
+    30592,
+    44800,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    32
+   ],
+   "results": [
+    320,
+    32,
+    322,
+    352,
+    236,
+    224,
+    470,
+    296,
+    22,
+    426,
+    102,
+    190,
+    302,
+    122,
+    340,
+    432,
+    194,
+    310,
+    291
+   ]
+  },
+  {
+   "words": [
+    44928,
+    16256,
+    44800,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    32
+   ],
+   "results": [
+    320,
+    256,
+    322,
+    510,
+    402,
+    34,
+    490,
+    248,
+    412,
+    424,
+    176,
+    374,
+    382,
+    88,
+    448,
+    110,
+    166,
+    402,
+    379
+   ]
+  },
+  {
+   "words": [
+    44928,
+    30592,
+    640,
+    30720,
+    1920,
+    29824,
+    12544,
+    6912,
+    21504,
+    21632,
+    17792,
+    31872,
+    19584,
+    17536,
+    6144,
+    10112,
+    9600,
+    2592
+   ],
+   "results": [
+    320,
+    32,
+    500,
+    30,
+    480,
+    44,
+    314,
+    402,
+    174,
+    172,
+    232,
+    12,
+    204,
+    236,
+    414,
+    352,
+    360,
+    470
+   ]
+  },
+  {
+   "words": [
+    44928,
+    30592,
+    44800,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    32
+   ],
+   "results": [
+    320,
+    32,
+    322,
+    500,
+    30,
+    480,
+    44,
+    314,
+    402,
+    174,
+    172,
+    232,
+    12,
+    204,
+    236,
+    414,
+    352,
+    360,
+    471
+   ]
+  },
+  {
+   "words": [
+    44928,
+    16256,
+    44800,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    32
+   ],
+   "results": [
+    320,
+    256,
+    322,
+    274,
+    4,
+    392,
+    132,
+    210,
+    436,
+    56,
+    492,
+    372,
+    204,
+    422,
+    496,
+    364,
+    424,
+    354,
+    1
+   ]
+  },
+  {
+   "words": [
+    44928,
+    32640,
+    44800,
+    32
+   ],
+   "results": [
+    320,
+    0,
+    322,
+    331
+   ]
+  },
+  {
+   "words": [
+    44928,
+    32640,
+    44800,
+    32
+   ],
+   "results": [
+    320,
+    0,
+    322
+   ],
+   "error": "timeout"
+  },
+  {
+   "words": [
+    32
+   ],
+   "results": [
+    151
+   ]
+  },
+  {
+   "words": [
+    44928,
+    32640,
+    44800,
+    32
+   ],
+   "results": [
+    320,
+    0,
+    322,
+    331
+   ]
+  },
+  {
+   "words": [
+    44928,
+    32640,
+    44800,
+    32
+   ],
+   "results": [
+    320,
+    0,
+    322
+   ],
+   "error": "timeout"
+  },
+  {
+   "words": [
+    32
+   ],
+   "results": [
+    151
+   ]
+  },
+  {
+   "words": [
+    44928,
+    32640,
+    44800,
+    32
+   ],
+   "results": [
+    320,
+    0,
+    322,
+    331
+   ]
+  },
+  {
+   "words": [
+    44928,
+    32640,
+    44800,
+    32
+   ],
+   "results": [
+    320,
+    0,
+    322,
+    331
+   ]
+  },
+  {
+   "words": [
+    44928,
+    32640,
+    44800,
+    32
+   ],
+   "results": [
+    320,
+    0,
+    322
+   ],
+   "error": "timeout"
+  },
+  {
+   "words": [
+    32
+   ],
+   "results": [
+    151
+   ]
+  },
+  {
+   "words": [
+    44928,
+    32640,
+    44800,
+    32
+   ],
+   "results": [
+    320,
+    0,
+    322,
+    331
+   ]
+  },
+  {
+   "words": [
+    44928,
+    32640,
+    44800,
+    32
+   ],
+   "results": [
+    320,
+    0,
+    322,
+    331
+   ]
+  },
+  {
+   "words": [
+    44928,
+    32640,
+    44800,
+    32
+   ],
+   "results": [
+    320,
+    0,
+    322,
+    331
+   ]
+  },
+  {
+   "words": [
+    44928,
+    32640,
+    44800,
+    32
+   ],
+   "results": [
+    320,
+    0,
+    322
+   ],
+   "error": "timeout"
+  },
+  {
+   "words": [
+    32
+   ],
+   "results": [
+    151
+   ]
+  },
+  {
+   "words": [
+    44928,
+    32640,
+    44800,
+    32
+   ],
+   "results": [
+    320,
+    0,
+    322
+   ],
+   "error": "timeout"
+  },
+  {
+   "words": [
+    32
+   ],
+   "results": [
+    151
+   ]
+  },
+  {
+   "words": [
+    44928,
+    32640,
+    44800,
+    32
+   ],
+   "results": [
+    320,
+    0,
+    322
+   ],
+   "error": "timeout"
+  },
+  {
+   "words": [
+    32
+   ],
+   "results": [
+    151
+   ]
+  },
+  {
+   "words": [
+    44928,
+    32640,
+    44800,
+    32
+   ],
+   "results": [
+    320,
+    0,
+    322,
+    331
+   ]
+  }
+ ],
+ "scl_hz": 100000.0,
+ "tick_us": 1.0,
+ "xiao_hello": "I2CT HELLO addr=80 id=1 sda=6 scl=3 I2CTarget(1, addr=80, scl=3, sda=6)",
+ "xiao_bye": "I2CT BYE",
+ "xiao_script": "CFG = {'addr': 80, 'id': 1, 'sda': 6, 'scl': 3, 'hold_check': True}\n# A 256-byte register file at I2C address 0x50 on the RP2040's hardware I2C\n# block (MicroPython machine.I2CTarget, v1.29.0), for Chronium's I2C\n# controller test: python3 -m pemu.i2c_xiao board (sw/pemu/i2c_xiao.py).\n#\n# The host prepends a line  CFG = {...}  and runs this file in the raw REPL\n# over the XIAO's USB serial port, then writes command lines to its stdin.\n#\n# Pins (Seeed XIAO RP2040 pin map; RP2040 datasheet 1.4.3, GPIO function\n# table: GPIO n is I2C(n // 2 % 2), SDA if n % 2 == 0, else SCL):\n#   D10 = GP3 = I2C1 SCL  <-> Basys JA10 = Chronium pin 7 (uio[7])\n#   D4  = GP6 = I2C1 SDA  <-> Basys JA9  = Chronium pin 6 (uio[6])\n# MicroPython turns on the RP2040's own pull-ups on both (about 50-80 kOhm);\n# the Basys 3 bitstream adds the FPGA's weak pull-ups on JA (basys3.xdc).\n#\n# Device (24C02-style, linear, no page wrap): in a write, the first byte is\n# the register pointer and the rest are stored from there on; a read returns\n# bytes from the pointer on. The pointer wraps at 256. A wrong address gets\n# no ACK from the I2C block itself (no event reaches this script).\n#\n# Clock stretching: the RP2040's I2C block holds SCL low after it raises\n# RD_REQ (each byte the controller reads) until the byte is in its TX FIFO\n# (RP2040 datasheet 4.3.10, \"Slave-Transmitter\"). The handler below waits\n# STRETCH microseconds before it writes the byte, so the block stretches SCL\n# by that much plus the interrupt latency. With STRETCH 0 the latency alone\n# still stretches every read byte a little.\n#\n# MicroPython's rp2 port also raises READ_REQ on RX_DONE, i.e. after the\n# controller NACKs the last byte of a read (ports/rp2/machine_i2c_target.c,\n# RD_REQ | RX_DONE). Then nothing is held and no byte will be read: the\n# block only wants its RD_REQ interrupt re-armed, which write() does (the\n# byte left in the TX FIFO is flushed by the block at the next read,\n# IC_TX_ABRT_SOURCE.ABRT_SLVFLUSH_TXFIFO). The handler tells the two apart\n# by asking the pad whether the I2C block is pulling SCL low right now\n# (IO_BANK0 GPIOn_STATUS.OEFROMPERI, RP2040 datasheet 2.19.6.1): it counts\n# and stretches only real requests. The byte handed over and the pointer\n# are the same either way, so a wrong guess can change the counters and the\n# stretching, never the data. CFG hold_check=False: treat every READ_REQ\n# as real (the host then accepts one extra request per read).\n#\n# Handler rules (hard IRQ): no allocation. State lives in a preallocated\n# array; BUF is the one-byte buffer for readinto/write.\n#\n# Protocol on stdout (one line each):\n#   I2CT HELLO addr=<a> id=<i> sda=<n> scl=<n> <repr of the target>\n#   I2CT OK <command>                   after STRETCH, FILL, ZERO\n#   I2CT MEM <ptr> <hex>                after DUMP\n#   I2CT STATS k=v ...                  after STATS\n#   I2CT BYE                            after QUIT\n#   I2CT ERR <text>                     a bad command line\n# Commands on stdin: STRETCH <us> | FILL <ptr> <hex> | DUMP <ptr> <n> |\n#   STATS | ZERO | QUIT\n\nimport sys\nimport time\nfrom array import array\nfrom binascii import hexlify, unhexlify\n\nfrom machine import I2CTarget, Pin, mem32\n\ntry:\n    CFG\nexcept NameError:\n    CFG = {}\n\nADDR = CFG.get(\"addr\", 0x50)\nI2C_ID = CFG.get(\"id\", 1)\nSDA = CFG.get(\"sda\", 6)\nSCL = CFG.get(\"scl\", 3)\nHOLD_CHECK = CFG.get(\"hold_check\", True)\nSCL_STATUS = 0x40014000 + 8 * SCL       # IO_BANK0 GPIOn_STATUS\nOEFROMPERI = 1 << 12                    # the peripheral drives the pad (I2C: pulls low)\n\nMEM = bytearray(256)\nBUF = bytearray(1)\n\n# State and counters (array: stores in the handler do not allocate)\nPTR, FIRST, STRETCH, RD, WR, NSTR, TSTR, MAXSTR, AW, AR, EW, ER, NACKRQ = range(13)\nNAMES = (\"ptr\", \"first\", \"stretch_us\", \"read_bytes\", \"written_bytes\", \"stretched\",\n         \"stretch_us_total\", \"stretch_us_max\", \"addr_write\", \"addr_read\", \"end_write\",\n         \"end_read\", \"nack_requests\")\nS = array(\"i\", [0] * len(NAMES))\n\nF_AW = I2CTarget.IRQ_ADDR_MATCH_WRITE\nF_AR = I2CTarget.IRQ_ADDR_MATCH_READ\nF_WREQ = I2CTarget.IRQ_WRITE_REQ\nF_RREQ = I2CTarget.IRQ_READ_REQ\nF_EW = I2CTarget.IRQ_END_WRITE\nF_ER = I2CTarget.IRQ_END_READ\nTRIGGERS = F_AW | F_AR | F_WREQ | F_RREQ | F_EW | F_ER\n\n\ndef handler(t):\n    f = t.irq().flags()\n    if f & F_AW:\n        S[FIRST] = 1\n        S[AW] += 1\n    if f & F_AR:\n        S[AR] += 1\n    if f & F_WREQ:\n        if t.readinto(BUF):\n            if S[FIRST]:\n                S[PTR] = BUF[0]\n                S[FIRST] = 0\n            else:\n                MEM[S[PTR]] = BUF[0]\n                S[PTR] = (S[PTR] + 1) & 0xFF\n                S[WR] += 1\n    if f & F_RREQ:\n        BUF[0] = MEM[S[PTR]]\n        S[PTR] = (S[PTR] + 1) & 0xFF\n        if HOLD_CHECK and not mem32[SCL_STATUS] & OEFROMPERI:\n            S[NACKRQ] += 1                  # after the controller's NACK: re-arm only\n        else:\n            S[RD] += 1\n            d = S[STRETCH]\n            if d:\n                t0 = time.ticks_us()\n                time.sleep_us(d)\n                dt = time.ticks_diff(time.ticks_us(), t0)\n                S[NSTR] += 1\n                S[TSTR] += dt\n                if dt > S[MAXSTR]:\n                    S[MAXSTR] = dt\n        t.write(BUF)\n    if f & F_EW:\n        S[EW] += 1\n    if f & F_ER:\n        S[ER] += 1\n\n\ndef command(line):\n    \"\"\"One stdin command; returns the reply line (None for QUIT).\"\"\"\n    p = line.split()\n    if not p:\n        return \"\"\n    c = p[0]\n    try:\n        if c == \"STRETCH\":\n            S[STRETCH] = int(p[1])\n            return \"I2CT OK STRETCH %d\" % S[STRETCH]\n        if c == \"FILL\":\n            a, data = int(p[1]), unhexlify(p[2])\n            if a < 0 or a + len(data) > len(MEM):\n                return \"I2CT ERR FILL past the end\"\n            MEM[a:a + len(data)] = data\n            return \"I2CT OK FILL %d %d\" % (a, len(data))\n        if c == \"DUMP\":\n            a, n = int(p[1]), int(p[2])\n            return \"I2CT MEM %d %s\" % (a, hexlify(MEM[a:a + n]).decode())\n        if c == \"STATS\":\n            return \"I2CT STATS \" + \" \".join(\"%s=%d\" % (k, S[i]) for i, k in enumerate(NAMES))\n        if c == \"ZERO\":\n            for i in range(RD, len(NAMES)):\n                S[i] = 0\n            return \"I2CT OK ZERO\"\n        if c == \"QUIT\":\n            return None\n    except (ValueError, IndexError) as e:\n        return \"I2CT ERR %s %s\" % (c, e)\n    return \"I2CT ERR unknown \" + c\n\n\ndef start():\n    t = I2CTarget(I2C_ID, ADDR, scl=Pin(SCL), sda=Pin(SDA))\n    t.irq(handler, trigger=TRIGGERS, hard=True)\n    return t\n\n\nif CFG.get(\"main\", True):\n    target = start()\n    print(\"I2CT HELLO addr=%d id=%d sda=%d scl=%d %r\" % (ADDR, I2C_ID, SDA, SCL, target))\n    try:\n        while True:\n            reply = command(sys.stdin.readline())\n            if reply is None:\n                break\n            if reply:\n                print(reply)\n    finally:\n        target.deinit()\n    print(\"I2CT BYE\")\n",
+ "xiao_cfg": {
+  "addr": 80,
+  "id": 1,
+  "sda": 6,
+  "scl": 3,
+  "hold_check": true
+ },
+ "xiao_other_lines": [],
+ "finished_utc": "2026-12-10T15:06:25.211Z"
+}

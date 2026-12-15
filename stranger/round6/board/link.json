@@ -1,0 +1,11 @@
+{
+ "writes": 2000,
+ "write_s": 0.1449,
+ "writes_per_s": 13806.5,
+ "data_bytes_per_s": 27613.1,
+ "spi_limit_data_bytes_per_s": 490196,
+ "fraction_of_spi_limit": 0.0563,
+ "reads": 200,
+ "read_s": 3.1997,
+ "read_round_trip_ms": 15.999
+}

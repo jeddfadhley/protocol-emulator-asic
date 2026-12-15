@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" width="800" height="520" font-family="Helvetica, Arial, sans-serif" role="img">
+<title>Late pin writes: the pad multiplexer before and after the fix</title>
+<desc>A pin driving 1 receives a late write of 0, which should reach the pad at the falling edge. Before: the pad multiplexer selected between PIN_OUT and the falling-edge copy using the late flag; PIN_OUT and the flag change at the same rising edge, so clock-to-Q skew can let the pad dip low early. After: two registered controls encode early 0, late and early 1 as 00, 01, 11, so only one control moves here and the pad stays high until the falling edge.</desc>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1A1A1A"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B6B6B"/></marker><marker id="aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B4315C"/></marker></defs>
+<rect width="800" height="520" fill="#FFFFFF"/>
+<text x="16" y="28" font-size="18" fill="#1A1A1A" font-weight="700">Late pin writes: the pad multiplexer before and after the fix</text>
+<text x="16" y="50" font-size="13" fill="#6B6B6B">A pin at 1 gets a late write of 0 (mov pins, src late). The pad should fall at the falling edge, half a clock later. Skews exaggerated.</text>
+<text x="16" y="86" font-size="15" fill="#B4315C" font-weight="700">Before</text>
+<text x="16" y="106" font-size="12" fill="#1A1A1A" font-family="Menlo, Consolas, monospace">pad = late ? neg : out</text>
+<text x="16" y="157" font-size="13" fill="#1A1A1A" font-family="Menlo, Consolas, monospace">clk</text>
+<polyline points="112,164 184,164 184,140 184,140 256,140 256,164 256,164 328,164 328,140 328,140 364,140" fill="none" stroke="#1A1A1A" stroke-width="1.75" stroke-linejoin="miter"/>
+<text x="16" y="205" font-size="13" fill="#1A1A1A" font-family="Menlo, Consolas, monospace">pin_out</text>
+<polyline points="112,188 188.32,188 188.32,212 188.32,212 364,212" fill="none" stroke="#1A1A1A" stroke-width="1.75" stroke-linejoin="miter"/>
+<text x="16" y="253" font-size="13" fill="#1A1A1A" font-family="Menlo, Consolas, monospace">pin_late</text>
+<polyline points="112,260 204.16,260 204.16,236 204.16,236 364,236" fill="none" stroke="#1A1A1A" stroke-width="1.75" stroke-linejoin="miter"/>
+<text x="16" y="301" font-size="13" fill="#1A1A1A" font-family="Menlo, Consolas, monospace">pin_neg</text>
+<polyline points="112,284 260.32,284 260.32,308 260.32,308 364,308" fill="none" stroke="#1A1A1A" stroke-width="1.75" stroke-linejoin="miter"/>
+<text x="16" y="349" font-size="13" fill="#B4315C" font-weight="700">pad</text>
+<polyline points="112,332 188.32,332 188.32,356 188.32,356 204.16,356 204.16,332 204.16,332 260.32,332 260.32,356 260.32,356 364,356" fill="none" stroke="#B4315C" stroke-width="2.25" stroke-linejoin="miter"/>
+<line x1="184" y1="132" x2="184" y2="364" stroke="#6B6B6B" stroke-width="1" stroke-dasharray="3 3"/>
+<line x1="256" y1="132" x2="256" y2="364" stroke="#6B6B6B" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="180" y="128" font-size="11" fill="#6B6B6B" text-anchor="end">rising</text>
+<text x="260" y="128" font-size="11" fill="#6B6B6B">falling</text>
+<text x="416" y="86" font-size="15" fill="#1A1A1A" font-weight="700">After (shipped)</text>
+<text x="416" y="106" font-size="12" fill="#1A1A1A" font-family="Menlo, Consolas, monospace">pad = if_low | (if_high &amp; neg)</text>
+<text x="416" y="157" font-size="13" fill="#1A1A1A" font-family="Menlo, Consolas, monospace">clk</text>
+<polyline points="512,164 584,164 584,140 584,140 656,140 656,164 656,164 728,164 728,140 728,140 764,140" fill="none" stroke="#1A1A1A" stroke-width="1.75" stroke-linejoin="miter"/>
+<text x="416" y="205" font-size="13" fill="#1A1A1A" font-family="Menlo, Consolas, monospace">if_low</text>
+<polyline points="512,188 588.32,188 588.32,212 588.32,212 764,212" fill="none" stroke="#1A1A1A" stroke-width="1.75" stroke-linejoin="miter"/>
+<text x="416" y="253" font-size="13" fill="#1A1A1A" font-family="Menlo, Consolas, monospace">if_high</text>
+<polyline points="512,236 764,236" fill="none" stroke="#1A1A1A" stroke-width="1.75" stroke-linejoin="miter"/>
+<text x="416" y="301" font-size="13" fill="#1A1A1A" font-family="Menlo, Consolas, monospace">pin_neg</text>
+<polyline points="512,284 660.32,284 660.32,308 660.32,308 764,308" fill="none" stroke="#1A1A1A" stroke-width="1.75" stroke-linejoin="miter"/>
+<text x="416" y="349" font-size="13" fill="#B4315C" font-weight="700">pad</text>
+<polyline points="512,332 660.32,332 660.32,356 660.32,356 764,356" fill="none" stroke="#B4315C" stroke-width="2.25" stroke-linejoin="miter"/>
+<line x1="584" y1="132" x2="584" y2="364" stroke="#6B6B6B" stroke-width="1" stroke-dasharray="3 3"/>
+<line x1="656" y1="132" x2="656" y2="364" stroke="#6B6B6B" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="580" y="128" font-size="11" fill="#6B6B6B" text-anchor="end">rising</text>
+<text x="660" y="128" font-size="11" fill="#6B6B6B">falling</text>
+<line x1="400" y1="76" x2="400" y2="384" stroke="#BDBDBD" stroke-width="1"/>
+<rect x="184.32" y="324" width="23.84" height="44" rx="3" fill="none" stroke="#B4315C" stroke-width="1.5" stroke-dasharray="3 2"/>
+<text x="214.16" y="372" font-size="12" fill="#B4315C" font-weight="700">early low pulse</text>
+<line x1="16" y1="392" x2="784" y2="392" stroke="#BDBDBD" stroke-width="1"/>
+<text x="16" y="412" font-size="13" fill="#1A1A1A" font-weight="700">Before:</text>
+<text x="76" y="412" font-size="13" fill="#1A1A1A">pin_out and the late flag both change at the rising edge. If pin_out falls first, the multiplexer</text>
+<text x="76" y="430" font-size="13" fill="#1A1A1A">briefly selects the new 0 before it switches to the falling-edge copy.</text>
+<text x="16" y="456" font-size="13" fill="#1A1A1A" font-weight="700">After:</text>
+<text x="76" y="456" font-size="13" fill="#1A1A1A">two registered controls per pad: early 0 = 00, late = 01, early 1 = 11 (if_low, if_high).</text>
+<text x="76" y="474" font-size="13" fill="#1A1A1A">Between any two codes the bits move the same way, so skew between them cannot make the output pulse.</text>
+<text x="16" y="508" font-size="11" fill="#6B6B6B">Sources: src/pe_core.v (pad_if_low, pad_if_high, pin_pad); commit 2cf4d4d; the A7 regression in test/test_cosim.py records every pad transition.</text>
+</svg>

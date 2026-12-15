@@ -1,0 +1,17 @@
+cd sw
+git checkout d01c38e54d80d1f8ea8390c6ce6e63e9deb806
+python3 -m pemu.fpga check > ../logs/check.log 2>&1
+python3 -m pemu.fpga selftest > ../logs/selftest.log 2>&1
+python3 -m pemu.fpga bringup > ../logs/bringup.log 2>&1
+python3 -m pemu.fpga replay-selftest > ../logs/replay-selftest.log 2>&1
+python3 -m pemu.fpga usb-selftest > ../logs/usb-selftest.log 2>&1
+python3 -m pemu.fpga eth-selftest > ../logs/eth-selftest.log 2>&1
+git checkout 3da348f26eef92d86ba6f2d739fee8b04bf0d1e5
+python3 -m pemu.fpga xray self --quick > ../logs/xray_self_quick_fixed.log 2>&1
+python3 -m pemu.fpga xray self > ../logs/xray_self_full_fixed.log 2>&1
+python3 -m pemu.fpga xray self --clkdiv 15 > ../logs/xray_self_clkdiv15.log 2>&1
+python3 -m pemu.fpga xray self --clkdiv 31 > ../logs/xray_self_clkdiv31.log 2>&1
+python3 -m pemu.fpga demo-all > ../logs/demo-all_fixed.log 2>&1
+python3 -m pemu.fpga wire --demo prbs > ../logs/wire_demo_prbs.log 2>&1
+python3 -m pemu.fpga bert --bits 10000000 > ../logs/bert_prbs7_10M.log 2>&1
+python3 -m pemu.fpga bert --bits 10000000 --prbs 15 > ../logs/bert_prbs15_10M.log 2>&1

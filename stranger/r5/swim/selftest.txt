@@ -1,0 +1,36 @@
+ok   broken controls: 6 defined (need >= 2)
+ok   TASK.md one page: 70 lines, 4951 characters (at most 70, 5200)
+ok   selftest-1 messages: 13 messages, 442 expected texts, payload bits [48, 96, 2064, 40, 32, 128]...
+ok   selftest-2 messages: 13 messages, 462 expected texts, payload bits [32, 2064, 88, 192, 40, 80]...
+ok   selftest-3 messages: 11 messages, 420 expected texts, payload bits [144, 56, 32, 48, 200, 2064]...
+ok   selftest-1 good length: 981991 clocks (MAX_CLOCKS 4000000)
+ok   selftest-1 good (must PASS): 442 texts match, limits met
+ok   selftest-1 broken early_after_ack (must FAIL): limits: message 0 frame 1: start bit 26 clocks after the ACK's falling edge, need a whole 22-SWIM-clock bit (137.5 clocks -5 %); message 0 frame 2: start bit 26 clocks after the ACK's falling edge, need a whole 22-SWIM-clock bit (137.5 clocks -5 %); message 0 frame 3: start bit 26 clocks after the ACK's falling edge, need a whole 22-SWIM-clock bit (137.5 clocks -5 %)
+ok   selftest-1 broken entry_reversed (must FAIL): texts differ at #0: got [], want ['0x02', '0x03'] (0 vs 442 texts)
+ok   selftest-1 broken ignores_ack (must FAIL): texts differ at #1: got ['0x00', '0x00'], want ['0x03', '0x7f'] (223 vs 442 texts)
+ok   selftest-1 broken lsb_first (must FAIL): texts differ at #1: got ['0xc0', '0xfe'], want ['0x03', '0x7f'] (8 vs 442 texts)
+ok   selftest-1 broken odd_parity (must FAIL): texts differ at #1: got ['0x00', '0x07'], want ['0x03', '0x7f'] (4 vs 442 texts)
+ok   selftest-1 broken swim_clock_7 (must FAIL): texts differ at #0: got ['0x00', '0x00'], want ['0x02', '0x03'] (389 vs 442 texts)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['0x02', '0x03'] (0 vs 442 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #1: got ['0x03', '0x7f'], want ['0x01', '0x55'] (442 vs 462 texts)
+ok   selftest-2 good length: 1012531 clocks (MAX_CLOCKS 4000000)
+ok   selftest-2 good (must PASS): 462 texts match, limits met
+ok   selftest-2 broken early_after_ack (must FAIL): limits: message 0 frame 1: start bit 26 clocks after the ACK's falling edge, need a whole 22-SWIM-clock bit (137.5 clocks -5 %); message 0 frame 2: start bit 26 clocks after the ACK's falling edge, need a whole 22-SWIM-clock bit (137.5 clocks -5 %); message 0 frame 3: start bit 26 clocks after the ACK's falling edge, need a whole 22-SWIM-clock bit (137.5 clocks -5 %)
+ok   selftest-2 broken entry_reversed (must FAIL): texts differ at #0: got [], want ['0x02', '0x01'] (0 vs 462 texts)
+ok   selftest-2 broken ignores_ack (must FAIL): texts differ at #1: got ['0x00', '0x06'], want ['0x01', '0x55'] (249 vs 462 texts)
+ok   selftest-2 broken lsb_first (must FAIL): texts differ at #1: got ['0x80', '0xaa'], want ['0x01', '0x55'] (6 vs 462 texts)
+ok   selftest-2 broken odd_parity (must FAIL): texts differ at #1: got ['0x00', '0x02'], want ['0x01', '0x55'] (4 vs 462 texts)
+ok   selftest-2 broken swim_clock_7 (must FAIL): texts differ at #0: got ['0x00', '0x00'], want ['0x02', '0x01'] (404 vs 462 texts)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['0x02', '0x01'] (0 vs 462 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #1: got ['0x01', '0x55'], want ['0x03', '0x7f'] (462 vs 442 texts)
+ok   selftest-3 good length: 949373 clocks (MAX_CLOCKS 4000000)
+ok   selftest-3 good (must PASS): 420 texts match, limits met
+ok   selftest-3 broken early_after_ack (must FAIL): limits: message 0 frame 1: start bit 26 clocks after the ACK's falling edge, need a whole 22-SWIM-clock bit (137.5 clocks -5 %); message 0 frame 2: start bit 26 clocks after the ACK's falling edge, need a whole 22-SWIM-clock bit (137.5 clocks -5 %); message 0 frame 3: start bit 26 clocks after the ACK's falling edge, need a whole 22-SWIM-clock bit (137.5 clocks -5 %)
+ok   selftest-3 broken entry_reversed (must FAIL): texts differ at #0: got [], want ['0x02', '0x0f'] (0 vs 420 texts)
+ok   selftest-3 broken ignores_ack (must FAIL): texts differ at #1: got ['0x00', '0x00'], want ['0x0f', '0x00'] (211 vs 420 texts)
+ok   selftest-3 broken lsb_first (must FAIL): texts differ at #1: got ['0xf0', '0x00'], want ['0x0f', '0x00'] (20 vs 420 texts)
+ok   selftest-3 broken odd_parity (must FAIL): texts differ at #1: got ['0x00'], want ['0x0f', '0x00'] (2 vs 420 texts)
+ok   selftest-3 broken swim_clock_7 (must FAIL): texts differ at #0: got ['0x00', '0x00'], want ['0x02', '0x0f'] (364 vs 420 texts)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['0x02', '0x0f'] (0 vs 420 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #1: got ['0x0f', '0x00'], want ['0x03', '0x7f'] (420 vs 442 texts)
+SELFTEST OK

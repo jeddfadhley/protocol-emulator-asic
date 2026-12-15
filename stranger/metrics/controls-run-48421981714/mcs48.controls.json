@@ -1,0 +1,179 @@
+{
+ "protocol": "mcs48",
+ "round": "sweep",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo4 inverted for T = 4 clocks at clock 256 (inside a 16-clock run)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 24,
+    "expected": 24,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 11
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 24,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo4 edge at clock 250 moved 11 clocks later (past the next two uo5 edges)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 24,
+    "expected": 24,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 11
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 24,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo5 held at 1 from clock 260 to the end (25 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 24,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 12
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "mcs48_fetch.pasm:10 `out pins, 12         side 0b11 [1]`: 1 -> 2",
+   "judge": "mcs48: PASS  (699 clocks, decoder mcs48)",
+   "seconds": 0.1,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 24,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (98 changes); timing only: largest change of one interval 2 clocks (50% of that interval)",
+    "max_rel": 0.5
+   }
+  },
+  {
+   "kind": "const",
+   "what": "mcs48_fetch.pasm:11 `pull                 side 0b10 [1]`: 1 -> 2",
+   "judge": "mcs48: PASS  (696 clocks, decoder mcs48)",
+   "seconds": 0.1,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 24,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (98 changes); timing only: largest change of one interval 2 clocks (50% of that interval)",
+    "max_rel": 0.5
+   }
+  },
+  {
+   "kind": "const",
+   "what": "mcs48_fetch.pasm:10 `out pins, 12         side 0b11 [1]`: 12 -> 13",
+   "judge": "mcs48: PASS  (654 clocks, decoder mcs48)",
+   "seconds": 0.1,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 24,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "identical",
+    "note": "the decoder's wires are identical, clock for clock"
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "mcs48_fetch.pasm:12-13 swapped: `out pins, 8          side 0b00 [2]` / `nop                  side 0b10 [1]`",
+   "judge": "mcs48: PASS  (654 clocks, decoder mcs48)",
+   "seconds": 0.1,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 24,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (98 changes); timing only: largest change of one interval 4 clocks (100% of that interval)",
+    "max_rel": 1.0
+   }
+  }
+ ],
+ "judge_s": 0.1,
+ "expected": 24,
+ "decoder": "mcs48",
+ "judge_export_verdict": "PASS",
+ "samples": 654,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 24,
+   "expected": 24,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 24,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 0.6
+}

@@ -1,0 +1,43 @@
+ok   corners: ['fast', 'slow'] (need >= 2)
+ok   signal pins: bits [16] (uio 0-7 = bits 0-7; ui_in 0-3, 7 = bits 16-19, 23)
+ok   TASK.md one page: 30 lines, 4828 characters (at most 70, 5200)
+ok   selftest-1 messages: 9 messages (JSON round trip same), 18 expected texts, payload bits [8, 8, 8, 8, 8, 8]...
+ok   selftest-2 messages: 9 messages (JSON round trip same), 18 expected texts, payload bits [8, 8, 8, 8, 8, 8]...
+ok   selftest-3 messages: 9 messages (JSON round trip same), 18 expected texts, payload bits [8, 8, 8, 8, 8, 8]...
+ok   selftest-1 signal random shape: 17288067 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal random (must PASS): 18 texts match
+ok   selftest-1 signal again shape: 15883001 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal again (must PASS): 18 texts match
+ok   selftest-1 signal fast shape: 14326994 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal fast (must PASS): 18 texts match
+ok   selftest-1 signal slow shape: 18676993 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal slow (must PASS): 18 texts match
+ok   selftest-1 varied: two timing seeds give different signals
+ok   selftest-1 corners differ: every corner gives a different signal
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['Startbit: 0', 'Data: AA'] (0 vs 18 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #1: got ['Data: AA', 'Startbit: 0'], want ['Data: 88', 'Startbit: 0'] (18 vs 18 texts)
+ok   selftest-2 signal random shape: 16372833 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal random (must PASS): 18 texts match
+ok   selftest-2 signal again shape: 16573517 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal again (must PASS): 18 texts match
+ok   selftest-2 signal fast shape: 14326994 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal fast (must PASS): 18 texts match
+ok   selftest-2 signal slow shape: 18676993 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal slow (must PASS): 18 texts match
+ok   selftest-2 varied: two timing seeds give different signals
+ok   selftest-2 corners differ: every corner gives a different signal
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['Startbit: 0', 'Data: 88'] (0 vs 18 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #1: got ['Data: 88', 'Startbit: 0'], want ['Data: AA', 'Startbit: 0'] (18 vs 18 texts)
+ok   selftest-3 signal random shape: 16137286 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal random (must PASS): 18 texts match
+ok   selftest-3 signal again shape: 16619315 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal again (must PASS): 18 texts match
+ok   selftest-3 signal fast shape: 14326994 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal fast (must PASS): 18 texts match
+ok   selftest-3 signal slow shape: 18676993 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal slow (must PASS): 18 texts match
+ok   selftest-3 varied: two timing seeds give different signals
+ok   selftest-3 corners differ: every corner gives a different signal
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['Startbit: 0', 'Data: 80'] (0 vs 18 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #1: got ['Data: 80', 'Startbit: 0'], want ['Data: AA', 'Startbit: 0'] (18 vs 18 texts)
+SELFTEST OK

@@ -1,0 +1,86 @@
+{
+ "direction": "tx",
+ "name": "f15b-claude",
+ "pid": "f15b",
+ "vendor": "claude",
+ "seed": "f15b-inv:d47bc43f402ff0a1fb7aa6e875781039578ac1c0c29066dd2a99e3efcf5ba9fa",
+ "runs": [
+  {
+   "protocol": "f15b",
+   "direction": "tx",
+   "corner": null,
+   "messages": 9,
+   "bench": "ModelBench",
+   "host_problems": [],
+   "host_words": [
+    [
+     "send #0",
+     6,
+     7
+    ],
+    [
+     "send #1",
+     17,
+     18
+    ],
+    [
+     "send #2",
+     17,
+     18
+    ],
+    [
+     "send #3",
+     4,
+     5
+    ],
+    [
+     "send #4",
+     7,
+     8
+    ],
+    [
+     "send #5",
+     10,
+     11
+    ],
+    [
+     "send #6",
+     18,
+     19
+    ],
+    [
+     "send #7",
+     16,
+     17
+    ],
+    [
+     "send #8",
+     16,
+     17
+    ],
+    [
+     "finish",
+     0,
+     4
+    ]
+   ],
+   "capture_clocks": 149092,
+   "clocks": 149178,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 9
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 9
+   },
+   "verdict": "PASS",
+   "why": [],
+   "wall_s": 3.1
+  }
+ ]
+}

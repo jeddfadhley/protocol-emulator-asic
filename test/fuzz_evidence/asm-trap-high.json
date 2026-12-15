@@ -1,0 +1,5 @@
+{
+  "detail": "unrepresentable trap or wrap address",
+  "outcome": "invalid",
+  "source": ".trap 536"
+}

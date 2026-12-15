@@ -1,0 +1,12 @@
+{
+ "x00a": {
+  "agree1": "AGREE",
+  "novelty": "NOVEL",
+  "selftest": "ok"
+ },
+ "x00b": {
+  "agree1": "AGREE",
+  "novelty": "NOVEL",
+  "selftest": "ok"
+ }
+}

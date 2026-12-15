@@ -1,0 +1,43 @@
+ok   corners: ['fast', 'slow'] (need >= 2)
+ok   signal pins: bits [16] (uio 0-7 = bits 0-7; ui_in 0-3, 7 = bits 16-19, 23)
+ok   TASK.md one page: 70 lines, 4135 characters (at most 70, 5200)
+ok   selftest-1 messages: 10 messages (JSON round trip same), 10 expected texts, payload bits [24, 24, 24, 24, 24, 24]...
+ok   selftest-2 messages: 10 messages (JSON round trip same), 10 expected texts, payload bits [24, 24, 24, 24, 24, 24]...
+ok   selftest-3 messages: 10 messages (JSON round trip same), 10 expected texts, payload bits [24, 24, 24, 24, 24, 24]...
+ok   selftest-1 signal random shape: 23024793 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal random (must PASS): 10 texts match
+ok   selftest-1 signal again shape: 23258507 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal again (must PASS): 10 texts match
+ok   selftest-1 signal fast shape: 19201001 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal fast (must PASS): 10 texts match
+ok   selftest-1 signal slow shape: 27450001 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal slow (must PASS): 10 texts match
+ok   selftest-1 varied: two timing seeds give different signals
+ok   selftest-1 corners differ: every corner gives a different signal
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['Address 0xAA AA A', 'Address 0x0 0 8'] (0 vs 10 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #1: got ['Address 0x0 0 8', 'Address 0x8A 38 1'], want ['Address 0x55 55 5', 'Address 0x36 C5 F'] (10 vs 10 texts)
+ok   selftest-2 signal random shape: 22607109 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal random (must PASS): 10 texts match
+ok   selftest-2 signal again shape: 22892747 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal again (must PASS): 10 texts match
+ok   selftest-2 signal fast shape: 19201001 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal fast (must PASS): 10 texts match
+ok   selftest-2 signal slow shape: 27450001 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal slow (must PASS): 10 texts match
+ok   selftest-2 varied: two timing seeds give different signals
+ok   selftest-2 corners differ: every corner gives a different signal
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['Address 0xAA AA A', 'Address 0x55 55 5'] (0 vs 10 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #1: got ['Address 0x55 55 5', 'Address 0x36 C5 F'], want ['Address 0x0 0 8', 'Address 0x8A 38 1'] (10 vs 10 texts)
+ok   selftest-3 signal random shape: 22066975 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal random (must PASS): 10 texts match
+ok   selftest-3 signal again shape: 23078843 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal again (must PASS): 10 texts match
+ok   selftest-3 signal fast shape: 19201001 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal fast (must PASS): 10 texts match
+ok   selftest-3 signal slow shape: 27450001 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal slow (must PASS): 10 texts match
+ok   selftest-3 varied: two timing seeds give different signals
+ok   selftest-3 corners differ: every corner gives a different signal
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['Address 0xFF FF F', 'Address 0x1 0 0'] (0 vs 10 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['Address 0xFF FF F', 'Address 0x1 0 0'], want ['Address 0xAA AA A', 'Address 0x0 0 8'] (10 vs 10 texts)
+SELFTEST OK

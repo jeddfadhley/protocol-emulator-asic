@@ -1,0 +1,30 @@
+ok   broken controls: 4 defined (need >= 2)
+ok   TASK.md one page: 68 lines, 3762 characters (at most 70, 5200)
+ok   selftest-1 messages: 12 messages, 66774 expected texts, payload bits [16, 16, 16, 16, 16, 16]...
+ok   selftest-2 messages: 12 messages, 67868 expected texts, payload bits [16, 16, 16, 16, 16, 16]...
+ok   selftest-3 messages: 12 messages, 69180 expected texts, payload bits [16, 16, 16, 16, 16, 16]...
+ok   selftest-1 good length: 668410 clocks (MAX_CLOCKS 10000000)
+ok   selftest-1 good (must PASS): 66774 texts match, limits met
+ok   selftest-1 broken missing_last_pulse (must FAIL): texts differ at #65534: got ['1', '2'], want ['65535', '1'] (66762 vs 66774 texts)
+ok   selftest-1 broken no_clear_between (must FAIL): texts differ at #65535: got ['65536', '65537'], want ['1', '1'] (66774 vs 66774 texts)
+ok   selftest-1 broken no_recovery (must FAIL): limits: clock 220: data rising edge in the same clock as the reset release (recovery time /MR->CP not met); clock 655590: data rising edge in the same clock as the reset release (recovery time /MR->CP not met); clock 655620: data rising edge in the same clock as the reset release (recovery time /MR->CP not met)
+ok   selftest-1 broken reset_active_high (must FAIL): limits: clock 230: data rising edge while reset (clear) is LOW (asserted clear overrides the count input); clock 240: data rising edge while reset (clear) is LOW (asserted clear overrides the count input); clock 250: data rising edge while reset (clear) is LOW (asserted clear overrides the count input)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['1', '2'] (0 vs 66774 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #2: got ['3', '4'], want ['1', '1'] (66774 vs 67868 texts)
+ok   selftest-2 good length: 679350 clocks (MAX_CLOCKS 10000000)
+ok   selftest-2 good (must PASS): 67868 texts match, limits met
+ok   selftest-2 broken missing_last_pulse (must FAIL): texts differ at #1: got ['1', '2'], want ['2', '1'] (67856 vs 67868 texts)
+ok   selftest-2 broken no_clear_between (must FAIL): texts differ at #2: got ['3', '4'], want ['1', '1'] (67868 vs 67868 texts)
+ok   selftest-2 broken no_recovery (must FAIL): limits: clock 220: data rising edge in the same clock as the reset release (recovery time /MR->CP not met); clock 260: data rising edge in the same clock as the reset release (recovery time /MR->CP not met); clock 290: data rising edge in the same clock as the reset release (recovery time /MR->CP not met)
+ok   selftest-2 broken reset_active_high (must FAIL): limits: clock 230: data rising edge while reset (clear) is LOW (asserted clear overrides the count input); clock 240: data rising edge while reset (clear) is LOW (asserted clear overrides the count input); clock 280: data rising edge while reset (clear) is LOW (asserted clear overrides the count input)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['1', '2'] (0 vs 67868 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #2: got ['1', '1'], want ['3', '4'] (67868 vs 66774 texts)
+ok   selftest-3 good length: 692470 clocks (MAX_CLOCKS 10000000)
+ok   selftest-3 good (must PASS): 69180 texts match, limits met
+ok   selftest-3 broken missing_last_pulse (must FAIL): texts differ at #65534: got ['1', '2'], want ['65535', '1'] (69168 vs 69180 texts)
+ok   selftest-3 broken no_clear_between (must FAIL): texts differ at #65535: got ['65536', '65537'], want ['1', '2'] (69180 vs 69180 texts)
+ok   selftest-3 broken no_recovery (must FAIL): limits: clock 220: data rising edge in the same clock as the reset release (recovery time /MR->CP not met); clock 655590: data rising edge in the same clock as the reset release (recovery time /MR->CP not met); clock 658170: data rising edge in the same clock as the reset release (recovery time /MR->CP not met)
+ok   selftest-3 broken reset_active_high (must FAIL): limits: clock 230: data rising edge while reset (clear) is LOW (asserted clear overrides the count input); clock 240: data rising edge while reset (clear) is LOW (asserted clear overrides the count input); clock 250: data rising edge while reset (clear) is LOW (asserted clear overrides the count input)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['1', '2'] (0 vs 69180 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #65536: got ['2', '3'], want ['1', '2'] (69180 vs 66774 texts)
+SELFTEST OK

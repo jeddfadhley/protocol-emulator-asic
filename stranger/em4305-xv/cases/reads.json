@@ -1,0 +1,114 @@
+[
+  {
+    "msg": {
+      "cmd": "read",
+      "addr": 0
+    },
+    "bits": 7
+  },
+  {
+    "msg": {
+      "cmd": "read",
+      "addr": 1
+    },
+    "bits": 7
+  },
+  {
+    "msg": {
+      "cmd": "read",
+      "addr": 2
+    },
+    "bits": 7
+  },
+  {
+    "msg": {
+      "cmd": "read",
+      "addr": 3
+    },
+    "bits": 7
+  },
+  {
+    "msg": {
+      "cmd": "read",
+      "addr": 4
+    },
+    "bits": 7
+  },
+  {
+    "msg": {
+      "cmd": "read",
+      "addr": 5
+    },
+    "bits": 7
+  },
+  {
+    "msg": {
+      "cmd": "read",
+      "addr": 6
+    },
+    "bits": 7
+  },
+  {
+    "msg": {
+      "cmd": "read",
+      "addr": 7
+    },
+    "bits": 7
+  },
+  {
+    "msg": {
+      "cmd": "read",
+      "addr": 8
+    },
+    "bits": 7
+  },
+  {
+    "msg": {
+      "cmd": "read",
+      "addr": 9
+    },
+    "bits": 7
+  },
+  {
+    "msg": {
+      "cmd": "read",
+      "addr": 10
+    },
+    "bits": 7
+  },
+  {
+    "msg": {
+      "cmd": "read",
+      "addr": 11
+    },
+    "bits": 7
+  },
+  {
+    "msg": {
+      "cmd": "read",
+      "addr": 12
+    },
+    "bits": 7
+  },
+  {
+    "msg": {
+      "cmd": "read",
+      "addr": 13
+    },
+    "bits": 7
+  },
+  {
+    "msg": {
+      "cmd": "read",
+      "addr": 14
+    },
+    "bits": 7
+  },
+  {
+    "msg": {
+      "cmd": "read",
+      "addr": 15
+    },
+    "bits": 7
+  }
+]

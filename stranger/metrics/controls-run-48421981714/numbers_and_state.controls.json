@@ -1,0 +1,169 @@
+{
+ "protocol": "numbers_and_state",
+ "round": "sweep",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uio1 inverted on clocks 171-177 (around the uo6 edges at 172 and 176)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 49,
+    "expected": 49,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 26
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 49,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uio1 edge at clock 168 moved 5 clocks later (past the next two uo6 edges)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 49,
+    "expected": 49,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 25
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 49,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo6 held at 0 from clock 172 to the end (49 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 25,
+    "expected": 49,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 25
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 25,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "parallel_tx.pasm:10 `out pins, 14    side 0`: 0 -> 1",
+   "judge": "numbers_and_state: PASS  (491 clocks, decoder numbers_and_state)",
+   "seconds": 0.1,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 49,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "inside the judged messages",
+    "note": "the sequence of wire values differs from change 2 of 149 (clean) / 100 (changed), first at clock 24: inside the judged messages (clean messages span 0-314)"
+   }
+  },
+  {
+   "kind": "const",
+   "what": "parallel_tx.pasm:10 `out pins, 14    side 0`: 14 -> 15",
+   "judge": "numbers_and_state: PASS  (491 clocks, decoder numbers_and_state)",
+   "seconds": 0.1,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 49,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "identical",
+    "note": "the decoder's wires are identical, clock for clock"
+   }
+  },
+  {
+   "kind": "const",
+   "what": "parallel_tx.pasm:9 `pull            side 0`: 0 -> 1",
+   "judge": "numbers_and_state: FAIL  (491 clocks, decoder numbers_and_state)",
+   "seconds": 0.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 50,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "parallel_tx.pasm:9-10 swapped: `pull            side 0` / `out pins, 14    side 0`",
+   "judge": "numbers_and_state: FAIL  (491 clocks, decoder numbers_and_state)",
+   "seconds": 0.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 49,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 0.1,
+ "expected": 49,
+ "decoder": "numbers_and_state",
+ "judge_export_verdict": "PASS",
+ "samples": 491,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 49,
+   "expected": 49,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 49,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 1,
+ "wall_s": 0.6
+}

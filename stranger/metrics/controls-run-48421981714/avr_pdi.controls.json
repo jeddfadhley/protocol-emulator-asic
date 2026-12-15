@@ -1,0 +1,170 @@
+{
+ "protocol": "avr_pdi",
+ "round": "sweep",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uio0 inverted on clocks 3812-3822 (around the uo0 edges at 3815 and 3819)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 14,
+    "expected": 14,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 4
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 14,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uio0 edge at clock 3779 moved 9 clocks later (past the next two uo0 edges)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 14,
+    "expected": 14,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 4
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 14,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo0 held at 1 from clock 3823 to the end (841 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 5,
+    "expected": 14,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 5
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 5,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "pdi_tx.pasm:34 `nop                 side 0 [1]`: 1 -> 0",
+   "judge": "avr_pdi: PASS  (7760 clocks, decoder avr_pdi)",
+   "seconds": 0.4,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 14,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (1745 changes); timing only: largest change of one interval 2 clocks (67% of that interval)",
+    "max_rel": 0.6666666666666666
+   }
+  },
+  {
+   "kind": "const",
+   "what": "pdi_tx.pasm:42 `jmp x--, rxbit      side 1 [1]`: 1 -> 0",
+   "judge": "avr_pdi: FAIL  (7883 clocks, decoder avr_pdi)",
+   "seconds": 0.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 14,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "pdi_tx.pasm:34 `nop                 side 0 [1]`: 1 -> 2",
+   "judge": "avr_pdi: PASS  (8006 clocks, decoder avr_pdi)",
+   "seconds": 0.4,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 14,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (1745 changes); timing only: largest change of one interval 2 clocks (67% of that interval)",
+    "max_rel": 0.6666666666666666
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "pdi_tx.pasm:29-30 swapped: `mov osr, ::crc      side 0` / `out pins, 1         side 0`",
+   "judge": "avr_pdi: FAIL  (7883 clocks, decoder avr_pdi)",
+   "seconds": 0.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 0.4,
+ "expected": 14,
+ "decoder": "avr_pdi",
+ "judge_export_verdict": "PASS",
+ "samples": 7883,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 14,
+   "expected": 14,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 14,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 1,
+ "wall_s": 2.4
+}

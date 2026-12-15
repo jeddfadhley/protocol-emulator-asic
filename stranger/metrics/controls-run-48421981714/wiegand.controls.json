@@ -1,0 +1,160 @@
+{
+ "protocol": "wiegand",
+ "round": "round3",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uio0 inverted on clocks 1813811-1827559 (around the uio1 edges at 1816560 and 1824810)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "expected": 8,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 4
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uio0 edge at clock 1805560 moved 11001 clocks later (past the next two uio1 edges)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "expected": 8,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 4
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uio1 held at 1 from clock 1868810 to the end (122 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "expected": 8,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 4
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "wiegand_tx.pasm:70 `set pindirs, 0 [GAPL]`: 0 -> 1",
+   "judge": "wiegand: FAIL  (3843064 clocks, decoder wiegand)",
+   "seconds": 68.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 9,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "wiegand_tx.pasm:32 `out null, 1`: 1 -> 2",
+   "judge": "wiegand: FAIL  (3843064 clocks, decoder wiegand)",
+   "seconds": 68.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 8,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "wiegand_tx.pasm:49 `set pindirs, 2 [PW]`: 2 -> 3",
+   "judge": "wiegand: FAIL  (3843064 clocks, decoder wiegand)",
+   "seconds": 67.9,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 97,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "wiegand_tx.pasm:48-49 swapped: `jmp !y, z1` / `set pindirs, 2 [PW]`",
+   "judge": "wiegand: FAIL  (3938065 clocks, decoder wiegand)",
+   "seconds": 70.5,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 8,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 67.4,
+ "expected": 8,
+ "decoder": "wiegand",
+ "judge_export_verdict": "PASS",
+ "samples": 3843064,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 8,
+   "expected": 8,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 8,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 2,
+ "wall_s": 382.9
+}

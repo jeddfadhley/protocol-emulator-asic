@@ -1,0 +1,12 @@
+# The ten protocols drawn in stranger test 1 (drand quicknet round 34613812,
+# stranger/draw.txt). Test 2 draws from pool.txt minus these.
+swim
+cec
+aud
+lfast
+seven_segment
+usb_power_delivery
+morse
+rc_encode
+sda2506
+microwire

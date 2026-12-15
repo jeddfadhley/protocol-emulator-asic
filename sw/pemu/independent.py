@@ -12,21 +12,39 @@ Each check
      received, and that sigrok raised no warnings or errors, except the
      ones a scenario provokes on purpose (each is named and expected).
 
-Timing: the model runs one sample per clock at a nominal 50 MHz, and many
-scenarios run faster than real time (a smaller CLKDIV). Where a decoder
-takes a baud rate we pass the scenario's real one. Where a decoder has
-real-world timing built in (1-Wire, NEC, WS2812, DALI, DHT22, DMX512,
-Wiegand, S.BUS), we pass a "fake" sample rate that makes the scenario's
-scaled time look real; each such place says so.
+Timing: the model runs one sample per clock at 50 MHz, and the trace is
+always handed to sigrok as 50 MHz samples. Where a decoder takes a baud
+rate we pass the scenario's own. Eight decoders have real-world timing
+built in (1-Wire, NEC, WS2812, DALI, DHT22, DMX512, Wiegand, S.BUS): their
+checks run the scenario at the real protocol speed (the CLKDIV a real
+50 MHz chip would use), so sigrok sees true 50 MHz samples of real-speed
+signals. Five of those (1-Wire, NEC, DALI, Wiegand, S.BUS) take 10 s to
+several minutes at real speed, so CHECKS runs them in a fast variant (the
+scenario 10-880x faster than real, decoded with a "fake" sample rate that
+makes the scaled time look real) and REAL_TIMING holds their real-speed
+variants (run by `--timing real` and by the sigrok workflow on every CI
+test run). WS2812, DHT22 and DMX512 are cheap at real speed and run only
+that way.
 
 Some ui_in pins read 0 until their device is attached (the bench drives
 ui_in from devices only). Where that would look like a bus event, the
 trace is cut to start where the line first sits at its idle level.
 
-    cd sw && python3 -m pemu.independent        # PASS/FAIL per protocol
+    cd sw && python3 -m pemu.independent                # the 28 checks (CHECKS)
+    cd sw && python3 -m pemu.independent --timing real  # the 6 real-speed variants
+    cd sw && python3 -m pemu.independent --timing all   # both
+    cd sw && python3 -m pemu.independent --timing stacked  # the 12 stacked device decoders
+
+The stacked device decoders (pemu.stacked: an SPI flash, an SD card, an
+I2C RTC, Modbus RTU, an STM32 JTAG chain, a 1-Wire thermometer, ...) are a
+separate set with their own count ("stacked decoders: N/12"). They read
+device transactions sent through the same shipped programs; they are not
+protocols and are never added to the protocol count above.
 """
 
+import argparse
 import asyncio
+import functools
 import re
 import sys
 import time
@@ -300,11 +318,14 @@ def check_can_rx():
 
 # ----- 1-Wire -----
 
-def check_onewire():
-    tr = record(ext.onewire)
-    # 1 us of protocol time = OW_US clocks: a fake sample rate of OW_US MHz
-    # makes it real time for onewire_link's built-in timing
-    r = sigrok.decode("onewire_link", tr, {"owr": ext.OW_PIN}, ext.OW_US * 1e6, {},
+def check_onewire(real=False):
+    if real:            # CLKDIV 49: 1 us ticks, real time at 50 MHz
+        tr = record(functools.partial(ext.onewire, div=ext.OW_REAL_DIV))
+        rate = CLOCK
+    else:               # 1 us of protocol time = OW_US clocks: a fake sample
+        tr = record(ext.onewire)    # rate of OW_US MHz makes it look real
+        rate = ext.OW_US * 1e6
+    r = sigrok.decode("onewire_link", tr, {"owr": ext.OW_PIN}, rate, {},
                       stack=[("onewire_network", {})])
     got = sigrok.texts(r, decoder="onewire_network")
     rom = "0xacf6e5d4c3b2a128"            # 28 A1 B2 C3 D4 E5 F6 AC, family 0x28 (DS18B20) first
@@ -324,10 +345,14 @@ def check_onewire():
 
 # ----- NEC infrared -----
 
-def check_nec_ir():
-    tr = record(ext.nec_ir)
-    # one NEC unit (562.5 us) is IR_UNIT clocks here: fake sample rate
-    r = sigrok.decode("ir_nec", tr, {"ir": U(ext.IR_PIN - 8)}, ext.IR_UNIT / 562.5e-6,
+def check_nec_ir(real=False):
+    if real:            # CLKDIV 3514: a unit is 28,120 clocks = 562.4 us at 50 MHz
+        tr = record(functools.partial(ext.nec_ir, div=ext.IR_REAL_DIV))
+        rate = CLOCK
+    else:               # one NEC unit (562.5 us) is IR_UNIT clocks: fake sample rate
+        tr = record(ext.nec_ir)
+        rate = ext.IR_UNIT / 562.5e-6
+    r = sigrok.decode("ir_nec", tr, {"ir": U(ext.IR_PIN - 8)}, rate,
                       {"polarity": "active-low"})
     got = [t for *_, t in anns(r, {"addr", "addr-inv", "cmd", "cmd-inv", "repeat-code"})]
     want = ["Address: 0x04", "Address#: 0xFB", "Command: 0x08", "Command#: 0xF7", "Repeat code",
@@ -342,11 +367,12 @@ def check_nec_ir():
 # ----- WS2812 -----
 
 def check_ws2812():
-    # 1000 more clocks: the LEDs latch after >= 50 us low. The scenario runs
-    # ws2812.pasm at CLKDIV 0 (10 clocks a bit); at the real 800 kbit/s a
-    # tick is 125 ns, so a fake 8 MHz sample rate makes it real time.
-    tr = record(sc.ws2812, after=1000)
-    r = sigrok.decode("rgb_led_ws281x", tr, {"din": sc.LED_PIN}, 8e6,
+    # ws2812.pasm at CLKDIV 5, the setting for a 50 MHz chip (120 ns ticks):
+    # a 0 is 360 ns high + 960 ns low, a 1 720 + 600 ns (inside the WS2812B V5
+    # table: docs/spec-audit.md). 3000 more clocks (60 us): sigrok's decoder
+    # reports the reset after >= 50 us low (V5 parts need > 280 us).
+    tr = record(functools.partial(sc.ws2812, clkdiv=5), after=3000)
+    r = sigrok.decode("rgb_led_ws281x", tr, {"din": sc.LED_PIN}, CLOCK,
                       {"wireorder": "grb", "textorder": "grb"})
     got = sigrok.texts(r, "rgb")
     expect(got, ["#ff005a"], "ws2812 GRB")
@@ -390,14 +416,83 @@ def check_usb_rx():
     return f"received {len(pkts)} packets (SETUP ... DATA0 [02 00 0B 0C ...])"
 
 
+def check_usb_device(real=False):
+    """The device enumerating (usbdev.usb_device_enum): sigrok decodes the
+    whole bus, packets and control transfers, from the pins alone. Real
+    timing: Linux's waits (10 ms resets and 10 ms after SET_ADDRESS)."""
+    from . import usbdev
+    b = ModelBench()
+    tr = b.monitor(sigrok.Trace(b))
+    timing = usbdev.LINUX_TIMING if real else usbdev.SHORT_TIMING
+    host, fw = asyncio.run(usbdev.usb_device_enum(b, seed=11 if real else 1, timing=timing))
+    r = sigrok.decode("usb_signalling", tr.samples, {"dp": usbdev.DP, "dm": usbdev.DM}, CLOCK,
+                      {"signalling": "low-speed"},
+                      stack=[("usb_packet", {"signalling": "low-speed"}), ("usb_request", {})])
+    got = [t for *_, t in anns(r, {"request-setup-read", "request-setup-write"})]
+
+    def spaced(h):
+        return "".join(" " + h[i:i + 2].upper() for i in range(0, len(h), 2))
+    want = []
+    for setup, data in host.log:
+        kind = "in" if int(setup[:2], 16) & 0x80 else "out"
+        want.append(f"SETUP {kind}: [{spaced(setup)} ][{spaced(data)} ] : ACK")
+    stalled = "SETUP in: [ C0 42 00 00 00 00 04 00 ][ ] : STALL"
+    want.insert(len(want) - 1, stalled)       # it ends when the next SETUP starts
+    expect(got, want, "control transfers")
+    resets = anns(r, "reset", "usb_signalling")
+    expect(len(resets), 2, "bus resets")
+    no_problems(r)
+    return f"{len(got)} control transfers, {len(resets)} resets, {len(tr.samples)} samples"
+
+
+
+def check_usb_hid():
+    """The keyboard (usbhid.usb_hid_keyboard): sigrok decodes every control
+    transfer, the HID class requests included, and every key report on
+    endpoint 1, from the pins alone."""
+    from . import usbhid
+    b = ModelBench()
+    tr = b.monitor(sigrok.Trace(b))
+    host, fw = asyncio.run(usbhid.usb_hid_keyboard(b))
+    r = sigrok.decode("usb_signalling", tr.samples, {"dp": usbhid.DP, "dm": usbhid.DM}, CLOCK,
+                      {"signalling": "low-speed"},
+                      stack=[("usb_packet", {"signalling": "low-speed"}), ("usb_request", {})])
+    got = [t for *_, t in anns(r, {"request-setup-read", "request-setup-write"})]
+
+    def spaced(h):
+        return "".join(" " + h[i:i + 2].upper() for i in range(0, len(h), 2))
+    want = []
+    for setup, data in host.log:
+        kind = "in" if int(setup[:2], 16) & 0x80 else "out"
+        want.append(f"SETUP {kind}: [{spaced(setup)} ][{spaced(data)} ] : ACK")
+    stalled = "SETUP in: [ C0 42 00 00 00 00 04 00 ][ ] : STALL"
+    if stalled not in got:
+        raise AssertionError(f"the STALLed vendor request is missing: {got[-4:]}")
+    got.remove(stalled)
+    expect(got, want, "control transfers")
+    reports = [t for *_, t in anns(r, "request-bulk-read")]
+    # sigrok's usb_request labels every non-control IN "BULK" (it does not
+    # read the endpoint type); NAKed polls carry no data and are left out
+    want_reports = [f"BULK in: [{spaced(p.hex())} ] : ACK" for p in host.result["reports"]]
+    expect([t for t in reports if not t.endswith("NAK")], want_reports, "endpoint 1 reports")
+    expect(usbhid.typed(host.result["reports"]), usbhid.TEXT, "typed text")
+    no_problems(r)
+    return (f"{len(got) + 1} control transfers, {len(want_reports)} key reports "
+            f"typing {usbhid.TEXT!r}, {len(tr.samples)} samples")
+
 # ----- DALI -----
 
-def check_dali():
+def check_dali(real=False):
     # 50 Te more: sigrok ends a frame when the line has been idle a while,
     # and the last reply arrives just before the scenario returns
-    tr = record(m_dali.dali, after=50 * m_dali.DALI_TE)
-    # Te (416.67 us) is DALI_TE clocks here: fake sample rate
-    r = sigrok.decode("dali", tr, {"dali": m_dali.DALI_PIN}, m_dali.DALI_TE / (1 / 2400),
+    if real:            # CLKDIV 1301: Te = 20,832 clocks = 416.64 us at 50 MHz
+        te = 16 * (m_dali.REAL_CLKDIV + 1)
+        tr = record(functools.partial(m_dali.dali, div=m_dali.REAL_CLKDIV), after=50 * te)
+        rate = CLOCK
+    else:               # Te (416.67 us) is DALI_TE clocks here: fake sample rate
+        tr = record(m_dali.dali, after=50 * m_dali.DALI_TE)
+        rate = m_dali.DALI_TE / (1 / 2400)
+    r = sigrok.decode("dali", tr, {"dali": m_dali.DALI_PIN}, rate,
                       {"polarity": "active-low"})
     got = []
     for ss, es, name, text in anns(r, "raw"):
@@ -425,12 +520,15 @@ def check_dali():
 
 # ----- Wiegand -----
 
-def check_wiegand():
-    tr = record(m_wiegand.wiegand)
-    # one scaled microsecond is WG_US clocks: fake sample rate
+def check_wiegand(real=False):
+    if real:            # CLKDIV 49: 1 us ticks, real time at 50 MHz
+        tr = record(functools.partial(m_wiegand.wiegand, div=m_wiegand.REAL_CLKDIV))
+        rate = CLOCK
+    else:               # one scaled microsecond is WG_US clocks: fake sample rate
+        tr = record(m_wiegand.wiegand)
+        rate = 1e6 * m_wiegand.WG_US
     r = sigrok.decode("wiegand", from_idle(tr, U(m_wiegand.D0_UI)),
-                      {"d0": U(m_wiegand.D0_UI), "d1": U(m_wiegand.D0_UI + 1)},
-                      1e6 / m_wiegand.WG_US)
+                      {"d0": U(m_wiegand.D0_UI), "d1": U(m_wiegand.D0_UI + 1)}, rate)
     states = sigrok.texts(r, "state")
     bad26 = m_wiegand.h10301(200, 1001)
     bad26[17] ^= 1                               # the scenario's damaged frame, as sent
@@ -537,9 +635,9 @@ def check_ps2():
 # ----- DHT22 -----
 
 def check_dht22():
-    tr = record(ext.dht22)
-    # 1 us of protocol time = DHT_US clocks: fake sample rate
-    r = sigrok.decode("am230x", tr, {"sda": ext.DHT_PIN}, ext.DHT_US * 1e6, {"device": "am230x"})
+    # CLKDIV 49: 1 us ticks, real time at 50 MHz
+    tr = record(functools.partial(ext.dht22, us=ext.DHT_REAL_US))
+    r = sigrok.decode("am230x", tr, {"sda": ext.DHT_PIN}, CLOCK, {"device": "am230x"})
     got = [t for *_, t in anns(r, {"humidity", "temperature", "checksum"})]
     expect(got, ["Humidity: 65.2 %", "Temperature: -10.1 °C", "Checksum: OK"] * 2, "dht22")
     expect(sigrok.texts(r, "byte"), ["Byte: 0x%02x" % x for x in [0x02, 0x8C, 0x80, 0x65, 0x73]] * 2,
@@ -551,11 +649,10 @@ def check_dht22():
 # ----- DMX512 -----
 
 def check_dmx():
-    tr = record(ext.dmx_rx)
-    # 32 clocks a bit stand for DMX's 4 us: fake sample rate 8 MHz, real 250 kbaud
-    bit = 8 * (ext.DMX_DIV + 1)
+    # CLKDIV 24: 200 clocks a bit = 4 us at 50 MHz, the real 250 kbaud
+    tr = record(functools.partial(ext.dmx_rx, div=ext.DMX_REAL_DIV))
     r = sigrok.decode("uart", from_idle(tr, U(ext.DMX_PIN - 8)), {"rx": U(ext.DMX_PIN - 8)},
-                      bit / 4e-6, {"baudrate": 250000, "stop_bits": 2.0},
+                      CLOCK, {"baudrate": 250000, "stop_bits": 2.0},
                       stack=[("dmx512", {})])
     frames = [[0] + [(17 * k + 3) & 255 for k in range(1, 24)],
               [0] + [(255 - 9 * k) & 255 for k in range(1, 24)]]
@@ -606,12 +703,16 @@ def check_lin():
 
 # ----- S.BUS -----
 
-def check_sbus():
-    tr = record(m_sbus.sbus)
-    # CLKDIV 4: 50 clocks a bit stand for 10 us: fake 5 MHz, real 100 kbaud,
-    # 8E2, inverted line (idles low)
+def check_sbus(real=False):
+    # 100 kbaud, 8E2, inverted line (idles low)
+    if real:            # CLKDIV 49: 500 clocks a bit = 10 us at 50 MHz
+        tr = record(functools.partial(m_sbus.sbus, clkdiv=m_sbus.REAL_CLKDIV))
+        rate = CLOCK
+    else:               # CLKDIV 4: 50 clocks a bit stand for 10 us: fake 5 MHz
+        tr = record(m_sbus.sbus)
+        rate = m_sbus.TICKS_PER_BIT * 5 / 10e-6
     r = sigrok.decode("uart", from_idle(tr, U(m_sbus.SBUS_PIN - 8), 0), {"rx": U(m_sbus.SBUS_PIN - 8)},
-                      m_sbus.TICKS_PER_BIT * 5 / 10e-6,
+                      rate,
                       {"baudrate": 100000, "parity": "even", "stop_bits": 2.0, "invert_rx": "yes"},
                       stack=[("sbus_futaba", {})])
     frames = [m_sbus.pack_frame(m_sbus.A),
@@ -698,6 +799,10 @@ CHECKS = [
     ("WS2812", "ws2812", "rgb_led_ws281x", check_ws2812),
     ("USB LS TX", "usb_ls_tx", "usb_signalling > usb_packet", check_usb_tx),
     ("USB LS RX", "usb_ls_rx", "usb_signalling > usb_packet", check_usb_rx),
+    ("USB LS device", "usb_device_enum", "usb_signalling > usb_packet > usb_request",
+     check_usb_device),
+    ("USB HID keyboard", "usb_hid_keyboard", "usb_signalling > usb_packet > usb_request",
+     check_usb_hid),
     ("DALI", "more.dali.dali", "dali", check_dali),
     ("Wiegand", "more.wiegand.wiegand", "wiegand", check_wiegand),
     ("JTAG", "more.jtag.jtag", "jtag", check_jtag),
@@ -713,18 +818,43 @@ CHECKS = [
     ("Quadrature", "encoder", "graycode", check_encoder),
 ]
 
+# The real-speed variants of the six checks that CHECKS runs time-scaled
+# (each takes 10 s to a few minutes on the model). The other three
+# timing-sensitive checks (WS2812, DHT22, DMX512) are real-speed in CHECKS.
+REAL_TIMING = [
+    (proto + " real", scen, pd, functools.partial(fn, real=True))
+    for proto, scen, pd, fn in CHECKS
+    if fn in (check_onewire, check_nec_ir, check_dali, check_wiegand, check_sbus, check_usb_device)
+]
 
-def main():
+
+def checks(timing="fast"):
+    """fast: CHECKS; real: REAL_TIMING; all: both; stacked: the stacked
+    device decoders (pemu.stacked), a separate set."""
+    if timing == "stacked":
+        from . import stacked
+        return stacked.STACKED
+    return {"fast": CHECKS, "real": REAL_TIMING, "all": CHECKS + REAL_TIMING}[timing]
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--timing", choices=["fast", "real", "all", "stacked"], default="fast",
+                    help="fast: the 28 checks; real: the 6 real-speed variants; all: both; "
+                         "stacked: the 12 stacked device decoders (a separate count)")
+    timing = ap.parse_args(argv).timing
+    todo = checks(timing)
     failed = 0
     t0 = time.time()
-    for proto, scen, pd, fn in CHECKS:
+    for proto, scen, pd, fn in todo:
         try:
             summary = fn()
             print(f"PASS  {proto:13} {scen:21} {pd:30} {summary}")
         except Exception as exc:                     # noqa: BLE001 - report every failure
             failed += 1
             print(f"FAIL  {proto:13} {scen:21} {pd:30} {type(exc).__name__}: {exc}")
-    print(f"{len(CHECKS) - failed}/{len(CHECKS)} passed in {time.time() - t0:.0f} s")
+    what = "stacked decoders: " if timing == "stacked" else ""
+    print(f"{what}{len(todo) - failed}/{len(todo)} passed in {time.time() - t0:.0f} s")
     return 1 if failed else 0
 
 

@@ -1,0 +1,1 @@
+graycode: clean PASS; wire.flip not made, wire.shift rejected, wire.cut rejected, message.field rejected, message.drop rejected, handin.const0 rejected, handin.const1 ACCEPTED, handin.const2 rejected, handin.swap3 rejected

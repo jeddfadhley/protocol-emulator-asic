@@ -1,0 +1,15 @@
+{
+ "step": "reflex",
+ "parts": {
+  "none": {
+   "verdict": "RAN",
+   "started": "2026-12-10 14:36:03",
+   "ended": "2026-12-10 14:51:03",
+   "mode": "board",
+   "commands": [],
+   "results": {
+    "none_rounds": 0
+   }
+  }
+ }
+}

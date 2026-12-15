@@ -1,0 +1,9 @@
+keyboard = Keystation Mini 32 MK3 (no pads): Sustain (CC64) cycles instruments via synth_lab.py  # typed 13:23:23
+switches = 6 (square, pulse, triangle, drum, arp, square, pulse), 0.4-61 ms host time  # typed 13:23:23
+key_to_writes = median 1.68 ms, max 42.5 ms over 480 notes  # typed 13:23:23
+S.AMP = 1000  # typed 13:23:23
+video = IMG_8844.mov  # typed 13:23:23
+photo = setup-photo.jpg  # typed 13:23:23
+verdict = PASS  # typed 13:23:23
+video2 = 20261210_133251.MOV  # typed 13:33:03
+take2 = 32 s, 17 instrument switches (square/pulse/triangle/arp, drum left out), 560 notes total, median 2.2 ms key to writes  # typed 13:33:03

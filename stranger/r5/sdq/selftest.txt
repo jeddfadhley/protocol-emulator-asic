@@ -1,0 +1,36 @@
+ok   broken controls: 6 defined (need >= 2)
+ok   TASK.md one page: 69 lines, 3711 characters (at most 70, 5200)
+ok   selftest-1 messages: 13 messages, 107 expected texts, payload bits [16, 144, 16, 168, 192, 8]...
+ok   selftest-2 messages: 13 messages, 150 expected texts, payload bits [104, 48, 32, 184, 192, 136]...
+ok   selftest-3 messages: 11 messages, 104 expected texts, payload bits [8, 136, 16, 48, 32, 192]...
+ok   selftest-1 good length: 477048 clocks (MAX_CLOCKS 10000000)
+ok   selftest-1 good (must PASS): 107 texts match, limits met
+ok   selftest-1 broken fast_bits (must FAIL): limits: bit cycle at clock 1900 is 8.00 us (< 9.0); bit cycle at clock 2300 is 8.00 us (< 9.0); bit cycle at clock 2700 is 8.00 us (< 9.0)
+ok   selftest-1 broken long_one (must FAIL): limits: low pulse #3 at clock 2916 is 4.50 us: not a write-1 (1.0-3.5), write-0 (6.0-9.5) or break (>= 13) time; low pulse #4 at clock 3424 is 4.50 us: not a write-1 (1.0-3.5), write-0 (6.0-9.5) or break (>= 13) time; low pulse #7 at clock 4948 is 4.50 us: not a write-1 (1.0-3.5), write-0 (6.0-9.5) or break (>= 13) time
+ok   selftest-1 broken msb_first (must FAIL): texts differ at #0: got ['Byte: 0x33', 'Byte: 0xeb'], want ['Byte: 0xcc', 'Byte: 0xd7'] (107 vs 107 texts)
+ok   selftest-1 broken no_break (must FAIL): limits: framing: expected 13 breaks each followed by 8 x bytes bits; got 1 breaks, bits before first break 0, bits per break [856]
+ok   selftest-1 broken no_recovery (must FAIL): limits: low pulse #1 at clock 1900 is 10.00 us: not a write-1 (1.0-3.5), write-0 (6.0-9.5) or break (>= 13) time; recovery after bit at clock 2400 is 0.16 us (< 1.0); low pulse #2 at clock 2408 is 10.00 us: not a write-1 (1.0-3.5), write-0 (6.0-9.5) or break (>= 13) time
+ok   selftest-1 broken short_break (must FAIL): texts differ at #0: got ['Byte: 0x98', 'Byte: 0xaf'], want ['Byte: 0xcc', 'Byte: 0xd7'] (108 vs 107 texts)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['Byte: 0xcc', 'Byte: 0xd7'] (0 vs 107 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['Byte: 0xcc', 'Byte: 0xd7'], want ['Byte: 0x05', 'Byte: 0x68'] (107 vs 150 texts)
+ok   selftest-2 good length: 651800 clocks (MAX_CLOCKS 10000000)
+ok   selftest-2 good (must PASS): 150 texts match, limits met
+ok   selftest-2 broken fast_bits (must FAIL): limits: bit cycle at clock 1900 is 8.00 us (< 9.0); bit cycle at clock 2300 is 8.00 us (< 9.0); bit cycle at clock 2700 is 8.00 us (< 9.0)
+ok   selftest-2 broken long_one (must FAIL): limits: low pulse #1 at clock 1900 is 4.50 us: not a write-1 (1.0-3.5), write-0 (6.0-9.5) or break (>= 13) time; low pulse #3 at clock 2916 is 4.50 us: not a write-1 (1.0-3.5), write-0 (6.0-9.5) or break (>= 13) time; low pulse #12 at clock 7488 is 4.50 us: not a write-1 (1.0-3.5), write-0 (6.0-9.5) or break (>= 13) time
+ok   selftest-2 broken msb_first (must FAIL): texts differ at #0: got ['Byte: 0xa0', 'Byte: 0x16'], want ['Byte: 0x05', 'Byte: 0x68'] (150 vs 150 texts)
+ok   selftest-2 broken no_break (must FAIL): limits: framing: expected 13 breaks each followed by 8 x bytes bits; got 1 breaks, bits before first break 0, bits per break [1200]
+ok   selftest-2 broken no_recovery (must FAIL): limits: low pulse #2 at clock 2408 is 10.00 us: not a write-1 (1.0-3.5), write-0 (6.0-9.5) or break (>= 13) time; recovery after bit at clock 2908 is 0.16 us (< 1.0); low pulse #4 at clock 3424 is 10.00 us: not a write-1 (1.0-3.5), write-0 (6.0-9.5) or break (>= 13) time
+ok   selftest-2 broken short_break (must FAIL): texts differ at #0: got ['Byte: 0x0a', 'Byte: 0xd0'], want ['Byte: 0x05', 'Byte: 0x68'] (151 vs 150 texts)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['Byte: 0x05', 'Byte: 0x68'] (0 vs 150 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['Byte: 0x05', 'Byte: 0x68'], want ['Byte: 0xcc', 'Byte: 0xd7'] (150 vs 107 texts)
+ok   selftest-3 good length: 460056 clocks (MAX_CLOCKS 10000000)
+ok   selftest-3 good (must PASS): 104 texts match, limits met
+ok   selftest-3 broken fast_bits (must FAIL): limits: bit cycle at clock 1900 is 8.00 us (< 9.0); bit cycle at clock 2300 is 8.00 us (< 9.0); bit cycle at clock 2700 is 8.00 us (< 9.0)
+ok   selftest-3 broken long_one (must FAIL): limits: low pulse #2 at clock 2408 is 4.50 us: not a write-1 (1.0-3.5), write-0 (6.0-9.5) or break (>= 13) time; low pulse #3 at clock 2916 is 4.50 us: not a write-1 (1.0-3.5), write-0 (6.0-9.5) or break (>= 13) time; low pulse #5 at clock 3932 is 4.50 us: not a write-1 (1.0-3.5), write-0 (6.0-9.5) or break (>= 13) time
+ok   selftest-3 broken msb_first (must FAIL): texts differ at #0: got ['Byte: 0x6d', 'Byte: 0x48'], want ['Byte: 0xb6', 'Byte: 0x12'] (104 vs 104 texts)
+ok   selftest-3 broken no_break (must FAIL): limits: framing: expected 11 breaks each followed by 8 x bytes bits; got 1 breaks, bits before first break 0, bits per break [832]
+ok   selftest-3 broken no_recovery (must FAIL): limits: low pulse #1 at clock 1900 is 10.00 us: not a write-1 (1.0-3.5), write-0 (6.0-9.5) or break (>= 13) time; recovery after bit at clock 2400 is 0.16 us (< 1.0); low pulse #4 at clock 3424 is 10.00 us: not a write-1 (1.0-3.5), write-0 (6.0-9.5) or break (>= 13) time
+ok   selftest-3 broken short_break (must FAIL): texts differ at #0: got ['Byte: 0x6c', 'Byte: 0x49'], want ['Byte: 0xb6', 'Byte: 0x12'] (105 vs 104 texts)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['Byte: 0xb6', 'Byte: 0x12'] (0 vs 104 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['Byte: 0xb6', 'Byte: 0x12'], want ['Byte: 0xcc', 'Byte: 0xd7'] (104 vs 107 texts)
+SELFTEST OK

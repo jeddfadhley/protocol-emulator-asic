@@ -1,0 +1,49 @@
+room: docker up, 53 GB free
+2026-12-14T16:54:23Z R1: examiners (       1)
+examiner sandbox for wiegand: ~/stranger-xve-rehearsal/wiegand (from 71884dcd5a01), 29 files
+2026-12-14T16:54:23Z started wiegand (pid 57928)
+wiegand: exit 0 2026-12-14T18:00:42Z
+wiegand: ok (no continue)
+copied ~/stranger-xve-rehearsal/wiegand/stranger/wiegand -> <lab>/wt-xv-rehearsal/stranger/rx/wiegand
+SELFTEST OK
+2026-12-14T18:06:36Z selftests OK: 1 of        1
+4 files -> stranger/results-xvendor-rehearsal/SHA256SUMS-examiners
+room: docker up, 53 GB free
+2026-12-14T18:06:37Z R2: task-sheet review and seal
+taskreview sandbox for all: ~/stranger-xvt-rehearsal/all (from 70755f2da261), 7 files
+2026-12-14T18:06:37Z started all (pid 67984)
+all: exit 0 2026-12-14T18:07:19Z
+all: ok (no continue)
+copied review-tasks.md -> stranger/rx/review-tasks-xvendor-rehearsal.md
+4 files -> stranger/rx/SHA256SUMS-xvendor-rehearsal
+seal OK: 1 decoders
+room: docker up, 53 GB free
+2026-12-14T18:07:22Z programmers (rehearsal): wiegand
+programmer sandbox for wiegand: ~/stranger-xvp-rehearsal/wiegand (from dd71cf1809a6), 12 files
+wiegand: ok (0 reruns)
+copied ~/stranger-xvp-rehearsal/wiegand/stranger/wiegand -> <lab>/wt-xv-rehearsal/stranger/wiegand-xv
+wrote <lab>/wt-xv-rehearsal/stranger/wiegand-xv/attempt.py
+14 files -> stranger/results-xvendor-rehearsal/SHA256SUMS-programmers
+2026-12-14T18:16:03Z R4: hand-in review
+room: docker up, 52 GB free
+reviewer sandbox for all: ~/stranger-xvr-rehearsal/all (from b77725f20823), 21 files
+2026-12-14T18:16:04Z started all (pid 73559)
+all: exit 0 2026-12-14T18:17:10Z
+all: ok (no continue)
+copied review.md -> stranger/results-xvendor-rehearsal/
+2 files -> stranger/results-xvendor-rehearsal/SHA256SUMS-review
+2026-12-14T18:17:11Z R5: seed and model judging
+wiegand [verdict]: PASS  10/10 messages, signal ok, reads 31/376
+wiegand [fast]: PASS  10/10 messages, signal ok, reads 31/376
+wiegand [slow]: PASS  10/10 messages, signal ok, reads 31/376
+wiegand [fast_wide]: PASS  10/10 messages, signal ok, reads 31/376
+wiegand [slow_narrow]: PASS  10/10 messages, signal ok, reads 31/376
+wiegand-xv: make exit 0
+| attempt | level (simulator) | same pins as the reference model, every clock (gate level: as the RTL) | stand-in decoder on this trace | clocks | wall s |
+|---|---|---|---|---|---|
+| `wiegand-xv` | rtl (verilator) | yes, 4,389,215 clocks, 33 reads | PASS, 10/10 texts, 0 warnings | 4,389,215 | 385 |
+| attempt | level (simulator) | same pins as the reference model, every clock (gate level: as the RTL) | stand-in decoder on this trace | clocks | wall s |
+|---|---|---|---|---|---|
+| `wiegand-xv` | rtl (verilator) | yes, 4,389,215 clocks, 33 reads | PASS, 10/10 texts, 0 warnings | 4,389,215 | 385 |
+22 files -> stranger/results-xvendor-rehearsal/SHA256SUMS-judge
+2026-12-14T18:44:38Z done: rehearsal

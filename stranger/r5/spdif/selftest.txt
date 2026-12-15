@@ -1,0 +1,39 @@
+ok   broken controls: 7 defined (need >= 2)
+ok   TASK.md one page: 70 lines, 4632 characters (at most 70, 5200)
+ok   selftest-1 messages: 12 messages, 505 expected texts, payload bits [1201, 1297, 49, 1297, 1921, 721]...
+ok   selftest-2 messages: 12 messages, 569 expected texts, payload bits [1537, 1921, 1201, 961, 865, 1825]...
+ok   selftest-3 messages: 12 messages, 523 expected texts, payload bits [529, 1777, 1633, 1009, 1105, 1921]...
+ok   selftest-1 good length: 285542 clocks (MAX_CLOCKS 2000000)
+ok   selftest-1 good (must PASS): 505 texts match, limits met
+ok   selftest-1 broken bunched_timing (must FAIL): limits: edge timing deviates 4.32 clocks (0.531 UI) from a uniform UI grid near clock 260415 (at most 0.91 clocks: 0.5 clock sampling + 0.05 UI jitter)
+ok   selftest-1 broken cs_zero (must FAIL): limits: subframe 4 (frame 2, left): wrong line level at UI 317 (channel status, time slot 30); want preamble X, word 0xFFFEF4, V=0 U=0 C=1, even parity
+ok   selftest-1 broken msb_first (must FAIL): texts differ at #0: got ['Audio 0x665ada', 'Audio 0xfc0000'], want ['Audio 0x5b5a66', 'Audio 0x3f'] (505 vs 505 texts)
+ok   selftest-1 broken no_block_start (must FAIL): limits: subframe 0 (frame 0, left): wrong line level at UI 4 (preamble, time slot 2); want preamble Z, word 0x000036, V=0 U=0 C=0, even parity
+ok   selftest-1 broken odd_parity (must FAIL): limits: subframe 0 (frame 0, left): wrong line level at UI 63 (parity, time slot 31); want preamble Z, word 0x000036, V=0 U=0 C=0, even parity
+ok   selftest-1 broken rate_8clk (must FAIL): limits: UI is 8.0000 clocks, -16960 ppm from 48 kHz (Level II allows +-1000 ppm)
+ok   selftest-1 broken underrun_gap (must FAIL): limits: pulse of 316 clocks at clock 28026 is not 1, 2 or 3 UI (UI = 8.138 clocks)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['Audio 0x5b5a66', 'Audio 0x3f'] (0 vs 505 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['Audio 0x5b5a66', 'Audio 0x3f'], want ['Audio 0x57741c', 'Audio 0xffff54'] (505 vs 569 texts)
+ok   selftest-2 good length: 318875 clocks (MAX_CLOCKS 2000000)
+ok   selftest-2 good (must PASS): 569 texts match, limits met
+ok   selftest-2 broken bunched_timing (must FAIL): limits: edge timing deviates 4.30 clocks (0.528 UI) from a uniform UI grid near clock 66665 (at most 0.91 clocks: 0.5 clock sampling + 0.05 UI jitter)
+ok   selftest-2 broken cs_zero (must FAIL): limits: subframe 4 (frame 2, left): wrong line level at UI 317 (channel status, time slot 30); want preamble X, word 0xF07DE9, V=0 U=0 C=1, even parity
+ok   selftest-2 broken msb_first (must FAIL): texts differ at #0: got ['Audio 0x382eea', 'Audio 0x2affff'], want ['Audio 0x57741c', 'Audio 0xffff54'] (569 vs 569 texts)
+ok   selftest-2 broken no_block_start (must FAIL): limits: subframe 0 (frame 0, left): wrong line level at UI 4 (preamble, time slot 2); want preamble Z, word 0x555555, V=0 U=0 C=0, even parity
+ok   selftest-2 broken odd_parity (must FAIL): limits: subframe 0 (frame 0, left): wrong line level at UI 63 (parity, time slot 31); want preamble Z, word 0x555555, V=0 U=0 C=0, even parity
+ok   selftest-2 broken rate_8clk (must FAIL): limits: UI is 8.0000 clocks, -16960 ppm from 48 kHz (Level II allows +-1000 ppm)
+ok   selftest-2 broken underrun_gap (must FAIL): limits: pulse of 316 clocks at clock 35318 is not 1, 2 or 3 UI (UI = 8.138 clocks)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['Audio 0x57741c', 'Audio 0xffff54'] (0 vs 569 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['Audio 0x57741c', 'Audio 0xffff54'], want ['Audio 0x5b5a66', 'Audio 0x3f'] (569 vs 505 texts)
+ok   selftest-3 good length: 294917 clocks (MAX_CLOCKS 2000000)
+ok   selftest-3 good (must PASS): 523 texts match, limits met
+ok   selftest-3 broken bunched_timing (must FAIL): limits: edge timing deviates 4.27 clocks (0.525 UI) from a uniform UI grid near clock 272923 (at most 0.91 clocks: 0.5 clock sampling + 0.05 UI jitter)
+ok   selftest-3 broken cs_zero (must FAIL): limits: subframe 4 (frame 2, left): wrong line level at UI 317 (channel status, time slot 30); want preamble X, word 0x0F0F0F, V=0 U=0 C=1, even parity
+ok   selftest-3 broken msb_first (must FAIL): texts differ at #0: got ['Audio 0x6fc5f5', 'Audio 0x6a8a4c'], want ['Audio 0xafa3f6', 'Audio 0x325156'] (523 vs 523 texts)
+ok   selftest-3 broken no_block_start (must FAIL): limits: subframe 0 (frame 0, left): wrong line level at UI 4 (preamble, time slot 2); want preamble Z, word 0x800001, V=0 U=0 C=0, even parity
+ok   selftest-3 broken odd_parity (must FAIL): limits: subframe 0 (frame 0, left): wrong line level at UI 63 (parity, time slot 31); want preamble Z, word 0x800001, V=0 U=0 C=0, even parity
+ok   selftest-3 broken rate_8clk (must FAIL): limits: UI is 8.0000 clocks, -16960 ppm from 48 kHz (Level II allows +-1000 ppm)
+ok   selftest-3 broken underrun_gap (must FAIL): limits: pulse of 316 clocks at clock 13443 is not 1, 2 or 3 UI (UI = 8.138 clocks)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['Audio 0xafa3f6', 'Audio 0x325156'] (0 vs 523 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['Audio 0xafa3f6', 'Audio 0x325156'], want ['Audio 0x5b5a66', 'Audio 0x3f'] (523 vs 505 texts)
+SELFTEST OK

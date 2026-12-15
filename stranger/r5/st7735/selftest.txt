@@ -1,0 +1,33 @@
+ok   broken controls: 5 defined (need >= 2)
+ok   TASK.md one page: 66 lines, 4113 characters (at most 70, 5200)
+ok   selftest-1 messages: 11 messages, 10 expected texts, payload bits [16, 40, 16, 8, 136, 24]...
+ok   selftest-2 messages: 12 messages, 11 expected texts, payload bits [200, 16, 16, 136, 16, 16]...
+ok   selftest-3 messages: 13 messages, 12 expected texts, payload bits [8, 312, 16, 40, 24, 136]...
+ok   selftest-1 good length: 9172 clocks (MAX_CLOCKS 2000000)
+ok   selftest-1 good (must PASS): 10 texts match, limits met
+ok   selftest-1 broken cs_high_20ns (must FAIL): limits: CSX high for 20 ns at 321 (< 40 ns, tCHW); CSX high for 20 ns at 494 (< 40 ns, tCHW); CSX high for 20 ns at 565 (< 40 ns, tCHW)
+ok   selftest-1 broken dc_changes_at_last_fall (must FAIL): texts differ at #0: got ['Unknown command: 39. Data: E0 FF 00 55 1A FF BE FD 55 5D 00 3D 52 A3 A0 97 60 B6 61 6A 35 FE 2C 80 52 6F 1F 07 42 7A 00 00 CB 3D FF FF C9 54 E4 64 25 78 55 55 25 2D D7 D7 27 CE 41 FE 80 FF 5D 10 AB FF 2A 00 FE 29 F1 2C 01 60 7D 25 80 55 00 FF 75 CC 55 00 AF 74 44 38 5D 0C 5A D5 72 AB 55 84 55 5E 4C D3 04 84 81 58 6F F5 C5 AA F9 5C FE 68 80 AF 35 55 7F 15 01 7F 0D BA 00 B9 FF 23 B7 FD CC 62 08 D3 55 A0 B9...'], want ['Unknown command: D1. Data: 7F', 'CASET: Column address set'] (1 vs 10 texts)
+ok   selftest-1 broken lsb_first (must FAIL): texts differ at #0: got ['Unknown command: 8B. Data: FE', 'Unknown command: 54. Data: BC FF D5 D9'], want ['Unknown command: D1. Data: 7F', 'CASET: Column address set'] (10 vs 10 texts)
+ok   selftest-1 broken scl_60ns (must FAIL): limits: SCL period 60 ns at 257 (< 66 ns, tSCYCW); SCL period 60 ns at 258 (< 66 ns, tSCYCW); SCL period 60 ns at 260 (< 66 ns, tSCYCW)
+ok   selftest-1 broken sda_no_setup (must FAIL): limits: SDA changes 0 ns before SCL rising at 254 (tSDS); SDA changes 0 ns before SCL rising at 262 (tSDS); SDA changes 0 ns before SCL rising at 266 (tSDS)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['Unknown command: D1. Data: 7F', 'CASET: Column address set'] (0 vs 10 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['Unknown command: D1. Data: 7F', 'CASET: Column address set'], want ['RAMWR: Memory write', 'Unknown command: D1. Data: 16'] (10 vs 11 texts)
+ok   selftest-2 good length: 9350 clocks (MAX_CLOCKS 2000000)
+ok   selftest-2 good (must PASS): 11 texts match, limits met
+ok   selftest-2 broken cs_high_20ns (must FAIL): limits: CSX high for 20 ns at 1103 (< 40 ns, tCHW); CSX high for 20 ns at 1174 (< 40 ns, tCHW); CSX high for 20 ns at 1245 (< 40 ns, tCHW)
+ok   selftest-2 broken dc_changes_at_last_fall (must FAIL): texts differ at #0: got ['Unknown command: 38. Data: 2B FB FF AA A4 2A AA 00 FF 0B C2 45 C2 2D 8B 88 7C FC 36 AA AE 40 F6 7C 9C 86 0C 2D FD 05 68 6A CA 3E 15 AA EF 68 FA 80 55 15 55 80 28 AA 82 7F 40 74 74 FE 53 26 20 1D 00 23 2D 80 00 67 41 77 C9 D0 00 83 01 00 D5 6C E3 C8 77 D5 06 80 8F AA 80 34 7F 55 4E 55 2D 0E 72 7F 16 A5 0F 7F F4 FF FF 1E 2C 48 00 FF 7F DA E1 3B 92 A3 97 B9 AA 00 CE FE 66 C3 99 E3 24 FE F5 01 EA 58 01 AA D4...'], want ['RAMWR: Memory write', 'Unknown command: D1. Data: 16'] (1 vs 11 texts)
+ok   selftest-2 broken lsb_first (must FAIL): texts differ at #0: got ['Unknown command: 34. Data: 30 01 55 61 FF FF FE 6B AA AC 8F 06 00 55 08 55 D5 39 97 C8 70 01 87 42', 'Unknown command: 8B. Data: 68'], want ['RAMWR: Memory write', 'Unknown command: D1. Data: 16'] (11 vs 11 texts)
+ok   selftest-2 broken scl_60ns (must FAIL): limits: SCL period 60 ns at 257 (< 66 ns, tSCYCW); SCL period 60 ns at 258 (< 66 ns, tSCYCW); SCL period 60 ns at 260 (< 66 ns, tSCYCW)
+ok   selftest-2 broken sda_no_setup (must FAIL): limits: SDA changes 0 ns before SCL rising at 262 (tSDS); SDA changes 0 ns before SCL rising at 266 (tSDS); SDA changes 0 ns before SCL rising at 270 (tSDS)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['RAMWR: Memory write', 'Unknown command: D1. Data: 16'] (0 vs 11 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['RAMWR: Memory write', 'Unknown command: D1. Data: 16'], want ['Unknown command: D1. Data: 7F', 'CASET: Column address set'] (11 vs 10 texts)
+ok   selftest-3 good length: 9936 clocks (MAX_CLOCKS 2000000)
+ok   selftest-3 good (must PASS): 12 texts match, limits met
+ok   selftest-3 broken cs_high_20ns (must FAIL): limits: CSX high for 20 ns at 287 (< 40 ns, tCHW); CSX high for 20 ns at 1616 (< 40 ns, tCHW); CSX high for 20 ns at 1687 (< 40 ns, tCHW)
+ok   selftest-3 broken dc_changes_at_last_fall (must FAIL): texts differ at #0: got ['Unknown command: 38. Data: 2C D7 0C 77 80 2E 22 44 58 0E 23 12 B2 FF E3 00 00 00 89 AA 16 F6 AA AA 55 00 55 60 FF FE E0 07 9E A6 16 37 7F 6B 7F 26 FF 2B FF F7 FF 01 C5 8F B7 E0 00 80 00 B8 F0 77 FF 00 7F 8B C2 FE 04 45 4C AA C3 AA FF', 'Unknown command: 34. Data: 2A FE E9 FF 00 2D A4 17 C6 E9 2B 64 2D FF 01 AC 55 DC D0 B3 7A 52 67 AA 79 E1 78 AA DA 81 E5 FF D3 0F A9 55 22 0B 08 0F 00 69 FF 7A E2 FF EF 12 B1 55 F6 A9 76 EA A5 8C AA 91 D2 F0 FF EE 9D AA 5A 5D 00 9D 78 00 7F 1C 55 FF FF 42 44 08 A8 6D 8D 52 89 5A E0 84 CB 3B 07 FF 64 3E ED 98 B0 DF B6 2A 80 FE 30 DE AA 7F D2 D1 55 7F 7F 00 AA 99 2C F1 20 30 70 00 ED FF 80 ED 5C F1 06 7F 01...'], want ['Unknown command: 38. Data: (none)', 'RAMWR: Memory write'] (2 vs 12 texts)
+ok   selftest-3 broken lsb_first (must FAIL): texts differ at #0: got ['Unknown command: 1C. Data: (none)', 'Unknown command: 34. Data: EB 30 EE 01 74 44 22 1A 70 C4 48 4D FF C7 00 00 00 91 55 68 6F 55 55 AA 00 AA 06 FF 7F 07 E0 79 65 68 EC FE D6 FE'], want ['Unknown command: 38. Data: (none)', 'RAMWR: Memory write'] (12 vs 12 texts)
+ok   selftest-3 broken scl_60ns (must FAIL): limits: SCL period 60 ns at 257 (< 66 ns, tSCYCW); SCL period 60 ns at 258 (< 66 ns, tSCYCW); SCL period 60 ns at 260 (< 66 ns, tSCYCW)
+ok   selftest-3 broken sda_no_setup (must FAIL): limits: SDA changes 0 ns before SCL rising at 262 (tSDS); SDA changes 0 ns before SCL rising at 274 (tSDS); SDA changes 0 ns before SCL rising at 338 (tSDS)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['Unknown command: 38. Data: (none)', 'RAMWR: Memory write'] (0 vs 12 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['Unknown command: 38. Data: (none)', 'RAMWR: Memory write'], want ['Unknown command: D1. Data: 7F', 'CASET: Column address set'] (12 vs 10 texts)
+SELFTEST OK

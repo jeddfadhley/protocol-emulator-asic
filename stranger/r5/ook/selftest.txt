@@ -1,0 +1,33 @@
+ok   broken controls: 5 defined (need >= 2)
+ok   TASK.md one page: 70 lines, 3820 characters (at most 70, 5200)
+ok   selftest-1 messages: 8 messages, 817 expected texts, payload bits [80, 72, 76, 36, 80, 52]...
+ok   selftest-2 messages: 8 messages, 814 expected texts, payload bits [60, 36, 68, 68, 80, 52]...
+ok   selftest-3 messages: 8 messages, 790 expected texts, payload bits [36, 60, 80, 44, 76, 52]...
+ok   selftest-1 good length: 44498438 clocks (MAX_CLOCKS 100625008)
+ok   selftest-1 good (must PASS): 817 texts match, limits met
+ok   selftest-1 broken checksum_swapped (must FAIL): texts differ at #108: got ['0', '0'], want ['1', '0'] (814 vs 817 texts)
+ok   selftest-1 broken msb_first (must FAIL): texts differ at #28: got ['1', '0'], want ['0', '0'] (817 vs 817 texts)
+ok   selftest-1 broken no_checksum (must FAIL): texts differ at #109: got ['1', '1'], want ['0', '0'] (753 vs 817 texts)
+ok   selftest-1 broken rate_1000hz (must FAIL): limits: frame at 50000: bit rate 1000.0 Hz, spec 1024 Hz +-1 %; frame at 6375000: bit rate 1000.0 Hz, spec 1024 Hz +-1 %; frame at 12300000: bit rate 1000.0 Hz, spec 1024 Hz +-1 %
+ok   selftest-1 broken short_gap (must FAIL): limits: gap of 3.00 ms before the frame at 5864062 (at least 10 ms); gap of 3.00 ms before the frame at 11287500 (at least 10 ms); gap of 3.00 ms before the frame at 16906250 (at least 10 ms)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['1', '1'] (0 vs 817 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #28: got ['0', '0'], want ['1', '1'] (817 vs 814 texts)
+ok   selftest-2 good length: 44303126 clocks (MAX_CLOCKS 100625008)
+ok   selftest-2 good (must PASS): 814 texts match, limits met
+ok   selftest-2 broken checksum_swapped (must FAIL): texts differ at #89: got ['1', '1'], want ['0', '1'] (812 vs 814 texts)
+ok   selftest-2 broken msb_first (must FAIL): texts differ at #32: got ['1', '0'], want ['0', '0'] (812 vs 814 texts)
+ok   selftest-2 broken no_checksum (must FAIL): texts differ at #89: got ['1', '1'], want ['0', '1'] (750 vs 814 texts)
+ok   selftest-2 broken rate_1000hz (must FAIL): limits: frame at 50000: bit rate 1000.0 Hz, spec 1024 Hz +-1 %; frame at 5375000: bit rate 1000.0 Hz, spec 1024 Hz +-1 %; frame at 9500000: bit rate 1000.0 Hz, spec 1024 Hz +-1 %
+ok   selftest-2 broken short_gap (must FAIL): limits: gap of 3.00 ms before the frame at 4887500 (at least 10 ms); gap of 3.00 ms before the frame at 8553125 (at least 10 ms); gap of 3.00 ms before the frame at 13781250 (at least 10 ms)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['1', '1'] (0 vs 814 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #28: got ['1', '1'], want ['0', '0'] (814 vs 817 texts)
+ok   selftest-3 good length: 43131251 clocks (MAX_CLOCKS 100625008)
+ok   selftest-3 good (must PASS): 790 texts match, limits met
+ok   selftest-3 broken checksum_swapped (must FAIL): texts differ at #360: got ['0', '1'], want ['1', '0'] (790 vs 790 texts)
+ok   selftest-3 broken msb_first (must FAIL): texts differ at #105: got ['1', '0'], want ['0', '0'] (789 vs 790 texts)
+ok   selftest-3 broken no_checksum (must FAIL): texts differ at #64: got ['1', '1'], want ['0', '0'] (724 vs 790 texts)
+ok   selftest-3 broken rate_1000hz (must FAIL): limits: frame at 50000: bit rate 1000.0 Hz, spec 1024 Hz +-1 %; frame at 4175000: bit rate 1000.0 Hz, spec 1024 Hz +-1 %; frame at 9500000: bit rate 1000.0 Hz, spec 1024 Hz +-1 %
+ok   selftest-3 broken short_gap (must FAIL): limits: gap of 3.00 ms before the frame at 3715625 (at least 10 ms); gap of 3.00 ms before the frame at 8553125 (at least 10 ms); gap of 3.00 ms before the frame at 14367188 (at least 10 ms)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['1', '1'] (0 vs 790 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #31: got ['0', '0'], want ['1', '1'] (790 vs 817 texts)
+SELFTEST OK

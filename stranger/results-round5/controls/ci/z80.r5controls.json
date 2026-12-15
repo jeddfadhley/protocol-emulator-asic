@@ -1,0 +1,255 @@
+{
+ "decoder": "z80",
+ "protocol": "z80-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uio3 inverted on clocks 1083-1151 (around the uio1 edges at 1110 and 1124)",
+   "limits": [
+    "message 5 cycle 0 (M1): /RD falls at 1083; must follow the clock edge at 1165 by 0..95 ns"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "expected": 13,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uio3 edge at clock 1187 moved 22 clocks later (past the next two uio1 edges)",
+   "limits": [
+    "message 5 cycle 0 (M1): /RD rises at 1209; must follow the clock edge at 1186 by 0..85 ns"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "expected": 13,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uio1 held at 1 from clock 1306 to the end (66 edges removed or merged)",
+   "limits": [
+    "message 6 cycle 0 (M1): /MREQ never goes low"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 6,
+    "expected": 13,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 6,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 6,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 7 of 14, value [4, 0]: 'MR' -> 'IR'",
+   "expected_changed": false,
+   "limits": [
+    "message 7 cycle 4 (IR): /RD falls at 1698; must follow the clock edge at 1886 by 0..85 ns"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "expected": 13,
+    "same_texts": true,
+    "warnings": 0,
+    "decoder_verdict": "PASS"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 7 of 14 removed",
+   "expected_changed": true,
+   "limits": [
+    "message 7 cycle 1 (MR): /MREQ rises at 1579; must follow the clock edge at 1585 by 0..85 ns"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "z80bus.pasm:54 `nop             side 1 [6]`: 6 -> 7",
+   "judge": "z80-r5: PASS  (4530 clocks, decoder z80)",
+   "seconds": 0.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 13,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (206 changes); timing only: largest change of one interval 1 clocks (4% of that interval)",
+    "max_rel": 0.03571428571428571
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "z80bus.pasm:94 `set pins, 0x1F  side 0 [3]`: 3 -> 4",
+   "judge": "z80-r5: PASS  (4506 clocks, decoder z80)",
+   "seconds": 0.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 13,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (206 changes); timing only: largest change of one interval 1 clocks (14% of that interval)",
+    "max_rel": 0.14285714285714285
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "z80bus.pasm:68 `set pins, 0x1F  side 0 [2]`: 0 -> 1",
+   "judge": "z80-r5: FAIL  (4506 clocks, decoder z80)  [scenario raised AssertionError('round 5: CLK high 60 ns at 1110 (min 110, PS0178 #2); CLK high 60 ns at 1152 (min 110, PS0178 #2); CLK high 60 ns at 1768 (mi",
+   "seconds": 0.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "z80bus.pasm:74-75 swapped: `nop             side 1` / `set pins, 0x13  side 1 [5]`",
+   "judge": "z80-r5: PASS  (4506 clocks, decoder z80)",
+   "seconds": 0.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 13,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (206 changes); timing only: largest change of one interval 1 clocks (7% of that interval)",
+    "max_rel": 0.07142857142857142
+   }
+  }
+ ],
+ "judge_s": 0.3,
+ "judge_line": "z80-r5: PASS  (4506 clocks, decoder z80)",
+ "judge_export_verdict": "PASS",
+ "expected": 13,
+ "messages": 14,
+ "samples": 4506,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 13,
+   "expected": 13,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 13,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 1,
+ "pasm_files": [
+  "z80bus.pasm"
+ ],
+ "wall_s": 1.6
+}

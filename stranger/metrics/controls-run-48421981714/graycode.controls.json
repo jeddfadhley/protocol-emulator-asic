@@ -1,0 +1,160 @@
+{
+ "protocol": "graycode",
+ "round": "round3",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo1 inverted for T = 200 clocks at clock 7461 (inside a 600-clock run)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 64,
+    "expected": 64,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 37
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 64,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo1 edge at clock 7261 moved 401 clocks later (past the next two uo0 edges)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 65,
+    "expected": 64,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 36
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 65,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo0 held at 0 from clock 5861 to the end (21 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 62,
+    "expected": 64,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 30
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 62,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "gray_tx.pasm:36 `set pins, 14  [HOLD]`: 14 -> 15",
+   "judge": "graycode: FAIL  (13615 clocks, decoder graycode)",
+   "seconds": 0.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 62,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "gray_tx.pasm:40 `set pins, 11  [HOLD]`: 11 -> 12",
+   "judge": "graycode: FAIL  (13615 clocks, decoder graycode)",
+   "seconds": 0.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 64,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "gray_tx.pasm:14 `set pins, 0   [HOLD]`: 0 -> 1",
+   "judge": "graycode: FAIL  (13615 clocks, decoder graycode)",
+   "seconds": 0.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 65,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "gray_tx.pasm:33-34 swapped: `jmp main` / `set pins, 15  [HOLD]`",
+   "judge": "graycode: FAIL  (13894 clocks, decoder graycode)",
+   "seconds": 0.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 64,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 0.3,
+ "expected": 64,
+ "decoder": "graycode",
+ "judge_export_verdict": "PASS",
+ "samples": 13615,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 64,
+   "expected": 64,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 64,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 1.9
+}

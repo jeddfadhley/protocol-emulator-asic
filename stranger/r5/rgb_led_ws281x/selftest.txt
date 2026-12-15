@@ -1,0 +1,36 @@
+ok   broken controls: 6 defined (need >= 2)
+ok   TASK.md one page: 63 lines, 3464 characters (at most 70, 5200)
+ok   selftest-1 messages: 12 messages, 403 expected texts, payload bits [1416, 1176, 24, 1296, 1536, 240]...
+ok   selftest-2 messages: 12 messages, 392 expected texts, payload bits [1320, 24, 768, 1176, 840, 72]...
+ok   selftest-3 messages: 12 messages, 334 expected texts, payload bits [1368, 48, 48, 504, 1104, 24]...
+ok   selftest-1 good length: 648336 clocks (MAX_CLOCKS 5000000)
+ok   selftest-1 good (must PASS): 403 texts match, limits met
+ok   selftest-1 broken lsb_first (must FAIL): texts differ at #0: got ['#87adba', '#2808d5'], want ['#e1b55d', '#1410ab'] (403 vs 403 texts)
+ok   selftest-1 broken pixel_stall (must FAIL): texts differ at #0: got ['#e1b55c', '#1410aa'], want ['#e1b55d', '#1410ab'] (403 vs 403 texts)
+ok   selftest-1 broken rgb_order (must FAIL): texts differ at #0: got ['#b5e15d', '#1014ab'], want ['#e1b55d', '#1410ab'] (403 vs 403 texts)
+ok   selftest-1 broken short_reset (must FAIL): texts differ at #58: got ['#7f55fe', '#f08348'], want ['#7f55ff', '#f08348'] (403 vs 403 texts)
+ok   selftest-1 broken t0h_long (must FAIL): limits: frame #0 bit 1: T0H 600 ns, spec 250..550 ns ('Data transfer time'); frame #0 bit 4: T0H 600 ns, spec 250..550 ns ('Data transfer time'); frame #0 bit 6: T0H 600 ns, spec 250..550 ns ('Data transfer time')
+ok   selftest-1 broken ws2811_slow (must FAIL): texts differ at #0: got ['#000000', '#000000'], want ['#e1b55d', '#1410ab'] (403 vs 403 texts)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['#e1b55d', '#1410ab'] (0 vs 403 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['#e1b55d', '#1410ab'], want ['#fe7f01', '#555580'] (403 vs 392 texts)
+ok   selftest-2 good length: 631704 clocks (MAX_CLOCKS 5000000)
+ok   selftest-2 good (must PASS): 392 texts match, limits met
+ok   selftest-2 broken lsb_first (must FAIL): texts differ at #0: got ['#7ffe80', '#aaaa01'], want ['#fe7f01', '#555580'] (392 vs 392 texts)
+ok   selftest-2 broken pixel_stall (must FAIL): texts differ at #0: got ['#fe7f00', '#555580'], want ['#fe7f01', '#555580'] (392 vs 392 texts)
+ok   selftest-2 broken rgb_order (must FAIL): texts differ at #0: got ['#7ffe01', '#555580'], want ['#fe7f01', '#555580'] (392 vs 392 texts)
+ok   selftest-2 broken short_reset (must FAIL): texts differ at #55: got ['#fffffe', '#7ffeff'], want ['#ffffff', '#7ffeff'] (392 vs 392 texts)
+ok   selftest-2 broken t0h_long (must FAIL): limits: frame #0 bit 0: T0H 600 ns, spec 250..550 ns ('Data transfer time'); frame #0 bit 15: T0H 600 ns, spec 250..550 ns ('Data transfer time'); frame #0 bit 16: T0H 600 ns, spec 250..550 ns ('Data transfer time')
+ok   selftest-2 broken ws2811_slow (must FAIL): texts differ at #0: got ['#000000', '#000000'], want ['#fe7f01', '#555580'] (392 vs 392 texts)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['#fe7f01', '#555580'] (0 vs 392 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['#fe7f01', '#555580'], want ['#e1b55d', '#1410ab'] (392 vs 403 texts)
+ok   selftest-3 good length: 544008 clocks (MAX_CLOCKS 5000000)
+ok   selftest-3 good (must PASS): 334 texts match, limits met
+ok   selftest-3 broken lsb_first (must FAIL): texts differ at #0: got ['#ee357a', '#6b223b'], want ['#77ac5e', '#d644dc'] (334 vs 334 texts)
+ok   selftest-3 broken pixel_stall (must FAIL): texts differ at #4: got ['#52673a', '#fe0000'], want ['#52673b', '#fe0001'] (334 vs 334 texts)
+ok   selftest-3 broken rgb_order (must FAIL): texts differ at #0: got ['#ac775e', '#44d6dc'], want ['#77ac5e', '#d644dc'] (334 vs 334 texts)
+ok   selftest-3 broken short_reset (must FAIL): texts differ at #127: got ['#01fe54', '#fffffe'], want ['#01fe55', '#ffffff'] (334 vs 334 texts)
+ok   selftest-3 broken t0h_long (must FAIL): limits: frame #0 bit 1: T0H 600 ns, spec 250..550 ns ('Data transfer time'); frame #0 bit 3: T0H 600 ns, spec 250..550 ns ('Data transfer time'); frame #0 bit 6: T0H 600 ns, spec 250..550 ns ('Data transfer time')
+ok   selftest-3 broken ws2811_slow (must FAIL): texts differ at #0: got ['#000000', '#000000'], want ['#77ac5e', '#d644dc'] (334 vs 334 texts)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['#77ac5e', '#d644dc'] (0 vs 334 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['#77ac5e', '#d644dc'], want ['#e1b55d', '#1410ab'] (334 vs 403 texts)
+SELFTEST OK

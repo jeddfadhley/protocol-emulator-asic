@@ -35,4 +35,15 @@ for (const ex of PL.EXAMPLES) {
   }
   out[ex.id] = r;
 }
+// the UART example under the dividers a visitor may type (53 = 115,200 baud):
+// run length and decoder follow the live settings (review 14 Dec)
+const uart = PL.EXAMPLES.find((e) => e.id === "uart");
+out.uartDivs = [0, 3, 53].map((div) => {
+  const inputs = { text: "Hi" };
+  const cfgs = uart.engines.map((e) => Object.assign({}, e.cfg, { clkdiv: div }));
+  const s = new PL.Session(uart, uart.engines.map((e) => DATA.programs[e.prog]), cfgs, inputs);
+  s.run(uart.clocks(inputs, cfgs));
+  const d = uart.decode(s);
+  return { div, text: d.text.value, marks: d.marks.map((m) => m.label).join("") };
+});
 console.log(JSON.stringify(out));

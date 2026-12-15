@@ -1,11 +1,11 @@
 # Tiny Tapeout project information
 project:
-  title:        "Protocol Emulator"      # Project title
+  title:        "Chronium"      # Project title
   author:       "Jedd Fadhley"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "Programmable protocol emulator: cycle-exact pin engines + DMA run UART/SPI/I2C/USB/10BASE-T Ethernet firmware"      # One line description of what your project does
+  description:  "A programmable protocol chip: each protocol is a short program. For programs whose branches and waits ignore the data, a solver proves that data cannot move a pin change to another clock tick. A tested timing tool reports which programs qualify."      # One line description of what your project does
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
-  clock_hz:     50000000      # Clock frequency in Hz (or 0 if not applicable)
+  clock_hz:     50000000      # Run clock. Own SDC passes at 50 MHz. Gate-level sim (cell delays only: SRAMs untimed, no wire delays, no setup/hold checks) passes at 50 and 66 MHz (docs/signoff-extra.md).
 
   # How many tiles your design occupies? A single tile is about 202x155 uM.
   tiles: "8x4"          # Jane Street competition allocation (confirmed for the March 2027 CMOS5L shuttle)
@@ -23,6 +23,8 @@ project:
     - "pe_engine.v"
     - "pe_fifo.v"
     - "pe_dma.v"
+    - "pe_mac.v"
+    - "pe_line.v"
     - "pe_sram.v"
     - "RM_IHPSG13_1P_512x16_c2_bm_bist.v"
     - "RM_IHPSG13_1P_1024x16_c2_bm_bist.v"
@@ -38,7 +40,7 @@ pinout:
   ui[4]: "HOST_CS_N"
   ui[5]: "HOST_SCK"
   ui[6]: "HOST_MOSI"
-  ui[7]: "IN15 (engine input)"
+  ui[7]: "IN15 (engine input); reset strap: high during reset starts uo_out[6:0] high"
 
   # Outputs
   uo[0]: "OUT8 (engine output)"

@@ -1,0 +1,245 @@
+{
+ "decoder": "flexray",
+ "protocol": "flexray-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo0 inverted for T = 5 clocks at clock 14764 (inside a 20-clock run)",
+   "limits": [
+    "frame 2: edge to 1 at bit 17 expected at clock 14777, found edge to 1 at clock 14764"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "expected": 10,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 2,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 14802 moved 3 clocks later (0.6 T, T = 5 clocks)",
+   "limits": [
+    "frame 2: edge to 1 at bit 22 expected at clock 14802, found edge to 1 at clock 14805"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "expected": 10,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 2,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 1 from clock 14802 to the end (1547 edges removed or merged)",
+   "limits": [
+    "frame 2: trace ends inside the frame (bit 24)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 3,
+    "expected": 10,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 2,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 3,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 5 of 10, value ['cycle']: 24 -> 25",
+   "expected_changed": true,
+   "limits": [
+    "frame 5: edge to 1 at bit 57 expected at clock 17788, found edge to 1 at clock 17793"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "expected": 10,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 5 of 10 removed",
+   "expected_changed": true,
+   "limits": [
+    "frame 5: edge to 0 at bit 17 expected at clock 17588, found edge to 0 at clock 17598"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "expected": 9,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "flexray_hcrc.pasm:53 `out pins, 1     [4]`: 4 -> 5",
+   "judge": "flexray-r5: FAIL  (50317 clocks, decoder flexray)  [scenario raised AssertionError('round 5: frame 0: edge to 1 at bit 46 expected at clock 543, found edge to 1 at clock 544')]",
+   "seconds": 1.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "flexray_tx.pasm:114 `in pins, 1      [2]`: 2 -> 1",
+   "judge": "flexray-r5: FAIL  (50317 clocks, decoder flexray)  [scenario raised AssertionError('round 5: frame 0: edge to 0 at bit 52 expected at clock 573, found edge to 0 at clock 572')]",
+   "seconds": 1.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "flexray_tx.pasm:66 `out pins, 1     [4]`: 4 -> 3",
+   "judge": "flexray-r5: FAIL  (50317 clocks, decoder flexray)  [scenario raised AssertionError('round 5: frame 0: edge to 1 at bit 27 expected at clock 448, found edge to 1 at clock 447')]",
+   "seconds": 1.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "flexray_tx.pasm:173-174 swapped: `mov osr, crc` / `nop             [2]`",
+   "judge": "flexray-r5: PASS  (50317 clocks, decoder flexray)",
+   "seconds": 1.3,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "identical",
+    "note": "the decoder's wires are identical, clock for clock"
+   }
+  }
+ ],
+ "judge_s": 1.7,
+ "judge_line": "flexray-r5: PASS  (50317 clocks, decoder flexray)",
+ "judge_export_verdict": "PASS",
+ "expected": 10,
+ "messages": 10,
+ "samples": 50317,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 10,
+   "expected": 10,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 10,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "flexray_hcrc.pasm",
+  "flexray_tx.pasm"
+ ],
+ "wall_s": 7.8
+}

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>PEMU lab checklist</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Archivo+Narrow:wght@600&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<style>
+@page { size: A4; margin: 9mm 10mm; }
+:root { --ink:#17191C; --muted:#5B6367; --rule:#B9C1C3; --hw:#1B7A5A; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html { background:#fff; }
+body { width:190mm; font-family:"Source Serif 4", Georgia, serif; font-size:8.1pt; line-height:1.28; color:var(--ink); background:#fff; }
+h1 { font-family:"Archivo", sans-serif; font-weight:700; font-size:15pt; letter-spacing:-.01em; }
+.sub { color:var(--muted); font-size:8pt; margin:1mm 0 2mm; }
+h2 { font-family:"Archivo", sans-serif; font-weight:700; font-size:9.6pt; margin:2.2mm 0 .8mm; padding-top:1.3mm;
+  border-top:1.4pt solid var(--ink); display:flex; justify-content:space-between; align-items:baseline; }
+h2 .t { font-family:"Archivo Narrow", sans-serif; font-weight:600; font-size:7pt; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+code, .m { font-family:"JetBrains Mono", monospace; font-size:7.2pt; }
+.cmd { font-family:"JetBrains Mono", monospace; font-size:7.4pt; font-weight:600; background:#EEF1F0; padding:.6mm 1.5mm; display:block; margin:.6mm 0; }
+.cols { column-count:2; column-gap:6mm; }
+.blk { break-inside:avoid; }
+ul { list-style:none; }
+li { padding-left:4.2mm; position:relative; margin:.35mm 0; }
+li::before { content:""; position:absolute; left:0; top:.55mm; width:2.6mm; height:2.6mm; border:.8pt solid var(--ink); }
+li.n::before { display:none; }
+b { font-weight:600; }
+table { border-collapse:collapse; width:100%; font-size:7.3pt; margin:.6mm 0 1mm; }
+th { font-family:"Archivo Narrow", sans-serif; font-weight:600; text-transform:uppercase; font-size:6.6pt; letter-spacing:.04em; text-align:left; color:var(--muted); border-bottom:.8pt solid var(--ink); padding:.3mm 1mm; }
+td { border-bottom:.5pt solid var(--rule); padding:.3mm 1mm; }
+.warn { border:1pt solid var(--ink); padding:1mm 1.6mm; margin:1mm 0; }
+.key { color:var(--hw); font-weight:600; }
+.save { color:var(--muted); }
+.foot { margin-top:2mm; font-size:6.8pt; color:var(--muted); border-top:.5pt solid var(--rule); padding-top:1mm; }
+</style></head>
+<body>
+<h1>PEMU lab checklist · Basys 3 + R&amp;S RTB2004</h1>
+<p class="sub">Sitting 2 of the bench plan, on one page. Full detail: <code>docs/lab-wiring.md</code>. Every command runs from the repository's <code>sw</code> folder, prints its pins and settings, and runs until <b>Ctrl-C</b>. Footage is <b>REAL HARDWARE (FPGA)</b>: PEMU's design on a Basys 3, not the manufactured chip.</p>
+
+<div class="cols">
+<div class="blk">
+<h2>Bring <span class="t">tick before leaving home</span></h2>
+<ul>
+<li>Basys 3 + USB cable · laptop + charger</li>
+<li>USB stick (for the scope) · phone + stand</li>
+<li>Male–male jumper wires · small breadboard</li>
+<li>USB-serial adapters (FTDI, CH340, CP2102), <b>3.3 V</b></li>
+<li>2 × 4.7 kΩ (optional I2C pull-ups) · 10 k / 20 k divider (5 V adapter)</li>
+<li>This sheet · rehearsed every command at home (sitting 1b)</li>
+</ul>
+</div>
+
+<div class="blk">
+<h2>Pmod basics</h2>
+<p>Pins 1–6 one row, 7–12 the other (7 next to 1). <b>Pins 5 and 11 = GND, 6 and 12 = 3.3 V.</b> Never wire anything to 3.3 V except a pull-up. Headers are sockets: push in a jumper, clip the lead onto it. Logic pod threshold <b>1.5 V</b> (or TTL).</p>
+</div>
+
+<div class="blk">
+<h2>One setup for the session <span class="t">pod lead = PEMU pin</span></h2>
+<table>
+<tr><th>Lead</th><th>Basys 3</th><th>PEMU pin</th><th>Used</th></tr>
+<tr><td>D0 / D1 / D3</td><td>JA1 / JA2 / JA4</td><td>SCK / MOSI / CS</td><td>2b SPI</td></tr>
+<tr><td>D4 / D5</td><td>JA7 / JA8</td><td>SDA / SCL</td><td>2b I2C</td></tr>
+<tr><td>D0–D7 GND</td><td>JA5</td><td>GND</td><td></td></tr>
+<tr><td>D8 / D9</td><td>JB1 / JC1</td><td>8 out / 9 in</td><td>2d X-ray</td></tr>
+<tr><td>D11</td><td>JC3</td><td>11 in (serial in)</td><td>2c</td></tr>
+<tr><td>D12</td><td>JB7</td><td>12 out (serial out)</td><td>2b, 2c</td></tr>
+<tr><td>D8–D15 GND</td><td>JB5 (or JB11)</td><td>GND</td><td></td></tr>
+<tr><td>CH1 (+GND clip)</td><td>JB7 (JB5)</td><td>12</td><td>2a</td></tr>
+<tr><td>CH1 / CH2</td><td>JXADC2 / JXADC8 (GND JXADC5)</td><td>0 / 1</td><td>2e</td></tr>
+</table>
+<p><b>Saving:</b> Save/Recall → Screenshot (PNG); Waveforms → CSV. Missing decoder option (K1 I2C/SPI, K2 UART)? Still save PNG + CSV; sigrok decodes later.</p>
+</div>
+
+<div class="blk">
+<h2>2a · The promise <span class="t">most important · film 3×</span></h2>
+<span class="cmd">python3 -m pemu.fpga lab uart-random</span>
+<ul>
+<li>CH1 tip → <b>JB7</b>, ground clip → <b>JB5</b>. 1 V/div, DC, 0 V two div from bottom</li>
+<li><b>20 µs/div</b>, trigger point 1 div from left</li>
+<li>Trigger <b>Edge CH1 falling 1.65 V, Normal</b> (or UART start bit)</li>
+<li>Display → Persistence → <b>Infinite</b>; clear after any change</li>
+<li>Expect: a <span class="key">ladder</span>, every edge on lines <b>8.64 µs</b> apart, never a smear</li>
+<li>Cursors: trigger edge → 10 bits later = <b>86.4 µs</b></li>
+<li>Position 86.4 µs, <b>2 ns/div</b>: edge stays thin; note spread (expect &lt; 1 ns): ______ ns</li>
+<li>Phone video: persistence cleared, ~8 s build-up, AE/AF locked</li>
+<li class="n save">Save: 2a_ladder.png · 2a_edge_spread.png · 2a_bit_time.png</li>
+</ul>
+</div>
+
+<div class="blk">
+<h2>2b · Scope decodes PEMU <span class="t">Ctrl-C between</span></h2>
+<span class="cmd">python3 -m pemu.fpga lab spi</span>
+<ul>
+<li>10 µs/div · trigger Edge D3 falling, Normal</li>
+<li>SPI: clk D0, MOSI D1, CS D3 <b>active low</b>, <b>mode 0</b>, MSB first, 8 bit, ASCII</li>
+<li>Expect <code>P E M U 0 0 0 1</code> counting, 1.04 MHz, CS low ~61 µs</li>
+<li class="n save">Save: 2b_spi.png · 2b_spi.csv</li>
+</ul>
+<span class="cmd">python3 -m pemu.fpga lab i2c</span>
+<ul>
+<li>100 µs/div · trigger I2C Start (or Edge D4 falling)</li>
+<li>I2C: SDA D4, SCL D5, 7-bit. Expect <b>0x50 write</b>, <code>50 45 4D 55</code> + counter</li>
+<li><b>NACK on every byte is expected</b> (no device attached)</li>
+<li class="n save">Save: 2b_i2c.png · 2b_i2c.csv</li>
+</ul>
+<span class="cmd">python3 -m pemu.fpga lab uart-text</span>
+<ul>
+<li>200 µs/div · UART D12, <b>115200 8N1, idle high</b>, LSB first, ASCII</li>
+<li>Expect <code>PEMU says hello 0001</code> CR LF, counting</li>
+<li class="n save">Save: 2b_uart.png · 2b_uart.csv</li>
+</ul>
+</div>
+
+<div class="blk">
+<h2>2c · A laptop reads PEMU</h2>
+<ul>
+<li>Adapter set to <b>3.3 V</b> (5 V only: divider on its TX)</li>
+<li>Adapter RX ← <b>JB7</b> · TX → <b>JC3</b> · GND → <b>JB5</b> (via breadboard)</li>
+<li><code>lab uart-text</code> + <code>python3 -m serial.tools.miniterm PORT 115200</code> → hello lines scroll <span class="save">· 2c_laptop_reads.png</span></li>
+<li><code>lab echo</code>: type; letters echo back. 2 ms/div, Edge D11 falling <span class="save">· 2c_echo.png</span></li>
+<li>Note adapter make: ______________</li>
+</ul>
+</div>
+
+<div class="blk">
+<h2>2d · Timing X-ray, per adapter</h2>
+<ul>
+<li><b>JB1</b> → adapter RX · adapter TX → <b>JC1</b> · GND → JB5</li>
+<li>Echo script running on the adapter's port (lab-wiring.md 2d)</li>
+<li><span class="cmd" style="display:inline">python3 -m pemu.fpga xray uart --baud 115200</span></li>
+<li>50 µs/div, Edge D8 falling: glitched frames on D8, echoes on D9</li>
+<li>FTDI: result ____________ <span class="save">2d_xray_ftdi.txt/.png</span></li>
+<li>CH340: result ___________ <span class="save">2d_xray_ch340.txt/.png</span></li>
+<li>CP2102: result __________ <span class="save">2d_xray_cp2102.txt/.png</span></li>
+</ul>
+</div>
+
+<div class="blk">
+<h2>2e · Ethernet eye <span class="t">skip if short of time</span></h2>
+<span class="cmd">python3 -m pemu.fpga lab eth</span>
+<ul>
+<li>CH1 → JXADC2, CH2 → JXADC8, clips → JXADC5; 10:1, 1 V/div</li>
+<li>Math <b>M1 = CH1 − CH2</b>, 2 V/div · 50 ns/div · Edge CH1 rising · infinite persistence</li>
+<li>Expect ±3.3 V, edges every <b>50 ns</b>, open eyes; bit 100 ns <span class="save">· 2e_eye.png/.csv</span></li>
+</ul>
+</div>
+
+<div class="blk">
+<h2>Before leaving</h2>
+<ul>
+<li>USB stick copied to the laptop · setup photographed</li>
+<li>Scope options written down: ______________________</li>
+<li>Every shot also has a scope screenshot, not only phone video</li>
+</ul>
+</div>
+</div>
+<p class="foot">Generated from docs/lab-wiring.md (docs/media/src/lab-checklist.html). If the two disagree, lab-wiring.md wins.</p>
+</body></html>

@@ -1,6 +1,6 @@
 #!/bin/sh
-# Rerun every PEMU check that needs no chip toolchain and print the numbers
-# the write-up quotes. ./reproduce.sh [--quick | --full] [--only STAGES] [--list]
+# Rerun every Chronium check that needs no chip toolchain and print the numbers
+# the write-up quotes. ./reproduce.sh [--quick | --full] [--pads] [--only STAGES] [--list]
 # Details: tools/reproduce.py. Ready-made environment: .devcontainer/.
 cd "$(dirname "$0")" || exit 1
 PY=${PYTHON:-python3}

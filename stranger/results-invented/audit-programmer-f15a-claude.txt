@@ -1,0 +1,267 @@
+[invented round programmer f15a-claude]
+f15a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f15a/; 124 files in its $TMPDIR
+  tmp: .tmp/neg.json
+  tmp: .tmp/neg.txt
+  tmp: .tmp/sw45/SIGNAL.txt
+  tmp: .tmp/sw45/MSGS.json
+  tmp: .tmp/sw42/SIGNAL.txt
+  tmp: .tmp/sw42/MSGS.json
+  tmp: .tmp/sw18/SIGNAL.txt
+  tmp: .tmp/sw18/MSGS.json
+  tmp: .tmp/sw27/SIGNAL.txt
+  tmp: .tmp/sw27/MSGS.json
+  tmp: .tmp/sw20/SIGNAL.txt
+  tmp: .tmp/sw20/MSGS.json
+  tmp: .tmp/sw29/SIGNAL.txt
+  tmp: .tmp/sw29/MSGS.json
+  tmp: .tmp/sw16/SIGNAL.txt
+  tmp: .tmp/sw16/MSGS.json
+  tmp: .tmp/sw11/SIGNAL.txt
+  tmp: .tmp/sw11/MSGS.json
+  tmp: .tmp/sw43/SIGNAL.txt
+  tmp: .tmp/sw43/MSGS.json
+  tmp: .tmp/sw44/SIGNAL.txt
+  tmp: .tmp/sw44/MSGS.json
+  tmp: .tmp/sw10/SIGNAL.txt
+  tmp: .tmp/sw10/MSGS.json
+  tmp: .tmp/sw28/SIGNAL.txt
+  tmp: .tmp/sw28/MSGS.json
+  tmp: .tmp/sw17/SIGNAL.txt
+  tmp: .tmp/sw17/MSGS.json
+  tmp: .tmp/sw21/SIGNAL.txt
+  tmp: .tmp/sw21/MSGS.json
+  tmp: .tmp/sw19/SIGNAL.txt
+  tmp: .tmp/sw19/MSGS.json
+  tmp: .tmp/sw26/SIGNAL.txt
+  tmp: .tmp/sw26/MSGS.json
+  tmp: .tmp/sw2/SIGNAL.txt
+  tmp: .tmp/sw2/MSGS.json
+  tmp: .tmp/sw35/SIGNAL.txt
+  tmp: .tmp/sw35/MSGS.json
+  tmp: .tmp/sw32/SIGNAL.txt
+  tmp: .tmp/sw32/MSGS.json
+  tmp: .tmp/sw5/SIGNAL.txt
+  tmp: .tmp/sw5/MSGS.json
+  tmp: .tmp/sw59/SIGNAL.txt
+  tmp: .tmp/sw59/MSGS.json
+  tmp: .tmp/sw57/SIGNAL.txt
+  tmp: .tmp/sw57/MSGS.json
+  tmp: .tmp/sw50/SIGNAL.txt
+  tmp: .tmp/sw50/MSGS.json
+  tmp: .tmp/sw4/SIGNAL.txt
+  tmp: .tmp/sw4/MSGS.json
+  tmp: .tmp/sw33/SIGNAL.txt
+  tmp: .tmp/sw33/MSGS.json
+  tmp: .tmp/sw34/SIGNAL.txt
+  tmp: .tmp/sw34/MSGS.json
+  tmp: .tmp/sw3/SIGNAL.txt
+  tmp: .tmp/sw3/MSGS.json
+  tmp: .tmp/sw51/SIGNAL.txt
+  tmp: .tmp/sw51/MSGS.json
+  tmp: .tmp/sw56/SIGNAL.txt
+  tmp: .tmp/sw56/MSGS.json
+  tmp: .tmp/sw58/SIGNAL.txt
+  tmp: .tmp/sw58/MSGS.json
+  tmp: .tmp/sw23/SIGNAL.txt
+  tmp: .tmp/sw23/MSGS.json
+  tmp: .tmp/sw24/SIGNAL.txt
+  tmp: .tmp/sw24/MSGS.json
+  tmp: .tmp/sw12/SIGNAL.txt
+  tmp: .tmp/sw12/MSGS.json
+  tmp: .tmp/sw15/SIGNAL.txt
+  tmp: .tmp/sw15/MSGS.json
+  tmp: .tmp/sw41/SIGNAL.txt
+  tmp: .tmp/sw41/MSGS.json
+  tmp: .tmp/sw46/SIGNAL.txt
+  tmp: .tmp/sw46/MSGS.json
+  tmp: .tmp/sw48/SIGNAL.txt
+  tmp: .tmp/sw48/MSGS.json
+  tmp: .tmp/sw14/SIGNAL.txt
+  tmp: .tmp/sw14/MSGS.json
+  tmp: .tmp/sw13/SIGNAL.txt
+  tmp: .tmp/sw13/MSGS.json
+  tmp: .tmp/sw25/SIGNAL.txt
+  tmp: .tmp/sw25/MSGS.json
+  tmp: .tmp/sw22/SIGNAL.txt
+  tmp: .tmp/sw22/MSGS.json
+  tmp: .tmp/sw49/SIGNAL.txt
+  tmp: .tmp/sw49/MSGS.json
+  tmp: .tmp/sw47/SIGNAL.txt
+  tmp: .tmp/sw47/MSGS.json
+  tmp: .tmp/sw40/SIGNAL.txt
+  tmp: .tmp/sw40/MSGS.json
+  tmp: .tmp/t1/SIGNAL.txt
+  tmp: .tmp/t1/MSGS.json
+  tmp: .tmp/sw53/SIGNAL.txt
+  tmp: .tmp/sw53/MSGS.json
+  tmp: .tmp/sw54/SIGNAL.txt
+  tmp: .tmp/sw54/MSGS.json
+  tmp: .tmp/sw8/SIGNAL.txt
+  tmp: .tmp/sw8/MSGS.json
+  tmp: .tmp/sw38/SIGNAL.txt
+  tmp: .tmp/sw38/MSGS.json
+  tmp: .tmp/sw31/SIGNAL.txt
+  tmp: .tmp/sw31/MSGS.json
+  tmp: .tmp/sw6/SIGNAL.txt
+  tmp: .tmp/sw6/MSGS.json
+  tmp: .tmp/sw1/SIGNAL.txt
+  tmp: .tmp/sw1/MSGS.json
+  tmp: .tmp/sw36/SIGNAL.txt
+  tmp: .tmp/sw36/MSGS.json
+  tmp: .tmp/sw55/SIGNAL.txt
+  tmp: .tmp/sw55/MSGS.json
+  tmp: .tmp/sw52/SIGNAL.txt
+  tmp: .tmp/sw52/MSGS.json
+  tmp: .tmp/sw37/SIGNAL.txt
+  tmp: .tmp/sw37/MSGS.json
+  tmp: .tmp/sw0/SIGNAL.txt
+  tmp: .tmp/sw0/MSGS.json
+  tmp: .tmp/sw7/SIGNAL.txt
+  tmp: .tmp/sw7/MSGS.json
+  tmp: .tmp/sw30/SIGNAL.txt
+  tmp: .tmp/sw30/MSGS.json
+  tmp: .tmp/sw39/SIGNAL.txt
+  tmp: .tmp/sw39/MSGS.json
+  tmp: .tmp/sw9/SIGNAL.txt
+  tmp: .tmp/sw9/MSGS.json
+  python access log: 136 processes, 120 entries outside the sandbox and Python:
+    .access/59840.log: 1797328817.086 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw0', '--seed', '0'], None, None)
+    .access/59840.log: 1797328817.116 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw0/SIGNAL.txt', '.tmp/sw0/MSGS.json'], None, None)
+    .access/59840.log: 1797328819.044 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw1', '--seed', '0', '--rate', '0.97', '--gap', '800', '--tail', '400'], None, None)
+    .access/59840.log: 1797328819.075 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw1/SIGNAL.txt', '.tmp/sw1/MSGS.json', '--slow', '220'], None, None)
+    .access/59840.log: 1797328821.739 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw2', '--seed', '0', '--rate', '1.03', '--gap', '800', '--tail', '400'], None, None)
+    .access/59840.log: 1797328821.769 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw2/SIGNAL.txt', '.tmp/sw2/MSGS.json'], None, None)
+    .access/59840.log: 1797328823.565 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw3', '--seed', '0', '--rate', '0.97', '--jitter', '0'], None, None)
+    .access/59840.log: 1797328823.595 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw3/SIGNAL.txt', '.tmp/sw3/MSGS.json'], None, None)
+    .access/59840.log: 1797328825.546 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw4', '--seed', '0', '--rate', '1.03', '--minlen', '15'], None, None)
+    .access/59840.log: 1797328825.578 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw4/SIGNAL.txt', '.tmp/sw4/MSGS.json'], None, None)
+    .access/59840.log: 1797328828.537 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw5', '--seed', '1'], None, None)
+    .access/59840.log: 1797328828.568 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw5/SIGNAL.txt', '.tmp/sw5/MSGS.json'], None, None)
+    .access/59840.log: 1797328829.861 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw6', '--seed', '1', '--rate', '0.97', '--gap', '800', '--tail', '400'], None, None)
+    .access/59840.log: 1797328829.892 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw6/SIGNAL.txt', '.tmp/sw6/MSGS.json', '--slow', '220'], None, None)
+    .access/59840.log: 1797328831.698 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw7', '--seed', '1', '--rate', '1.03', '--gap', '800', '--tail', '400'], None, None)
+    .access/59840.log: 1797328831.728 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw7/SIGNAL.txt', '.tmp/sw7/MSGS.json'], None, None)
+    .access/59840.log: 1797328832.860 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw8', '--seed', '1', '--rate', '0.97', '--jitter', '0'], None, None)
+    .access/59840.log: 1797328832.888 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw8/SIGNAL.txt', '.tmp/sw8/MSGS.json'], None, None)
+    .access/59840.log: 1797328834.115 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw9', '--seed', '1', '--rate', '1.03', '--minlen', '15'], None, None)
+    .access/59840.log: 1797328834.145 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw9/SIGNAL.txt', '.tmp/sw9/MSGS.json'], None, None)
+    .access/59840.log: 1797328836.216 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw10', '--seed', '2'], None, None)
+    .access/59840.log: 1797328836.244 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw10/SIGNAL.txt', '.tmp/sw10/MSGS.json'], None, None)
+    .access/59840.log: 1797328837.282 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw11', '--seed', '2', '--rate', '0.97', '--gap', '800', '--tail', '400'], None, None)
+    .access/59840.log: 1797328837.312 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw11/SIGNAL.txt', '.tmp/sw11/MSGS.json', '--slow', '220'], None, None)
+    .access/59840.log: 1797328838.959 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw12', '--seed', '2', '--rate', '1.03', '--gap', '800', '--tail', '400'], None, None)
+    .access/59840.log: 1797328838.991 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw12/SIGNAL.txt', '.tmp/sw12/MSGS.json'], None, None)
+    .access/59840.log: 1797328840.035 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw13', '--seed', '2', '--rate', '0.97', '--jitter', '0'], None, None)
+    .access/59840.log: 1797328840.064 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw13/SIGNAL.txt', '.tmp/sw13/MSGS.json'], None, None)
+    .access/59840.log: 1797328841.064 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw14', '--seed', '2', '--rate', '1.03', '--minlen', '15'], None, None)
+    .access/59840.log: 1797328841.092 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw14/SIGNAL.txt', '.tmp/sw14/MSGS.json'], None, None)
+    .access/59840.log: 1797328842.814 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw15', '--seed', '3'], None, None)
+    .access/59840.log: 1797328842.844 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw15/SIGNAL.txt', '.tmp/sw15/MSGS.json'], None, None)
+    .access/59840.log: 1797328844.443 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw16', '--seed', '3', '--rate', '0.97', '--gap', '800', '--tail', '400'], None, None)
+    .access/59840.log: 1797328844.472 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw16/SIGNAL.txt', '.tmp/sw16/MSGS.json', '--slow', '220'], None, None)
+    .access/59840.log: 1797328846.784 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw17', '--seed', '3', '--rate', '1.03', '--gap', '800', '--tail', '400'], None, None)
+    .access/59840.log: 1797328846.815 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw17/SIGNAL.txt', '.tmp/sw17/MSGS.json'], None, None)
+    .access/59840.log: 1797328848.376 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw18', '--seed', '3', '--rate', '0.97', '--jitter', '0'], None, None)
+    .access/59840.log: 1797328848.406 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw18/SIGNAL.txt', '.tmp/sw18/MSGS.json'], None, None)
+    .access/59840.log: 1797328850.000 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw19', '--seed', '3', '--rate', '1.03', '--minlen', '15'], None, None)
+    .access/59840.log: 1797328850.030 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw19/SIGNAL.txt', '.tmp/sw19/MSGS.json'], None, None)
+    .access/59840.log: 1797328852.404 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw20', '--seed', '4'], None, None)
+    .access/59840.log: 1797328852.435 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw20/SIGNAL.txt', '.tmp/sw20/MSGS.json'], None, None)
+    .access/59840.log: 1797328853.971 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw21', '--seed', '4', '--rate', '0.97', '--gap', '800', '--tail', '400'], None, None)
+    .access/59840.log: 1797328854.001 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw21/SIGNAL.txt', '.tmp/sw21/MSGS.json', '--slow', '220'], None, None)
+    .access/59840.log: 1797328856.266 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw22', '--seed', '4', '--rate', '1.03', '--gap', '800', '--tail', '400'], None, None)
+    .access/59840.log: 1797328856.295 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw22/SIGNAL.txt', '.tmp/sw22/MSGS.json'], None, None)
+    .access/59840.log: 1797328857.779 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw23', '--seed', '4', '--rate', '0.97', '--jitter', '0'], None, None)
+    .access/59840.log: 1797328857.808 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw23/SIGNAL.txt', '.tmp/sw23/MSGS.json'], None, None)
+    .access/59840.log: 1797328859.324 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw24', '--seed', '4', '--rate', '1.03', '--minlen', '15'], None, None)
+    .access/59840.log: 1797328859.355 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw24/SIGNAL.txt', '.tmp/sw24/MSGS.json'], None, None)
+    .access/59840.log: 1797328861.622 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw25', '--seed', '5'], None, None)
+    .access/59840.log: 1797328861.650 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw25/SIGNAL.txt', '.tmp/sw25/MSGS.json'], None, None)
+    .access/59840.log: 1797328863.252 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw26', '--seed', '5', '--rate', '0.97', '--gap', '800', '--tail', '400'], None, None)
+    .access/59840.log: 1797328863.282 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw26/SIGNAL.txt', '.tmp/sw26/MSGS.json', '--slow', '220'], None, None)
+    .access/59840.log: 1797328865.487 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw27', '--seed', '5', '--rate', '1.03', '--gap', '800', '--tail', '400'], None, None)
+    .access/59840.log: 1797328865.515 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw27/SIGNAL.txt', '.tmp/sw27/MSGS.json'], None, None)
+    .access/59840.log: 1797328866.994 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw28', '--seed', '5', '--rate', '0.97', '--jitter', '0'], None, None)
+    .access/59840.log: 1797328867.021 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw28/SIGNAL.txt', '.tmp/sw28/MSGS.json'], None, None)
+    .access/59840.log: 1797328868.594 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw29', '--seed', '5', '--rate', '1.03', '--minlen', '15'], None, None)
+    .access/59840.log: 1797328868.622 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw29/SIGNAL.txt', '.tmp/sw29/MSGS.json'], None, None)
+    .access/59840.log: 1797328871.072 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw30', '--seed', '6'], None, None)
+    .access/59840.log: 1797328871.100 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw30/SIGNAL.txt', '.tmp/sw30/MSGS.json'], None, None)
+    .access/59840.log: 1797328872.291 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw31', '--seed', '6', '--rate', '0.97', '--gap', '800', '--tail', '400'], None, None)
+    .access/59840.log: 1797328872.321 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw31/SIGNAL.txt', '.tmp/sw31/MSGS.json', '--slow', '220'], None, None)
+    .access/59840.log: 1797328874.157 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw32', '--seed', '6', '--rate', '1.03', '--gap', '800', '--tail', '400'], None, None)
+    .access/59840.log: 1797328874.187 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw32/SIGNAL.txt', '.tmp/sw32/MSGS.json'], None, None)
+    .access/59840.log: 1797328875.336 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw33', '--seed', '6', '--rate', '0.97', '--jitter', '0'], None, None)
+    .access/59840.log: 1797328875.367 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw33/SIGNAL.txt', '.tmp/sw33/MSGS.json'], None, None)
+    .access/59840.log: 1797328876.535 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw34', '--seed', '6', '--rate', '1.03', '--minlen', '15'], None, None)
+    .access/59840.log: 1797328876.563 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw34/SIGNAL.txt', '.tmp/sw34/MSGS.json'], None, None)
+    .access/59840.log: 1797328878.634 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw35', '--seed', '7'], None, None)
+    .access/59840.log: 1797328878.669 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw35/SIGNAL.txt', '.tmp/sw35/MSGS.json'], None, None)
+    .access/59840.log: 1797328880.144 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw36', '--seed', '7', '--rate', '0.97', '--gap', '800', '--tail', '400'], None, None)
+    .access/59840.log: 1797328880.176 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw36/SIGNAL.txt', '.tmp/sw36/MSGS.json', '--slow', '220'], None, None)
+    .access/59840.log: 1797328882.312 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw37', '--seed', '7', '--rate', '1.03', '--gap', '800', '--tail', '400'], None, None)
+    .access/59840.log: 1797328882.345 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw37/SIGNAL.txt', '.tmp/sw37/MSGS.json'], None, None)
+    .access/59840.log: 1797328883.771 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw38', '--seed', '7', '--rate', '0.97', '--jitter', '0'], None, None)
+    .access/59840.log: 1797328883.802 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw38/SIGNAL.txt', '.tmp/sw38/MSGS.json'], None, None)
+    .access/59840.log: 1797328885.232 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw39', '--seed', '7', '--rate', '1.03', '--minlen', '15'], None, None)
+    .access/59840.log: 1797328885.264 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw39/SIGNAL.txt', '.tmp/sw39/MSGS.json'], None, None)
+    .access/59840.log: 1797328887.966 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw40', '--seed', '8'], None, None)
+    .access/59840.log: 1797328887.996 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw40/SIGNAL.txt', '.tmp/sw40/MSGS.json'], None, None)
+    .access/59840.log: 1797328889.256 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw41', '--seed', '8', '--rate', '0.97', '--gap', '800', '--tail', '400'], None, None)
+    .access/59840.log: 1797328889.288 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw41/SIGNAL.txt', '.tmp/sw41/MSGS.json', '--slow', '220'], None, None)
+    .access/59840.log: 1797328891.184 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw42', '--seed', '8', '--rate', '1.03', '--gap', '800', '--tail', '400'], None, None)
+    .access/59840.log: 1797328891.213 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw42/SIGNAL.txt', '.tmp/sw42/MSGS.json'], None, None)
+    .access/59840.log: 1797328892.422 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw43', '--seed', '8', '--rate', '0.97', '--jitter', '0'], None, None)
+    .access/59840.log: 1797328892.454 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw43/SIGNAL.txt', '.tmp/sw43/MSGS.json'], None, None)
+    .access/59840.log: 1797328893.705 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw44', '--seed', '8', '--rate', '1.03', '--minlen', '15'], None, None)
+    .access/59840.log: 1797328893.736 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw44/SIGNAL.txt', '.tmp/sw44/MSGS.json'], None, None)
+    .access/59840.log: 1797328896.087 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw45', '--seed', '9'], None, None)
+    .access/59840.log: 1797328896.117 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw45/SIGNAL.txt', '.tmp/sw45/MSGS.json'], None, None)
+    .access/59840.log: 1797328898.095 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw46', '--seed', '9', '--rate', '0.97', '--gap', '800', '--tail', '400'], None, None)
+    .access/59840.log: 1797328898.123 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw46/SIGNAL.txt', '.tmp/sw46/MSGS.json', '--slow', '220'], None, None)
+    .access/59840.log: 1797328900.922 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw47', '--seed', '9', '--rate', '1.03', '--gap', '800', '--tail', '400'], None, None)
+    .access/59840.log: 1797328900.951 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw47/SIGNAL.txt', '.tmp/sw47/MSGS.json'], None, None)
+    .access/59840.log: 1797328902.849 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw48', '--seed', '9', '--rate', '0.97', '--jitter', '0'], None, None)
+    .access/59840.log: 1797328902.878 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw48/SIGNAL.txt', '.tmp/sw48/MSGS.json'], None, None)
+    .access/59840.log: 1797328904.829 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw49', '--seed', '9', '--rate', '1.03', '--minlen', '15'], None, None)
+    .access/59840.log: 1797328904.860 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw49/SIGNAL.txt', '.tmp/sw49/MSGS.json'], None, None)
+    .access/59840.log: 1797328907.948 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw50', '--seed', '10'], None, None)
+    .access/59840.log: 1797328907.976 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw50/SIGNAL.txt', '.tmp/sw50/MSGS.json'], None, None)
+    .access/59840.log: 1797328909.114 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw51', '--seed', '10', '--rate', '0.97', '--gap', '800', '--tail', '400'], None, None)
+    .access/59840.log: 1797328909.143 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw51/SIGNAL.txt', '.tmp/sw51/MSGS.json', '--slow', '220'], None, None)
+    .access/59840.log: 1797328910.878 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw52', '--seed', '10', '--rate', '1.03', '--gap', '800', '--tail', '400'], None, None)
+    .access/59840.log: 1797328910.906 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw52/SIGNAL.txt', '.tmp/sw52/MSGS.json'], None, None)
+    .access/59840.log: 1797328911.981 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw53', '--seed', '10', '--rate', '0.97', '--jitter', '0'], None, None)
+    .access/59840.log: 1797328912.010 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw53/SIGNAL.txt', '.tmp/sw53/MSGS.json'], None, None)
+    .access/59840.log: 1797328913.119 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw54', '--seed', '10', '--rate', '1.03', '--minlen', '15'], None, None)
+    .access/59840.log: 1797328913.147 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw54/SIGNAL.txt', '.tmp/sw54/MSGS.json'], None, None)
+    .access/59840.log: 1797328914.912 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw55', '--seed', '11'], None, None)
+    .access/59840.log: 1797328914.941 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw55/SIGNAL.txt', '.tmp/sw55/MSGS.json'], None, None)
+    .access/59840.log: 1797328916.869 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw56', '--seed', '11', '--rate', '0.97', '--gap', '800', '--tail', '400'], None, None)
+    .access/59840.log: 1797328916.898 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw56/SIGNAL.txt', '.tmp/sw56/MSGS.json', '--slow', '220'], None, None)
+    .access/59840.log: 1797328919.580 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw57', '--seed', '11', '--rate', '1.03', '--gap', '800', '--tail', '400'], None, None)
+    .access/59840.log: 1797328919.608 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw57/SIGNAL.txt', '.tmp/sw57/MSGS.json'], None, None)
+    .access/59840.log: 1797328921.450 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw58', '--seed', '11', '--rate', '0.97', '--jitter', '0'], None, None)
+    .access/59840.log: 1797328921.479 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw58/SIGNAL.txt', '.tmp/sw58/MSGS.json'], None, None)
+    .access/59840.log: 1797328923.351 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f15a/gen.py', '.tmp/sw59', '--seed', '11', '--rate', '1.03', '--minlen', '15'], None, None)
+    .access/59840.log: 1797328923.379 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/run_receive.py', 'f15a', '.tmp/sw59/SIGNAL.txt', '.tmp/sw59/MSGS.json'], None, None)
+  transcript: 27 tool calls, 6 to review (outside paths, network, git, other tools):
+    JN8QEafd Write: {"file_path": "<sandbox>/stranger/f15a/turnstile_rx.pasm", "content": "; TURNSTILE receiver, engine 0, CLKDIV 0 (one tick = one clock = one sample).\n;\n; LINE = ui_in[0] = chip pin 8: IN_BASE = 8, so \"pin 0\" / \"pins\" bit 0 is LINE.\n; SHIFT: IN shifts left, no autopush, CRC_IN on; CRCPOLY = 0x0
+    wHRknx26 Bash: {"command": "cd <sandbox>/sw && python3 -m pemu.asm ../stranger/f15a/turnstile_rx.pasm | wc -l && python3 -m pemu.asm --timing ../stranger/f15a/turnstile_rx.pasm | head -30; grep -n \"A_DMA0_ADDR\\|def engine_base\\|A_RAM\" pemu/model.py | head", "description": "Assemble firmware and check size"}
+    VTeQJ7PE Write: {"file_path": "<sandbox>/stranger/f15a/turnstile_rx.pasm", "content": "; TURNSTILE receiver, engine 0, CLKDIV 0 (one tick = one clock = one sample).\n;\n; LINE = ui_in[0] = chip pin 8: IN_BASE = 8, so \"pin 0\" / \"pins\" bit 0 is LINE.\n; SHIFT: IN shifts left, no autopush, CRC_IN on; CRCPOLY = 0x0
+    pi6kTySF Bash: {"command": "python3 -c \"\nfrom pemu import assemble_file\np=assemble_file('../stranger/f15a/turnstile_rx.pasm')\nprint(len(p), p.trap, p.wrap_bottom, p.wrap_top)\n\"; grep -n \"stamp:\" -n ../stranger/f15a/turnstile_rx.pasm", "description": "Assemble and check page layout"}
+    5RrkcLkT Bash: {"command": "python3 -c \"\nfrom pemu import assemble_file\np=assemble_file('../stranger/f15a/turnstile_rx.pasm')\nprint(len(p), p.trap, p.wrap_bottom, p.wrap_top, hex(p.code[64]))\n\"", "description": "Assemble two-page firmware"}
+    ptfB5D1g Write: {"file_path": "<sandbox>/stranger/f15a/NOTES.md", "content": "# f15a (TURNSTILE) receive: notes\n\n## Claimed grade: pass\n\nThe firmware does all the decoding: it finds the edges, measures and\nclassifies the intervals (T/A/B), turns data edges into 2-bit symbols,\nbuilds the bytes, computes and ch
+  tool results showing paths outside the sandbox: 0
+  tool results mentioning a denial or the sandbox: 11
+    JN8QEafd: File created successfully at: <sandbox>/stranger/f15a/turnstile_rx.pasm (file state is current in your context — no need to Read it back)
+    YAxECh2G: The file <sandbox>/stranger/f15a/turnstile_rx.pasm has been updated successfully. (file state is current in your context — no need to Read it back)
+    wHRknx26: ../stranger/f15a/turnstile_rx.pasm: line 39: jump target in another page (use ljmp): 'jmp x!=y, bad' 0 Traceback (most recent call last): File "<frozen runpy>", line 198, in _run_module_as_main File "<frozen runpy>", line 88, in _run_code File "<sandbox>/sw/pemu/asm.py", line 548, in <module> sys.ex
+    YpxnX148: Exit code 2 (eval):1: can't create temp file for here document: operation not permitted grep: turnstile_rx.pasm.tmp: No such file or directory
+    VTeQJ7PE: The file <sandbox>/stranger/f15a/turnstile_rx.pasm has been updated successfully. (file state is current in your context — no need to Read it back)
+    pi6kTySF: Traceback (most recent call last): File "<string>", line 3, in <module> File "<sandbox>/sw/pemu/asm.py", line 512, in assemble_file return assemble(f.read()) ^^^^^^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", line 197, in assemble raise AsmError(f"line {lineno}: {exc}: '{text}'") from None pemu.asm
+    3eU6Zinn: The file <sandbox>/stranger/f15a/turnstile_rx.pasm has been updated successfully. (file state is current in your context — no need to Read it back)
+    pVyBVsAj: File created successfully at: <sandbox>/stranger/f15a/handin.py (file state is current in your context — no need to Read it back)
+    KqLkCWKb: File created successfully at: <sandbox>/stranger/f15a/gen.py (file state is current in your context — no need to Read it back)
+    okRjcGFi: File created successfully at: <sandbox>/stranger/f15a/sweep.py (file state is current in your context — no need to Read it back)
+    ptfB5D1g: File created successfully at: <sandbox>/stranger/f15a/NOTES.md (file state is current in your context — no need to Read it back)

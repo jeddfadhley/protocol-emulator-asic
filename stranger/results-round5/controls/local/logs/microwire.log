@@ -1,0 +1,1 @@
+microwire: clean PASS; wire.flip rejected, wire.shift rejected, wire.cut rejected, message.field not made, message.drop rejected, handin.const0 rejected, handin.const1 rejected, handin.const2 rejected, handin.swap3 rejected

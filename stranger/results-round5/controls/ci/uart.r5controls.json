@@ -1,0 +1,240 @@
+{
+ "decoder": "uart",
+ "protocol": "uart-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo0 inverted for T = 434 clocks at clock 405625 (inside a 1302-clock run)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 186,
+    "expected": 186,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 93,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 186,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 404757 moved 261 clocks later (0.6 T, T = 434 clocks)",
+   "limits": [
+    "frame 93 at 405018: glitch 173 clocks into the start element",
+    "frame 93 at 405018: stop element is not mark (V.4)",
+    "frame 95 at 415607: stop element is not mark (V.4)",
+    "frame 96 at 420381: stop element is not mark (V.4)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 185,
+    "expected": 186,
+    "same_texts": false,
+    "warnings": 3,
+    "first_diff": 93,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 185,
+    "warnings": 3,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 1 from clock 404757 to the end (452 edges removed or merged)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 93,
+    "expected": 186,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 93,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 93,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value [6]: 228 -> 229",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 186,
+    "expected": 186,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 186,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 186,
+    "expected": 175,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 186,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "uart_tx.pasm:13 `set x, 7`: 7 -> 6",
+   "judge": "uart-r5: FAIL  (738528 clocks, decoder uart)  [scenario raised AssertionError('round 5: frame 1 at 5477: stop element is not mark (V.4); frame 2 at 11987: stop element is not mark (V.4); frame 3 at 17",
+   "seconds": 22.8,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 129,
+    "warnings": 104,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "uart_tx.pasm:12 `set pins, 1      [4]`: 1 -> 0",
+   "judge": "uart-r5: FAIL  (818817 clocks, decoder uart)  [scenario raised AssertionError('round 5: frame 0 at 1137: stop element is not mark (V.4); frame 2 at 12421: stop element is not mark (V.4); frame 4 at 22",
+   "seconds": 25.8,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 150,
+    "warnings": 64,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "uart_tx.pasm:12 `set pins, 1      [4]`: 4 -> 5",
+   "judge": "uart-r5: PASS  (830349 clocks, decoder uart)",
+   "seconds": 25.8,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 186,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (904 changes); timing only: largest change of one interval 62 clocks (14% of that interval)",
+    "max_rel": 0.14285714285714285
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "uart_tx.pasm:12-13 swapped: `set pins, 1      [4]` / `set x, 7`",
+   "judge": "uart-r5: FAIL  (818817 clocks, decoder uart)  [scenario raised AssertionError('round 5: frame 0 at 1137: no bit time within the V.14 rate range (+1 %/-2.5 %: 429.7..445.2 clocks) fits its edges and a ",
+   "seconds": 25.6,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 186,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 25.4,
+ "judge_line": "uart-r5: PASS  (818817 clocks, decoder uart)",
+ "judge_export_verdict": "PASS",
+ "expected": 186,
+ "messages": 12,
+ "samples": 818817,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 186,
+   "expected": 186,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 186,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "uart_tx.pasm"
+ ],
+ "wall_s": 129.4
+}

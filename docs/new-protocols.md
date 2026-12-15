@@ -1,63 +1,87 @@
 # Protocols and programs
 
-Every program PEMU runs, with its size, and what the protocols added after
-the hardware was frozen taught us. Each engine holds 64 instructions, and
-any two programs can run at once, one per engine. Sizes are assembled
+## At a glance
+
+- **27 protocols** run as programs of 2 to 64 instructions; the USB low-speed device is 346.
+- Ten more, drawn at random, were written by fresh AI agents with the manual, example programs, assembler, reference model, judge and decoder source ([stranger test](../stranger/README.md#results-of-test-2)).
+- Each program is tested against a device model that enforces the protocol's rules, and many are also judged by sigrok's decoders.
+- Type in the box below to filter the full list.
+
+Every program Chronium runs, with its size, and what the protocols added after
+the hardware was frozen taught us. Each engine holds 512 instructions, and
+three programs can run at once, one per engine. Sizes are assembled
 instruction counts.
 
 ## Every program, with its size
 
 "Written" says when: *with the hardware* (designed alongside it), *after
-the first freeze* (the blind test below: no RTL change), *v4* (with the
-last hardware change), *final chip* or *after sign-off* (on the final v4
-chip, firmware only).
+the first freeze* (the blind test below: no RTL change), *later firmware*
+(firmware only, on the shipped hardware) or *after sign-off* (firmware
+only, after the layout was signed off).
+
+<div class="tfilter"></div>
 
 | Program | Instructions | What it does | Written |
 |---|---|---|---|
 | **Protocols** |  |  |  |
 | [`uart_tx`](../sw/programs/uart_tx.pasm), [`uart_rx`](../sw/programs/uart_rx.pasm) | 6, 11 | UART transmit, receive (also MIDI) | with the hardware |
-| [`spi_master`](../sw/programs/spi_master.pasm) | 2 | SPI controller | with the hardware |
-| [`spi_device`](../sw/programs/spi_device.pasm) | 19 | SPI device | v4 |
+| [`spi_master`](../sw/programs/spi_master.pasm) | 4 | SPI controller (2 until the read fix after sign-off; `spi_fast` below is the 2-instruction 25 MHz version) | with the hardware |
+| [`spi_device`](../sw/programs/spi_device.pasm) | 20 | SPI device | with the hardware |
 | [`i2c_master`](../sw/programs/i2c_master.pasm) | 27 | I2C controller, clock stretching, timeout | with the hardware |
+| [`i2c_stream`](../sw/programs/i2c_stream.pasm) | 10 | I2C controller in stream mode: the host plans each transfer as fixed-rate bus symbols ([`pemu/i2c_stream.py`](../sw/pemu/i2c_stream.py)), with no branch on data; clock stretching and timeout. The timing tool flags it: it waits on SCL, which it drives from the data, so the bus's rise time can move later edges | after sign-off |
 | [`ws2812`](../sw/programs/ws2812.pasm) | 4 | WS2812 LEDs | with the hardware |
-| [`sd_cmd`](../sw/programs/sd_cmd.pasm) | 15 | SD card commands + CRC7 | with the hardware |
+| [`sd_cmd`](../sw/programs/sd_cmd.pasm) | 22 | SD card commands + CRC7 | with the hardware |
 | [`usb_ls_tx`](../sw/programs/usb_ls_tx.pasm), [`usb_ls_rx`](../sw/programs/usb_ls_rx.pasm) | 8, 10 | USB low speed, transmit and sniffer | with the hardware |
 | [`eth_tx`](../sw/programs/eth_tx.pasm), [`eth_rx`](../sw/programs/eth_rx.pasm) | 16, 15 | 10BASE-T Ethernet ([ethernet.md](ethernet.md)) | with the hardware |
-| [`onewire`](../sw/programs/onewire.pasm) | 18 | 1-Wire (DS18B20) | after the first freeze |
+| [`onewire`](../sw/programs/onewire.pasm) | 26 | 1-Wire (DS18B20) | after the first freeze |
 | [`nec_ir`](../sw/programs/nec_ir.pasm) | 21 | NEC infrared remotes | after the first freeze |
 | [`ps2_host`](../sw/programs/ps2_host.pasm) | 29 | PS/2 keyboard host, both directions | after the first freeze |
 | [`swd`](../sw/programs/swd.pasm) | 13 | ARM Serial Wire Debug | after the first freeze |
 | [`can_tx`](../sw/programs/can_tx.pasm) | 21 | CAN 2.0A transmit with arbitration | after the first freeze |
-| [`can_rx`](../sw/programs/can_rx.pasm) | 64 | CAN receive, with acknowledge | v4 |
-| [`quadrature`](../sw/programs/quadrature.pasm) | 37 | rotary encoder (x4 quadrature) | v4 |
-| [`dht22`](../sw/programs/dht22.pasm) | 19 | DHT22 / AM2302 sensor | v4 |
-| [`dmx_rx`](../sw/programs/dmx_rx.pasm) | 27 | DMX512 lighting receiver | v4 |
-| [`lin`](../sw/programs/lin.pasm) | 30 | LIN responder (cars) | final chip |
-| [`sent_rx`](../sw/programs/sent_rx.pasm) | 5 | SENT sensors (cars) | final chip |
-| [`dali`](../sw/programs/dali.pasm) | 26 | DALI lighting controller | final chip |
-| [`wiegand`](../sw/programs/wiegand.pasm) | 13 | Wiegand card reader | final chip |
-| [`jtag`](../sw/programs/jtag.pasm) | 7 | JTAG probe | final chip |
-| [`mdio`](../sw/programs/mdio.pasm) | 25 | MDIO (Ethernet PHY registers) | final chip |
-| [`i2s`](../sw/programs/i2s.pasm) | 12 | I2S audio out | final chip |
-| [`pdm_mic`](../sw/programs/pdm_mic.pasm) | 3 | PDM microphone | final chip |
-| [`sbus_rx`](../sw/programs/sbus_rx.pasm) | 21 | S.BUS radio-control receiver | final chip |
-| [`dshot`](../sw/programs/dshot.pasm) | 7 | DShot600 drone motor control | final chip |
-| [`irda_tx`](../sw/programs/irda_tx.pasm), [`irda_rx`](../sw/programs/irda_rx.pasm) | 8, 16 | IrDA infrared | final chip |
-| [`hdlc_tx`](../sw/programs/hdlc_tx.pasm), [`hdlc_rx`](../sw/programs/hdlc_rx.pasm) | 42, 23 | HDLC with FCS | final chip |
+| [`can_rx`](../sw/programs/can_rx.pasm) | 64 | CAN receive, with acknowledge | with the hardware |
+| [`quadrature`](../sw/programs/quadrature.pasm) | 37 | rotary encoder (x4 quadrature) | with the hardware |
+| [`dht22`](../sw/programs/dht22.pasm) | 19 | DHT22 / AM2302 sensor | with the hardware |
+| [`dmx_rx`](../sw/programs/dmx_rx.pasm) | 27 | DMX512 lighting receiver | with the hardware |
+| [`lin`](../sw/programs/lin.pasm) | 30 | LIN responder (cars) | later firmware |
+| [`sent_rx`](../sw/programs/sent_rx.pasm) | 5 | SENT sensors (cars) | later firmware |
+| [`dali`](../sw/programs/dali.pasm) | 26 | DALI lighting controller | later firmware |
+| [`wiegand`](../sw/programs/wiegand.pasm) | 13 | Wiegand card reader | later firmware |
+| [`jtag`](../sw/programs/jtag.pasm) | 7 | JTAG probe | later firmware |
+| [`mdio`](../sw/programs/mdio.pasm) | 25 | MDIO (Ethernet PHY registers) | later firmware |
+| [`i2s`](../sw/programs/i2s.pasm) | 12 | I2S audio out | later firmware |
+| [`pdm_mic`](../sw/programs/pdm_mic.pasm) | 3 | PDM microphone | later firmware |
+| [`sbus_rx`](../sw/programs/sbus_rx.pasm) | 21 | S.BUS radio-control receiver | later firmware |
+| [`dshot`](../sw/programs/dshot.pasm) | 7 | DShot600 drone motor control | later firmware |
+| [`irda_tx`](../sw/programs/irda_tx.pasm), [`irda_rx`](../sw/programs/irda_rx.pasm) | 8, 16 | IrDA infrared | later firmware |
+| [`hdlc_tx`](../sw/programs/hdlc_tx.pasm), [`hdlc_rx`](../sw/programs/hdlc_rx.pasm) | 42, 23 | HDLC with FCS | later firmware |
+| [`usb_fs_rx`](../sw/programs/usb_fs_rx.pasm) | 36 | USB full-speed (12 Mbit/s) receiver, using the line decoder (NRZI, unstuffing, clock recovery) | with the hardware |
+| [`eth_tx_fcs`](../sw/programs/eth_tx_fcs.pasm), [`eth_rx_fcs`](../sw/programs/eth_rx_fcs.pasm) | 31, 28 | 10BASE-T with the frame check sequence (CRC-32) made and checked on the chip | with the hardware |
+| [`eth_rx_line`](../sw/programs/eth_rx_line.pasm) | 31 | 10BASE-T receiver using the line decoder (Manchester, clock recovery), FCS checked on chip | with the hardware |
+| [`can_rx_line`](../sw/programs/can_rx_line.pasm) | 45 | CAN receiver with acknowledge, bit timing and destuffing in the line decoder | with the hardware |
+| [`smbus_pec`](../sw/programs/smbus_pec.pasm) | 32 | SMBus controller with Packet Error Checking (CRC-8 on the chip) | later firmware |
+| [`spi_fast`](../sw/programs/spi_fast.pasm) | 2 | SPI controller at 25 MHz SCK (CLKDIV 0) | later firmware |
+| [`qspi_read`](../sw/programs/qspi_read.pasm) | 13 | Quad-SPI flash read (0x6B) at 25 MHz SCK, tested on a flash model only; no real flash read captured yet | later firmware |
+| [`autobaud`](../sw/programs/autobaud.pasm) | 56 | UART receiver for an unknown baud rate, locked on a 0x55 sync byte | later firmware |
+| [`usb_ls_dev`](../sw/programs/usb_ls_dev.pasm) | 346 | USB low-speed device, endpoint 0; enumerates in simulation (model and RTL; [usb-device.md](usb-device.md)), not yet on real hardware | later firmware |
+| [`usb_ls_hid`](../sw/programs/usb_ls_hid.pasm) | 363 | USB low-speed HID keyboard: `usb_ls_dev` plus interrupt endpoint 1; enumerates and types in simulation ([usb-device.md](usb-device.md#hid-keyboard)); from the FPGA board it typed to a Mac on 10 Dec 2026 ([records](../test/board/2026-12-10-usb-keyboard-mac-session/README.md)) | later firmware |
 | **Beyond protocols** |  |  |  |
+| [`reflex`](../sw/programs/reflex.pasm) | 5 | pin-to-pin reflex, used by the latency proof and the board probe | later firmware |
+| [`dmx_bridge_rx`](../sw/programs/dmx_bridge_rx.pasm), [`ws2812_bridge`](../sw/programs/ws2812_bridge.pasm) | 64, 20 | DMX512 in, WS2812 out, engine to engine through the packet RAM ([bridge.md](bridge.md)) | later firmware |
 | [`edge_stamp`](../sw/programs/edge_stamp.pasm) | 4 | edge timestamps (a logic analyser) | with the hardware |
-| [`record`](../sw/programs/record.pasm), [`replay`](../sw/programs/replay.pasm), [`replay_ir`](../sw/programs/replay_ir.pasm) | 12, 11, 15 | record any signal and play it back; learning IR remote | final chip |
-| [`eth_trigger`](../sw/programs/eth_trigger.pasm) | 21 | Ethernet trigger: a pre-staged reply at a fixed time | final chip |
-| [`vga_sync`](../sw/programs/vga_sync.pasm), [`vga_pixels`](../sw/programs/vga_pixels.pasm) | 50, 30 | 640×480 VGA video | after sign-off |
+| [`record`](../sw/programs/record.pasm), [`replay`](../sw/programs/replay.pasm), [`replay_ir`](../sw/programs/replay_ir.pasm) | 12, 11, 15 | record any signal and play it back; learning IR remote | later firmware |
+| [`eth_trigger`](../sw/programs/eth_trigger.pasm) | 21 | Ethernet trigger: a pre-staged reply at a fixed time | later firmware |
+| [`vga_sync`](../sw/programs/vga_sync.pasm), [`vga_pixels`](../sw/programs/vga_pixels.pasm), [`vga_plasma`](../sw/programs/vga_plasma.pasm), [`vga_scene`](../sw/programs/vga_scene.pasm), [`vga_car`](../sw/programs/vga_car.pasm) | 64, 30, 21, 64, 118 | 640×480 VGA video, 64 colours | after sign-off |
 | [`conductor`](../sw/programs/conductor.pasm), [`tone`](../sw/programs/tone.pasm) | 6, 13 | music box | after sign-off |
 | [`synth`](../sw/programs/synth.pasm) | 16 | MIDI synthesizer voice | after sign-off |
+| [`edges`](../sw/programs/edges.pasm), [`drums`](../sw/programs/drums.pasm) | 3, 224 | the band: pin player for engines 0 and 1, drum machine on engine 2 | after sign-off |
+| [`dac`](../sw/programs/dac.pasm) | 1 | 1-bit sigma-delta DAC streamed from the packet RAM (the sound card) | after sign-off |
 | **Instruments** ([instruments.md](instruments.md)) |  |  |  |
-| [`prbs_tx`](../sw/programs/prbs_tx.pasm), [`bert_rx`](../sw/programs/bert_rx.pasm) | 3, 14 | bit-error-rate tester: PRBS generator, self-synchronising checker | final chip |
-| [`pulse_bits`](../sw/programs/pulse_bits.pasm) | 7 | pulse-width bit receiver (DShot, WS2812), loaded by protocol autodetect | final chip |
-| `replay` + `record` or `uart_rx` | (above) | timing X-ray: no new program | final chip |
+| [`prbs_tx`](../sw/programs/prbs_tx.pasm), [`bert_rx`](../sw/programs/bert_rx.pasm) | 3, 14 | bit-error-rate tester: PRBS generator, self-synchronising checker | later firmware |
+| [`pulse_bits`](../sw/programs/pulse_bits.pasm) | 7 | pulse-width bit receiver (DShot, WS2812), loaded by protocol autodetect | later firmware |
+| `replay` + `record` or `uart_rx` | (above) | timing X-ray: no new program | later firmware |
 
 Shorter versions found with the superoptimiser
-([verification.md](verification.md#shortest-programs-the-superoptimiser-toolssuperopt)).
+([verification.md](verification-details.md#6-shortest-programs-the-superoptimiser-toolssuperopt)).
 The shipped programs are unchanged; none of these has a complete
 correctness proof (bounded solver checks and tests only):
 
@@ -68,82 +92,23 @@ correctness proof (bounded solver checks and tests only):
 | [`uart_tx_min`](../sw/programs/uart_tx_min.pasm) | 5 | 6 | by hand, then checked by the tool |
 | [`irda_tx_min`](../sw/programs/irda_tx_min.pasm) | 7 | 8 | by hand, then checked by the tool |
 
-## What does not fit, and why
+## SPI modes 1 to 3 and an I2C target
 
-A list of protocols that fit means more next to a list of those that don't.
-The table below takes the protocols a reviewer is most likely to ask
-about and works out, from the chip's fixed numbers, which limit stops each
-one. Where a row says **fits** and no program existed, we wrote one and
-tested it at the limit (on the Python model and the RTL). Rows marked
-*untested* are worked out on paper and have not been run.
+The competition brief asks for SPI modes 0 to 3 and for both controller and target roles. `spi_master` covers mode 0 only, and no program made the chip an I²C target. Five programs close both gaps. They are firmware only and were written on 15 Dec 2026, after the counted runs. The counts on this page leave them out, and they live in `sw/programs/added/`.
 
-**The fixed numbers.** Every row below comes back to one of these.
-
-| Resource | Limit | What it means |
-|---|---|---|
-| Clock | 50 MHz (20 ns) | one instruction per clock per engine |
-| Output edges | one pin write per instruction, placed on a 10 ns grid (`late`) | the fastest square wave is 25 MHz; an edge can be off its ideal time by up to 5 ns |
-| Input | 2-flop synchronizer, sampled every 20 ns | the engine sees a pin 2 clocks after it changes. A device's reply comes back late by a fixed amount, and firmware has to account for it |
-| Program | 64 instructions per engine, 2 engines | `can_rx` (NRZ CAN, with stuffing, CRC and ACK) already uses all 64 |
-| Arithmetic | add, compare, a CRC unit of at most 16 bits | the CRC unit is the only XOR on the chip. No multiply, divide, popcount or wider CRC |
-| Packet RAM | 128 × 16 bits = 2,048 bits | DMA moves up to one word per clock. On the model, an engine streams 4 bits per clock to or from the RAM with no stalls |
-| Host link | SPI at clk/8 = 6.25 Mbit/s at most; about 5 µs per register access | anything faster than 6.25 Mbit/s sustained has to fit in the RAM. A reply that needs the host takes microseconds, not clocks |
-| Pins | 20 usable after the host SPI: 8 bidirectional, 7 output, 5 input | no wide parallel buses |
-| Analog | none: digital pads only | line drivers, comparators, 3-level or CML signalling and bus power are external |
-
-**The table.** *Fits*: shown by a program and scenarios. *Fits with host
-help*: the chip keeps the timing and the host does the arithmetic.
-*Should fit (untested)*: worked out on paper, not run. *Partial*: some
-roles or modes fit and others don't. *Does not fit*: no firmware can make
-it work on this chip.
-
-| Protocol | Verdict | Binding limit | The numbers |
+| Program | Instructions | What it does | Timing tool |
 |---|---|---|---|
-| **USB full speed** (12 Mbit/s) | does not fit | bit rate vs clock; reply time; RAM | A bit is 4.17 clocks. Transmit: edges fall on a 10 ns grid, so the best placement (80/90/80 ns bits) is up to 3.3 ns off, and USB allows 3.5 ns of jitter in total (TDJ1), which leaves 0.2 ns for everything else. Receive: re-timing a bit with no edge takes at least 4 instructions (the trap path in `usb_ls_rx`), and a bit lasts 4.17 clocks. A device must reply within 6.5 bit times (27 clocks). Raw capture at one sample per clock fills the RAM in 41 µs (about 490 bits), and a 64-byte data packet is 540-630 bits |
-| **USB low speed, as a device (enumeration)** | does not fit | reply time vs host latency; program size | Transmit and sniffing work (`usb_ls_tx`, `usb_ls_rx`). A device must start its reply within 6.5 bit times (4.3 µs) of the host's packet ending, and one host register access takes about 5 µs. Replying on the chip means NRZI decoding, destuffing, checking PID, address and CRC, and choosing ACK, NAK or DATA, all in one 64-word engine. NRZ CAN alone needed all 64. As a USB *host* (to a keyboard), the only reply with a time limit is a fixed ACK, which could be staged in advance as `eth_trigger` does: should fit (untested) |
-| **100BASE-TX** (line side) | does not fit | symbol rate vs clock | 125 Mbaud MLT-3 is 2.5 symbols per clock, and an engine changes a pin at most once per clock. The three levels themselves exist (`DIFF`, plus releasing both wires, as 10BASE-T idle does), but not at that rate. The 4B5B coding and scrambler would also need XOR |
-| **100 Mbit/s through an external PHY** (RMII) | partial, should fit (untested) for frames up to about 270 bytes | RAM + host link | RMII is 2 bits per 50 MHz clock, so the chip must be clocked from the PHY's reference clock. On the model, a 1-instruction `out pins, 2` / `in pins, 2` loop streams to and from the RAM with no stalls. But 128 words is 256 bytes (20 µs at 100 Mbit/s), and the host refills at 6.25 Mbit/s at most. The FCS is computed on the host, and the host also finds where a frame ends: a 1-instruction loop cannot watch CRS_DV |
-| **1000BASE-T** | does not fit | everything | 4 pairs × 125 Mbaud PAM-5 with echo cancellation: 20 bits per clock, plus analog signal processing |
-| **10BASE-T full duplex** | should fit (untested) | none found | The engines already transmit and receive independently. What is missing is announcing full duplex: auto-negotiation's Fast Link Pulse burst (a 16-bit code word sent as pulses 62.5 µs apart, every 16 ms) in place of `eth_tx`'s single link pulse. `eth_tx` uses 16 of its 64 words. Frames stay at 124 / 117 bytes with the RAM split between directions |
-| **10BASE-T full-size frames** (1,518 bytes) | does not fit | RAM + host link | The RAM holds 2,048 bits and the host drains at most 6.25 of the 10 Mbit/s, so the longest frame is 2,048 / (1 − 0.625) ≈ 5,460 bits ≈ 680 bytes. That assumes a perfect host and the whole RAM given to one direction (about 340 bytes each way when it is split). Shown: 124 bytes received, 117 sent. IP still works with a small MTU |
-| **Ethernet ARP + ping with no host** | does not fit (a staged reply fits) | CRC width; DMA is host-only | The FCS is CRC-32, and the CRC unit is 16 bits. A ping reply needs IP and ICMP checksums recomputed over the received data, and the engines can't read the RAM back (only the host programs DMA). What fits is [`eth_trigger`](ethernet.md#trigger-a-reply-at-a-fixed-time-with-no-host): a reply the host staged, FCS included, sent 9.70 µs after a matching frame every time |
-| **CAN FD** | partial | CRC width; program size; data-phase bit time | CRC-17 and CRC-21 don't fit the 16-bit CRC unit, so the chip can't decide on its own whether to acknowledge. `can_rx` already uses 64 of 64 words for classic CAN. Transmit with the frame built on the host (CRC, stuff count, fixed stuff bits), switching to a data phase of up to 5 Mbit/s (10 clocks per bit): should fit (untested), but without the data-phase bit checking (transmitter delay compensation). 8 Mbit/s is 6.25 clocks per bit, which can't be built from 10 ns steps |
-| **FlexRay** (10 Mbit/s) | does not fit | sampling rate; CRC width; arithmetic | The standard samples 8 times per bit (80 MHz) and takes a majority vote; the chip can sample 5 times. The frame CRC is 24 bits. Clock synchronisation needs a fault-tolerant midpoint (sorting and dividing). A full frame (254 bytes, 10 bits per byte) is about 2,600 bits, more than the RAM, and the host can't drain 10 Mbit/s |
-| **SPI at 25 MHz** | fits | the clock: one pin write per clock | [`spi_fast`](../sw/programs/spi_fast.pasm), 2 instructions. Scenario `limits.spi_25mhz`: 256 bytes from the RAM by DMA with no gaps, every SCK period exactly 2 clocks, 20 ns of MOSI setup and hold. 25 MHz is the ceiling. Reads arrive 2 periods late (the synchronizer); see QSPI. Found while writing this table: the shipped `spi_master` reads correctly only up to 6.25 MHz (CLKDIV 1). At 12.5 MHz its sample lands one bit early (checked on the model) |
-| **Quad SPI flash** | fits, at 25 MHz | the clock; RAM | [`qspi_read`](../sw/programs/qspi_read.pasm), 13 instructions: command 0x6B (Fast Read Quad Output), 25 MHz SCK, 100 Mbit/s into the RAM. The 2-period input lag is fixed, so two extra samples after the last clock absorb it. Scenarios: `limits.qspi` (255 and 7 bytes; the flash's output valid up to 40 ns after SCK falls; no contention on the IO lines) and `limits.qspi_too_slow` (output after 40-60 ns: the data comes back half a byte off, as predicted). At most 255 bytes per command (the RAM). Sustained reads run at the host's speed. DTR and QPI modes were not tried |
-| **I2C Fast-mode Plus** (1 MHz) | fits (logic) | pad drive, not logic | `i2c_master` takes 10 ticks per bit, so CLKDIV 4 gives 1 MHz. The scenarios already run it at 2.5 MHz against the target model. Fm+ requires 20 mA of sink current; we have not characterised the pads, so plan on an external Fm+ buffer |
-| **I2C High-speed mode** (3.4 MHz) | partial (untested) | bit timing; electrical | With 10-tick bits the choices are 5 MHz (too fast) or 2.5 MHz, which HS mode allows. HS mode also needs an active (current-source) pull-up on SCL from the controller and a speed change after the master code (a host write while SCL is held low). Neither has been written |
-| **SMBus with PEC** | fits | none: CRC-8 fits the CRC unit | [`smbus_pec`](../sw/programs/smbus_pec.pasm), 32 instructions: `i2c_master` with the PEC computed on the chip from every data bit on SDA, in both directions. ACK bits are sampled 2 bits wide, so they stay out of the CRC. Scenarios: `limits.smbus_pec` (Write Word and Read Word with PEC to a target that requires it) and `limits.smbus_pec_errors` (a wrong PEC is NACKed and the write discarded; a bit flipped on a read is caught). For a write, the host reads the PEC from the CRC register while SCL is held low, and sends it as the last byte |
-| **SD card, 4-bit bus** | fits with host help (untested) | CRC count; RAM | Each of the 4 data lines carries its own CRC-16, and there is one CRC unit per engine, so the host checks them. A 512-byte block (4,096 bits) is twice the RAM, so the host drains it mid-block and SD's clock stop absorbs the wait. Throughput is the host's (6.25 Mbit/s at most). 25 MHz SCK itself is reachable (QSPI above). The command line already works (`sd_cmd`, CRC-7 on the chip) |
-| **DVI / HDMI (TMDS), MIPI D-PHY** | does not fit | bit rate; encoding; signalling | 640×480 TMDS is 252 Mbit/s per lane × 3 lanes: 5 times the clock per lane. TMDS coding needs XOR and popcount, and the signalling is CML. D-PHY is at least 80 Mbit/s per lane, with separate low-power and high-speed levels. What does fit is analog VGA at a 25 MHz pixel clock (`vga_sync`, `vga_pixels`) |
-| **PCIe, SATA** | does not fit | bit rate | 2.5 and 1.5 Gbit/s are 50 and 30 times the clock, with a SerDes, clock recovery and 8b/10b coding |
-| **JTAG at speed** | fits at 6.25 MHz; 12.5 MHz should fit (untested) | input synchronizer; host link | `jtag` at CLKDIV 1. At 12.5 MHz the shipped program samples TDO before it has passed the synchronizer. Sampling with a fixed lag (as `qspi_read` does) would fix it. TMS and TDI are 2 bits per TCK from the host, so long scans average at most about 3 MHz |
-| **SWD at speed** | fits at 6.25 MHz (12.5 MHz in simulation) | host round trips | `swd` samples a full period after the target's edge. The host builds each packet and checks each ACK, so throughput depends on SPI round trips (about 5 µs per register access), not on SWCLK |
-| **I3C** | partial (untested) | program size; double-data-rate sampling | SDR at 12.5 MHz push-pull: the clock fits, and reads need fixed-lag sampling (the target's output delay is at most 12 ns). The parity bit can come from the CRC unit (a 1-bit CRC, as `sbus_rx` uses). Dynamic address assignment (64-bit open-drain arbitration) could be host-driven shifts, as in `swd`, and in-band interrupts could use `wake`. A complete controller, with HDR-DDR (data on both edges), won't fit in 64 instructions |
-| **DALI-2** | partial | multi-controller collision detection not written | DALI forward and backward frames work (`dali`). DALI-2's 24-bit frames for input devices are a different loop count: should fit (untested). A system with several controllers needs collision detection: per-bit read-back and back-off, which `can_tx` does for CAN but nobody has written for DALI. Bus power and isolation are external |
-| **Manchester at 20 Mbit/s** | does not fit | clock; instructions per bit | A half bit is 25 ns (1.25 clocks), so edges land up to 5 ns off (20% of a half bit). `eth_tx` needs 4 instructions per bit and `eth_rx` about 5 clocks per bit, and a bit here is 2.5 clocks. Shown: 10 Mbit/s (10BASE-T). Exactly 25 Mbit/s can be sent from half bits encoded in advance, one per clock from the RAM, up to 128 bytes per burst (transmit only, untested) |
-| **RS-485 with collision detection** | should fit (untested) | the transceiver, not the chip | The driver enable comes from side-set, and the per-bit read-back with back-off is what `can_tx` does. RS-485 drivers are push-pull, though: two drivers fighting give an undefined level, so detection is only reliable with dominant/recessive wiring (drive only 0s, bias resistors for idle). That makes it CAN-like |
-| **PS/2, device side** | should fit (untested) | none found | The device makes the clock (10-16.7 kHz), checks before each pulse whether the host is holding the clock low (`jmp pin`), and clocks in host commands with the ACK bit. That is about the size of `ps2_host` (29 words). Microsecond timing is easy |
-| **CRC-32 framing on the chip** (also CRC-17/21/24) | does not fit | CRC width | The CRC register is 16 bits and is the only XOR on the chip, and the two engines' CRC units can't be chained. Widths up to 16 fit: CRC-5 (USB), CRC-7 (SD), CRC-8 (SMBus), CRC-15 (CAN), CRC-16, the X.25 FCS, and parity as a 1-bit CRC |
-| **Wide parallel buses** (SDRAM, parallel SRAM/NOR, RGB LCD) | does not fit | pin count | 20 usable pins. SDRAM needs about 39 and an RGB panel about 28. An 8-bit 8080-style LCD (8 data and 4 control lines) fits the pins (untested) |
+| [`spi_master_mode1`](../sw/programs/added/spi_master_mode1.pasm) | 7 | SPI controller, mode 1 | not flagged |
+| [`spi_master_mode2`](../sw/programs/added/spi_master_mode2.pasm) | 4 | SPI controller, mode 2: `spi_master` with SCK inverted | not flagged |
+| [`spi_master_mode3`](../sw/programs/added/spi_master_mode3.pasm) | 7 | SPI controller, mode 3: `spi_master_mode1` with SCK inverted | not flagged |
+| [`spi_device_modes`](../sw/programs/added/spi_device_modes.pasm) | 19 | SPI device in any mode. Y sets the phase, and the clock polarity needs no setting | flagged |
+| [`i2c_target`](../sw/programs/added/i2c_target.pasm) | 63 | I²C target with a 7-bit address. It ACKs, takes written bytes and answers reads from the TX FIFO | flagged |
 
-**What the table says.** Three limits account for almost every "no":
+Each program runs on the Python model and on the RTL against a device or controller model. sigrok's decoder reads the same bytes from the pins ([`scenarios_brief.py`](../sw/pemu/scenarios_brief.py)). The controllers run at SCK of a quarter, an eighth and a sixteenth of the clock. The device runs at a sixteenth and a thirty-second. The I²C target answers at 100 and 400 kHz and never stretches the clock. The [spec audit](spec-audit.md#spi-controller-modes-1-to-3-added-programs) checks the pins against the W25Q128JV flash and the [I²C specification](spec-audit.md#i2c-target-added-program).
 
-- The clock: one pin write per clock means a 25 MHz ceiling and a 10 ns grid.
-- The 128-word RAM behind a 6.25 Mbit/s host link: bursts are fast, but
-  sustained throughput is the host's.
-- The 16-bit CRC unit, which is the chip's only XOR.
+The two flagged programs follow a clock from outside, so the bus decides when they act. `spi_device` and `i2c_master` are flagged too.
 
-Program space bites only for the largest receivers (CAN, and so CAN FD and
-USB device replies). The input synchronizer looks like a limit at 25 MHz,
-but it costs a fixed delay that firmware can absorb (`qspi_read`), so it is
-not one. Analog front ends (10BASE-T receive, CAN, RS-485, DALI) are outside
-the chip by design.
-
-The three new programs were written after sign-off for this table. Their
-scenarios are in [`sw/pemu/more/limits.py`](../sw/pemu/more/limits.py)
-(`cd sw && python3 -m pemu.more limits`) and pass on the model and the RTL.
-
+The limits are in each program's header. A mode 1 or mode 3 controller reads a device that answers within 4 × (CLKDIV + 1) − 2 clocks, as `spi_master` does. The SPI device needs at least 8 clocks between clock edges. With CPHA 0 it drops the reply byte due after a frame's last byte, as `spi_device` does. None of the five ran in the gate-level runs or the end-to-end proof.
 
 ## The blind test: five protocols after the first freeze
 
@@ -156,7 +121,7 @@ did not fit.
 
 | Protocol | Program | Instructions | Uses | Host's share |
 |----------|---------|-------------:|------|--------------|
-| 1-Wire (DS18B20 sensors) | [`onewire.pasm`](../sw/programs/onewire.pasm) | 18 | open drain, µs timing | CRC-8 check |
+| 1-Wire (DS18B20 sensors) | [`onewire.pasm`](../sw/programs/onewire.pasm) | 26 | open drain, µs timing | CRC-8 check |
 | NEC infrared remotes | [`nec_ir.pasm`](../sw/programs/nec_ir.pasm) | 21 | wait timeout + trap, `jmp pin` | none |
 | PS/2 keyboard, both directions | [`ps2_host.pasm`](../sw/programs/ps2_host.pasm) | 29 | device-driven clock, timeout + trap, `pull noblock` | parity |
 | ARM Serial Wire Debug | [`swd.pasm`](../sw/programs/swd.pasm) | 13 | side-set clock, autopush/autopull, turnaround | packets, parity ([`swdhost.py`](../sw/pemu/swdhost.py)) |
@@ -272,9 +237,9 @@ ACKs and parity from those shifts, so the same 13 instructions also drive
   bidirectional pin, which floats at reset (the transceiver's pull-up keeps
   the bus recessive), and to enable the output only after setting it high.
 
-## v4: the CAN receiver that did not fit
+## The CAN receiver without the line decoder: 64 instructions
 
-With v4's instructions, [`can_rx.pasm`](../sw/programs/can_rx.pasm) is a
+With add and compare, [`can_rx.pasm`](../sw/programs/can_rx.pasm) is a
 full CAN 2.0A receiver in exactly 64 instructions. Per bit it re-syncs on
 falling edges, removes stuff bits, feeds the data bits to the CRC unit and
 counts them. When the DLC arrives it computes where the CRC ends
@@ -283,7 +248,7 @@ checks that the CRC register is 0 and the CRC delimiter recessive, and then
 drives the ACK slot itself. The host only collects the bits (by DMA into the
 packet RAM) and a status word per frame.
 
-![CAN bus around the ACK slot: the sender stays recessive, PEMU's TXD goes dominant for exactly one bit, and the bus shows the acknowledgement](figures/can-ack.svg)
+![CAN bus around the ACK slot: the sender stays recessive, Chronium's TXD goes dominant for exactly one bit, and the bus shows the acknowledgement](figures/can-ack.svg)
 
 Two things made it fit. First, the OSR's bit count works as a second
 counter: the program never shifts data through the OSR, so `out null, 1`
@@ -297,7 +262,7 @@ the sample point and the ACK edge on the bit grid.
 | `can_rx` | six frames at 1 Mbit/s (0-8 data bytes, heavy stuffing, all-ones and all-zeros), each acknowledged by the chip; the sender checks that the ACK edge lands within 2 clocks of its bit grid |
 | `can_rx_bad_crc` | a frame with one wrong CRC bit is reported as an error and not acknowledged; the next frame is received normally |
 
-**Waiting for either of two events** is the other v4 gap, and the clearest
+**Waiting for either of two events** is the other gap the blind test found, and the clearest
 use is an SPI *device*: [`spi_device.pasm`](../sw/programs/spi_device.pasm)
 lets the chip play the part an SPI controller talks to, such as an emulated
 sensor. Every wait for a clock edge is preceded by `wake pin` (JMP_PIN =
@@ -307,9 +272,9 @@ aligned. The scenarios `spi_device` (replies from the TX FIFO, then 0xFF)
 and `spi_device_abort` (a transfer cut off after 12 bits) cover it; with
 the `wake` lines removed, `spi_device_abort` fails.
 
-## v4: more protocols
+## More protocols
 
-Three more were written for v4, each with a device model that follows the
+Three more were written, each with a device model that follows the
 real part's timing:
 
 | Protocol | Program | Instructions | Uses | Scenarios |
@@ -327,9 +292,9 @@ have a different layout; their CRC check fails, so they are reported as
 errors and never acknowledged (any other node on the bus acknowledges them).
 It does not send error frames.
 
-## December: twelve more, on the final chip
+## Twelve more, firmware only
 
-The final test of the frozen v4 chip: twelve more protocols from industries
+A further test of the frozen hardware: twelve more protocols from industries
 the design never considered (cars, lighting, access control, drones, audio,
 debug), each with firmware, a device model written from that protocol's own
 specification, and scenarios that include at least one error case. No RTL
@@ -357,7 +322,7 @@ engine per direction. The modules are in [`sw/pemu/more/`](../sw/pemu/more/)
 (one file per protocol: device model, helpers, scenarios), 33 scenarios in
 all. Run one protocol's scenarios with `cd sw && python3 -m pemu.more lin`.
 
-**What they show.** None needed a workaround. The v4 additions did real work
+**What they show.** None needed a workaround. The add, compare and wake instructions did real work
 again: `wake` (Wiegand: a pulse on either line), compare (LIN: sync and ID
 in one `x != y`), add (SENT: gap-free interval measurement), and
 `skip` (HDLC: the bit time stays constant through stuff bits). The CRC unit
@@ -423,14 +388,17 @@ arithmetic says.
 
 ## After sign-off: video, music and MIDI
 
-These were written after the v4 layout was signed off, so like the first five
+These were written after the layout was signed off, so like the first five
 they are a test of the frozen hardware, and they are further from what it was
 designed for.
 
 | Program | Instructions | What it shows | Scenarios |
 |---------|-------------:|---------------|-----------|
-| [`vga_sync.pasm`](../sw/programs/vga_sync.pasm) | 50 | VGA 640×480 at 60 Hz: 1600 clocks per line, 525 lines, both syncs, and the background colour. Flags tell the other engine when a line and a picture row begin | `vga` (45 lines, every pixel), `sw/tests/test_vga.py` (two whole frames), `test_vga_frame` on the RTL (one whole frame) |
-| [`vga_pixels.pasm`](../sw/programs/vga_pixels.pasm) | 30 | a 64×32 picture streamed from the packet RAM by a ring DMA; each 4-word row is kept in X, Y, CRC and ISR for its 15 lines | same |
+| [`vga_sync.pasm`](../sw/programs/vga_sync.pasm) | 64 | VGA 640×480 at 60 Hz: 1600 clocks per line, 525 lines, both syncs, and a background colour for every line from a 480-line table in the packet RAM (240 words, two lines per word, streamed by a ring DMA). Flags tell the other engines when a line, a picture row and a frame begin and when a line is about to end | `vga` (45 lines + 20 lines of the pattern, every pixel), `sw/tests/test_vga.py` (whole frames), `test_vga_frame` on the RTL (one whole frame) |
+| [`vga_pixels.pasm`](../sw/programs/vga_pixels.pasm) | 30 | a 64×32 picture streamed from the packet RAM by a ring DMA; each 4-word row is kept in X, Y, CRC and ISR for its 15 lines; it adds one colour wire (the ink) to the background | same |
+| [`vga_plasma.pasm`](../sw/programs/vga_plasma.pasm) | 21 | a moving 64-colour pattern, no RAM: two engines run it, one per 3-wire colour group; each pixel shows a counter's top bits and adds a step to it | same |
+| [`vga_scene.pasm`](../sw/programs/vga_scene.pasm) | 64 | a synthwave scene from one record per line: a striped sun with its own colour gradient, a road with a dashed centre line, and ground grid lines that move toward the viewer with the host idle | `sw/tests/test_vga.py`, `test_vga_frame` |
+| [`vga_car.pasm`](../sw/programs/vga_car.pasm) | 118 | engine 2 over `vga_scene`: a car seen from behind, 2 x 22 mirrored cells of 4 pixels a line, black or a light colour, its rows read from the packet RAM through the MAC unit (`mac.bias`, a row record every 4 lines) | `sw/tests/test_vga.py`, `test_vga_frame` |
 | [`tone.pasm`](../sw/programs/tone.pasm) | 13 | a square-wave instrument: each half wave is exactly (value + 4) ticks, with a short gap between notes | `music_box`, `midi_synth` |
 | [`conductor.pasm`](../sw/programs/conductor.pasm) | 6 | times each note of a song in the packet RAM and moves `tone` on with a flag | `music_box` |
 | [`synth.pasm`](../sw/programs/synth.pasm) | 16 | the MIDI synth's voice: the whole MIDI range (8 Hz to 12.5 kHz) by repeating the count up to 16 times for low notes; each half wave is exactly (M + 1) × (X + 3) + 3 ticks | `midi_synth`, `sw/tests/test_music.py` |
@@ -443,8 +411,68 @@ and `jmp !osre` take 10 ticks. The 16th pixel of each word would take an
 extra tick to load the next word, so `PULL_THRESH` is 15: the loop ends one
 pixel early, and the last pixel's own `out` absorbs the load. The scenario
 decodes the pins the way a monitor does (from each HSYNC edge, mid-pixel) and
-checks every pixel, the black blanking and the sync timing. One frame from
-the RTL is in [figures/vga-frame.png](figures/vga-frame.png).
+checks every pixel, the black blanking and the sync timing. Frames of the
+default designs: [figures/vga-sunset.png](figures/vga-sunset.png) and
+[figures/vga-synthwave.png](figures/vga-synthwave.png) (rendered by the
+playground's model; `test_vga_frame` checks that the RTL's frame has the
+same SHA-256).
+
+**64 colours.** `vga_sync` writes all 8 wires at the start of each visible
+line with `out pins, 8` (autopull: one table word is two lines) and blanks
+them with `mov pins, isr` (ISR holds the blanking byte). Its DMA ring covers
+the whole 1,024-word RAM, so it must read exactly 1,024 words a frame: the
+table is 240, and the back porch drops the other 784 with `out null, 16`
+(16 in its first line, 24 in each of the other 32), so every frame starts
+at the table again with no help from the host. The default table is a
+sunset from deep blue to orange, dithered over 4 lines (a Bayer pattern, as
+Tiny Tapeout's demoscene entries dither to these 64 colours). The picture's
+ink adds the G1 wire, so the background uses the 32 colours with G1 off.
+
+`vga_plasma` runs on engines 1 and 2 at CLKDIV 0: `mov pins, ::x` (the top
+3 bits of X, bit-reversed onto R, G, B) and `mov x, x + y` per pixel, plus
+`skip !flag END` and `jmp`, so a pixel is 4 clocks (320 across). It leaves
+the loop when `vga_sync` raises END and draws the last 3 pixels unrolled.
+After each line the start value grows by the step and the step by a
+constant; at each frame the step starts again, so the pattern moves on by a
+fixed amount per frame. Nothing depends on `TIME` or on the host's speed:
+all three engines restart on one `CTRL` write, so the same design always
+gives the same frames.
+
+**Scene.** `vga_scene` reads one record per line from the packet RAM
+(sky: 1 word; sun or ground: 2 words) and writes all 8 wires at 2 clocks a
+pixel. A sun line is the sky colour, then the sun's colour from pixel
+left + 2L for 2W + 3 pixels, then the sky again: two counted loops of 4
+clocks (2 pixels) a step. Stripes are lines without sun. A ground line is
+the ground colour with the road in the middle (its edges in the grid
+colour); it is a grid line when 4 bits of depth + `TIME` are 0, and the
+road's 2-pixel centre line is on when the top one of those bits is 0, so
+the dashes move with the grid. A third engine, `vga_car`, draws a car
+over the road: engine 2 wins the clocks it writes in, and pins hold their
+value, so each cell is written once at its start, clear cells put the road
+colour back, and the cells over the centre line are written again in the
+centre line's clocks. The car stays inside the road on every line, so
+nothing else changes colour under it. Its rows come from the packet RAM
+through the MAC unit, which reads any address, so one row record serves
+four lines. `TIME` moves
+on by 840,000 clocks a frame, so the lines move toward the viewer every
+frame with no host traffic; the host folds `TIME`'s step per line into the
+stored depth, which is the per-line road table of pseudo-3D racing games
+(after OutRun and Lou's Pseudo 3D Page, extentofthejam.com/pseudo). This
+engine writes each line's first pixel in the same clock as `vga_sync`'s
+`out pins, 8` and wins it, so `vga_sync`'s ring can read the scene's
+records as its line table: the scene uses 841 of the 1,024 words.
+
+**Designs.** [`sw/pemu/video.py`](../sw/pemu/video.py) builds a demo from a
+small JSON file ([`sw/designs/`](../sw/designs/)): colour stops for the
+background, a 64×32 picture (text, rows of `#`, or a PNG) and its ink, or a
+pattern (curve, tilt, speed). `python3 -m pemu.video sw/designs/sunset.json`
+checks the colours (only the 64 the PMOD shows; not the ink's wire),
+prints the budget (RAM words, instruction words, clocks per pixel, engines),
+renders frames through the playground's JavaScript model and writes a PNG
+(and a GIF for a pattern). The design file stores the frames' SHA-256;
+`sw/tests/test_vga.py` checks that the JavaScript model, `model.py` and the
+design agree, and `VGA_DESIGN=... make TESTCASE=test_vga_frame` checks one
+RTL frame against the same hash.
 
 **Music box.** Both DMA channels stream the same song from the packet RAM,
 one word per note: a length (4 bits) and a half period (12 bits). `conductor`
@@ -492,39 +520,7 @@ silicon yet.
 
 ## History
 
-- **First freeze.** The five blind-test protocols were written against the
-  RTL as of commit `f8aba2f` (the 8x4 layout), with no RTL change. Every
-  one fitted in the 32 instructions an engine could then address, so any
-  two could run at once.
-- **v3** gave each engine its own 64-word program memory.
-- **v4** added add, compare (`skip <cond>`), wait-for-either (`wake`) and a
-  reset strap for the dedicated outputs, to close the gaps the blind test
-  found (next section), and the CAN receiver, SPI device, rotary encoder, DHT22
-  and DMX512 programs were written with it. The FPGA self-tests passed on
-  v4 on 2026-11-22.
-- **Final chip.** v4 is the submitted design. Everything written since
-  (the twelve December protocols, record and replay, the Ethernet trigger,
-  VGA, music, MIDI and the instruments) is firmware and host code only.
-
-### What the blind test said about the hardware
-
-Four of the five protocols fitted with no workaround beyond ordinary firmware
-design. That supports the main claim: the engines are general enough for
-protocols nobody planned for. The gaps are specific, and they point to the
-next hardware changes:
-
-1. **A small add/compare unit** would let firmware count stuff bits and
-   field lengths (a CAN receiver), check parity on the chip, and compare
-   times. *Done in v4:* `mov x, x + src` adds, and `skip <cond>` compares
-   (`x<y`, `x==y`, sign, odd, FIFO levels, any flag). See the CAN receiver
-   above.
-2. **Waiting on either of two conditions** would remove the PS/2 polling
-   loop and cut its reaction time to one tick. *Done in v4:* `wake txdata`
-   before a `wait` ends it on either event; `ps2_host` now uses it.
-3. **A configurable reset level for `uo_out`** would make every output pin
-   safe for buses that must idle high. *Done in v4:* `ui_in[7]` held high
-   during reset starts `uo_out[6:0]` high.
-4. **More program memory**: the PS/2 host already uses 29 of the 32 words one
-   engine can have. *Done in v3:* each engine now has its own 64-word memory
-   and programs can be 64 instructions long.
-
+The five blind-test protocols were written against an earlier revision of
+the hardware with no RTL change. The gaps they found (add and compare, a
+wait on either of two events, a reset strap for the dedicated outputs, more
+program memory) are all in the shipped chip.

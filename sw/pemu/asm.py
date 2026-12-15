@@ -28,6 +28,12 @@ MOV_DSTS = {"pins": 0, "x": 1, "y": 2, "crc": 3, "pindirs": 4, "pc": 5, "isr": 6
 SET_DSTS = {"pins": 0, "x": 1, "y": 2, "pindirs": 4}
 SET_WAKE, SET_SKIP = 5, 6  # v4: SET destinations 5 and 6 take a condition code
 SET_PAGE = 7  # v5: `page n`, a NOP in v4
+# v5 stage 3: the shared MAC, op 4 with bit 4 set (docs/isa.md section 8)
+MAC_CMDS = {"pa": 0, "pb": 1, "pw": 2, "cfg": 3, "bias": 4, "run": 5, "wr": 6, "inc": 7, "rd": 8,
+            "mula": 9, "mul": 10, "macc": 11, "log": 12, "give": 13}
+MAC_RESULTS = {"res": 0, "acc0": 1, "acc1": 2, "acc2": 3, "rdq": 4, "lgq": 5}
+MPUT_SRCS = {"x": 0, "y": 1, "time": 2, "isr": 3}
+MGET_DSTS = {"x": 0, "y": 1, "isr": 2, "osr": 3}
 # Conditions for skip and wake (v4): [4] negates, [3:0] selects.
 CONDS = {"x<y": 0, "x==y": 1, "xneg": 2, "xodd": 3, "txdata": 4, "rxfull": 5,
          "pin": 6, "osre": 7}
@@ -53,6 +59,7 @@ class Program:
     side_pindir: bool = False
     trap: int = 0
     defines: dict = field(default_factory=dict)
+    lines: list = field(default_factory=list)  # (source line number, text) per word
 
     def __len__(self):
         return len(self.code)
@@ -125,7 +132,7 @@ def assemble(source, name=None):
     side_pindir = False
     wrap_bottom = None
     wrap_top = None
-    trap_label = None
+    trap_targets = []  # Resolve forward references after collecting all labels.
     prog_name = name or "program"
     lines = []  # (lineno, text)
 
@@ -159,12 +166,14 @@ def assemble(source, name=None):
                     defines[parts[1]] = _num(parts[2], defines)
                 elif d == ".wrap_target":
                     wrap_bottom = len(lines)
+                    if wrap_bottom >= MAX_WORDS:
+                        raise AsmError(f".wrap_target must be 0-{MAX_WORDS - 1}, got {wrap_bottom}")
                 elif d == ".wrap":
                     if not lines:
                         raise AsmError(".wrap before any instruction")
                     wrap_top = len(lines) - 1
                 elif d == ".trap":
-                    trap_label = parts[1]
+                    trap_targets.append((lineno, parts[1]))
                 else:
                     raise AsmError(f"unknown directive {d}")
                 continue
@@ -175,7 +184,7 @@ def assemble(source, name=None):
             raise AsmError(f"line {lineno}: {exc}") from None
 
     if len(lines) > MAX_WORDS:
-        raise AsmError(f"program is {len(lines)} instructions; the limit is {MAX_WORDS}")
+        raise AsmError(f"line {lines[MAX_WORDS][0]}: program is {len(lines)} words; the limit is {MAX_WORDS}")
 
     # Pass 2: encode.
     code = []
@@ -188,19 +197,25 @@ def assemble(source, name=None):
             raise AsmError(f"line {lineno}: {exc}: '{text}'") from None
 
     trap = 0
-    if trap_label is not None:
-        trap = _num(trap_label, defines, labels)
+    for lineno, target in trap_targets:
+        try:
+            trap = _num(target, defines, labels)
+            if not 0 <= trap < MAX_WORDS:
+                raise AsmError(f"target must be 0-{MAX_WORDS - 1}, got {trap}")
+        except AsmError as exc:
+            raise AsmError(f"line {lineno}: .trap {target}: {exc}") from None
 
     return Program(
         name=prog_name,
         code=code,
         labels=labels,
         wrap_bottom=0 if wrap_bottom is None else wrap_bottom,
-        wrap_top=len(code) - 1 if wrap_top is None else wrap_top,
+        wrap_top=max(0, len(code) - 1) if wrap_top is None else wrap_top,
         side_count=side_count,
         side_pindir=side_pindir,
         trap=trap,
         defines=defines,
+        lines=[(ln, text if text is not None else lines[i - 1][1]) for i, (ln, text) in enumerate(lines)],
     )
 
 
@@ -321,6 +336,22 @@ def _operands(mnem, args, rest, defines, labels, here=0):
                 raise AsmError(f"unexpected '{t}'")
         return OP_PUSHPULL, ((mnem == "pull") << 7) | (cond << 6) | (block << 5)
 
+    if mnem in ("mput", "mget"):  # v5 stage 3: mput mac.run, x / mget x, mac.res
+        if len(args) != 2:
+            raise AsmError(f"expected '{mnem} {'mac.<cmd>, <src>' if mnem == 'mput' else '<dst>, mac.<result>'}'")
+        reg, other = (args[0], args[1]) if mnem == "mput" else (args[1], args[0])
+        names = MAC_CMDS if mnem == "mput" else MAC_RESULTS
+        r = reg.lower()
+        r = r[4:] if r.startswith("mac.") else r
+        idx = names[r] if r in names else _num(reg, defines)
+        if not 0 <= idx < 16:
+            raise AsmError("MAC index must be 0-15")
+        regs = MPUT_SRCS if mnem == "mput" else MGET_DSTS
+        if other.lower() not in regs:
+            raise AsmError(f"{mnem} {'source' if mnem == 'mput' else 'destination'} must be one of "
+                           + ", ".join(regs))
+        return OP_PUSHPULL, ((mnem == "mget") << 7) | (regs[other.lower()] << 5) | 16 | idx
+
     if mnem == "page":  # v5: the next instruction's jump goes to this page
         n = _num(rest, defines)
         if not 0 <= n < MAX_WORDS // PAGE_WORDS:
@@ -342,6 +373,9 @@ def _operands(mnem, args, rest, defines, labels, here=0):
             if m.group(1) != args[0].lower():
                 raise AsmError("add form is 'mov x, x + src' or 'mov y, y + src'")
             return OP_MOV, (dst << 5) | (3 << 3) | SOURCES[m.group(2)]
+        if args[0].lower() == "crc" and src == "crcswap":
+            # v5 S2: exchange the CRC's halves V and H (op 3; source ignored, 4 emitted)
+            return OP_MOV, (dst << 5) | (3 << 3) | SOURCES["crc"]
         if src.endswith("late"):
             # half a clock late (pins only): no ~ or :: with it
             if args[0].lower() != "pins":
@@ -414,6 +448,19 @@ def disassemble(word, side_count=0):
             return raw
         text = f"out {_OUT_NAMES[(word >> 5) & 7]}, {n}"
     elif op == OP_PUSHPULL:
+        if word & 16:  # v5 stage 3: the MAC
+            idx, r = word & 15, (word >> 5) & 3
+            if word & 128:
+                q = {v: k for k, v in MAC_RESULTS.items()}.get(idx, idx)
+                text = f"mget {[k for k, v in MGET_DSTS.items() if v == r][0]}, " + (f"mac.{q}" if isinstance(q, str) else str(q))
+            else:
+                c = {v: k for k, v in MAC_CMDS.items()}.get(idx, idx)
+                text = "mput " + (f"mac.{c}" if isinstance(c, str) else str(c)) + f", {[k for k, v in MPUT_SRCS.items() if v == r][0]}"
+            if side is not None:
+                text += f" side {side}"
+            if delay:
+                text += f" [{delay}]"
+            return text
         if word & 31:
             return raw
         is_pull, cond, block = (word >> 7) & 1, (word >> 6) & 1, (word >> 5) & 1
@@ -430,6 +477,8 @@ def disassemble(word, side_count=0):
             elif dst in (1, 2):
                 r = _MOV_NAMES[dst]
                 text = f"mov {r}, {r} + {_SRC_NAMES[word & 7]}"
+            elif dst == 3 and word & 7 == 4:
+                text = "mov crc, crc swap"
             else:
                 return raw
         else:
@@ -465,6 +514,12 @@ def assemble_file(path):
 
 def main(argv=None):
     import argparse
+
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if "--timing" in argv:  # static timing pass (pemu/timing.py)
+        from .timing import main as timing_main
+        argv.remove("--timing")
+        return timing_main(argv)
 
     ap = argparse.ArgumentParser(description="PEMU assembler")
     ap.add_argument("source")

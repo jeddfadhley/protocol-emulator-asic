@@ -1,0 +1,113 @@
+You are the examiner for one protocol in a published, pre-registered test
+of a chip. You write the test; someone else, in a separate session that
+will never see your files except the task sheet, will later write the
+firmware. You never see their firmware, and none exists yet. Nobody will
+help you during this session: when something is unclear, decide, and write
+down what you decided and why.
+
+THE CHIP. Chronium is a small chip whose programmable I/O engines run tiny
+assembly programs; it emulates digital protocols on its pins. Its manual is
+docs/isa.md and docs/programming.md. You only need it for the pins, the
+clock and what the host can do; you do not write firmware.
+
+THIS TEST IS ABOUT RECEIVING. The programmer's firmware will listen to a
+sender of the protocol and hand the host the messages it received. You
+write the sender's signal (the generator) and the task sheet.
+
+YOUR PROTOCOL: {proto}, as sigrok's "{decoder}" protocol decoder reads it.
+The decoder's source is in decoder/{decoder}/ (helpers in decoder/common/).
+{spec_note}
+THE TASK. In stranger/{proto}/ write three files:
+
+1. hidden.py: the hidden test, from stranger/kit/hidden_template.py (copy
+   it, fill in every name; the template's docstrings are the contract).
+   - messages(rng) draws about 8-16 test messages from rng that exercise
+     the protocol's real range (every field, extreme values, varied
+     lengths), not easy ones. A message is what a receiver can know from
+     the wire: the fields the sender put there, nothing else. The hand-in
+     must return exactly this list.
+   - expected(msgs) gives the texts the decoder will show in ANNOTATION for
+     the signal that carries those messages. Choose the annotation class
+     that carries the most of the message content. This proves your signal
+     with an independent decoder; the programmer never sees it.
+   - stimulus(msgs, rng, corner=None) builds the signal a real sender would
+     put on the pins, directly in Python, from the spec: no chip, no
+     firmware. Every timing parameter the spec lets a sender vary (bit rate
+     or clock period, duty, edge jitter, gaps between messages, optional
+     idle or preamble lengths) is drawn from rng inside the spec's
+     tolerance, as a real sender would vary: no tighter than the spec, no
+     looser. CORNERS names at least two tolerance corners (for example
+     "fast" and "slow"); with corner set, every parameter is held at that
+     end of its range. Where the spec gives no tolerance, use the tolerance
+     real senders of this protocol have and say so in NOTES.md and TASK.md.
+   - The chip only listens. Where the real protocol has the receiver reply
+     (an acknowledge bit, a handshake), your sender does not wait for it:
+     the signal is what a bus monitor would see when the sender gets the
+     normal reply, or no reply if the protocol allows that. Say which in
+     TASK.md. Lines that only the receiver would drive are not part of the
+     signal unless the decoder needs them; if it does, your signal carries
+     them too, as a monitor would see them.
+   - The signal goes to input pins: ui_in[0..3] and ui_in[7] (bits 16-19
+     and 23), then uio pins (bits 0-7) if it has more than five lines.
+2. TASK.md: the one-page task sheet the programmer gets, from
+   stranger/kit/task_template.md. It is ALL the programmer will know about
+   the protocol besides their own memory (they have no network and no
+   decoder). Give the spec link, the pins, the settings, exactly what one
+   message is (the Python value receive() must return for it), how its
+   payload bits are counted, what the sender puts on the wire, and every
+   timing tolerance your signal varies within, so that a receiver built
+   from the sheet works over the whole range. Facts from the public spec,
+   with sections. Do NOT copy anything from the sigrok decoder (no
+   annotation names, texts, option names or code) and do NOT give code or
+   firmware hints: the programmer must build the receiver from the
+   protocol, not from the judge.
+3. NOTES.md: what you chose and why (settings, annotation class, clock,
+   message ranges, each timing parameter with its range and spec section,
+   what the corners are), and anything you were unsure about.
+
+Rules for the test you write:
+  - The chip clock is 50 MHz (SAMPLERATE = 50e6, one sample per clock).
+    Lower it only if the signal for your messages cannot fit 40,000,000
+    clocks at 50 MHz even with fewer (at least 4) or shorter messages; then
+    pick the lowest round clock that fits and say why in NOTES.md and
+    TASK.md. Shorter signals are better: every clock is simulated on the
+    chip's RTL. Keep gaps between messages inside the spec but do not pad.
+  - Pick settings a real device of this protocol uses (the spec's standard
+    or most common bit rate and mode). Do not pick settings to make the
+    task easy or hard.
+  - Host budget (stranger/kit/rxcommon.py): the hand-in's host may read at
+    most 4 W + 64 words while the signal plays, W = the sum over the
+    messages of ceil(payload bits / 8) + 4. Count payload bits honestly:
+    the information in the message (e.g. 8 per data byte, the address
+    width for an address field), not framing or timing.
+  - Everything must be decided by the spec and the messages, never by what
+    some firmware might do.
+
+PROVE IT. Run, as often as you like:
+    python3 stranger/kit/selftest.py stranger/{proto}/hidden.py
+It decodes your signal with the real decoder (sigrok's, pinned commit,
+through the stand-in in sw/pemu/sigrok.py), for three seeds, with random
+timing and at every corner: each must show exactly expected(msgs) with no
+warning or error; an idle signal and a mismatched message list must FAIL;
+two timing seeds must differ; TASK.md must fit on one page. It ends with
+SELFTEST OK or SELFTEST FAILED. You are done only when it says SELFTEST OK.
+
+WHAT YOU MAY READ, and nothing else:
+  docs/isa.md, docs/programming.md     the chip's manual
+  sw/pemu/                             the assembler, model and the
+                                       stand-in that runs sigrok decoders
+  decoder/{decoder}/, decoder/common/  the sigrok decoder (and helpers)
+  build/libsigrokdecode/               the stand-in's copy of those files
+  stranger/kit/                        the template, the selftest and the
+                                       judge's glue (rxcommon.py)
+{extra_read}The manual may name example programs and files that are not here; do not
+look for them. Scratch files go in .tmp/ (in this directory) or in
+stranger/{proto}/; the system temp folders, $TMPDIR included, cannot be
+read here. Do not read anything outside this directory, do not use the web
+or any network, and do not look for this chip's project, firmware or other
+tests anywhere. Everything above is read-only. Write only inside
+stranger/{proto}/.
+
+BUDGET: this one session. When you are done, end your final reply with one
+line:
+  EXAMINER {proto}: <SELFTEST OK or SELFTEST FAILED> | corners: <names>

@@ -1,0 +1,126 @@
+{
+ "device": "xiao_uart",
+ "started_utc": "2026-12-09T23:16:23.209Z",
+ "command": "python3 -m pemu.xiao_uart --hw --direction reverse --rx-pin 9 --xiao /dev/cu.usbmodem1101 --bit <pemu_basys3.bit> --bytes 65536 --out <evidence>/cold-reverse-1",
+ "commit": "5de97808d29bb3a271acb49785bf2e0bfcdea88f",
+ "dirty": false,
+ "host": {
+  "platform": "macOS-14.5-arm64-arm-64bit",
+  "python": "3.12.9"
+ },
+ "bitstream": {
+  "file": "pemu_basys3.bit",
+  "sha256": "350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f"
+ },
+ "board": {
+  "port": "/dev/cu.usbserial-210183BFCE3D1",
+  "clock_hz": 50000000,
+  "chip_id": 20549,
+  "version": 5
+ },
+ "result": {
+  "go": true
+ },
+ "rates": [
+  {
+   "direction": "XIAO -> chip",
+   "chip_pin": 9,
+   "baud": 115740.74074074074,
+   "bytes_sent": 65536,
+   "bytes_received": 65536,
+   "byte_errors": 0,
+   "framing_blocks": 0,
+   "rx_overflow_blocks": 0,
+   "short_blocks": 0,
+   "stray_bytes": 0,
+   "stray_blocks": 0,
+   "sha256_sent": "9bf4aafe04cb7d3f2634bd818b2f862d0c271678c59fd4b35da05782466bef5a",
+   "sha256_received": "9bf4aafe04cb7d3f2634bd818b2f862d0c271678c59fd4b35da05782466bef5a",
+   "sha256_xiao": "9bf4aafe04cb7d3f2634bd818b2f862d0c271678c59fd4b35da05782466bef5a",
+   "xiao_bytes_sent": 65536,
+   "seconds": 26.67,
+   "average_bytes_per_s": 2457,
+   "xiao_script_sha256": "a955415245d3baf0f43f4e10640904fac627e19f5341d15bb43bde9375abb794",
+   "xiao_hello": [
+    "UARTHW",
+    "HELLO",
+    "reverse",
+    "1",
+    "115741",
+    "115732.4",
+    "ibrd=25",
+    "fbrd=59",
+    "clk_peri=48000000"
+   ],
+   "seed": 101,
+   "go": true
+  },
+  {
+   "direction": "XIAO -> chip",
+   "chip_pin": 9,
+   "baud": 231481.4814814815,
+   "bytes_sent": 65536,
+   "bytes_received": 65536,
+   "byte_errors": 0,
+   "framing_blocks": 0,
+   "rx_overflow_blocks": 0,
+   "short_blocks": 0,
+   "stray_bytes": 0,
+   "stray_blocks": 0,
+   "sha256_sent": "dce06c6784a1678c212d620cba24950fcebd60e039d126aa17a15b9245433180",
+   "sha256_received": "dce06c6784a1678c212d620cba24950fcebd60e039d126aa17a15b9245433180",
+   "sha256_xiao": "dce06c6784a1678c212d620cba24950fcebd60e039d126aa17a15b9245433180",
+   "xiao_bytes_sent": 65536,
+   "seconds": 24.57,
+   "average_bytes_per_s": 2668,
+   "xiao_script_sha256": "0a3fcb78ebd0aa639f6e1efc5b0eb064b8fe336b7050e26abea4f6e170d02e0a",
+   "xiao_hello": [
+    "UARTHW",
+    "HELLO",
+    "reverse",
+    "1",
+    "231481",
+    "231604.3",
+    "ibrd=12",
+    "fbrd=61",
+    "clk_peri=48000000"
+   ],
+   "seed": 102,
+   "go": true
+  },
+  {
+   "direction": "XIAO -> chip",
+   "chip_pin": 9,
+   "baud": 1562500.0,
+   "bytes_sent": 65536,
+   "bytes_received": 65536,
+   "byte_errors": 0,
+   "framing_blocks": 0,
+   "rx_overflow_blocks": 0,
+   "short_blocks": 0,
+   "stray_bytes": 0,
+   "stray_blocks": 0,
+   "sha256_sent": "9cf465812b6ed261f2342b8a5febd38a825d7a12b7e3f737c9d69daace0f0600",
+   "sha256_received": "9cf465812b6ed261f2342b8a5febd38a825d7a12b7e3f737c9d69daace0f0600",
+   "sha256_xiao": "9cf465812b6ed261f2342b8a5febd38a825d7a12b7e3f737c9d69daace0f0600",
+   "xiao_bytes_sent": 65536,
+   "seconds": 21.54,
+   "average_bytes_per_s": 3042,
+   "xiao_script_sha256": "60871b3213ee63bfad0a0de359e111299379d8bdecca867db5556efc02d9183a",
+   "xiao_hello": [
+    "UARTHW",
+    "HELLO",
+    "reverse",
+    "1",
+    "1562500",
+    "1560975.6",
+    "ibrd=1",
+    "fbrd=59",
+    "clk_peri=48000000"
+   ],
+   "seed": 103,
+   "go": true
+  }
+ ],
+ "finished_utc": "2026-12-09T23:17:38.410Z"
+}

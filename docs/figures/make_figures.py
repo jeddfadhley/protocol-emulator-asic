@@ -1,4 +1,4 @@
-"""Draw the waveform figures in docs/writeup.md from simulation.
+"""Draw the CAN and Ethernet waveform figures from simulation.
 
 Each figure runs the real firmware (sw/programs/) on the Python model, the
 reference the RTL is compared with on every clock, and records the pins.
@@ -26,16 +26,17 @@ from pemu.periph_ext import CanNode  # noqa: E402
 from pemu.scenarios import ETH_TD, eth_hello, eth_send, eth_tx_cfg, program  # noqa: E402
 from pemu.scenarios_ext import CAN_RX_BIT, CAN_TXD, can_rx_run  # noqa: E402
 
-# Style: "Ink & Paper": paper background, ink text, faint rule gridlines, no
-# top/right spines, mono tick labels. Colour only marks whose signal it is:
-# MODEL for pins PEMU drives, MARKET for the other device; a light rule band
-# marks the field the caption talks about.
-PAPER, INK, RULE, MODEL, MARKET = "#F3F5F4", "#17191C", "#CFD5D6", "#B4315C", "#2F5D8C"
-MUTED, SHADE, ACCENT = INK, RULE, MODEL
+# Style: the site's dark figure palette (design 1b, docs/site/report.css): card
+# background, light ink, faint guide gridlines, no top/right spines, mono tick
+# labels. Colour only marks whose signal it is: MODEL (pink) for pins Chronium
+# drives, MARKET (blue) for the other device; a guide-coloured band marks the
+# field the caption talks about. Text contrast on the card is above WCAG AA.
+PAPER, INK, RULE, MODEL, MARKET = "#1C1920", "#E9E7EC", "#4A4452", "#FF7AC8", "#7FB2FF"
+MUTED, SHADE, ACCENT = "#ABA6B2", "#4A4452", MODEL
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "svg.fonttype": "none",
                      "figure.facecolor": PAPER, "axes.facecolor": PAPER, "savefig.facecolor": PAPER,
-                     "axes.edgecolor": INK, "axes.linewidth": 0.8, "text.color": INK,
-                     "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK})
+                     "axes.edgecolor": MUTED, "axes.linewidth": 0.8, "text.color": INK,
+                     "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": INK})
 # The SVG text names the page's fonts (the site loads them; elsewhere the
 # viewer's sans-serif and monospace stand in). Layout is measured in DejaVu.
 FONTS = [("'DejaVu Sans Mono'", "'JetBrains Mono', monospace"),
@@ -45,7 +46,7 @@ FONTS = [("'DejaVu Sans Mono'", "'JetBrains Mono', monospace"),
 def save(fig, path):
     for t in fig.axes[0].get_xticklabels():
         t.set_fontfamily("DejaVu Sans Mono")
-    fig.savefig(path)
+    fig.savefig(path, metadata={"Creator": None, "Date": None})
     svg = open(path).read()
     for a, b in FONTS:
         svg = svg.replace(a, b)
@@ -126,14 +127,14 @@ def can_figure(path):
     asyncio.run(can_rx_run(b, node))
     assert node.acked == [True]
 
-    ack = next(i for i, (_, txd, _) in enumerate(trace) if txd == 0)   # PEMU drives the bus
+    ack = next(i for i, (_, txd, _) in enumerate(trace) if txd == 0)   # the chip drives the bus
     bit = CAN_RX_BIT
     slot = ack + 1                                   # the bus follows TXD one clock later
     lo, hi = slot - 6 * bit, slot + 6 * bit
     t = [(i - slot) / bit for i in range(lo, hi)]
     fig, ax = plt.subplots(figsize=(8, 2.4))
     ax.axvspan(0, 1, color=SHADE, alpha=0.45, lw=0)
-    rows = [("sender TX", 0, 4.4, MARKET), ("PEMU TXD", 1, 2.2, MODEL), ("bus", 2, 0, INK)]
+    rows = [("sender TX", 0, 4.4, MARKET), ("Chronium TXD", 1, 2.2, MODEL), ("bus", 2, 0, INK)]
     for name, k, y, colour in rows:
         ax.step(t, [trace[i][k] * 1.4 + y for i in range(lo, hi)], where="post", color=colour, lw=1.4)
     labels = [(-6, 6.75, "CRC (end)"), (-1, 6.15, "CRC delimiter"), (0, 6.75, "ACK slot"),
@@ -142,7 +143,7 @@ def can_figure(path):
         ax.text(x + 0.05, y, s, color=MUTED)
     for k in range(-6, 7):
         ax.axvline(k, color=RULE, lw=0.6, zorder=0)
-    ax.set_yticks([0.7, 2.9, 5.1], ["bus", "PEMU TXD", "sender TX"])
+    ax.set_yticks([0.7, 2.9, 5.1], ["bus", "Chronium TXD", "sender TX"])
     ax.set_xticks(range(-6, 7), [str(k) for k in range(-6, 7)])
     ax.set_xlabel("bit times (1 µs each) from the ACK slot; low = dominant")
     ax.set_xlim(-6, 6)

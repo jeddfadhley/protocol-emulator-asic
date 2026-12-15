@@ -1,0 +1,247 @@
+{
+ "decoder": "signature",
+ "protocol": "signature-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo3 inverted on clocks 86636-86664 (around the uo2 edges at 86645 and 86655)",
+   "limits": [
+    "DATA changed less than 20 ns before the clock edge at sample 86665 inside the window (setup time, HP 5004A spec)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 3,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo3 edge at clock 81828 moved 21 clocks later (past the next two uo2 edges)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 2,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo2 held at 0 from clock 86645 to the end (8658 edges removed or merged)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 3,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 3,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 3,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value ['bits']: 17 -> 16",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 11,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "sig.pasm:25 `set pins, 0         side 1 [1]`: 1 -> 0",
+   "judge": "signature-r5: PASS  (175296 clocks, decoder signature)",
+   "seconds": 3.8,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (17346 changes); timing only: largest change of one interval 1 clocks (50% of that interval)",
+    "max_rel": 0.5
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "sig.pasm:13 `out x, 16           side 0 [2]`: 16 -> 15",
+   "judge": "signature-r5: FAIL  (20000006 clocks, decoder signature)  [scenario raised AssertionError('round 5: finish: past MAX_CLOCKS 20000000; 20000006 clocks, more than MAX_CLOCKS 20000000')]",
+   "seconds": 409.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 1,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "sig.pasm:24 `nop                 side 1 [7]`: 7 -> 8",
+   "judge": "signature-r5: PASS  (175314 clocks, decoder signature)",
+   "seconds": 3.7,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (17346 changes); timing only: largest change of one interval 1 clocks (12% of that interval)",
+    "max_rel": 0.125
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "sig.pasm:16-17 swapped: `nop                 side 1 [9]` / `set pins, 1         side 0 [4]`",
+   "judge": "signature-r5: PASS  (175305 clocks, decoder signature)",
+   "seconds": 3.8,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "before the first judged message",
+    "note": "the sequence of wire values differs from change 1 of 17346 (clean) / 17353 (changed), first at clock 39: before the first judged message (clean messages span 64-173,261)"
+   }
+  }
+ ],
+ "judge_s": 3.8,
+ "judge_line": "signature-r5: PASS  (175305 clocks, decoder signature)",
+ "judge_export_verdict": "PASS",
+ "expected": 12,
+ "messages": 12,
+ "samples": 175305,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 12,
+   "expected": 12,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 12,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 2,
+ "pasm_files": [
+  "sig.pasm"
+ ],
+ "wall_s": 425.1
+}

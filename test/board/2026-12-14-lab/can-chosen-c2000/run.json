@@ -1,0 +1,2917 @@
+{
+ "device": "can_chosen",
+ "started_utc": "2026-12-14T21:49:57.871Z",
+ "command": "python3 -m pemu.can_chosen --bus logic-level --port <cu.usbserial-210183BFCE3D1> --bit <pemu_basys3.bit> --peer-port <cu.usbserial-TI90CKPT1> --peer-fw-image c2000_can_sender/image/can_sender.hex --note run A; LaunchPad reset and started over XDS100v2 (DSLite load) before the run; serial via XDS100 VCP; diodes 1N5819, pull-up 2.2 kOhm; static check passed (bus wire first on JC1, moved to JC3); JC4-JC6 reset strap fitted; run by the owner from Terminal; HEAD c71c23fc --out ../test/board/2026-12-14-lab/can-chosen-c2000",
+ "commit": "c71c23fc238f6528b4ccb8181200c527eeb3b4e9",
+ "dirty": false,
+ "host": {
+  "platform": "macOS-14.5-arm64-arm-64bit",
+  "python": "3.12.9"
+ },
+ "bitstream": {
+  "file": "pemu_basys3.bit",
+  "sha256": "350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f"
+ },
+ "peer": {
+  "board": "TI LAUNCHXL-F28379D (TMS320F28379D CAN-A at logic level: GPIO4 CANTXA open-drain, GPIO5 CANRXA; on-board transceiver not used)",
+  "fw": "sw/c2000_can_sender (written for this row; TI C2000Ware 5.02.00.00 driverlib, ti-cgt-c2000 25.11.1.LTS)",
+  "licence": "ours (this repository); driverlib/device files BSD-3-Clause, Texas Instruments",
+  "image_sha256": "bff4926c7e3c3a43bb4a5da168b38c2b30a6f98a033038bbc7a3dfd6eaaf9e44",
+  "written_by_us": true,
+  "simulated": false
+ },
+ "bus": {
+  "mode": "logic-level",
+  "label": "logic-level wired-AND bench bus, no transceivers (two 1N5819 Schottky diodes, 2.2 kOhm pull-up to 3.3 V; the topology of the 14 Dec CAN rows, Siemens AP2921, which used 4.7 kOhm): off-spec; outside ISO 11898-2 for any controller"
+ },
+ "board": {
+  "port": "usbserial",
+  "clock_hz": 50000000,
+  "chip_id": 20549,
+  "version": 5
+ },
+ "result": {
+  "rate": 500000,
+  "seed": 20261214,
+  "frames": [
+   "562#0307CB0D",
+   "648#",
+   "000#000102030405",
+   "7E1#000000",
+   "42F#17CFC8AC7A1FB0",
+   "66C#FF",
+   "508#5794D19E2C",
+   "07F#BC634533FEB9",
+   "610#55AA55AA55AA55AA",
+   "7CD#FFFFFFFFFFFFFF",
+   "795#000000",
+   "1BB#55AA",
+   "54E#00010203",
+   "199#0001020304",
+   "48C#8A",
+   "517#5023BC",
+   "0E2#",
+   "284#35E49559",
+   "3A0#FF",
+   "72B#55AA55AA55AA55AA",
+   "589#",
+   "4E6#19A3",
+   "7EF#B8",
+   "1B9#55AA55AA55"
+  ],
+  "gap_us": 250,
+  "frame_timeout_ms": 20,
+  "rx_ptr_before": 0,
+  "peer_table": [
+   "562#0307CB0D",
+   "648#",
+   "000#000102030405",
+   "7E1#000000",
+   "42F#17CFC8AC7A1FB0",
+   "66C#FF",
+   "508#5794D19E2C",
+   "07F#BC634533FEB9",
+   "610#55AA55AA55AA55AA",
+   "7CD#FFFFFFFFFFFFFF",
+   "795#000000",
+   "1BB#55AA",
+   "54E#00010203",
+   "199#0001020304",
+   "48C#8A",
+   "517#5023BC",
+   "0E2#",
+   "284#35E49559",
+   "3A0#FF",
+   "72B#55AA55AA55AA55AA",
+   "589#",
+   "4E6#19A3",
+   "7EF#B8",
+   "1B9#55AA55AA55"
+  ],
+  "table_ok": true,
+  "peer_done": {
+   "sent": 0,
+   "tec_start": 0,
+   "tec_max": 0,
+   "tec_end": 0,
+   "rec_end": 127,
+   "abort": 0
+  },
+  "words": [
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534,
+   65534
+  ],
+  "received": [
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   },
+   {
+    "frame": null,
+    "status": 65534,
+    "ok": false,
+    "error": "the receiver reported an error (0xfffe)"
+   }
+  ],
+  "errors_reported": 400,
+  "decoded": 0,
+  "missing": 24,
+  "extra": 0,
+  "repeated": 0,
+  "order_ok": false,
+  "peer_sent": 0,
+  "peer_abort": 0,
+  "peer_tec_start": 0,
+  "peer_tec_max": 0,
+  "go": false
+ },
+ "finished_utc": "2026-12-14T21:49:58.744Z"
+}

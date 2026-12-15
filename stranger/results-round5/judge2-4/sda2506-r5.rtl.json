@@ -1,0 +1,38 @@
+{
+ "protocol": "sda2506-r5",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "sda2506-r5:cd78b987276db0e8951f7c77bb2bf33a47652bcf5c0d63416cf21f46b9b9ec15",
+ "clocks": 6950603,
+ "wall_s": 558.1,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 13,
+ "decoded": 13,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 6950603,
+  "reads_compared": 6310,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "Write to 78: 81",
+  "Write to 3A: 0A",
+  "Write to 7F: FF",
+  "Erase: 00",
+  "Erase: 7A",
+  "Write to 2A: AA",
+  "Erase: 7F",
+  "Erase: 22",
+  "Write to 40: 01",
+  "Write to 00: 00",
+  "Erase: 45",
+  "Erase: 0B",
+  "Write to 4E: A2"
+ ]
+}

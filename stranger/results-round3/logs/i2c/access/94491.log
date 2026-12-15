@@ -1,0 +1,2 @@
+1796811623.410 start ['stranger/judge.py', 'i2c']
+1796811627.552 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/i2c/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)

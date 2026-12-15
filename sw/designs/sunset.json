@@ -1,0 +1,47 @@
+{
+  "chronium_video": 1,
+  "title": "Sunset: a 32-colour gradient behind the emu",
+  "background": {
+    "stops": [
+      [
+        0,
+        "#000055"
+      ],
+      [
+        150,
+        "#5500AA"
+      ],
+      [
+        270,
+        "#AA00AA"
+      ],
+      [
+        370,
+        "#FF0055"
+      ],
+      [
+        479,
+        "#FF5500"
+      ]
+    ],
+    "dither": "ordered"
+  },
+  "picture": {
+    "emu": true,
+    "text": [
+      "CHRO",
+      "NIUM"
+    ],
+    "ink": "G1"
+  },
+  "check": {
+    "frames": [
+      0,
+      1
+    ],
+    "sha256": [
+      "ee1ad4bf3f754f5d79aef3a27479a4336d2702368460714bfbb3357d4ebb1702",
+      "ee1ad4bf3f754f5d79aef3a27479a4336d2702368460714bfbb3357d4ebb1702"
+    ]
+  }
+}

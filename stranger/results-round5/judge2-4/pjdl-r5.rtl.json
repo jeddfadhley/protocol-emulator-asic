@@ -1,0 +1,37 @@
+{
+ "protocol": "pjdl-r5",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "pjdl-r5:cd78b987276db0e8951f7c77bb2bf33a47652bcf5c0d63416cf21f46b9b9ec15",
+ "clocks": 18890439,
+ "wall_s": 1989.3,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 12,
+ "decoded": 12,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 18890439,
+  "reads_compared": 183418,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "INIT 01 fe 00 f0 f0 ff 0f 55 01 55 01 0f 00 f0 ff fe 7f 80 0f",
+  "INIT ff ff",
+  "INIT ab ea 76 85 c6 fe 35 bd 50 62 fe d0 d5 24 ce d5 00 9a a2 cd 47 af 60 e2 43 4f 75 65 e2 c9 00 bc 36 91 8c 78 dc f1 6b 71 66 42 80 08 62 03 ff 97 7e 7f a6 1a 52 d5 2b d1 b0 81 f8 a2 94 ea a0 fa 47 7d ba d8 11 bc 08 d8 24 21 53 22 9f 70 8c 85 50 c1 a4 ee b9 49 84 f3 cc d5 60 6b e2 62 6c ce f0 12 89 18 1b 92 a3 56 13 65 6a 39 e2 8e df ff f8 43 ae 23 79 4d ea 1d 6f a4 ec d0 eb a3 a5 f4 f5 f0 56 58 1c cc 65 e2 13 05 ab a1 e5 92 29 de df 03 1c 01 44 07 4f 9f 54 0f 08 ce f8 c4 13 17 0f aa 41 6a 98 8c 42 a6 67 89 af 1e 8e b4 b7 c4 c9 3d 51 75 87 15 51 e4 ed 72 8b 1f b5 67 90 9b 9d e8 71 4a ee a7 58 c1 6c 5e 0e e9 d3 36 dd 74 d7 5a e1 a7 3e 15 8a 7a 9d 4c 13 cd 38 05 2f 70 d9 11 99 e6 1a 4d 6b 04 14 e0 4b fe 86 c2 fb 9b 91 17 f5 66 13 e6 ea 1a 16 8d 3d 5d a4 39 00",
+  "INIT 80",
+  "INIT 3b d1 8e 3d d6 93 cf 86 c3 77 d9 2d 6d db d0 0a 6d 85 80 19",
+  "INIT ee 84 9d 1e 96 46 69 0c da 75 7b f8 4f",
+  "INIT aa 0f 00 00 f0 aa 55 00 0f aa 0f 80 ff f0 0f 7f 55 7f aa f0 7f aa 01 fe fe aa fe 0f 7f ff f0 00 01 00 55 aa 01 f0 aa 7f 7f f0 00 7f 55 ff 7f aa 01 01 7f 80 aa 00 01 01 ff aa aa f0 aa f0 f0 01 0f aa f0 ff 7f f0 0f 0f ff ff aa 0f fe ff fe 55 0f 7f 01 01 aa 00 ff aa fe 0f 80 ff 0f fe 00 ff 7f 0f 7f 55 7f 7f 55 55 55 ff 7f 7f 01 00 f0 0f 7f 0f f0 0f 00 01 01 fe aa 0f aa 80 fe fe aa 7f aa fe 00 aa 01 f0 80 01 f0 fe 01 01 80 00 7f 80 0f 01 01 0f 80 aa 55 7f aa aa 7f 55 80 00 80 0f aa 7f fe 7f ff 80 00 01 f0 01 01 0f f0 80 01 0f 01 55",
+  "INIT 74 dc ec 9c 26 f8 07 da 2a 84 d0 0a 4b 6a 49 86 d4 22 01 00 04 9a 28 ce d6 82 c9 f9 8f 79 97 e6 04 54 59 ce 77 10 02 00 81 43 6b 16 73 61 ae 59 8f 48",
+  "INIT c0 3b c3 52 ed 1b 36 43 35 1b 00 17 1b b3 e3",
+  "INIT f0 f0 55 aa 7f 0f 0f 0f 55 7f 0f 00 80 01 fe 55 00 0f aa 55 00 f0 00 55 7f 55 f0 80 f0 0f 80 f0 7f ff ff 00 80 fe 7f ff aa 0f aa 7f 7f 00 aa 80 aa f0 aa 7f 0f 01 fe 0f",
+  "INIT b9 29 49 f8 98 ab b5 03 db 5c a0 4a 77 8d 47 92 d4 a3 4a 4e b0 40 b3 5f c4 39 c8 0d 6c db 6f 6c a8 10 92 21 ca 10 82 e7 2b 91 14 d8 29 55 de d1 c3 44 7d 34 69 6b 2b cf 0c c8 0b aa 24 cc",
+  "INIT a4 f5 ff 1e 41 4b f4 3b 34 08 ae 93 62 e8 c2 0c f8 62 ce 02 17 ed e7 20 95 eb fc 80 e8 1a d6 37 7a 2f f6 a7 a9 af"
+ ]
+}

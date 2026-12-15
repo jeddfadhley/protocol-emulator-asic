@@ -1,6 +1,17 @@
-# 10BASE-T Ethernet on PEMU
+# 10BASE-T Ethernet on Chronium
 
-PEMU speaks real 10 Mbit/s Ethernet (10BASE-T) with no Ethernet hardware
+## At a glance
+
+- Real 10 Mbit/s Ethernet (10BASE-T) with **no Ethernet hardware**: `eth_tx` is 16 instructions, `eth_rx` 15.
+- The packet RAM and DMA feed them at wire speed; the host handles ARP, ping and UDP.
+- A trigger can send a reply exactly 9.70 µs after a matching frame, with no host involved.
+- Tested in simulation against a laptop model; not yet connected to a real laptop. On the FPGA board, lwIP on a XIAO RP2040 answered the address request and 10 of 10 pings over two logic wires, without a transformer or link pulses ([lab record](lab-2026-12-14.md#ethernet)).
+
+![10BASE-T waveform from eth_tx: Manchester-coded preamble, start-of-frame delimiter and broadcast address on TD+ and TD-](figures/ethernet.svg)
+
+## Overview
+
+Chronium speaks real 10 Mbit/s Ethernet (10BASE-T) with no Ethernet hardware
 on the chip. Two short programs do the line coding: `eth_tx`
 (16 instructions) and `eth_rx` (15 instructions). The packet RAM and DMA
 feed them at wire speed. The aim: plug the chip into a laptop, and the
@@ -13,7 +24,7 @@ a real laptop has not been connected yet.
    laptop  <-- Cat5 cable -->  RJ45 jack with magnetics
                                  TD+/TD-  <- 2 x 33 ohm <-  GPIO0 / GPIO1 (eth_tx, PINCFG.DIFF)
                                  RD+/RD-  -> comparator  ->  IN8 = ui_in[0]  (eth_rx)
-                                                  PEMU  <-- SPI -->  host (RP2040, or a PC via the FPGA bridge)
+                                                  Chronium <-- SPI -->  host (RP2040, or a PC via the FPGA bridge)
 ```
 
 ## What the chip does, and what the host does
@@ -24,7 +35,8 @@ a real laptop has not been connected yet.
 | Link pulses (so the other side shows "link up") | engine 0 | `eth_tx`, using a WAIT timeout as a 1.3 ms timer |
 | Preamble/SFD detection, end of frame | engine 1 | `eth_rx`: "1, 1" ends the SFD; a WAIT timeout ends the frame |
 | Moving frames to and from memory | DMA | packet RAM words 0-63 receive, 64-127 transmit |
-| FCS (CRC-32), ARP, IPv4, ICMP, UDP | host | `sw/pemu/eth.py`, plain Python (also MicroPython) |
+| FCS (CRC-32) | host, or the chip with `eth_tx_fcs` / `eth_rx_fcs` (the 32-bit CRC unit) | `sw/pemu/eth.py`; `sw/programs/eth_tx_fcs.pasm`, `eth_rx_fcs.pasm` |
+| ARP, IPv4, ICMP, UDP | host | `sw/pemu/eth.py`, plain Python (also MicroPython) |
 
 ## How the firmware works
 
@@ -53,7 +65,7 @@ A bit is 5 clocks, so each half has to be 2.5 clocks. The mid-bit write is
 `mov pins, x late`: its pins change half a clock after the instruction, on
 the falling clock edge. So both halves of every bit are exactly 50 ns, as
 the standard specifies, from a 50 MHz clock. This half-clock timing is a
-general PEMU feature (every pin has 10 ns resolution), not an Ethernet
+general Chronium feature (every pin has 10 ns resolution), not an Ethernet
 special case.
 
 **Receive.** After each mid-bit edge, the bit is the line level just after
@@ -80,7 +92,7 @@ flag 1 for the host.
 ## Measured tolerance (receive)
 
 The tolerance test (`sw/tests/test_eth.py`) sends frames from an independent
-10 Mbit/s clock at every phase relative to PEMU's clock:
+10 Mbit/s clock at every phase relative to Chronium's clock:
 
 | Sender clock error | Edge jitter ±0-4 ns | ±6 ns | ±8 ns |
 |--------------------|---------------------|-------|-------|
@@ -90,6 +102,10 @@ The tolerance test (`sw/tests/test_eth.py`) sends frames from an independent
 
 The ±4 ns column is part of CI. The limit comes from sampling at 50 MHz
 (20 ns): over a short cable, jitter is a few nanoseconds.
+
+On the Tiny Tapeout demo board the clock is only as accurate as the
+board's crystal (one board measured +92 ppm); see
+[tt-demoboard.md](tt-demoboard.md#ethernet-on-the-demo-board).
 
 The first version of `eth_rx` failed 1 frame in 30 at ±2 ns jitter. This
 sweep found it: two hunting paths re-waited 4 clocks after an edge instead
@@ -141,8 +157,9 @@ engine waits the 9.6 µs interframe gap that 10BASE-T requires and raises
 flag 0. The unchanged `eth_tx` on the other engine then sends a reply that
 the host staged in the packet RAM beforehand.
 
-**The reply leaves 485 clocks (9.70 µs) after the trigger's last edge,
-every time**: for short and long frames, and for senders whose clocks
+**The reply leaves 485 clocks (9.70 µs) after the end of the matching
+frame, every time** (measured from the sender's scheduled end of the frame;
+from the last edge on the receive pin it is 483.5 clocks, 9.67 µs): for short and long frames, and for senders whose clocks
 are 100 ppm off and at other phases (the receiver samples to one clock,
 20 ns). The host decides what to send and when to re-arm. The chip decides
 whether and when to send it, with timing that software cannot match. It is
@@ -169,10 +186,10 @@ a pre-armed order sent from hardware, at the scale of a 1.7 mm² chip.
 - The host computes the FCS and handles every protocol above Ethernet. The
   chip moves bits at wire speed; the host only touches whole frames.
 - The firmware's timing assumes a 50 MHz clock (5 clocks per bit), and
-  10BASE-T allows only ±0.01%, so Ethernet cannot use the slower clock
-  advised for the worst corner (1.08 V, 125 °C, where the layout reaches
-  about 49.5 MHz). At room temperature or the nominal 1.2 V, 50 MHz has
-  margin: +2.13 ns at the typical corner.
+  10BASE-T allows only ±0.01%, so Ethernet needs exactly 50 MHz. At
+  50 MHz our own timing constraints pass at every corner, with 5 ns pad
+  delays and a 45 to 55% duty cycle; the worst setup slack is +1.399 ns
+  (run 48443093657, commit `e5325367`, [signoff-extra.md](signoff-extra.md)).
 
 ## Verification
 

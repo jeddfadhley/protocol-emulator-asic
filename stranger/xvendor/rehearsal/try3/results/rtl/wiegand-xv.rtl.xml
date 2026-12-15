@@ -1,0 +1,6 @@
+<testsuites name="results">
+  <testsuite name="all" package="all">
+    <property name="random_seed" value="1797273486" />
+    <testcase name="test_stranger" classname="test_stranger_rtl" file="<lab>/wt-xv-rehearsal/test/test_stranger_rtl.py" lineno="218" time="392.03624081611633" sim_time_ns="87784490.0" ratio_time="223919.32393101155" />
+  </testsuite>
+</testsuites>

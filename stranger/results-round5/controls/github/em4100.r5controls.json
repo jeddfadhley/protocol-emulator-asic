@@ -1,0 +1,240 @@
+{
+ "decoder": "em4100",
+ "protocol": "em4100-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo0 inverted for T = 12800 clocks at clock 59129 (inside a 129600-clock run)",
+   "limits": [
+    "frame 0: transition at 130329 (to 0) should be at 84729 +-200 (to 0): bit period not 64 carrier periods"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 9729529 moved 7680 clocks later (0.6 T, T = 12800 clocks)",
+   "limits": [
+    "frame 5: transition at 9737209 (to 1) should be at 9729529 +-200 (to 1): bit period not 64 carrier periods"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 11,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 5,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 11,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 9729529 to the end (644 edges removed or merged)",
+   "limits": [
+    "frame 5: 99 transitions, want 114"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 5,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 5,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 5,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value ['id']: 4294967295 -> 4294967294",
+   "expected_changed": true,
+   "limits": [
+    "frame 6: transition at 11421529 (to 1) should be at 11434329 +-200 (to 1): bit period not 64 carrier periods"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [
+    "frame 6: transition at 10192729 (to 1) should be at 10205529 +-200 (to 1): bit period not 64 carrier periods"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 11,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "em4100.pasm:245 `out x, 1 [30]`: 30 -> 29",
+   "judge": "em4100-r5: FAIL  (20008690 clocks, decoder em4100)  [scenario raised AssertionError('round 5: frame 0: transition at 1243529 (to 1) should be at 1243929 +-200 (to 1): bit period not 64 carrier periods",
+   "seconds": 291.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "em4100.pasm:26 `set pins, 1 [31]`: 1 -> 2",
+   "judge": "em4100-r5: FAIL  (20012696 clocks, decoder em4100)  [scenario raised AssertionError('round 5: 2 transitions after the last frame')]",
+   "seconds": 293.7,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "em4100.pasm:287 `out x, 1 [30]`: 1 -> 2",
+   "judge": "em4100-r5: FAIL  (20012696 clocks, decoder em4100)  [scenario raised AssertionError('round 5: frame 0: transition at 1448729 (to 1) should be at 1461529 +-200 (to 1): bit period not 64 carrier periods",
+   "seconds": 293.0,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 3,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "em4100.pasm:237-238 swapped: `skip !xodd` / `mov y, ~y [29]`",
+   "judge": "em4100-r5: FAIL  (20012696 clocks, decoder em4100)  [scenario raised AssertionError('round 5: frame 0: transition at 1231129 (to 1) should be at 1205529 +-200 (to 1): bit period not 64 carrier periods",
+   "seconds": 293.8,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 3,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 291.7,
+ "judge_line": "em4100-r5: PASS  (20012696 clocks, decoder em4100)",
+ "judge_export_verdict": "PASS",
+ "expected": 12,
+ "messages": 12,
+ "samples": 20012696,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 12,
+   "expected": 12,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 12,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "em4100.pasm"
+ ],
+ "wall_s": 1496.3
+}

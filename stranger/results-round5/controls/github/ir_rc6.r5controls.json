@@ -1,0 +1,255 @@
+{
+ "decoder": "ir_rc6",
+ "protocol": "ir_rc6-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo0 inverted for T = 22224 clocks at clock 27339728 (inside a 66672-clock run)",
+   "limits": [
+    "frame 5: 41 marks/spaces, want 39 (field widths, trailer width or bits wrong)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 220,
+    "expected": 220,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 220,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 27495296 moved 13335 clocks later (0.6 T, T = 22224 clocks)",
+   "limits": [
+    "frame 5: mark #14 is 1.60t, want 1t +-10%"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 218,
+    "expected": 220,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 119,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 218,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 27495296 to the end (189 edges removed or merged)",
+   "limits": [
+    "6 frames on the wire, 10 messages",
+    "frame 5: 15 marks/spaces, want 39 (field widths, trailer width or bits wrong)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 119,
+    "expected": 220,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 119,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 119,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 5 of 10, value ['command']: 255 -> 254",
+   "expected_changed": true,
+   "limits": [
+    "frame 5: space #37 is 1.00t, want 2t +-10%"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 220,
+    "expected": 220,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 220,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 5 of 10 removed",
+   "expected_changed": true,
+   "limits": [
+    "10 frames on the wire, 9 messages",
+    "frame 5: 39 marks/spaces, want 41 (field widths, trailer width or bits wrong)",
+    "frame 6: 41 marks/spaces, want 35 (field widths, trailer width or bits wrong)",
+    "frame 7: 35 marks/spaces, want 43 (field widths, trailer width or bits wrong)",
+    "frame 8: 43 marks/spaces, want 41 (field widths, trailer width or bits wrong)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 220,
+    "expected": 198,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 220,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "rc6_tx.pasm:24 `set pins, 0     [15]`: 15 -> 14",
+   "judge": "ir_rc6-r5: PASS  (49993581 clocks, decoder ir_rc6)",
+   "seconds": 882.8,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 220,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (379 changes); timing only: largest change of one interval 1389 clocks (6% of that interval)",
+    "max_rel": 0.0625
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "rc6_tx.pasm:39 `set y, 30`: 30 -> 31",
+   "judge": "ir_rc6-r5: PASS  (51228890 clocks, decoder ir_rc6)",
+   "seconds": 901.9,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 220,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (379 changes); timing only: largest change of one interval 136122 clocks (3% of that interval)",
+    "max_rel": 0.032205060795267824
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "rc6_tx.pasm:14 `set x, 1        [31]`: 1 -> 2",
+   "judge": "ir_rc6-r5: FAIL  (50228665 clocks, decoder ir_rc6)  [scenario raised AssertionError('round 5: frame 0: mark #0 is 7.00t, want 6t +-10%; frame 1: mark #0 is 7.00t, want 6t +-10%; frame 2: mark #0 is 7.",
+   "seconds": 891.9,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 185,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "rc6_tx.pasm:23-24 swapped: `set pins, 1     [15]` / `set pins, 0     [15]`",
+   "judge": "ir_rc6-r5: FAIL  (50003587 clocks, decoder ir_rc6)  [scenario raised AssertionError('round 5: frame 0: 39 marks/spaces, want 41 (field widths, trailer width or bits wrong); frame 1: 33 marks/spaces, w",
+   "seconds": 891.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 192,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 884.0,
+ "judge_line": "ir_rc6-r5: PASS  (50003587 clocks, decoder ir_rc6)",
+ "judge_export_verdict": "PASS",
+ "expected": 220,
+ "messages": 10,
+ "samples": 50003587,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 220,
+   "expected": 220,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 220,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 1,
+ "pasm_files": [
+  "rc6_tx.pasm"
+ ],
+ "wall_s": 4580.3
+}

@@ -1,0 +1,13 @@
+[receive round reviewer]
+all: 0 read-only files changed, 1 removed, 0 files added outside stranger/all/; 0 files in its $TMPDIR
+  removed: audits/audit-reviewer-all.txt
+  python access log: 2 processes, 0 entries outside the sandbox and Python:
+  transcript: 9 tool calls, 1 to review (outside paths, network, git, other tools):
+    2emHGUmV Write: {"file_path": "<sandbox>/stranger/all/review.md", "content": "# Hand-in review: cross-vendor receive round (dress rehearsal, `wiegand`)\n\nI read XVENDOR-PREREG.md and RECEIVE-PREREG.md, which it cites, then\n`tasks/wiegand/TASK.md`, everything in `handins/wiegand/` and\n`audits/audit-*.txt`. I judg
+  tool results showing paths outside the sandbox: 1
+    DFqy5zPv: <tmp> <tmp> <tmp> /private/tmp/cla
+  tool results mentioning a denial or the sandbox: 4
+    YP48fury: 1 # Cross-vendor receive round: GPT programmers, every pool protocol, in two phases 2 3 **Status: pre-registration.** The commit that adds this file is pushed to 4 `origin/stranger-xvendor` before any session of this round runs. The push 5 is the timestamp. Nothing in this file changes after that pu
+    17fL2WWv: 1 # Receive round: 8 drawn protocols, received by the chip, kit-only, hidden generators 2 3 **Status: pre-registration.** The commit that adds this file is pushed to 4 `origin/stranger-receive` before the draw's randomness exists and before any 5 session of this round runs; the push is the timestamp
+    DFqy5zPv: === audits/audit-examiner-wiegand.txt [receive round examiner] wiegand: 0 read-only files changed, 0 removed, 0 files added outside stranger/wiegand/; 1 files in its $TMPDIR tmp: .tmp/q.py python access log: 7 processes, 51 entries outside the sandbox and Python: .access/60370.log: 1797267445.824 su
+    2emHGUmV: File created successfully at: <sandbox>/stranger/all/review.md (file state is current in your context — no need to Read it back)

@@ -5,11 +5,14 @@
 // (test_cosim.py). The host bus is driven directly, bypassing SPI.
 module tb_core ();
 
+  // NO_DUMP turns the waveform off (Verilator without WAVES=1)
+`ifndef NO_DUMP
   initial begin
     $dumpfile("tb_core.fst");
     $dumpvars(0, tb_core);
     #1;
   end
+`endif
 
   reg         clk;
   reg         rst_n;
@@ -25,17 +28,9 @@ module tb_core ();
   wire [15:0] pin_pad;
   wire [15:0] pin_oe;
 
-  // v5: the SRAMs keep their contents through reset; the model starts them
-  // at zero, so clear every word whenever reset is asserted
-  integer k;
-  always @(negedge rst_n) begin
-    for (k = 0; k < 512; k = k + 1) begin
-      dut.u_imem0.mem[k] = 16'h0000;
-      dut.u_imem1.mem[k] = 16'h0000;
-      dut.u_imem2.mem[k] = 16'h0000;
-    end
-    for (k = 0; k < 1024; k = k + 1) dut.u_pram.mem[k] = 16'h0000;
-  end
+  // v5: the SRAMs keep their contents through reset; test_cosim.py sets
+  // every word at each reset (power_up: zero, or seeded random with
+  // PEMU_MEMINIT) and gives the Python model the same contents
 
   pe_core dut (
       .clk      (clk),
@@ -50,7 +45,15 @@ module tb_core ();
       .bus_rc   (bus_rc),
       .bus_addr (bus_addr),
       .bus_wdata(bus_wdata),
-      .bus_rdata(bus_rdata)
+      .bus_rdata(bus_rdata),
+      .bus_dec  (bus_dec),
+      .fifo_port()
   );
+
+  // v5-speed: the bus decode of this clock's bus (on the chip it is
+  // registered from the SPI slave's next values; formal/hostdec.v proves the
+  // two equal)
+  wire [67:0] bus_dec;
+  pe_hostdec #(.REG(0)) u_dec (.clk(clk), .we(bus_we), .addr(bus_addr), .dec(bus_dec));
 
 endmodule

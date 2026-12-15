@@ -1,0 +1,251 @@
+{
+ "decoder": "timing",
+ "protocol": "timing-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo0 inverted for T = 2500 clocks at clock 11116924 (inside a 12600-clock run)",
+   "limits": [
+    "191 timed runs between first and last edge, want 189",
+    "run #94: 5050 clocks, want 252 us = 12600 clocks",
+    "run #95: 2500 clocks, want 275 us = 13750 clocks",
+    "run #96: 5050 clocks, want 53 us = 2650 clocks",
+    "run #97: 13750 clocks, want 118 us = 5900 clocks",
+    "run #98: 2650 clocks, want 66 us = 3300 clocks"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 191,
+    "expected": 189,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 94,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 191,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 11124474 moved 1500 clocks later (0.6 T, T = 2500 clocks)",
+   "limits": [
+    "run #94: 14100 clocks, want 252 us = 12600 clocks",
+    "run #95: 12250 clocks, want 275 us = 13750 clocks"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 189,
+    "expected": 189,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 94,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 189,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 11124474 to the end (95 edges removed or merged)",
+   "limits": [
+    "95 timed runs between first and last edge, want 189"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 95,
+    "expected": 189,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 95,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 95,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value ['gap']: 1154 -> 1155",
+   "expected_changed": true,
+   "limits": [
+    "run #69: 57700 clocks, want 1155 us = 57750 clocks"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 189,
+    "expected": 189,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 189,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [
+    "189 timed runs between first and last edge, want 171",
+    "run #52: 64150 clocks, want 507 us = 25350 clocks",
+    "run #53: 4000 clocks, want 137 us = 6850 clocks",
+    "run #54: 63450 clocks, want 1113 us = 55650 clocks",
+    "run #55: 86900 clocks, want 2445 us = 122250 clocks",
+    "run #56: 20400 clocks, want 64 us = 3200 clocks"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 189,
+    "expected": 171,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 189,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "timing_tx.pasm:8 `pull            side 0`: 0 -> 1",
+   "judge": "timing-r5: FAIL  (14274726 clocks, decoder timing)  [scenario raised AssertionError('round 5: run #0: 27700 clocks, want 553 us = 27650 clocks')]",
+   "seconds": 213.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 189,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "timing_tx.pasm:15 `out x, 16       side 0`: 16 -> 15",
+   "judge": "timing-r5: FAIL  (10292996 clocks, decoder timing)  [scenario raised AssertionError('round 5: run #1: 4450 clocks, want 178 us = 8900 clocks; run #3: 2950 clocks, want 119 us = 5950 clocks; run #5: 39",
+   "seconds": 153.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 189,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "timing_tx.pasm:10 `out x, 16       side 1`: 16 -> 15",
+   "judge": "timing-r5: FAIL  (11142147 clocks, decoder timing)  [scenario raised AssertionError('round 5: run #0: 13800 clocks, want 553 us = 27650 clocks; run #2: 1600 clocks, want 64 us = 3200 clocks; run #4: 6",
+   "seconds": 165.6,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 189,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "timing_tx.pasm:15-16 swapped: `out x, 16       side 0` / `mov x, x + y    side 0`",
+   "judge": "timing-r5: FAIL  (14293499 clocks, decoder timing)  [scenario raised AssertionError('round 5: run #1: 9100 clocks, want 178 us = 8900 clocks; run #3: 6150 clocks, want 119 us = 5950 clocks; run #5: 78",
+   "seconds": 216.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 189,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 212.2,
+ "judge_line": "timing-r5: PASS  (14274726 clocks, decoder timing)",
+ "judge_export_verdict": "PASS",
+ "expected": 189,
+ "messages": 12,
+ "samples": 14274726,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 189,
+   "expected": 189,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 189,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 3,
+ "pasm_files": [
+  "timing_tx.pasm"
+ ],
+ "wall_s": 983.6
+}

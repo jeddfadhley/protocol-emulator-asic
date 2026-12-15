@@ -1,0 +1,3 @@
+1796812037.064 start ['stranger/judge.py', '--export', '.tmp/exp', 'rgb_led_ws281x']
+1796812039.284 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/rgb_led_ws281x/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796812039.365 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/rgb_led_ws281x/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)

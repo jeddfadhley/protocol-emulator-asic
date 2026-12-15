@@ -1,0 +1,19 @@
+What is this wire? Demo: engine 1 sends PRBS-7 at 71 kbit/s on PEMU pin 9 (also visible on Pmod JB2); in loopback, engine 0 records it. No wiring.
+Protocol: PRBS-7  (score 1.00)
+  bit_clocks: 704
+  bitrate: 7.102e+04
+  order: 7
+  recurrence: s[n] = s[n-6] ^ s[n-7]
+  taps: (6, 7)
+  inverted: False
+  bits_checked: 243
+  live_bits_checked: None
+  live_exact: False
+  runner-up: UART 0.97
+  note: ambiguous: UART also fits (0.97)
+  note: bits checked unknown: the host's clock cannot tell how often TIME wrapped; errors counted from the reports
+  from the recording: [0]
+  decoder: bert_rx
+  live: [0]
+wire demo PASSED: sent prbs, found PRBS-7, decoded live by bert_rx
+python3 -m pemu.fpga wire --demo prbs  0.07s user 0.02s system 27% cpu 0.298 total

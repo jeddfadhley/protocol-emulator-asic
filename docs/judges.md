@@ -1,135 +1,54 @@
-# For judges: a ten-minute tour of PEMU
+# Judges: start here, ten minutes
 
-*About ten minutes: two to read what PEMU is, five to try it in your
-browser, three to see why the results can be trusted. Nothing to install.
-The full story is in the [write-up](writeup.md).*
+Chronium is one chip that speaks many hardware protocols. Each protocol is a short program, so a new protocol costs a new program, not a new chip.
 
-<!-- VIDEO: docs/site/build_site.py puts the video here when VIDEO_URL is set -->
+<!-- scorecard:start -->
+<!-- scorecard: generated from docs/site/sitenums.py SCORECARD by tools/check_numbers.py --write; do not edit -->
+| | Result | Basis |
+|---|---|---|
+| **65 of 68** | Blind round. Fresh AI agents, working from a one-page task sheet and the manual, wrote transmitters for all 68 sigrok logic decoders. 65 passed every judge. | Model, sigrok and RTL judges, public random seed, no host help. Three passed the RTL judge only on a rerun after a harness fault. Judging ran 3 days late. Every session was Claude Opus. Predicted 50 beforehand. [Evidence](../stranger/ROUND5-RESULTS.md) |
+| **67 of 68** | Catalogue coverage. Of sigrok's 68 logic-level decoders, 67 accepted a transmitter written by a fresh AI agent. The chip already had programs for 18. | Five rounds summed, on the Python model, decoder source visible. 60 passed first time, 7 on a second attempt. New decoders: 49 of 50, 46 of 50 on the RTL. The 68th needed a rig fix and is not counted. [Evidence](../docs/verification.md#blind-tests-rounds-and-counts) |
+| **72 programs** | Programs shipped. The firmware covers 27 protocols. Each protocol is a program, not a circuit. | Files in sw/programs: 68 full programs and 4 machine-shortened variants. 48 of them drive pins. [Evidence](../docs/new-protocols.md#every-program-with-its-size) |
+| **9 of 9** | Real devices. On an FPGA board, not the chip, Chronium exchanged data with real devices in all nine brief protocols. | PS/2's result of record is a FAIL; its pass came on a partly allowed rerun. JTAG passed after a host-tool change. Ethernet's peer ran our firmware over logic wires. The host did CAN CRC, stuffing, USB descriptors and Ethernet framing. [Evidence](../docs/lab-2026-12-14.md) |
+| **17 of 48** | Timing guarantee. In 17 of the 48 programs that drive pins, an unproved tool finds data cannot move a pin change. | A solver proves the hardware rule at the pads, and 9 of 17 programs end to end. The other 8 were inconclusive. A declared model run checked each configuration's timing class and did not fully exercise 6 of 73. [Evidence](../README.md#pin-timing-is-fixed-by-the-program) |
+<!-- scorecard slots, filled only when merged: board-all -->
+<!-- scorecard:end -->
 
-## The idea
+## Check one claim yourself in 3 minutes
 
-**PEMU is a chip that speaks hardware protocols in firmware.** Most chips
-that talk to the outside world have each protocol built in: a UART block,
-an SPI block, an Ethernet block. PEMU has none of them. It has two small
-engines that switch and sample pins on exact clock ticks, and every
-protocol is a short program, from 2 instructions (an SPI controller) to
-64 (a CAN receiver that acknowledges frames). A new protocol is a new
-program, not new silicon: 17 of its 27 protocols were written after the
-hardware was frozen.
+The [Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1) has everything installed.
 
-**Its one promise is that data cannot move an edge.** The clock tick on
-which a pin changes is fixed by the program. Data can change it only
-where the program explicitly branches on that data, so two runs on
-different data that take the same branches change every pin on exactly
-the same tick. This is proven, for every program and every input, on the
-same RTL that was laid out. It is what makes a 9.70 µs Ethernet reply
-arrive at exactly 9.70 µs, and what lets PEMU measure other chips (below).
+| Claim | Do this | You should see |
+|---|---|---|
+| A Round 5 program, written blind, passes sigrok's decoder | Run `python3 stranger/judge.py cjtag-r5` on [`cjtag.pasm`](../stranger/cjtag-r5/cjtag.pasm) | `cjtag-r5: PASS  (20630 clocks, decoder cjtag)`, as [sigrok-cli found in CI](../stranger/results-round5/judge2-4/sigrok-source-judging-stranger-s4.txt) |
+| The RTL equals the model on every clock of that program | Open [`cjtag-r5.rtl.json`](../stranger/results-round5/judge2-4/cjtag-r5.rtl.json) | `"match": true` under `lockstep` |
+| A board run with a real RP2040 still holds | Run `python3 tools/check_witness.py test/board/2026-12-14-lab/swd-rp2040` on its [folder of raw records](../test/board/2026-12-14-lab/swd-rp2040/README.md) | `1 of 1 witnesses hold.` |
 
-It fits in an 8×4-tile [Tiny Tapeout](https://tinytapeout.com) slot on IHP
-130 nm: 29,100 cells, 0.46 mm², about 10 mW, 50 MHz.
+More checks, a proof included: [Check it yourself](writeup.md#check-it-yourself).
 
-## See it work
+## Each criterion, and its strongest evidence
 
-Each of these runs in your browser on a simulator that is checked against
-the chip's reference model on every clock.
+| [The brief](https://blog.janestreet.com/protocol-emulator-asic-competition/) asks | Answer | Evidence |
+|---|---|---|
+| "can the chip be reprogrammed to support protocols it wasn't designed for?" | Fresh agents wrote transmitters with no decoder, judge or examples. 65 of 68 passed every judge. | [Round 5](../stranger/ROUND5-RESULTS.md) |
+| The same, from another vendor | OpenAI's GPT agents wrote receivers from the manual. In the larger phase, 29 of 30 passed. | [Cross-vendor round](../stranger/XVENDOR-RESULTS.md) |
+| The same, for protocols invented for the test | Claude's programs passed 27 of 30 with no host help. | [Invented round](../stranger/INVENTED-RESULTS.md) |
+| "which protocols you demonstrate" | Programs for 64 real-world protocols passed their judge on the RTL. | [Protocol coverage](protocol-coverage.md) |
+| "anything unique your architecture makes possible" | The program fixes when a pin can change. A solver proves the rule on the whole chip. | [Timing guarantee](verification.md#2-the-timing-guarantee-step-by-step) |
+| Engines that run at once | One engine took new programs 20 times while two kept running. The RTL replay equals the model. | [Live reload](../test/board/2026-12-14-lab/swap3/README.md) |
+| "how you designed and verified it" | Each claim has its check: proofs, lockstep simulation, gate level, planted bugs. | [Verification matrix](verification.md#1-verification-matrix) |
+| "make the most of the area" | Nine RTL files in [`src/`](../src) and two foundry memories are the whole design. Placed cells fill 61.4% of the core. | [Hardware and area](writeup.md#hardware-and-area) |
+| "any new techniques or flows" | Round 5 sealed its tests and a prediction before any agent ran. | [Pre-registration](../stranger/ROUND5-PREREG.md) |
+| "weigh your write-up heavily" | One page tells the story. Another names what the AI got wrong. | [Write-up](writeup.md) · [How AI was used](ai-usage.md) |
 
-**A video signal from a protocol chip.** Open the
-[VGA example](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html#vga):
-two programs, and no video hardware, produce a full 640×480 picture. Change
-the text and press Run. Then try the
-[RGB LEDs](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html#leds),
-driven by a 4-instruction program, or the
-[serial example](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html#uart),
-where one engine sends text and the other reads it back. The **Your own
-program** tab starts from a blank square wave if you want to write one.
+## What is weak
 
-**Measuring another chip by its timing.** Because PEMU's timing is exact,
-it can send a receiver deliberately damaged signals and see exactly where
-it stops understanding. The shape of that map gives away how the receiver
-is built inside. Open the
-[timing X-ray on a receiver that takes a 3-sample vote](https://jeddfadhley.github.io/protocol-emulator-asic/xray-explorer/index.html#dev=16x-3vote&tick=8&err=1.5):
-the flat floor of the "V" is the vote, and the shift between the two maps
-is the receiver's clock error. Move the sliders and the map changes. Then
-choose PEMU's own `uart_rx`: its whole map was predicted in advance from
-its instruction timing, and the counter shows every cell matching. (This
-runs on simulated receivers; no real part has been measured yet.)
+- **No silicon.** Every board result is from an FPGA running the same RTL.
+- **The blind tests are not independent.** The project's own agents wrote every hidden test, and receivers ran only in simulation.
+- **The timing tool is unproved.** Most programs that drive pins fall outside the guarantee.
 
-**The chip itself.** [Tiny Tapeout's 3D viewer](https://jeddfadhley.github.io/protocol-emulator-asic/viewer.html)
-shows the signed-off layout; the [write-up](writeup.md#6-the-chip) has a
-labelled picture.
+[Limits](writeup.md#what-it-does-not-do) · [Full limits](verification.md#4-known-limits)
 
-## Why you can believe it
+## Everything the competition asks for
 
-The claims above are checked in several independent ways, and each can be
-rerun from a link.
-
-- **The promise is a proof, not a test.** Two copies of an engine run the
-  same program on different data; a solver proves that, whenever they take
-  the same branches, every pin changes on the same tick, for runs of any
-  length. Weakening any of its assumptions makes the proof fail, which
-  shows each one is needed.
-  [Proof](../formal/ni_timing.v) ·
-  [CI run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47508646008/job/145638604008)
-- **Code we did not write agrees with ours.** sigrok's open-source protocol
-  decoders read PEMU's pins and agree with what each test sent: 26
-  cross-checks over 21 protocols. The real, unmodified sigrok-cli produces
-  the same annotations as our runner on all 28 decoder runs behind them.
-  [CI sigrok run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47516794077)
-- **The tests are tested.** 129 tests run real firmware against device
-  models that enforce each protocol's rules, through the chip's real SPI
-  pins. Sixty realistic bugs were planted in the hardware one at a time,
-  and every one made a test fail.
-  [CI test run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47508646008)
-- **The laid-out chip behaves the same.** 126 of the 129 tests also pass on
-  the routed netlist with its cell delays at the typical, fast and slow
-  corners (the other 3 are very long runs, done on the RTL). The layout is
-  DRC, LVS and precheck clean.
-  [Gate-level notes](verification.md#timed-gate-level-simulation-testsdfmk) ·
-  [CI layout run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/46779093346)
-- **Two implementations, one behaviour.** The RTL and a separately written
-  Python model agree on every register, pin and RAM word over random
-  programs, and on a Basys 3 FPGA the hardware matches the model over
-  18,000 single-stepped ticks.
-  [FPGA results](fpga.md#10-what-has-been-tested)
-
-Smaller results: two firmware programs proven correct against their
-protocol specs on the RTL (`uart_tx` for every byte, `eth_tx` to 10 ns for
-every 18-bit frame); a solver that found a shorter edge timestamper than
-ours and showed our LED driver cannot be shortened. Details are in
-[verification.md](verification.md).
-
-## What it does not do yet
-
-- **No silicon, and little outside equipment so far.** The chip has not
-  been manufactured. On the FPGA its self-tests pass, but it has not yet
-  talked to a real laptop, sensor or transceiver.
-- **Some results are simulation only:** the timing X-ray and the other
-  instruments, Ethernet answering a laptop, the fixed-time trigger reply,
-  and the learning infrared remote. Outside its model family the X-ray
-  said "unknown" for 59 of 80 receivers and misnamed the other 21.
-- **About 49.5 MHz at the slowest corner** (1.08 V, 125 °C), against 50 MHz
-  on typical silicon. Ethernet needs exactly 50 MHz, so it needs typical
-  conditions; the other protocols run at 45 MHz with a recomputed divider.
-- **Scope:** CAN acknowledges standard data frames only; USB is low speed
-  and cannot enumerate; Ethernet is half duplex with frames up to 124 bytes
-  in and 117 out; CRC-32 and IP checksums run on the host.
-
-## Check it yourself
-
-[Open the repository in a GitHub Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1),
-which has every tool installed, and run:
-
-```
-./reproduce.sh            # every check, at reduced scale (about 10 minutes on a laptop)
-./reproduce.sh --full     # the same at CI scale
-```
-
-It reruns the tests, the proofs, the co-simulation, the 129 chip tests,
-the planted bugs and the sigrok checks, and ends with a table of the
-numbers on this page. Docker works too:
-`docker build -f .devcontainer/Dockerfile -t pemu . && docker run --rm -v "$PWD":/work -w /work pemu ./reproduce.sh`.
-
-The [latest full run on GitHub](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47523455856)
-passed every stage. Only the layout flow (it needs the IHP process kit),
-the FPGA check (it needs the board) and the superoptimiser (it needs z3)
-are outside the script; their results are linked above.
+[Asked for, and where](asked-where.md) quotes each request beside its answer.

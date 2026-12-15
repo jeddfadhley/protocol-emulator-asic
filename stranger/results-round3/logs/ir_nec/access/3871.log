@@ -1,0 +1,2 @@
+1796811788.576 start ['.tmp/check50.py']
+1796811936.506 subprocess.Popen ('git', ['git', '-C', '~/stranger-r3/ir_nec/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)

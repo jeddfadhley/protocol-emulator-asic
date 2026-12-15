@@ -1,0 +1,30 @@
+ok   broken controls: 4 defined (need >= 2)
+ok   TASK.md one page: 66 lines, 4035 characters (at most 70, 5200)
+ok   selftest-1 messages: 12 messages, 57 expected texts, payload bits [60, 60, 80, 160, 140, 180]...
+ok   selftest-2 messages: 12 messages, 41 expected texts, payload bits [100, 40, 80, 140, 80, 180]...
+ok   selftest-3 messages: 12 messages, 60 expected texts, payload bits [180, 160, 120, 40, 180, 60]...
+ok   selftest-1 good length: 1371179 clocks (MAX_CLOCKS 12000000)
+ok   selftest-1 good (must PASS): 57 texts match, limits met
+ok   selftest-1 broken delay_from_falling_edge (must FAIL): texts differ at #0: got ['501.0μs', '500.0μs'], want ['1.0μs', '40.0ns'] (57 vs 57 texts)
+ok   selftest-1 broken gap_too_short (must FAIL): limits: msg 0 end at 50200: next burst after 25003 clocks, want >= 50000; msg 1 end at 575203: next burst after 343305 clocks, want >= 500000; msg 2 end at 1018508: next burst after 25052 clocks, want >= 50000
+ok   selftest-1 broken period_short (must FAIL): limits: msg 0 cycle at 200: CLK period 49999 clocks, want 50000; msg 1 cycle at 100199: CLK period 499999 clocks, want 500000; msg 2 cycle at 1100198: CLK period 49999 clocks, want 50000
+ok   selftest-1 broken sig_late_by_one (must FAIL): texts differ at #1: got ['60.0ns', '5.0ms'], want ['40.0ns', '5.0ms'] (57 vs 57 texts)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['1.0μs', '40.0ns'] (0 vs 57 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['1.0μs', '40.0ns'], want ['60.0ns', '20.0ns'] (57 vs 41 texts)
+ok   selftest-2 good length: 1446171 clocks (MAX_CLOCKS 12000000)
+ok   selftest-2 good (must PASS): 41 texts match, limits met
+ok   selftest-2 broken delay_from_falling_edge (must FAIL): texts differ at #0: got ['160.0ns', '120.0ns'], want ['60.0ns', '20.0ns'] (41 vs 41 texts)
+ok   selftest-2 broken gap_too_short (must FAIL): limits: msg 0 end at 230: next burst after 8 clocks, want >= 10; msg 2 end at 150238: next burst after 34829 clocks, want >= 50000; msg 3 end at 185317: next burst after 27 clocks, want >= 50
+ok   selftest-2 broken period_short (must FAIL): limits: msg 0 cycle at 200: CLK period 9 clocks, want 10; msg 0 cycle at 209: CLK period 9 clocks, want 10; msg 0 cycle at 218: CLK period 9 clocks, want 10
+ok   selftest-2 broken sig_late_by_one (must FAIL): texts differ at #0: got ['80.0ns', '40.0ns'], want ['60.0ns', '20.0ns'] (41 vs 41 texts)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['60.0ns', '20.0ns'] (0 vs 41 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['60.0ns', '20.0ns'], want ['1.0μs', '40.0ns'] (41 vs 57 texts)
+ok   selftest-3 good length: 1474161 clocks (MAX_CLOCKS 12000000)
+ok   selftest-3 good (must PASS): 60 texts match, limits met
+ok   selftest-3 broken delay_from_falling_edge (must FAIL): texts differ at #0: got ['140.0ns', '160.0ns'], want ['40.0ns', '60.0ns'] (60 vs 60 texts)
+ok   selftest-3 broken gap_too_short (must FAIL): limits: msg 1 end at 3280: next burst after 499 clocks, want >= 500; msg 3 end at 4029: next burst after 29265 clocks, want >= 50000; msg 4 end at 68294: next burst after 4339 clocks, want >= 5000
+ok   selftest-3 broken period_short (must FAIL): limits: msg 0 cycle at 200: CLK period 9 clocks, want 10; msg 0 cycle at 209: CLK period 9 clocks, want 10; msg 0 cycle at 218: CLK period 9 clocks, want 10
+ok   selftest-3 broken sig_late_by_one (must FAIL): texts differ at #0: got ['60.0ns', '80.0ns'], want ['40.0ns', '60.0ns'] (60 vs 60 texts)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['40.0ns', '60.0ns'] (0 vs 60 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['40.0ns', '60.0ns'], want ['1.0μs', '40.0ns'] (60 vs 57 texts)
+SELFTEST OK

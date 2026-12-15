@@ -1,0 +1,101 @@
+{
+ "direction": "tx",
+ "name": "f12a-claude",
+ "pid": "f12a",
+ "vendor": "claude",
+ "seed": "f12a-inv:d47bc43f402ff0a1fb7aa6e875781039578ac1c0c29066dd2a99e3efcf5ba9fa",
+ "runs": [
+  {
+   "protocol": "f12a",
+   "direction": "tx",
+   "corner": null,
+   "messages": 12,
+   "bench": "ModelBench",
+   "host_problems": [],
+   "host_words": [
+    [
+     "send #0",
+     7,
+     12
+    ],
+    [
+     "send #1",
+     7,
+     12
+    ],
+    [
+     "send #2",
+     4,
+     6
+    ],
+    [
+     "send #3",
+     6,
+     10
+    ],
+    [
+     "send #4",
+     7,
+     12
+    ],
+    [
+     "send #5",
+     5,
+     8
+    ],
+    [
+     "send #6",
+     7,
+     12
+    ],
+    [
+     "send #7",
+     7,
+     12
+    ],
+    [
+     "send #8",
+     4,
+     6
+    ],
+    [
+     "send #9",
+     5,
+     8
+    ],
+    [
+     "send #10",
+     4,
+     6
+    ],
+    [
+     "send #11",
+     7,
+     12
+    ],
+    [
+     "finish",
+     0,
+     4
+    ]
+   ],
+   "capture_clocks": 138905,
+   "clocks": 138979,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 12
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 12
+   },
+   "verdict": "PASS",
+   "why": [],
+   "wall_s": 2.8
+  }
+ ]
+}

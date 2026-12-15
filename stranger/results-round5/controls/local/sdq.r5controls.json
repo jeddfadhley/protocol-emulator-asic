@@ -1,0 +1,176 @@
+{
+ "decoder": "sdq",
+ "protocol": "sdq-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uio0 inverted for T = 100 clocks at clock 279999 (inside a 350-clock run)",
+   "limits": [
+    "bit cycle at clock 279874 is 4.50 us (< 9.0)",
+    "bit cycle at clock 280099 is 5.66 us (< 9.0)",
+    "framing: expected 13 breaks each followed by 8 x bytes bits; got 13 breaks, bits before first break 0, bits per break [104, 104, 48, 32, 48, 152, 16, 8]"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 134,
+    "expected": 134,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 66,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "uio0 edge at clock 280224 moved 60 clocks later (0.6 T, T = 100 clocks)",
+   "limits": [],
+   "standin": {
+    "verdict": "PASS",
+    "texts": 134,
+    "expected": 134,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": false
+  },
+  {
+   "id": "wire.cut",
+   "what": "uio0 held at 1 from clock 280224 to the end (1085 edges removed or merged)",
+   "limits": [
+    "framing: expected 13 breaks each followed by 8 x bytes bits; got 9 breaks, bits before first break 0, bits per break [104, 104, 48, 32, 48, 152, 16, 8]"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 66,
+    "expected": 134,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 66,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 13, value [0]: 204 -> 205",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 134,
+    "expected": 134,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 13 removed",
+   "expected_changed": true,
+   "limits": [
+    "framing: expected 12 breaks each followed by 8 x bytes bits; got 13 breaks, bits before first break 0, bits per break [104, 104, 48, 32, 48, 152, 16, 8]"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 134,
+    "expected": 132,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "sdq_tx.pasm:35 `l2: jmp x--, l2         [30]`: 30 -> 31",
+   "judge": "sdq-r5: PASS  (576317 clocks, decoder sdq)",
+   "seconds": 9.5,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (2171 changes); timing only: largest change of one interval 8 clocks (2% of that interval)",
+    "max_rel": 0.022857142857142857
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "sdq_tx.pasm:34 `set x, 7`: 7 -> 6",
+   "judge": "sdq-r5: PASS  (534501 clocks, decoder sdq)",
+   "seconds": 9.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (2171 changes); timing only: largest change of one interval 31 clocks (9% of that interval)",
+    "max_rel": 0.08857142857142856
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "sdq_tx.pasm:32 `l1: jmp x--, l1         [31]`: 31 -> 30",
+   "judge": "sdq-r5: PASS  (564517 clocks, decoder sdq)",
+   "seconds": 9.7,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (2171 changes); timing only: largest change of one interval 3 clocks (3% of that interval)",
+    "max_rel": 0.03
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "sdq_tx.pasm:38-39 swapped: `l3: jmp x--, l3         [29]` / `jmp !osre, cont`",
+   "judge": "sdq-r5: FAIL  (427067 clocks, decoder sdq)  [scenario raised AssertionError('round 5: bit cycle at clock 1062 is 7.16 us (< 9.0); recovery after bit at clock 1770 is 0.16 us (< 1.0); bit cycle at cloc",
+   "seconds": 7.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  }
+ ],
+ "judge_s": 9.6,
+ "judge_line": "sdq-r5: PASS  (567725 clocks, decoder sdq)",
+ "judge_export_verdict": "PASS",
+ "expected": 134,
+ "messages": 13,
+ "samples": 567725,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 134,
+   "expected": 134,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "sdq_tx.pasm"
+ ],
+ "wall_s": 46.7
+}

@@ -1,0 +1,66 @@
+{
+ "device": "uart_debugprobe",
+ "started_utc": "2026-12-11T19:48:08.962Z",
+ "command": "python3 -m pemu.uart_debugprobe --uart /dev/cu.usbmodem1102 --bit <pemu_basys3.bit> --rates 57870 --seed 201 --out ../test/board/2026-12-11-uart-debugprobe-paced-57870 --peer-board Seeed XIAO RP2040 --peer-fw raspberrypi/debugprobe --peer-fw-version debugprobe-v2.3.1 --peer-fw-url https://github.com/raspberrypi/debugprobe/releases/tag/debugprobe-v2.3.1 --peer-fw-image <debugprobe_on_pico.uf2> --peer-fw-sha 6649ebba11df46cfa6cfa1faec9706bd21303893cf3f1e40067284bd4e3792d4 --note declared in test/board/declarations/2026-12-11-uart-debugprobe-paced.md (a1d6bfa1)",
+ "commit": "a1d6bfa1629d97559e33213bbdfd2a0f20b9f4f1",
+ "dirty": false,
+ "host": {
+  "platform": "macOS-14.5-arm64-arm-64bit",
+  "python": "3.12.9"
+ },
+ "bitstream": {
+  "file": "pemu_basys3.bit",
+  "sha256": "350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f"
+ },
+ "peer": {
+  "board": "Seeed XIAO RP2040",
+  "firmware": "raspberrypi/debugprobe",
+  "url": "https://github.com/raspberrypi/debugprobe/releases/tag/debugprobe-v2.3.1",
+  "version": "debugprobe-v2.3.1",
+  "licence": "MIT, Raspberry Pi Ltd",
+  "image": "debugprobe_on_pico.uf2",
+  "image_sha256": "6649ebba11df46cfa6cfa1faec9706bd21303893cf3f1e40067284bd4e3792d4",
+  "modified": false,
+  "written_by_us": false
+ },
+ "board": {
+  "port": "usbserial",
+  "clock_hz": 50000000,
+  "chip_id": 20549,
+  "version": 5
+ },
+ "result": {
+  "go": true
+ },
+ "rates": [
+  {
+   "direction": "XIAO -> chip",
+   "chip_pin": 9,
+   "baud": 57870.37037037037,
+   "bytes_sent": 1048576,
+   "bytes_received": 1048576,
+   "byte_errors": 0,
+   "framing_blocks": 0,
+   "rx_overflow_blocks": 0,
+   "short_blocks": 0,
+   "stray_bytes": 0,
+   "stray_blocks": 0,
+   "sha256_sent": "daf4710bbf117943ea4e4bbba66e8526f2e2e84d6a2f07df988ba08f31e3baeb",
+   "sha256_received": "daf4710bbf117943ea4e4bbba66e8526f2e2e84d6a2f07df988ba08f31e3baeb",
+   "sha256_xiao": "none",
+   "xiao_bytes_sent": 1048576,
+   "seconds": 236.38,
+   "average_bytes_per_s": 4436,
+   "xiao_script_sha256": null,
+   "xiao_hello": [
+    "DEBUGPROBE",
+    "HELLO",
+    "uart",
+    "57870"
+   ],
+   "seed": 201,
+   "go": true
+  }
+ ],
+ "finished_utc": "2026-12-11T19:52:05.434Z"
+}

@@ -1,0 +1,23 @@
+{
+ "protocol": "usb_power_delivery",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "usb_power_delivery:56798a78a3368b11a17cbb5dff7be263c3eaad9c5ea068a342e4e836d4a53a87",
+ "clocks": 505379,
+ "wall_s": 70.0,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 8,
+ "decoded": 8,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 505379,
+  "reads_compared": 3786,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null
+}

@@ -1,0 +1,29 @@
+[receive round programmer]
+miller: 0 read-only files changed, 0 removed, 0 files added outside stranger/miller/; 1 files in its $TMPDIR
+  tmp: .tmp/codex-bwrap-synthetic-mount-targets-1000/lock
+  python access log: 15 processes, 0 entries outside the sandbox and Python:
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 20 commands, 2 to review (outside paths, network, git, writes outside its folder):
+    item_10: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; mkdir -p stranger/miller
+cat > stranger/miller/miller.pasm <<'EOF'
+.program miller
+.trap finish
+
+; One tick per clock. X initially holds -236 (half a bit), CRC holds
+; -590 (1.25 bits). Keep both constants unchanged throughout capture.
+    mov osr, x
+.w
+    item_18: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/miller/NOTES.md <<'EOF'
+# Modified Miller receiver
+
+**Claimed grade — pass.** One program, "'`miller.pasm`, **33 instructions**
+(assembled words 0–32, wrap 1–32, trap 30). Only engine 0 runs. Its input
+base is pin 8, which is ui_in[0] per
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 0
+  session record times.txt:
+    start 2026-12-15T02:17:10Z
+    exit 0 2026-12-15T02:24:47Z ok
+  session record DONE:
+    ok; 0 reruns; 2026-12-15T02:24:47Z

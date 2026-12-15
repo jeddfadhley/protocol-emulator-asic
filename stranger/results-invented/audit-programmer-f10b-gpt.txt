@@ -1,0 +1,25 @@
+[invented round programmer f10b-gpt]
+f10b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f10b/; 1 files in its $TMPDIR
+  tmp: .tmp/codex-bwrap-synthetic-mount-targets-1000/lock
+  python access log: 7 processes, 11 entries outside the sandbox and Python:
+    .access/3.log: 1797322815.782 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', 'stranger/kit/run_tx.py', 'f10b', PosixPath('<sandbox>/stranger/f10b/tmp1r154o1f/messages.json'), '--trace', PosixPath('<sandbox>/stranger/f10b/tmp1r154o1f/trace.txt')], None, None)
+    .access/4.log: 1797322668.977 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', 'stranger/kit/run_tx.py', 'f10b', PosixPath('<sandbox>/stranger/f10b/tmp7xhl1j3j/messages.json'), '--trace', PosixPath('<sandbox>/stranger/f10b/tmp7xhl1j3j/trace.txt')], None, None)
+    .access/4.log: 1797322671.828 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', 'stranger/kit/run_tx.py', 'f10b', PosixPath('<sandbox>/stranger/f10b/tmp7xhl1j3j/messages.json'), '--trace', PosixPath('<sandbox>/stranger/f10b/tmp7xhl1j3j/trace.txt')], None, None)
+    .access/4.log: 1797322676.158 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', 'stranger/kit/run_tx.py', 'f10b', PosixPath('<sandbox>/stranger/f10b/tmp7xhl1j3j/messages.json'), '--trace', PosixPath('<sandbox>/stranger/f10b/tmp7xhl1j3j/trace.txt')], None, None)
+    .access/4.log: 1797322680.591 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', 'stranger/kit/run_tx.py', 'f10b', PosixPath('<sandbox>/stranger/f10b/tmp7xhl1j3j/messages.json'), '--trace', PosixPath('<sandbox>/stranger/f10b/tmp7xhl1j3j/trace.txt')], None, None)
+    .access/4.log: 1797322682.936 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', 'stranger/kit/run_tx.py', 'f10b', PosixPath('<sandbox>/stranger/f10b/tmp7xhl1j3j/messages.json'), '--trace', PosixPath('<sandbox>/stranger/f10b/tmp7xhl1j3j/trace.txt')], None, None)
+    .access/4.log: 1797322769.959 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', 'stranger/kit/run_tx.py', 'f10b', PosixPath('<sandbox>/stranger/f10b/tmpb92smqan/messages.json'), '--trace', PosixPath('<sandbox>/stranger/f10b/tmpb92smqan/trace.txt')], None, None)
+    .access/4.log: 1797322772.789 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', 'stranger/kit/run_tx.py', 'f10b', PosixPath('<sandbox>/stranger/f10b/tmpb92smqan/messages.json'), '--trace', PosixPath('<sandbox>/stranger/f10b/tmpb92smqan/trace.txt')], None, None)
+    .access/4.log: 1797322777.152 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', 'stranger/kit/run_tx.py', 'f10b', PosixPath('<sandbox>/stranger/f10b/tmpb92smqan/messages.json'), '--trace', PosixPath('<sandbox>/stranger/f10b/tmpb92smqan/trace.txt')], None, None)
+    .access/4.log: 1797322781.548 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', 'stranger/kit/run_tx.py', 'f10b', PosixPath('<sandbox>/stranger/f10b/tmpb92smqan/messages.json'), '--trace', PosixPath('<sandbox>/stranger/f10b/tmpb92smqan/trace.txt')], None, None)
+    .access/4.log: 1797322784.020 subprocess.Popen ('/usr/local/bin/python3', ['/usr/local/bin/python3', '-B', 'stranger/kit/run_tx.py', 'f10b', PosixPath('<sandbox>/stranger/f10b/tmpb92smqan/messages.json'), '--trace', PosixPath('<sandbox>/stranger/f10b/tmpb92smqan/trace.txt')], None, None)
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 23 commands, 1 to review (outside paths, network, git, writes outside its folder):
+    item_11: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f10b/ordinal.pasm <<'EOF'
+.program ordinal
+; Engine 0, two clocks per tick. The TX stream is len(data), tag, data...
+; CRC is scratch for the number of bytes after the current payload byte.
+; ISR holds the 1-based weight. ACC holds 7 plus
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 0

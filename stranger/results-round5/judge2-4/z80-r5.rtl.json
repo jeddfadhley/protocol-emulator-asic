@@ -1,0 +1,38 @@
+{
+ "protocol": "z80-r5",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "z80-r5:cd78b987276db0e8951f7c77bb2bf33a47652bcf5c0d63416cf21f46b9b9ec15",
+ "clocks": 38027,
+ "wall_s": 3.3,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 13,
+ "decoded": 13,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 38027,
+  "reads_compared": 100,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "LD SP,0FFFFh",
+  "LD DE,(0FFFFh)",
+  "LD A,(00FFh)",
+  "LD HL,(0F475h)",
+  "CALL 0CCEAh",
+  "RET",
+  "POP IY",
+  "RES 2,(IX-121)",
+  "IN A,(2Bh)",
+  "LDI",
+  "LD H,L",
+  "ADC A,A",
+  "OUT (C),A"
+ ]
+}

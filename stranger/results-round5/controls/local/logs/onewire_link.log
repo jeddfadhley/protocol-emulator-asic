@@ -1,0 +1,1 @@
+onewire_link: clean PASS; wire.flip rejected, wire.shift ACCEPTED, wire.cut rejected, message.field rejected, message.drop rejected, handin.const0 rejected, handin.const1 ACCEPTED, handin.const2 ACCEPTED, handin.swap3 rejected

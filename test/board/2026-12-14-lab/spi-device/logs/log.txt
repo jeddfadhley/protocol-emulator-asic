@@ -1,0 +1,8 @@
+2026-12-14T10:09:40.441Z  peer: Raspberry Pi Pico (RP2040); firmware raspberrypi/pico-examples spi/spi_master_slave/spi_master sdk-2.3.1 @ 0d62f75, built with pico-sdk 2.3.1, PICO_BOARD=pico (https://github.com/raspberrypi/pico-examples/tree/sdk-2.3.1/spi/spi_master_slave/spi_master), unmodified; image SHA-256 55f95ba47a35504c024c42d656aee3706b0108a58df5acacceaafe208d67458b
+2026-12-14T10:09:40.536Z  role: Chronium is the SPI device; seed 688139047
+2026-12-14T10:09:40.536Z  Chronium spi_device: MOSI JC1 (pin 9), SCK JC2 (pin 10), CSn JC3 (pin 11), MISO JA1 (pin 0)
+2026-12-14T10:09:46.174Z  Pico printed page 1; arming for the next
+2026-12-14T10:09:56.328Z    page 2 (seed 688139047): Chronium received 256 bytes, 0 errors vs 00..ff; Pico read 0 wrong of 86 cb then 6d x 254
+2026-12-14T10:10:06.407Z    page 3 (seed 688139048): Chronium received 256 bytes, 0 errors vs 00..ff; Pico read 0 wrong of 37 39 then 23 x 254
+2026-12-14T10:10:16.487Z    page 4 (seed 688139049): Chronium received 256 bytes, 0 errors vs 00..ff; Pico read 0 wrong of 9a 3d then a3 x 254
+2026-12-14T10:10:16.488Z  GO: 3 page(s), 0 MOSI and 0 MISO byte errors (1,536 bytes checked clean)

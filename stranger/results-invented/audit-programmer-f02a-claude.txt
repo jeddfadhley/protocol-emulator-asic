@@ -1,0 +1,1620 @@
+[invented round programmer f02a-claude]
+f02a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f02a/; 977 files in its $TMPDIR
+  tmp: .tmp/msgs_1.json
+  tmp: .tmp/big.json
+  tmp: .tmp/sig_2.txt
+  tmp: .tmp/sig_1.txt
+  tmp: .tmp/msgs_2.json
+  tmp: .tmp/big/sig_600.txt
+  tmp: .tmp/big/msgs_600.json
+  tmp: .tmp/r/gen_152.log
+  tmp: .tmp/r/gen_146.log
+  tmp: .tmp/r/msgs_101.json
+  tmp: .tmp/r/msgs_156.json
+  tmp: .tmp/r/msgs_140.json
+  tmp: .tmp/r/msgs_117.json
+  tmp: .tmp/r/sig_102.txt
+  tmp: .tmp/r/sig_116.txt
+  tmp: .tmp/r/sig_117.txt
+  tmp: .tmp/r/sig_103.txt
+  tmp: .tmp/r/gen_147.log
+  tmp: .tmp/r/gen_153.log
+  tmp: .tmp/r/gen_145.log
+  tmp: .tmp/r/gen_151.log
+  tmp: .tmp/r/sig_115.txt
+  tmp: .tmp/r/sig_101.txt
+  tmp: .tmp/r/run_149.log
+  tmp: .tmp/r/sig_129.txt
+  tmp: .tmp/r/sig_128.txt
+  tmp: .tmp/r/run_148.log
+  tmp: .tmp/r/sig_100.txt
+  tmp: .tmp/r/sig_114.txt
+  tmp: .tmp/r/msgs_137.json
+  tmp: .tmp/r/msgs_121.json
+  tmp: .tmp/r/gen_150.log
+  tmp: .tmp/r/gen_144.log
+  tmp: .tmp/r/gen_140.log
+  tmp: .tmp/r/gen_154.log
+  tmp: .tmp/r/msgs_120.json
+  tmp: .tmp/r/msgs_136.json
+  tmp: .tmp/r/run_158.log
+  tmp: .tmp/r/sig_138.txt
+  tmp: .tmp/r/sig_110.txt
+  tmp: .tmp/r/sig_104.txt
+  tmp: .tmp/r/sig_105.txt
+  tmp: .tmp/r/sig_111.txt
+  tmp: .tmp/r/sig_139.txt
+  tmp: .tmp/r/run_159.log
+  tmp: .tmp/r/gen_155.log
+  tmp: .tmp/r/gen_141.log
+  tmp: .tmp/r/gen_157.log
+  tmp: .tmp/r/gen_143.log
+  tmp: .tmp/r/sig_107.txt
+  tmp: .tmp/r/sig_113.txt
+  tmp: .tmp/r/sig_112.txt
+  tmp: .tmp/r/sig_106.txt
+  tmp: .tmp/r/msgs_116.json
+  tmp: .tmp/r/msgs_141.json
+  tmp: .tmp/r/msgs_157.json
+  tmp: .tmp/r/gen_142.log
+  tmp: .tmp/r/gen_156.log
+  tmp: .tmp/r/msgs_100.json
+  tmp: .tmp/r/gen_131.log
+  tmp: .tmp/r/gen_125.log
+  tmp: .tmp/r/gen_119.log
+  tmp: .tmp/r/run_101.log
+  tmp: .tmp/r/run_115.log
+  tmp: .tmp/r/run_129.log
+  tmp: .tmp/r/sig_149.txt
+  tmp: .tmp/r/sig_148.txt
+  tmp: .tmp/r/run_128.log
+  tmp: .tmp/r/run_114.log
+  tmp: .tmp/r/run_100.log
+  tmp: .tmp/r/msgs_131.json
+  tmp: .tmp/r/msgs_127.json
+  tmp: .tmp/r/gen_118.log
+  tmp: .tmp/r/gen_124.log
+  tmp: .tmp/r/gen_130.log
+  tmp: .tmp/r/gen_126.log
+  tmp: .tmp/r/gen_132.log
+  tmp: .tmp/r/msgs_107.json
+  tmp: .tmp/r/msgs_150.json
+  tmp: .tmp/r/msgs_146.json
+  tmp: .tmp/r/msgs_111.json
+  tmp: .tmp/r/run_116.log
+  tmp: .tmp/r/run_102.log
+  tmp: .tmp/r/run_103.log
+  tmp: .tmp/r/run_117.log
+  tmp: .tmp/r/gen_133.log
+  tmp: .tmp/r/gen_127.log
+  tmp: .tmp/r/gen_123.log
+  tmp: .tmp/r/gen_137.log
+  tmp: .tmp/r/run_113.log
+  tmp: .tmp/r/run_107.log
+  tmp: .tmp/r/run_106.log
+  tmp: .tmp/r/run_112.log
+  tmp: .tmp/r/msgs_110.json
+  tmp: .tmp/r/msgs_147.json
+  tmp: .tmp/r/msgs_151.json
+  tmp: .tmp/r/gen_136.log
+  tmp: .tmp/r/gen_122.log
+  tmp: .tmp/r/msgs_106.json
+  tmp: .tmp/r/gen_108.log
+  tmp: .tmp/r/gen_134.log
+  tmp: .tmp/r/gen_120.log
+  tmp: .tmp/r/msgs_126.json
+  tmp: .tmp/r/msgs_130.json
+  tmp: .tmp/r/run_138.log
+  tmp: .tmp/r/sig_158.txt
+  tmp: .tmp/r/run_104.log
+  tmp: .tmp/r/run_110.log
+  tmp: .tmp/r/run_111.log
+  tmp: .tmp/r/run_105.log
+  tmp: .tmp/r/sig_159.txt
+  tmp: .tmp/r/run_139.log
+  tmp: .tmp/r/gen_121.log
+  tmp: .tmp/r/gen_135.log
+  tmp: .tmp/r/gen_109.log
+  tmp: .tmp/r/gen_110.log
+  tmp: .tmp/r/gen_104.log
+  tmp: .tmp/r/gen_138.log
+  tmp: .tmp/r/msgs_125.json
+  tmp: .tmp/r/msgs_133.json
+  tmp: .tmp/r/run_120.log
+  tmp: .tmp/r/sig_140.txt
+  tmp: .tmp/r/run_134.log
+  tmp: .tmp/r/sig_154.txt
+  tmp: .tmp/r/run_108.log
+  tmp: .tmp/r/run_109.log
+  tmp: .tmp/r/sig_155.txt
+  tmp: .tmp/r/run_135.log
+  tmp: .tmp/r/sig_141.txt
+  tmp: .tmp/r/run_121.log
+  tmp: .tmp/r/msgs_148.json
+  tmp: .tmp/r/msgs_109.json
+  tmp: .tmp/r/gen_139.log
+  tmp: .tmp/r/gen_105.log
+  tmp: .tmp/r/gen_111.log
+  tmp: .tmp/r/gen_107.log
+  tmp: .tmp/r/gen_113.log
+  tmp: .tmp/r/msgs_129.json
+  tmp: .tmp/r/run_137.log
+  tmp: .tmp/r/sig_157.txt
+  tmp: .tmp/r/run_123.log
+  tmp: .tmp/r/sig_143.txt
+  tmp: .tmp/r/sig_142.txt
+  tmp: .tmp/r/run_122.log
+  tmp: .tmp/r/sig_156.txt
+  tmp: .tmp/r/run_136.log
+  tmp: .tmp/r/msgs_113.json
+  tmp: .tmp/r/msgs_144.json
+  tmp: .tmp/r/msgs_152.json
+  tmp: .tmp/r/msgs_105.json
+  tmp: .tmp/r/gen_112.log
+  tmp: .tmp/r/gen_106.log
+  tmp: .tmp/r/msgs_104.json
+  tmp: .tmp/r/gen_102.log
+  tmp: .tmp/r/gen_116.log
+  tmp: .tmp/r/msgs_153.json
+  tmp: .tmp/r/msgs_145.json
+  tmp: .tmp/r/msgs_112.json
+  tmp: .tmp/r/run_132.log
+  tmp: .tmp/r/sig_152.txt
+  tmp: .tmp/r/run_126.log
+  tmp: .tmp/r/sig_146.txt
+  tmp: .tmp/r/sig_147.txt
+  tmp: .tmp/r/run_127.log
+  tmp: .tmp/r/sig_153.txt
+  tmp: .tmp/r/run_133.log
+  tmp: .tmp/r/msgs_128.json
+  tmp: .tmp/r/gen_117.log
+  tmp: .tmp/r/gen_103.log
+  tmp: .tmp/r/gen_129.log
+  tmp: .tmp/r/gen_115.log
+  tmp: .tmp/r/gen_101.log
+  tmp: .tmp/r/msgs_108.json
+  tmp: .tmp/r/msgs_149.json
+  tmp: .tmp/r/run_119.log
+  tmp: .tmp/r/run_125.log
+  tmp: .tmp/r/sig_145.txt
+  tmp: .tmp/r/run_131.log
+  tmp: .tmp/r/sig_151.txt
+  tmp: .tmp/r/sig_150.txt
+  tmp: .tmp/r/run_130.log
+  tmp: .tmp/r/sig_144.txt
+  tmp: .tmp/r/run_124.log
+  tmp: .tmp/r/run_118.log
+  tmp: .tmp/r/msgs_132.json
+  tmp: .tmp/r/msgs_124.json
+  tmp: .tmp/r/gen_100.log
+  tmp: .tmp/r/gen_114.log
+  tmp: .tmp/r/gen_128.log
+  tmp: .tmp/r/msgs_139.json
+  tmp: .tmp/r/run_143.log
+  tmp: .tmp/r/sig_123.txt
+  tmp: .tmp/r/run_157.log
+  tmp: .tmp/r/sig_137.txt
+  tmp: .tmp/r/sig_136.txt
+  tmp: .tmp/r/run_156.log
+  tmp: .tmp/r/sig_122.txt
+  tmp: .tmp/r/run_142.log
+  tmp: .tmp/r/msgs_115.json
+  tmp: .tmp/r/msgs_142.json
+  tmp: .tmp/r/msgs_154.json
+  tmp: .tmp/r/msgs_103.json
+  tmp: .tmp/r/gen_158.log
+  tmp: .tmp/r/msgs_123.json
+  tmp: .tmp/r/msgs_135.json
+  tmp: .tmp/r/run_154.log
+  tmp: .tmp/r/sig_134.txt
+  tmp: .tmp/r/run_140.log
+  tmp: .tmp/r/sig_120.txt
+  tmp: .tmp/r/sig_108.txt
+  tmp: .tmp/r/sig_109.txt
+  tmp: .tmp/r/msgs_119.json
+  tmp: .tmp/r/sig_121.txt
+  tmp: .tmp/r/run_141.log
+  tmp: .tmp/r/sig_135.txt
+  tmp: .tmp/r/run_155.log
+  tmp: .tmp/r/msgs_158.json
+  tmp: .tmp/r/gen_159.log
+  tmp: .tmp/r/gen_149.log
+  tmp: .tmp/r/msgs_159.json
+  tmp: .tmp/r/sig_119.txt
+  tmp: .tmp/r/msgs_118.json
+  tmp: .tmp/r/run_151.log
+  tmp: .tmp/r/sig_131.txt
+  tmp: .tmp/r/run_145.log
+  tmp: .tmp/r/sig_125.txt
+  tmp: .tmp/r/sig_124.txt
+  tmp: .tmp/r/run_144.log
+  tmp: .tmp/r/sig_130.txt
+  tmp: .tmp/r/run_150.log
+  tmp: .tmp/r/sig_118.txt
+  tmp: .tmp/r/msgs_134.json
+  tmp: .tmp/r/msgs_122.json
+  tmp: .tmp/r/gen_148.log
+  tmp: .tmp/r/msgs_102.json
+  tmp: .tmp/r/msgs_155.json
+  tmp: .tmp/r/msgs_143.json
+  tmp: .tmp/r/msgs_114.json
+  tmp: .tmp/r/run_146.log
+  tmp: .tmp/r/sig_126.txt
+  tmp: .tmp/r/run_152.log
+  tmp: .tmp/r/sig_132.txt
+  tmp: .tmp/r/sig_133.txt
+  tmp: .tmp/r/run_153.log
+  tmp: .tmp/r/sig_127.txt
+  tmp: .tmp/r/run_147.log
+  tmp: .tmp/r/msgs_138.json
+  tmp: .tmp/g/msgs_414.json
+  tmp: .tmp/g/run_406.log
+  tmp: .tmp/g/run_412.log
+  tmp: .tmp/g/msgs_402.json
+  tmp: .tmp/g/run_413.log
+  tmp: .tmp/g/run_407.log
+  tmp: .tmp/g/gen_409.log
+  tmp: .tmp/g/run_411.log
+  tmp: .tmp/g/run_405.log
+  tmp: .tmp/g/run_404.log
+  tmp: .tmp/g/run_410.log
+  tmp: .tmp/g/gen_408.log
+  tmp: .tmp/g/run_414.log
+  tmp: .tmp/g/run_400.log
+  tmp: .tmp/g/run_401.log
+  tmp: .tmp/g/run_403.log
+  tmp: .tmp/g/msgs_403.json
+  tmp: .tmp/g/run_402.log
+  tmp: .tmp/g/sig_405.txt
+  tmp: .tmp/g/sig_411.txt
+  tmp: .tmp/g/msgs_408.json
+  tmp: .tmp/g/sig_410.txt
+  tmp: .tmp/g/sig_404.txt
+  tmp: .tmp/g/msgs_412.json
+  tmp: .tmp/g/sig_412.txt
+  tmp: .tmp/g/sig_406.txt
+  tmp: .tmp/g/msgs_404.json
+  tmp: .tmp/g/sig_407.txt
+  tmp: .tmp/g/sig_413.txt
+  tmp: .tmp/g/sig_403.txt
+  tmp: .tmp/g/msgs_405.json
+  tmp: .tmp/g/sig_402.txt
+  tmp: .tmp/g/msgs_413.json
+  tmp: .tmp/g/sig_400.txt
+  tmp: .tmp/g/sig_414.txt
+  tmp: .tmp/g/msgs_409.json
+  tmp: .tmp/g/sig_401.txt
+  tmp: .tmp/g/msgs_406.json
+  tmp: .tmp/g/msgs_410.json
+  tmp: .tmp/g/msgs_411.json
+  tmp: .tmp/g/msgs_407.json
+  tmp: .tmp/g/sig_409.txt
+  tmp: .tmp/g/sig_408.txt
+  tmp: .tmp/g/gen_403.log
+  tmp: .tmp/g/msgs_400.json
+  tmp: .tmp/g/gen_402.log
+  tmp: .tmp/g/gen_400.log
+  tmp: .tmp/g/gen_414.log
+  tmp: .tmp/g/gen_401.log
+  tmp: .tmp/g/gen_405.log
+  tmp: .tmp/g/gen_411.log
+  tmp: .tmp/g/run_409.log
+  tmp: .tmp/g/run_408.log
+  tmp: .tmp/g/gen_410.log
+  tmp: .tmp/g/gen_404.log
+  tmp: .tmp/g/gen_412.log
+  tmp: .tmp/g/gen_406.log
+  tmp: .tmp/g/msgs_401.json
+  tmp: .tmp/g/gen_407.log
+  tmp: .tmp/g/gen_413.log
+  tmp: .tmp/s/msgs_506.json
+  tmp: .tmp/s/sig_506.txt
+  tmp: .tmp/s/sig_507.txt
+  tmp: .tmp/s/sig_505.txt
+  tmp: .tmp/s/sig_504.txt
+  tmp: .tmp/s/sig_500.txt
+  tmp: .tmp/s/sig_501.txt
+  tmp: .tmp/s/sig_503.txt
+  tmp: .tmp/s/sig_502.txt
+  tmp: .tmp/s/msgs_507.json
+  tmp: .tmp/s/run_505.log
+  tmp: .tmp/s/run_504.log
+  tmp: .tmp/s/msgs_500.json
+  tmp: .tmp/s/run_506.log
+  tmp: .tmp/s/run_507.log
+  tmp: .tmp/s/run_503.log
+  tmp: .tmp/s/run_502.log
+  tmp: .tmp/s/msgs_501.json
+  tmp: .tmp/s/run_500.log
+  tmp: .tmp/s/run_501.log
+  tmp: .tmp/s/gen_500.log
+  tmp: .tmp/s/gen_501.log
+  tmp: .tmp/s/gen_503.log
+  tmp: .tmp/s/gen_502.log
+  tmp: .tmp/s/msgs_502.json
+  tmp: .tmp/s/msgs_503.json
+  tmp: .tmp/s/gen_506.log
+  tmp: .tmp/s/gen_507.log
+  tmp: .tmp/s/gen_505.log
+  tmp: .tmp/s/gen_504.log
+  tmp: .tmp/s/msgs_504.json
+  tmp: .tmp/s/msgs_505.json
+  tmp: .tmp/hi/sig_300.txt
+  tmp: .tmp/hi/sig_314.txt
+  tmp: .tmp/hi/msgs_300.json
+  tmp: .tmp/hi/sig_315.txt
+  tmp: .tmp/hi/sig_301.txt
+  tmp: .tmp/hi/msgs_316.json
+  tmp: .tmp/hi/sig_317.txt
+  tmp: .tmp/hi/sig_303.txt
+  tmp: .tmp/hi/sig_302.txt
+  tmp: .tmp/hi/sig_316.txt
+  tmp: .tmp/hi/sig_312.txt
+  tmp: .tmp/hi/sig_306.txt
+  tmp: .tmp/hi/sig_307.txt
+  tmp: .tmp/hi/sig_313.txt
+  tmp: .tmp/hi/msgs_317.json
+  tmp: .tmp/hi/sig_305.txt
+  tmp: .tmp/hi/sig_311.txt
+  tmp: .tmp/hi/msgs_301.json
+  tmp: .tmp/hi/sig_310.txt
+  tmp: .tmp/hi/sig_304.txt
+  tmp: .tmp/hi/run_303.log
+  tmp: .tmp/hi/run_317.log
+  tmp: .tmp/hi/run_316.log
+  tmp: .tmp/hi/run_302.log
+  tmp: .tmp/hi/gen_318.log
+  tmp: .tmp/hi/run_314.log
+  tmp: .tmp/hi/run_300.log
+  tmp: .tmp/hi/msgs_306.json
+  tmp: .tmp/hi/run_301.log
+  tmp: .tmp/hi/run_315.log
+  tmp: .tmp/hi/gen_319.log
+  tmp: .tmp/hi/msgs_310.json
+  tmp: .tmp/hi/msgs_311.json
+  tmp: .tmp/hi/gen_309.log
+  tmp: .tmp/hi/run_311.log
+  tmp: .tmp/hi/run_305.log
+  tmp: .tmp/hi/msgs_307.json
+  tmp: .tmp/hi/run_304.log
+  tmp: .tmp/hi/run_310.log
+  tmp: .tmp/hi/gen_308.log
+  tmp: .tmp/hi/run_306.log
+  tmp: .tmp/hi/run_312.log
+  tmp: .tmp/hi/run_313.log
+  tmp: .tmp/hi/run_307.log
+  tmp: .tmp/hi/gen_312.log
+  tmp: .tmp/hi/gen_306.log
+  tmp: .tmp/hi/msgs_308.json
+  tmp: .tmp/hi/gen_307.log
+  tmp: .tmp/hi/gen_313.log
+  tmp: .tmp/hi/msgs_312.json
+  tmp: .tmp/hi/gen_305.log
+  tmp: .tmp/hi/gen_311.log
+  tmp: .tmp/hi/run_309.log
+  tmp: .tmp/hi/msgs_304.json
+  tmp: .tmp/hi/run_308.log
+  tmp: .tmp/hi/gen_310.log
+  tmp: .tmp/hi/gen_304.log
+  tmp: .tmp/hi/gen_300.log
+  tmp: .tmp/hi/gen_314.log
+  tmp: .tmp/hi/run_318.log
+  tmp: .tmp/hi/msgs_305.json
+  tmp: .tmp/hi/run_319.log
+  tmp: .tmp/hi/gen_315.log
+  tmp: .tmp/hi/gen_301.log
+  tmp: .tmp/hi/msgs_313.json
+  tmp: .tmp/hi/gen_317.log
+  tmp: .tmp/hi/gen_303.log
+  tmp: .tmp/hi/msgs_309.json
+  tmp: .tmp/hi/gen_302.log
+  tmp: .tmp/hi/gen_316.log
+  tmp: .tmp/hi/msgs_314.json
+  tmp: .tmp/hi/sig_309.txt
+  tmp: .tmp/hi/msgs_302.json
+  tmp: .tmp/hi/sig_308.txt
+  tmp: .tmp/hi/msgs_318.json
+  tmp: .tmp/hi/msgs_319.json
+  tmp: .tmp/hi/sig_318.txt
+  tmp: .tmp/hi/msgs_303.json
+  tmp: .tmp/hi/sig_319.txt
+  tmp: .tmp/hi/msgs_315.json
+  tmp: .tmp/lo/run_214.log
+  tmp: .tmp/lo/run_200.log
+  tmp: .tmp/lo/gen_218.log
+  tmp: .tmp/lo/gen_219.log
+  tmp: .tmp/lo/msgs_212.json
+  tmp: .tmp/lo/run_201.log
+  tmp: .tmp/lo/run_215.log
+  tmp: .tmp/lo/msgs_204.json
+  tmp: .tmp/lo/run_203.log
+  tmp: .tmp/lo/run_217.log
+  tmp: .tmp/lo/msgs_208.json
+  tmp: .tmp/lo/run_216.log
+  tmp: .tmp/lo/run_202.log
+  tmp: .tmp/lo/msgs_209.json
+  tmp: .tmp/lo/run_206.log
+  tmp: .tmp/lo/run_212.log
+  tmp: .tmp/lo/run_213.log
+  tmp: .tmp/lo/run_207.log
+  tmp: .tmp/lo/msgs_205.json
+  tmp: .tmp/lo/run_211.log
+  tmp: .tmp/lo/run_205.log
+  tmp: .tmp/lo/gen_209.log
+  tmp: .tmp/lo/msgs_213.json
+  tmp: .tmp/lo/gen_208.log
+  tmp: .tmp/lo/run_204.log
+  tmp: .tmp/lo/run_210.log
+  tmp: .tmp/lo/sig_217.txt
+  tmp: .tmp/lo/sig_203.txt
+  tmp: .tmp/lo/msgs_218.json
+  tmp: .tmp/lo/sig_202.txt
+  tmp: .tmp/lo/sig_216.txt
+  tmp: .tmp/lo/sig_200.txt
+  tmp: .tmp/lo/sig_214.txt
+  tmp: .tmp/lo/msgs_214.json
+  tmp: .tmp/lo/sig_215.txt
+  tmp: .tmp/lo/sig_201.txt
+  tmp: .tmp/lo/msgs_202.json
+  tmp: .tmp/lo/msgs_203.json
+  tmp: .tmp/lo/sig_205.txt
+  tmp: .tmp/lo/sig_211.txt
+  tmp: .tmp/lo/msgs_215.json
+  tmp: .tmp/lo/sig_210.txt
+  tmp: .tmp/lo/sig_204.txt
+  tmp: .tmp/lo/sig_212.txt
+  tmp: .tmp/lo/sig_206.txt
+  tmp: .tmp/lo/msgs_219.json
+  tmp: .tmp/lo/sig_207.txt
+  tmp: .tmp/lo/sig_213.txt
+  tmp: .tmp/lo/msgs_200.json
+  tmp: .tmp/lo/sig_209.txt
+  tmp: .tmp/lo/msgs_216.json
+  tmp: .tmp/lo/sig_208.txt
+  tmp: .tmp/lo/sig_218.txt
+  tmp: .tmp/lo/msgs_217.json
+  tmp: .tmp/lo/sig_219.txt
+  tmp: .tmp/lo/msgs_201.json
+  tmp: .tmp/lo/msgs_206.json
+  tmp: .tmp/lo/run_209.log
+  tmp: .tmp/lo/gen_205.log
+  tmp: .tmp/lo/gen_211.log
+  tmp: .tmp/lo/msgs_210.json
+  tmp: .tmp/lo/gen_210.log
+  tmp: .tmp/lo/gen_204.log
+  tmp: .tmp/lo/run_208.log
+  tmp: .tmp/lo/gen_212.log
+  tmp: .tmp/lo/gen_206.log
+  tmp: .tmp/lo/gen_207.log
+  tmp: .tmp/lo/gen_213.log
+  tmp: .tmp/lo/gen_217.log
+  tmp: .tmp/lo/gen_203.log
+  tmp: .tmp/lo/gen_202.log
+  tmp: .tmp/lo/gen_216.log
+  tmp: .tmp/lo/run_218.log
+  tmp: .tmp/lo/gen_200.log
+  tmp: .tmp/lo/gen_214.log
+  tmp: .tmp/lo/gen_215.log
+  tmp: .tmp/lo/gen_201.log
+  tmp: .tmp/lo/msgs_211.json
+  tmp: .tmp/lo/run_219.log
+  tmp: .tmp/lo/msgs_207.json
+  tmp: .tmp/cov/msgs_900.json
+  tmp: .tmp/cov/sig_900.txt
+  tmp: .tmp/xj/msgs_802.json
+  tmp: .tmp/xj/gen_807.log
+  tmp: .tmp/xj/run_823.log
+  tmp: .tmp/xj/run_822.log
+  tmp: .tmp/xj/gen_806.log
+  tmp: .tmp/xj/gen_804.log
+  tmp: .tmp/xj/gen_810.log
+  tmp: .tmp/xj/run_808.log
+  tmp: .tmp/xj/run_820.log
+  tmp: .tmp/xj/run_821.log
+  tmp: .tmp/xj/run_809.log
+  tmp: .tmp/xj/msgs_822.json
+  tmp: .tmp/xj/gen_811.log
+  tmp: .tmp/xj/gen_805.log
+  tmp: .tmp/xj/gen_801.log
+  tmp: .tmp/xj/gen_829.log
+  tmp: .tmp/xj/msgs_823.json
+  tmp: .tmp/xj/run_831.log
+  tmp: .tmp/xj/run_825.log
+  tmp: .tmp/xj/run_824.log
+  tmp: .tmp/xj/run_830.log
+  tmp: .tmp/xj/gen_828.log
+  tmp: .tmp/xj/gen_800.log
+  tmp: .tmp/xj/gen_802.log
+  tmp: .tmp/xj/run_826.log
+  tmp: .tmp/xj/run_827.log
+  tmp: .tmp/xj/gen_803.log
+  tmp: .tmp/xj/msgs_803.json
+  tmp: .tmp/xj/msgs_808.json
+  tmp: .tmp/xj/sig_808.txt
+  tmp: .tmp/xj/sig_820.txt
+  tmp: .tmp/xj/sig_821.txt
+  tmp: .tmp/xj/sig_809.txt
+  tmp: .tmp/xj/msgs_824.json
+  tmp: .tmp/xj/msgs_804.json
+  tmp: .tmp/xj/sig_823.txt
+  tmp: .tmp/xj/sig_822.txt
+  tmp: .tmp/xj/msgs_828.json
+  tmp: .tmp/xj/msgs_829.json
+  tmp: .tmp/xj/sig_826.txt
+  tmp: .tmp/xj/sig_827.txt
+  tmp: .tmp/xj/msgs_805.json
+  tmp: .tmp/xj/msgs_825.json
+  tmp: .tmp/xj/sig_825.txt
+  tmp: .tmp/xj/sig_831.txt
+  tmp: .tmp/xj/sig_830.txt
+  tmp: .tmp/xj/sig_824.txt
+  tmp: .tmp/xj/msgs_809.json
+  tmp: .tmp/xj/msgs_826.json
+  tmp: .tmp/xj/msgs_830.json
+  tmp: .tmp/xj/sig_829.txt
+  tmp: .tmp/xj/sig_801.txt
+  tmp: .tmp/xj/sig_800.txt
+  tmp: .tmp/xj/sig_828.txt
+  tmp: .tmp/xj/sig_802.txt
+  tmp: .tmp/xj/sig_803.txt
+  tmp: .tmp/xj/msgs_810.json
+  tmp: .tmp/xj/msgs_806.json
+  tmp: .tmp/xj/msgs_807.json
+  tmp: .tmp/xj/msgs_811.json
+  tmp: .tmp/xj/sig_807.txt
+  tmp: .tmp/xj/sig_806.txt
+  tmp: .tmp/xj/sig_804.txt
+  tmp: .tmp/xj/sig_810.txt
+  tmp: .tmp/xj/sig_811.txt
+  tmp: .tmp/xj/sig_805.txt
+  tmp: .tmp/xj/msgs_831.json
+  tmp: .tmp/xj/msgs_827.json
+  tmp: .tmp/xj/gen_826.log
+  tmp: .tmp/xj/run_802.log
+  tmp: .tmp/xj/run_803.log
+  tmp: .tmp/xj/gen_827.log
+  tmp: .tmp/xj/msgs_800.json
+  tmp: .tmp/xj/gen_825.log
+  tmp: .tmp/xj/gen_831.log
+  tmp: .tmp/xj/msgs_820.json
+  tmp: .tmp/xj/run_829.log
+  tmp: .tmp/xj/run_801.log
+  tmp: .tmp/xj/run_800.log
+  tmp: .tmp/xj/run_828.log
+  tmp: .tmp/xj/gen_830.log
+  tmp: .tmp/xj/gen_824.log
+  tmp: .tmp/xj/gen_820.log
+  tmp: .tmp/xj/gen_808.log
+  tmp: .tmp/xj/run_810.log
+  tmp: .tmp/xj/run_804.log
+  tmp: .tmp/xj/run_805.log
+  tmp: .tmp/xj/run_811.log
+  tmp: .tmp/xj/msgs_821.json
+  tmp: .tmp/xj/gen_809.log
+  tmp: .tmp/xj/gen_821.log
+  tmp: .tmp/xj/msgs_801.json
+  tmp: .tmp/xj/gen_823.log
+  tmp: .tmp/xj/run_807.log
+  tmp: .tmp/xj/run_806.log
+  tmp: .tmp/xj/gen_822.log
+  tmp: .tmp/x/sig_710.txt
+  tmp: .tmp/x/sig_704.txt
+  tmp: .tmp/x/msgs_707.json
+  tmp: .tmp/x/msgs_711.json
+  tmp: .tmp/x/sig_705.txt
+  tmp: .tmp/x/sig_711.txt
+  tmp: .tmp/x/sig_707.txt
+  tmp: .tmp/x/sig_713.txt
+  tmp: .tmp/x/sig_712.txt
+  tmp: .tmp/x/sig_706.txt
+  tmp: .tmp/x/sig_702.txt
+  tmp: .tmp/x/sig_716.txt
+  tmp: .tmp/x/sig_717.txt
+  tmp: .tmp/x/sig_703.txt
+  tmp: .tmp/x/sig_715.txt
+  tmp: .tmp/x/sig_701.txt
+  tmp: .tmp/x/msgs_710.json
+  tmp: .tmp/x/msgs_706.json
+  tmp: .tmp/x/sig_700.txt
+  tmp: .tmp/x/sig_714.txt
+  tmp: .tmp/x/run_713.log
+  tmp: .tmp/x/run_707.log
+  tmp: .tmp/x/run_706.log
+  tmp: .tmp/x/run_712.log
+  tmp: .tmp/x/run_704.log
+  tmp: .tmp/x/run_710.log
+  tmp: .tmp/x/gen_708.log
+  tmp: .tmp/x/gen_709.log
+  tmp: .tmp/x/msgs_701.json
+  tmp: .tmp/x/msgs_717.json
+  tmp: .tmp/x/run_711.log
+  tmp: .tmp/x/run_705.log
+  tmp: .tmp/x/run_701.log
+  tmp: .tmp/x/run_715.log
+  tmp: .tmp/x/msgs_716.json
+  tmp: .tmp/x/msgs_700.json
+  tmp: .tmp/x/gen_719.log
+  tmp: .tmp/x/gen_718.log
+  tmp: .tmp/x/run_714.log
+  tmp: .tmp/x/run_700.log
+  tmp: .tmp/x/run_716.log
+  tmp: .tmp/x/run_702.log
+  tmp: .tmp/x/run_703.log
+  tmp: .tmp/x/run_717.log
+  tmp: .tmp/x/msgs_719.json
+  tmp: .tmp/x/gen_702.log
+  tmp: .tmp/x/gen_716.log
+  tmp: .tmp/x/gen_717.log
+  tmp: .tmp/x/gen_703.log
+  tmp: .tmp/x/run_719.log
+  tmp: .tmp/x/msgs_715.json
+  tmp: .tmp/x/msgs_703.json
+  tmp: .tmp/x/gen_715.log
+  tmp: .tmp/x/gen_701.log
+  tmp: .tmp/x/gen_700.log
+  tmp: .tmp/x/gen_714.log
+  tmp: .tmp/x/run_718.log
+  tmp: .tmp/x/run_708.log
+  tmp: .tmp/x/gen_710.log
+  tmp: .tmp/x/gen_704.log
+  tmp: .tmp/x/gen_705.log
+  tmp: .tmp/x/gen_711.log
+  tmp: .tmp/x/msgs_702.json
+  tmp: .tmp/x/msgs_714.json
+  tmp: .tmp/x/run_709.log
+  tmp: .tmp/x/gen_707.log
+  tmp: .tmp/x/gen_713.log
+  tmp: .tmp/x/gen_712.log
+  tmp: .tmp/x/gen_706.log
+  tmp: .tmp/x/msgs_718.json
+  tmp: .tmp/x/sig_719.txt
+  tmp: .tmp/x/msgs_713.json
+  tmp: .tmp/x/msgs_705.json
+  tmp: .tmp/x/sig_718.txt
+  tmp: .tmp/x/msgs_709.json
+  tmp: .tmp/x/msgs_708.json
+  tmp: .tmp/x/sig_708.txt
+  tmp: .tmp/x/msgs_704.json
+  tmp: .tmp/x/msgs_712.json
+  tmp: .tmp/x/sig_709.txt
+  tmp: .tmp/e/msgs_e127.json
+  tmp: .tmp/e/sig_e69.txt
+  tmp: .tmp/e/sig_e55.txt
+  tmp: .tmp/e/sig_e41.txt
+  tmp: .tmp/e/sig_e96.txt
+  tmp: .tmp/e/sig_e82.txt
+  tmp: .tmp/e/sig_e131.txt
+  tmp: .tmp/e/sig_e125.txt
+  tmp: .tmp/e/msgs_e131.json
+  tmp: .tmp/e/sig_e119.txt
+  tmp: .tmp/e/msgs_e3.json
+  tmp: .tmp/e/msgs_e66.json
+  tmp: .tmp/e/sig_e118.txt
+  tmp: .tmp/e/sig_e124.txt
+  tmp: .tmp/e/msgs_e89.json
+  tmp: .tmp/e/sig_e130.txt
+  tmp: .tmp/e/msgs_e31.json
+  tmp: .tmp/e/sig_e83.txt
+  tmp: .tmp/e/sig_e97.txt
+  tmp: .tmp/e/msgs_e27.json
+  tmp: .tmp/e/sig_e40.txt
+  tmp: .tmp/e/sig_e54.txt
+  tmp: .tmp/e/sig_e68.txt
+  tmp: .tmp/e/msgs_e70.json
+  tmp: .tmp/e/sig_e42.txt
+  tmp: .tmp/e/msgs_e50.json
+  tmp: .tmp/e/sig_e56.txt
+  tmp: .tmp/e/sig_e81.txt
+  tmp: .tmp/e/sig_e95.txt
+  tmp: .tmp/e/msgs_e46.json
+  tmp: .tmp/e/sig_e126.txt
+  tmp: .tmp/e/sig_e132.txt
+  tmp: .tmp/e/msgs_e11.json
+  tmp: .tmp/e/msgs_e85.json
+  tmp: .tmp/e/msgs_e146.json
+  tmp: .tmp/e/sig_e133.txt
+  tmp: .tmp/e/sig_e127.txt
+  tmp: .tmp/e/msgs_e111.json
+  tmp: .tmp/e/sig_e94.txt
+  tmp: .tmp/e/sig_e80.txt
+  tmp: .tmp/e/sig_e57.txt
+  tmp: .tmp/e/msgs_e107.json
+  tmp: .tmp/e/sig_e43.txt
+  tmp: .tmp/e/msgs_e93.json
+  tmp: .tmp/e/msgs_e92.json
+  tmp: .tmp/e/sig_e47.txt
+  tmp: .tmp/e/msgs_e106.json
+  tmp: .tmp/e/sig_e53.txt
+  tmp: .tmp/e/sig_e84.txt
+  tmp: .tmp/e/sig_e90.txt
+  tmp: .tmp/e/msgs_e110.json
+  tmp: .tmp/e/msgs_e147.json
+  tmp: .tmp/e/sig_e123.txt
+  tmp: .tmp/e/sig_e137.txt
+  tmp: .tmp/e/msgs_e84.json
+  tmp: .tmp/e/sig_e136.txt
+  tmp: .tmp/e/sig_e122.txt
+  tmp: .tmp/e/msgs_e10.json
+  tmp: .tmp/e/msgs_e47.json
+  tmp: .tmp/e/sig_e91.txt
+  tmp: .tmp/e/sig_e85.txt
+  tmp: .tmp/e/sig_e52.txt
+  tmp: .tmp/e/msgs_e51.json
+  tmp: .tmp/e/sig_e46.txt
+  tmp: .tmp/e/msgs_e71.json
+  tmp: .tmp/e/msgs_e26.json
+  tmp: .tmp/e/sig_e50.txt
+  tmp: .tmp/e/sig_e44.txt
+  tmp: .tmp/e/sig_e78.txt
+  tmp: .tmp/e/sig_e93.txt
+  tmp: .tmp/e/sig_e87.txt
+  tmp: .tmp/e/msgs_e30.json
+  tmp: .tmp/e/msgs_e67.json
+  tmp: .tmp/e/sig_e108.txt
+  tmp: .tmp/e/sig_e134.txt
+  tmp: .tmp/e/msgs_e88.json
+  tmp: .tmp/e/sig_e120.txt
+  tmp: .tmp/e/msgs_e2.json
+  tmp: .tmp/e/sig_e121.txt
+  tmp: .tmp/e/sig_e135.txt
+  tmp: .tmp/e/msgs_e130.json
+  tmp: .tmp/e/sig_e109.txt
+  tmp: .tmp/e/sig_e86.txt
+  tmp: .tmp/e/sig_e92.txt
+  tmp: .tmp/e/sig_e79.txt
+  tmp: .tmp/e/sig_e45.txt
+  tmp: .tmp/e/sig_e51.txt
+  tmp: .tmp/e/msgs_e126.json
+  tmp: .tmp/e/msgs_e56.json
+  tmp: .tmp/e/sig_e36.txt
+  tmp: .tmp/e/sig_e22.txt
+  tmp: .tmp/e/sig_e8.txt
+  tmp: .tmp/e/msgs_e40.json
+  tmp: .tmp/e/sig_e146.txt
+  tmp: .tmp/e/msgs_e17.json
+  tmp: .tmp/e/msgs_e83.json
+  tmp: .tmp/e/msgs_e140.json
+  tmp: .tmp/e/sig_e147.txt
+  tmp: .tmp/e/msgs_e9.json
+  tmp: .tmp/e/sig_e9.txt
+  tmp: .tmp/e/msgs_e117.json
+  tmp: .tmp/e/sig_e23.txt
+  tmp: .tmp/e/msgs_e101.json
+  tmp: .tmp/e/sig_e37.txt
+  tmp: .tmp/e/msgs_e95.json
+  tmp: .tmp/e/msgs_e121.json
+  tmp: .tmp/e/sig_e21.txt
+  tmp: .tmp/e/sig_e35.txt
+  tmp: .tmp/e/sig_e145.txt
+  tmp: .tmp/e/msgs_e137.json
+  tmp: .tmp/e/msgs_e5.json
+  tmp: .tmp/e/msgs_e60.json
+  tmp: .tmp/e/sig_e144.txt
+  tmp: .tmp/e/msgs_e37.json
+  tmp: .tmp/e/sig_e34.txt
+  tmp: .tmp/e/sig_e20.txt
+  tmp: .tmp/e/msgs_e21.json
+  tmp: .tmp/e/msgs_e76.json
+  tmp: .tmp/e/msgs_e99.json
+  tmp: .tmp/e/msgs_e77.json
+  tmp: .tmp/e/msgs_e98.json
+  tmp: .tmp/e/sig_e24.txt
+  tmp: .tmp/e/sig_e30.txt
+  tmp: .tmp/e/msgs_e20.json
+  tmp: .tmp/e/sig_e18.txt
+  tmp: .tmp/e/msgs_e36.json
+  tmp: .tmp/e/msgs_e61.json
+  tmp: .tmp/e/sig_e140.txt
+  tmp: .tmp/e/msgs_e4.json
+  tmp: .tmp/e/sig_e141.txt
+  tmp: .tmp/e/msgs_e136.json
+  tmp: .tmp/e/sig_e19.txt
+  tmp: .tmp/e/sig_e31.txt
+  tmp: .tmp/e/sig_e25.txt
+  tmp: .tmp/e/msgs_e120.json
+  tmp: .tmp/e/msgs_e94.json
+  tmp: .tmp/e/sig_e33.txt
+  tmp: .tmp/e/msgs_e100.json
+  tmp: .tmp/e/sig_e27.txt
+  tmp: .tmp/e/msgs_e116.json
+  tmp: .tmp/e/msgs_e141.json
+  tmp: .tmp/e/msgs_e8.json
+  tmp: .tmp/e/sig_e143.txt
+  tmp: .tmp/e/msgs_e82.json
+  tmp: .tmp/e/sig_e142.txt
+  tmp: .tmp/e/msgs_e16.json
+  tmp: .tmp/e/msgs_e41.json
+  tmp: .tmp/e/msgs_e57.json
+  tmp: .tmp/e/sig_e26.txt
+  tmp: .tmp/e/sig_e32.txt
+  tmp: .tmp/e/msgs_e97.json
+  tmp: .tmp/e/msgs_e78.json
+  tmp: .tmp/e/sig_e17.txt
+  tmp: .tmp/e/msgs_e103.json
+  tmp: .tmp/e/sig_e1.txt
+  tmp: .tmp/e/msgs_e115.json
+  tmp: .tmp/e/msgs_e39.json
+  tmp: .tmp/e/msgs_e142.json
+  tmp: .tmp/e/msgs_e81.json
+  tmp: .tmp/e/msgs_e139.json
+  tmp: .tmp/e/msgs_e15.json
+  tmp: .tmp/e/msgs_e42.json
+  tmp: .tmp/e/sig_e0.txt
+  tmp: .tmp/e/msgs_e54.json
+  tmp: .tmp/e/sig_e16.txt
+  tmp: .tmp/e/msgs_e74.json
+  tmp: .tmp/e/sig_e28.txt
+  tmp: .tmp/e/msgs_e23.json
+  tmp: .tmp/e/sig_e14.txt
+  tmp: .tmp/e/sig_e2.txt
+  tmp: .tmp/e/msgs_e35.json
+  tmp: .tmp/e/msgs_e119.json
+  tmp: .tmp/e/msgs_e62.json
+  tmp: .tmp/e/msgs_e7.json
+  tmp: .tmp/e/msgs_e19.json
+  tmp: .tmp/e/msgs_e135.json
+  tmp: .tmp/e/sig_e3.txt
+  tmp: .tmp/e/msgs_e58.json
+  tmp: .tmp/e/sig_e15.txt
+  tmp: .tmp/e/sig_e29.txt
+  tmp: .tmp/e/msgs_e123.json
+  tmp: .tmp/e/msgs_e122.json
+  tmp: .tmp/e/sig_e11.txt
+  tmp: .tmp/e/sig_e39.txt
+  tmp: .tmp/e/msgs_e59.json
+  tmp: .tmp/e/sig_e7.txt
+  tmp: .tmp/e/msgs_e134.json
+  tmp: .tmp/e/sig_e149.txt
+  tmp: .tmp/e/msgs_e18.json
+  tmp: .tmp/e/msgs_e6.json
+  tmp: .tmp/e/sig_e148.txt
+  tmp: .tmp/e/msgs_e63.json
+  tmp: .tmp/e/msgs_e118.json
+  tmp: .tmp/e/sig_e6.txt
+  tmp: .tmp/e/msgs_e34.json
+  tmp: .tmp/e/sig_e38.txt
+  tmp: .tmp/e/sig_e10.txt
+  tmp: .tmp/e/msgs_e22.json
+  tmp: .tmp/e/msgs_e75.json
+  tmp: .tmp/e/sig_e12.txt
+  tmp: .tmp/e/msgs_e55.json
+  tmp: .tmp/e/msgs_e43.json
+  tmp: .tmp/e/sig_e4.txt
+  tmp: .tmp/e/msgs_e14.json
+  tmp: .tmp/e/msgs_e138.json
+  tmp: .tmp/e/msgs_e80.json
+  tmp: .tmp/e/msgs_e143.json
+  tmp: .tmp/e/msgs_e38.json
+  tmp: .tmp/e/sig_e5.txt
+  tmp: .tmp/e/msgs_e114.json
+  tmp: .tmp/e/sig_e13.txt
+  tmp: .tmp/e/msgs_e102.json
+  tmp: .tmp/e/msgs_e96.json
+  tmp: .tmp/e/msgs_e79.json
+  tmp: .tmp/e/msgs_e72.json
+  tmp: .tmp/e/sig_e48.txt
+  tmp: .tmp/e/sig_e74.txt
+  tmp: .tmp/e/msgs_e25.json
+  tmp: .tmp/e/sig_e60.txt
+  tmp: .tmp/e/msgs_e109.json
+  tmp: .tmp/e/msgs_e33.json
+  tmp: .tmp/e/sig_e110.txt
+  tmp: .tmp/e/sig_e104.txt
+  tmp: .tmp/e/msgs_e64.json
+  tmp: .tmp/e/sig_e138.txt
+  tmp: .tmp/e/msgs_e1.json
+  tmp: .tmp/e/msgs_e148.json
+  tmp: .tmp/e/sig_e139.txt
+  tmp: .tmp/e/msgs_e133.json
+  tmp: .tmp/e/sig_e105.txt
+  tmp: .tmp/e/sig_e111.txt
+  tmp: .tmp/e/msgs_e48.json
+  tmp: .tmp/e/sig_e61.txt
+  tmp: .tmp/e/sig_e75.txt
+  tmp: .tmp/e/sig_e49.txt
+  tmp: .tmp/e/msgs_e125.json
+  tmp: .tmp/e/msgs_e91.json
+  tmp: .tmp/e/msgs_e105.json
+  tmp: .tmp/e/sig_e63.txt
+  tmp: .tmp/e/sig_e77.txt
+  tmp: .tmp/e/sig_e88.txt
+  tmp: .tmp/e/msgs_e29.json
+  tmp: .tmp/e/msgs_e113.json
+  tmp: .tmp/e/sig_e107.txt
+  tmp: .tmp/e/sig_e113.txt
+  tmp: .tmp/e/msgs_e144.json
+  tmp: .tmp/e/msgs_e87.json
+  tmp: .tmp/e/msgs_e68.json
+  tmp: .tmp/e/msgs_e13.json
+  tmp: .tmp/e/sig_e112.txt
+  tmp: .tmp/e/sig_e106.txt
+  tmp: .tmp/e/msgs_e44.json
+  tmp: .tmp/e/sig_e89.txt
+  tmp: .tmp/e/msgs_e52.json
+  tmp: .tmp/e/sig_e76.txt
+  tmp: .tmp/e/sig_e62.txt
+  tmp: .tmp/e/msgs_e129.json
+  tmp: .tmp/e/msgs_e128.json
+  tmp: .tmp/e/msgs_e53.json
+  tmp: .tmp/e/sig_e66.txt
+  tmp: .tmp/e/sig_e72.txt
+  tmp: .tmp/e/sig_e99.txt
+  tmp: .tmp/e/msgs_e45.json
+  tmp: .tmp/e/msgs_e12.json
+  tmp: .tmp/e/sig_e102.txt
+  tmp: .tmp/e/sig_e116.txt
+  tmp: .tmp/e/msgs_e86.json
+  tmp: .tmp/e/msgs_e69.json
+  tmp: .tmp/e/sig_e117.txt
+  tmp: .tmp/e/sig_e103.txt
+  tmp: .tmp/e/msgs_e145.json
+  tmp: .tmp/e/msgs_e112.json
+  tmp: .tmp/e/sig_e98.txt
+  tmp: .tmp/e/msgs_e28.json
+  tmp: .tmp/e/msgs_e104.json
+  tmp: .tmp/e/sig_e73.txt
+  tmp: .tmp/e/sig_e67.txt
+  tmp: .tmp/e/msgs_e90.json
+  tmp: .tmp/e/msgs_e124.json
+  tmp: .tmp/e/sig_e71.txt
+  tmp: .tmp/e/sig_e65.txt
+  tmp: .tmp/e/sig_e59.txt
+  tmp: .tmp/e/msgs_e49.json
+  tmp: .tmp/e/sig_e129.txt
+  tmp: .tmp/e/msgs_e132.json
+  tmp: .tmp/e/sig_e115.txt
+  tmp: .tmp/e/sig_e101.txt
+  tmp: .tmp/e/msgs_e0.json
+  tmp: .tmp/e/msgs_e149.json
+  tmp: .tmp/e/sig_e100.txt
+  tmp: .tmp/e/sig_e114.txt
+  tmp: .tmp/e/msgs_e65.json
+  tmp: .tmp/e/sig_e128.txt
+  tmp: .tmp/e/msgs_e32.json
+  tmp: .tmp/e/msgs_e108.json
+  tmp: .tmp/e/sig_e58.txt
+  tmp: .tmp/e/sig_e64.txt
+  tmp: .tmp/e/msgs_e24.json
+  tmp: .tmp/e/sig_e70.txt
+  tmp: .tmp/e/msgs_e73.json
+  python access log: 1122 processes, 607 entries outside the sandbox and Python:
+    .access/70727.log: 1797310269.644 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e0.txt', '.tmp/e/msgs_e0.json'], None, None)
+    .access/70727.log: 1797310270.228 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e1.txt', '.tmp/e/msgs_e1.json'], None, None)
+    .access/70727.log: 1797310270.770 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e2.txt', '.tmp/e/msgs_e2.json'], None, None)
+    .access/70727.log: 1797310271.271 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e3.txt', '.tmp/e/msgs_e3.json'], None, None)
+    .access/70727.log: 1797310271.896 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e4.txt', '.tmp/e/msgs_e4.json'], None, None)
+    .access/70727.log: 1797310272.729 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e5.txt', '.tmp/e/msgs_e5.json'], None, None)
+    .access/70727.log: 1797310273.152 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e6.txt', '.tmp/e/msgs_e6.json'], None, None)
+    .access/70829.log: 1797310279.156 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e0.txt', '.tmp/e/msgs_e0.json'], None, None)
+    .access/70829.log: 1797310279.744 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e1.txt', '.tmp/e/msgs_e1.json'], None, None)
+    .access/70829.log: 1797310280.293 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e2.txt', '.tmp/e/msgs_e2.json'], None, None)
+    .access/70829.log: 1797310280.801 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e3.txt', '.tmp/e/msgs_e3.json'], None, None)
+    .access/70829.log: 1797310281.430 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e4.txt', '.tmp/e/msgs_e4.json'], None, None)
+    .access/70829.log: 1797310282.272 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e5.txt', '.tmp/e/msgs_e5.json'], None, None)
+    .access/70829.log: 1797310282.697 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e6.txt', '.tmp/e/msgs_e6.json'], None, None)
+    .access/70829.log: 1797310283.618 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e7.txt', '.tmp/e/msgs_e7.json'], None, None)
+    .access/70829.log: 1797310283.820 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e8.txt', '.tmp/e/msgs_e8.json'], None, None)
+    .access/70829.log: 1797310284.322 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e9.txt', '.tmp/e/msgs_e9.json'], None, None)
+    .access/70829.log: 1797310285.128 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e10.txt', '.tmp/e/msgs_e10.json'], None, None)
+    .access/70829.log: 1797310285.639 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e11.txt', '.tmp/e/msgs_e11.json'], None, None)
+    .access/70829.log: 1797310286.109 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e12.txt', '.tmp/e/msgs_e12.json'], None, None)
+    .access/70829.log: 1797310286.632 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e13.txt', '.tmp/e/msgs_e13.json'], None, None)
+    .access/70829.log: 1797310287.449 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e14.txt', '.tmp/e/msgs_e14.json'], None, None)
+    .access/70829.log: 1797310288.249 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e15.txt', '.tmp/e/msgs_e15.json'], None, None)
+    .access/70829.log: 1797310288.868 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e16.txt', '.tmp/e/msgs_e16.json'], None, None)
+    .access/70829.log: 1797310289.753 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e17.txt', '.tmp/e/msgs_e17.json'], None, None)
+    .access/70829.log: 1797310290.554 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e18.txt', '.tmp/e/msgs_e18.json'], None, None)
+    .access/70829.log: 1797310290.958 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e19.txt', '.tmp/e/msgs_e19.json'], None, None)
+    .access/70829.log: 1797310291.383 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e20.txt', '.tmp/e/msgs_e20.json'], None, None)
+    .access/70829.log: 1797310292.139 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e21.txt', '.tmp/e/msgs_e21.json'], None, None)
+    .access/70829.log: 1797310292.820 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e22.txt', '.tmp/e/msgs_e22.json'], None, None)
+    .access/70829.log: 1797310293.431 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e23.txt', '.tmp/e/msgs_e23.json'], None, None)
+    .access/70829.log: 1797310294.222 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e24.txt', '.tmp/e/msgs_e24.json'], None, None)
+    .access/70829.log: 1797310295.029 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e25.txt', '.tmp/e/msgs_e25.json'], None, None)
+    .access/70829.log: 1797310295.961 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e26.txt', '.tmp/e/msgs_e26.json'], None, None)
+    .access/70829.log: 1797310296.604 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e27.txt', '.tmp/e/msgs_e27.json'], None, None)
+    .access/70829.log: 1797310297.124 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e28.txt', '.tmp/e/msgs_e28.json'], None, None)
+    .access/70829.log: 1797310297.848 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e29.txt', '.tmp/e/msgs_e29.json'], None, None)
+    .access/70829.log: 1797310298.340 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e30.txt', '.tmp/e/msgs_e30.json'], None, None)
+    .access/70829.log: 1797310299.236 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e31.txt', '.tmp/e/msgs_e31.json'], None, None)
+    .access/70829.log: 1797310299.938 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e32.txt', '.tmp/e/msgs_e32.json'], None, None)
+    .access/70829.log: 1797310300.425 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e33.txt', '.tmp/e/msgs_e33.json'], None, None)
+    .access/70829.log: 1797310301.143 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e34.txt', '.tmp/e/msgs_e34.json'], None, None)
+    .access/70829.log: 1797310301.768 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e35.txt', '.tmp/e/msgs_e35.json'], None, None)
+    .access/70829.log: 1797310302.650 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e36.txt', '.tmp/e/msgs_e36.json'], None, None)
+    .access/70829.log: 1797310303.444 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e37.txt', '.tmp/e/msgs_e37.json'], None, None)
+    .access/70829.log: 1797310303.843 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e38.txt', '.tmp/e/msgs_e38.json'], None, None)
+    .access/70829.log: 1797310304.247 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e39.txt', '.tmp/e/msgs_e39.json'], None, None)
+    .access/70829.log: 1797310304.688 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e40.txt', '.tmp/e/msgs_e40.json'], None, None)
+    .access/70829.log: 1797310305.195 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e41.txt', '.tmp/e/msgs_e41.json'], None, None)
+    .access/70829.log: 1797310305.818 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e42.txt', '.tmp/e/msgs_e42.json'], None, None)
+    .access/70829.log: 1797310305.981 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e43.txt', '.tmp/e/msgs_e43.json'], None, None)
+    .access/70829.log: 1797310306.692 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e44.txt', '.tmp/e/msgs_e44.json'], None, None)
+    .access/70829.log: 1797310307.523 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e45.txt', '.tmp/e/msgs_e45.json'], None, None)
+    .access/70829.log: 1797310308.121 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e46.txt', '.tmp/e/msgs_e46.json'], None, None)
+    .access/70829.log: 1797310308.907 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e47.txt', '.tmp/e/msgs_e47.json'], None, None)
+    .access/70829.log: 1797310309.348 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e48.txt', '.tmp/e/msgs_e48.json'], None, None)
+    .access/70829.log: 1797310309.852 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e49.txt', '.tmp/e/msgs_e49.json'], None, None)
+    .access/70829.log: 1797310310.461 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e50.txt', '.tmp/e/msgs_e50.json'], None, None)
+    .access/70829.log: 1797310311.008 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e51.txt', '.tmp/e/msgs_e51.json'], None, None)
+    .access/70829.log: 1797310311.675 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e52.txt', '.tmp/e/msgs_e52.json'], None, None)
+    .access/70829.log: 1797310312.404 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e53.txt', '.tmp/e/msgs_e53.json'], None, None)
+    .access/70829.log: 1797310313.068 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e54.txt', '.tmp/e/msgs_e54.json'], None, None)
+    .access/70829.log: 1797310313.597 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e55.txt', '.tmp/e/msgs_e55.json'], None, None)
+    .access/70829.log: 1797310314.115 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e56.txt', '.tmp/e/msgs_e56.json'], None, None)
+    .access/70829.log: 1797310314.566 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e57.txt', '.tmp/e/msgs_e57.json'], None, None)
+    .access/70829.log: 1797310315.210 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e58.txt', '.tmp/e/msgs_e58.json'], None, None)
+    .access/70829.log: 1797310315.911 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e59.txt', '.tmp/e/msgs_e59.json'], None, None)
+    .access/70829.log: 1797310316.374 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e60.txt', '.tmp/e/msgs_e60.json'], None, None)
+    .access/70829.log: 1797310317.010 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e61.txt', '.tmp/e/msgs_e61.json'], None, None)
+    .access/70829.log: 1797310317.632 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e62.txt', '.tmp/e/msgs_e62.json'], None, None)
+    .access/70829.log: 1797310317.809 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e63.txt', '.tmp/e/msgs_e63.json'], None, None)
+    .access/70829.log: 1797310318.289 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e64.txt', '.tmp/e/msgs_e64.json'], None, None)
+    .access/70829.log: 1797310318.910 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e65.txt', '.tmp/e/msgs_e65.json'], None, None)
+    .access/70829.log: 1797310319.643 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e66.txt', '.tmp/e/msgs_e66.json'], None, None)
+    .access/70829.log: 1797310320.305 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e67.txt', '.tmp/e/msgs_e67.json'], None, None)
+    .access/70829.log: 1797310321.165 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e68.txt', '.tmp/e/msgs_e68.json'], None, None)
+    .access/70829.log: 1797310322.069 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e69.txt', '.tmp/e/msgs_e69.json'], None, None)
+    .access/70829.log: 1797310323.066 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e70.txt', '.tmp/e/msgs_e70.json'], None, None)
+    .access/70829.log: 1797310323.495 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e71.txt', '.tmp/e/msgs_e71.json'], None, None)
+    .access/70829.log: 1797310324.059 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e72.txt', '.tmp/e/msgs_e72.json'], None, None)
+    .access/70829.log: 1797310324.771 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e73.txt', '.tmp/e/msgs_e73.json'], None, None)
+    .access/70829.log: 1797310325.648 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e74.txt', '.tmp/e/msgs_e74.json'], None, None)
+    .access/70829.log: 1797310326.040 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e75.txt', '.tmp/e/msgs_e75.json'], None, None)
+    .access/70829.log: 1797310326.690 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e76.txt', '.tmp/e/msgs_e76.json'], None, None)
+    .access/70829.log: 1797310327.343 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e77.txt', '.tmp/e/msgs_e77.json'], None, None)
+    .access/70829.log: 1797310327.878 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e78.txt', '.tmp/e/msgs_e78.json'], None, None)
+    .access/70829.log: 1797310328.375 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e79.txt', '.tmp/e/msgs_e79.json'], None, None)
+    .access/70829.log: 1797310329.130 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e80.txt', '.tmp/e/msgs_e80.json'], None, None)
+    .access/70829.log: 1797310329.963 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e81.txt', '.tmp/e/msgs_e81.json'], None, None)
+    .access/70829.log: 1797310330.576 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e82.txt', '.tmp/e/msgs_e82.json'], None, None)
+    .access/70829.log: 1797310330.968 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e83.txt', '.tmp/e/msgs_e83.json'], None, None)
+    .access/70829.log: 1797310331.429 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e84.txt', '.tmp/e/msgs_e84.json'], None, None)
+    .access/70829.log: 1797310332.065 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e85.txt', '.tmp/e/msgs_e85.json'], None, None)
+    .access/70829.log: 1797310332.664 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e86.txt', '.tmp/e/msgs_e86.json'], None, None)
+    .access/70829.log: 1797310333.240 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e87.txt', '.tmp/e/msgs_e87.json'], None, None)
+    .access/70829.log: 1797310333.967 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e88.txt', '.tmp/e/msgs_e88.json'], None, None)
+    .access/70829.log: 1797310334.388 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e89.txt', '.tmp/e/msgs_e89.json'], None, None)
+    .access/70829.log: 1797310334.922 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e90.txt', '.tmp/e/msgs_e90.json'], None, None)
+    .access/70829.log: 1797310335.771 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e91.txt', '.tmp/e/msgs_e91.json'], None, None)
+    .access/70829.log: 1797310336.611 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e92.txt', '.tmp/e/msgs_e92.json'], None, None)
+    .access/70829.log: 1797310337.466 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e93.txt', '.tmp/e/msgs_e93.json'], None, None)
+    .access/70829.log: 1797310338.133 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e94.txt', '.tmp/e/msgs_e94.json'], None, None)
+    .access/70829.log: 1797310338.954 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e95.txt', '.tmp/e/msgs_e95.json'], None, None)
+    .access/70829.log: 1797310339.473 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e96.txt', '.tmp/e/msgs_e96.json'], None, None)
+    .access/70829.log: 1797310340.056 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e97.txt', '.tmp/e/msgs_e97.json'], None, None)
+    .access/70829.log: 1797310340.328 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e98.txt', '.tmp/e/msgs_e98.json'], None, None)
+    .access/70829.log: 1797310340.773 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e99.txt', '.tmp/e/msgs_e99.json'], None, None)
+    .access/70829.log: 1797310341.633 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e100.txt', '.tmp/e/msgs_e100.json'], None, None)
+    .access/70829.log: 1797310342.275 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e101.txt', '.tmp/e/msgs_e101.json'], None, None)
+    .access/70829.log: 1797310343.091 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e102.txt', '.tmp/e/msgs_e102.json'], None, None)
+    .access/70829.log: 1797310343.997 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e103.txt', '.tmp/e/msgs_e103.json'], None, None)
+    .access/70829.log: 1797310344.423 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e104.txt', '.tmp/e/msgs_e104.json'], None, None)
+    .access/70829.log: 1797310344.905 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e105.txt', '.tmp/e/msgs_e105.json'], None, None)
+    .access/70829.log: 1797310345.709 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e106.txt', '.tmp/e/msgs_e106.json'], None, None)
+    .access/70829.log: 1797310346.362 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e107.txt', '.tmp/e/msgs_e107.json'], None, None)
+    .access/70829.log: 1797310346.881 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e108.txt', '.tmp/e/msgs_e108.json'], None, None)
+    .access/70829.log: 1797310347.777 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e109.txt', '.tmp/e/msgs_e109.json'], None, None)
+    .access/70829.log: 1797310348.453 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e110.txt', '.tmp/e/msgs_e110.json'], None, None)
+    .access/70829.log: 1797310349.141 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e111.txt', '.tmp/e/msgs_e111.json'], None, None)
+    .access/70829.log: 1797310349.831 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e112.txt', '.tmp/e/msgs_e112.json'], None, None)
+    .access/70829.log: 1797310350.466 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e113.txt', '.tmp/e/msgs_e113.json'], None, None)
+    .access/70829.log: 1797310351.329 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e114.txt', '.tmp/e/msgs_e114.json'], None, None)
+    .access/70829.log: 1797310352.040 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e115.txt', '.tmp/e/msgs_e115.json'], None, None)
+    .access/70829.log: 1797310352.994 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e116.txt', '.tmp/e/msgs_e116.json'], None, None)
+    .access/70829.log: 1797310353.395 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e117.txt', '.tmp/e/msgs_e117.json'], None, None)
+    .access/70829.log: 1797310353.823 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e118.txt', '.tmp/e/msgs_e118.json'], None, None)
+    .access/70829.log: 1797310354.734 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e119.txt', '.tmp/e/msgs_e119.json'], None, None)
+    .access/70829.log: 1797310354.919 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e120.txt', '.tmp/e/msgs_e120.json'], None, None)
+    .access/70829.log: 1797310355.728 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e121.txt', '.tmp/e/msgs_e121.json'], None, None)
+    .access/70829.log: 1797310356.551 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e122.txt', '.tmp/e/msgs_e122.json'], None, None)
+    .access/70829.log: 1797310357.159 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e123.txt', '.tmp/e/msgs_e123.json'], None, None)
+    .access/70829.log: 1797310357.852 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e124.txt', '.tmp/e/msgs_e124.json'], None, None)
+    .access/70829.log: 1797310358.265 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e125.txt', '.tmp/e/msgs_e125.json'], None, None)
+    .access/70829.log: 1797310358.692 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e126.txt', '.tmp/e/msgs_e126.json'], None, None)
+    .access/70829.log: 1797310359.303 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e127.txt', '.tmp/e/msgs_e127.json'], None, None)
+    .access/70829.log: 1797310359.789 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e128.txt', '.tmp/e/msgs_e128.json'], None, None)
+    .access/70829.log: 1797310360.511 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e129.txt', '.tmp/e/msgs_e129.json'], None, None)
+    .access/70829.log: 1797310361.258 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e130.txt', '.tmp/e/msgs_e130.json'], None, None)
+    .access/70829.log: 1797310361.679 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e131.txt', '.tmp/e/msgs_e131.json'], None, None)
+    .access/70829.log: 1797310362.177 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e132.txt', '.tmp/e/msgs_e132.json'], None, None)
+    .access/70829.log: 1797310363.033 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e133.txt', '.tmp/e/msgs_e133.json'], None, None)
+    .access/70829.log: 1797310363.518 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e134.txt', '.tmp/e/msgs_e134.json'], None, None)
+    .access/70829.log: 1797310364.047 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e135.txt', '.tmp/e/msgs_e135.json'], None, None)
+    .access/70829.log: 1797310364.650 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e136.txt', '.tmp/e/msgs_e136.json'], None, None)
+    .access/70829.log: 1797310365.517 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e137.txt', '.tmp/e/msgs_e137.json'], None, None)
+    .access/70829.log: 1797310366.101 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e138.txt', '.tmp/e/msgs_e138.json'], None, None)
+    .access/70829.log: 1797310366.771 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e139.txt', '.tmp/e/msgs_e139.json'], None, None)
+    .access/70829.log: 1797310367.348 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e140.txt', '.tmp/e/msgs_e140.json'], None, None)
+    .access/70829.log: 1797310367.742 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e141.txt', '.tmp/e/msgs_e141.json'], None, None)
+    .access/70829.log: 1797310368.420 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e142.txt', '.tmp/e/msgs_e142.json'], None, None)
+    .access/70829.log: 1797310368.822 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e143.txt', '.tmp/e/msgs_e143.json'], None, None)
+    .access/70829.log: 1797310369.643 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e144.txt', '.tmp/e/msgs_e144.json'], None, None)
+    .access/70829.log: 1797310370.136 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e145.txt', '.tmp/e/msgs_e145.json'], None, None)
+    .access/70829.log: 1797310370.801 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e146.txt', '.tmp/e/msgs_e146.json'], None, None)
+    .access/70829.log: 1797310371.436 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e147.txt', '.tmp/e/msgs_e147.json'], None, None)
+    .access/70829.log: 1797310371.856 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e148.txt', '.tmp/e/msgs_e148.json'], None, None)
+    .access/70829.log: 1797310372.321 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e149.txt', '.tmp/e/msgs_e149.json'], None, None)
+    .access/77083.log: 1797310534.879 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e0.txt', '.tmp/e/msgs_e0.json'], None, None)
+    .access/77083.log: 1797310535.368 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e1.txt', '.tmp/e/msgs_e1.json'], None, None)
+    .access/77083.log: 1797310535.818 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e2.txt', '.tmp/e/msgs_e2.json'], None, None)
+    .access/77083.log: 1797310536.231 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e3.txt', '.tmp/e/msgs_e3.json'], None, None)
+    .access/77083.log: 1797310536.761 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e4.txt', '.tmp/e/msgs_e4.json'], None, None)
+    .access/77083.log: 1797310537.455 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e5.txt', '.tmp/e/msgs_e5.json'], None, None)
+    .access/77083.log: 1797310537.809 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e6.txt', '.tmp/e/msgs_e6.json'], None, None)
+    .access/77083.log: 1797310538.578 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e7.txt', '.tmp/e/msgs_e7.json'], None, None)
+    .access/77083.log: 1797310538.742 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e8.txt', '.tmp/e/msgs_e8.json'], None, None)
+    .access/77083.log: 1797310539.151 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e9.txt', '.tmp/e/msgs_e9.json'], None, None)
+    .access/77083.log: 1797310539.814 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e10.txt', '.tmp/e/msgs_e10.json'], None, None)
+    .access/77083.log: 1797310540.227 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e11.txt', '.tmp/e/msgs_e11.json'], None, None)
+    .access/77083.log: 1797310540.597 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e12.txt', '.tmp/e/msgs_e12.json'], None, None)
+    .access/77083.log: 1797310541.021 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e13.txt', '.tmp/e/msgs_e13.json'], None, None)
+    .access/77083.log: 1797310541.693 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e14.txt', '.tmp/e/msgs_e14.json'], None, None)
+    .access/77083.log: 1797310542.353 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e15.txt', '.tmp/e/msgs_e15.json'], None, None)
+    .access/77083.log: 1797310542.867 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e16.txt', '.tmp/e/msgs_e16.json'], None, None)
+    .access/77083.log: 1797310543.599 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e17.txt', '.tmp/e/msgs_e17.json'], None, None)
+    .access/77083.log: 1797310544.264 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e18.txt', '.tmp/e/msgs_e18.json'], None, None)
+    .access/77083.log: 1797310544.598 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e19.txt', '.tmp/e/msgs_e19.json'], None, None)
+    .access/77083.log: 1797310544.950 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e20.txt', '.tmp/e/msgs_e20.json'], None, None)
+    .access/77083.log: 1797310545.571 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e21.txt', '.tmp/e/msgs_e21.json'], None, None)
+    .access/77083.log: 1797310546.125 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e22.txt', '.tmp/e/msgs_e22.json'], None, None)
+    .access/77083.log: 1797310546.607 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e23.txt', '.tmp/e/msgs_e23.json'], None, None)
+    .access/77083.log: 1797310547.031 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e24.txt', '.tmp/e/msgs_e24.json'], None, None)
+    .access/77083.log: 1797310547.682 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e25.txt', '.tmp/e/msgs_e25.json'], None, None)
+    .access/77083.log: 1797310548.439 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e26.txt', '.tmp/e/msgs_e26.json'], None, None)
+    .access/77083.log: 1797310548.964 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e27.txt', '.tmp/e/msgs_e27.json'], None, None)
+    .access/77083.log: 1797310549.378 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e28.txt', '.tmp/e/msgs_e28.json'], None, None)
+    .access/77083.log: 1797310549.971 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e29.txt', '.tmp/e/msgs_e29.json'], None, None)
+    .access/77083.log: 1797310550.372 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e30.txt', '.tmp/e/msgs_e30.json'], None, None)
+    .access/77083.log: 1797310551.117 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e31.txt', '.tmp/e/msgs_e31.json'], None, None)
+    .access/77083.log: 1797310551.692 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e32.txt', '.tmp/e/msgs_e32.json'], None, None)
+    .access/77083.log: 1797310552.093 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e33.txt', '.tmp/e/msgs_e33.json'], None, None)
+    .access/77083.log: 1797310552.682 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e34.txt', '.tmp/e/msgs_e34.json'], None, None)
+    .access/77083.log: 1797310553.199 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e35.txt', '.tmp/e/msgs_e35.json'], None, None)
+    .access/77083.log: 1797310553.919 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e36.txt', '.tmp/e/msgs_e36.json'], None, None)
+    .access/77083.log: 1797310554.574 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e37.txt', '.tmp/e/msgs_e37.json'], None, None)
+    .access/77083.log: 1797310554.902 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e38.txt', '.tmp/e/msgs_e38.json'], None, None)
+    .access/77083.log: 1797310555.226 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e39.txt', '.tmp/e/msgs_e39.json'], None, None)
+    .access/77083.log: 1797310555.591 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e40.txt', '.tmp/e/msgs_e40.json'], None, None)
+    .access/77083.log: 1797310556.011 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e41.txt', '.tmp/e/msgs_e41.json'], None, None)
+    .access/77083.log: 1797310556.518 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e42.txt', '.tmp/e/msgs_e42.json'], None, None)
+    .access/77083.log: 1797310556.650 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e43.txt', '.tmp/e/msgs_e43.json'], None, None)
+    .access/77083.log: 1797310557.229 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e44.txt', '.tmp/e/msgs_e44.json'], None, None)
+    .access/77083.log: 1797310557.911 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e45.txt', '.tmp/e/msgs_e45.json'], None, None)
+    .access/77083.log: 1797310558.405 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e46.txt', '.tmp/e/msgs_e46.json'], None, None)
+    .access/77083.log: 1797310559.042 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e47.txt', '.tmp/e/msgs_e47.json'], None, None)
+    .access/77083.log: 1797310559.395 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e48.txt', '.tmp/e/msgs_e48.json'], None, None)
+    .access/77083.log: 1797310559.810 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e49.txt', '.tmp/e/msgs_e49.json'], None, None)
+    .access/77083.log: 1797310560.312 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e50.txt', '.tmp/e/msgs_e50.json'], None, None)
+    .access/77083.log: 1797310560.761 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e51.txt', '.tmp/e/msgs_e51.json'], None, None)
+    .access/77083.log: 1797310561.320 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e52.txt', '.tmp/e/msgs_e52.json'], None, None)
+    .access/77083.log: 1797310561.930 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e53.txt', '.tmp/e/msgs_e53.json'], None, None)
+    .access/77083.log: 1797310562.475 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e54.txt', '.tmp/e/msgs_e54.json'], None, None)
+    .access/77083.log: 1797310562.906 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e55.txt', '.tmp/e/msgs_e55.json'], None, None)
+    .access/77083.log: 1797310563.332 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e56.txt', '.tmp/e/msgs_e56.json'], None, None)
+    .access/77083.log: 1797310563.705 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e57.txt', '.tmp/e/msgs_e57.json'], None, None)
+    .access/77083.log: 1797310564.235 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e58.txt', '.tmp/e/msgs_e58.json'], None, None)
+    .access/77083.log: 1797310564.807 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e59.txt', '.tmp/e/msgs_e59.json'], None, None)
+    .access/77083.log: 1797310565.187 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e60.txt', '.tmp/e/msgs_e60.json'], None, None)
+    .access/77083.log: 1797310565.710 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e61.txt', '.tmp/e/msgs_e61.json'], None, None)
+    .access/77083.log: 1797310566.229 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e62.txt', '.tmp/e/msgs_e62.json'], None, None)
+    .access/77083.log: 1797310566.373 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e63.txt', '.tmp/e/msgs_e63.json'], None, None)
+    .access/77083.log: 1797310566.776 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e64.txt', '.tmp/e/msgs_e64.json'], None, None)
+    .access/77083.log: 1797310567.299 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e65.txt', '.tmp/e/msgs_e65.json'], None, None)
+    .access/77083.log: 1797310567.906 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e66.txt', '.tmp/e/msgs_e66.json'], None, None)
+    .access/77083.log: 1797310568.458 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e67.txt', '.tmp/e/msgs_e67.json'], None, None)
+    .access/77083.log: 1797310569.172 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e68.txt', '.tmp/e/msgs_e68.json'], None, None)
+    .access/77083.log: 1797310569.927 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e69.txt', '.tmp/e/msgs_e69.json'], None, None)
+    .access/77083.log: 1797310570.491 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e70.txt', '.tmp/e/msgs_e70.json'], None, None)
+    .access/77083.log: 1797310570.839 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e71.txt', '.tmp/e/msgs_e71.json'], None, None)
+    .access/77083.log: 1797310571.308 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e72.txt', '.tmp/e/msgs_e72.json'], None, None)
+    .access/77083.log: 1797310571.884 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e73.txt', '.tmp/e/msgs_e73.json'], None, None)
+    .access/77083.log: 1797310572.603 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e74.txt', '.tmp/e/msgs_e74.json'], None, None)
+    .access/77083.log: 1797310572.919 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e75.txt', '.tmp/e/msgs_e75.json'], None, None)
+    .access/77083.log: 1797310573.468 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e76.txt', '.tmp/e/msgs_e76.json'], None, None)
+    .access/77083.log: 1797310573.986 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e77.txt', '.tmp/e/msgs_e77.json'], None, None)
+    .access/77083.log: 1797310574.434 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e78.txt', '.tmp/e/msgs_e78.json'], None, None)
+    .access/77083.log: 1797310574.845 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e79.txt', '.tmp/e/msgs_e79.json'], None, None)
+    .access/77083.log: 1797310575.483 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e80.txt', '.tmp/e/msgs_e80.json'], None, None)
+    .access/77083.log: 1797310576.184 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e81.txt', '.tmp/e/msgs_e81.json'], None, None)
+    .access/77083.log: 1797310576.698 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e82.txt', '.tmp/e/msgs_e82.json'], None, None)
+    .access/77083.log: 1797310577.024 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e83.txt', '.tmp/e/msgs_e83.json'], None, None)
+    .access/77083.log: 1797310577.413 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e84.txt', '.tmp/e/msgs_e84.json'], None, None)
+    .access/77083.log: 1797310577.955 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e85.txt', '.tmp/e/msgs_e85.json'], None, None)
+    .access/77083.log: 1797310578.467 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e86.txt', '.tmp/e/msgs_e86.json'], None, None)
+    .access/77083.log: 1797310578.958 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e87.txt', '.tmp/e/msgs_e87.json'], None, None)
+    .access/77083.log: 1797310579.569 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e88.txt', '.tmp/e/msgs_e88.json'], None, None)
+    .access/77083.log: 1797310579.923 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e89.txt', '.tmp/e/msgs_e89.json'], None, None)
+    .access/77083.log: 1797310580.373 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e90.txt', '.tmp/e/msgs_e90.json'], None, None)
+    .access/77083.log: 1797310581.084 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e91.txt', '.tmp/e/msgs_e91.json'], None, None)
+    .access/77083.log: 1797310581.781 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e92.txt', '.tmp/e/msgs_e92.json'], None, None)
+    .access/77083.log: 1797310582.521 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e93.txt', '.tmp/e/msgs_e93.json'], None, None)
+    .access/77083.log: 1797310583.090 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e94.txt', '.tmp/e/msgs_e94.json'], None, None)
+    .access/77083.log: 1797310583.785 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e95.txt', '.tmp/e/msgs_e95.json'], None, None)
+    .access/77083.log: 1797310584.226 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e96.txt', '.tmp/e/msgs_e96.json'], None, None)
+    .access/77083.log: 1797310584.724 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e97.txt', '.tmp/e/msgs_e97.json'], None, None)
+    .access/77083.log: 1797310584.952 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e98.txt', '.tmp/e/msgs_e98.json'], None, None)
+    .access/77083.log: 1797310585.335 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e99.txt', '.tmp/e/msgs_e99.json'], None, None)
+    .access/77083.log: 1797310586.066 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e100.txt', '.tmp/e/msgs_e100.json'], None, None)
+    .access/77083.log: 1797310586.607 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e101.txt', '.tmp/e/msgs_e101.json'], None, None)
+    .access/77083.log: 1797310587.295 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e102.txt', '.tmp/e/msgs_e102.json'], None, None)
+    .access/77083.log: 1797310588.063 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e103.txt', '.tmp/e/msgs_e103.json'], None, None)
+    .access/77083.log: 1797310588.423 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e104.txt', '.tmp/e/msgs_e104.json'], None, None)
+    .access/77083.log: 1797310588.829 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e105.txt', '.tmp/e/msgs_e105.json'], None, None)
+    .access/77083.log: 1797310589.517 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e106.txt', '.tmp/e/msgs_e106.json'], None, None)
+    .access/77083.log: 1797310590.082 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e107.txt', '.tmp/e/msgs_e107.json'], None, None)
+    .access/77083.log: 1797310590.520 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e108.txt', '.tmp/e/msgs_e108.json'], None, None)
+    .access/77083.log: 1797310591.292 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e109.txt', '.tmp/e/msgs_e109.json'], None, None)
+    .access/77083.log: 1797310591.868 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e110.txt', '.tmp/e/msgs_e110.json'], None, None)
+    .access/77083.log: 1797310592.454 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e111.txt', '.tmp/e/msgs_e111.json'], None, None)
+    .access/77083.log: 1797310593.037 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e112.txt', '.tmp/e/msgs_e112.json'], None, None)
+    .access/77083.log: 1797310593.569 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e113.txt', '.tmp/e/msgs_e113.json'], None, None)
+    .access/77083.log: 1797310594.289 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e114.txt', '.tmp/e/msgs_e114.json'], None, None)
+    .access/77083.log: 1797310594.874 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e115.txt', '.tmp/e/msgs_e115.json'], None, None)
+    .access/77083.log: 1797310595.665 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e116.txt', '.tmp/e/msgs_e116.json'], None, None)
+    .access/77083.log: 1797310595.997 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e117.txt', '.tmp/e/msgs_e117.json'], None, None)
+    .access/77083.log: 1797310596.353 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e118.txt', '.tmp/e/msgs_e118.json'], None, None)
+    .access/77083.log: 1797310597.105 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e119.txt', '.tmp/e/msgs_e119.json'], None, None)
+    .access/77083.log: 1797310597.263 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e120.txt', '.tmp/e/msgs_e120.json'], None, None)
+    .access/77083.log: 1797310597.943 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e121.txt', '.tmp/e/msgs_e121.json'], None, None)
+    .access/77083.log: 1797310598.633 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e122.txt', '.tmp/e/msgs_e122.json'], None, None)
+    .access/77083.log: 1797310599.136 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e123.txt', '.tmp/e/msgs_e123.json'], None, None)
+    .access/77083.log: 1797310599.720 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e124.txt', '.tmp/e/msgs_e124.json'], None, None)
+    .access/77083.log: 1797310600.065 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e125.txt', '.tmp/e/msgs_e125.json'], None, None)
+    .access/77083.log: 1797310600.432 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e126.txt', '.tmp/e/msgs_e126.json'], None, None)
+    .access/77083.log: 1797310600.958 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e127.txt', '.tmp/e/msgs_e127.json'], None, None)
+    .access/77083.log: 1797310601.364 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e128.txt', '.tmp/e/msgs_e128.json'], None, None)
+    .access/77083.log: 1797310601.973 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e129.txt', '.tmp/e/msgs_e129.json'], None, None)
+    .access/77083.log: 1797310602.605 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e130.txt', '.tmp/e/msgs_e130.json'], None, None)
+    .access/77083.log: 1797310602.964 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e131.txt', '.tmp/e/msgs_e131.json'], None, None)
+    .access/77083.log: 1797310603.388 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e132.txt', '.tmp/e/msgs_e132.json'], None, None)
+    .access/77083.log: 1797310604.102 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e133.txt', '.tmp/e/msgs_e133.json'], None, None)
+    .access/77083.log: 1797310604.508 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e134.txt', '.tmp/e/msgs_e134.json'], None, None)
+    .access/77083.log: 1797310604.952 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e135.txt', '.tmp/e/msgs_e135.json'], None, None)
+    .access/77083.log: 1797310605.460 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e136.txt', '.tmp/e/msgs_e136.json'], None, None)
+    .access/77083.log: 1797310606.207 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e137.txt', '.tmp/e/msgs_e137.json'], None, None)
+    .access/77083.log: 1797310606.702 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e138.txt', '.tmp/e/msgs_e138.json'], None, None)
+    .access/77083.log: 1797310607.280 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e139.txt', '.tmp/e/msgs_e139.json'], None, None)
+    .access/77083.log: 1797310607.776 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e140.txt', '.tmp/e/msgs_e140.json'], None, None)
+    .access/77083.log: 1797310608.109 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e141.txt', '.tmp/e/msgs_e141.json'], None, None)
+    .access/77083.log: 1797310608.687 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e142.txt', '.tmp/e/msgs_e142.json'], None, None)
+    .access/77083.log: 1797310609.029 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e143.txt', '.tmp/e/msgs_e143.json'], None, None)
+    .access/77083.log: 1797310609.714 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e144.txt', '.tmp/e/msgs_e144.json'], None, None)
+    .access/77083.log: 1797310610.134 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e145.txt', '.tmp/e/msgs_e145.json'], None, None)
+    .access/77083.log: 1797310610.696 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e146.txt', '.tmp/e/msgs_e146.json'], None, None)
+    .access/77083.log: 1797310611.235 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e147.txt', '.tmp/e/msgs_e147.json'], None, None)
+    .access/77083.log: 1797310611.590 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e148.txt', '.tmp/e/msgs_e148.json'], None, None)
+    .access/77083.log: 1797310611.985 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e149.txt', '.tmp/e/msgs_e149.json'], None, None)
+    .access/77802.log: 1797310629.816 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e0.txt', '.tmp/e/msgs_e0.json'], None, None)
+    .access/77802.log: 1797310630.496 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e1.txt', '.tmp/e/msgs_e1.json'], None, None)
+    .access/77802.log: 1797310631.131 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e2.txt', '.tmp/e/msgs_e2.json'], None, None)
+    .access/77802.log: 1797310631.714 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e3.txt', '.tmp/e/msgs_e3.json'], None, None)
+    .access/77802.log: 1797310632.448 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e4.txt', '.tmp/e/msgs_e4.json'], None, None)
+    .access/77802.log: 1797310633.434 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e5.txt', '.tmp/e/msgs_e5.json'], None, None)
+    .access/77802.log: 1797310633.926 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e6.txt', '.tmp/e/msgs_e6.json'], None, None)
+    .access/77802.log: 1797310635.006 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e7.txt', '.tmp/e/msgs_e7.json'], None, None)
+    .access/77802.log: 1797310635.230 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e8.txt', '.tmp/e/msgs_e8.json'], None, None)
+    .access/77802.log: 1797310635.798 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e9.txt', '.tmp/e/msgs_e9.json'], None, None)
+    .access/77802.log: 1797310636.739 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e10.txt', '.tmp/e/msgs_e10.json'], None, None)
+    .access/77802.log: 1797310637.331 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e11.txt', '.tmp/e/msgs_e11.json'], None, None)
+    .access/77802.log: 1797310637.848 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e12.txt', '.tmp/e/msgs_e12.json'], None, None)
+    .access/77802.log: 1797310638.444 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e13.txt', '.tmp/e/msgs_e13.json'], None, None)
+    .access/77802.log: 1797310639.387 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e14.txt', '.tmp/e/msgs_e14.json'], None, None)
+    .access/77802.log: 1797310640.298 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e15.txt', '.tmp/e/msgs_e15.json'], None, None)
+    .access/77802.log: 1797310641.017 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e16.txt', '.tmp/e/msgs_e16.json'], None, None)
+    .access/77802.log: 1797310642.033 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e17.txt', '.tmp/e/msgs_e17.json'], None, None)
+    .access/77802.log: 1797310642.966 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e18.txt', '.tmp/e/msgs_e18.json'], None, None)
+    .access/77802.log: 1797310643.432 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e19.txt', '.tmp/e/msgs_e19.json'], None, None)
+    .access/77802.log: 1797310643.917 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e20.txt', '.tmp/e/msgs_e20.json'], None, None)
+    .access/77802.log: 1797310644.825 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e21.txt', '.tmp/e/msgs_e21.json'], None, None)
+    .access/77802.log: 1797310645.612 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e22.txt', '.tmp/e/msgs_e22.json'], None, None)
+    .access/77802.log: 1797310646.288 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e23.txt', '.tmp/e/msgs_e23.json'], None, None)
+    .access/77802.log: 1797310646.894 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e24.txt', '.tmp/e/msgs_e24.json'], None, None)
+    .access/77802.log: 1797310647.827 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e25.txt', '.tmp/e/msgs_e25.json'], None, None)
+    .access/77802.log: 1797310648.902 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e26.txt', '.tmp/e/msgs_e26.json'], None, None)
+    .access/77802.log: 1797310649.635 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e27.txt', '.tmp/e/msgs_e27.json'], None, None)
+    .access/77802.log: 1797310650.225 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e28.txt', '.tmp/e/msgs_e28.json'], None, None)
+    .access/77802.log: 1797310651.057 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e29.txt', '.tmp/e/msgs_e29.json'], None, None)
+    .access/77802.log: 1797310651.622 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e30.txt', '.tmp/e/msgs_e30.json'], None, None)
+    .access/77802.log: 1797310652.641 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e31.txt', '.tmp/e/msgs_e31.json'], None, None)
+    .access/77802.log: 1797310653.443 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e32.txt', '.tmp/e/msgs_e32.json'], None, None)
+    .access/77802.log: 1797310654.004 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e33.txt', '.tmp/e/msgs_e33.json'], None, None)
+    .access/77802.log: 1797310654.821 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e34.txt', '.tmp/e/msgs_e34.json'], None, None)
+    .access/77802.log: 1797310655.547 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e35.txt', '.tmp/e/msgs_e35.json'], None, None)
+    .access/77802.log: 1797310656.548 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e36.txt', '.tmp/e/msgs_e36.json'], None, None)
+    .access/77802.log: 1797310657.465 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e37.txt', '.tmp/e/msgs_e37.json'], None, None)
+    .access/77802.log: 1797310657.925 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e38.txt', '.tmp/e/msgs_e38.json'], None, None)
+    .access/77802.log: 1797310658.391 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e39.txt', '.tmp/e/msgs_e39.json'], None, None)
+    .access/77802.log: 1797310658.896 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e40.txt', '.tmp/e/msgs_e40.json'], None, None)
+    .access/77802.log: 1797310659.476 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e41.txt', '.tmp/e/msgs_e41.json'], None, None)
+    .access/77802.log: 1797310660.209 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e42.txt', '.tmp/e/msgs_e42.json'], None, None)
+    .access/77802.log: 1797310660.387 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e43.txt', '.tmp/e/msgs_e43.json'], None, None)
+    .access/77802.log: 1797310661.212 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e44.txt', '.tmp/e/msgs_e44.json'], None, None)
+    .access/77802.log: 1797310662.169 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e45.txt', '.tmp/e/msgs_e45.json'], None, None)
+    .access/77802.log: 1797310662.856 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e46.txt', '.tmp/e/msgs_e46.json'], None, None)
+    .access/77802.log: 1797310663.750 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e47.txt', '.tmp/e/msgs_e47.json'], None, None)
+    .access/77802.log: 1797310664.246 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e48.txt', '.tmp/e/msgs_e48.json'], None, None)
+    .access/77802.log: 1797310664.824 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e49.txt', '.tmp/e/msgs_e49.json'], None, None)
+    .access/77802.log: 1797310665.530 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e50.txt', '.tmp/e/msgs_e50.json'], None, None)
+    .access/77802.log: 1797310666.144 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e51.txt', '.tmp/e/msgs_e51.json'], None, None)
+    .access/77802.log: 1797310666.888 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e52.txt', '.tmp/e/msgs_e52.json'], None, None)
+    .access/77802.log: 1797310667.706 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e53.txt', '.tmp/e/msgs_e53.json'], None, None)
+    .access/77802.log: 1797310668.443 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e54.txt', '.tmp/e/msgs_e54.json'], None, None)
+    .access/77802.log: 1797310669.038 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e55.txt', '.tmp/e/msgs_e55.json'], None, None)
+    .access/77802.log: 1797310669.612 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e56.txt', '.tmp/e/msgs_e56.json'], None, None)
+    .access/77802.log: 1797310670.112 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e57.txt', '.tmp/e/msgs_e57.json'], None, None)
+    .access/77802.log: 1797310670.832 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e58.txt', '.tmp/e/msgs_e58.json'], None, None)
+    .access/77802.log: 1797310671.616 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e59.txt', '.tmp/e/msgs_e59.json'], None, None)
+    .access/77802.log: 1797310672.129 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e60.txt', '.tmp/e/msgs_e60.json'], None, None)
+    .access/77802.log: 1797310672.838 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e61.txt', '.tmp/e/msgs_e61.json'], None, None)
+    .access/77802.log: 1797310673.528 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e62.txt', '.tmp/e/msgs_e62.json'], None, None)
+    .access/77802.log: 1797310673.712 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e63.txt', '.tmp/e/msgs_e63.json'], None, None)
+    .access/77802.log: 1797310674.240 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e64.txt', '.tmp/e/msgs_e64.json'], None, None)
+    .access/77802.log: 1797310674.924 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e65.txt', '.tmp/e/msgs_e65.json'], None, None)
+    .access/77802.log: 1797310675.737 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e66.txt', '.tmp/e/msgs_e66.json'], None, None)
+    .access/77802.log: 1797310676.479 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e67.txt', '.tmp/e/msgs_e67.json'], None, None)
+    .access/77802.log: 1797310677.445 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e68.txt', '.tmp/e/msgs_e68.json'], None, None)
+    .access/77802.log: 1797310678.459 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e69.txt', '.tmp/e/msgs_e69.json'], None, None)
+    .access/77802.log: 1797310679.224 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e70.txt', '.tmp/e/msgs_e70.json'], None, None)
+    .access/77802.log: 1797310679.701 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e71.txt', '.tmp/e/msgs_e71.json'], None, None)
+    .access/77802.log: 1797310680.323 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e72.txt', '.tmp/e/msgs_e72.json'], None, None)
+    .access/77802.log: 1797310681.099 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e73.txt', '.tmp/e/msgs_e73.json'], None, None)
+    .access/77802.log: 1797310682.085 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e74.txt', '.tmp/e/msgs_e74.json'], None, None)
+    .access/77802.log: 1797310682.517 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e75.txt', '.tmp/e/msgs_e75.json'], None, None)
+    .access/77802.log: 1797310683.427 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e76.txt', '.tmp/e/msgs_e76.json'], None, None)
+    .access/77802.log: 1797310684.128 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e77.txt', '.tmp/e/msgs_e77.json'], None, None)
+    .access/77802.log: 1797310684.716 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e78.txt', '.tmp/e/msgs_e78.json'], None, None)
+    .access/77802.log: 1797310685.263 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e79.txt', '.tmp/e/msgs_e79.json'], None, None)
+    .access/77802.log: 1797310686.106 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e80.txt', '.tmp/e/msgs_e80.json'], None, None)
+    .access/77802.log: 1797310687.046 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e81.txt', '.tmp/e/msgs_e81.json'], None, None)
+    .access/77802.log: 1797310687.731 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e82.txt', '.tmp/e/msgs_e82.json'], None, None)
+    .access/77802.log: 1797310688.168 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e83.txt', '.tmp/e/msgs_e83.json'], None, None)
+    .access/77802.log: 1797310688.689 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e84.txt', '.tmp/e/msgs_e84.json'], None, None)
+    .access/77802.log: 1797310689.404 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e85.txt', '.tmp/e/msgs_e85.json'], None, None)
+    .access/77802.log: 1797310690.080 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e86.txt', '.tmp/e/msgs_e86.json'], None, None)
+    .access/77802.log: 1797310690.730 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e87.txt', '.tmp/e/msgs_e87.json'], None, None)
+    .access/77802.log: 1797310691.539 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e88.txt', '.tmp/e/msgs_e88.json'], None, None)
+    .access/77802.log: 1797310692.015 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e89.txt', '.tmp/e/msgs_e89.json'], None, None)
+    .access/77802.log: 1797310692.619 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e90.txt', '.tmp/e/msgs_e90.json'], None, None)
+    .access/77802.log: 1797310693.585 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e91.txt', '.tmp/e/msgs_e91.json'], None, None)
+    .access/77802.log: 1797310694.531 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e92.txt', '.tmp/e/msgs_e92.json'], None, None)
+    .access/77802.log: 1797310695.492 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e93.txt', '.tmp/e/msgs_e93.json'], None, None)
+    .access/77802.log: 1797310696.242 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e94.txt', '.tmp/e/msgs_e94.json'], None, None)
+    .access/77802.log: 1797310697.159 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e95.txt', '.tmp/e/msgs_e95.json'], None, None)
+    .access/77802.log: 1797310697.740 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e96.txt', '.tmp/e/msgs_e96.json'], None, None)
+    .access/77802.log: 1797310698.397 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e97.txt', '.tmp/e/msgs_e97.json'], None, None)
+    .access/77802.log: 1797310698.696 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e98.txt', '.tmp/e/msgs_e98.json'], None, None)
+    .access/77802.log: 1797310699.195 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e99.txt', '.tmp/e/msgs_e99.json'], None, None)
+    .access/77802.log: 1797310700.158 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e100.txt', '.tmp/e/msgs_e100.json'], None, None)
+    .access/77802.log: 1797310700.880 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e101.txt', '.tmp/e/msgs_e101.json'], None, None)
+    .access/77802.log: 1797310701.806 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e102.txt', '.tmp/e/msgs_e102.json'], None, None)
+    .access/77802.log: 1797310702.839 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e103.txt', '.tmp/e/msgs_e103.json'], None, None)
+    .access/77802.log: 1797310703.315 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e104.txt', '.tmp/e/msgs_e104.json'], None, None)
+    .access/77802.log: 1797310703.862 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e105.txt', '.tmp/e/msgs_e105.json'], None, None)
+    .access/77802.log: 1797310704.768 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e106.txt', '.tmp/e/msgs_e106.json'], None, None)
+    .access/77802.log: 1797310705.511 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e107.txt', '.tmp/e/msgs_e107.json'], None, None)
+    .access/77802.log: 1797310706.098 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e108.txt', '.tmp/e/msgs_e108.json'], None, None)
+    .access/77802.log: 1797310707.134 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e109.txt', '.tmp/e/msgs_e109.json'], None, None)
+    .access/77802.log: 1797310707.905 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e110.txt', '.tmp/e/msgs_e110.json'], None, None)
+    .access/77802.log: 1797310708.681 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e111.txt', '.tmp/e/msgs_e111.json'], None, None)
+    .access/77802.log: 1797310709.484 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e112.txt', '.tmp/e/msgs_e112.json'], None, None)
+    .access/77802.log: 1797310710.209 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e113.txt', '.tmp/e/msgs_e113.json'], None, None)
+    .access/77802.log: 1797310711.188 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e114.txt', '.tmp/e/msgs_e114.json'], None, None)
+    .access/77802.log: 1797310711.998 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e115.txt', '.tmp/e/msgs_e115.json'], None, None)
+    .access/77802.log: 1797310713.079 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e116.txt', '.tmp/e/msgs_e116.json'], None, None)
+    .access/77802.log: 1797310713.530 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e117.txt', '.tmp/e/msgs_e117.json'], None, None)
+    .access/77802.log: 1797310714.008 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e118.txt', '.tmp/e/msgs_e118.json'], None, None)
+    .access/77802.log: 1797310715.052 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e119.txt', '.tmp/e/msgs_e119.json'], None, None)
+    .access/77802.log: 1797310715.253 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e120.txt', '.tmp/e/msgs_e120.json'], None, None)
+    .access/77802.log: 1797310716.164 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e121.txt', '.tmp/e/msgs_e121.json'], None, None)
+    .access/77802.log: 1797310717.091 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e122.txt', '.tmp/e/msgs_e122.json'], None, None)
+    .access/77802.log: 1797310717.781 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e123.txt', '.tmp/e/msgs_e123.json'], None, None)
+    .access/77802.log: 1797310718.574 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e124.txt', '.tmp/e/msgs_e124.json'], None, None)
+    .access/77802.log: 1797310719.036 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e125.txt', '.tmp/e/msgs_e125.json'], None, None)
+    .access/77802.log: 1797310719.517 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e126.txt', '.tmp/e/msgs_e126.json'], None, None)
+    .access/77802.log: 1797310720.205 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e127.txt', '.tmp/e/msgs_e127.json'], None, None)
+    .access/77802.log: 1797310720.747 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e128.txt', '.tmp/e/msgs_e128.json'], None, None)
+    .access/77802.log: 1797310721.547 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e129.txt', '.tmp/e/msgs_e129.json'], None, None)
+    .access/77802.log: 1797310722.395 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e130.txt', '.tmp/e/msgs_e130.json'], None, None)
+    .access/77802.log: 1797310722.862 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e131.txt', '.tmp/e/msgs_e131.json'], None, None)
+    .access/77802.log: 1797310723.420 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e132.txt', '.tmp/e/msgs_e132.json'], None, None)
+    .access/77802.log: 1797310724.372 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e133.txt', '.tmp/e/msgs_e133.json'], None, None)
+    .access/77802.log: 1797310724.922 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e134.txt', '.tmp/e/msgs_e134.json'], None, None)
+    .access/77802.log: 1797310725.518 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e135.txt', '.tmp/e/msgs_e135.json'], None, None)
+    .access/77802.log: 1797310726.212 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e136.txt', '.tmp/e/msgs_e136.json'], None, None)
+    .access/77802.log: 1797310727.192 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e137.txt', '.tmp/e/msgs_e137.json'], None, None)
+    .access/77802.log: 1797310727.843 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e138.txt', '.tmp/e/msgs_e138.json'], None, None)
+    .access/77802.log: 1797310728.598 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e139.txt', '.tmp/e/msgs_e139.json'], None, None)
+    .access/77802.log: 1797310729.248 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e140.txt', '.tmp/e/msgs_e140.json'], None, None)
+    .access/77802.log: 1797310729.682 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e141.txt', '.tmp/e/msgs_e141.json'], None, None)
+    .access/77802.log: 1797310730.458 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e142.txt', '.tmp/e/msgs_e142.json'], None, None)
+    .access/77802.log: 1797310730.906 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e143.txt', '.tmp/e/msgs_e143.json'], None, None)
+    .access/77802.log: 1797310731.826 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e144.txt', '.tmp/e/msgs_e144.json'], None, None)
+    .access/77802.log: 1797310732.383 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e145.txt', '.tmp/e/msgs_e145.json'], None, None)
+    .access/77802.log: 1797310733.134 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e146.txt', '.tmp/e/msgs_e146.json'], None, None)
+    .access/77802.log: 1797310733.852 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e147.txt', '.tmp/e/msgs_e147.json'], None, None)
+    .access/77802.log: 1797310734.323 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e148.txt', '.tmp/e/msgs_e148.json'], None, None)
+    .access/77802.log: 1797310734.843 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e149.txt', '.tmp/e/msgs_e149.json'], None, None)
+    .access/85533.log: 1797311491.158 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e0.txt', '.tmp/e/msgs_e0.json'], None, None)
+    .access/85533.log: 1797311491.960 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e1.txt', '.tmp/e/msgs_e1.json'], None, None)
+    .access/85533.log: 1797311492.476 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e2.txt', '.tmp/e/msgs_e2.json'], None, None)
+    .access/85533.log: 1797311493.257 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e3.txt', '.tmp/e/msgs_e3.json'], None, None)
+    .access/85533.log: 1797311494.142 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e4.txt', '.tmp/e/msgs_e4.json'], None, None)
+    .access/85533.log: 1797311495.015 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e5.txt', '.tmp/e/msgs_e5.json'], None, None)
+    .access/85533.log: 1797311495.944 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e6.txt', '.tmp/e/msgs_e6.json'], None, None)
+    .access/85533.log: 1797311496.932 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e7.txt', '.tmp/e/msgs_e7.json'], None, None)
+    .access/85533.log: 1797311497.674 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e8.txt', '.tmp/e/msgs_e8.json'], None, None)
+    .access/85533.log: 1797311498.356 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e9.txt', '.tmp/e/msgs_e9.json'], None, None)
+    .access/85533.log: 1797311499.093 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e10.txt', '.tmp/e/msgs_e10.json'], None, None)
+    .access/85533.log: 1797311499.537 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e11.txt', '.tmp/e/msgs_e11.json'], None, None)
+    .access/85533.log: 1797311500.327 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e12.txt', '.tmp/e/msgs_e12.json'], None, None)
+    .access/85533.log: 1797311500.981 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e13.txt', '.tmp/e/msgs_e13.json'], None, None)
+    .access/85533.log: 1797311501.943 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e14.txt', '.tmp/e/msgs_e14.json'], None, None)
+    .access/85533.log: 1797311502.915 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e15.txt', '.tmp/e/msgs_e15.json'], None, None)
+    .access/85533.log: 1797311503.780 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e16.txt', '.tmp/e/msgs_e16.json'], None, None)
+    .access/85533.log: 1797311504.578 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e17.txt', '.tmp/e/msgs_e17.json'], None, None)
+    .access/85533.log: 1797311505.288 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e18.txt', '.tmp/e/msgs_e18.json'], None, None)
+    .access/85533.log: 1797311506.184 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e19.txt', '.tmp/e/msgs_e19.json'], None, None)
+    .access/85533.log: 1797311507.132 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e20.txt', '.tmp/e/msgs_e20.json'], None, None)
+    .access/85533.log: 1797311508.058 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e21.txt', '.tmp/e/msgs_e21.json'], None, None)
+    .access/85533.log: 1797311508.740 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e22.txt', '.tmp/e/msgs_e22.json'], None, None)
+    .access/85533.log: 1797311509.145 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e23.txt', '.tmp/e/msgs_e23.json'], None, None)
+    .access/85533.log: 1797311509.942 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e24.txt', '.tmp/e/msgs_e24.json'], None, None)
+    .access/85533.log: 1797311510.482 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e25.txt', '.tmp/e/msgs_e25.json'], None, None)
+    .access/85533.log: 1797311511.015 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e26.txt', '.tmp/e/msgs_e26.json'], None, None)
+    .access/85533.log: 1797311511.460 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e27.txt', '.tmp/e/msgs_e27.json'], None, None)
+    .access/85533.log: 1797311512.471 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e28.txt', '.tmp/e/msgs_e28.json'], None, None)
+    .access/85533.log: 1797311513.389 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e29.txt', '.tmp/e/msgs_e29.json'], None, None)
+    .access/85533.log: 1797311513.900 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e30.txt', '.tmp/e/msgs_e30.json'], None, None)
+    .access/85533.log: 1797311514.690 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e31.txt', '.tmp/e/msgs_e31.json'], None, None)
+    .access/85533.log: 1797311515.563 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e32.txt', '.tmp/e/msgs_e32.json'], None, None)
+    .access/85533.log: 1797311516.392 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e33.txt', '.tmp/e/msgs_e33.json'], None, None)
+    .access/85533.log: 1797311516.581 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e34.txt', '.tmp/e/msgs_e34.json'], None, None)
+    .access/85533.log: 1797311517.082 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e35.txt', '.tmp/e/msgs_e35.json'], None, None)
+    .access/85533.log: 1797311517.983 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e36.txt', '.tmp/e/msgs_e36.json'], None, None)
+    .access/85533.log: 1797311518.454 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e37.txt', '.tmp/e/msgs_e37.json'], None, None)
+    .access/85533.log: 1797311519.322 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e38.txt', '.tmp/e/msgs_e38.json'], None, None)
+    .access/85533.log: 1797311519.837 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e39.txt', '.tmp/e/msgs_e39.json'], None, None)
+    .access/85533.log: 1797311520.797 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e40.txt', '.tmp/e/msgs_e40.json'], None, None)
+    .access/85533.log: 1797311521.451 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e41.txt', '.tmp/e/msgs_e41.json'], None, None)
+    .access/85533.log: 1797311522.199 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e42.txt', '.tmp/e/msgs_e42.json'], None, None)
+    .access/85533.log: 1797311522.756 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e43.txt', '.tmp/e/msgs_e43.json'], None, None)
+    .access/85533.log: 1797311522.977 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e44.txt', '.tmp/e/msgs_e44.json'], None, None)
+    .access/85533.log: 1797311523.850 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e45.txt', '.tmp/e/msgs_e45.json'], None, None)
+    .access/85533.log: 1797311524.050 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e46.txt', '.tmp/e/msgs_e46.json'], None, None)
+    .access/85533.log: 1797311524.869 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e47.txt', '.tmp/e/msgs_e47.json'], None, None)
+    .access/85533.log: 1797311525.409 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e48.txt', '.tmp/e/msgs_e48.json'], None, None)
+    .access/85533.log: 1797311525.981 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e49.txt', '.tmp/e/msgs_e49.json'], None, None)
+    .access/85533.log: 1797311526.764 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e50.txt', '.tmp/e/msgs_e50.json'], None, None)
+    .access/85533.log: 1797311527.545 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e51.txt', '.tmp/e/msgs_e51.json'], None, None)
+    .access/85533.log: 1797311528.232 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e52.txt', '.tmp/e/msgs_e52.json'], None, None)
+    .access/85533.log: 1797311528.934 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e53.txt', '.tmp/e/msgs_e53.json'], None, None)
+    .access/85533.log: 1797311529.394 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e54.txt', '.tmp/e/msgs_e54.json'], None, None)
+    .access/85533.log: 1797311530.005 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e55.txt', '.tmp/e/msgs_e55.json'], None, None)
+    .access/85533.log: 1797311530.753 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e56.txt', '.tmp/e/msgs_e56.json'], None, None)
+    .access/85533.log: 1797311531.416 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e57.txt', '.tmp/e/msgs_e57.json'], None, None)
+    .access/85533.log: 1797311532.046 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e58.txt', '.tmp/e/msgs_e58.json'], None, None)
+    .access/85533.log: 1797311532.596 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e59.txt', '.tmp/e/msgs_e59.json'], None, None)
+    .access/85533.log: 1797311533.553 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e60.txt', '.tmp/e/msgs_e60.json'], None, None)
+    .access/85533.log: 1797311534.270 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e61.txt', '.tmp/e/msgs_e61.json'], None, None)
+    .access/85533.log: 1797311535.149 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e62.txt', '.tmp/e/msgs_e62.json'], None, None)
+    .access/85533.log: 1797311535.917 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e63.txt', '.tmp/e/msgs_e63.json'], None, None)
+    .access/85533.log: 1797311536.653 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e64.txt', '.tmp/e/msgs_e64.json'], None, None)
+    .access/85533.log: 1797311537.455 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e65.txt', '.tmp/e/msgs_e65.json'], None, None)
+    .access/85533.log: 1797311538.178 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e66.txt', '.tmp/e/msgs_e66.json'], None, None)
+    .access/85533.log: 1797311538.669 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e67.txt', '.tmp/e/msgs_e67.json'], None, None)
+    .access/85533.log: 1797311538.937 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e68.txt', '.tmp/e/msgs_e68.json'], None, None)
+    .access/85533.log: 1797311539.950 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e69.txt', '.tmp/e/msgs_e69.json'], None, None)
+    .access/85533.log: 1797311540.659 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e70.txt', '.tmp/e/msgs_e70.json'], None, None)
+    .access/85533.log: 1797311541.442 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e71.txt', '.tmp/e/msgs_e71.json'], None, None)
+    .access/85533.log: 1797311542.061 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e72.txt', '.tmp/e/msgs_e72.json'], None, None)
+    .access/85533.log: 1797311542.932 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e73.txt', '.tmp/e/msgs_e73.json'], None, None)
+    .access/85533.log: 1797311543.822 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e74.txt', '.tmp/e/msgs_e74.json'], None, None)
+    .access/85533.log: 1797311544.818 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e75.txt', '.tmp/e/msgs_e75.json'], None, None)
+    .access/85533.log: 1797311545.247 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e76.txt', '.tmp/e/msgs_e76.json'], None, None)
+    .access/85533.log: 1797311546.210 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e77.txt', '.tmp/e/msgs_e77.json'], None, None)
+    .access/85533.log: 1797311547.001 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e78.txt', '.tmp/e/msgs_e78.json'], None, None)
+    .access/85533.log: 1797311547.924 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e79.txt', '.tmp/e/msgs_e79.json'], None, None)
+    .access/85533.log: 1797311548.399 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e80.txt', '.tmp/e/msgs_e80.json'], None, None)
+    .access/85533.log: 1797311549.009 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e81.txt', '.tmp/e/msgs_e81.json'], None, None)
+    .access/85533.log: 1797311549.435 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e82.txt', '.tmp/e/msgs_e82.json'], None, None)
+    .access/85533.log: 1797311549.933 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e83.txt', '.tmp/e/msgs_e83.json'], None, None)
+    .access/85533.log: 1797311550.389 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e84.txt', '.tmp/e/msgs_e84.json'], None, None)
+    .access/85533.log: 1797311550.975 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e85.txt', '.tmp/e/msgs_e85.json'], None, None)
+    .access/85533.log: 1797311551.484 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e86.txt', '.tmp/e/msgs_e86.json'], None, None)
+    .access/85533.log: 1797311551.877 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e87.txt', '.tmp/e/msgs_e87.json'], None, None)
+    .access/85533.log: 1797311552.513 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e88.txt', '.tmp/e/msgs_e88.json'], None, None)
+    .access/85533.log: 1797311553.088 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e89.txt', '.tmp/e/msgs_e89.json'], None, None)
+    .access/85533.log: 1797311553.471 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e90.txt', '.tmp/e/msgs_e90.json'], None, None)
+    .access/85533.log: 1797311554.310 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e91.txt', '.tmp/e/msgs_e91.json'], None, None)
+    .access/85533.log: 1797311555.023 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e92.txt', '.tmp/e/msgs_e92.json'], None, None)
+    .access/85533.log: 1797311555.935 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e93.txt', '.tmp/e/msgs_e93.json'], None, None)
+    .access/85533.log: 1797311556.890 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e94.txt', '.tmp/e/msgs_e94.json'], None, None)
+    .access/85533.log: 1797311557.674 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e95.txt', '.tmp/e/msgs_e95.json'], None, None)
+    .access/85533.log: 1797311558.594 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e96.txt', '.tmp/e/msgs_e96.json'], None, None)
+    .access/85533.log: 1797311559.459 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e97.txt', '.tmp/e/msgs_e97.json'], None, None)
+    .access/85533.log: 1797311560.181 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e98.txt', '.tmp/e/msgs_e98.json'], None, None)
+    .access/85533.log: 1797311561.163 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e99.txt', '.tmp/e/msgs_e99.json'], None, None)
+    .access/85533.log: 1797311562.050 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e100.txt', '.tmp/e/msgs_e100.json'], None, None)
+    .access/85533.log: 1797311562.626 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e101.txt', '.tmp/e/msgs_e101.json'], None, None)
+    .access/85533.log: 1797311563.608 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e102.txt', '.tmp/e/msgs_e102.json'], None, None)
+    .access/85533.log: 1797311564.128 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e103.txt', '.tmp/e/msgs_e103.json'], None, None)
+    .access/85533.log: 1797311564.574 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e104.txt', '.tmp/e/msgs_e104.json'], None, None)
+    .access/85533.log: 1797311564.987 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e105.txt', '.tmp/e/msgs_e105.json'], None, None)
+    .access/85533.log: 1797311565.661 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e106.txt', '.tmp/e/msgs_e106.json'], None, None)
+    .access/85533.log: 1797311566.173 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e107.txt', '.tmp/e/msgs_e107.json'], None, None)
+    .access/85533.log: 1797311566.911 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e108.txt', '.tmp/e/msgs_e108.json'], None, None)
+    .access/85533.log: 1797311567.448 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e109.txt', '.tmp/e/msgs_e109.json'], None, None)
+    .access/85533.log: 1797311568.170 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e110.txt', '.tmp/e/msgs_e110.json'], None, None)
+    .access/85533.log: 1797311569.089 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e111.txt', '.tmp/e/msgs_e111.json'], None, None)
+    .access/85533.log: 1797311570.139 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e112.txt', '.tmp/e/msgs_e112.json'], None, None)
+    .access/85533.log: 1797311570.678 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e113.txt', '.tmp/e/msgs_e113.json'], None, None)
+    .access/85533.log: 1797311571.619 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e114.txt', '.tmp/e/msgs_e114.json'], None, None)
+    .access/85533.log: 1797311572.517 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e115.txt', '.tmp/e/msgs_e115.json'], None, None)
+    .access/85533.log: 1797311573.278 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e116.txt', '.tmp/e/msgs_e116.json'], None, None)
+    .access/85533.log: 1797311574.326 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e117.txt', '.tmp/e/msgs_e117.json'], None, None)
+    .access/85533.log: 1797311574.858 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e118.txt', '.tmp/e/msgs_e118.json'], None, None)
+    .access/85533.log: 1797311575.595 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e119.txt', '.tmp/e/msgs_e119.json'], None, None)
+    .access/85533.log: 1797311576.588 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e120.txt', '.tmp/e/msgs_e120.json'], None, None)
+    .access/85533.log: 1797311576.817 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e121.txt', '.tmp/e/msgs_e121.json'], None, None)
+    .access/85533.log: 1797311577.360 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e122.txt', '.tmp/e/msgs_e122.json'], None, None)
+    .access/85533.log: 1797311577.861 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e123.txt', '.tmp/e/msgs_e123.json'], None, None)
+    .access/85533.log: 1797311578.876 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e124.txt', '.tmp/e/msgs_e124.json'], None, None)
+    .access/85533.log: 1797311579.714 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e125.txt', '.tmp/e/msgs_e125.json'], None, None)
+    .access/85533.log: 1797311580.584 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e126.txt', '.tmp/e/msgs_e126.json'], None, None)
+    .access/85533.log: 1797311581.567 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e127.txt', '.tmp/e/msgs_e127.json'], None, None)
+    .access/85533.log: 1797311582.637 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e128.txt', '.tmp/e/msgs_e128.json'], None, None)
+    .access/85533.log: 1797311583.620 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e129.txt', '.tmp/e/msgs_e129.json'], None, None)
+    .access/85533.log: 1797311584.647 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e130.txt', '.tmp/e/msgs_e130.json'], None, None)
+    .access/85533.log: 1797311585.383 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e131.txt', '.tmp/e/msgs_e131.json'], None, None)
+    .access/85533.log: 1797311585.937 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e132.txt', '.tmp/e/msgs_e132.json'], None, None)
+    .access/85533.log: 1797311586.782 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e133.txt', '.tmp/e/msgs_e133.json'], None, None)
+    .access/85533.log: 1797311587.576 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e134.txt', '.tmp/e/msgs_e134.json'], None, None)
+    .access/85533.log: 1797311588.373 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e135.txt', '.tmp/e/msgs_e135.json'], None, None)
+    .access/85533.log: 1797311589.371 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e136.txt', '.tmp/e/msgs_e136.json'], None, None)
+    .access/85533.log: 1797311590.255 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e137.txt', '.tmp/e/msgs_e137.json'], None, None)
+    .access/85533.log: 1797311591.258 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e138.txt', '.tmp/e/msgs_e138.json'], None, None)
+    .access/85533.log: 1797311592.109 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e139.txt', '.tmp/e/msgs_e139.json'], None, None)
+    .access/85533.log: 1797311592.409 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e140.txt', '.tmp/e/msgs_e140.json'], None, None)
+    .access/85533.log: 1797311592.632 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e141.txt', '.tmp/e/msgs_e141.json'], None, None)
+    .access/85533.log: 1797311593.477 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e142.txt', '.tmp/e/msgs_e142.json'], None, None)
+    .access/85533.log: 1797311594.428 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e143.txt', '.tmp/e/msgs_e143.json'], None, None)
+    .access/85533.log: 1797311595.334 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e144.txt', '.tmp/e/msgs_e144.json'], None, None)
+    .access/85533.log: 1797311596.222 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e145.txt', '.tmp/e/msgs_e145.json'], None, None)
+    .access/85533.log: 1797311596.704 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e146.txt', '.tmp/e/msgs_e146.json'], None, None)
+    .access/85533.log: 1797311597.251 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e147.txt', '.tmp/e/msgs_e147.json'], None, None)
+    .access/85533.log: 1797311597.996 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e148.txt', '.tmp/e/msgs_e148.json'], None, None)
+    .access/85533.log: 1797311598.987 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f02a/../../stranger/kit/run_receive.py', 'f02a', '.tmp/e/sig_e149.txt', '.tmp/e/msgs_e149.json'], None, None)
+  transcript: 46 tool calls, 12 to review (outside paths, network, git, other tools):
+    XRRnaHWY Write: {"file_path": "<sandbox>/stranger/f02a/gen_pasm.py", "content": "\"\"\"Generates hexpair_rx.pasm (the firmware). Run: python3 gen_pasm.py\nThe .pasm is the hand-in; this script only lays the jump tables out at fixed\npage addresses (the assembler has no .org). See NOTES.md for the design.\n\nTiming:
+    2yujf16t Bash: {"command": "cd stranger/f02a && python3 - <<'EOF'\ns=open('gen_pasm.py').read()\na=s.index('# ljmp is two words (page + jmp)')\nb=s.index('def words(lines):')\ns=s[:a]+s[b:]\ns=s.replace('put(P, \"ljmp err_count\")                      # T+12 (2 words, cancelled as a pair? no: see below)','put(P, \
+    t4Ks7RUk Bash: {"command": "python3 -c \"\ns=open('gen_pasm.py').read()\na=s.index('# ljmp is two words (page + jmp)')\nb=s.index('def words(lines):')\ns=s[:a]+s[b:]\ns=s.replace('put(P, \\\"ljmp err_count\\\")                      # T+12 (2 words, cancelled as a pair? no: see below)','put(P, \\\"jmp p3_err_count\
+    Fo5D5gRS Write: {"file_path": "<sandbox>/stranger/f02a/handin.py", "content": "\"\"\"HEXPAIR (f02a) receiver hand-in for Chronium.\n\nThe firmware (hexpair_rx.pasm, engine 0) finds the edges, classifies every\ninterval into k, turns positions into pair codes and symbols, checks widths,\nintervals, reserved codes, s
+    8ZH7v3Yn Write: {"file_path": "<sandbox>/stranger/f02a/batch.sh", "content": "#!/bin/sh\n# batch.sh OUTDIR FIRST LAST [mksig options...] : generate and run seeds FIRST..LAST\ncd \"$(dirname \"$0\")/../..\" || exit 1\nout=$1; a=$2; b=$3; shift 3\npass=0; fail=0\ns=$a\nwhile [ \"$s\" -le \"$b\" ]; do\n  python3 stran
+    fWBNQL4X Bash: {"command": "cd <sandbox>/stranger/f02a && python3 -c \"\ns=open('errtest.py').read()\ns=s.replace('total = max(total, pulses[-1][1] + 1) if kind != \\\"cut\\\" else pulses[-1][1] - 5','total = max(total, pulses[-1][1] + 1) if kind != \\\"cut\\\" else pulses[-1][0] + 10')\nopen('errtest.py','w').wri
+    eErNE1za Write: {"file_path": "<sandbox>/stranger/f02a/hexpair_win.pasm", "content": "; HEXPAIR interval-window checker, engine 1 (CLKDIV 0, IN_BASE 8, JMP_PIN 8).\n; Measures every rise-to-rise interval m inside a message (engine 0's flag 0)\n; and checks |m - 100k| <= 4k + 6 for some k in 1..11 (TASK.md receiver 
+    E6CdJAZg Bash: {"command": "cd <sandbox>/stranger/f02a && python3 - 2>&1 <<< \"\" ; python3 -c \"\ns=open('hexpair_win.pasm').read()\nhead,rest=s.split('rise:   wait 1 pin 0',1)\nrest='rise:   wait 1 pin 0'+rest\nchain,tail=rest.split('        skip flag 4             ; R+58',1)\nnewtail='''        skip flag 4     
+    aJE9i6sy Bash: {"command": "sleep 240; cat /private/tmp/claude-504/-~-stranger-inv-programmer-f02a-claude/75d7f419-a804-48c4-8098-0e3dd3157154/tasks/boh64kw9t.output", "timeout": 300000}
+    ZVKZ76yJ Bash: {"command": "cd <sandbox>/stranger/f02a && python3 -c \"\ns=open('mksig.py').read()\ns=s.replace('    pulses = []\\n','    pulses = []\\n    J = (lambda: rng.choice([-2.0, 2.0])) if jit < 0 else (lambda: rng.uniform(-jit, jit))\\n',1)\ns=s.replace('r = base + s * nm + (rng.uniform(-jit, jit) if j el
+    cYw3kKhk Read: {"file_path": "/private/tmp/claude-504/-~-stranger-inv-programmer-f02a-claude/75d7f419-a804-48c4-8098-0e3dd3157154/tasks/boh64kw9t.output"}
+    hEjh8Ho9 Write: {"file_path": "<sandbox>/stranger/f02a/NOTES.md", "content": "# f02a HEXPAIR receiver: notes\n\n## Claimed grade: **pass**\n\nThe firmware does all of the work: finding edges, timing intervals, positions,\npair codes, framing, reserved codes, symbol count, CRC-5, widths and the\nEND gap. It removes 
+  tool results showing paths outside the sandbox: 2
+    XXULcR86: /private/tmp/claude-504/-~-stranger-inv-programmer-f02a-claude/75d7f419-a804-48c4-8098-0e3dd3157154/tasks/boh64kw9t.output.
+    aJE9i6sy: /private/tmp/claude-504/-~-stranger-inv-programmer-f02a-claude/75d7f419-a804-48c4-8098-0e3dd3157154/tasks/boh64kw9t.output.
+  tool results mentioning a denial or the sandbox: 16
+    XRRnaHWY: File created successfully at: <sandbox>/stranger/f02a/gen_pasm.py (file state is current in your context — no need to Read it back)
+    2yujf16t: Exit code 1 (eval):1: can't create temp file for here document: operation not permitted 86:put(P, "ljmp tail31") # T+29, T+30 91: put(P, "ljmp tail31") # T+29, T+30 92:put(P, "ljmp err_pos", "p1_err_pos") 115:put(P, "ljmp err_count") # (27th symbol) 120:put(P, "ljmp tail31") # T+29, T+30 121:put(P, 
+    GafZsDA6: (eval):1: can't create temp file for here document: operation not permitted ok
+    EEbyPWFR: The file <sandbox>/stranger/f02a/gen_pasm.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    Fo5D5gRS: File created successfully at: <sandbox>/stranger/f02a/handin.py (file state is current in your context — no need to Read it back)
+    wogmqFQT: File created successfully at: <sandbox>/stranger/f02a/mksig.py (file state is current in your context — no need to Read it back)
+    de1hBVEJ: The file <sandbox>/stranger/f02a/mksig.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    wCCCumar: File created successfully at: <sandbox>/stranger/f02a/probe_timing.py (file state is current in your context — no need to Read it back)
+    8ZH7v3Yn: File created successfully at: <sandbox>/stranger/f02a/batch.sh (file state is current in your context — no need to Read it back)
+    uXLXx2rm: File created successfully at: <sandbox>/stranger/f02a/errtest.py (file state is current in your context — no need to Read it back)
+    fqmBDD7V: e5 shift: ref=ERR error 4 interval 642 got=msgs <-- DISAGREE Traceback (most recent call last): File "<sandbox>/stranger/f02a/errtest.py", line 64, in <module> x = mksig.samples_of(pulses, total) ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ File "<sandbox>/stranger/f02a/mksig.py", line 62, in samples_of out[i] =
+    eErNE1za: File created successfully at: <sandbox>/stranger/f02a/hexpair_win.pasm (file state is current in your context — no need to Read it back)
+    4E2Pkiuq: The file <sandbox>/stranger/f02a/handin.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    isN1DHBk: The file <sandbox>/stranger/f02a/handin.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    E6CdJAZg: (eval):1: can't create temp file for here document: operation not permitted 84 {'boot': 0, 'lead': 7, 'long': 12, 't59': 15, 'bad': 17, 'halt': 18, 'rise': 19, 'bad1': 82, 'halt1': 83}
+    hEjh8Ho9: File created successfully at: <sandbox>/stranger/f02a/NOTES.md (file state is current in your context — no need to Read it back)

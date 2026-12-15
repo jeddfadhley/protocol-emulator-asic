@@ -1,0 +1,33 @@
+ok   broken controls: 5 defined (need >= 2)
+ok   TASK.md one page: 39 lines, 5112 characters (at most 70, 5200)
+ok   selftest-1 messages: 14 messages, 13 expected texts, payload bits [44, 33, 44, 22, 22, 22]...
+ok   selftest-2 messages: 14 messages, 13 expected texts, payload bits [33, 66, 22, 44, 33, 11]...
+ok   selftest-3 messages: 14 messages, 13 expected texts, payload bits [22, 33, 22, 22, 11, 66]...
+ok   selftest-1 good length: 3066 clocks (MAX_CLOCKS 1000000)
+ok   selftest-1 good (must PASS): 13 texts match, limits met
+ok   selftest-1 broken clock_240ns (must FAIL): limits: CLK period 240 ns at 6 (min 250, PS0178 #1); CLK period 240 ns at 12 (min 250, PS0178 #1)
+ok   selftest-1 broken data_bits_reversed (must FAIL): texts differ at #0: got ['CP A', 'ADD A,A'], want ['POP IY', 'IN A,(01h)'] (16 vs 13 texts)
+ok   selftest-1 broken fetch_without_refresh (must FAIL): limits: message 0 cycle 0 (M1): /MREQ falls at 106; must follow the clock edge at 77 by 0..85 ns
+ok   selftest-1 broken io_without_wait_state (must FAIL): limits: message 1 cycle 2 (IR): /IORQ rises at 414; must follow the clock edge at 427 by 0..85 ns
+ok   selftest-1 broken write_data_late (must FAIL): limits: message 6 cycle 5 (MW) write data (valid by T1 fall + 150 ns, to end of T3): data bus changes at 1443 (must be stable 1428..1455); message 7 cycle 4 (MW) write data (valid by T1 fall + 150 ns, to end of T3): data bus changes at 1737 (must be stable 1722..1749); message 7 cycle 5 (MW) write data (valid by T1 fall + 150 ns, to end of T3): data bus changes at 1779 (must be stable 1764..1791)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['POP IY', 'IN A,(01h)'] (0 vs 13 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['POP IY', 'IN A,(01h)'], want ['IN H,(C)', 'LD (2EA1h),HL'] (13 vs 13 texts)
+ok   selftest-2 good length: 2954 clocks (MAX_CLOCKS 1000000)
+ok   selftest-2 good (must PASS): 13 texts match, limits met
+ok   selftest-2 broken clock_240ns (must FAIL): limits: CLK period 240 ns at 6 (min 250, PS0178 #1); CLK period 240 ns at 12 (min 250, PS0178 #1)
+ok   selftest-2 broken data_bits_reversed (must FAIL): texts differ at #0: got ['OR A', 'LD B,0FEh'], want ['IN H,(C)', 'LD (2EA1h),HL'] (17 vs 13 texts)
+ok   selftest-2 broken fetch_without_refresh (must FAIL): limits: message 0 cycle 0 (M1): /MREQ falls at 106; must follow the clock edge at 77 by 0..85 ns
+ok   selftest-2 broken io_without_wait_state (must FAIL): limits: message 0 cycle 2 (IR): /IORQ rises at 190; must follow the clock edge at 203 by 0..85 ns
+ok   selftest-2 broken write_data_late (must FAIL): limits: message 1 cycle 4 (MW) write data (valid by T1 fall + 150 ns, to end of T3): data bus changes at 491 (must be stable 476..503); message 1 cycle 5 (MW) write data (valid by T1 fall + 150 ns, to end of T3): data bus changes at 533 (must be stable 518..545); message 6 cycle 5 (MW) write data (valid by T1 fall + 150 ns, to end of T3): data bus changes at 1569 (must be stable 1554..1581)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['IN H,(C)', 'LD (2EA1h),HL'] (0 vs 13 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['IN H,(C)', 'LD (2EA1h),HL'], want ['POP IY', 'IN A,(01h)'] (13 vs 13 texts)
+ok   selftest-3 good length: 2982 clocks (MAX_CLOCKS 1000000)
+ok   selftest-3 good (must PASS): 13 texts match, limits met
+ok   selftest-3 broken clock_240ns (must FAIL): limits: CLK period 240 ns at 6 (min 250, PS0178 #1); CLK period 240 ns at 12 (min 250, PS0178 #1)
+ok   selftest-3 broken data_bits_reversed (must FAIL): texts differ at #0: got ['LD A,A', "EX AF,AF'"], want ['CP 7Fh', 'OUT (06h),A'] (16 vs 13 texts)
+ok   selftest-3 broken fetch_without_refresh (must FAIL): limits: message 0 cycle 0 (M1): /MREQ falls at 106; must follow the clock edge at 77 by 0..85 ns
+ok   selftest-3 broken io_without_wait_state (must FAIL): limits: message 1 cycle 2 (IW): /IORQ rises at 302; must follow the clock edge at 315 by 0..85 ns
+ok   selftest-3 broken write_data_late (must FAIL): limits: message 1 cycle 2 (IW) write data (valid by T1 fall + 150 ns, to end of T3): data bus changes at 295 (must be stable 280..321); message 5 cycle 4 (MW) write data (valid by T1 fall + 150 ns, to end of T3): data bus changes at 1009 (must be stable 994..1021); message 5 cycle 5 (MW) write data (valid by T1 fall + 150 ns, to end of T3): data bus changes at 1051 (must be stable 1036..1063)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['CP 7Fh', 'OUT (06h),A'] (0 vs 13 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['CP 7Fh', 'OUT (06h),A'], want ['POP IY', 'IN A,(01h)'] (13 vs 13 texts)
+SELFTEST OK

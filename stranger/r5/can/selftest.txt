@@ -1,0 +1,33 @@
+ok   broken controls: 5 defined (need >= 2)
+ok   TASK.md one page: 70 lines, 4687 characters (at most 70, 5200)
+ok   selftest-1 messages: 12 messages, 43 expected texts, payload bits [81, 17, 73, 83, 25, 41]...
+ok   selftest-2 messages: 12 messages, 49 expected texts, payload bits [59, 43, 25, 17, 35, 99]...
+ok   selftest-3 messages: 12 messages, 38 expected texts, payload bits [25, 59, 51, 59, 17, 35]...
+ok   selftest-1 good length: 111100 clocks (MAX_CLOCKS 4000000)
+ok   selftest-1 good (must PASS): 43 texts match, limits met
+ok   selftest-1 broken crc_over_stuffed_bits (must FAIL): limits: frame 0 (id 0x0): bit 101 of 124: rising edge at clock 12200, expected rising at 12100 +-7.3 (wrong bit or bit time)
+ok   selftest-1 broken data_lsb_first (must FAIL): texts differ at #8: got ['Data byte 0: 0xdd', 'Data byte 1: 0x70'], want ['Data byte 0: 0xbb', 'Data byte 1: 0x0e'] (43 vs 43 texts)
+ok   selftest-1 broken no_bit_stuffing (must FAIL): texts differ at #0: got ['Data byte 0: 0x57', 'Data byte 0: 0xe2'], want ['Data byte 0: 0x00', 'Data byte 1: 0x00'] (34 vs 43 texts)
+ok   selftest-1 broken no_intermission (must FAIL): limits: frame 1: SOF 0.00 bit times after EOF (intermission needs 3); frame 2: SOF 0.00 bit times after EOF (intermission needs 3); frame 3: SOF 0.00 bit times after EOF (intermission needs 3)
+ok   selftest-1 broken slow_bit_time (must FAIL): limits: frame 0 (id 0x0): bit 5 of 124: rising edge at clock 2515, expected rising at 2500 +-8.9 (wrong bit or bit time)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['Data byte 0: 0x00', 'Data byte 1: 0x00'] (0 vs 43 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['Data byte 0: 0x00', 'Data byte 1: 0x00'], want ['Data byte 0: 0x65', 'Data byte 1: 0x80'] (43 vs 49 texts)
+ok   selftest-2 good length: 120600 clocks (MAX_CLOCKS 4000000)
+ok   selftest-2 good (must PASS): 49 texts match, limits met
+ok   selftest-2 broken crc_over_stuffed_bits (must FAIL): limits: frame 0 (id 0x0): bit 74 of 96: falling edge at clock 9500, expected falling at 9400 +-5.7 (wrong bit or bit time)
+ok   selftest-2 broken data_lsb_first (must FAIL): texts differ at #0: got ['Data byte 0: 0xa6', 'Data byte 1: 0x01'], want ['Data byte 0: 0x65', 'Data byte 1: 0x80'] (49 vs 49 texts)
+ok   selftest-2 broken no_bit_stuffing (must FAIL): texts differ at #0: got ['Data byte 0: 0xff', 'Data byte 1: 0xff'], want ['Data byte 0: 0x65', 'Data byte 1: 0x80'] (217 vs 49 texts)
+ok   selftest-2 broken no_intermission (must FAIL): limits: frame 1: SOF 0.00 bit times after EOF (intermission needs 3); frame 2: SOF 0.00 bit times after EOF (intermission needs 3); frame 3: SOF 0.00 bit times after EOF (intermission needs 3)
+ok   selftest-2 broken slow_bit_time (must FAIL): limits: frame 0 (id 0x0): bit 5 of 96: rising edge at clock 2515, expected rising at 2500 +-8.9 (wrong bit or bit time)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['Data byte 0: 0x65', 'Data byte 1: 0x80'] (0 vs 49 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['Data byte 0: 0x65', 'Data byte 1: 0x80'], want ['Data byte 0: 0x00', 'Data byte 1: 0x00'] (49 vs 43 texts)
+ok   selftest-3 good length: 113400 clocks (MAX_CLOCKS 4000000)
+ok   selftest-3 good (must PASS): 38 texts match, limits met
+ok   selftest-3 broken crc_over_stuffed_bits (must FAIL): limits: frame 0 (id 0x0): bit 30 of 55: falling edge at clock 5200, expected falling at 5000 +-7.3 (wrong bit or bit time)
+ok   selftest-3 broken data_lsb_first (must FAIL): texts differ at #0: got ['Data byte 0: 0xee', 'Data byte 0: 0x0b'], want ['Data byte 0: 0x77', 'Data byte 0: 0xd0'] (38 vs 38 texts)
+ok   selftest-3 broken no_bit_stuffing (must FAIL): texts differ at #0: got ['Data byte 0: 0x85', 'Data byte 1: 0x9b'], want ['Data byte 0: 0x77', 'Data byte 0: 0xd0'] (112 vs 38 texts)
+ok   selftest-3 broken no_intermission (must FAIL): limits: frame 1: SOF 0.00 bit times after EOF (intermission needs 3); frame 2: SOF 0.00 bit times after EOF (intermission needs 3); frame 3: SOF 0.00 bit times after EOF (intermission needs 3)
+ok   selftest-3 broken slow_bit_time (must FAIL): limits: frame 0 (id 0x0): bit 5 of 55: rising edge at clock 2515, expected rising at 2500 +-8.9 (wrong bit or bit time)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['Data byte 0: 0x77', 'Data byte 0: 0xd0'] (0 vs 38 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['Data byte 0: 0x77', 'Data byte 0: 0xd0'], want ['Data byte 0: 0x00', 'Data byte 1: 0x00'] (38 vs 43 texts)
+SELFTEST OK

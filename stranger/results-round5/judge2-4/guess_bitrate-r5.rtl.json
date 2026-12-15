@@ -1,0 +1,29 @@
+{
+ "protocol": "guess_bitrate-r5",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "guess_bitrate-r5:cd78b987276db0e8951f7c77bb2bf33a47652bcf5c0d63416cf21f46b9b9ec15",
+ "clocks": 975963,
+ "wall_s": 81.5,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 4,
+ "decoded": 4,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 975963,
+  "reads_compared": 6072,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "7812",
+  "10416",
+  "15625",
+  "31250"
+ ]
+}

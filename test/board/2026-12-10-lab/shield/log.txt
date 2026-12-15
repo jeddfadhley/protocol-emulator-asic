@@ -1,0 +1,41 @@
+== lab shield id: F and the SGTL5000: MCLK, CHIP_ID, LINE OUT, I2S receive  (plan: 6. Shield tests)
+   this part: CHIP_ID over I2C, init, read-back
+PROBE:
+  - mclk: at the Teensy's pin 23 end of the JB4 wire, with the GROUND SPRING.
+  - id: SDA on JA1, SCL on JA2 (I2C decode).
+  - lineout: LINE OUT L, ground clip on the SHIELD's GND (never the headphone sleeve: that is HP_VGND).
+  - rx: lab generator 1 kHz sine, 0.5 Vpp, 0 V offset, High-Z, through 1 uF into LINE IN L. Check it on the scope BEFORE connecting.
+SCOPE:
+  - mclk: 20 ns/div, 1 V/div; measure frequency and duty; look for ringing.
+  - id: 20 us/div, I2C decode on CH1 = SDA, CH2 = SCL; trigger on SDA falling.
+  - lineout: 500 us/div, DC coupling, 200 mV/div around 1.65 V.
+EXPECT:
+  - mclk: 12.500 MHz; duty within the SGTL5000 limit; no ringing that crosses 0.8-2.0 V twice.
+  - id: CHIP_ID reads 0xA0xx with ACKs; the 5 registers read back equal.
+  - lineout: a 762.9 Hz sine riding on about 1.65 V.
+  - rx: the capture reports 1000 Hz.
+PASS IF:
+  - mclk: 12.500 MHz, duty in limit, no double crossing. If it rings: shorter wire or a 33-100 ohm series resistor; note which (`lab record shield fix=...`).
+  - id: GO = 0xA0xx with ACKs and 5 equal read-backs (first off-the-shelf chip answering Chronium).
+  - lineout: 762.9 Hz sine on ~1.65 V.
+  - rx: 1000 Hz reported.
+SAVE (USB stick), exact names:
+  - lab-20261210-G1-chipid-i2c.png  and  lab-20261210-G1-chipid-i2c.csv   (SDA/SCL with the I2C decode; CSV = one single acquisition)
+
+--- 2026-12-10 13:59:33  BOARD  lab-kit d95bbdb6aeda
+$ (in sw @ c0b6baaf9c19) python3 -m pemu.audio_shield board shield
+CHIP_ID = 0xa011 (GO: SGTL5000)
+register read-back: all equal
+tone playing on LINE OUT and headphones (MCLK pin 11 = JB4, 12.5 MHz)
+(exit 0)
+  result id_chip_id = 40977
+  result id_partid = 160
+CHIP_ID 0xa011: PARTID 0xa0 (the SGTL5000 answered)
+
+>>> OWNER: save on the scope now (PNG screenshot + CSV of ONE acquisition):
+>>>   lab-20261210-G1-chipid-i2c.png
+>>>   lab-20261210-G1-chipid-i2c.csv      (SDA/SCL with the I2C decode)
+>>> Then Claude runs:  python3 -m pemu.lab import shield /Volumes/<stick>
+>>> Type the scope's numbers in with:  python3 -m pemu.lab record shield key=value ... verdict=PASS|FAIL
+=== lab shield id: PASS
+    files: shield

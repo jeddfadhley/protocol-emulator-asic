@@ -11,9 +11,11 @@
 ; lag is fixed while the loop delay (pads + board + device output) is
 ; under about one SCK period (40 ns): the host clocks one extra byte and
 ; drops the first 2 bits it receives (sw/pemu/more/limits.py). A stall
-; would break that fixed lag, so a read must not stall: feed it from the
-; packet RAM by DMA in both directions (one DMA burst per transfer).
-; Below CLKDIV 1 the shipped spi_master reads without any lag.
+; would break that fixed lag, so a read must not stall. Each engine has one
+; DMA channel with one direction, so DMA can feed only the TX side at 25 MHz
+; (the tested case: a 256-byte write). A read is bounded by the 4-word RX
+; FIFO, which the host cannot drain at this rate.
+; spi_master (4 ticks per SCK period) reads with no lag at any CLKDIV.
 ; Config: out_base = MOSI, in_base = MISO, side_base = SCK, autopull and
 ; autopush with both thresholds 8, shift left (bytes in bits [15:8] out,
 ; right-aligned in).

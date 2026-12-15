@@ -1,0 +1,13 @@
+bitstream.built_by: GitHub Actions run 48342849115 (workflow basys3, branch lock-candidate, commit 05ab6850b6dcfddf8e9023e090f508e95d65de35): its pemu_basys3 artifact, downloaded and loaded into the FPGA's SRAM with openFPGALoader just before the runs
+bitstream.file: pemu_basys3.bit
+bitstream.sha256: 350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f
+board.chip_clock: 50.000 MHz from the 100 MHz oscillator through an MMCM (the bridge's C reply)
+board.chip_id: 0x5045, version 5 (read through the bridge)
+board.host_link: the board's USB-UART bridge to a macOS laptop (port name not kept)
+board.name: Digilent Basys 3 (Xilinx Artix-7 XC7A35T)
+date: 2026-12-09
+decoders.libsigrokdecode_commit: 71f451443029322d57376214c330b518efd84f88
+decoders.libsigrokdecode_repo: https://github.com/sigrokproject/libsigrokdecode.git
+decoders.stand_in: sw/pemu/sigrok.py (sigrok-cli was not installed on the bench computer)
+host_tool_commit: 059cb145 (branch board-witness; the ws2812.pasm timing fix is d41a6622)
+probe: Seeed XIAO RP2040, system clock 200 MHz, PIO sampling into RAM by DMA (sw/xiao/probe.py), levels after the RP2040's input synchroniser; no voltages or edge shapes; Chronium pin 7 (JA10) to XIAO GP3 (D10), one wire plus ground

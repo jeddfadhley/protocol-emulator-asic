@@ -1,0 +1,30 @@
+ok   broken controls: 4 defined (need >= 2)
+ok   TASK.md one page: 66 lines, 4160 characters (at most 70, 5200)
+ok   selftest-1 messages: 8 messages, 8 expected texts, payload bits [18, 18, 18, 18, 18, 18]...
+ok   selftest-2 messages: 8 messages, 8 expected texts, payload bits [18, 18, 18, 18, 18, 18]...
+ok   selftest-3 messages: 8 messages, 8 expected texts, payload bits [18, 18, 18, 18, 18, 18]...
+ok   selftest-1 good length: 63052636 clocks (MAX_CLOCKS 130000000)
+ok   selftest-1 good (must PASS): 8 texts match, limits met
+ok   selftest-1 broken msb_first (must FAIL): texts differ at #0: got ['Command: 0x01', 'Command: 0x6E'], want ['Command: 0x80', 'Command: 0x76'] (8 vs 8 texts)
+ok   selftest-1 broken no_carrier (must FAIL): limits: burst at clock 50000 has no 38 kHz carrier (one pulse of 450072 clocks); burst at clock 725000 has no 38 kHz carrier (one pulse of 27636 clocks); burst at clock 837500 has no 38 kHz carrier (one pulse of 27636 clocks)
+ok   selftest-1 broken no_stop_burst (must FAIL): limits: 272 bursts on the wire, the messages need 280; frame #0 after burst 32 at clock 3368750: space 41072.3 us, want 562.5 us; frame #0 burst 33 at clock 5450000: mark 9001.4 us, want 562.5 us
+ok   selftest-1 broken short_cycle (must FAIL): limits: frame #1 starts 92.50 ms after the previous start, want at least 108 ms -5 %; frame #2 starts 92.50 ms after the previous start, want at least 108 ms -5 %; frame #3 starts 92.50 ms after the previous start, want at least 108 ms -5 %
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['Command: 0x80', 'Command: 0x76'] (0 vs 8 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['Command: 0x80', 'Command: 0x76'], want ['Command: 0x47', 'Command: 0xFF'] (8 vs 8 texts)
+ok   selftest-2 good length: 60240136 clocks (MAX_CLOCKS 130000000)
+ok   selftest-2 good (must PASS): 8 texts match, limits met
+ok   selftest-2 broken msb_first (must FAIL): texts differ at #0: got ['Command: 0xE2', 'Command: 0xFF'], want ['Command: 0x47', 'Command: 0xFF'] (8 vs 8 texts)
+ok   selftest-2 broken no_carrier (must FAIL): limits: burst at clock 50000 has no 38 kHz carrier (one pulse of 450072 clocks); burst at clock 725000 has no 38 kHz carrier (one pulse of 27636 clocks); burst at clock 781250 has no 38 kHz carrier (one pulse of 27636 clocks)
+ok   selftest-2 broken no_stop_burst (must FAIL): limits: 272 bursts on the wire, the messages need 280; frame #0 after burst 32 at clock 3312500: space 42197.3 us, want 1687.5 us; frame #0 burst 33 at clock 5450000: mark 9001.4 us, want 562.5 us
+ok   selftest-2 broken short_cycle (must FAIL): limits: frame #1 starts 92.50 ms after the previous start, want at least 108 ms -5 %; frame #2 starts 92.50 ms after the previous start, want at least 108 ms -5 %; frame #3 starts 92.50 ms after the previous start, want at least 108 ms -5 %
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['Command: 0x47', 'Command: 0xFF'] (0 vs 8 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['Command: 0x47', 'Command: 0xFF'], want ['Command: 0x80', 'Command: 0x76'] (8 vs 8 texts)
+ok   selftest-3 good length: 63052636 clocks (MAX_CLOCKS 130000000)
+ok   selftest-3 good (must PASS): 8 texts match, limits met
+ok   selftest-3 broken msb_first (must FAIL): texts differ at #0: got ['Command: 0x26', 'Command: 0x55'], want ['Command: 0x64', 'Command: 0xAA'] (8 vs 8 texts)
+ok   selftest-3 broken no_carrier (must FAIL): limits: burst at clock 50000 has no 38 kHz carrier (one pulse of 450072 clocks); burst at clock 725000 has no 38 kHz carrier (one pulse of 27636 clocks); burst at clock 837500 has no 38 kHz carrier (one pulse of 27636 clocks)
+ok   selftest-3 broken no_stop_burst (must FAIL): limits: 272 bursts on the wire, the messages need 280; frame #0 after burst 32 at clock 3312500: space 42197.3 us, want 1687.5 us; frame #0 burst 33 at clock 5450000: mark 9001.4 us, want 562.5 us
+ok   selftest-3 broken short_cycle (must FAIL): limits: frame #1 starts 92.50 ms after the previous start, want at least 108 ms -5 %; repeat code #2 starts 92.50 ms after the previous start, want 108 ms +-5 %; repeat code #3 starts 92.50 ms after the previous start, want 108 ms +-5 %
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['Command: 0x64', 'Command: 0xAA'] (0 vs 8 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['Command: 0x64', 'Command: 0xAA'], want ['Command: 0x80', 'Command: 0x76'] (8 vs 8 texts)
+SELFTEST OK

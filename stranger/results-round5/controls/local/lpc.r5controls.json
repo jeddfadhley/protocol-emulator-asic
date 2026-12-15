@@ -1,0 +1,173 @@
+{
+ "decoder": "lpc",
+ "protocol": "lpc-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uio3 inverted on clocks 429-433 (around the uo1 edges at 430 and 432)",
+   "limits": [
+    "LAD changes while LCLK is high at sample 429"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 11,
+    "expected": 11,
+    "same_texts": false,
+    "warnings": 3,
+    "first_diff": 5,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "uio3 edge at clock 419 moved 4 clocks later (past the next two uo1 edges)",
+   "limits": [],
+   "standin": {
+    "verdict": "PASS",
+    "texts": 11,
+    "expected": 11,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo1 held at 0 from clock 436 to the end (174 edges removed or merged)",
+   "limits": [
+    "LFRAME# changes at sample 476, not one chip clock after a rising LCLK edge",
+    "LFRAME# changes at sample 480, not one chip clock after a rising LCLK edge",
+    "LFRAME# changes at sample 539, not one chip clock after a rising LCLK edge",
+    "LFRAME# changes at sample 543, not one chip clock after a rising LCLK edge",
+    "LFRAME# changes at sample 614, not one chip clock after a rising LCLK edge",
+    "LFRAME# changes at sample 618, not one chip clock after a rising LCLK edge",
+    "LFRAME# changes at sample 677, not one chip clock after a rising LCLK edge",
+    "LFRAME# changes at sample 681, not one chip clock after a rising LCLK edge",
+    "LFRAME# changes at sample 752, not one chip clock after a rising LCLK edge",
+    "LFRAME# changes at sample 756, not one chip clock after a rising LCLK edge",
+    "cycle 6 incomplete: 3 of 12 LCLK clocks after START"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 5,
+    "expected": 11,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 5,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 5 of 11, value ['addr']: 128 -> 129",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 11,
+    "expected": 11,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 5 of 11 removed",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 11,
+    "expected": 10,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "lpc_host.pasm:17 `pull block       side 1`: 1 -> 0",
+   "judge": "lpc-r5: FAIL  (2818 clocks, decoder lpc)  [scenario raised AssertionError('round 5: LFRAME# changes at sample 117, not one chip clock after a rising LCLK edge; LFRAME# changes at sample 118, not one c",
+   "seconds": 0.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "lpc_host.pasm:55 `nop              side 1 [1]`: 1 -> 2",
+   "judge": "lpc-r5: FAIL  (the stand-in decoder raised ValueError('negative shift count'); not judged)",
+   "seconds": 0.1,
+   "standin": {
+    "verdict": "FAIL",
+    "why": "lpc-r5: FAIL  (the stand-in decoder raised ValueError('negative shift count'); not judged)"
+   },
+   "no_verdict": true
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "lpc_host.pasm:45 `out pins, 4      side 1`: 4 -> 3",
+   "judge": "lpc-r5: FAIL  (2818 clocks, decoder lpc)",
+   "seconds": 0.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "lpc_host.pasm:18-19 swapped: `jmp !x, ready    side 1` / `mov y, osr       side 1`",
+   "judge": "lpc-r5: PASS  (2819 clocks, decoder lpc)",
+   "seconds": 0.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (469 changes); timing only: largest change of one interval 1 clocks (20% of that interval)",
+    "max_rel": 0.2
+   }
+  }
+ ],
+ "judge_s": 0.2,
+ "judge_line": "lpc-r5: PASS  (2818 clocks, decoder lpc)",
+ "judge_export_verdict": "PASS",
+ "expected": 11,
+ "messages": 11,
+ "samples": 2818,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 11,
+   "expected": 11,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "lpc_host.pasm"
+ ],
+ "wall_s": 0.8
+}

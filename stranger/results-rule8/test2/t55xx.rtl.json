@@ -1,0 +1,23 @@
+{
+ "protocol": "t55xx",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "t55xx:8866fddfb76a6858af99c50bcb922f3554673eae2e35fe3753cf7e6de92f206f",
+ "clocks": 13791523,
+ "wall_s": 1590.1,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 8,
+ "decoded": 8,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 13791523,
+  "reads_compared": 5502,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null
+}

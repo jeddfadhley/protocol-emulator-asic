@@ -1,0 +1,10 @@
+BERT: PRBS-15 at 142,045 bit/s (CLKDIV 31), on-chip loopback (TX = RX = PEMU pin 8, nothing to wire)
+  bits checked      65,857,583
+  errors            0
+  error positions   none
+  events (resyncs)  none
+  lost_after        -   (reports lost after this bit: too many errors between two polls)
+  stuck_after       -   (the line stopped changing after this bit: wire off or dead)
+  BER               0 (95 % upper bound: 4.5e-08)
+BERT PASSED: 65,857,583 bits, 0 errors, BER < 4.5e-08
+python3 -m pemu.fpga bert --bits 10000000 --prbs 15  7.65s user 1.10s system 1% cpu 7:49.61 total

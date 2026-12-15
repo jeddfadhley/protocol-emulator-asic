@@ -1,0 +1,24 @@
+frame.number	eth.src	eth.dst	eth.fcs.status	ip.checksum.status	icmp.checksum.status	_ws.col.protocol	_ws.col.info
+1	02:50:45:4d:55:01	ff:ff:ff:ff:ff:ff	1			ARP	Who has 192.168.7.3? Tell 192.168.7.2
+2	02:58:49:41:4f:01	02:50:45:4d:55:01	1			ARP	192.168.7.3 is at 02:58:49:41:4f:01
+3	02:50:45:4d:55:01	02:58:49:41:4f:01	1	1	1	ICMP	Echo (ping) request  id=0x4348, seq=1/256, ttl=64
+4	02:58:49:41:4f:01	02:50:45:4d:55:01	1	1	1	ICMP	Echo (ping) reply    id=0x4348, seq=1/256, ttl=255 (request in 3)
+5	02:50:45:4d:55:01	02:58:49:41:4f:01	1	1	1	ICMP	Echo (ping) request  id=0x4348, seq=2/512, ttl=64
+6	02:58:49:41:4f:01	02:50:45:4d:55:01	1	1	1	ICMP	Echo (ping) reply    id=0x4348, seq=2/512, ttl=255 (request in 5)
+7	02:50:45:4d:55:01	02:58:49:41:4f:01	1	1	1	ICMP	Echo (ping) request  id=0x4348, seq=3/768, ttl=64
+8	02:58:49:41:4f:01	02:50:45:4d:55:01	1	1	1	ICMP	Echo (ping) reply    id=0x4348, seq=3/768, ttl=255 (request in 7)
+9	02:50:45:4d:55:01	02:58:49:41:4f:01	1	1	1	ICMP	Echo (ping) request  id=0x4348, seq=4/1024, ttl=64
+10	02:58:49:41:4f:01	02:50:45:4d:55:01	1	1	1	ICMP	Echo (ping) reply    id=0x4348, seq=4/1024, ttl=255 (request in 9)
+11	02:50:45:4d:55:01	02:58:49:41:4f:01	1	1	1	ICMP	Echo (ping) request  id=0x4348, seq=5/1280, ttl=64
+12	02:58:49:41:4f:01	02:50:45:4d:55:01	1	1	1	ICMP	Echo (ping) reply    id=0x4348, seq=5/1280, ttl=255 (request in 11)
+13	02:50:45:4d:55:01	02:58:49:41:4f:01	1	1	1	ICMP	Echo (ping) request  id=0x4348, seq=6/1536, ttl=64
+14	02:58:49:41:4f:01	02:50:45:4d:55:01	1	1	1	ICMP	Echo (ping) reply    id=0x4348, seq=6/1536, ttl=255 (request in 13)
+15	02:50:45:4d:55:01	02:58:49:41:4f:01	1	1	1	ICMP	Echo (ping) request  id=0x4348, seq=7/1792, ttl=64
+16	02:58:49:41:4f:01	02:50:45:4d:55:01	1	1	1	ICMP	Echo (ping) reply    id=0x4348, seq=7/1792, ttl=255 (request in 15)
+17	02:50:45:4d:55:01	02:58:49:41:4f:01	1	1	1	ICMP	Echo (ping) request  id=0x4348, seq=8/2048, ttl=64
+18	02:58:49:41:4f:01	02:50:45:4d:55:01	1	1	1	ICMP	Echo (ping) reply    id=0x4348, seq=8/2048, ttl=255 (request in 17)
+19	02:50:45:4d:55:01	02:58:49:41:4f:01	1	1	1	ICMP	Echo (ping) request  id=0x4348, seq=9/2304, ttl=64
+20	02:58:49:41:4f:01	02:50:45:4d:55:01	1	1	1	ICMP	Echo (ping) reply    id=0x4348, seq=9/2304, ttl=255 (request in 19)
+21	02:50:45:4d:55:01	02:58:49:41:4f:01	1	1	1	ICMP	Echo (ping) request  id=0x4348, seq=10/2560, ttl=64
+22	02:58:49:41:4f:01	02:50:45:4d:55:01	1	1	1	ICMP	Echo (ping) reply    id=0x4348, seq=10/2560, ttl=255 (request in 21)
+ ** (tshark:59681) 15:08:56.865632 [(none) MESSAGE] -- JSON Dictionary: No config.txt or jsonmain.xml in /opt/homebrew/share/wireshark/json (using generic mode)

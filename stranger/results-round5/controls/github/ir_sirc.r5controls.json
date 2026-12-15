@@ -1,0 +1,253 @@
+{
+ "decoder": "ir_sirc",
+ "protocol": "ir_sirc-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo0 inverted for T = 30000 clocks at clock 13881062 (inside a 1578000-clock run)",
+   "limits": [
+    "mark of 600.0 us at clock 13881062 where a 2400 us start burst (+-10%) must be"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "expected": 10,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 12597062 moved 18000 clocks later (0.6 T, T = 30000 clocks)",
+   "limits": [
+    "mark of 840.0 us at clock 12615062 where a 2400 us start burst (+-10%) must be",
+    "mark of 1200.0 us at clock 12687062 where a 2400 us start burst (+-10%) must be",
+    "mark of 1200.0 us at clock 12777062 where a 2400 us start burst (+-10%) must be",
+    "mark of 1200.0 us at clock 12867062 where a 2400 us start burst (+-10%) must be",
+    "mark of 1200.0 us at clock 12957062 where a 2400 us start burst (+-10%) must be",
+    "mark of 1200.0 us at clock 13047062 where a 2400 us start burst (+-10%) must be",
+    "frame 4 at clock 11817062 carries 9 bits 100000011, message needs 15 bits 100000011111111 (command, address, extended; LSB first)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 9,
+    "expected": 10,
+    "same_texts": false,
+    "warnings": 1,
+    "first_diff": 4,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 9,
+    "warnings": 1,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 1 from clock 12597062 to the end (164 edges removed or merged)",
+   "limits": [
+    "5 well-formed frames on the wire, 10 messages",
+    "frame 4 at clock 11817062 carries 9 bits 100000011, message needs 15 bits 100000011111111 (command, address, extended; LSB first)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 4,
+    "expected": 10,
+    "same_texts": false,
+    "warnings": 1,
+    "first_diff": 4,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 4,
+    "warnings": 1,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 5 of 10, value ['command']: 48 -> 49",
+   "expected_changed": true,
+   "limits": [
+    "frame 5 at clock 14685062 carries 12 bits 000011000111, message needs 12 bits 100011000111 (command, address, extended; LSB first)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "expected": 10,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 5 of 10 removed",
+   "expected_changed": true,
+   "limits": [
+    "10 well-formed frames on the wire, 9 messages",
+    "frame 5 at clock 14685062 carries 12 bits 000011000111, message needs 12 bits 000000000000 (command, address, extended; LSB first)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "expected": 9,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "sirc_tx.pasm:23 `set x, 7`: 7 -> 8",
+   "judge": "ir_sirc-r5: FAIL  (28996658 clocks, decoder ir_sirc)  [scenario raised AssertionError('round 5: frame 2 at clock 5820062 carries 16 bits 1011110010000100, message needs 15 bits 101111001000010 (comman",
+   "seconds": 579.9,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 7,
+    "warnings": 3,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "sirc_tx.pasm:64 `set y, 7`: 7 -> 6",
+   "judge": "ir_sirc-r5: FAIL  (28546148 clocks, decoder ir_sirc)  [scenario raised AssertionError('round 5: frame 1 at clock 2841062 carries 19 bits 0000001100000000000, message needs 20 bits 00000011000000000001",
+   "seconds": 571.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 7,
+    "warnings": 3,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "sirc_tx.pasm:25 `pull block   [9]`: 9 -> 8",
+   "judge": "ir_sirc-r5: PASS  (28786385 clocks, decoder ir_sirc)",
+   "seconds": 579.0,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (328 changes); timing only: largest change of one interval 3000 clocks (5% of that interval)",
+    "max_rel": 0.04757298488764847
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "sirc_tx.pasm:76-77 swapped: `set pins, 1` / `jmp y--, e_head`",
+   "judge": "ir_sirc-r5: FAIL  (28753355 clocks, decoder ir_sirc)  [scenario raised AssertionError('round 5: bit mark of 9240.0 us at clock 3771062: must be 600 us or 1200 us +-10%; bit mark of 10440.0 us at clock",
+   "seconds": 575.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 7,
+    "warnings": 3,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 577.6,
+ "judge_line": "ir_sirc-r5: PASS  (28816418 clocks, decoder ir_sirc)",
+ "judge_export_verdict": "PASS",
+ "expected": 10,
+ "messages": 10,
+ "samples": 28816418,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 10,
+   "expected": 10,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 10,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "sirc_tx.pasm"
+ ],
+ "wall_s": 2958.7
+}

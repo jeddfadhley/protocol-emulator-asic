@@ -1,0 +1,12 @@
+# eth_tx, link pulses with TIMEOUT 20, nlp_div 0: 5 clocks (100 ns) every 30 clocks.
+# TD- is TD+ inverted (PINCFG.DIFF); '-' is released (both wires idle).
+clock        0         10        20        30        40        50        60    (1 column = 1 clock)
+        .....|.........|.........|.........|.........|.........|.........|.........
+             _____                         _____                         _____
+TD+     -----     -------------------------     -------------------------     -----
+
+TD-     -----_____-------------------------_____-------------------------_____-----
+
+runs, in clocks, from clock -5:
+TD+     zx5 1x5 zx25 1x5 zx25 1x5 zx5
+TD-     zx5 0x5 zx25 0x5 zx25 0x5 zx5

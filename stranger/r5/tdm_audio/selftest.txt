@@ -1,0 +1,33 @@
+ok   broken controls: 5 defined (need >= 2)
+ok   TASK.md one page: 69 lines, 4275 characters (at most 70, 5200)
+ok   selftest-1 messages: 12 messages, 315 expected texts, payload bits [1024, 1024, 256, 512, 1536, 1024]...
+ok   selftest-2 messages: 12 messages, 396 expected texts, payload bits [256, 1024, 512, 768, 1024, 512]...
+ok   selftest-3 messages: 12 messages, 450 expected texts, payload bits [1536, 1280, 1280, 1536, 768, 512]...
+ok   selftest-1 good length: 36218 clocks (MAX_CLOCKS 8000000)
+ok   selftest-1 good (must PASS): 315 texts match, limits met
+ok   selftest-1 broken bitclock_too_fast (must FAIL): limits: bit clock period 60 ns at sample 54: T must be 73.2..89.5 ns (12.288 MHz +-10%, I2S Timing); bit clock period 60 ns at sample 57: T must be 73.2..89.5 ns (12.288 MHz +-10%, I2S Timing); bit clock period 60 ns at sample 60: T must be 73.2..89.5 ns (12.288 MHz +-10%, I2S Timing)
+ok   selftest-1 broken data_changes_on_rising_edge (must FAIL): limits: data/frame sync changed 0 ns before the rising edge at sample 52: setup must be >= 0.2T = 16.3 ns, hold >= 0 (I2S Timing); data/frame sync changed 0 ns before the rising edge at sample 56: setup must be >= 0.2T = 16.3 ns, hold >= 0 (I2S Timing); data/frame sync changed 0 ns before the rising edge at sample 64: setup must be >= 0.2T = 16.3 ns, hold >= 0 (I2S Timing)
+ok   selftest-1 broken lsb_first (must FAIL): texts differ at #0: got ['Channel 8: 0001', 'Channel 9: aa8e'], want ['Channel 8: 8000', 'Channel 9: 7155'] (315 vs 315 texts)
+ok   selftest-1 broken sync_on_msb_no_delay (must FAIL): texts differ at #0: got ['Channel 8: 0000', 'Channel 9: e2ab'], want ['Channel 8: 8000', 'Channel 9: 7155'] (314 vs 315 texts)
+ok   selftest-1 broken underrun_pause_inside_message (must FAIL): limits: bit clock stopped 0 bit clocks after the frame sync at sample 7220: a frame is 256; bit clock stopped 0 bit clocks after the frame sync at sample 16718: a frame is 256; bit clock stopped 0 bit clocks after the frame sync at sample 21055: a frame is 256
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['Channel 8: 8000', 'Channel 9: 7155'] (0 vs 315 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #1: got ['Channel 9: 7155', 'Channel 10: acc8'], want ['Channel 9: 854c', 'Channel 10: e80a'] (315 vs 396 texts)
+ok   selftest-2 good length: 45434 clocks (MAX_CLOCKS 8000000)
+ok   selftest-2 good (must PASS): 396 texts match, limits met
+ok   selftest-2 broken bitclock_too_fast (must FAIL): limits: bit clock period 60 ns at sample 54: T must be 73.2..89.5 ns (12.288 MHz +-10%, I2S Timing); bit clock period 60 ns at sample 57: T must be 73.2..89.5 ns (12.288 MHz +-10%, I2S Timing); bit clock period 60 ns at sample 60: T must be 73.2..89.5 ns (12.288 MHz +-10%, I2S Timing)
+ok   selftest-2 broken data_changes_on_rising_edge (must FAIL): limits: data/frame sync changed 0 ns before the rising edge at sample 52: setup must be >= 0.2T = 16.3 ns, hold >= 0 (I2S Timing); data/frame sync changed 0 ns before the rising edge at sample 56: setup must be >= 0.2T = 16.3 ns, hold >= 0 (I2S Timing); data/frame sync changed 0 ns before the rising edge at sample 64: setup must be >= 0.2T = 16.3 ns, hold >= 0 (I2S Timing)
+ok   selftest-2 broken lsb_first (must FAIL): texts differ at #0: got ['Channel 8: 0001', 'Channel 9: 32a1'], want ['Channel 8: 8000', 'Channel 9: 854c'] (396 vs 396 texts)
+ok   selftest-2 broken sync_on_msb_no_delay (must FAIL): texts differ at #0: got ['Channel 8: 0001', 'Channel 9: 0a99'], want ['Channel 8: 8000', 'Channel 9: 854c'] (395 vs 396 texts)
+ok   selftest-2 broken underrun_pause_inside_message (must FAIL): limits: bit clock stopped 0 bit clocks after the frame sync at sample 4148: a frame is 256; bit clock stopped 0 bit clocks after the frame sync at sample 6437: a frame is 256; bit clock stopped 0 bit clocks after the frame sync at sample 13846: a frame is 256
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['Channel 8: 8000', 'Channel 9: 854c'] (0 vs 396 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #1: got ['Channel 9: 854c', 'Channel 10: e80a'], want ['Channel 9: 7155', 'Channel 10: acc8'] (396 vs 315 texts)
+ok   selftest-3 good length: 51578 clocks (MAX_CLOCKS 8000000)
+ok   selftest-3 good (must PASS): 450 texts match, limits met
+ok   selftest-3 broken bitclock_too_fast (must FAIL): limits: bit clock period 60 ns at sample 54: T must be 73.2..89.5 ns (12.288 MHz +-10%, I2S Timing); bit clock period 60 ns at sample 57: T must be 73.2..89.5 ns (12.288 MHz +-10%, I2S Timing); bit clock period 60 ns at sample 60: T must be 73.2..89.5 ns (12.288 MHz +-10%, I2S Timing)
+ok   selftest-3 broken data_changes_on_rising_edge (must FAIL): limits: data/frame sync changed 0 ns before the rising edge at sample 52: setup must be >= 0.2T = 16.3 ns, hold >= 0 (I2S Timing); data/frame sync changed 0 ns before the rising edge at sample 56: setup must be >= 0.2T = 16.3 ns, hold >= 0 (I2S Timing); data/frame sync changed 0 ns before the rising edge at sample 60: setup must be >= 0.2T = 16.3 ns, hold >= 0 (I2S Timing)
+ok   selftest-3 broken lsb_first (must FAIL): texts differ at #0: got ['Channel 8: 0001', 'Channel 9: aaaa'], want ['Channel 8: 8000', 'Channel 9: 5555'] (450 vs 450 texts)
+ok   selftest-3 broken sync_on_msb_no_delay (must FAIL): texts differ at #0: got ['Channel 8: 0000', 'Channel 9: aaab'], want ['Channel 8: 8000', 'Channel 9: 5555'] (449 vs 450 texts)
+ok   selftest-3 broken underrun_pause_inside_message (must FAIL): limits: bit clock stopped 0 bit clocks after the frame sync at sample 10292: a frame is 256; bit clock stopped 0 bit clocks after the frame sync at sample 15653: a frame is 256; bit clock stopped 0 bit clocks after the frame sync at sample 25110: a frame is 256
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['Channel 8: 8000', 'Channel 9: 5555'] (0 vs 450 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #1: got ['Channel 9: 5555', 'Channel 10: ffff'], want ['Channel 9: 7155', 'Channel 10: acc8'] (450 vs 315 texts)
+SELFTEST OK

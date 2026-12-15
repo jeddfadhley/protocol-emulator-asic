@@ -1,0 +1,30 @@
+ok   broken controls: 4 defined (need >= 2)
+ok   TASK.md one page: 69 lines, 4150 characters (at most 70, 5200)
+ok   selftest-1 messages: 12 messages, 36 expected texts, payload bits [16, 16, 16, 16, 16, 16]...
+ok   selftest-2 messages: 12 messages, 36 expected texts, payload bits [16, 16, 16, 16, 16, 16]...
+ok   selftest-3 messages: 12 messages, 36 expected texts, payload bits [16, 16, 16, 16, 16, 16]...
+ok   selftest-1 good length: 17025366 clocks (MAX_CLOCKS 50000000)
+ok   selftest-1 good (must PASS): 36 texts match, limits met
+ok   selftest-1 broken bitrate_1000 (must FAIL): limits: frame 0: low level for 500.0 us at clock 150500 (half-bit 400.0-433.3 us, double 800.0-866.7 us); frame 1: low level for 500.0 us at clock 1750500 (half-bit 400.0-433.3 us, double 800.0-866.7 us); frame 2: low level for 500.0 us at clock 3350500 (half-bit 400.0-433.3 us, double 800.0-866.7 us)
+ok   selftest-1 broken lsb_first (must FAIL): texts differ at #1: got ['Raw data: 71', 'Raw data: 55'], want ['Raw data: 8E', 'Raw data: AA'] (36 vs 36 texts)
+ok   selftest-1 broken manchester_inverted (must FAIL): texts differ at #1: got ['Reply: FF', 'Startbit: 1'], want ['Raw data: 8E', 'Raw data: AA'] (4 vs 36 texts)
+ok   selftest-1 broken short_settling (must FAIL): limits: frame 1: only 9200.0 us idle before its start bit (need >= 13500.0 us); frame 2: only 9200.0 us idle before its start bit (need >= 13500.0 us); frame 3: only 9200.0 us idle before its start bit (need >= 13500.0 us)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['Startbit: 1', 'Raw data: 8E'] (0 vs 36 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #1: got ['Raw data: 8E', 'Raw data: AA'], want ['Raw data: FE', 'Raw data: FF'] (36 vs 36 texts)
+ok   selftest-2 good length: 17046199 clocks (MAX_CLOCKS 50000000)
+ok   selftest-2 good (must PASS): 36 texts match, limits met
+ok   selftest-2 broken bitrate_1000 (must FAIL): limits: frame 0: low level for 500.0 us at clock 150500 (half-bit 400.0-433.3 us, double 800.0-866.7 us); frame 1: low level for 500.0 us at clock 1725500 (half-bit 400.0-433.3 us, double 800.0-866.7 us); frame 2: low level for 500.0 us at clock 3325500 (half-bit 400.0-433.3 us, double 800.0-866.7 us)
+ok   selftest-2 broken lsb_first (must FAIL): texts differ at #1: got ['Raw data: 7F', 'Raw data: FF'], want ['Raw data: FE', 'Raw data: FF'] (36 vs 36 texts)
+ok   selftest-2 broken manchester_inverted (must FAIL): texts differ at #1: got ['Reply: FF', 'Startbit: 1'], want ['Raw data: FE', 'Raw data: FF'] (6 vs 36 texts)
+ok   selftest-2 broken short_settling (must FAIL): limits: frame 1: only 9200.0 us idle before its start bit (need >= 13500.0 us); frame 2: only 9200.0 us idle before its start bit (need >= 13500.0 us); frame 3: only 9200.0 us idle before its start bit (need >= 13500.0 us)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['Startbit: 1', 'Raw data: FE'] (0 vs 36 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #1: got ['Raw data: FE', 'Raw data: FF'], want ['Raw data: 8E', 'Raw data: AA'] (36 vs 36 texts)
+ok   selftest-3 good length: 17046199 clocks (MAX_CLOCKS 50000000)
+ok   selftest-3 good (must PASS): 36 texts match, limits met
+ok   selftest-3 broken bitrate_1000 (must FAIL): limits: frame 0: low level for 500.0 us at clock 150500 (half-bit 400.0-433.3 us, double 800.0-866.7 us); frame 1: low level for 500.0 us at clock 1750500 (half-bit 400.0-433.3 us, double 800.0-866.7 us); frame 2: low level for 500.0 us at clock 3350500 (half-bit 400.0-433.3 us, double 800.0-866.7 us)
+ok   selftest-3 broken lsb_first (must FAIL): texts differ at #1: got ['Raw data: 3F', 'Raw data: 26'], want ['Raw data: FC', 'Raw data: 64'] (36 vs 36 texts)
+ok   selftest-3 broken manchester_inverted (must FAIL): texts differ at #1: got ['Reply: F8', 'Startbit: 1'], want ['Raw data: FC', 'Raw data: 64'] (4 vs 36 texts)
+ok   selftest-3 broken short_settling (must FAIL): limits: frame 1: only 9200.0 us idle before its start bit (need >= 13500.0 us); frame 2: only 9200.0 us idle before its start bit (need >= 13500.0 us); frame 3: only 9200.0 us idle before its start bit (need >= 13500.0 us)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['Startbit: 1', 'Raw data: FC'] (0 vs 36 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #1: got ['Raw data: FC', 'Raw data: 64'], want ['Raw data: 8E', 'Raw data: AA'] (36 vs 36 texts)
+SELFTEST OK

@@ -1,0 +1,65 @@
+file	module	line	column	type	arm_or_signal	bits_inclusive	zero_directions_before	source_lines	after	judgement	evidence
+pe_core.v	pe_core	164	15	toggle	dmaa0	10-14	0->1,1->0		zero	unreachable	DMA readback padding is hardwired to zero (pe_dma.v 113–114).
+pe_core.v	pe_core	164	22	toggle	dmaa1	10-14	0->1,1->0		zero	unreachable	DMA readback padding is hardwired to zero (pe_dma.v 113–114).
+pe_core.v	pe_core	164	29	toggle	dmaa2	10-14	0->1,1->0		zero	unreachable	DMA readback padding is hardwired to zero (pe_dma.v 113–114).
+pe_core.v	pe_core	164	36	toggle	dmac0	11-15	0->1,1->0		zero	unreachable	DMA readback padding is hardwired to zero (pe_dma.v 113–114).
+pe_core.v	pe_core	164	43	toggle	dmac1	11-15	0->1,1->0		zero	unreachable	DMA readback padding is hardwired to zero (pe_dma.v 113–114).
+pe_core.v	pe_core	164	50	toggle	dmac2	11-15	0->1,1->0		zero	unreachable	DMA readback padding is hardwired to zero (pe_dma.v 113–114).
+pe_core.v	pe_core	263	15	toggle	hw2	14	0->1,1->0		hit	missing test	Reachable banked write strobe to a read-only register or an unused extension offset.
+pe_core.v	pe_core	265	15	toggle	xw1	5	0->1,1->0		hit	missing test	Reachable banked write strobe to a read-only register or an unused extension offset.
+pe_core.v	pe_core	266	15	toggle	xw2	6,12	0->1,1->0		hit	missing test	Reachable banked write strobe to a read-only register or an unused extension offset.
+pe_core.v	pe_hostdec	701	29	toggle	dec	2,5,14-15,22-23,27-31,46,59-60,62	0->1,1->0		hit	missing test	Registered chip write decode. Every addressed strobe can pulse, including read-only and unmapped addresses.
+pe_core.v	pe_hostdec	703	17	toggle	d	2,5,14-15,22-23,27-31,46,59-60,62	0->1,1->0		hit	missing test	Registered chip write decode. Every addressed strobe can pulse, including read-only and unmapped addresses.
+pe_core.v	pe_hostdec	720	20	toggle	g_reg.q	2,5,14-15,22-23,27-31,46,59-60,62	0->1,1->0		hit	missing test	Registered chip write decode. Every addressed strobe can pulse, including read-only and unmapped addresses.
+pe_dma.v	pe_dma	44	28	toggle	dma_addr	10-14,26-30,42-46	0->1,1->0		zero	unreachable	Each 16-bit address readback has five hardwired zero bits (113).
+pe_dma.v	pe_dma	45	28	toggle	dma_count	11-15,27-31,43-47	0->1,1->0		zero	unreachable	Each 16-bit count readback has five hardwired zero bits (114).
+pe_dma.v	pe_dma	89	16	toggle	leg_we	2	0->1,1->0		zero	unreachable	Only channels 0 and 1 have legacy registers. Channel 2 write enable is tied low (89).
+pe_dma.v	pe_dma	96	19	toggle	g_ch[2].ch	22	0->1,1->0		zero	unreachable	Channel 2 has no legacy write. Reset or extended ADDR clears the legacy bit, COUNT and advance preserve it (73–85, 89, 120–129).
+pe_dma.v	pe_dma	142	14	toggle	ok4	3	0->1,1->0		zero	unreachable	N=3 pads the fourth request with zero (142).
+pe_dma.v	pe_dma	144	15	toggle	addrs4	30-39	0->1,1->0		zero	unreachable	N=3 pads the fourth ten-bit address with zeros (144).
+pe_engine.v	pe_engine	119	19	line	block			119-121	zero	dead code	The legacy crc_step helper is called only inside FORMAL (1054). Execution uses crc_step32 (575, 619).
+pe_engine.v	pe_engine	154	14	toggle	pincfg	11	0->1,1->0		zero	unreachable	Host writes mask bit 11 and reset clears it (765, 859).
+pe_engine.v	pe_engine	159	53	toggle	divcnt	12-15	0->1,1->0		hit	missing test	A long enabled CLKDIV interval is needed to raise the high divider bits (263–269).
+pe_engine.v	pe_engine	171	14	toggle	origin	0-1	0->1,1->0		zero	unreachable	ORIGIN is a four-word-aligned address (171).
+pe_engine.v	pe_engine	267	15	toggle	divcnt_d	12-15	0->1,1->0		hit	missing test	A long enabled CLKDIV interval is needed to raise the high divider bits (263–269).
+pe_engine.v	pe_engine	276	14	toggle	dmask	0-1	1->0		zero	unreachable	A five-bit 11111 mask shifted right by at most three has low bits 11 (178, 276).
+pe_engine.v	pe_engine	278	14	toggle	side_val	3-4	0->1,1->0		zero	unreachable	Five-bit sd shifted right by at least two can have at most three significant bits (178, 275–278).
+pe_engine.v	pe_engine	353	15	toggle	left_shift	31	0->1,1->0		zero	unreachable	A 16-bit operand shifted by a four-bit unsigned count reaches at most bit 30 (353).
+pe_engine.v	pe_engine	377	14	toggle	origin_d	0-1	0->1,1->0		zero	unreachable	Both new and held ORIGIN have two trailing zeros (377).
+pe_engine.v	pe_engine	410	14	toggle	cnt_sum	5	0->1,1->0		zero	unreachable	The combinational result is clipped to 16 before the block settles (494, 559–560, 602–603).
+pe_engine.v	pe_engine	723	11	line	case			723	zero	unreachable	The three-bit op is fully decoded. The JMP arm includes both 0 and 6 (505–724).
+pe_line.v	pe_line	83	14	toggle	resync	0-14	0->1,1->0		zero	unreachable	The only resync values are 0 and 0x8000 (85–89).
+pe_line.v	pe_line	100	15	toggle	thr	0-7	0->1,1->0		zero	unreachable	The low byte of the sampling threshold is hardwired to zero (100).
+pe_line.v	pe_line	104	15	toggle	gap_rs	0-7	1->0		zero	unreachable	thr has low byte 0 and ~resync has low byte 0xff. The settled sum always has low byte 0xff (85–89, 100, 104).
+pe_mac.v	pe_mac	94	24	toggle	lgq	7-15	0->1,1->0		zero	unreachable	lg8 concatenates nine zero bits above its seven-bit result (157–165).
+pe_mac.v	pe_mac	249	51	branch	cond_then			249	hit	missing test	INC must retain an already saturated 0xffff packet RAM word.
+pe_sram.v	pe_sram	31	26	toggle	re		1->0		zero	unreachable	All three AW=9 instruction memories tie re high (pe_core.v 518–529).
+pe_sram.v	pe_sram	109	14	toggle	h	0-31	1->0		zero	unreachable	h is assigned only in the time-zero initializer. From zero initialization only its final settled rising transitions can be sampled.
+pe_sram.v	pe_sram	109	14	toggle	h	0-31	0->1		hit	missing test	Different numeric seeds and instance names select the final xorshift bits at startup.
+pe_sram.v	pe_sram	116	5	line	elsif			116,118-120,123	hit	missing test	The +pemu_meminit=<seed> initializer hashes the instance, fills each word and initializes q (116–129).
+pe_sram.v	pe_sram	120	7	line	block			120	hit	missing test	The +pemu_meminit=<seed> initializer hashes the instance, fills each word and initializes q (116–129).
+pe_sram.v	pe_sram	121	9	branch	if			121	hit	missing test	The +pemu_meminit=<seed> initializer hashes the instance, fills each word and initializes q (116–129).
+pe_sram.v	pe_sram	121	10	branch	else				hit	missing test	The +pemu_meminit=<seed> initializer hashes the instance, fills each word and initializes q (116–129).
+pe_sram.v	pe_sram	122	7	branch	if			122	hit	missing test	An instance-specific seed makes the FNV result zero, requiring the nonzero xorshift fallback.
+pe_sram.v	pe_sram	122	8	branch	else				hit	missing test	The +pemu_meminit=<seed> initializer hashes the instance, fills each word and initializes q (116–129).
+pe_sram.v	pe_sram	123	7	line	block			123-126	hit	missing test	The +pemu_meminit=<seed> initializer hashes the instance, fills each word and initializes q (116–129).
+pe_sram.v	pe_sram	127	9	branch	if			127	hit	missing test	The +pemu_meminit=<seed> initializer hashes the instance, fills each word and initializes q (116–129).
+pe_sram.v	pe_sram	127	10	branch	else			128	hit	missing test	The +pemu_meminit=<seed> initializer hashes the instance, fills each word and initializes q (116–129).
+pe_sram.v	pe_sram	130	14	branch	if			130-132	hit	missing test	The +pemu_meminit_x initializer requires a separate simulator invocation. Icarus can check its four-state values.
+pe_sram.v	pe_sram	131	7	line	block			131	hit	missing test	The +pemu_meminit_x initializer requires a separate simulator invocation. Icarus can check its four-state values.
+pe_sram.v	pe_sram	137	11	branch	else				zero	unreachable	All three AW=9 instruction memories tie re high (pe_core.v 518–529).
+pe_sram.v	pe_sram__Aa	109	14	toggle	h	0-31	1->0		zero	unreachable	h is assigned only in the time-zero initializer. From zero initialization only its final settled rising transitions can be sampled.
+pe_sram.v	pe_sram__Aa	109	14	toggle	h	0-31	0->1		hit	missing test	Different numeric seeds and instance names select the final xorshift bits at startup.
+pe_sram.v	pe_sram__Aa	116	5	line	elsif			116,118-120,123	hit	missing test	The +pemu_meminit=<seed> initializer hashes the instance, fills each word and initializes q (116–129).
+pe_sram.v	pe_sram__Aa	120	7	line	block			120	hit	missing test	The +pemu_meminit=<seed> initializer hashes the instance, fills each word and initializes q (116–129).
+pe_sram.v	pe_sram__Aa	121	9	branch	if			121	hit	missing test	The +pemu_meminit=<seed> initializer hashes the instance, fills each word and initializes q (116–129).
+pe_sram.v	pe_sram__Aa	121	10	branch	else				hit	missing test	The +pemu_meminit=<seed> initializer hashes the instance, fills each word and initializes q (116–129).
+pe_sram.v	pe_sram__Aa	122	7	branch	if			122	hit	missing test	An instance-specific seed makes the FNV result zero, requiring the nonzero xorshift fallback.
+pe_sram.v	pe_sram__Aa	122	8	branch	else				hit	missing test	The +pemu_meminit=<seed> initializer hashes the instance, fills each word and initializes q (116–129).
+pe_sram.v	pe_sram__Aa	123	7	line	block			123-126	hit	missing test	The +pemu_meminit=<seed> initializer hashes the instance, fills each word and initializes q (116–129).
+pe_sram.v	pe_sram__Aa	127	9	branch	if			127	hit	missing test	The +pemu_meminit=<seed> initializer hashes the instance, fills each word and initializes q (116–129).
+pe_sram.v	pe_sram__Aa	127	10	branch	else			128	hit	missing test	The +pemu_meminit=<seed> initializer hashes the instance, fills each word and initializes q (116–129).
+pe_sram.v	pe_sram__Aa	130	14	branch	if			130-132	hit	missing test	The +pemu_meminit_x initializer requires a separate simulator invocation. Icarus can check its four-state values.
+pe_sram.v	pe_sram__Aa	131	7	line	block			131	hit	missing test	The +pemu_meminit_x initializer requires a separate simulator invocation. Icarus can check its four-state values.
+project.v	tt_um_jeddfadhley_protocol_emu	26	23	toggle	ena		1->0		zero	dead code	The bench holds ena high while powered. Its only RTL consumer is the constant-zero _unused expression (90).
+project.v	tt_um_jeddfadhley_protocol_emu	33	15	toggle	bus_dec	2,5,14-15,22-23,27-31,46,59-60,62	0->1,1->0		hit	missing test	Full-chip SPI write strobes include read-only and unmapped address decodes (pe_core.v 705–716).

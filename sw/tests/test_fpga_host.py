@@ -7,6 +7,7 @@ CLI command are checked without hardware or pyserial.
 """
 
 import io
+import json
 
 import pytest
 
@@ -29,12 +30,21 @@ class ModelSpi:
         self.midi = None             # optional UartSource on ui_in[3] (MIDI in)
         self.ui_devs = []            # (device, ui bit): step(wires) -> level, as ModelBench.ui
         self.ui_drive = 0xFF         # what the ui devices drive (seen one clock later)
+        self.gpio_devs = []          # devices on pins 0-7, as ModelBench.gpio
+        self.dev_low = self.dev_high = self.pulldown = 0
 
     def clock(self, **bus):
         """One clock with the pins wired up; returns the bus read data."""
         c = self.core
-        wires, uio, _ = resolve(c.pin_out, c.pin_oe, 0, 0xFF)
-        early, _, _ = resolve(c.pad_early(), c.pin_oe, 0, 0xFF)
+        wires, uio, _ = resolve(c.pin_out, c.pin_oe, self.dev_low, 0xFF, self.dev_high,
+                                self.pulldown)
+        early, _, _ = resolve(c.pad_early(), c.pin_oe, self.dev_low, 0xFF, self.dev_high,
+                              self.pulldown)
+        low = high = 0
+        for d in self.gpio_devs:
+            r = d.step(wires)
+            low, high = (low | r[0], high | r[1]) if isinstance(r, tuple) else (low | r, high)
+        self.dev_low, self.dev_high = low, high
         self.eth.step2(early, wires)
         ui = self.ui_drive
         drive = ui
@@ -67,7 +77,7 @@ class ModelSpi:
                 rx += bytes((w >> 8, w & 0xFF))
             else:
                 self.clock(we=True, addr=addr, wdata=payload[i] << 8 | payload[i + 1])
-            if not is_port(addr):
+            if not is_port(addr, self.core.bank, self.core.n):
                 addr = (addr + 1) & 0x7F
         rx += bytes(len(data) - len(rx))          # odd trailing byte reads 0
         self.idle(400 + (self.latency if rd else 0))
@@ -103,9 +113,11 @@ class FakeBridge:
             elif c == ord("R"):
                 del buf[0]
                 midi, devs = self.spi.midi, self.spi.ui_devs   # what is plugged in stays
+                gpio, pd = self.spi.gpio_devs, self.spi.pulldown
                 cycles = self.spi.cycles     # time goes on across a reset
                 self.spi = ModelSpi(self.latency)
                 self.spi.midi, self.spi.ui_devs, self.spi.cycles = midi, devs, cycles
+                self.spi.gpio_devs, self.spi.pulldown = gpio, pd
                 self.outbuf += b"R"
             elif c == ord("S"):
                 if len(buf) < 3:
@@ -165,6 +177,16 @@ def test_transfer_framing(link):
     assert rx == bytearray(b"\x00\x50\x45")
     with pytest.raises(ValueError):
         link.transfer(b"")
+
+
+def test_transfer_capped_at_1024_bytes(link):
+    """The bridge loses bytes on one command over about 1,500 bytes: the host
+    refuses anything over MAX_CHUNK = 1,024; 1,024 itself still works."""
+    assert fpga.MAX_CHUNK == 1024
+    with pytest.raises(ValueError, match="1..1024"):
+        link.transfer(bytes([0x69]) + bytes(1024))
+    rx = link.transfer(bytes([0x80 | 0x65]) + bytes(1023))
+    assert len(rx) == 1024 and rx[1:3] == b"\x50\x45"
 
 
 def test_sync_recovers_from_stale_bytes():
@@ -268,6 +290,48 @@ def test_cli_usb_sniff_decodes_a_keyboard(link):
     assert "! " not in out, out
 
 
+def test_cli_usb_device_enumerates(link):
+    """usb-device over the slow UART bridge: a host following Linux's order
+    (waits shortened) enumerates the board, which switches address on its
+    own after SET_ADDRESS."""
+    from pemu import usbdev
+    host = usbdev.UsbLsHost(usbdev.DP, usbdev.DM, seed=3, attach_after=150_000,
+                            **usbdev.SHORT_TIMING)
+    link.ser.spi.gpio_devs.append(host)
+    link.ser.spi.pulldown = host.pulldown
+    rc, out = run(["usb-device", "--polls", "500"], link)
+    assert rc == 0, out
+    assert host.done and not host.errors, (host.errors[:4], out)
+    assert "SET_ADDRESS 5" in out and "SET_CONFIGURATION 1" in out, out
+    assert "device address 5" in out, out
+    usbdev.check_enumeration(host, None)
+
+
+def test_cli_usb_keyboard_types(link, tmp_path):
+    """usb-keyboard over the slow UART bridge: the host enumerates the
+    keyboard, sends the HID class requests, and reads the text from
+    endpoint 1 (one SET_REPORT in the middle of the typing)."""
+    from pemu import usbhid
+    host = usbhid.UsbLsHost(usbhid.DP, usbhid.DM, seed=3, attach_after=150_000,
+                            script="hid_keyboard", **usbhid.SHORT_TIMING)
+    host.want, host.led_after = 2, 1
+    link.ser.spi.gpio_devs.append(host)
+    link.ser.spi.pulldown = host.pulldown
+    rc, out = run(["usb-keyboard", "Hi", "--delay", "0", "--polls", "3000", "--out", str(tmp_path / "w")],
+                  link)
+    assert rc == 0, out
+    from pemu import witness
+    assert witness.check(str(tmp_path / "w"), decode=False) == ([], [])
+    with open(tmp_path / "w" / "witness.json") as f:
+        assert json.load(f)["verdict"] == "PASS"
+    assert "SET_IDLE" in out and "GET_DESCRIPTOR report (63 bytes)" in out, out
+    assert "typed 'Hi'" in out, out
+    while not host.done:                     # the host's last polls (no more keys)
+        link.ser.spi.clock()
+    assert not host.errors, (host.errors[:4], out)
+    usbhid.check_keyboard(host, None, "Hi")
+
+
 def test_cli_usb_selftest(link):
     rc, out = run(["usb-selftest"], link)
     assert rc == 0 and "PASSED" in out, out
@@ -328,6 +392,152 @@ def test_cli_vga(link):
     assert core.ram[:RAM_WORDS] == vga.picture(vga.demo_picture())
 
 
+def test_cli_closes_link_after_posted_writes(monkeypatch):
+    """On the board, closing the port with posted writes still in flight
+    dropped them: `vga` printed "VGA running" but the engines were never
+    started. main() must wait for every reply before it closes the port."""
+    made = []
+
+    class Bridge(FakeBridge):
+        def close(self):
+            made[0].closed_pending = made[0]._pending
+
+    class Link(fpga.SerialLink):
+        def __init__(self, port=None, baud=None):
+            super().__init__(ser=Bridge())
+            made.append(self)
+
+    monkeypatch.setattr(fpga, "SerialLink", Link)
+    rc = fpga.main(["vga"], out=io.StringIO())
+    assert rc == 0 and made[0].closed_pending == 0
+    assert made[0].ser.spi.core.ctrl & 3 == 3
+
+
+class TtyBridge(FakeBridge):
+    """FakeBridge behind a macOS tty opened the way pyserial opens it
+    (O_NONBLOCK): write() only queues the bytes; they reach the bridge while
+    the program waits (read, flush), and close() throws away whatever is
+    still queued (XNU ttylclose flushes instead of draining when the file
+    is non-blocking)."""
+
+    def __init__(self):
+        super().__init__()
+        self.queued = bytearray()
+        self.is_open = True
+
+    def write(self, data):
+        self.queued += data
+        return len(data)
+
+    def _send(self):
+        data, self.queued = bytes(self.queued), bytearray()
+        FakeBridge.write(self, data)
+
+    def read(self, n):
+        self._send()
+        return super().read(n)
+
+    def flush(self):
+        self._send()
+
+    def close(self):
+        self.queued.clear()
+        self.is_open = False
+
+
+def _own_port(monkeypatch, bridge):
+    """SerialLink() opens `bridge` as if it were the real port; returns the
+    exit hooks it registers."""
+    import types
+    hooks = []
+    fake = types.SimpleNamespace(Serial=lambda port, baud, timeout=None: bridge)
+    monkeypatch.setattr(fpga, "_serial", lambda: fake)
+    monkeypatch.setattr(fpga.atexit, "register", hooks.append)
+    monkeypatch.setattr(fpga.atexit, "unregister",
+                        lambda f: hooks.remove(f) if f in hooks else None)
+    return hooks
+
+
+def test_tty_close_drops_posted_writes():
+    """The lab bug of 10 Dec 2026, reproduced: a script that posts the write
+    starting the engines and closes the port at once loses that write, so
+    CTRL reads 0 afterwards (it looked like the board had been reset)."""
+    bridge = TtyBridge()
+    link = fpga.SerialLink(ser=bridge)
+    link.reset()
+    fpga.pemu_board.Pemu(link).write(fpga.pemu_board.A_FLAG_SET, 0x81)
+    bridge.close()                    # what pyserial's close does
+    assert bridge.spi.core.flags == 0
+
+
+def test_link_left_open_still_delivers_at_exit(monkeypatch):
+    """`audio_shield board amp` and other scripts end without close(): the
+    exit hook must drain the posted writes before the port closes."""
+    bridge = TtyBridge()
+    hooks = _own_port(monkeypatch, bridge)
+
+    def script():                     # opens, writes, returns: no close()
+        link = fpga.SerialLink("/dev/cu.usbserial-TEST1")
+        link.reset()
+        fpga.pemu_board.Pemu(link).write(fpga.pemu_board.A_FLAG_SET, 0x81)
+
+    script()
+    assert len(hooks) == 1 and bridge.is_open     # the hook keeps the port alive
+    hooks[0]()                                    # Python exits
+    assert not bridge.is_open and bridge.spi.core.flags == 0x81
+
+
+def test_close_is_idempotent_and_drops_exit_hook(monkeypatch):
+    bridge = TtyBridge()
+    hooks = _own_port(monkeypatch, bridge)
+    with fpga.SerialLink("/dev/cu.usbserial-TEST1") as link:
+        fpga.pemu_board.Pemu(link).write(fpga.pemu_board.A_FLAG_SET, 0x04)
+    assert hooks == [] and not bridge.is_open and bridge.spi.core.flags == 0x04
+    link.close()                                  # again: nothing happens
+
+
+def test_exit_hook_warns_instead_of_raising(monkeypatch, capsys):
+    bridge = TtyBridge()
+    hooks = _own_port(monkeypatch, bridge)
+    link = fpga.SerialLink("/dev/cu.usbserial-TEST1")
+    link._pending = 3                             # replies that never come
+    hooks[0]()
+    assert "may not have reached the board" in capsys.readouterr().err
+    assert not bridge.is_open
+
+
+def test_portcheck_steps_on_the_model(monkeypatch):
+    """pemu.portcheck's three steps against TtyBridge: the raw close loses
+    its flag, the closed and exit steps keep theirs, the verdict is PASS."""
+    from pemu import portcheck
+    bridge = TtyBridge()
+    hooks = _own_port(monkeypatch, bridge)
+
+    def reopen(port, baud, timeout=None):
+        bridge.is_open = True
+        return bridge
+    monkeypatch.setattr(fpga, "_serial", lambda: __import__("types").SimpleNamespace(Serial=reopen))
+    seen = []
+    for mode in ("closed", "raw", "exit"):
+        portcheck.child(mode, "/dev/cu.usbserial-TEST1")
+        for h in list(hooks):                         # that process exits
+            h()
+        seen.append(bridge.spi.core.flags)
+    assert seen == [1, 1, 5]
+    passed, lines = portcheck.verdict(*seen, ram_ok=True)
+    assert passed and "lost" in lines[1]
+    passed, lines = portcheck.verdict(0, 0, 4, ram_ok=True)
+    assert not passed and "GONE" in lines[0]
+
+
+def test_cli_load(link, tmp_path):
+    f = tmp_path / "w.json"
+    f.write_text('{"writes": [[100, 255], [96, 0]]}')
+    rc, out = run(["load", str(f)], link)
+    assert rc == 0 and "sent 2 writes" in out, out
+    assert link.ser.spi.core.pin_oe & 0xFF == 0xFF
+
+
 def test_cli_vga_text(link):
     rc, out = run(["vga", "Hi", "there"], link)
     assert rc == 0, out
@@ -346,6 +556,32 @@ def test_cli_music(link):
     assert core.ram[:len(words)] == words
     assert core.ctrl & 3 == 3
     assert core.engines[0].crc == music.step_crc(30 / 90)
+
+
+def test_cli_music_gut_genug(link):
+    from pemu import arrange, music, songs
+    rc, out = run(["music", "--song", "gut-genug"], link)
+    assert rc == 0 and "Gut Genug" in out and "122 bpm" in out, out
+    core = link.ser.spi.core
+    words, step_s, _, _ = arrange.song_box(songs.GUT_GENUG)
+    assert core.ram[:len(words)] == words
+    assert core.engines[0].crc == music.step_crc(step_s)
+    assert core.engines[1].clkdiv == 49            # 1 us ticks
+
+
+def test_cli_music_low_notes(link, monkeypatch):
+    """A song with a bass below B2 (test_songs.LOW, in place of a real song)
+    plays its interleaved music box at 2 us ticks."""
+    from pemu import arrange, music, songs
+    from test_songs import LOW
+    monkeypatch.setitem(songs.SONGS, "gut-genug", LOW)
+    rc, out = run(["music", "--song", "gut-genug"], link)
+    assert rc == 0 and "Low test" in out and "128 bpm" in out, out
+    core = link.ser.spi.core
+    words, step_s, sub, _ = arrange.song_box(LOW)
+    assert sub == 2 and core.ram[:len(words)] == words
+    assert core.engines[0].crc == music.step_crc(step_s)
+    assert core.engines[1].clkdiv == 99            # 2 us ticks for the low F2
 
 
 def test_cli_midi(link):
@@ -380,8 +616,8 @@ def test_clock_query_and_warning(capsys):
     assert link.clock_hz() == 25_000_000
     rc, out = run(["check"], link)
     assert rc == 0
-    assert "PEMU clocked at 25.000 MHz" in out
-    assert out.strip().splitlines()[-1].startswith("PEMU found: chip ID 0x5045")
+    assert "Chronium clocked at 25.000 MHz" in out
+    assert out.strip().splitlines()[-1].startswith("Chronium found: chip ID 0x5045")
     err = capsys.readouterr().err
     assert "warning" in err and "0.50 times" in err and "57,600" in err
 
@@ -479,3 +715,22 @@ def test_no_os_specific_code():
     for bad in ("subprocess", "os.system", "glob.glob", "osascript", "termios", "fcntl",
                 "winreg", "sys.platform"):
         assert bad not in src, bad
+
+
+def test_sleep_waits_for_posted_writes():
+    """sleep() must start only after the bridge has taken every posted write.
+    On a real board the posted write that starts the engines can still be
+    queued on the USB link; sleeping at once let the following stop write
+    arrive right behind it (xray self on a Basys 3: every shot cut short)."""
+    seen = []
+
+    class Bridge(FakeBridge):
+        def sleep(self, seconds):
+            seen.append(lk._pending)
+            super().sleep(seconds)
+
+    lk = fpga.SerialLink(ser=Bridge())
+    lk.transfer(bytes([0x00, 0x00, 0x12, 0x34]))     # a posted register write
+    assert lk._pending
+    lk.sleep(1e-3)
+    assert seen == [0]

@@ -40,6 +40,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   plan:
     runs-on: ubuntu-24.04
@@ -71,6 +74,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    permissions:
+      contents: write   # gds-quick's live heartbeat writes to the `progress` branch
     uses: ./.github/workflows/gds-quick.yaml
     with:
       overrides: ${{ matrix.overrides }}

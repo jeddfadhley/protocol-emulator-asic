@@ -1,20 +1,38 @@
-# PEMU as an instrument
+# Chronium as an instrument
 
-PEMU was designed to *speak* protocols. Because its timing is exact to the
-clock, and proven not to depend on data ([verification.md](verification.md#timing-non-interference-data-cannot-move-an-edge-formalni_runsh)),
+## At a glance
+
+- Exact timing lets Chronium **measure** other equipment, with firmware and host software only.
+- **Timing X-ray:** send precisely damaged signals and map where a receiver stops understanding; the map's shape gives away its design.
+- **Bit-error-rate tester** and **"What is this wire?"**, which names an unknown signal.
+- All tested in simulation; no real part has been measured yet.
+
+![Screen recording of the X-ray explorer painting both maps live; the counter of cells matching the prediction reaches 2,790 of 2,790](media/clips/xray-paint-live.gif)
+
+**Try it:** the [X-ray explorer](xray-explorer/index.html) paints the maps live in your browser.
+
+## Overview
+
+Chronium was designed to *speak* protocols. Because its timing is exact to the
+clock, and its pin-change instants are proven not to depend on data ([verification.md](verification-details.md#timing-non-interference-data-cannot-add-a-pin-write-instant-formalni_runsh)),
 it can also *measure* other equipment. This page describes three
-instruments built on the frozen v4 chip, with firmware and host software
-only:
+instruments made with firmware and host software only, no extra hardware.
+(They were built and measured on the previous revision, which v5 runs
+unchanged; the on-chip neural recogniser is in the
+[write-up](writeup.md#not-only-protocols).)
 
 | Instrument | What it does | Chip programs | Host code |
 |---|---|---|---|
 | [Timing X-ray](#1-the-timing-x-ray) | sends another chip precisely damaged signals and infers how its receiver is built from where it stops understanding | `replay` (11), `record` (12) or `uart_rx` (11) | [`xray.py`](../sw/pemu/more/xray.py), [`xray_fit.py`](../sw/pemu/more/xray_fit.py), [`xray_cli.py`](../sw/pemu/xray_cli.py) |
 | [Bit-error-rate tester](#2-bit-error-rate-tester) | checks every bit of a standard PRBS-7 or PRBS-15 at up to 4.5 Mbit/s and reports where each error was | `prbs_tx` (3), `bert_rx` (14) | [`bert.py`](../sw/pemu/more/bert.py) |
-| [What is this wire?](#3-what-is-this-wire) | records an unknown signal, names its protocol among 17, and loads the matching decoder | `record` (12), then a decoder; `pulse_bits` (7) is new | [`autodetect.py`](../sw/pemu/autodetect.py) |
+| [What is this wire?](#3-what-is-this-wire) | records an unknown signal, names its protocol among 18 (or "a clock"), and loads the matching decoder | `record` (12), then a decoder; `pulse_bits` (7) is new | [`autodetect.py`](../sw/pemu/autodetect.py) |
 
-**Read this first.** Every result on this page comes from simulation: the
-Python model of the chip and the RTL, driving models of other devices. No
-real wire or real part has been measured with these instruments yet. The
+**Read this first.** Almost every result on this page comes from
+simulation: the Python model of the chip and the RTL, driving models of
+other devices. The exception is "What is this wire?", which was also run
+on public real logic-analyser captures (section 3), where it does much
+worse. No live wire or real part has been measured with these instruments
+yet. The
 X-ray's simulated devices have invented parameters; they are not models of
 particular products.
 
@@ -29,7 +47,7 @@ three samples, whether it checks the start bit again. None of this is in a
 datasheet, but it decides which damaged signals the receiver still
 understands.
 
-PEMU can send a signal that is wrong in a precisely known way: a UART bit
+Chronium can send a signal that is wrong in a precisely known way: a UART bit
 3% too short, a 0.8 µs glitch at a chosen point inside bit 5, a WS2812 pulse
 exactly 140 ns long. It then reads the device's answer. Sweeping the damage
 over two axes gives a **shmoo map** of where the device still understands.
@@ -38,7 +56,7 @@ away how it is built.
 
 This needs exact timing. A glitch placed 20 ns off would move the map's
 edges by 20 ns, and the inference would be about the tester, not the
-device. PEMU's edges are where the program puts them, every time.
+device. Chronium's edges are where the program puts them, every time.
 
 ### How one measurement works
 
@@ -110,7 +128,7 @@ measured 8 / 8 and 1 / 8.
 shot can be predicted exactly from their code, and the X-ray was checked
 against those predictions cell by cell:
 
-- PEMU's own `uart_rx`, predicted from its instruction timing with
+- Chronium's own `uart_rx`, predicted from its instruction timing with
   constants derived from the ISA spec: 3,483 map cells in 926 shots, every
   byte and framing flag compared, **0 differ**. This X-ray needs no wiring
   (on-chip loopback). The generic X-ray, not told what it was looking at,
@@ -121,9 +139,9 @@ against those predictions cell by cell:
   differ**. The generic X-ray correctly says "unknown": sigrok samples
   once at a computed instant and has no oversampling clock.
 
-![Three maps of PEMU's own uart_rx: glitch in frame bit 1, glitch in frame bit 8, and baud error against late rising edges. A staircase-shaped orange prediction line runs exactly along the boundary between blue (received right) and grey cells in each panel.](figures/xray-self-uart_rx.png)
+![Three maps of Chronium's own uart_rx: glitch in frame bit 1, glitch in frame bit 8, and baud error against late rising edges. A staircase-shaped orange prediction line runs exactly along the boundary between blue (received right) and grey cells in each panel.](figures/xray-self-uart_rx.png)
 
-*Figure 2. PEMU X-rays its own `uart_rx` (CLKDIV 9, real firmware,
+*Figure 2. Chronium X-rays its own `uart_rx` (CLKDIV 9, real firmware,
 loopback). The orange line is predicted from the program's instruction
 timing alone; the staircase is the receiver's own tick. 3,483 cells, none
 differ from the prediction.*
@@ -141,10 +159,10 @@ error can be changed with sliders (checked against this Python by
 is one sample wide, 217 clocks into the bit, where its source says it
 samples. 8,253 cells, none differ.*
 
-![Three WS2812-style LED maps: high time of a 0 bit across, high time of a 1 bit down. Each has a blue rectangle where every bit is read right, a black threshold line and an orange band one oscillator tick wide. Labels give the inferred threshold, oscillator period, sample tick and reset time for each LED.](figures/xray-ws2812-variants.png)
+![Three WS2812-style LED maps: high time of a 0 bit across, high time of a 1 bit down. Each has a blue rectangle where every bit is read right and a black threshold line. The first two LEDs also have an orange band one oscillator tick wide, and their labels give the inferred threshold, oscillator period, sample tick and reset time. The third LED's label gives its threshold and reset time and says no oscillator slower than one 20 ns Chronium clock was seen.](figures/xray-ws2812-variants.png)
 
 *Figure 4. Three simulated LEDs with invented parameters (named after the
-designs they resemble, not measured parts). PEMU reads what LED 1 forwards
+designs they resemble, not measured parts). Chronium reads what LED 1 forwards
 and infers its threshold, the period of its internal oscillator (the
 orange band, where bits read at random), and its reset time. The circle is
 the datasheet's 400/800 ns.*
@@ -162,7 +180,7 @@ fit, predicted from the fitted model (line) and then measured (dots).*
 cd sw
 python3 -m pemu.more xray                 # the 5 scenarios, on the model
 python3 -m pemu.more.xray_study           # the study above (about 50 min)
-python3 -m pemu.xray_cli self --sim       # X-ray PEMU's own uart_rx on the model
+python3 -m pemu.xray_cli self --sim       # X-ray Chronium's own uart_rx on the model
 python3 -m pemu.xray_cli self             # the same on a board: no wiring
 python3 -m pemu.xray_cli calibrate        # a wire from pin 8 to pin 9
 python3 -m pemu.xray_cli ws2812           # pin 8 to an LED's DIN, its DOUT to pin 9
@@ -187,17 +205,17 @@ try. Wiring and level shifting are in the docstring of
 ## 2. Bit-error-rate tester
 
 A bit-error-rate tester (BERT) sends a known pseudo-random pattern over a
-link and counts the bits that arrive wrong. Lab BERTs are expensive. PEMU's
+link and counts the bits that arrive wrong. Lab BERTs are expensive. Chronium's
 takes 17 instructions.
 
-**What it does.** PEMU's BERT checks every bit of a standard PRBS-7
+**What it does.** Chronium's BERT checks every bit of a standard PRBS-7
 (x^7 + x^6 + 1, the PRBS7 of OIF-CEI test patterns and common transceiver
 pattern checkers) or ITU-T O.150 PRBS-15, at up to 4.5 Mbit/s, and reports
 the exact position of each error.
 
 - `prbs_tx` (3 instructions) uses the CRC unit as the pattern generator.
-  Each bit takes exactly 11 ticks, with no branch, so data cannot move an
-  edge.
+  Each bit takes exactly 11 ticks, with no branch, so every possible edge
+  instant is fixed by the program.
 - `bert_rx` (14 instructions) needs **no setup and no shared seed**. A PRBS
   obeys a recurrence (for PRBS-7, each bit is the XOR of the bits 6 and 7
   before it). The checker uses the CRC unit to compute that recurrence on
@@ -244,7 +262,7 @@ cd sw && python3 -m pemu.more bert
 ```
 
 **Limits.** There is no clock recovery: the bit phase is set once, at the
-first edge. The far end must share PEMU's clock or be within a few tens of
+first edge. The far end must share Chronium's clock or be within a few tens of
 ppm (at 100 ppm the first slip comes after about 5,500 bits; each is
 reported and the checker re-locks). It tolerates about ±0.2 bit of edge
 jitter. The fastest rate is 11 ticks a bit (4.545 Mbit/s at 50 MHz).
@@ -252,7 +270,7 @@ jitter. The fastest rate is 11 ticks a bit (4.545 Mbit/s at 50 MHz).
 ## 3. What is this wire?
 
 Connect an unknown signal to `ui_in[1]` (and a second wire to `ui_in[2]`
-for a two-wire bus). PEMU records it edge by edge with `record`, and the
+for a two-wire bus). Chronium records it edge by edge with `record`, and the
 host:
 
 1. **names the protocol.** One fitter per protocol tries to explain the
@@ -266,50 +284,133 @@ host:
 2. **loads the matching decoder** into engine 0, configured from the
    measured timing, and decodes the live traffic that follows. Where no
    on-chip decoder fits, the host decodes a fresh recording itself.
-3. **exports a VCD file** for PulseView or GTKWave, so PEMU also works as a
-   small logic analyser.
+3. **exports a VCD file** for PulseView or GTKWave (see
+   [Opening a run in PulseView](verification-details.md#opening-a-run-in-pulseview-swpemuexport_pulseviewpy)).
 
-**17 protocols:** UART (7 or 8 data bits, with or without parity), DMX512,
-S.BUS, NEC infrared, SENT, IrDA, DShot, WS2812, PWM, 1-Wire,
-Manchester (Ethernet-style preamble), I2C, SPI modes 0-3, PRBS, LIN, PS/2
-and Wiegand. A new 7-instruction program, `pulse_bits`, decodes the
-pulse-width codes (DShot, WS2812).
+**18 protocols, and "a clock":** UART (5 to 9 data bits, with or
+without parity), DMX512, S.BUS, NEC and Sony SIRC infrared, SENT, IrDA,
+DShot, WS2812, PWM, 1-Wire, Manchester (and its Ethernet-style framing),
+I2C, SPI modes 0-3, PRBS, LIN, PS/2 and Wiegand; a wire that is just a
+clock (an SPI or I2C clock alone, a square wave) is named as one. An IR
+LED's drive recorded directly (bursts of a 36-40 kHz carrier) is
+demodulated and its envelope classified. A new 7-instruction program,
+`pulse_bits`, decodes the pulse-width codes (DShot, WS2812).
 
-**Results.** Seeds and trial counts were declared in
-[`test_autodetect.py`](../sw/tests/test_autodetect.py) before the run;
-about 3,000 trials, simulation only.
+**Results in simulation.** Seeds and trial counts were declared in
+[`test_autodetect.py`](../sw/tests/test_autodetect.py) before the first
+run; about 3,000 trials.
 
-| Signals | Result |
-|---|---|
-| Clean signals, 17 protocols | **100%** named and decoded |
-| With per-edge jitter and one glitch | **98.6%** named; 87.8% also decoded live on the chip |
-| Signals it does not support (random NRZ, CAN, USB low speed, Sony SIRC, RC-5, noise, 9-bit UART...) | **99.4%** correctly "unknown" (or the generic class, e.g. RC-5 as Manchester) |
+| Signals | First run | After the real-capture round |
+|---|---|---|
+| Clean signals, 17 protocols (classifier only / end to end on the chip model) | **100%** / 100% | 99.2% / 100% |
+| With per-edge jitter and one glitch (classifier only / end to end) | **98.6%** / 87.8% | 97.7% / 85.6% |
+| Signals it does not support, or only generically (random NRZ, CAN, USB low speed, RC-5, noise...) | **99.4%** right | 99.2% |
+
+The drop after the real-capture round is mostly one tie: 12 of 100
+simulated 1-Wire recordings now come out as DMX512 (both explain every
+edge; DMX now wins ties, which real DMX captures needed). It was left as
+it is because the real-capture TEST split had already been run.
 
 Genuine look-alikes are flagged as ambiguous rather than guessed: an NEC
 infrared frame is also a valid UART signal. sigrok's own decoders, run on
 the exported VCD files with the *detected* parameters, read the same data
-(UART, I2C, NEC).
+(UART, I2C, NEC). The 17 end-to-end scenarios (record, classify, load the
+decoder, decode live) pass on the model and on the RTL.
 
-The 17 end-to-end scenarios (record, classify, load the decoder, decode
-live) pass on the model and on the RTL.
+**Results on real captures.** Simulation flatters: the signals there are
+clean, start idle and are sampled finely. On real logic-analyser captures
+it does much worse. These are public [sigrok-dumps](https://github.com/sigrokproject/sigrok-dumps)
+files, turned into the recordings `record` would make (the neural-net
+classifier's windows: CLKDIV chosen so that at most 1 interval in 32
+wraps, 1,022 runs a window), split into VAL and TEST by directory
+([`realcaptures.py`](../sw/pemu/realcaptures.py)). All changes were
+tuned on VAL only; the TEST metrics were declared before the change, and
+TEST was run once at the end, for the code before and after. "Family" is
+the coarse class (NRZ serial, Manchester, pulse codes, pulse-width bits,
+1-Wire, periodic, two-wire bus); a "clock" row is the clock wire of a bus
+on its own, whose right answer is "periodic".
+
+| TEST (362 windows) | Before | After |
+|---|---:|---:|
+| NRZ serial (89: UART, DMX512, LIN, CAN, USB...) | 65.2% | 65.2% |
+| Manchester (3) | 33.3% | 33.3% |
+| Pulse codes (24: NEC, SIRC, SENT, IrDA, Wiegand) | 8.3% | 8.3% |
+| Pulse-width bits (24: WS2812) | 0% | 8.3% |
+| 1-Wire (4) | 0% | **100%** |
+| Periodic (116, mostly a bus clock alone) | 12.9% | 27.6% |
+| Two-wire bus (102: I2C, SPI, PS/2) | 8.8% | **66.7%** (I2C 59/74) |
+| **Overall** | **23.5%** | **46.1%** |
+| Per-family mean | 18.4% | 44.2% |
+| Answered (not "unknown") | 39.8%, right 59.0% | 63.8%, right **72.3%** |
+| Confident (not unknown, not ambiguous) | 19.3%, right 62.9% | 37.8%, right 76.6% |
+| No line code at all (parallel-bus lines etc., 50), answered "unknown" | 78.0% | **64.0%** (worse) |
+| Fitter crashes (`fit_spi`) | 14 windows | 0 |
+
+VAL (143 windows, the split the changes were tuned on): 29.4% before,
+58.0% after. What changed: a fitter no longer requires the recording to
+start idle (real captures often trigger in the middle of a frame), I2C
+takes same-sample edges in I2C's own order, SPI tolerates two samples per
+half clock, a clock answer, the UART bit time is not doubled when one-bit
+runs are rare, 1-Wire accepts read slots, DMX is not discounted for
+all-zero channels, 5-, 6- and 9-bit UART, Sony SIRC, carrier
+demodulation (repairing gaps that wrapped at 16 bits), a CLKDIV advice
+note when intervals approach the 16-bit limit, and the fit_spi crash.
+
+What still fails on TEST (195 windows): protocols it has no rule for
+(104: a bus clock alone that is not regular enough, CAN, USB low speed,
+RC-6, Wiegand on one wire); captures sampled too coarsely to time the
+edges (29: WS2812 at 4-6 MHz, I2C and SPI at 1-3 samples a half clock);
+intervals that wrapped at 16 bits (16); recordings that still do not
+start where a fitter can (15); IR captures of the LED drive it could not
+demodulate (12); constant data that is just a periodic wave (6); too short
+(3); and 10 that are supported and well sampled but still not accepted.
+It also says something about 36% of non-protocol wires (14 points worse
+than before: more of them now look like a clock or a UART). NEC infrared
+went from 1 to 0 of 15, and 2 UART windows were lost.
 
 ```bash
 cd sw
 python3 -m pemu.autodetect uart --vcd uart.vcd   # one random signal, on the model
 python3 -m pemu.more autodetect                  # the 17 scenarios
-python3 tests/test_autodetect.py                 # the declared study
+python3 tests/test_autodetect.py                 # the declared simulated study
+python3 -m pemu.realcaptures SIGROK_DUMPS VAL    # real captures (data not in the repo)
 ```
 
 **Limits.**
 
-- The caller chooses CLKDIV; the host does not search for it.
+- The caller chooses CLKDIV; the host only advises a larger one when
+  intervals approach the 16-bit limit (a gap of 65,536 ticks or more wraps
+  and reads as a short one).
 - One recording holds 127 edges (63 per wire for two wires), so a long
   frame may not fit whole.
-- Edges closer than 6 ticks are lost, so 10 Mbit/s Ethernet and USB full
-  speed cannot be recorded.
-- CAN and USB are not recognised (they come out "unknown").
-- The impairments tested are jitter and one glitch, not noise, ringing or
-  a drifting clock. It has never been tried on a real wire.
+- Edges closer than 6 ticks are lost, so 10 Mbit/s Ethernet, USB full
+  speed and coarse captures of fast buses cannot be recorded.
+- CAN, USB, RC-6 and S/PDIF are not recognised.
+- On real captures it is right about half the time and answers about two
+  thirds of the time; when it answers it is right 72% of the time. It has
+  not yet been tried on a live wire with the chip.
+
+**v5: the on-chip neural recogniser.** On v5 a small neural recogniser
+runs on the chip as engine firmware on the shared multiply-accumulate
+unit, bit-exact with its reference on all 80 test vectors. Round 3
+(`sw/pemu/nn/ROUND3.md`, gates declared beforehand) was right 98.3% of the
+time when it answered, on 71% of 162 fresh real wires, but failed its
+simulated-accuracy gate (89.7% against 95%). The first shipped network,
+round 6's `r6_ft`, failed its sealed test on unseen captures (12 Dec,
+`sw/pemu/nn/ROUND8-FRESH4.md`). Round 9 (`sw/pemu/nn/ROUND9.md`, rule
+pushed before training) replaced it with network N1 and a vote that also
+accepts a single clean window. Cross-validated on 1,366 real wires, N1 is
+right 97% of the time when it answers, names 28% of wires right and
+refuses 92% of junk wires. No sealed test is left, so these figures are
+optimistic: expect a fresh test to come in lower.
+
+![How the chip recognises a wire: a window of up to 128 runs, 83 features, an integer network with 83 inputs, 16 hidden and 7 outputs, then a vote over up to 5 windows; the answer is a class or not sure. Cross-validated on 1,366 real wires: 97 percent of its answers right, 28 percent of wires named right, 92 percent of junk wires refused. The first version's sealed test: 6 right of 11 answers.](figures/v5-recogniser.svg)
+
+*How the chip recognises a wire. The network has 83 inputs, 16 hidden and 7 outputs; the vote answers when every answering window of up to 5 names the same class and either two or more windows answer, or exactly one answers and none says not sure. The numbers are grouped 5-fold cross-validation ([result](../sw/pemu/nn/round9_result.json)) on data earlier rounds partly looked at.* *The first version, `r6_ft`, had a sealed test (12 Dec, [rule published first](https://github.com/jeddfadhley/protocol-emulator-asic/blob/7fc05bb4/sw/pemu/nn/ROUND8-FRESH4.md)): on 69 unseen real wires it answered 11 and got 6 right, and failed the declared targets. [Every wire](../sw/pemu/nn/round8_fresh4_result.json)*
+
+![The recogniser as three programs, one per engine, using 477, 494 and 464 of 512 instruction words, sharing one multiply-accumulate unit.](figures/v5-recogniser-split.svg)
+
+*The recogniser is three programs, one per engine, passing the shared MAC along with flags.*
 
 ## How these were checked
 
@@ -319,6 +420,7 @@ python3 tests/test_autodetect.py                 # the declared study
 | Scenarios, RTL over the real SPI pins | 14 / 14 | 17 / 17 | 5 / 5 |
 | Timed gate-level, 3 corners | 11 / 11 (the 3 longest runs: RTL only) | 17 / 17 | 5 / 5 |
 | Larger study (model and direct simulation) | 50,000-bit run | ~3,000 declared trials | `xray_study.py`, figures above |
+| Real captures (public logic-analyser files) | - | 362 TEST windows, run once: 46.1% | - |
 | Third-party decoder | - | sigrok on exported VCDs | sigrok's UART decoder predicted cell by cell |
 
 Each instrument was also reviewed by a separate, sceptical AI reviewer

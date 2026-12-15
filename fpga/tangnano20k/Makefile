@@ -11,6 +11,9 @@
 #   pip install yowasp-yosys yowasp-nextpnr-himbaechel-gowin apycula
 #   make YOSYS=yowasp-yosys NEXTPNR=yowasp-nextpnr-himbaechel-gowin
 #
+# v5: the 50.14 MHz build no longer meets timing (nextpnr estimates about
+# 48.5 MHz), so CI (fpga-ports.yaml) builds NO_PLL=1, PEMU at 27 MHz. The
+# notes below are from v4.
 # nextpnr fails the build if its timing estimate misses the PLL's 50.14 MHz.
 # The margin is small and depends on the placement seed: locally (Yosys 0.69,
 # nextpnr 0.11) seed 2 gave 53.0 MHz, seed 3 51.5 MHz and seed 1 49.3 MHz
@@ -34,7 +37,7 @@ SRC_DIR := ../../src
 RTL_DIR := ../rtl
 SOURCES := $(PROJECT).v \
            $(RTL_DIR)/pemu_fpga_top.v $(RTL_DIR)/uart_spi_bridge.v \
-           $(addprefix $(SRC_DIR)/,project.v pe_spi.v pe_core.v pe_engine.v pe_fifo.v pe_dma.v pe_sram.v)
+           $(addprefix $(SRC_DIR)/,project.v pe_spi.v pe_core.v pe_engine.v pe_fifo.v pe_dma.v pe_mac.v pe_line.v pe_sram.v)
 CST     := tangnano20k.cst
 
 .DELETE_ON_ERROR:

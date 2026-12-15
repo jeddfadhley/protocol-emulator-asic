@@ -63,3 +63,29 @@ Counts (metadata; files / wires; a pair = one BUS wire + its clock):
 
 Hash: z80, hd44780, mcs48 -> SEL5; graycode -> TRAIN. SEL5 holds 5 negative sources of >= 5 wires (no source added). Wires a capture actually yields (>= 16 runs, chip windows at N_MIN 48; read after this table was fixed, before training): SEL5 175 scored wires + 154 negative wires (z80 58, gpib 41, hd44780 33, stepper_motor 15, ctl:spi 7): still 5 sources of >= 5. TRAIN-REAL: 4,124 chip windows (sigrok 2,375 labelled + 224 negative: ctl:spi 88, graycode 124, ctl:nfc 12; caliper, ctl:uart, ctl:i2c, ctl:sle44xx give no complete window; VEVOR 29; IRDB 1,496), 18,209 with every IRDB entry.
 Seen before: six SEL5 negative files (gpib hp1631d / hp33120a, stepper_motor grbl_cnc 1 / 3; z80 kc85 x2, unreadable then) were in round-3 TRAIN-REAL, which vl48_len and weights128 trained on; round-4 VAL4's caliper negatives are now TRAIN, so VAL4's negatives score says nothing for the round-5 models. Both favour the incumbent / are stated, not fixed.
+
+## Results (2026-12-05; declarations in a06e3ae, counts and code in 2794577, both before any of these)
+
+Training on GitHub (nn-search run 47568203815, 3 shards, all green: r5_neg 206 s, r5_ft 72 s, r5_irall 194 s of training). Generated: 2,151,327 windows, NEG3 + NEG5 = 25.0%. Real: 4,124 windows (18,209 with every IRDB entry), negatives repeated to 30.0% of the real mass (111,401 / 513,837 rows after repeats). TRAIN-REAL in CI matched the local build (counts identical).
+
+SEL5 at N_MIN 48 (w128_min32: 32): 175 scored wires + 154 negative wires (z80 58, gpib 41, hd44780 33, stepper_motor 15, ctl:spi 7). Thresholds chosen on SEL5 per row (t, t_short >= 8); old VAL, VAL4 and IRDB-VAL at the same thresholds, reported only.
+
+| model | t / t_short | **SEL5 AwA / cov / neg** | neg per source: z80 / gpib / hd44780 / stepper / ctl:spi | old VAL AwA / cov / neg | VAL4 AwA / cov / neg | IRDB-VAL AwA / cov | sim 128: all / trained / held-out |
+|---|---|---|---|---|---|---|---|
+| vl48_len (incumbent) | 48 / 8 | .965 / .491 / .81 | 38/58 .66, 39/41, 28/33, 13/15, 7/7 | 1.00 / .396 / .90 | 1.00 / .306 / 1.00 | .992 / .716 | .926 / .950 / .847 |
+| w128_min32 (N_MIN 32) | 16 / 24 | .989 / .509 / .81 | 35/58 .60, 40/41, 30/33, 12/15, 7/7 | .983 / .584 / .90 | 1.00 / .306 / .80 | .994 / .737 | .917 / .959 / .781 |
+| r5_neg | 24 / 8 | .980 / .577 / .81 | 42/58 .72, 37/41, 28/33, 11/15, 7/7 | 1.00 / .455 / .74 | 1.00 / .286 / 1.00 | .988 / .688 | .905 / .928 / .827 |
+| r5_ft | 48 / 12 | .963 / .463 / .86 | 44/58 .76, 38/41, 32/33, 11/15, 7/7 | .974 / .376 / .84 | 1.00 / .286 / 1.00 | .998 / .681 | .899 / .921 / .828 |
+| **r5_irall (winner)** | **32 / 8** | **.981 / .611 / .85** | 43/58 .74, 39/41, 29/33, 13/15, 7/7 | 1.00 / .416 / .84 | 1.00 / .306 / 1.00 | .992 / .726 | .865 / .897 / .761 |
+
+Every row meets the SEL5 constraints (AwA >= .95, pooled negatives >= .80, every source >= .60); z80 is the weakest source throughout. Winner by the declared rule: **r5_irall** (t 32, t_short 8), SEL5 coverage .611 against the incumbent's .491 at its own SEL5 thresholds (+.120 >= .03). Per family (n, answered, correct): NRZ (96, 69, 67), BUS (29, 14, 14), PERIODIC (29, 14, 14), MANCH (10, 2, 2), ONEWIRE (9, 7, 7), PULSE (1, 1, 1), PWMBIT (1, 0, 0).
+
+Generators (sim, argmax right; NEG5 right = UNKNOWN): vl48_len / r5_irall: gpio_toggle 1.00 / 1.00, parallel_bit .45 / .70, bounce_burst .23 / .61, random_burst .90 / .95, keyscan .07 / .62, held-out quadrature .22 / .71, held-out threshold_chatter .94 / .93, servo .96 / .98, pwm_sweep .85 / .89.
+
+Sim errors (of 12,000 windows): vl48_len 888 (sirc 339 held-out, clock_burst 101, square 90, dshot 43 held-out); r5_irall 1,615 (sirc 388 held-out, square 257, dshot 162 held-out, clock_burst 113, pwm_fixed 92). The sim gate (>= .95) is missed by every model, as expected; the winner is the worst of the five on sim (.865) - the price of the IRDB flood and negative weighting the SEL5 rule does not see. Stated plainly:
+- SEL5 coverage rose (.491 -> .611) with negatives held across all five sources, but coverage is still far below the .70 gate on this harder set (old VAL files + RESERVE).
+- The IRDB-flood explanation is not supported: r5_irall (every IRDB entry) has the best SEL5 coverage, not the worst; it costs simulation instead (.865 vs .905 for r5_neg).
+- old VAL negatives fall for r5_neg (.74); the winner keeps .84.
+- VAL4 negatives (caliper) are TRAIN for the round-5 models, so VAL4's 1.00 says nothing for them.
+
+**Artefacts: changed** (layout 2, 83-16-7, N_MIN 48): recogniser.hex/.bin/.json, recogniser_vectors.json and weights_varlen.json now hold r5_irall with t 32 / t_short 8; the previous vl48_len weights are kept as weights_vl48_len.json. tests/test_nn.py passes (19). Full table: build/nn/round5/round5.json; rerun: `python3 -m pemu.nn.round5 eval DUMPS IRDB VEVOR --weights DIR`. The final run (R3_FINAL=1, R4_FINAL=1 on r5_irall) is a separate step, by 13 Dec.

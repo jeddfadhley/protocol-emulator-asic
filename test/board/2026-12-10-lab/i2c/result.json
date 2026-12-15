@@ -1,0 +1,21 @@
+{
+ "step": "i2c",
+ "parts": {
+  "-": {
+   "verdict": "PASS",
+   "started": "2026-12-10 15:06:09",
+   "ended": "2026-12-10 15:06:25",
+   "mode": "board",
+   "commands": [
+    {
+     "cmd": "cd sw && python3 -m pemu.i2c_xiao board --xiao /dev/cu.usbmodem1101 --out i2c/evidence --bit lab-artifacts/bit-48342849115/pemu_basys3.bit",
+     "commit": "556f800ea5b32c3f3bb775c571aa2164a935f584",
+     "time": "15:06:10"
+    }
+   ],
+   "results": {
+    "go": 1
+   }
+  }
+ }
+}

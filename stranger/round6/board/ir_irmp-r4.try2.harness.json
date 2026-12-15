@@ -1,0 +1,11 @@
+{
+ "name": "ir_irmp-r4",
+ "capture_kind": "stream",
+ "rate": 5000000.0,
+ "samples": 25328420,
+ "recorded_by": "post-hoc, by hand (the runner did not write it); ROUND6-BOARD-RESULTS.md deviations",
+ "try": 2,
+ "harness_fault": "runner raised FileExistsError (try 1's witness folder ir_irmp-r4/ was not empty) after the scenario ran and the capture was saved (round6-run-irmp-try2.log, 19:53:13); the runner labelled this run try 1",
+ "listed_cause": false,
+ "evidence": "ir_irmp-r4.try2/captures/raw/ir_irmp-r4.sr (moved from .ir_irmp-r4.try1.raw.sr), SHA-256 47f5114fc1d591b7b02bf52431c364d8bb0a6c49dc282abdddcce97eb6e20531"
+}

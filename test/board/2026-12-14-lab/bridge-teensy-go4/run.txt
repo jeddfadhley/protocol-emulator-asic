@@ -1,0 +1,3 @@
+cd sw
+git checkout d403b1cf96a45a664a97e5f5aaec5c89d6641feb
+python3 -m pemu.can_uart_bridge --seconds 0.3 --bit pemu_basys3.bit --peer-fw-sha a1691255f3eb0c3a6c95da58d98c3e9951d6c2d55bd83bf1a4bd03b107f48da7 --note run A readback; peer Teensy 4.0 FlexCAN can2_write_go4 (written for this row; 'g' sent at 'bridge running' by bridge_go.py); bus logic-level diode bus, 1N5819, 4.7 kOhm pull-up; HEAD d403b1cf; run by Claude --out test/board/2026-12-14-lab/bridge-teensy-go4

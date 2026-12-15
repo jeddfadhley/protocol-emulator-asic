@@ -1,0 +1,111 @@
+== lab reflex none: B: reflex delay band under host traffic  (plan: 7. B: reflex delay band)
+   this part: no host traffic
+PROBE:
+  - Lab generator into JC3 (input pin 11): 1 kHz square, High-Z, 0 to 3.3 V. CHECK IT ON THE SCOPE BEFORE CONNECTING. Its clock is independent of the Basys, so its edges fall at every phase.
+  - CH1 on JC3, CH2 on JB2 (Chronium pin 9); grounds on JC5 / JB5.
+SCOPE:
+  - Trigger CH1 falling, 10 ns/div, trigger point at the left (or delay +40 ns), infinite persistence.
+  - Measure the delay CH1 falling -> CH2 rising with statistics (and a histogram if offered), at least 1,000 events per mode. Clear statistics between modes.
+  - Acquisition Sample, never Average or Hi-Res (those hide the spread).
+EXPECT:
+  - A band 20 ns wide: 60-80 ns from the chip plus a fixed board delay of about 12 ns (board-probe.md), evenly filled.
+  - none and hammer: the same band. imem: the same band plus rare outliers exactly one clock (20 ns) later: each engine-0 program write in the two clocks after the sampling edge moves that one edge (reflexbench.py, formal/lat_reflex.v).
+PASS IF:
+  - Band 20 ns +- 1 ns wide, evenly filled, the same in none and hammer; imem adds only +20 ns outliers. Record per mode: `lab record reflex none_min=.. none_max=.. none_mean=.. none_count=..`.
+SAVE (USB stick), exact names:
+  - lab-20261210-B1-reflex-none.png  and  lab-20261210-B1-reflex-none.csv   (delay band, no traffic; CSV = one single acquisition)
+
+--- 2026-12-10 14:36:03  BOARD  lab-kit d95bbdb6aeda
+reflex running: IN pin 11 (Basys 3 JC3), OUT pin 9 (JB2), CLKDIV 0; engine 1 toggles pin 10 (JB3)
+host traffic: mode none, seed 1, 900 s
+done: 0 rounds of 'none' traffic in 900 s; the reflex program keeps running
+  result none_rounds = 0
+
+>>> OWNER: save on the scope now (PNG screenshot + CSV of ONE acquisition):
+>>>   lab-20261210-B1-reflex-none.png
+>>>   lab-20261210-B1-reflex-none.csv      (delay band, no traffic)
+>>> Then Claude runs:  python3 -m pemu.lab import reflex /Volumes/<stick>
+>>> Type the scope's numbers in with:  python3 -m pemu.lab record reflex key=value ... verdict=PASS|FAIL
+=== lab reflex none: RAN   (host side ran; the scope reading decides: `lab record`)
+    files: reflex
+== lab reflex hammer: B: reflex delay band under host traffic  (plan: 7. B: reflex delay band)
+   this part: everything the theorem allows
+PROBE:
+  - Lab generator into JC3 (input pin 11): 1 kHz square, High-Z, 0 to 3.3 V. CHECK IT ON THE SCOPE BEFORE CONNECTING. Its clock is independent of the Basys, so its edges fall at every phase.
+  - CH1 on JC3, CH2 on JB2 (Chronium pin 9); grounds on JC5 / JB5.
+SCOPE:
+  - Trigger CH1 falling, 10 ns/div, trigger point at the left (or delay +40 ns), infinite persistence.
+  - Measure the delay CH1 falling -> CH2 rising with statistics (and a histogram if offered), at least 1,000 events per mode. Clear statistics between modes.
+  - Acquisition Sample, never Average or Hi-Res (those hide the spread).
+EXPECT:
+  - A band 20 ns wide: 60-80 ns from the chip plus a fixed board delay of about 12 ns (board-probe.md), evenly filled.
+  - none and hammer: the same band. imem: the same band plus rare outliers exactly one clock (20 ns) later: each engine-0 program write in the two clocks after the sampling edge moves that one edge (reflexbench.py, formal/lat_reflex.v).
+PASS IF:
+  - Band 20 ns +- 1 ns wide, evenly filled, the same in none and hammer; imem adds only +20 ns outliers. Record per mode: `lab record reflex none_min=.. none_max=.. none_mean=.. none_count=..`.
+SAVE (USB stick), exact names:
+  - lab-20261210-B2-reflex-hammer.png  and  lab-20261210-B2-reflex-hammer.csv   (delay band, hammer traffic; CSV = one single acquisition)
+
+--- 2026-12-10 14:57:49  BOARD  lab-kit d95bbdb6aeda
+reflex running: IN pin 11 (Basys 3 JC3), OUT pin 9 (JB2), CLKDIV 0; engine 1 toggles pin 10 (JB3)
+host traffic: mode hammer, seed 1, 900 s
+  50 rounds of 'hammer' traffic
+  100 rounds of 'hammer' traffic
+  150 rounds of 'hammer' traffic
+  200 rounds of 'hammer' traffic
+  250 rounds of 'hammer' traffic
+  300 rounds of 'hammer' traffic
+  350 rounds of 'hammer' traffic
+  400 rounds of 'hammer' traffic
+  450 rounds of 'hammer' traffic
+  500 rounds of 'hammer' traffic
+  550 rounds of 'hammer' traffic
+  600 rounds of 'hammer' traffic
+  650 rounds of 'hammer' traffic
+  700 rounds of 'hammer' traffic
+  750 rounds of 'hammer' traffic
+  800 rounds of 'hammer' traffic
+  850 rounds of 'hammer' traffic
+  900 rounds of 'hammer' traffic
+  950 rounds of 'hammer' traffic
+  1000 rounds of 'hammer' traffic
+  1050 rounds of 'hammer' traffic
+  1100 rounds of 'hammer' traffic
+  1150 rounds of 'hammer' traffic
+== lab reflex imem: B: reflex delay band under host traffic  (plan: 7. B: reflex delay band)
+   this part: hammer plus writes to engine 0's own program memory
+PROBE:
+  - Lab generator into JC3 (input pin 11): 1 kHz square, High-Z, 0 to 3.3 V. CHECK IT ON THE SCOPE BEFORE CONNECTING. Its clock is independent of the Basys, so its edges fall at every phase.
+  - CH1 on JC3, CH2 on JB2 (Chronium pin 9); grounds on JC5 / JB5.
+SCOPE:
+  - Trigger CH1 falling, 10 ns/div, trigger point at the left (or delay +40 ns), infinite persistence.
+  - Measure the delay CH1 falling -> CH2 rising with statistics (and a histogram if offered), at least 1,000 events per mode. Clear statistics between modes.
+  - Acquisition Sample, never Average or Hi-Res (those hide the spread).
+EXPECT:
+  - A band 20 ns wide: 60-80 ns from the chip plus a fixed board delay of about 12 ns (board-probe.md), evenly filled.
+  - none and hammer: the same band. imem: the same band plus rare outliers exactly one clock (20 ns) later: each engine-0 program write in the two clocks after the sampling edge moves that one edge (reflexbench.py, formal/lat_reflex.v).
+PASS IF:
+  - Band 20 ns +- 1 ns wide, evenly filled, the same in none and hammer; imem adds only +20 ns outliers. Record per mode: `lab record reflex none_min=.. none_max=.. none_mean=.. none_count=..`.
+SAVE (USB stick), exact names:
+  - lab-20261210-B3-reflex-imem.png  and  lab-20261210-B3-reflex-imem.csv   (delay band, imem traffic; CSV = one single acquisition)
+
+--- 2026-12-10 14:59:12  BOARD  lab-kit d95bbdb6aeda
+reflex running: IN pin 11 (Basys 3 JC3), OUT pin 9 (JB2), CLKDIV 0; engine 1 toggles pin 10 (JB3)
+host traffic: mode imem, seed 1, 900 s
+  50 rounds of 'imem' traffic
+  100 rounds of 'imem' traffic
+  150 rounds of 'imem' traffic
+  200 rounds of 'imem' traffic
+  250 rounds of 'imem' traffic
+  300 rounds of 'imem' traffic
+  350 rounds of 'imem' traffic
+  400 rounds of 'imem' traffic
+  450 rounds of 'imem' traffic
+  500 rounds of 'imem' traffic
+  550 rounds of 'imem' traffic
+  600 rounds of 'imem' traffic
+  650 rounds of 'imem' traffic
+  700 rounds of 'imem' traffic
+  750 rounds of 'imem' traffic
+  800 rounds of 'imem' traffic
+  850 rounds of 'imem' traffic
+  900 rounds of 'imem' traffic

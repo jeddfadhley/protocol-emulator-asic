@@ -7,7 +7,8 @@ hardware.
 
 from dataclasses import dataclass
 
-from .model import (A_BANK, A_CTRL, A_CTRL2, A_IMEM_PAGE, A_IMEM_SEL, IMEM_WORDS, R_CLKDIV, R_CRC, R_CRCPOLY,
+from .model import (A_BANK, A_CTRL, A_CTRL2, A_DMA0_ADDR, A_DMA0_COUNT, A_DMA1_ADDR, A_DMA1_COUNT,
+                    A_FLAG_CLR, A_IMEM_PAGE, A_IMEM_SEL, A_MAC_CTRL, A_PIN_OE, A_PIN_OUT, IMEM_WORDS, R_CLKDIV, R_CRC, R_CRCPOLY,
                     R_PINCFG, R_PINMAP, R_PROG, R_SHIFT, R_TIMEOUT, R_TRAP, R_X, R_Y, bank_of, engine_base)
 
 
@@ -32,6 +33,10 @@ class EngineConfig:
     crc_out: bool = False
     crc_poly: int = 0
     crc_init: int = 0
+    crc32: bool = False      # v5 S2: SHIFT.CRC32, the 32-bit CRC {CRC, CRC_X}
+    crc_fcs: bool = False    # v5 S2: SHIFT.CRC_FCS, source CRC reads bitrev16(~CRC)
+    crc_poly_x: int = 0      # v5 S2: CRCPOLY_X, CRC_X (extension registers 7, 8)
+    crc_init_x: int = 0
     timeout: int = 0xFFFF
     x: int = 0
     y: int = 0
@@ -49,7 +54,7 @@ class EngineConfig:
         return (int(self.in_right) | int(self.out_right) << 1 | int(self.autopush) << 2
                 | int(self.autopull) << 3 | (self.push_thresh & 15) << 4
                 | (self.pull_thresh & 15) << 8 | int(self.crc_in) << 12
-                | int(self.crc_out) << 13)
+                | int(self.crc_out) << 13 | int(self.crc32) << 14 | int(self.crc_fcs) << 15)
 
 
 def load_writes(engine, program, origin=0):
@@ -104,7 +109,15 @@ def _config_writes(engine, program, origin, cfg):
         (b + R_CRC, cfg.crc_init),
         (b + R_X, cfg.x),
         (b + R_Y, cfg.y),
-    ]
+    ] + (ext_writes(engine, {R_CRCPOLY: cfg.crc_poly_x, R_CRC: cfg.crc_init_x})
+         if cfg.crc32 or cfg.crc_poly_x or cfg.crc_init_x else [])
+
+
+def ext_writes(engine, regs):
+    """v5: writes to an engine's extension registers ({offset: value}):
+    BANK.EXT on (with BANK.ENG for engines 2/3), the writes, BANK back to 0."""
+    b = engine_base(engine)
+    return [(A_BANK, 2 | bank_of(engine))] + [(b + off, v) for off, v in regs.items()] + [(A_BANK, 0)]
 
 
 def ctrl(enable=0, loopback=False, restart=0, step=0, flush=0):
@@ -124,10 +137,33 @@ def ctrl2(enable=0, restart=0, step=0, flush=0):
 
 def start_writes(mask, loopback=False):
     """Enable and restart the engines in `mask` (and disable engines 0/1
-    outside it), all on the same clock. Engine 2 is enabled (and restarted)
-    first through CTRL2, then the CTRL write restarts every engine together."""
-    pre = [(A_CTRL2, ctrl2(enable=mask, restart=mask))] if mask >> 2 else []
-    return pre + [(A_CTRL, ctrl(enable=mask, loopback=loopback, restart=mask))]
+    outside it). The CTRL write restarts every engine in the mask on the same
+    clock (CTRL[10] for engine 2) and enables engines 0/1; engine 2 is then
+    enabled through CTRL2 by the next write, from its clean restarted state.
+    (Enabling engine 2 first would let it run, and take FIFO words, until the
+    restart.) For a start on the very same clock, enable engine 2 with its
+    program waiting (e.g. on a flag) and restart all through CTRL."""
+    post = [(A_CTRL2, ctrl2(enable=mask))] if mask >> 2 else []
+    return [(A_CTRL, ctrl(enable=mask, loopback=loopback, restart=mask))] + post
+
+
+def reset_writes(pin_out=0):
+    """The state a new program must not inherit, cleared before it is loaded
+    (switching programs on a running chip): BANK 0; every engine stopped;
+    the MAC stopped; all three DMA channels stopped (COUNT 0); the FIFOs
+    flushed once the DMA can no longer refill them; FLAGS cleared; the uio
+    drivers off (PIN_OE 0); and PIN_OUT set to the new program's idle levels
+    `pin_out` while every output is still released, so a later PIN_OE (in the
+    program's own writes) turns its drivers on at those levels.
+    sw/ttboard/chronium.py's reset_state makes the same writes."""
+    return [
+        (A_BANK, 0),
+        (A_CTRL, 0), (A_CTRL2, 0), (A_MAC_CTRL, 0),
+        (A_DMA0_ADDR, 0), (A_DMA0_COUNT, 0), (A_DMA1_ADDR, 0), (A_DMA1_COUNT, 0),
+        (A_BANK, 1), (A_DMA0_ADDR, 0), (A_DMA0_COUNT, 0), (A_BANK, 0),   # channel 2
+        (A_CTRL, ctrl(flush=3)), (A_CTRL2, ctrl2(flush=4)),
+        (A_FLAG_CLR, 0xFF), (A_PIN_OE, 0), (A_PIN_OUT, pin_out & 0xFFFF),
+    ]
 
 
 def setup_writes(engine, program, origin, cfg):

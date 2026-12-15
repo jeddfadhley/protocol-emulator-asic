@@ -1,0 +1,174 @@
+{
+ "protocol": "z80",
+ "round": "round3",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uio1 inverted on clocks 4241-4329 (around the uio3 edges at 4270 and 4300)",
+   "standin": {
+    "verdict": "PASS",
+    "texts": 60,
+    "expected": 60,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 60,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uio1 edge at clock 5596 moved 25 clocks later (past the next two uio3 edges)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 60,
+    "expected": 60,
+    "same_texts": false,
+    "warnings": 1,
+    "first_diff": 34
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 60,
+    "warnings": 1,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uio3 held at 1 from clock 5662 to the end (228 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 34,
+    "expected": 60,
+    "same_texts": false,
+    "warnings": 1,
+    "first_diff": 34
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 34,
+    "warnings": 1,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "z80_bus.pasm:24 `set pins, 0b10100 [3]`: 0b10100 -> 0b10101",
+   "judge": "z80: FAIL  (13975 clocks, decoder z80)",
+   "seconds": 0.6,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "z80_bus.pasm:42 `set pins, 0b01101 [5]`: 5 -> 6",
+   "judge": "z80: PASS  (13975 clocks, decoder z80)",
+   "seconds": 0.6,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 60,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (706 changes); timing only: largest change of one interval 6 clocks (17% of that interval)",
+    "max_rel": 0.16666666666666666
+   }
+  },
+  {
+   "kind": "const",
+   "what": "z80_bus.pasm:48 `set pins, 0b11111`: 0b11111 -> 0b11110",
+   "judge": "z80: PASS  (13975 clocks, decoder z80)",
+   "seconds": 0.6,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 60,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "identical",
+    "note": "the decoder's wires are identical, clock for clock"
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "z80_bus.pasm:43-44 swapped: `set pins, 0b11111` / `jmp start`",
+   "judge": "z80: PASS  (13975 clocks, decoder z80)",
+   "seconds": 0.6,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 60,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "inside the judged messages",
+    "note": "the sequence of wire values differs from change 699 of 706 (clean) / 705 (changed), first at clock 11,266: inside the judged messages (clean messages span 106-11,266)"
+   }
+  }
+ ],
+ "judge_s": 0.6,
+ "expected": 60,
+ "decoder": "z80",
+ "judge_export_verdict": "PASS",
+ "samples": 13975,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 60,
+   "expected": 60,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 60,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 3.8
+}

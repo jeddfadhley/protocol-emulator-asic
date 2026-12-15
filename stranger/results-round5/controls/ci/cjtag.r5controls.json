@@ -1,0 +1,241 @@
+{
+ "decoder": "cjtag",
+ "protocol": "cjtag-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uio0 inverted on clocks 9439-9452 (around the uo0 edges at 9443 and 9448)",
+   "limits": [
+    "TMSC changes while TCKC is high at sample 9439 (rise 9438): an unintended escape"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 14,
+    "expected": 14,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 11,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 14,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uio0 edge at clock 9824 moved 10 clocks later (past the next two uo0 edges)",
+   "limits": [
+    "TMSC driven low in the TDO bit of OScan1 packet 312 (sample 9828)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 14,
+    "expected": 14,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 14,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 9453 to the end (1829 edges removed or merged)",
+   "limits": [
+    "901 TCKC cycles after the OAC: not whole 3-bit OScan1 packets"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 11,
+    "expected": 14,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 11,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 11,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 7 of 14, value ['ir']: 1 -> 0",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 14,
+    "expected": 14,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 14,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 7 of 14 removed",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 14,
+    "expected": 13,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 14,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "cjtag.pasm:103 `mov osr, x          side 0`: 0 -> 1",
+   "judge": "cjtag-r5: FAIL  (20630 clocks, decoder cjtag)  [scenario raised AssertionError('round 5: TCKC high 20 ns at sample 1138 (min 40 ns); 1820 TCKC cycles after the OAC: not whole 3-bit OScan1 packets; TMS",
+   "seconds": 0.5,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 11,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "cjtag.pasm:134 `nop                 side 0`: 0 -> 1",
+   "judge": "cjtag-r5: PASS  (20630 clocks, decoder cjtag)",
+   "seconds": 0.5,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 14,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "inside the judged messages",
+    "note": "the sequence of wire values differs from change 161 of 4801 (clean) / 4291 (changed), first at clock 823: inside the judged messages (clean messages span 639-18,576)"
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "cjtag.pasm:119 `set pindirs, 0      side 0 [3]`: 0 -> 1",
+   "judge": "cjtag-r5: FAIL  (20630 clocks, decoder cjtag)  [scenario raised AssertionError('round 5: TCKC low 20 ns at sample 542 (min 40 ns); TMSC changes less than 20 ns before rising TCKC at sample 573')]",
+   "seconds": 0.5,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 14,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "cjtag.pasm:54-55 swapped: `mov osr, x          side 0` / `set x, 5            side 0`",
+   "judge": "cjtag-r5: FAIL  (20630 clocks, decoder cjtag)",
+   "seconds": 0.5,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 14,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 0.6,
+ "judge_line": "cjtag-r5: PASS  (20630 clocks, decoder cjtag)",
+ "judge_export_verdict": "PASS",
+ "expected": 14,
+ "messages": 14,
+ "samples": 20630,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 14,
+   "expected": 14,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 14,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 1,
+ "pasm_files": [
+  "cjtag.pasm"
+ ],
+ "wall_s": 3.1
+}

@@ -1,0 +1,39 @@
+ok   broken controls: 7 defined (need >= 2)
+ok   TASK.md one page: 70 lines, 4424 characters (at most 70, 5200)
+ok   selftest-1 messages: 16 messages, 29 expected texts, payload bits [38, 38, 38, 38, 38, 38]...
+ok   selftest-2 messages: 13 messages, 24 expected texts, payload bits [38, 38, 38, 38, 38, 38]...
+ok   selftest-3 messages: 11 messages, 20 expected texts, payload bits [38, 38, 38, 38, 38, 38]...
+ok   selftest-1 good length: 321500 clocks (MAX_CLOCKS 8000000)
+ok   selftest-1 good (must PASS): 29 texts match, limits met
+ok   selftest-1 broken arg_lsb_first (must FAIL): texts differ at #1: got ['Argument: 0xff840000', 'Argument: 0x00000000'], want ['Argument: 0x000021ff', 'Argument: 0x000001ff'] (26 vs 29 texts)
+ok   selftest-1 broken clock_500khz (must FAIL): limits: CLK period 100 clocks at sample 50 (< 125, fOD > 400 kHz)
+ok   selftest-1 broken cmd_changes_on_rising_clk (must FAIL): limits: CMD changes with the rising CLK edge at sample 51313 (command #0): setup/hold; CMD changes with the rising CLK edge at sample 58313 (command #1): setup/hold; CMD changes with the rising CLK edge at sample 71563 (command #2): setup/hold
+ok   selftest-1 broken crc_arg_only (must FAIL): texts differ at #2: got ['Argument: 0x00000000', 'Argument: 0x00000000'], want ['Argument: 0x000001ff', 'Argument: 0x00000000'] (16 vs 29 texts)
+ok   selftest-1 broken no_power_up_delay (must FAIL): limits: only 20 CLK cycles before the first command (< 74); first command at 0.051 ms (< 1 ms after power-up)
+ok   selftest-1 broken no_trailing_clocks (must FAIL): limits: only 0 CLK cycles after the last transaction (< 8)
+ok   selftest-1 broken nrc_4_cycles (must FAIL): limits: N_CC = 4 CLK cycles before command #1 (< 8); N_RC = 4 CLK cycles before command #2 (< 8); N_RC = 4 CLK cycles before command #3 (< 8)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['Argument: 0x00000000', 'Argument: 0x000021ff'] (0 vs 29 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #1: got ['Argument: 0x000021ff', 'Argument: 0x000001ff'], want ['Argument: 0x000011aa', 'Argument: 0x000001aa'] (29 vs 24 texts)
+ok   selftest-2 good length: 283750 clocks (MAX_CLOCKS 8000000)
+ok   selftest-2 good (must PASS): 24 texts match, limits met
+ok   selftest-2 broken arg_lsb_first (must FAIL): texts differ at #1: got ['Argument: 0x55880000', 'Argument: 0x00000000'], want ['Argument: 0x000011aa', 'Argument: 0x000001aa'] (23 vs 24 texts)
+ok   selftest-2 broken clock_500khz (must FAIL): limits: CLK period 100 clocks at sample 50 (< 125, fOD > 400 kHz)
+ok   selftest-2 broken cmd_changes_on_rising_clk (must FAIL): limits: CMD changes with the rising CLK edge at sample 51313 (command #0): setup/hold; CMD changes with the rising CLK edge at sample 58313 (command #1): setup/hold; CMD changes with the rising CLK edge at sample 71563 (command #2): setup/hold
+ok   selftest-2 broken crc_arg_only (must FAIL): texts differ at #2: got ['Argument: 0x00000000', 'Argument: 0x00000000'], want ['Argument: 0x000001aa', 'Argument: 0x00000000'] (13 vs 24 texts)
+ok   selftest-2 broken no_power_up_delay (must FAIL): limits: only 20 CLK cycles before the first command (< 74); first command at 0.051 ms (< 1 ms after power-up)
+ok   selftest-2 broken no_trailing_clocks (must FAIL): limits: only 0 CLK cycles after the last transaction (< 8)
+ok   selftest-2 broken nrc_4_cycles (must FAIL): limits: N_CC = 4 CLK cycles before command #1 (< 8); N_RC = 4 CLK cycles before command #2 (< 8); N_RC = 4 CLK cycles before command #3 (< 8)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['Argument: 0x00000000', 'Argument: 0x000011aa'] (0 vs 24 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #1: got ['Argument: 0x000011aa', 'Argument: 0x000001aa'], want ['Argument: 0x000021ff', 'Argument: 0x000001ff'] (24 vs 29 texts)
+ok   selftest-3 good length: 243000 clocks (MAX_CLOCKS 8000000)
+ok   selftest-3 good (must PASS): 20 texts match, limits met
+ok   selftest-3 broken arg_lsb_first (must FAIL): texts differ at #1: got ['Argument: 0x558c0000', 'Argument: 0x55840000'], want ['Argument: 0x000031aa', 'Argument: 0x000001aa'] (14 vs 20 texts)
+ok   selftest-3 broken clock_500khz (must FAIL): limits: CLK period 100 clocks at sample 50 (< 125, fOD > 400 kHz)
+ok   selftest-3 broken cmd_changes_on_rising_clk (must FAIL): limits: CMD changes with the rising CLK edge at sample 51313 (command #0): setup/hold; CMD changes with the rising CLK edge at sample 58313 (command #1): setup/hold; CMD changes with the rising CLK edge at sample 71563 (command #2): setup/hold
+ok   selftest-3 broken crc_arg_only (must FAIL): texts differ at #2: got ['Argument: 0x000021aa', 'Argument: 0x00000000'], want ['Argument: 0x000001aa', 'Argument: 0x000021aa'] (11 vs 20 texts)
+ok   selftest-3 broken no_power_up_delay (must FAIL): limits: only 20 CLK cycles before the first command (< 74); first command at 0.051 ms (< 1 ms after power-up)
+ok   selftest-3 broken no_trailing_clocks (must FAIL): limits: only 0 CLK cycles after the last transaction (< 8)
+ok   selftest-3 broken nrc_4_cycles (must FAIL): limits: N_CC = 4 CLK cycles before command #1 (< 8); N_RC = 4 CLK cycles before command #2 (< 8); N_RC = 4 CLK cycles before command #3 (< 8)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['Argument: 0x00000000', 'Argument: 0x000031aa'] (0 vs 20 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #1: got ['Argument: 0x000031aa', 'Argument: 0x000001aa'], want ['Argument: 0x000021ff', 'Argument: 0x000001ff'] (20 vs 29 texts)
+SELFTEST OK

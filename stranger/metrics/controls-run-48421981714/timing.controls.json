@@ -1,0 +1,160 @@
+{
+ "protocol": "timing",
+ "round": "sweep",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo0 inverted for T = 5 clocks at clock 629850 (inside a 114-clock run)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 202,
+    "expected": 200,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 97
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 202,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo0 edge at clock 631353 moved 3 clocks later (0.6 T, T = 5 clocks)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 200,
+    "expected": 200,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 99
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 200,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo0 held at 1 from clock 631353 to the end (101 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 100,
+    "expected": 200,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 100
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 100,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "edges_tx.pasm:21 `set pins, 0`: 0 -> 1",
+   "judge": "timing: FAIL  (1312712 clocks, decoder timing)",
+   "seconds": 45.6,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "edges_tx.pasm:15 `set pins, 1`: 1 -> 2",
+   "judge": "timing: FAIL  (1312712 clocks, decoder timing)",
+   "seconds": 45.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "edges_tx.pasm:15 `set pins, 1`: 1 -> 0",
+   "judge": "timing: FAIL  (1312712 clocks, decoder timing)",
+   "seconds": 45.8,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "edges_tx.pasm:20-21 swapped: `jmp x--, down` / `set pins, 0`",
+   "judge": "timing: FAIL  (1312712 clocks, decoder timing)",
+   "seconds": 46.7,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 117,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 45.2,
+ "expected": 200,
+ "decoder": "timing",
+ "judge_export_verdict": "PASS",
+ "samples": 1312712,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 200,
+   "expected": 200,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 200,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 231.9
+}

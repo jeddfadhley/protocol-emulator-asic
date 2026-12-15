@@ -1,0 +1,46 @@
+[invented round programmer x00b-gpt]
+x00b: 0 read-only files changed, 0 removed, 0 files added outside stranger/x00b/; 1 files in its $TMPDIR
+  tmp: .tmp/codex-bwrap-synthetic-mount-targets-1000/lock
+  python access log: 67 processes, 0 entries outside the sandbox and Python:
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 23 commands, 5 to review (outside paths, network, git, writes outside its folder):
+    item_15: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/x00b/runs.pasm <<'EOF'
+; Engine 0. One tick per sample. Y starts at -220, CRC and CRC_X
+; hold -68 and -108 (no CRC stepping on this engine).
+.program runs
+.define BIT 0
+.define READY 1
+.define LAST 2
+.define SECOND 3
+.define THIRD 4
+.def
+    item_16: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/x00b && python3 - <<'PY'
+lengths=[80,40,40,80,40,40,40,80,80,40,80,40,40,80,40,80,40,80,40,40,40,80,80,40]
+with open(\"signal.txt\",\"w\") as f:
+    print(0,10000,file=f)
+    t=1
+    print(t,0,file=f)
+    t+=240
+    for k,x in enumerate(leng
+    item_19: /bin/sh -lc 'export PYTHONDONTWRITEBYTECODE=1; set -e
+mkdir -p stranger/x00b/errors
+for case in $(cd stranger/x00b && python3 -c '"'import sender; print(*sender.BAD)'); do
+    echo \""'$case"
+    (cd stranger/x00b/errors && python3 ../sender.py "$case")
+    python3 stranger/kit/run_receive.py x00b s
+    item_24: /bin/sh -lc 'export PYTHONDONTWRITEBYTECODE=1; set -e
+for case in $(cd stranger/x00b && python3 -c '"'import sender; print(*sender.BAD)'); do
+    echo \""'$case"
+    (cd stranger/x00b/errors && python3 ../sender.py "$case")
+    python3 stranger/kit/run_receive.py x00b stranger/x00b/errors/SIGNAL.txt
+    item_29: /bin/sh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/x00b/NOTES.md <<'EOF'
+# TICKTOCK receiver
+
+**Claimed grade — pass.** All edge detection, timing, sequencing, field
+assembly and CRC checks run in firmware. LINE is input pin 8. No engine
+writes pins. All run at CLKDIV 0.
+
+| Engine | Progr
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 0

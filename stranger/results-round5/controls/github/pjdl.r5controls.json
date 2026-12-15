@@ -1,0 +1,285 @@
+{
+ "decoder": "pjdl",
+ "protocol": "pjdl-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo0 inverted for T = 2200 clocks at clock 8924533 (inside a 21200-clock run)",
+   "limits": [
+    "frame 6: edge 119 at 278.00 us after its reference, want 512.00 us +-5%",
+    "frame 6: edge 120 at 44.00 us after its reference, want 88.00 us +-5%",
+    "frame 6: edge 121 at 234.00 us after its reference, want 132.00 us +-5%",
+    "frame 6: edge 122 at 322.00 us after its reference, want 176.00 us +-5%",
+    "frame 6: edge 123 at 366.00 us after its reference, want 220.00 us +-5%",
+    "frame 6: edge 124 at 410.00 us after its reference, want 264.00 us +-5%",
+    "frame 6: edge 125 at 454.00 us after its reference, want 308.00 us +-5%",
+    "frame 6: edge 126 at 498.00 us after its reference, want 352.00 us +-5%",
+    "frame 6: edge 127 at 542.00 us after its reference, want 512.00 us +-5%",
+    "frame 6: edge 128 at 44.00 us after its reference, want 88.00 us +-5%",
+    "frame 6: edge 129 at 204.00 us after its reference, want 512.00 us +-5%",
+    "frame 6: edge 130 at 88.00 us after its reference, want 44.00 us +-5%",
+    "frame 6: edge 131 at 512.00 us after its reference, want 220.00 us +-5%",
+    "frame 6: edge 132 at 556.00 us after its reference, want 396.00 us +-5%",
+    "frame 6: edge 133 at 732.00 us after its reference, want 512.00 us +-5%",
+    "frame 6: pad bit 176.00 us, want 116 us +-5%",
+    "frame 6: edge 134 at 176.00 us after its reference, want 44.00 us +-5%",
+    "frame 6: edge 135 at 292.00 us after its reference, want 352.00 us +-5%",
+    "frame 6: edge 136 at 336.00 us after its reference, want 396.00 us +-5%",
+    "frame 6: edge 137 at 644.00 us after its reference, want 512.00 us +-5%",
+    "frame 6: pad bit 308.00 us, want 116 us +-5%"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 6,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 8947233 moved 1320 clocks later (0.6 T, T = 2200 clocks)",
+   "limits": [
+    "frame 6: edge 123 at 246.40 us after its reference, want 220.00 us +-5%"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 6,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 8947233 to the end (1807 edges removed or merged)",
+   "limits": [
+    "frame 6: 124 edges, want 754"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 7,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 6,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 7,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value [23]: 254 -> 255",
+   "expected_changed": true,
+   "limits": [
+    "frame 6: edge 116 at 88.00 us after its reference, want 44.00 us +-5%"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [
+    "frame 6: edge 8 at 88.00 us after its reference, want 132.00 us +-5%",
+    "frame 6: edge 9 at 132.00 us after its reference, want 176.00 us +-5%",
+    "frame 6: edge 10 at 176.00 us after its reference, want 220.00 us +-5%",
+    "frame 6: edge 11 at 220.00 us after its reference, want 352.00 us +-5%",
+    "frame 6: edge 12 at 264.00 us after its reference, want 396.00 us +-5%",
+    "frame 6: edge 13 at 308.00 us after its reference, want 512.00 us +-5%",
+    "frame 6: pad bit 44.00 us, want 116 us +-5%",
+    "frame 6: edge 14 at 44.00 us after its reference, want 132.00 us +-5%",
+    "frame 6: edge 15 at 204.00 us after its reference, want 264.00 us +-5%",
+    "frame 6: edge 16 at 248.00 us after its reference, want 308.00 us +-5%",
+    "frame 6: edge 17 at 424.00 us after its reference, want 512.00 us +-5%",
+    "frame 6: edge 18 at 176.00 us after its reference, want 132.00 us +-5%",
+    "frame 6: edge 19 at 292.00 us after its reference, want 220.00 us +-5%",
+    "frame 6: edge 20 at 688.00 us after its reference, want 264.00 us +-5%",
+    "frame 6: edge 21 at 804.00 us after its reference, want 512.00 us +-5%",
+    "frame 6: edge 22 at 396.00 us after its reference, want 132.00 us +-5%",
+    "frame 6: edge 23 at 512.00 us after its reference, want 264.00 us +-5%",
+    "frame 6: edge 24 at 732.00 us after its reference, want 352.00 us +-5%",
+    "frame 6: edge 25 at 1024.00 us after its reference, want 512.00 us +-5%",
+    "frame 6: edge 27 at 132.00 us after its reference, want 176.00 us +-5%",
+    "frame 6: edge 28 at 176.00 us after its reference, want 264.00 us +-5%"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 11,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "pjdl_tx.pasm:22 `set pins, 1      [28]`: 1 -> 0",
+   "judge": "pjdl-r5: FAIL  (18883635 clocks, decoder pjdl)  [scenario raised AssertionError('round 5: frame 0: edge 3 at 88.00 us after its reference, want 160.00 us +-5%; frame 0: pad bit 44.00 us, want 116 us +",
+   "seconds": 573.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "pjdl_tx.pasm:28 `set x, 6`: 6 -> 5",
+   "judge": "pjdl-r5: FAIL  (55472438 clocks, decoder pjdl)  [scenario raised AssertionError('round 5: finish: transmitter did not go idle; 55472438 clocks, more than MAX_CLOCKS 54000000')]",
+   "seconds": 1684.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 451,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "pjdl_tx.pasm:26 `set pins, 1      [26]`: 26 -> 27",
+   "judge": "pjdl-r5: PASS  (19025436 clocks, decoder pjdl)",
+   "seconds": 577.7,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (3615 changes); timing only: largest change of one interval 200 clocks (3% of that interval)",
+    "max_rel": 0.034482758620689655
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "pjdl_tx.pasm:23-24 swapped: `set pins, 0      [9]` / `jmp x--, init`",
+   "judge": "pjdl-r5: FAIL  (18835635 clocks, decoder pjdl)  [scenario raised AssertionError('round 5: frame 0: edge 1 at 360.00 us after its reference, want 116.00 us +-5%; frame 0: pad bit 360.00 us, want 116 us",
+   "seconds": 578.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 572.5,
+ "judge_line": "pjdl-r5: PASS  (18883635 clocks, decoder pjdl)",
+ "judge_export_verdict": "PASS",
+ "expected": 12,
+ "messages": 12,
+ "samples": 18883635,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 12,
+   "expected": 12,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 12,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "pjdl_tx.pasm"
+ ],
+ "wall_s": 4060.6
+}

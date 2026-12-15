@@ -1,0 +1,12 @@
+00:23:46 board timeout #1 (rc=0)
+00:58:33 board timeout #1 (rc=0)
+01:23:20 board timeout #1 (rc=0)
+01:55:35 board timeout #1 (rc=0)
+02:05:23 board timeout #1 (rc=0)
+02:12:39 board timeout #1 (rc=0)
+02:17:29 board timeout #1 (rc=0)
+02:32:16 board timeout #1 (rc=0)
+02:44:38 board timeout #1 (rc=0)
+03:09:21 board timeout #1 (rc=0)
+06:36:54 board timeout #1 (rc=0)
+08:01:52 end {'lock_runs': 196, 'ticks': 294000, 'engine_ticks': 882000, 'mismatches': 0, 'lock_fail': 0, 'reruns': 11, 'bert_runs': 185, 'bits': 1204253046, 'bit_errors': 0, 'checks': 196, 'cmd_errors': 0, 'timeouts': 11}

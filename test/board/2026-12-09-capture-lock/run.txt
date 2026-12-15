@@ -1,0 +1,12 @@
+cd sw
+PEMU_CAPTURE_ONE_PIN=1 python3 -m pemu.boardcapture run uart_slow uart_fast uart_mbd ws2812 can_1m can_500k dmx onewire nec dali --out <folder>
+sigrok-cli -i captures/uart_slow_pin7.sr -P uart:tx=uio7:baudrate=115741 -A uart --protocol-decoder-samplenum -l 4
+sigrok-cli -i captures/uart_fast_pin7.sr -P uart:tx=uio7:baudrate=231481 -A uart --protocol-decoder-samplenum -l 4
+sigrok-cli -i captures/uart_mbd_pin7.sr -P uart:tx=uio7:baudrate=1562500 -A uart --protocol-decoder-samplenum -l 4
+sigrok-cli -i captures/ws2812.sr -P rgb_led_ws281x:din=uio7:wireorder=grb:textorder=grb -A rgb_led_ws281x --protocol-decoder-samplenum -l 4
+sigrok-cli -i captures/can_1m.sr -P can:can_rx=uio7:nominal_bitrate=1000000 -A can --protocol-decoder-samplenum -l 4
+sigrok-cli -i captures/can_500k.sr -P can:can_rx=uio7:nominal_bitrate=500000 -A can --protocol-decoder-samplenum -l 4
+sigrok-cli -i captures/dmx.sr -P uart:rx=uio7:baudrate=250000:stop_bits=2.0,dmx512 -A uart,dmx512 --protocol-decoder-samplenum -l 4
+sigrok-cli -i captures/onewire.sr -P onewire_link:owr=uio7,onewire_network -A onewire_link,onewire_network --protocol-decoder-samplenum -l 4
+sigrok-cli -i captures/nec.sr -P ir_nec:ir=uio7:polarity=active-low -A ir_nec --protocol-decoder-samplenum -l 4
+sigrok-cli -i captures/dali.sr -P dali:dali=uio7:polarity=active-low -A dali --protocol-decoder-samplenum -l 4

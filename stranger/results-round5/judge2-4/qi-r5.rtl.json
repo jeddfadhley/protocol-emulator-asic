@@ -1,0 +1,36 @@
+{
+ "protocol": "qi-r5",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "qi-r5:cd78b987276db0e8951f7c77bb2bf33a47652bcf5c0d63416cf21f46b9b9ec15",
+ "clocks": 25895299,
+ "wall_s": 3687.7,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 11,
+ "decoded": 11,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 25895299,
+  "reads_compared": 25870,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "Unknown",
+  "Identification: Version = 11.5, Manufacturer = 7506, Device = 6bac5ce0",
+  "End Power Transfer: Internal Fault",
+  "Configuration: Power Class = 1, Maximum Power = 32, Prop = 1,Count = 3, Window Size = 7, Window Offset = 2",
+  "Signal Strength: 0",
+  "Unknown",
+  "Charge Status: 60",
+  "Control Error: -128",
+  "Proprietary",
+  "Unknown",
+  "Received Power: 220"
+ ]
+}

@@ -1,0 +1,175 @@
+{
+ "protocol": "morse",
+ "round": "test1",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo0 inverted for T = 128 clocks at clock 83952 (inside a 384-clock run)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 18,
+    "expected": 18,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 9
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 18,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo0 edge at clock 83824 moved 77 clocks later (0.6 T, T = 128 clocks)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 18,
+    "expected": 18,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 9
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 18,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo0 held at 0 from clock 83824 to the end (344 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "expected": 18,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 9
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "morse_tx.pasm:36 `nop             [15]`: 15 -> 16",
+   "judge": "morse: PASS  (167447 clocks, decoder morse)",
+   "seconds": 3.1,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 18,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (689 changes); timing only: largest change of one interval 4 clocks (0% of that interval)",
+    "max_rel": 0.0025
+   }
+  },
+  {
+   "kind": "const",
+   "what": "morse_tx.pasm:28 `jmp !y, lgap    [29]`: 29 -> 30",
+   "judge": "morse: PASS  (167726 clocks, decoder morse)",
+   "seconds": 3.1,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 18,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (689 changes); timing only: largest change of one interval 4 clocks (1% of that interval)",
+    "max_rel": 0.010416666666666666
+   }
+  },
+  {
+   "kind": "const",
+   "what": "morse_tx.pasm:27 `out y, 1        [29]`: 29 -> 30",
+   "judge": "morse: PASS  (167726 clocks, decoder morse)",
+   "seconds": 3.1,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 18,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (689 changes); timing only: largest change of one interval 4 clocks (1% of that interval)",
+    "max_rel": 0.010416666666666666
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "morse_tx.pasm:16-17 swapped: `pull` / `out x, 3`",
+   "judge": "morse: FAIL  (159691 clocks, decoder morse)",
+   "seconds": 2.9,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 31,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 3.3,
+ "expected": 18,
+ "decoder": "morse",
+ "judge_export_verdict": "PASS",
+ "samples": 167426,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 18,
+   "expected": 18,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 18,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 1,
+ "wall_s": 16.2
+}

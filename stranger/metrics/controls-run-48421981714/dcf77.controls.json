@@ -1,0 +1,175 @@
+{
+ "protocol": "dcf77",
+ "round": "sweep",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo0 inverted for T = 1000 clocks at clock 905179 (inside a 9000-clock run)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 178,
+    "expected": 177,
+    "same_texts": false,
+    "warnings": 2,
+    "first_diff": 88
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 178,
+    "warnings": 2,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo0 edge at clock 912179 moved 600 clocks later (0.6 T, T = 1000 clocks)",
+   "standin": {
+    "verdict": "PASS",
+    "texts": 177,
+    "expected": 177,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 177,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo0 held at 0 from clock 912179 to the end (177 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 89,
+    "expected": 177,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 89
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 89,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "dcf77_tx.pasm:28 `out pins, 1     [9]`: 9 -> 8",
+   "judge": "dcf77: PASS  (1810000 clocks, decoder dcf77)",
+   "seconds": 31.0,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 177,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (355 changes); timing only: largest change of one interval 100 clocks (5% of that interval)",
+    "max_rel": 0.05
+   }
+  },
+  {
+   "kind": "const",
+   "what": "dcf77_tx.pasm:79 `jmp rawb        [14]`: 14 -> 15",
+   "judge": "dcf77: PASS  (1810000 clocks, decoder dcf77)",
+   "seconds": 29.4,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 177,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (355 changes); timing only: largest change of one interval 100 clocks (1% of that interval)",
+    "max_rel": 0.0125
+   }
+  },
+  {
+   "kind": "const",
+   "what": "dcf77_tx.pasm:18 `nop             [31]`: 31 -> 30",
+   "judge": "dcf77: PASS  (1810000 clocks, decoder dcf77)",
+   "seconds": 29.8,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 177,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (355 changes); timing only: largest change of one interval 100 clocks (0% of that interval)",
+    "max_rel": 0.00495564695971059
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "dcf77_tx.pasm:40-41 swapped: `nop             [14]` / `set pins, 1     [9]`",
+   "judge": "dcf77: FAIL  (1810000 clocks, decoder dcf77)",
+   "seconds": 30.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 175,
+    "warnings": 3,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 29.7,
+ "expected": 177,
+ "decoder": "dcf77",
+ "judge_export_verdict": "PASS",
+ "samples": 1810000,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 177,
+   "expected": 177,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 177,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 2,
+ "wall_s": 154.3
+}

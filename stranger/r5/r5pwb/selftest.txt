@@ -1,0 +1,33 @@
+ok   broken controls: 5 defined (need >= 2)
+ok   TASK.md one page: 68 lines, 3546 characters (at most 70, 5200)
+ok   selftest-1 messages: 12 messages, 12 expected texts, payload bits [96, 128, 72, 48, 8, 8]...
+ok   selftest-2 messages: 12 messages, 12 expected texts, payload bits [24, 128, 24, 16, 128, 128]...
+ok   selftest-3 messages: 12 messages, 12 expected texts, payload bits [128, 16, 64, 32, 96, 8]...
+ok   selftest-1 good length: 1164500 clocks (MAX_CLOCKS 10000000)
+ok   selftest-1 good (must PASS): 12 texts match, limits met
+ok   selftest-1 broken long_low (must FAIL): limits: pulse #1 at clock 7750: low 15.00 us before it, not 10+-2 us (section 2); pulse #2 at clock 9000: low 15.00 us before it, not 10+-2 us (section 2); pulse #3 at clock 10250: low 15.00 us before it, not 10+-2 us (section 2)
+ok   selftest-1 broken lsb_first (must FAIL): texts differ at #0: got ['FRAME CC 2D 54 78 E9 3D 41 AD 8D D8 94 97', 'FRAME 72 29 05 9A 8D 4A 6D 9B 87 AD BA 6B 28 08 D5 9C'], want ['FRAME 33 B4 2A 1E 97 BC 82 B5 B1 1B 29 E9', 'FRAME 4E 94 A0 59 B1 52 B6 D9 E1 B5 5D D6 14 10 AB 39'] (12 vs 12 texts)
+ok   selftest-1 broken no_start (must FAIL): texts differ at #1: got [], want ['FRAME 4E 94 A0 59 B1 52 B6 D9 E1 B5 5D D6 14 10 AB 39', 'FRAME 00 FF FF 00 00 FF 00 FF FF'] (1 vs 12 texts)
+ok   selftest-1 broken short_eof_gap (must FAIL): limits: pulse #97 at clock 132500: new frame after 110.00 us low, need >= 150 us (section 4); pulse #226 at clock 298500: new frame after 110.00 us low, need >= 150 us (section 4); pulse #299 at clock 398000: new frame after 110.00 us low, need >= 150 us (section 4)
+ok   selftest-1 broken slow_clock (must FAIL): limits: pulse #0 at clock 5000: high 50.00 us, not 40+-5, 10+-2 or 20+-2 us (section 2); pulse #1 at clock 8125: high 12.50 us, not 40+-5, 10+-2 or 20+-2 us (section 2); pulse #1 at clock 8125: low 12.50 us before it, not 10+-2 us (section 2)
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['FRAME 33 B4 2A 1E 97 BC 82 B5 B1 1B 29 E9', 'FRAME 4E 94 A0 59 B1 52 B6 D9 E1 B5 5D D6 14 10 AB 39'] (0 vs 12 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['FRAME 33 B4 2A 1E 97 BC 82 B5 B1 1B 29 E9', 'FRAME 4E 94 A0 59 B1 52 B6 D9 E1 B5 5D D6 14 10 AB 39'], want ['FRAME FD A8 C7', 'FRAME 36 47 90 FE D8 AE A7 40 F6 D8 7C 9C 86 44 0C 2D'] (12 vs 12 texts)
+ok   selftest-2 good length: 1015000 clocks (MAX_CLOCKS 10000000)
+ok   selftest-2 good (must PASS): 12 texts match, limits met
+ok   selftest-2 broken long_low (must FAIL): limits: pulse #1 at clock 7750: low 15.00 us before it, not 10+-2 us (section 2); pulse #2 at clock 9500: low 15.00 us before it, not 10+-2 us (section 2); pulse #3 at clock 11250: low 15.00 us before it, not 10+-2 us (section 2)
+ok   selftest-2 broken lsb_first (must FAIL): texts differ at #0: got ['FRAME BF 15 E3', 'FRAME 6C E2 09 7F 1B 75 E5 02 6F 1B 3E 39 61 22 30 B4'], want ['FRAME FD A8 C7', 'FRAME 36 47 90 FE D8 AE A7 40 F6 D8 7C 9C 86 44 0C 2D'] (12 vs 12 texts)
+ok   selftest-2 broken no_start (must FAIL): texts differ at #1: got [], want ['FRAME 36 47 90 FE D8 AE A7 40 F6 D8 7C 9C 86 44 0C 2D', 'FRAME 67 2E FC'] (1 vs 12 texts)
+ok   selftest-2 broken short_eof_gap (must FAIL): limits: pulse #25 at clock 44000: new frame after 110.00 us low, need >= 150 us (section 4); pulse #154 at clock 210500: new frame after 110.00 us low, need >= 150 us (section 4); pulse #179 at clock 249500: new frame after 110.00 us low, need >= 150 us (section 4)
+ok   selftest-2 broken slow_clock (must FAIL): limits: pulse #0 at clock 5000: high 50.00 us, not 40+-5, 10+-2 or 20+-2 us (section 2); pulse #1 at clock 8125: high 25.00 us, not 40+-5, 10+-2 or 20+-2 us (section 2); pulse #1 at clock 8125: low 12.50 us before it, not 10+-2 us (section 2)
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['FRAME FD A8 C7', 'FRAME 36 47 90 FE D8 AE A7 40 F6 D8 7C 9C 86 44 0C 2D'] (0 vs 12 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['FRAME FD A8 C7', 'FRAME 36 47 90 FE D8 AE A7 40 F6 D8 7C 9C 86 44 0C 2D'], want ['FRAME 33 B4 2A 1E 97 BC 82 B5 B1 1B 29 E9', 'FRAME 4E 94 A0 59 B1 52 B6 D9 E1 B5 5D D6 14 10 AB 39'] (12 vs 12 texts)
+ok   selftest-3 good length: 1065500 clocks (MAX_CLOCKS 10000000)
+ok   selftest-3 good (must PASS): 12 texts match, limits met
+ok   selftest-3 broken long_low (must FAIL): limits: pulse #1 at clock 7750: low 15.00 us before it, not 10+-2 us (section 2); pulse #2 at clock 9000: low 15.00 us before it, not 10+-2 us (section 2); pulse #3 at clock 10250: low 15.00 us before it, not 10+-2 us (section 2)
+ok   selftest-3 broken lsb_first (must FAIL): texts differ at #0: got ['FRAME 04 F4 22 EE 35 7A A2 6B 22 3B 0B 7F AA CD 5E 97', 'FRAME 01 80'], want ['FRAME 20 2F 44 77 AC 5E 45 D6 44 DC D0 FE 55 B3 7A E9', 'FRAME 80 01'] (12 vs 12 texts)
+ok   selftest-3 broken no_start (must FAIL): texts differ at #1: got [], want ['FRAME 80 01', 'FRAME 08 8E 0F 57 4E 1F 69 29'] (1 vs 12 texts)
+ok   selftest-3 broken short_eof_gap (must FAIL): limits: pulse #129 at clock 174000: new frame after 110.00 us low, need >= 150 us (section 4); pulse #146 at clock 198500: new frame after 110.00 us low, need >= 150 us (section 4); pulse #211 at clock 285000: new frame after 110.00 us low, need >= 150 us (section 4)
+ok   selftest-3 broken slow_clock (must FAIL): limits: pulse #0 at clock 5000: high 50.00 us, not 40+-5, 10+-2 or 20+-2 us (section 2); pulse #1 at clock 8125: high 12.50 us, not 40+-5, 10+-2 or 20+-2 us (section 2); pulse #1 at clock 8125: low 12.50 us before it, not 10+-2 us (section 2)
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['FRAME 20 2F 44 77 AC 5E 45 D6 44 DC D0 FE 55 B3 7A E9', 'FRAME 80 01'] (0 vs 12 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['FRAME 20 2F 44 77 AC 5E 45 D6 44 DC D0 FE 55 B3 7A E9', 'FRAME 80 01'], want ['FRAME 33 B4 2A 1E 97 BC 82 B5 B1 1B 29 E9', 'FRAME 4E 94 A0 59 B1 52 B6 D9 E1 B5 5D D6 14 10 AB 39'] (12 vs 12 texts)
+SELFTEST OK

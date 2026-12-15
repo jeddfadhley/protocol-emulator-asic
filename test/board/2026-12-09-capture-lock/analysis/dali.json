@@ -1,0 +1,67 @@
+{
+ "name": "dali",
+ "setting": "dali.pasm (push-pull) Manchester, Te 416.6 us, pin 7; no gear",
+ "xdiv": 200,
+ "ts_ns": 1000.0,
+ "trig": [
+  7,
+  0
+ ],
+ "model_edges": 56,
+ "model_s": 51.8,
+ "samples_needed": 53414,
+ "xiao": {
+  "complete": true,
+  "mode": "capture",
+  "mhz_asked": 200,
+  "sys_hz": 200000000,
+  "div": 200,
+  "trig_pin": 3,
+  "samples": 53420,
+  "trig_level": 0,
+  "words": 5342,
+  "words_asked": 5342
+ },
+ "source": "board (Basys 3) captured by XIAO RP2040",
+ "timing": {
+  "pairs": 56,
+  "edges_pin7": [
+   56,
+   56
+  ],
+  "ppm": 4.831720641140791,
+  "offset_ns": -1045.7227379083633,
+  "resid_max_ns": 1045.7227379083633,
+  "resid_rms_ns": 320.7116026512079,
+  "raw_max_ns": 1560.0,
+  "ts_ns": 1000.0,
+  "within_1_sample": 55,
+  "span_us": 50413.44
+ },
+ "pad_samples": 64,
+ "decoders": [
+  {
+   "name": "dali",
+   "ok": true,
+   "got": [
+    "Startbit: 1",
+    "Raw data: 06",
+    "Raw data: 8C",
+    "Startbit: 1",
+    "Raw data: 0B",
+    "Raw data: A0"
+   ],
+   "want": [
+    "Startbit: 1",
+    "Raw data: 06",
+    "Raw data: 8C",
+    "Startbit: 1",
+    "Raw data: 0B",
+    "Raw data: A0"
+   ],
+   "problems": [],
+   "n_problems": 0
+  }
+ ],
+ "samples": 53484
+}

@@ -1,0 +1,21 @@
+{
+ "job": "x_can_bridge",
+ "level": "rtl",
+ "programs": [
+  "can_bridge_rx",
+  "uart_tx_bridge"
+ ],
+ "check": null,
+ "clk_ns": 20.0,
+ "sdf": null,
+ "clocks": 79789,
+ "clocks_compared": 79789,
+ "edges_compared": 279,
+ "reads_compared": 0,
+ "bus_changes": 533,
+ "match": true,
+ "first_mismatch": null,
+ "vs_rtl": null,
+ "crashed": null,
+ "wall_s": 21.1
+}

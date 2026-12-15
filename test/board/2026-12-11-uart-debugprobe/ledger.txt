@@ -1,0 +1,12 @@
+bitstream.file: pemu_basys3.bit
+bitstream.sha256: 350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f
+board.chip_id: 0x5045
+board.clock_hz: 50000000
+board.name: Digilent Basys 3
+board.port: usbserial
+board.version: 5
+date: 2026-12-11
+host.platform: macOS-14.5-arm64-arm-64bit
+host.python: 3.12.9
+host_tool_commit: 8f5bda4f837456fdc707c85630a21e6aec75deaf
+probe: Seeed XIAO RP2040 running raspberrypi/debugprobe-v2.3.1: UART TX GP4 (D9) -> Chronium input pin 9 (JC1)

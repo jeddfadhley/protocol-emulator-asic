@@ -1,0 +1,269 @@
+{
+ "decoder": "swim",
+ "protocol": "swim-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uio0 inverted for T = 12 clocks at clock 673741 (inside a 125-clock run)",
+   "limits": [
+    "message 10 frame 45: data bit 2 bit low 56 clocks, want 20 SWIM clocks (125.00) +-5 %",
+    "message 10 frame 45: data bit 3 bit low 57 clocks, want 2 SWIM clocks (12.50) +-5 %",
+    "message 10 frame 45: data bit 3 bit high 13 clocks, want 20 SWIM clocks (125.00) +-5 %",
+    "message 10 frame 45: data bit 4 bit is 1, want 0",
+    "message 10 frame 45: data bit 4 bit high 125 clocks, want 2 SWIM clocks (12.50) +-5 %",
+    "message 10 frame 45: data bit 5 bit is 0, want 1",
+    "message 10 frame 45: data bit 5 bit high 13 clocks, want 20 SWIM clocks (125.00) +-5 %",
+    "message 10 frame 46: start bit is 1, want 0",
+    "message 10 frame 46: start bit high 140 clocks, want 2 SWIM clocks (12.50) +-5 %"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 267,
+    "expected": 498,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 250,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 267,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uio0 edge at clock 673823 moved 8 clocks later (0.6 T, T = 12 clocks)",
+   "limits": [
+    "message 10 frame 45: data bit 2 bit high 21 clocks, want 2 SWIM clocks (12.50) +-5 %",
+    "message 10 frame 45: data bit 3 bit low 5 clocks, want 2 SWIM clocks (12.50) +-5 %"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 498,
+    "expected": 498,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 498,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uio0 held at 1 from clock 673823 to the end (5418 edges removed or merged)",
+   "limits": [
+    "message 10 frame 45: trace ends early"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 250,
+    "expected": 498,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 250,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 250,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 7 of 14, value ['data', 2]: 180 -> 181",
+   "expected_changed": true,
+   "limits": [
+    "message 7 frame 7: data bit 7 bit is 0, want 1",
+    "message 7 frame 7: data bit 7 bit high 13 clocks, want 20 SWIM clocks (125.00) +-5 %",
+    "message 7 frame 7: parity bit is 0, want 1"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 498,
+    "expected": 498,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 498,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 7 of 14 removed",
+   "expected_changed": true,
+   "limits": [
+    "message 7 frame 1: data bit 3 bit is 0, want 1",
+    "message 7 frame 1: data bit 3 bit high 13 clocks, want 20 SWIM clocks (125.00) +-5 %",
+    "message 7 frame 1: parity bit is 0, want 1",
+    "message 7 frame 2: data bit 0 bit is 0, want 1",
+    "message 7 frame 2: data bit 0 bit high 13 clocks, want 20 SWIM clocks (125.00) +-5 %",
+    "message 7 frame 2: data bit 2 bit is 0, want 1",
+    "message 7 frame 2: data bit 2 bit high 13 clocks, want 20 SWIM clocks (125.00) +-5 %",
+    "message 7 frame 2: data bit 4 bit is 0, want 1",
+    "message 7 frame 2: data bit 4 bit high 13 clocks, want 20 SWIM clocks (125.00) +-5 %"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 498,
+    "expected": 490,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 498,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "swim.pasm:38 `wait 1 pin 0 [15]`: 15 -> 16",
+   "judge": "swim-r5: PASS  (1061237 clocks, decoder swim)",
+   "seconds": 21.6,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 498,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (10837 changes); timing only: largest change of one interval 1 clocks (3% of that interval)",
+    "max_rel": 0.034482758620689655
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "swim.pasm:78 `set pindirs, 0 [10]`: 10 -> 9",
+   "judge": "swim-r5: PASS  (1056771 clocks, decoder swim)",
+   "seconds": 22.4,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 498,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (10837 changes); timing only: largest change of one interval 1 clocks (8% of that interval)",
+    "max_rel": 0.07692307692307693
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "swim.pasm:37 `wait 0 pin 0`: 0 -> 1",
+   "judge": "swim-r5: FAIL  (4000015 clocks, decoder swim)  [scenario raised AssertionError('round 5: send #0: past MAX_CLOCKS 4000000; 4000015 clocks, more than MAX_CLOCKS 4000000')]",
+   "seconds": 83.9,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 1,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "swim.pasm:72-73 swapped: `out x, 1` / `set pindirs, 1 [12]`",
+   "judge": "swim-r5: FAIL  (1061237 clocks, decoder swim)  [scenario raised AssertionError('round 5: message 0 frame 0: data bit 1 bit low 14 clocks, want 2 SWIM clocks (12.50) +-5 %; message 0 frame 1: data bit ",
+   "seconds": 21.6,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 498,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 21.4,
+ "judge_line": "swim-r5: PASS  (1061237 clocks, decoder swim)",
+ "judge_export_verdict": "PASS",
+ "expected": 498,
+ "messages": 14,
+ "samples": 1061237,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 498,
+   "expected": 498,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 498,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "swim.pasm"
+ ],
+ "wall_s": 182.6
+}

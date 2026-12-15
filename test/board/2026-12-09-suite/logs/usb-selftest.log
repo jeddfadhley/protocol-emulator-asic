@@ -1,0 +1,2 @@
+PEMU USB self-test PASSED
+python3 -m pemu.fpga $c  0.04s user 0.01s system 9% cpu 0.510 total

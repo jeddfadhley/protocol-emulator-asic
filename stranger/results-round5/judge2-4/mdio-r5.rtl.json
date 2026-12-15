@@ -1,0 +1,39 @@
+{
+ "protocol": "mdio-r5",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "mdio-r5:cd78b987276db0e8951f7c77bb2bf33a47652bcf5c0d63416cf21f46b9b9ec15",
+ "clocks": 34047,
+ "wall_s": 2.9,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 14,
+ "decoded": 14,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 34047,
+  "reads_compared": 106,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "WRITE: FFFF PHYAD: 00 REGAD: 00",
+  "READ:  FFFF PHYAD: 00 REGAD: 00",
+  "READ:  FC00 PHYAD: 00 REGAD: 31",
+  "READ:  02D0 PHYAD: 31 REGAD: 00",
+  "WRITE: 0000 PHYAD: 31 REGAD: 31",
+  "READ:  0000 PHYAD: 31 REGAD: 31",
+  "WRITE: 3B88 PHYAD: 10 REGAD: 01",
+  "WRITE: 31A7 PHYAD: 07 REGAD: 09",
+  "READ:  E37F PHYAD: 17 REGAD: 17",
+  "READ:  3B88 PHYAD: 10 REGAD: 01",
+  "WRITE: 5555 PHYAD: 13 REGAD: 14",
+  "WRITE: C471 PHYAD: 30 REGAD: 18",
+  "WRITE: 8001 PHYAD: 01 REGAD: 16",
+  "READ:  1441 PHYAD: 01 REGAD: 31"
+ ]
+}

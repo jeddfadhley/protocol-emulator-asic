@@ -1,0 +1,163 @@
+sigrok-cli 0.7.2
+
+Libraries and features:
+- libsigrok 0.5.2/5:1:1 (rt: 0.5.2/5:1:1).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - libzip 1.7.3
+  - libserialport 0.1.1/1:0:1 (rt: 0.1.1/1:0:1)
+  - libusb-1.0 1.0.27.11882 API 0x0100010a
+  - hidapi 0.14.0
+  - bluez 5.72
+  - libftdi 1.5
+  - Host: x86_64-pc-linux-gnu, little-endian.
+  - SCPI backends: TCP, serial, USBTMC.
+- libsigrokdecode 0.5.3/6:1:2 (rt: 0.5.3/6:1:2).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - Python 3.12.2 / 0x30c02f0 (API 1013, ABI 3)
+  - Host: x86_64-pc-linux-gnu, little-endian.
+
+sigrok-cli: `sigrok-cli 0.7.2`
+
+```
+sigrok-cli 0.7.2
+
+Libraries and features:
+- libsigrok 0.5.2/5:1:1 (rt: 0.5.2/5:1:1).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - libzip 1.7.3
+  - libserialport 0.1.1/1:0:1 (rt: 0.1.1/1:0:1)
+  - libusb-1.0 1.0.27.11882 API 0x0100010a
+  - hidapi 0.14.0
+  - bluez 5.72
+  - libftdi 1.5
+  - Host: x86_64-pc-linux-gnu, little-endian.
+  - SCPI backends: TCP, serial, USBTMC.
+- libsigrokdecode 0.5.3/6:1:2 (rt: 0.5.3/6:1:2).
+ - Libs:
+  - glib 2.80.0 (rt: 2.80.0/8000:0)
+  - Python 3.12.2 / 0x30c02f0 (API 1013, ABI 3)
+  - Host: x86_64-pc-linux-gnu, little-endian.
+```
+
+| check | file | sigrok-cli -P | samples | stand-in anns | sigrok-cli anns | classes read: same | all anns: same |
+|---|---|---|---|---|---|---|---|
+| UART TX | `uart_tx.sr` | `uart:tx=uo4:baudrate=1562500` | 2894 | 99 | 99 | yes | NO |
+| UART RX | `uart_rx.sr` | `uart:rx=ui3:baudrate=1562500` | 2013 | 56 | 56 | NO | NO |
+| SPI host | `spi_host.sr` | `spi:clk=uio0:mosi=uio1:miso=uio2:cs=uio3:cpol=0:cpha=0` | 544 | 72 | 72 | yes | NO |
+| SPI device | `spi_device.sr` | `spi:clk=ui1:mosi=ui0:miso=uio0:cs=ui2:cpol=0:cpha=0` | 1716 | 112 | 112 | yes | NO |
+| SD card cmds | `sd_card_cmds_1.sr` | `spi:clk=uio0:mosi=uio1:cpol=0:cpha=0` | 1061 | 108 | 108 | yes | NO |
+| SD card cmds | `sd_card_cmds_2.sr` | `sdcard_sd:cmd=uio1:clk=uio0` | 1061 | 56 | 56 | yes | NO |
+| SD card cmds | `sd_card_cmds_3.sr` | `sdcard_sd:cmd=uio1:clk=uio0` | 507 | 54 | 54 | yes | NO |
+| I2C | `i2c.sr` | `i2c:scl=uio5:sda=uio4` | 3183 | 131 | 131 | yes | yes |
+| CAN TX | `can_tx.sr` | `can:can_rx=ui3:nominal_bitrate=1000000` | 14524 | 262 | 262 | yes | NO |
+| CAN RX | `can_rx.sr` | `can:can_rx=ui3:nominal_bitrate=1000000` | 29271 | 607 | 607 | yes | NO |
+| 1-Wire | `1_wire.sr` | `onewire_link:owr=uio0,onewire_network` | 110455 | 369 | 369 | yes | yes |
+| NEC IR | `nec_ir.sr` | `ir_nec:ir=ui2:polarity=active-low` | 34624 | 108 | 74 | NO | NO |
+| WS2812 | `ws2812.sr` | `rgb_led_ws281x:din=uo5:wireorder=grb:textorder=grb` | 5641 | 29 | 0 | NO | NO |
+| USB LS TX | `usb_ls_tx.sr` | `usb_signalling:dp=uio6:dm=uio7:signalling=low-speed,usb_packet:signalling=low-speed` | 8246 | 477 | 477 | yes | yes |
+| USB LS RX | `usb_ls_rx.sr` | `usb_signalling:dp=ui1:dm=ui2:signalling=low-speed,usb_packet:signalling=low-speed` | 28356 | 804 | 804 | yes | yes |
+| USB LS device | `usb_ls_device.sr` | `usb_signalling:dp=uio7:dm=uio6:signalling=low-speed,usb_packet:signalling=low-speed,usb_request` | 401071 | 14571 | 14571 | yes | yes |
+| DALI | `dali.sr` | `dali:dali=uio1:polarity=active-low` | 52757 | 289 | 289 | yes | yes |
+| Wiegand | `wiegand.sr` | `wiegand:d0=ui0:d1=ui1` | 193654 | 89 | 89 | yes | NO |
+| JTAG | `jtag.sr` | `jtag:tck=uo0:tms=uo1:tdi=uo2:tdo=ui0` | 1693 | 515 | 515 | yes | yes |
+| MDIO | `mdio.sr` | `mdio:mdc=uo0:mdio=uio1` | 17514 | 936 | 936 | yes | yes |
+| I2S | `i2s.sr` | `i2s:sck=uo0:ws=uo1:sd=uo2` | 139419 | 271 | 271 | n/a | yes |
+| SWD | `swd.sr` | `swd:swclk=uo0:swdio=uio1` | 4913 | 52 | 52 | yes | yes |
+| PS/2 | `ps_2.sr` | `ps2:clk=uio3:data=uio2` | 21216 | 165 | 135 | NO | NO |
+| DHT22 | `dht22.sr` | `am230x:sda=uio2:device=am230x` | 790789 | 102 | 102 | yes | yes |
+| DMX512 | `dmx512.sr` | `uart:rx=ui2:baudrate=250000:stop_bits=2.0,dmx512` | 128468 | 754 | 554 | NO | NO |
+| LIN | `lin.sr` | `uart:rx=uio0:baudrate=781250,lin:version=2` | 52315 | 457 | 457 | yes | NO |
+| S.BUS | `s_bus.sr` | `uart:rx=ui0:baudrate=100000:parity=even:stop_bits=2.0:invert_rx=yes,sbus_futaba` | 142839 | 1372 | 0 | NO | NO |
+| MIDI | `midi.sr` | `uart:rx=ui3:baudrate=1562500,midi` | 105404 | 319 | 319 | yes | NO |
+| Quadrature | `quadrature.sr` | `graycode:d0=ui0:d1=ui1` | 2472 | 380 | 380 | yes | yes |
+| 1-Wire real | `1_wire_real.sr` | `onewire_link:owr=uio0,onewire_network` | 1379137 | 369 | 369 | yes | yes |
+| NEC IR real | `nec_ir_real.sr` | `ir_nec:ir=ui2:polarity=active-low` | 22017960 | 108 | 74 | NO | NO |
+| USB LS device real | `usb_ls_device_real.sr` | `usb_signalling:dp=uio7:dm=uio6:signalling=low-speed,usb_packet:signalling=low-speed,usb_request` | 2786219 | 14829 | 14829 | yes | yes |
+| DALI real | `dali_real.sr` | `dali:dali=uio1:polarity=active-low` | 17157801 | 289 | 289 | yes | yes |
+| Wiegand real | `wiegand_real.sr` | `wiegand:d0=ui0:d1=ui1` | 9677212 | 89 | 89 | yes | NO |
+| S.BUS real | `s_bus_real.sr` | `uart:rx=ui0:baudrate=100000:parity=even:stop_bits=2.0:invert_rx=yes,sbus_futaba` | 1425339 | 1372 | 0 | NO | NO |
+
+**uart_tx** differs: first difference at #1: stand-in [61, 93, 'uart', 'tx-data-bit', '0'] / sigrok-cli [61, 93, 'uart', 'tx-data-bits', '0']
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/independent/uart_tx.sr -P uart:tx=uo4:baudrate=1562500 -A uart --protocol-decoder-samplenum -l 4`
+
+**uart_rx** differs: first difference at #1: stand-in [57, 89, 'uart', 'rx-data-bit', '0'] / sigrok-cli [57, 89, 'uart', 'rx-data-bits', '0']
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/independent/uart_rx.sr -P uart:rx=ui3:baudrate=1562500 -A uart --protocol-decoder-samplenum -l 4`
+
+**spi_host** differs: first difference at #0: stand-in [32, 48, 'spi', 'miso-bit', '1'] / sigrok-cli [32, 48, 'spi', 'miso-bits', '1']
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/independent/spi_host.sr -P spi:clk=uio0:mosi=uio1:miso=uio2:cs=uio3:cpol=0:cpha=0 -A spi --protocol-decoder-samplenum -l 4`
+
+**spi_device** differs: first difference at #2: stand-in [62, 94, 'spi', 'miso-bit', '1'] / sigrok-cli [62, 94, 'spi', 'miso-bits', '1']
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/independent/spi_device.sr -P spi:clk=ui1:mosi=ui0:miso=uio0:cs=ui2:cpol=0:cpha=0 -A spi --protocol-decoder-samplenum -l 4`
+
+**sd_card_cmds_1** differs: first difference at #0: stand-in [44, 54, 'spi', 'mosi-bit', '0'] / sigrok-cli [44, 54, 'spi', 'mosi-bits', '0']
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/independent/sd_card_cmds_1.sr -P spi:clk=uio0:mosi=uio1:cpol=0:cpha=0 -A spi --protocol-decoder-samplenum -l 4`
+
+**sd_card_cmds_2** differs: first difference at #0: stand-in [44, 54, 'sdcard_sd', 'bit_0', '0'] / sigrok-cli [44, 54, 'sdcard_sd', 'bits', '0']
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/independent/sd_card_cmds_2.sr -P sdcard_sd:cmd=uio1:clk=uio0 -A sdcard_sd --protocol-decoder-samplenum -l 4`
+
+**sd_card_cmds_3** differs: first difference at #0: stand-in [6, 16, 'sdcard_sd', 'bit_0', '0'] / sigrok-cli [6, 16, 'sdcard_sd', 'bits', '0']
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/independent/sd_card_cmds_3.sr -P sdcard_sd:cmd=uio1:clk=uio0 -A sdcard_sd --protocol-decoder-samplenum -l 4`
+
+**can_tx** differs: first difference at #207: stand-in [11616, 12266, 'can', 'warning', 'Identifier bits 10..4 must not be all recessive'] / sigrok-cli [11616, 12266, 'can', 'warnings', 'Identifier bits 10..4 must not be all recessive']
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/independent/can_tx.sr -P can:can_rx=ui3:nominal_bitrate=1000000 -A can --protocol-decoder-samplenum -l 4`
+
+**can_rx** differs: first difference at #207: stand-in [10283, 10933, 'can', 'warning', 'Identifier bits 10..4 must not be all recessive'] / sigrok-cli [10283, 10933, 'can', 'warnings', 'Identifier bits 10..4 must not be all recessive']
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/independent/can_rx.sr -P can:can_rx=ui3:nominal_bitrate=1000000 -A can --protocol-decoder-samplenum -l 4`
+
+**nec_ir** differs: first difference at #2: stand-in [9601, 13471, 'ir_nec', 'remote', 'Unknown device: Unknown'] / sigrok-cli [9601, 13477, 'ir_nec', 'remote', 'Unknown device: Unknown']
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/independent/nec_ir.sr -P ir_nec:ir=ui2:polarity=active-low -A ir_nec --protocol-decoder-samplenum -l 4`
+
+**ws2812** differs: sigrok-cli exit 1: []
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/independent/ws2812.sr -P rgb_led_ws281x:din=uo5:wireorder=grb:textorder=grb -A rgb_led_ws281x --protocol-decoder-samplenum -l 4`
+
+**wiegand** differs: first difference at #0: stand-in [178, 1395, 'wiegand', 'bit', '1'] / sigrok-cli [178, 1395, 'wiegand', 'bits', '1']
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/independent/wiegand.sr -P wiegand:d0=ui0:d1=ui1 -A wiegand --protocol-decoder-samplenum -l 4`
+
+**ps_2** differs: first difference at #13: stand-in [1783, 1863, 'ps2', 'bit', '1'] / sigrok-cli [1783, 2043, 'ps2', 'bit', '1']
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/independent/ps_2.sr -P ps2:clk=uio3:data=uio2 -A ps2 --protocol-decoder-samplenum -l 4`
+
+**dmx512** differs: first difference at #2: stand-in [1043, 1243, 'uart', 'rx-data-bit', '0'] / sigrok-cli [1043, 1243, 'uart', 'rx-data-bits', '0']
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/independent/dmx512.sr -P uart:rx=ui2:baudrate=250000:stop_bits=2.0,dmx512 -A uart,dmx512 --protocol-decoder-samplenum -l 4`
+
+**lin** differs: first difference at #2: stand-in [115, 179, 'uart', 'rx-data-bit', '0'] / sigrok-cli [115, 179, 'uart', 'rx-data-bits', '0']
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/independent/lin.sr -P uart:rx=uio0:baudrate=781250,lin:version=2 -A uart,lin --protocol-decoder-samplenum -l 4`
+
+**s_bus** differs: sigrok-cli exit 1: ["srd: ModuleNotFoundError: Failed to load decoder sbus_futaba: import by name failed: No module named 'sbus_futaba'"]
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/independent/s_bus.sr -P uart:rx=ui0:baudrate=100000:parity=even:stop_bits=2.0:invert_rx=yes,sbus_futaba -A uart,sbus_futaba --protocol-decoder-samplenum -l 4`
+
+**midi** differs: first difference at #1: stand-in [86, 118, 'uart', 'rx-data-bit', '0'] / sigrok-cli [86, 118, 'uart', 'rx-data-bits', '0']
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/independent/midi.sr -P uart:rx=ui3:baudrate=1562500,midi -A uart,midi --protocol-decoder-samplenum -l 4`
+
+**nec_ir_real** differs: first difference at #2: stand-in [28121, 3430620, 'ir_nec', 'remote', 'Unknown device: Unknown'] / sigrok-cli [28121, 3435120, 'ir_nec', 'remote', 'Unknown device: Unknown']
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/independent/nec_ir_real.sr -P ir_nec:ir=ui2:polarity=active-low -A ir_nec --protocol-decoder-samplenum -l 4`
+
+**wiegand_real** differs: first difference at #0: stand-in [5078, 65928, 'wiegand', 'bit', '1'] / sigrok-cli [5078, 65928, 'wiegand', 'bits', '1']
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/independent/wiegand_real.sr -P wiegand:d0=ui0:d1=ui1 -A wiegand --protocol-decoder-samplenum -l 4`
+
+**s_bus_real** differs: sigrok-cli exit 1: ["srd: ModuleNotFoundError: Failed to load decoder sbus_futaba: import by name failed: No module named 'sbus_futaba'"]
+
+`sigrok-cli -i /home/runner/work/protocol-emulator-asic/protocol-emulator-asic/out/independent/s_bus_real.sr -P uart:rx=ui0:baudrate=100000:parity=even:stop_bits=2.0:invert_rx=yes,sbus_futaba -A uart,sbus_futaba --protocol-decoder-samplenum -l 4`
+
+15/35 decoder runs identical between the stand-in and sigrok-cli.

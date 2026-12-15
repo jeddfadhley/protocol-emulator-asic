@@ -1,0 +1,249 @@
+{
+ "decoder": "wiegand",
+ "protocol": "wiegand-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo1 inverted on clocks 26450078-26552576 (around the uo0 edges at 26452577 and 26550077)",
+   "limits": [
+    "D0 and D1 both low at clock 26450078 (one line pulses at a time)",
+    "pulse width 2049.98 us at clock 26450078 (Tpw must be 20..100 us)",
+    "pulse interval 0.02 us at clock 26450078 (Tpi must be 200 us..20 ms)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 10,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 4,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo1 edge at clock 20537577 moved 100001 clocks later (past the next two uo0 edges)",
+   "limits": [
+    "D0 and D1 both low at clock 20635077 (one line pulses at a time)",
+    "pulse width 2050.02 us at clock 20535077 (Tpw must be 20..100 us)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 10,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 3,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 1 from clock 26550077 to the end (198 edges removed or merged)",
+   "limits": [
+    "idle between frames 31.950 ms at clock 47330077 (need >= 50 ms; an interval over the 20 ms Tpi maximum also lands here)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 11,
+    "expected": 10,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 4,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 11,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 5 of 10, value ['card']: 54467 -> 54466",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "expected": 10,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 5 of 10 removed",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "expected": 9,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "wiegand_tx.pasm:77 `out x, 1         [4]`: 4 -> 3",
+   "judge": "wiegand-r5: PASS  (56487793 clocks, decoder wiegand)",
+   "seconds": 1598.1,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (601 changes); timing only: largest change of one interval 2500 clocks (3% of that interval)",
+    "max_rel": 0.02564102564102564
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "wiegand_tx.pasm:96 `set x, 2`: 2 -> 1",
+   "judge": "wiegand-r5: FAIL  (56788225 clocks, decoder wiegand)",
+   "seconds": 1617.0,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "wiegand_tx.pasm:86 `out x, 1         [3]`: 3 -> 2",
+   "judge": "wiegand-r5: PASS  (56387649 clocks, decoder wiegand)",
+   "seconds": 1597.8,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (601 changes); timing only: largest change of one interval 2500 clocks (3% of that interval)",
+    "max_rel": 0.02564102564102564
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "wiegand_tx.pasm:54-55 swapped: `out null, 1` / `mov crc, crc swap`",
+   "judge": "wiegand-r5: FAIL  (56763189 clocks, decoder wiegand)",
+   "seconds": 1586.7,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 1594.7,
+ "judge_line": "wiegand-r5: PASS  (56788225 clocks, decoder wiegand)",
+ "judge_export_verdict": "PASS",
+ "expected": 10,
+ "messages": 10,
+ "samples": 56788225,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 10,
+   "expected": 10,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 10,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "wiegand_tx.pasm"
+ ],
+ "wall_s": 9042.4
+}

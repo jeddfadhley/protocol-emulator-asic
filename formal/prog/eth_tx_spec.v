@@ -54,19 +54,24 @@ module eth_tx_spec (
   wire [15:0] wdata = in_cfg ? cw[15:0] :
                       push0 ? (N - 1) : push1 ? bits[15:0] : {14'd0, bits[17:16]};
 
-  wire [5:0]  fetch_addr;
+  wire [8:0]  fetch_addr;   // v5: 9-bit PC
+  reg  [8:0]  fetch_q = 9'd0;  // v5: the instruction SRAM's address register: the word comes a clock later
+  always @(posedge clk) fetch_q <= fetch_addr;
   wire [15:0] out_mask, out_val, late_val, oe_mask, oe_val;
 
   pe_engine u_eng (
       .clk(clk), .rst_n(rst_n), .en(started || restart), .restart(restart),
-      .step(1'b0), .flush(1'b0),
+      .step(1'b0), .flush(1'b0), .freeze(1'b0), .ext(1'b0), .pc_out(),  // v5: no host IMEM writes, no extension bank
+      // The chip's host write decode for this engine's base register bank.
+      .hw(sel ? (16'h1 << off) : 16'h0), .hwx(2'b00), .hfsel(sel && off == 4'hf),
       .sel(sel), .we(sel), .re(1'b0), .rc(1'b0), .off(off), .wdata(wdata), .rdata(),
-      .fetch_addr(fetch_addr), .instr(rom(fetch_addr)),
+      .fetch_addr(fetch_addr), .instr(rom(fetch_q)),
       .pin_in(16'h0), .flags({7'd0, flag0}),
       .out_mask(out_mask), .out_val(out_val), .late_val(late_val),
       .oe_mask(oe_mask), .oe_val(oe_val), .flag_set(), .flag_clr(flag_clr),
       .dma_push(1'b0), .dma_wdata(16'h0), .dma_pop(1'b0),
-      .tx_level(), .rx_level(), .rx_word());
+      .tx_level(), .rx_level(), .rx_word(),
+      .cop_we(), .cop_idx(), .cop_wdata(), .cop_ready(1'b1), .cop_q(16'h0));   // v5: the MAC idle (not the owner)
 
   // ---- the pins TD+ (0) and TD- (1), as pe_core holds them
   reg [1:0] pout = 2'b00, poe = 2'b00, plate = 2'b00, pprev = 2'b00;
@@ -130,8 +135,15 @@ module eth_tx_spec (
     if ((act_e && ue >= 10 * N && s_e == 2'd0) || (act_l && ul >= 10 * N && s_l == 2'd0))
       idle_seen <= 1'b1;
 
+  // The separate link-pulse proof takes over after the first TP_IDL release.
+  // The original frame-only job checks its original assertions throughout.
+`ifdef ETH_LINK_PULSES
+  wire check_frame = !idle_seen;
+`else
+  wire check_frame = 1'b1;
+`endif
   always @(*) begin
-    if (rst_n && started) begin
+    if (rst_n && started && check_frame) begin
       if (!act_e) assert (s_e == 2'd0);
       if (!act_l) assert (s_l == 2'd0);
       if (act_e) assert (ok(s_e, ue));

@@ -1,0 +1,78 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Chronium UART TX into the XIAO RP2040's hardware UART, 2026-12-09",
+ "summary": "Chronium runs uart_tx.pasm on pin 12 (Pmod JB7), fed by DMA from the packet RAM; the XIAO's UART0 receives on GP29 (D3) and DMAs each 32-bit UARTDR word, so framing, parity, break and overrun are checked per byte. Seeded random data, SHA-256 on both sides.",
+ "folder": "test/board/2026-12-09-xiao-uart-hw-forward",
+ "ledger": {
+  "date": "2026-12-09",
+  "board": {
+   "name": "Digilent Basys 3 (Xilinx Artix-7 XC7A35T)",
+   "chip_clock": "50.000 MHz (the bridge's C reply)",
+   "chip_id": "0x5045, version 5",
+   "host_link": "the board's USB-UART bridge to a macOS laptop (port name not kept)"
+  },
+  "bitstream": {
+   "file": "pemu_basys3.bit",
+   "sha256": "350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f",
+   "built_by": "GitHub Actions run 48342849115 (workflow basys3, branch lock-candidate, commit 05ab6850b6dcfddf8e9023e090f508e95d65de35)"
+  },
+  "host_tool_commit": "a55d876c (branch real-devices)",
+  "probe": "Seeed XIAO RP2040, MicroPython, sw/xiao/uart_hw.py: hardware UARTs (PL011) with DMA; UART clock clk_peri = 48 MHz (reported by the script), so the XIAO's rates are 115,732.4 / 231,604.3 / 1,560,975.6 Bd against Chronium's 115,740.7 / 231,481.5 / 1,562,500 Bd (at most 0.1 % apart)"
+ },
+ "commands": [
+  "cd sw",
+  "python3 -m pemu.xiao_uart --hw --direction forward --bytes 65536   # smoke-forward",
+  "python3 -m pemu.xiao_uart --hw --direction both --rx-pin 9   # full-1MiB.log: the 1 MiB forward runs (stopped after the third forward rate)"
+ ],
+ "captures": [],
+ "limits": [
+  {
+   "param": "smoke (64 KiB x 3 rates): byte errors",
+   "lo": 0,
+   "hi": 0,
+   "unit": "bytes",
+   "source": "byte-exact transfer: every byte equal, SHA-256 equal on both sides, no UART error of any kind",
+   "measure": {
+    "kind": "json_values",
+    "file": "runs/smoke-forward/run.json",
+    "path": [
+     "rates"
+    ],
+    "key": "byte_errors"
+   },
+   "note": "",
+   "measured": {
+    "n": 3,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "1 MiB x 3 rates: rates with GO, 0 byte errors, SHA-256 equal",
+   "lo": 3,
+   "hi": 3,
+   "unit": "rates",
+   "source": "byte-exact transfer: every byte equal, SHA-256 equal on both sides, no UART error of any kind",
+   "measure": {
+    "kind": "log_regex",
+    "file": "runs/full-1MiB.log",
+    "regex": "^GO [\\d,]+ baud: 1,048,576/1,048,576 bytes, 0 byte errors, 0 framing errors, 0 FIFO stalls, 0 parity, 0 break, 0 overrun, SHA-256 equal",
+    "stat": "count"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 3,
+    "max": 3
+   },
+   "verdict": "PASS"
+  }
+ ],
+ "notes": [
+  "The 1 MiB runs are the forward lines of full-1MiB.log; that run was stopped by hand after the third forward rate to debug the reverse direction, so it wrote no run.json.",
+  "Local paths in the logs (the bitstream file, the evidence folder) are replaced by <pemu_basys3.bit> and <evidence>; nothing else is changed.",
+  "Wiring: one jumper XIAO D3 (GP29) to Basys 3 JB7, plus ground; strict continuity check before the run: 24/24 random levels."
+ ],
+ "verdict": "PASS"
+}

@@ -1,0 +1,124 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Chronium as a USB low-speed keyboard typing to a PC",
+ "summary": "`python3 -m pemu.fpga usb-keyboard 'hello from chronium' --delay 12` from `sw/`, 2026-12-10T21:17:27.490Z to 2026-12-10T21:18:30.365Z. run.json holds every raw bus word and value; the limits below are measured from it.",
+ "folder": "test/board/2026-12-10-usb-keyboard-mac-211723",
+ "ledger": {
+  "date": "2026-12-10",
+  "board": {
+   "name": "Digilent Basys 3",
+   "clock_hz": 50000000,
+   "chip_id": "0x5045",
+   "version": 5,
+   "port": "usbserial"
+  },
+  "bitstream": {
+   "file": "not given (--bit FILE hashes it)",
+   "sha256": ""
+  },
+  "host_tool_commit": "70b4b149cc0f9d84f360762643e26dd3989c5905",
+  "host": {
+   "platform": "macOS-14.5-arm64-arm-64bit",
+   "python": "3.12.9"
+  },
+  "probe": "the PC's USB port: D- on Pmod JA9 (pin 6), D+ on JA10 (pin 7), GND on JA11, 1.5 kohm from D- to 3.3 V; no logic analyser"
+ },
+ "commands": [
+  "cd sw",
+  "git checkout 70b4b149cc0f9d84f360762643e26dd3989c5905",
+  "python3 -m pemu.fpga usb-keyboard 'hello from chronium' --delay 12"
+ ],
+ "captures": [],
+ "limits": [
+  {
+   "param": "GO (the command's own verdict)",
+   "lo": 1,
+   "hi": 1,
+   "unit": "",
+   "source": "the command's GO rule (docs/real-devices.md)",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "result",
+     "go"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "key reports the PC did not take",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "every report must be read by the PC's interrupt IN polls",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "result",
+     "reports_left"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "USB address set by the PC",
+   "lo": 1,
+   "hi": 127,
+   "unit": "",
+   "source": "USB 2.0 specification 9.4.6: SET_ADDRESS 1 to 127",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "result",
+     "address"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "key reports taken by the PC",
+   "lo": null,
+   "hi": null,
+   "unit": "",
+   "source": "informational",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "result",
+     "reports_sent"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 38.0,
+    "max": 38.0
+   },
+   "verdict": "INFO"
+  }
+ ],
+ "notes": [],
+ "verdict": "PASS"
+}

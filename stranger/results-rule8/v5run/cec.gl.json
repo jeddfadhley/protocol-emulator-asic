@@ -1,0 +1,24 @@
+{
+ "protocol": "cec",
+ "level": "gl",
+ "dir": "stranger (branch v5-stranger)",
+ "seed": "cec:56798a78a3368b11a17cbb5dff7be263c3eaad9c5ea068a342e4e836d4a53a87",
+ "clocks": 1000007,
+ "wall_s": 806.1,
+ "sim": "icarus",
+ "cap": 1000000,
+ "capped": true,
+ "crashed": null,
+ "expected": 8,
+ "decoded": 5,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": null,
+ "vs_rtl": {
+  "clocks_compared": 1000007,
+  "rtl_clocks": 1434639,
+  "first_difference": null,
+  "match": true
+ },
+ "want": null
+}

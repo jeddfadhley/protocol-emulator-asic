@@ -1,0 +1,5 @@
+# Round 5 judge 4 rerun after a harness fault (ROUND5-DEVIATIONS.md section 7): the three
+# hand-ins whose RTL runs in 49386267443 crashed in test_stranger_rtl.py _pins (TypeError).
+ac97-r5
+microwire-r5
+swd-r5

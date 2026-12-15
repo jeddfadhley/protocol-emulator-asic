@@ -1,0 +1,273 @@
+{
+ "decoder": "em4305",
+ "protocol": "em4305-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo0 inverted for T = 200 clocks at clock 5085360 (inside a 6600-clock run)",
+   "limits": [
+    "command 5: write gap of 7.50 RF periods at 5082160 (15..17)",
+    "command 5: write gap of 7.50 RF periods at 5085560 (15..17)",
+    "command 5: 1 carrier cycles before the write gap at 5085560 (must be 16 + 32 x number of 1 bits)",
+    "command 5: field on for only 16 RF periods after its last bit (>= 400)",
+    "field stop of 16.00 RF periods at 5107760 where a first field stop (54..56) was due"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 54,
+    "expected": 54,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 54,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 5089560 moved 120 clocks later (0.6 T, T = 200 clocks)",
+   "limits": [
+    "high level of 80 clocks at 5089680 (carrier high half 180..220)",
+    "carrier period 280 clocks at 5089680 (396..404)",
+    "command 5: write gap of 0.30 RF periods at 5089360 (15..17)",
+    "command 5: 2 carrier cycles before the write gap at 5089360 (must be 16 + 32 x number of 1 bits)",
+    "command 5: 14 carrier cycles before the write gap at 5094960 (must be 16 + 32 x number of 1 bits)",
+    "command 5: field on for only 16 RF periods after its last bit (>= 400)",
+    "field stop of 16.00 RF periods at 5107760 where a first field stop (54..56) was due"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 54,
+    "expected": 54,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 54,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 1 from clock 5089560 to the end (19539 edges removed or merged)",
+   "limits": [
+    "command 5: trace ends after 48 of 50 bits",
+    "command 5: field on for only 3 RF periods after its last bit (>= 400)",
+    "6 commands on the wire, 12 messages"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 22,
+    "expected": 54,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 22,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 22,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value ['data']: 1370302671 -> 1370302670",
+   "expected_changed": true,
+   "limits": [
+    "command 6 (write): bit 12 on the wire is 1, the command format needs 0"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 54,
+    "expected": 54,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 54,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [
+    "command 6 (write): bit 5 on the wire is 0, the command format needs 1",
+    "command 7 (login): bit 2 on the wire is 1, the command format needs 0",
+    "command 7: field on for only 16 RF periods after its last bit (>= 400)",
+    "field stop of 16.00 RF periods at 6855360 where a first field stop (54..56) was due",
+    "field stop of 16.00 RF periods at 6868160 where a first field stop (54..56) was due",
+    "field stop of 16.00 RF periods at 6880960 where a first field stop (54..56) was due",
+    "field stop of 16.00 RF periods at 6893760 where a first field stop (54..56) was due",
+    "field stop of 16.00 RF periods at 6906560 where a first field stop (54..56) was due",
+    "field stop of 16.00 RF periods at 6919360 where a first field stop (54..56) was due",
+    "field stop of 16.00 RF periods at 6932160 where a first field stop (54..56) was due",
+    "command 8: next FFS after 50 of 57 bits",
+    "command 9 (login): bit 2 on the wire is 1, the command format needs 0",
+    "command 9: field on for only 16 RF periods after its last bit (>= 400)",
+    "field stop of 16.00 RF periods at 8589760 where a first field stop (54..56) was due",
+    "field stop of 16.00 RF periods at 8615360 where a first field stop (54..56) was due",
+    "field stop of 16.00 RF periods at 8628160 where a first field stop (54..56) was due",
+    "field stop of 16.00 RF periods at 8640960 where a first field stop (54..56) was due",
+    "field stop of 16.00 RF periods at 8653760 where a first field stop (54..56) was due",
+    "field stop of 16.00 RF periods at 8666560 where a first field stop (54..56) was due",
+    "command 10: next FFS after 50 of 57 bits",
+    "FFS at 9655760: more commands than messages (11)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 54,
+    "expected": 49,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 54,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "sequencer.pasm:126 `set flag, 5`: 5 -> 6",
+   "judge": "em4305-r5: FAIL  (10690095 clocks, decoder em4305)  [scenario raised AssertionError('round 5: command 3: next FFS after 56 of 57 bits; command 4: next FFS after 56 of 57 bits; command 6: next FFS afte",
+   "seconds": 198.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 24,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "sequencer.pasm:130 `set x, 4`: 4 -> 5",
+   "judge": "em4305-r5: FAIL  (10843563 clocks, decoder em4305)  [scenario raised AssertionError('round 5: command 0 (protect): bit 5 on the wire is 0, the command format needs 1; command 0: 51 bits, the command h",
+   "seconds": 204.8,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 30,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "sequencer.pasm:173 `skip flag 3`: 3 -> 4",
+   "judge": "em4305-r5: FAIL  (10767641 clocks, decoder em4305)  [scenario raised AssertionError('round 5: command 0 (protect): bit 1 on the wire is 0, the command format needs 1; command 1 (login): bit 3 on the w",
+   "seconds": 200.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 54,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "sequencer.pasm:134-135 swapped: `in y, 5` / `mov osr, isr`",
+   "judge": "em4305-r5: FAIL  (10767641 clocks, decoder em4305)  [scenario raised AssertionError('round 5: command 0 (protect): bit 1 on the wire is 0, the command format needs 1; command 1 (login): bit 3 on the w",
+   "seconds": 202.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 54,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 205.2,
+ "judge_line": "em4305-r5: PASS  (10767641 clocks, decoder em4305)",
+ "judge_export_verdict": "PASS",
+ "expected": 54,
+ "messages": 12,
+ "samples": 10767641,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 54,
+   "expected": 54,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 54,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "carrier.pasm",
+  "sequencer.pasm"
+ ],
+ "wall_s": 1029.0
+}

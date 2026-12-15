@@ -1,0 +1,36 @@
+ok   broken controls: 6 defined (need >= 2)
+ok   TASK.md one page: 70 lines, 5067 characters (at most 70, 5200)
+ok   selftest-1 messages: 12 messages, 708 expected texts, payload bits [48, 48, 48, 48, 48, 48]...
+ok   selftest-2 messages: 12 messages, 708 expected texts, payload bits [48, 48, 48, 48, 48, 48]...
+ok   selftest-3 messages: 12 messages, 708 expected texts, payload bits [48, 48, 48, 48, 48, 48]...
+ok   selftest-1 good length: 728200 clocks (MAX_CLOCKS 2000000)
+ok   selftest-1 good (must PASS): 708 texts match, limits met
+ok   selftest-1 broken binary_not_bcd (must FAIL): texts differ at #23: got ['Bit 23: 1', 'Bit 24: 0'], want ['Bit 23: 0', 'Bit 24: 0'] (708 vs 708 texts)
+ok   selftest-1 broken mark_in_second_59 (must FAIL): texts differ at #59: got ['Bit 59: 0', 'Bit 60: 0'], want ['Bit 0: 0', 'Bit 1: 1'] (720 vs 708 texts)
+ok   selftest-1 broken marks_10ms_long (must FAIL): limits: lead-in mark 110 clocks, want 100 or 200 +-1; minute 0 second 0: mark 110 clocks, want 100 +-1; minute 0 second 1: mark 110 clocks, want 100 +-1
+ok   selftest-1 broken msb_first (must FAIL): texts differ at #31: got ['Bit 31: 1', 'Bit 32: 0'], want ['Bit 31: 0', 'Bit 32: 1'] (708 vs 708 texts)
+ok   selftest-1 broken odd_parity (must FAIL): texts differ at #28: got ['Bit 28: 1', 'Bit 29: 0'], want ['Bit 28: 0', 'Bit 29: 0'] (708 vs 708 texts)
+ok   selftest-1 broken second_1pct_long (must FAIL): limits: minute 0 second 0: mark starts 2020 clocks after the previous one, want 2000 +-1; minute 0 second 1: mark starts 1010 clocks after the previous one, want 1000 +-1; minute 0 second 2: mark starts 1010 clocks after the previous one, want 1000 +-1
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['Bit 0: 0', 'Bit 1: 0'] (0 vs 708 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #1: got ['Bit 1: 0', 'Bit 2: 1'], want ['Bit 1: 1', 'Bit 2: 1'] (708 vs 708 texts)
+ok   selftest-2 good length: 728200 clocks (MAX_CLOCKS 2000000)
+ok   selftest-2 good (must PASS): 708 texts match, limits met
+ok   selftest-2 broken binary_not_bcd (must FAIL): texts differ at #22: got ['Bit 22: 1', 'Bit 23: 1'], want ['Bit 22: 0', 'Bit 23: 0'] (708 vs 708 texts)
+ok   selftest-2 broken mark_in_second_59 (must FAIL): texts differ at #59: got ['Bit 59: 0', 'Bit 60: 0'], want ['Bit 0: 0', 'Bit 1: 1'] (720 vs 708 texts)
+ok   selftest-2 broken marks_10ms_long (must FAIL): limits: lead-in mark 110 clocks, want 100 or 200 +-1; minute 0 second 0: mark 110 clocks, want 100 +-1; minute 0 second 1: mark 210 clocks, want 200 +-1
+ok   selftest-2 broken msb_first (must FAIL): texts differ at #22: got ['Bit 22: 1', 'Bit 23: 1'], want ['Bit 22: 0', 'Bit 23: 0'] (708 vs 708 texts)
+ok   selftest-2 broken odd_parity (must FAIL): texts differ at #28: got ['Bit 28: 1', 'Bit 29: 1'], want ['Bit 28: 0', 'Bit 29: 1'] (708 vs 708 texts)
+ok   selftest-2 broken second_1pct_long (must FAIL): limits: minute 0 second 0: mark starts 2020 clocks after the previous one, want 2000 +-1; minute 0 second 1: mark starts 1010 clocks after the previous one, want 1000 +-1; minute 0 second 2: mark starts 1010 clocks after the previous one, want 1000 +-1
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['Bit 0: 0', 'Bit 1: 1'] (0 vs 708 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #1: got ['Bit 1: 1', 'Bit 2: 1'], want ['Bit 1: 0', 'Bit 2: 1'] (708 vs 708 texts)
+ok   selftest-3 good length: 728200 clocks (MAX_CLOCKS 2000000)
+ok   selftest-3 good (must PASS): 708 texts match, limits met
+ok   selftest-3 broken binary_not_bcd (must FAIL): texts differ at #22: got ['Bit 22: 1', 'Bit 23: 1'], want ['Bit 22: 0', 'Bit 23: 1'] (708 vs 708 texts)
+ok   selftest-3 broken mark_in_second_59 (must FAIL): texts differ at #59: got ['Bit 59: 0', 'Bit 60: 0'], want ['Bit 0: 0', 'Bit 1: 1'] (720 vs 708 texts)
+ok   selftest-3 broken marks_10ms_long (must FAIL): limits: lead-in mark 110 clocks, want 100 or 200 +-1; minute 0 second 0: mark 110 clocks, want 100 +-1; minute 0 second 1: mark 210 clocks, want 200 +-1
+ok   selftest-3 broken msb_first (must FAIL): texts differ at #30: got ['Bit 30: 1', 'Bit 31: 0'], want ['Bit 30: 0', 'Bit 31: 1'] (708 vs 708 texts)
+ok   selftest-3 broken odd_parity (must FAIL): texts differ at #28: got ['Bit 28: 1', 'Bit 29: 0'], want ['Bit 28: 0', 'Bit 29: 0'] (708 vs 708 texts)
+ok   selftest-3 broken second_1pct_long (must FAIL): limits: minute 0 second 0: mark starts 2020 clocks after the previous one, want 2000 +-1; minute 0 second 1: mark starts 1010 clocks after the previous one, want 1000 +-1; minute 0 second 2: mark starts 1010 clocks after the previous one, want 1000 +-1
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['Bit 0: 0', 'Bit 1: 1'] (0 vs 708 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #1: got ['Bit 1: 1', 'Bit 2: 1'], want ['Bit 1: 0', 'Bit 2: 1'] (708 vs 708 texts)
+SELFTEST OK

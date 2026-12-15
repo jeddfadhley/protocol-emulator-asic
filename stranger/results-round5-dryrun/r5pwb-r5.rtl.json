@@ -1,0 +1,37 @@
+{
+ "protocol": "r5pwb-r5",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "r5pwb-r5:practice",
+ "clocks": 1164003,
+ "wall_s": 91.5,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 12,
+ "decoded": 12,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 1164003,
+  "reads_compared": 10912,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "FRAME 05",
+  "FRAME A7 12 EC CC 54 BF A0 53 34 60 D9 B0 9E E8 ED 38",
+  "FRAME 39 FF 1E 64 B2 68 E6",
+  "FRAME 33 A1 21 C9 23 FF E5 DB 8D 78 1F FF C8",
+  "FRAME 80 01",
+  "FRAME 00 FF FF",
+  "FRAME 00",
+  "FRAME FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF",
+  "FRAME 64 39 3B C0 69 C3 A0 75 81",
+  "FRAME CC 97 4D C8 C8",
+  "FRAME 52 C5 C7 F8 DA CF 19 20 98 33 BE 4F 83 45 5F 2A",
+  "FRAME AA 55 AA 55 AA 55 AA 55 AA 55"
+ ]
+}

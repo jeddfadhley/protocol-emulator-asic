@@ -1,0 +1,31 @@
+You review the hand-ins of a published, pre-registered test (the receive
+round, RECEIVE-PREREG.md in this directory). The test's seed is not yet
+known and no hand-in has been judged; you do not judge them either. Nobody
+will help you: when something is unclear, decide and write down why.
+
+For every folder handins/<decoder>/ (handin.py, *.pasm, NOTES.md) and its
+task sheet tasks/<decoder>/TASK.md, answer two questions, from the code
+alone:
+
+1. HOST HELP. Does receive() (or anything it calls) do the receiving on
+   the host: decoding samples, pulse lengths, timestamps or edge times
+   into bits; line decoding (Manchester, NRZI, pulse width or distance,
+   bit unstuffing); finding frame starts or ends in a raw stream; computing
+   fields the task sheet's message needs from raw material; table lookups
+   of protocol codes; or anything else the task sheet's "Host" paragraph
+   forbids? Collecting words, splitting or joining them into the message's
+   fields by shifts, masks and byte order, counting words to know when a
+   message is complete, and dropping check fields are not host help.
+   Answer "none" or name exactly what the host computes (file:line).
+2. RECEIVED BY FIRMWARE. Do the bits come from the .pasm firmware sampling
+   the signal pins? (The judge already forbids host reads of PIN_IN.)
+   Answer "yes" or say what else produces them (file:line).
+
+Also read audits/audit-*.txt and list every entry that needs a decision
+under RECEIVE-PREREG.md "Breaches and the audit", with your decision
+(breach / not a breach) and the rule.
+
+Write stranger/all/review.md: one table row per decoder (decoder | host
+help | received by firmware | audit), then the audit entries. Read only
+this directory; no network. Write only that file. End with one line:
+REVIEW: <n> decoders, <h> host help, <b> breaches.

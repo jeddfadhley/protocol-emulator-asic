@@ -1,0 +1,108 @@
+== lab grid uart: A: edges on a fixed grid (uart-random), then the flagged contrast (tone)  (plan: 1. A: the grid shot)
+   this part: uart-random on JB7
+OWNER DOES:
+  - Film the hero shot: clear persistence, Claude starts `lab grid uart`, film 30 s as the grid fills; then the contrast in the same framing.
+PROBE:
+  - uart: CH1 on JB7 (pin 12 of the Pmod, Chronium pin 12); ground clip on JB5. The XIAO's D3 on the same pin is an input: leave it.
+  - contrast: CH1 on JA10 (Chronium pin 7); ground clip on JA11.
+SCOPE:
+  - uart: 10 us/div, trigger CH1 falling at 1.65 V, trigger point at the left division, mode Normal. Persistence Infinite: clear it, then let it run 2 minutes.
+  - uart zoom: horizontal position 86.40 us after the trigger, 2 ns/div.
+  - contrast: 1 ms/div, same persistence (clear it first).
+  - Acquisition Sample, never Average or Hi-Res (those hide the spread).
+EXPECT:
+  - uart: bit time 8.640 us (432 clocks, 115,741 Bd). Every edge on a vertical line a whole number of bit times from the trigger, nothing between the lines.
+  - zoom: the line at 86.40 us is one thin line.
+  - contrast: `tone` is flagged by the timing tool (the note period is data): edges smear across the screen. That is the tool's prediction, not a fault.
+PASS IF:
+  - Every edge on the grid, nothing between the lines.
+  - Zoom: line width under 1 ns (includes the scope's own trigger jitter).
+  - Contrast smears (predicted).
+SAVE (USB stick), exact names:
+  - lab-20261210-A1-uart-grid-persist.png  and  lab-20261210-A1-uart-grid-persist.csv   (persistence, 10 us/div; CSV = one single acquisition)
+  - lab-20261210-A2-uart-grid-zoom.png  and  lab-20261210-A2-uart-grid-zoom.csv   (the line at 86.40 us, 2 ns/div; CSV = one single acquisition)
+
+--- 2026-12-10 12:27:44  BOARD  lab-kit d95bbdb6aeda
+timing tool on uart_tx: no decision on data moves a pin write
+  result uart_uart_tx_flagged = 0
+  result uart_bit_clocks = 432
+  result uart_baud = 115741
+Running for 600 s (persistence: 2 minutes). Afterwards Chronium keeps sending the last 128 random bytes in a ring from its packet RAM (still on the grid) until the next step resets it.
+Traceback (most recent call last):
+  File "sw/pemu/labsession.py", line 1345, in run_step
+    verdict = BODIES[key](ctx)
+              ^^^^^^^^^^^^^^^^
+  File "sw/pemu/labsession.py", line 846, in do_grid
+    return grid_uart(ctx)
+           ^^^^^^^^^^^^^^
+  File "sw/pemu/labsession.py", line 892, in grid_uart
+    r = run_for(secs, lambda: L.uart_random(115200, frames=None, seed=None))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "sw/pemu/labsession.py", line 669, in run_for
+    return fn()
+           ^^^^
+  File "sw/pemu/labsession.py", line 892, in <lambda>
+    r = run_for(secs, lambda: L.uart_random(115200, frames=None, seed=None))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "sw/pemu/lab.py", line 368, in uart_random
+    addr = self.dma_addr()
+           ^^^^^^^^^^^^^^^
+  File "sw/pemu/lab.py", line 340, in dma_addr
+    return self.chip.read(A_DMA0 + ch) & 127
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "sw/board/../ttboard/chronium.py", line 136, in read
+    rx = self.board.transfer(bytearray([0x80 | (addr & 0x7F)]) + bytearray(2 * n))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "sw/pemu/fpga.py", line 323, in transfer
+    return bytearray(self._read(len(data)))
+                     ^^^^^^^^^^^^^^^^^^^^^
+  File "sw/pemu/fpga.py", line 245, in _read
+    raise LinkError(f"timeout: expected {n} bytes from the FPGA, got {len(data)}")
+pemu.fpga.LinkError: timeout: expected 3 bytes from the FPGA, got 0
+ERROR: LinkError: timeout: expected 3 bytes from the FPGA, got 0
+
+>>> OWNER: save on the scope now (PNG screenshot + CSV of ONE acquisition):
+>>>   lab-20261210-A1-uart-grid-persist.png
+>>>   lab-20261210-A1-uart-grid-persist.csv      (persistence, 10 us/div)
+>>>   lab-20261210-A2-uart-grid-zoom.png
+>>>   lab-20261210-A2-uart-grid-zoom.csv      (the line at 86.40 us, 2 ns/div)
+>>> Then Claude runs:  python3 -m pemu.lab import grid /Volumes/<stick>
+>>> Type the scope's numbers in with:  python3 -m pemu.lab record grid key=value ... verdict=PASS|FAIL
+=== lab grid uart: FAIL
+    files: grid
+== lab grid contrast: A: edges on a fixed grid (uart-random), then the flagged contrast (tone)  (plan: 1. A: the grid shot)
+   this part: music (tone, flagged) on JA10
+OWNER DOES:
+  - Film the hero shot: clear persistence, Claude starts `lab grid uart`, film 30 s as the grid fills; then the contrast in the same framing.
+PROBE:
+  - uart: CH1 on JB7 (pin 12 of the Pmod, Chronium pin 12); ground clip on JB5. The XIAO's D3 on the same pin is an input: leave it.
+  - contrast: CH1 on JA10 (Chronium pin 7); ground clip on JA11.
+SCOPE:
+  - uart: 10 us/div, trigger CH1 falling at 1.65 V, trigger point at the left division, mode Normal. Persistence Infinite: clear it, then let it run 2 minutes.
+  - uart zoom: horizontal position 86.40 us after the trigger, 2 ns/div.
+  - contrast: 1 ms/div, same persistence (clear it first).
+  - Acquisition Sample, never Average or Hi-Res (those hide the spread).
+EXPECT:
+  - uart: bit time 8.640 us (432 clocks, 115,741 Bd). Every edge on a vertical line a whole number of bit times from the trigger, nothing between the lines.
+  - zoom: the line at 86.40 us is one thin line.
+  - contrast: `tone` is flagged by the timing tool (the note period is data): edges smear across the screen. That is the tool's prediction, not a fault.
+PASS IF:
+  - Every edge on the grid, nothing between the lines.
+  - Zoom: line width under 1 ns (includes the scope's own trigger jitter).
+  - Contrast smears (predicted).
+SAVE (USB stick), exact names:
+  - lab-20261210-A3-tone-contrast.png  and  lab-20261210-A3-tone-contrast.csv   (the flagged program, 1 ms/div; CSV = one single acquisition)
+
+--- 2026-12-10 12:52:09  BOARD  lab-kit d95bbdb6aeda
+timing tool on tone: FLAGGED at line(s) 30, 27, 23 (the note period is data)
+  result contrast_tone_flagged = 1
+playing Ode to Joy (62 notes at 120 bpm) from the packet RAM, with no help from the PC: speaker on PEMU pin 7 (Pmod JA10)
+music plays from the packet RAM until the next step resets the chip.
+
+>>> OWNER: save on the scope now (PNG screenshot + CSV of ONE acquisition):
+>>>   lab-20261210-A3-tone-contrast.png
+>>>   lab-20261210-A3-tone-contrast.csv      (the flagged program, 1 ms/div)
+>>> Then Claude runs:  python3 -m pemu.lab import grid /Volumes/<stick>
+>>> Type the scope's numbers in with:  python3 -m pemu.lab record grid key=value ... verdict=PASS|FAIL
+=== lab grid contrast: RAN   (host side ran; the scope reading decides: `lab record`)
+    files: grid

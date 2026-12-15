@@ -1,0 +1,37 @@
+{
+ "protocol": "st7735",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "st7735:05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921",
+ "clocks": 33171,
+ "wall_s": 3.7,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 12,
+ "decoded": 12,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 33171,
+  "reads_compared": 48,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "Unknown command: 14. Data: 1D 87 91 7F 6C 3C 94 DF 46 06",
+  "Unknown command: D2. Data: A3 1E 91 FB 85 F6 EE",
+  "MADCTL: Memory data address control",
+  "Unknown command: C9. Data: 7E 20 E2 7D C0 3B",
+  "Unknown command: 03. Data: EE B7 BC 0E 2B E1 99 60 F7 C5",
+  "Unknown command: FF. Data: 49 6B C3 53 7E D7 A4",
+  "Unknown command: AC. Data: E0 C3",
+  "Unknown command: 1B. Data: 63 5B 8C 77 52 96 90 6E",
+  "Unknown command: 6C. Data: 31 E2",
+  "Unknown command: 47. Data: DE 6D A0 38 8D C3 B9",
+  "Unknown command: 8E. Data: 45 EE 4C 7F 9E 48 55",
+  "Unknown command: 83. Data: 6B BF 89 98 F5"
+ ]
+}

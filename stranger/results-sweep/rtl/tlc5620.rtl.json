@@ -1,0 +1,41 @@
+{
+ "protocol": "tlc5620",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "tlc5620:05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921",
+ "clocks": 9563,
+ "wall_s": 1.1,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 16,
+ "decoded": 16,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 9563,
+  "reads_compared": 8,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "Setting DACA voltage to 1.68V",
+  "Setting DACC voltage to 0.22V",
+  "Setting DACD voltage to 1.34V",
+  "Setting DACB voltage to 0.30V",
+  "Setting DACD voltage to 0.62V",
+  "Setting DACB voltage to 4.69V",
+  "Setting DACC voltage to 4.74V",
+  "Setting DACB voltage to 0.00V",
+  "Setting DACB voltage to 1.93V",
+  "Setting DACB voltage to 1.64V",
+  "Setting DACB voltage to 3.58V",
+  "Setting DACD voltage to 5.83V",
+  "Setting DACB voltage to 3.25V",
+  "Setting DACB voltage to 2.96V",
+  "Setting DACC voltage to 1.13V",
+  "Setting DACB voltage to 3.43V"
+ ]
+}

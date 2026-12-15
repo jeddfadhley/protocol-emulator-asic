@@ -1,0 +1,106 @@
+{
+ "direction": "tx",
+ "name": "f05a-claude",
+ "pid": "f05a",
+ "vendor": "claude",
+ "seed": "f05a-inv:d47bc43f402ff0a1fb7aa6e875781039578ac1c0c29066dd2a99e3efcf5ba9fa",
+ "runs": [
+  {
+   "protocol": "f05a",
+   "direction": "tx",
+   "corner": null,
+   "messages": 13,
+   "bench": "ModelBench",
+   "host_problems": [],
+   "host_words": [
+    [
+     "send #0",
+     3,
+     5
+    ],
+    [
+     "send #1",
+     10,
+     12
+    ],
+    [
+     "send #2",
+     3,
+     5
+    ],
+    [
+     "send #3",
+     11,
+     13
+    ],
+    [
+     "send #4",
+     18,
+     20
+    ],
+    [
+     "send #5",
+     18,
+     20
+    ],
+    [
+     "send #6",
+     4,
+     6
+    ],
+    [
+     "send #7",
+     15,
+     17
+    ],
+    [
+     "send #8",
+     6,
+     8
+    ],
+    [
+     "send #9",
+     14,
+     16
+    ],
+    [
+     "send #10",
+     18,
+     20
+    ],
+    [
+     "send #11",
+     18,
+     20
+    ],
+    [
+     "send #12",
+     8,
+     10
+    ],
+    [
+     "finish",
+     0,
+     4
+    ]
+   ],
+   "capture_clocks": 186553,
+   "clocks": 186627,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 13
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 13
+   },
+   "verdict": "PASS",
+   "why": [],
+   "wall_s": 3.7
+  }
+ ]
+}

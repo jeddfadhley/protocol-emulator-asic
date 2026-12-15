@@ -1,0 +1,3 @@
+cd sw
+git checkout 6efed8170017b61dac15e4ca00ef594b2a3e4fc4
+python3 -m pemu.swd_rp2040 --bit <pemu_basys3.bit> --peer-fw-image <pico-examples-spi_master.uf2> --note HEAD 6efed817 (swd_rp2040.py, swd_target.py, devbus.py, pemu_board.py unchanged since declared 656ae5fc); Pico H via jumpers in its 3-pin debug plug; run by Claude --out <swd-rp2040>
