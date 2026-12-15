@@ -1,0 +1,9 @@
+attempt: stranger/microwire
+attempt_ref: 05cb9175
+capture: burst 15 MHz, 400000 samples, XIAO GP0-GP3 = D2-D5
+decoder: microwire
+host_link: pyftdi/libusb
+seed: microwire:56798a78a3368b11a17cbb5dff7be263c3eaad9c5ea068a342e4e836d4a53a87
+source: board: Basys 3 (lock bitstream) over pyftdi (latency timer 1 ms), captured by XIAO RP2040 (sigrok-pico)
+try: 1
+wiring: D2<-pin 8, D3<-pin 9, D4<-pin 10, D5<-pin 11

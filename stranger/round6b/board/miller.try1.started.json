@@ -1,0 +1,16 @@
+{
+ "name": "miller",
+ "round": "sweep",
+ "ref": "05cb9175",
+ "seed": "miller:05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921",
+ "group": 1,
+ "capture_kind": "stream",
+ "rate": 5000000.0,
+ "samples": 25124610,
+ "try": 1,
+ "folder": "miller.try1",
+ "decoder": "miller",
+ "host_link": "pyftdi/libusb",
+ "started": "2026-12-15T20:52:52+0000",
+ "loadavg_1m": 2.68
+}

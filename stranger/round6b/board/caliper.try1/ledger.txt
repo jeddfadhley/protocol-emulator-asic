@@ -1,0 +1,9 @@
+attempt: stranger/caliper
+attempt_ref: 05cb9175
+capture: stream 5 MHz, 25065950 samples, XIAO GP0-GP3 = D2-D5
+decoder: caliper
+host_link: pyftdi/libusb
+seed: caliper:05bf8826c1065ce7344b3772afa28c661fa16d41a5832a95afa2f4d0eb309921
+source: board: Basys 3 (lock bitstream) over pyftdi (latency timer 1 ms), captured by XIAO RP2040 (sigrok-pico)
+try: 1
+wiring: D2<-pin 0, D3<-pin 8, D4<-pin 9, D5<-pin 12

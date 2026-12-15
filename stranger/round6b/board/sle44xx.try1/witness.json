@@ -1,0 +1,66 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Round 7: sle44xx on the board (try 1)",
+ "summary": "stranger/sle44xx/attempt.py unchanged (05cb9175), seed sle44xx:8866fddfb76a6858af99c50bcb922f3554673eae2e35fe3753cf7e6de92f206f; board: Basys 3 (lock bitstream) over pyftdi (latency timer 1 ms), captured by XIAO RP2040 (sigrok-pico)",
+ "folder": "stranger/round6b/board/sle44xx.try1",
+ "ledger": {
+  "attempt": "stranger/sle44xx",
+  "attempt_ref": "05cb9175",
+  "seed": "sle44xx:8866fddfb76a6858af99c50bcb922f3554673eae2e35fe3753cf7e6de92f206f",
+  "decoder": "sle44xx",
+  "try": 1,
+  "capture": "stream 5 MHz, 25087328 samples, XIAO GP0-GP3 = D2-D5",
+  "wiring": "D2<-pin 8, D3<-pin 9, D4<-pin 10, D5<-pin 11",
+  "host_link": "pyftdi/libusb",
+  "source": "board: Basys 3 (lock bitstream) over pyftdi (latency timer 1 ms), captured by XIAO RP2040 (sigrok-pico)"
+ },
+ "commands": [
+  "python3 sw/board/round7.py run --group 2 sle44xx"
+ ],
+ "captures": [
+  {
+   "file": "captures/sle44xx.sr",
+   "P": "sle44xx:rst=uo0:clk=uo1:io=uo2",
+   "A": "sle44xx",
+   "classes": [
+    "*=cmd_data"
+   ],
+   "want": [
+    "read protection memory, addr fe",
+    "unknown, ctrl 6c, addr a9, data 94",
+    "read security memory",
+    "compare verification data, addr e9, data 52",
+    "compare verification data, addr ed, data 9b",
+    "update security memory, addr a9, data 47",
+    "unknown, ctrl 42, addr 0a, data 7f",
+    "read protection memory, addr 80",
+    "read security memory",
+    "read protection memory, addr 76",
+    "update main memory, addr d1, data df",
+    "read protection memory, addr d4"
+   ],
+   "warnings": 0,
+   "decode": "decode/sle44xx.txt",
+   "note": "judged trace: raw captures/raw/sle44xx.sr cut and mapped by sw/board/round6.py (called by round7.py); decoder samplerate 5e+06; recorded decode from the stand-in",
+   "verdict": "PASS",
+   "got": [
+    "read protection memory, addr fe",
+    "unknown, ctrl 6c, addr a9, data 94",
+    "read security memory",
+    "compare verification data, addr e9, data 52",
+    "compare verification data, addr ed, data 9b",
+    "update security memory, addr a9, data 47",
+    "unknown, ctrl 42, addr 0a, data 7f",
+    "read protection memory, addr 80",
+    "read security memory",
+    "read protection memory, addr 76",
+    "update main memory, addr d1, data df",
+    "read protection memory, addr d4"
+   ],
+   "warnings_seen": 0
+  }
+ ],
+ "limits": [],
+ "notes": [],
+ "verdict": "PASS"
+}
