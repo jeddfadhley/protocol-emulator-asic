@@ -52,7 +52,7 @@ Read `selfcheck.py` first. It is a working example of loading a program, configu
 
 - The `bench` your functions receive is defined in `sw/pemu/bench.py` and `sw/pemu/hostapi.py`. The engine settings (`EngineConfig`) are in `sw/pemu/host.py`.
 - The model's clock moves only while your code awaits a bench call. `setup()` may run clocks with `await bench.run(n)`.
-- Each host write takes one clock on the model. A word pushed into a full TX FIFO is lost. `bench.send()` waits for room, and reads cost nothing.
+- Each host write takes one clock on the model. A word pushed into a full TX FIFO is lost. `bench.send()` waits for room. Reads do not count toward the host-word limit in `TASK.md`, but each read takes 3 clocks on the model.
 - The runner starts in the kit's top folder. So load your `.pasm` with `os.path.join(os.path.dirname(os.path.abspath(__file__)), "yours.pasm")`.
 - `from pemu import ...` works inside `handin.py`, because the runner puts `sw/` on the path. To run the assembler by hand, `cd sw` first, then run `python3 -m pemu.asm ../stranger/<protocol>/yours.pasm`. Its `--timing` option needs a file that is not in the kit.
 
@@ -64,13 +64,13 @@ Work in the kit's top folder, the one that holds `README.md` and `TASK.md`. Make
 [{"msg": [1, 2, 3], "bits": 24}]
 ```
 
-`bits` is the message's payload bits, as `TASK.md` counts them. The runner uses it for the host-word limit. The real judge works it out itself. Then run:
+`bits` is the message's payload bits, as `TASK.md` counts them. The runner uses it for the host-word limit. The real judge works it out itself, so a wrong value only fools your own check. If the runner stops with a long `JSONDecodeError`, `msgs.json` is empty or not valid JSON: it must be a list of `{"msg": ..., "bits": ...}`. Then run:
 
 ```
 python3 stranger/kit/run_handin.py <protocol> .tmp/msgs.json --trace .tmp/trace.txt --tail 10000
 ```
 
-Use `py` instead of `python3` on Windows. Set `--tail` to the idle time after `finish()` that `TASK.md` gives. The runner's default is 1,000 clocks.
+Use `py` instead of `python3` on Windows. If `TASK.md` gives an idle time after `finish()`, set `--tail` to it. Otherwise the runner's default of 1,000 clocks is fine.
 
 - **Speed.** The model runs 40,000 to 60,000 clocks per second. A dozen long messages take about a minute. Start with one or two short ones.
 - **The trace.** `trace.txt` has one line per pin change: the clock, then the pins in hex. `uo_out[0]` is bit 8, so `(value >> 8) & 1`. `uo_out[1]` is bit 9, and so on. Ignore the low byte, which shows the unused `uio` pins.
