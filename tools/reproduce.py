@@ -65,7 +65,7 @@ class Ctx:
     def __init__(self, args):
         self.args = args
         self.full = args.full
-        self.jobs = args.jobs or os.cpu_count() or 2
+        self.jobs = args.jobs or min(4, os.cpu_count() or 2)   # a laptop stays usable; -j raises it
         self.out = os.path.join(REAL_ROOT, "build", "reproduce")
         os.makedirs(self.out, exist_ok=True)
         self._logs = set()                    # logs already started in this run
@@ -434,7 +434,7 @@ def main():
     g.add_argument("--full", action="store_true", help="CI scale, every mutation, program proofs")
     ap.add_argument("--pads", action="store_true", help="add the whole-chip pad proof and sanity checks")
     ap.add_argument("--only", help="comma-separated stages (see --list)")
-    ap.add_argument("-j", "--jobs", type=int, help="parallel chip simulations, mutations or pad sanity checks (default: CPU count)")
+    ap.add_argument("-j", "--jobs", type=int, help="parallel chip simulations, mutations or pad sanity checks (default: 4, or fewer CPUs)")
     ap.add_argument("--list", action="store_true", help="list the stages and exit")
     ap.add_argument("--strict", action="store_true",
                     help="a skipped stage (missing tool) fails the run (exit 1)")
