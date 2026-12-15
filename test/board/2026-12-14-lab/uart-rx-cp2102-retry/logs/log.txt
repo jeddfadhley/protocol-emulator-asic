@@ -1,0 +1,39 @@
+2026-12-14T13:25:54.718Z  peer: SB Components USB to TTL (CP2102); firmware none (CP2102 fixed-function) debugprobe-v2.3.1 (29 May 2026) (https://github.com/raspberrypi/debugprobe/releases/tag/debugprobe-v2.3.1), unmodified; image SHA-256 NOT GIVEN
+2026-12-14T13:25:54.813Z  debugprobe UART TX GP4 (D9) -> Chronium uart_rx on pin 9 (JC1)
+2026-12-14T13:25:54.830Z  115,741 baud (XIAO -> Chronium pin 9): 1,048,576 bytes, seed 101, XIAO says uart 115741
+2026-12-14T13:26:21.436Z    65,536 bytes, 0 wrong so far
+2026-12-14T13:26:49.695Z    131,072 bytes, 0 wrong so far
+2026-12-14T13:27:16.320Z    196,608 bytes, 0 wrong so far
+2026-12-14T13:27:42.943Z    262,144 bytes, 0 wrong so far
+2026-12-14T13:28:12.830Z    327,680 bytes, 0 wrong so far
+2026-12-14T13:28:39.437Z    393,216 bytes, 0 wrong so far
+2026-12-14T13:29:06.060Z    458,752 bytes, 0 wrong so far
+2026-12-14T13:29:32.684Z    524,288 bytes, 0 wrong so far
+2026-12-14T13:30:00.939Z    589,824 bytes, 0 wrong so far
+2026-12-14T13:30:30.859Z    655,360 bytes, 0 wrong so far
+2026-12-14T13:30:57.481Z    720,896 bytes, 0 wrong so far
+2026-12-14T13:31:24.105Z    786,432 bytes, 0 wrong so far
+2026-12-14T13:31:50.728Z    851,968 bytes, 0 wrong so far
+2026-12-14T13:32:17.368Z    917,504 bytes, 0 wrong so far
+2026-12-14T13:32:43.990Z    983,040 bytes, 0 wrong so far
+2026-12-14T13:33:10.612Z    1,048,576 bytes, 0 wrong so far
+2026-12-14T13:33:10.619Z  GO 115,741 baud XIAO -> chip: 1,048,576/1,048,576 bytes, 0 byte errors, 0 blocks with a framing error, 0 with an RX overflow, 0 short, 0 stray bytes before a block (0 blocks), SHA-256 equal (a0f367b39cb403e2...), 435.8 s
+2026-12-14T13:33:10.637Z  231,481 baud (XIAO -> Chronium pin 9): 1,048,576 bytes, seed 102, XIAO says uart 231481
+2026-12-14T13:33:34.180Z    65,536 bytes, 0 wrong so far
+2026-12-14T13:33:57.763Z    131,072 bytes, 0 wrong so far
+2026-12-14T13:34:22.946Z    196,608 bytes, 0 wrong so far
+2026-12-14T13:34:46.546Z    262,144 bytes, 0 wrong so far
+2026-12-14T13:35:10.097Z    327,680 bytes, 0 wrong so far
+2026-12-14T13:35:33.648Z    393,216 bytes, 0 wrong so far
+2026-12-14T13:35:57.199Z    458,752 bytes, 0 wrong so far
+2026-12-14T13:36:20.751Z    524,288 bytes, 0 wrong so far
+2026-12-14T13:36:44.302Z    589,824 bytes, 0 wrong so far
+2026-12-14T13:37:07.853Z    655,360 bytes, 0 wrong so far
+2026-12-14T13:37:31.404Z    720,896 bytes, 0 wrong so far
+2026-12-14T13:37:54.956Z    786,432 bytes, 0 wrong so far
+2026-12-14T13:38:18.507Z    851,968 bytes, 0 wrong so far
+2026-12-14T13:38:42.058Z    917,504 bytes, 0 wrong so far
+2026-12-14T13:39:05.609Z    983,040 bytes, 0 wrong so far
+2026-12-14T13:39:29.161Z    1,048,576 bytes, 0 wrong so far
+2026-12-14T13:39:29.164Z  GO 231,481 baud XIAO -> chip: 1,048,576/1,048,576 bytes, 0 byte errors, 0 blocks with a framing error, 0 with an RX overflow, 0 short, 0 stray bytes before a block (0 blocks), SHA-256 equal (35380ea86ad4e919...), 378.5 s
+2026-12-14T13:39:29.165Z  GO: 2 rates x 1,048,576 bytes, debugprobe -> Chronium

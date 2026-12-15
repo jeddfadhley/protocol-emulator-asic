@@ -1,0 +1,18 @@
+2026-12-14T11:11:40.311Z  CAN 500 kbit/s on RXD JC3 (pin 11), ACK on TXD JA7 (pin 4); UART 1.5625 Mbaud 8N1 on JB8 (pin 13); predicted latency (ACK edge on TXD -> first start bit) 149-152 clocks = 2.980-3.040 us at 50 MHz
+2026-12-14T11:11:40.315Z  bridge running; the host now leaves the board alone for 0.3 s
+2026-12-14T11:11:40.939Z    forwarded 1AC32CF5x[8]#0341112100c400ff
+2026-12-14T11:11:40.939Z    forwarded 00000A63x[8]#634911220000c400
+2026-12-14T11:11:40.939Z    forwarded 023[8]#03411133000000c4
+2026-12-14T11:11:40.939Z    forwarded 055[8]#0344315300c40000
+2026-12-14T11:11:40.939Z    forwarded 1AC32CF5x[8]#03411121000c00ff
+2026-12-14T11:11:40.939Z    forwarded 00000A63x[8]#6349112200000c00
+2026-12-14T11:11:40.939Z    forwarded 023[8]#034111330000000c
+2026-12-14T11:11:40.939Z    forwarded 055[8]#03443153000c0000
+2026-12-14T11:11:40.939Z    forwarded 1A5[8]#0341110d00000000
+2026-12-14T11:11:40.939Z    forwarded 1AC32CF5x[8]#03411121000d00ff
+2026-12-14T11:11:40.939Z    forwarded 00000A63x[8]#6349112200000d00
+2026-12-14T11:11:40.939Z    forwarded 023[8]#034111330000000d
+2026-12-14T11:11:40.939Z    ... 39 more
+2026-12-14T11:11:40.939Z  packet RAM: 52 records (51 good, 1 bad after the first good one, 0 before it: a frame caught mid-way at start-up); receiver at word 957, transmitter DMA at word 957
+2026-12-14T11:11:40.942Z  Write example: first counter 196, 511 frames missing (not acknowledged), 0 unexpected
+2026-12-14T11:11:40.942Z  NO-GO: CAN -> UART at 500 kbit/s, 51 frames forwarded

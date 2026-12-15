@@ -1,0 +1,63 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "UART receive rerun: debugprobe (unmodified) on the XIAO RP2040 -> Chronium uart_rx",
+ "summary": "`python3 -m pemu.uart_debugprobe --uart <teensy-serial-port> --bit <pemu_basys3.bit> --peer-board Teensy 4.0 --peer-fw Teensyduino 1.62.0 example USBtoSerial, unmodified --peer-fw-sha 8f709366fb5f931e356520f78aafffe9ba212cc2acae3a6f0c732badc565488f --note sender: Teensy 4.0, Teensyduino 1.62.0 example USBtoSerial unmodified, TX1 pin 1 -> JC1; JC2-JC4 grounded; HEAD 6efed817; run by Claude --out <uart-rx-teensy>` from `sw/`, 2026-12-14T13:02:40.017Z to 2026-12-14T13:09:39.683Z. run.json holds every raw bus word and value; the limits below are measured from it.",
+ "folder": "test/board/2026-12-14-lab/uart-rx-teensy",
+ "ledger": {
+  "date": "2026-12-14",
+  "board": {
+   "name": "Digilent Basys 3",
+   "clock_hz": 50000000,
+   "chip_id": "0x5045",
+   "version": 5,
+   "port": "usbserial"
+  },
+  "bitstream": {
+   "file": "pemu_basys3.bit",
+   "sha256": "350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f"
+  },
+  "host_tool_commit": "6efed8170017b61dac15e4ca00ef594b2a3e4fc4",
+  "host": {
+   "platform": "macOS-14.5-arm64-arm-64bit",
+   "python": "3.12.9"
+  },
+  "probe": "Seeed XIAO RP2040 running raspberrypi/debugprobe-v2.3.1: UART TX GP4 (D9) -> Chronium input pin 9 (JC1)"
+ },
+ "commands": [
+  "cd sw",
+  "git checkout 6efed8170017b61dac15e4ca00ef594b2a3e4fc4",
+  "python3 -m pemu.uart_debugprobe --uart <teensy-serial-port> --bit <pemu_basys3.bit> --peer-board Teensy 4.0 --peer-fw Teensyduino 1.62.0 example USBtoSerial, unmodified --peer-fw-sha 8f709366fb5f931e356520f78aafffe9ba212cc2acae3a6f0c732badc565488f --note sender: Teensy 4.0, Teensyduino 1.62.0 example USBtoSerial unmodified, TX1 pin 1 -> JC1; JC2-JC4 grounded; HEAD 6efed817; run by Claude --out <uart-rx-teensy>"
+ ],
+ "captures": [],
+ "limits": [
+  {
+   "param": "GO (the command's own verdict)",
+   "lo": 1,
+   "hi": 1,
+   "unit": "",
+   "source": "the command's GO rule (docs/real-devices.md)",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "result",
+     "go"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "FAIL"
+  }
+ ],
+ "notes": [
+  "Peer: Teensy 4.0, running Teensyduino 1.62.0 example USBtoSerial, unmodified debugprobe-v2.3.1 (29 May 2026) (MIT, Raspberry Pi Ltd; https://github.com/raspberrypi/debugprobe/releases/tag/debugprobe-v2.3.1), flashed unmodified. Image SHA-256 8f709366fb5f931e356520f78aafffe9ba212cc2acae3a6f0c732badc565488f.",
+  "sender: Teensy 4.0, Teensyduino 1.62.0 example USBtoSerial unmodified, TX1 pin 1 -> JC1; JC2-JC4 grounded; HEAD 6efed817; run by Claude",
+  "Earlier run, kept published: test/board/2026-12-09-xiao-uart-hw-reverse (verdict FAIL: stray bytes before one block at 1,562,500 Bd in a warm run).",
+  "Published 14 Dec 2026: private absolute paths on the host Mac were rewritten as relative paths or bare file names, and the host's serial-port device names were replaced by placeholders (<teensy-serial-port>, <pico-serial-port>, <cp2102-serial-port>); the folder name was set to its place in the repository; run.txt, ledger.txt and README.md were re-rendered from witness.json; SHA256SUMS was regenerated after these edits. Nothing else changed: no measured value, verdict or log line other than those paths."
+ ],
+ "verdict": "FAIL"
+}

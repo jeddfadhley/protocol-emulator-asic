@@ -73,7 +73,25 @@ def test_data_loop_before_a_write_is_flagged():
 
 
 def test_equal_length_branches_are_not_flagged():
-    # ws2812-style: data picks the value written at fixed ticks
+    # data picks the value written at fixed ticks
+    res = analyse(assemble("""
+    .wrap_target
+    bit:
+        pull
+        out x, 1
+        jmp !x, zero
+        set pins, 1  [1]
+        jmp bit
+    zero:
+        set pins, 0  [2]
+    .wrap
+    """), Cfg())
+    assert not res.flags
+
+
+def test_equal_length_branches_with_side_set_are_flagged():
+    # ws2812-style: with side-set every tick is a write, so the copies must run the same
+    # instruction; here the data bit chooses where the high pulse ends (Judge 3 round 4, CE-C)
     res = analyse(assemble("""
     .side_set 1
         pull        side 0
@@ -86,7 +104,7 @@ def test_equal_length_branches_are_not_flagged():
         nop         side 0 [4]
     .wrap
     """), Cfg())
-    assert not res.flags
+    assert [f["line"] for f in res.flags] == [7] and "side-set" in res.flags[0]["detail"]
 
 
 def test_unequal_branches_are_flagged():
@@ -136,6 +154,23 @@ def test_cli(capsys):
     assert "timing:" in capsys.readouterr().out
 
 
+def test_incomplete_search_is_no_guarantee(tmp_path, monkeypatch, capsys):
+    # Judge 3's case: two long constant loops, then a data-delayed write. When the state
+    # search stops at its limit the tool must not print "no decision ...": it prints
+    # INCOMPLETE, counts the program as flagged and exits non-zero.
+    import pemu.timing as timing
+    monkeypatch.setattr(timing, "NODE_LIMIT", 50)
+    src = tmp_path / "slow.pasm"
+    src.write_text(".program slow\n    set x, 31\nouter:\n    set y, 31\ninner:\n    jmp y--, inner\n"
+                   "    jmp x--, outer\n    pull\n    out x, 4\nw:\n    jmp x--, w\n    set pins, 1\n")
+    res = analyse(assemble(src.read_text()))
+    assert not res.complete and res.flagged
+    assert main([str(src)]) == 2
+    cap = capsys.readouterr()
+    assert "INCOMPLETE: no guarantee" in cap.out and "INCOMPLETE: no guarantee" in cap.err
+    assert "no decision on data" not in cap.out
+
+
 # Programs in which some data can change when a pin is written. Each flag
 # was read against the program: a count or length from the TX FIFO word, a
 # duration, or a received value decides when the next pins change.
@@ -143,7 +178,9 @@ EXPECTED_FLAGGED = {
     "can_tx", "eth_tx", "eth_tx_fcs", "hdlc_tx", "i2c_master", "jtag", "mdio", "qspi_read",
     "smbus_pec", "swd", "usb_ls_tx",
     "drums", "edges", "replay", "replay_ir", "synth", "tone", "vga_car", "vga_scene",
-    "can_rx", "can_rx_line", "dali", "dht22", "lin", "onewire", "ps2_host", "spi_device", "usb_ls_dev",
+    "can_rx", "can_rx_line", "dali", "dht22", "lin", "onewire", "ps2_host", "spi_device", "usb_ls_dev", "usb_ls_hid",
+    "ws2812_bridge",   # a 1 bit is 11 ticks, a 0 is 10 (ws2812 has equal-length bits)
+    "i2c_stream",      # waits on SCL, which it drives from the data (judge 3, round 9)
 }
 
 

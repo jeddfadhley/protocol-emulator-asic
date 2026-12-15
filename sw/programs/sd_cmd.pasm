@@ -4,24 +4,38 @@
 ; bytes, each in bits [15:8]. The engine appends CRC7 and the end bit.
 ; Config: out_base = set_base = MOSI, side_base = SCK, set_count = 1,
 ; shift left, CRC_OUT, CRCPOLY = 0x1200 (x^7 + x^3 + 1, left-justified).
+;
+; Every bit is 5 ticks: MOSI changes as SCK falls, SCK is high on the 3rd
+; and 4th tick. The byte pulls and the CRC load happen inside a bit's 5
+; ticks, and one idle bit (SCK low, MOSI high) follows each command, so
+; commands sent back to back stay on one 5-tick grid. If the host is late
+; with a byte, SCK stops low.
 .side_set 1
+    mov crc, null       side 0      ; after restart only
+    set y, 4            side 0      ; 4 more bytes after the first
+    set x, 6            side 0
 .wrap_target
-    mov crc, null       side 0
-    set y, 4            side 0      ; 5 bytes
-byte:
-    pull                side 0
-    set x, 7            side 0
-bit:
+next_byte:
+    pull                side 0      ; tick 4 of the bit before
+bit:                                ; bits 1-7 of a byte
     out pins, 1         side 0 [1]
     nop                 side 1 [1]  ; SCK high: card samples MOSI
     jmp x--, bit        side 0
-    jmp y--, byte       side 0
+    out pins, 1         side 0      ; bit 8
+    jmp y--, more       side 0
+    set x, 6            side 1      ; after the 5th byte: CRC7
+    nop                 side 1
     mov osr, crc        side 0      ; CRC7 is in bits [15:9]
-    set x, 6            side 0
 crc_bit:
     out pins, 1         side 0 [1]
     nop                 side 1 [1]
     jmp x--, crc_bit    side 0
-    set pins, 1         side 0 [1]  ; end bit
+    set pins, 1         side 0      ; end bit
+    mov crc, null       side 0
     nop                 side 1 [1]
-.wrap
+    set y, 4            side 0
+    set x, 6            side 0 [3]  ; one idle bit (SCK low) between commands
+.wrap                               ; to the next command's first pull
+more:
+    set x, 6            side 1
+    jmp next_byte       side 1

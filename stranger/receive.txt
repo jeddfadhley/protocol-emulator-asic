@@ -1,0 +1,9 @@
+# The receive round's 8 decoders (RECEIVE-PREREG.md), in draw order: draw-receive.txt
+microwire
+usb_power_delivery
+tlc5620
+sae_j1850_vpw
+st7735
+ir_rc5
+maple_bus
+sda2506

@@ -1,0 +1,13 @@
+2026-12-14T13:40:34.433Z  peer: Raspberry Pi Pico (RP2040): its own SWD port is the target; firmware any (the debug port does not depend on the firmware; e.g. pico-examples blink) not relevant to the test (https://github.com/raspberrypi/pico-examples), unmodified; image SHA-256 NOT GIVEN
+2026-12-14T13:40:34.526Z  Chronium swd.pasm: SWDIO pin 4, SWCLK pin 5, SWCLK 1041.7 kHz (CLKDIV 11); target rp2040
+2026-12-14T13:40:35.021Z  core 0: TARGETSEL 0x01002927, DPIDR 0x0bc12477
+2026-12-14T13:40:35.022Z  DPIDR fields: designer 0x23b (ARM), version 2 (DPv2), MIN 1, PARTNO 0xbc, revision 0; equals 0x0BC12477 (OpenOCD's RP2040 value)
+2026-12-14T13:40:36.013Z  TARGETID 0x01002927, DLPIDR 0x00000001 (instance 0)
+2026-12-14T13:40:36.413Z  control (no such DP): TARGETSEL 0x71002927, DPIDR read: no response (0b111)
+2026-12-14T13:40:36.909Z  core 1: TARGETSEL 0x11002927, DPIDR 0x0bc12477
+2026-12-14T13:40:36.910Z    ok   core 0 answered after TARGETSEL
+2026-12-14T13:40:36.910Z    ok   DPIDR designer ARM (0x23B), version 2, RAO
+2026-12-14T13:40:36.910Z    ok   TARGETID[27:0] = 0x1002927
+2026-12-14T13:40:36.910Z    ok   control TARGETSEL got no answer
+2026-12-14T13:40:36.910Z    ok   core 1 answered after TARGETSEL
+2026-12-14T13:40:36.910Z  GO: RP2040 debug port read over SWD (memory read skipped)

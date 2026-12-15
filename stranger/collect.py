@@ -13,6 +13,11 @@
                                                    # round 3 (ROUND3.md): round3.txt,
                                                    # seeded by beacon-round3.txt,
                                                    # into results-round3/
+    python3 stranger/collect.py --test 5 [--ci <run-id>]
+                                                   # round 4 (ROUND4.md): round4.txt,
+                                                   # attempts in <decoder>-r4/, seeded
+                                                   # by beacon-round4.txt, into
+                                                   # results-round4/
     python3 stranger/collect.py --test 3 [--ci <run-id>]
                                                    # the catalogue sweep (SWEEP.md):
                                                    # sweep.txt, seeded by
@@ -62,7 +67,7 @@ def beacon_draw(test=1):
     """(randomness, drawn protocols, problem) from stranger/beacon.txt (test 1)
     or stranger/beacon2.txt (test 2: the pool minus drawn1.txt)."""
     name = {1: "beacon.txt", 2: "beacon2.txt", 3: "beacon-sweep.txt",
-            4: "beacon-round3.txt"}[test]
+            4: "beacon-round3.txt", 5: "beacon-round4.txt"}[test]
     path = os.path.join(HERE, name)
     if not os.path.exists(path):
         return None, [], f"no stranger/{name}: the judge seeds with 'dry-run'"
@@ -72,9 +77,10 @@ def beacon_draw(test=1):
         return rnd, [], (f"stranger/{name} starts with {rnd!r}, not 64 lowercase hex "
                          "digits: the judge would seed with that word")
     sys.path.insert(0, HERE)
-    if test in (3, 4):                     # the sweep, round 3: no draw, every name listed
+    if test in (3, 4, 5):                  # the sweep, rounds 3, 4: no draw, every name listed
         import judge
-        names = judge.sweep_names() if test == 3 else judge.round3_names()
+        names = (judge.sweep_names() if test == 3 else judge.round3_names() if test == 4
+                 else [n + judge.ROUND4_SUFFIX for n in judge.round4_names()])
         wrong = [p for p in names if judge.beacon_for(p) != rnd]
         if wrong:
             return rnd, names, f"the judge would not seed {', '.join(wrong)} with {name}"
@@ -255,18 +261,19 @@ def table(results, ci, missing, beacon_problem, rnd):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("protocols", nargs="*")
-    ap.add_argument("--test", type=int, choices=[1, 2, 3, 4], default=1,
-                    help="1, 2: stranger tests 1 and 2; 3: the catalogue sweep; 4: round 3")
+    ap.add_argument("--test", type=int, choices=[1, 2, 3, 4, 5], default=1,
+                    help="1, 2: stranger tests 1 and 2; 3: the catalogue sweep; 4: round 3; "
+                         "5: round 4")
     ap.add_argument("--out")
     ap.add_argument("--timeout", type=float, default=3600)
     ap.add_argument("--ci", metavar="RUN_ID")
     a = ap.parse_args(argv)
     a.out = a.out or os.path.join(HERE, {1: "results", 2: "results2", 3: "results-sweep",
-                                          4: "results-round3"}[a.test])
+                                          4: "results-round3", 5: "results-round4"}[a.test])
     rnd, drawn, beacon_problem = beacon_draw(a.test)
     if beacon_problem:
         print("warning:", beacon_problem, file=sys.stderr)
-    if a.test in (2, 3, 4) and not a.protocols:
+    if a.test in (2, 3, 4, 5) and not a.protocols:
         protos = [p for p in drawn if os.path.exists(os.path.join(HERE, p, "attempt.py"))]
     else:
         protos = a.protocols or attempts()

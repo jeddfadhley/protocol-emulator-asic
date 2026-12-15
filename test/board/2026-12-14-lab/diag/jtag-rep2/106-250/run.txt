@@ -1,0 +1,3 @@
+cd sw
+git checkout 6efed8170017b61dac15e4ca00ef594b2a3e4fc4
+python3 -m pemu.jtag_target --khz 250 --seed 12345 --bit <pemu_basys3.bit> --note DIAGNOSTIC (off-record): repeat at 250 kHz after GND fitted --out <106-250>

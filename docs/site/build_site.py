@@ -16,44 +16,59 @@ from urllib.parse import urlsplit
 import markdown
 
 from manuals import manuals
-from front import demos_page, judges_page, landing, results_page, verification_page, writeup_page
-from extras import ASSETS as EXTRA_ASSETS, more_firmware
-from components import DOCS, REPO, REV, ROOT, area, maple_figure, sync_summary, uart_figure
-from sitenums import DESCRIPTION, run, t
+from front import chapter, demos_page, doc, judges_page, landing, results_page, stack_table, stat, verification_page, writeup_page
+from extras import ASSETS as EXTRA_ASSETS
+from tour import ASSETS as TOUR_ASSETS, tour_page
+from components import DOCS, REPO, REV, ROOT, area, maple_figure, source_revision, sync_summary, uart_figure
+from sitenums import DESCRIPTION, LANDING_DESC, LANDING_WHAT, N, STORY_CONDITION, STORY_SENTENCE, TIMING_CLAIM, run, t
 from board import bridge_chart, reflex_chart
+from bench import bench_page
+import vapor
+
+sys.path.insert(0, str(DOCS / "playground"))
+import verify_bundle  # noqa: E402  (docs/playground/verify_bundle.py)
 
 HERE = DOCS / "site"
 SITE = "https://jeddfadhley.github.io/protocol-emulator-asic/"
-DESC = DESCRIPTION
+DESC = LANDING_DESC   # the fallback is one sentence; every main page passes its own (review fixes, 11 Dec)
 TOOLS = ["playground"]
 # Cut from the site (owner, 9 Dec): recogniser, instruments, separate MIDI page.
-# Their old URLs redirect so outside links keep working. The judges page is back as a one-screen page (plan item h).
+# Their old URLs redirect so outside links keep working. The judges page now lives in the write-up.
 RETIRED = {
     "extras.html": ("Demos", "demos.html"),
     "band.html": ("Audio", "listen.html"), "instruments.html": ("Reference", "reference.html"),
     "xray-explorer/index.html": ("Reference", "../reference.html"), "midi/index.html": ("Audio", "../listen.html"),
+    # Thin stubs that only linked to GitHub (cut list D, 9 Dec): the full manuals are on GitHub.
+    "ethernet.html": ("Ethernet firmware", f"{REPO}/blob/main/docs/ethernet.md"),
+    "fpga.html": ("FPGA setup", f"{REPO}/blob/main/docs/fpga.md"),
 }
 REFERENCE = {
     "isa": "Instruction set and registers", "programming": "Assembly programming",
     "new-protocols": "Firmware protocol catalogue", "verification": "Verification",
-    "info": "Datasheet and pinout", "ethernet": "Ethernet firmware", "fpga": "FPGA setup",
+    "info": "Datasheet and pinout",
     "ai-usage": "How AI was used",
 }
 # Site sections in reading order. Each page belongs to one; the header names it and marks it current.
-SECTIONS = [("writeup.html", "Write-up"), ("verification.html", "Verification"), ("results.html", "Results"),
-            ("demos.html", "Demos"), ("playground/index.html", "Playground"), ("reference.html", "Reference")]
-SECTION_OF = {"listen.html": "demos.html", "viewer.html": "reference.html", "judges.html": "verification.html",
+SECTIONS = [("judges.html", "For judges"), ("writeup.html", "Write-up"), ("verification.html", "Verification"), ("results.html", "Results"),
+            ("demos.html", "Demos"), ("tour.html", "Tour"), ("playground/index.html", "Playground"), ("reference.html", "Reference")]
+SECTION_OF = {"power.html": "reference.html", "bench.html": "results.html", "listen.html": "demos.html", "viewer.html": "tour.html",
               **{f"{name}.html": "reference.html" for name in REFERENCE if name != "verification"}}
-LOCAL_PAGES = {f"{name}.md": f"{name}.html" for name in ("isa", "programming", "new-protocols", "info", "ethernet", "fpga", "ai-usage", "listen")}
+LOCAL_PAGES = {f"{name}.md": f"{name}.html" for name in ("isa", "programming", "new-protocols", "info", "ai-usage", "listen", "power")}
+
+
+# Paints the page-transition band (transition.css): each navigation picks one family of adjacent
+# vaporwave colours and scatters its blocks left to right along that gradient.
+VT_JS = '<script>addEventListener("pagereveal",e=>{if(!e.viewTransition||matchMedia("(prefers-reduced-motion:reduce)").matches)return;let F=[["#FF00FF","#FF00AA","#550055","#000055"],["#550055","#000055","#55FFFF"],["#FF00AA","#FF0055","#FF9A3C","#FFE45C"],["#55FFFF","#000055","#550055"]],c=F[Math.random()*4|0],n=c.length,s="";for(let y=0;y<12;y++)for(let x=0;x<22;x++)s+=`<rect x=\'${x}\' y=\'${y}\' width=\'1\' height=\'1\' fill=\'${c[Math.min(n-1,Math.max(0,(x*n/22|0)+(Math.random()*3|0)-1))]}\'/>`;document.documentElement.style.setProperty("--vt-band",`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 22 12\' preserveAspectRatio=\'none\' shape-rendering=\'crispEdges\'>${s}</svg>`)}")`)})</script>'
 
 
 def nav(up="", current=""):
     section = SECTION_OF.get(current, current)
-    here = dict(SECTIONS).get(section, "")
+    # Pages outside the top bar name themselves.
+    here = {"power.html": "Reference / Power"}.get(current, dict(SECTIONS).get(section, ""))
     links = "".join(f'<a href="{up}{url}"' + (' aria-current="page"' if url == current else
                                              ' aria-current="true"' if url == section else '') + f'>{label}</a>'
                     for url, label in SECTIONS) + f'<a href="{REPO}">GitHub</a>'
-    return (f'<header class="mast"><div class="inner"><a class="wordmark" href="{up}index.html" aria-label="Chronium home">'
+    return (f'<script defer src="{up}nav.js"></script><header class="mast"><div class="inner"><a class="wordmark" href="{up}index.html" aria-label="Chronium home">'
             f'<img src="{up}brand/mark.svg" width="28" height="28" alt=""><span class="pix">Chronium</span></a>'
             + (f'<span class="here"><span aria-hidden="true">/</span> {here}</span>' if here else '')
             + f'<nav class="links" aria-label="Site">{links}</nav>'
@@ -67,19 +82,27 @@ def footer(up=""):
             f'<a href="{REPO}">GitHub</a></div></footer>')
 
 
-def page(title, body, path, scripts=(), description=DESC, styles=()):
+def page(title, body, path, scripts=(), description=DESC, styles=(), base=""):
+    body, decorated = vapor.decorate(body, path)
+    if decorated:
+        styles = [*styles, "vapor.css"]
+        scripts = [*scripts, "vapor.js"]     # close-button easter egg (owner restored it, 11 Dec): click-only, in-page dialog
     tags = "".join(f'<script defer src="{s}"></script>' for s in scripts)
     tags += "".join(f'<link rel="stylesheet" href="{s}">' for s in styles)
     title = html.escape(rename(title))
+    description = html.escape(description, quote=True)
+    canonical = "" if base else f'<link rel="canonical" href="{SITE}{path}">'
     return f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8">{base}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title><meta name="description" content="{description}"><meta name="theme-color" content="#100D12">
 <meta property="og:type" content="website"><meta property="og:title" content="{title}">
 <meta property="og:description" content="{description}"><meta property="og:url" content="{SITE}{path}">
-<meta property="og:image" content="{SITE}og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="{SITE}og-keepstime.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CHRONIUM beside a pixel-art VGA scene from the chip: a car on a road toward a striped sun"><meta property="og:site_name" content="Chronium">{canonical}
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:image" content="{SITE}og-keepstime.jpg">
 <meta name="twitter:description" content="{description}"><link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preload" href="fonts/chronium-pixel.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="report.css">{tags}</head>
+<link rel="preload" href="fonts/chronium-pixel.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="report.css"><link rel="stylesheet" href="transition.css">{VT_JS}{tags}</head>
 <body class="report"><a class="skiplink" href="#content">Skip to content</a>{nav(current=path)}
 <main id="content">{strip_comments(rename(body))}</main>{footer()}</body></html>"""
 
@@ -138,8 +161,37 @@ def render_md(text, local_links=None):
         rel = posixpath.normpath(posixpath.join("docs", url))
         if not (ROOT / rel.split("#")[0]).is_file():
             MISSING.append(rel)
-        return f'href="{REPO}/blob/{REV}/{html.escape(rel)}"'
-    return rename(re.sub(r'href="([^"]+)"', evidence, body))
+        return f'href="{REPO}/blob/{source_revision(rel)}/{html.escape(rel)}"'
+    return rename(sized_images(re.sub(r'href="([^"]+)"', evidence, body)))
+
+
+def image_size(path):
+    """Intrinsic size of a local SVG or PNG, so the browser can reserve its box before it loads."""
+    if path.suffix == ".svg":
+        found = re.search(r'<svg[^>]*?\swidth="(\d+)"[^>]*?\sheight="(\d+)"', path.read_text()[:2000])
+        return found and found.groups()
+    if path.suffix == ".png":
+        head = path.read_bytes()[:24]
+        return str(int.from_bytes(head[16:20], "big")), str(int.from_bytes(head[20:24], "big"))
+    return None
+
+
+def sized_images(body):
+    """Width and height on local markdown pictures (no layout shift), and a WebP copy where one sits next to the file.
+    The write-up's loop poster is left alone: writeup_page swaps it for the video."""
+    def one(m):
+        tag, src = m[0], m[1]
+        if "pixel-loop" in src or urlsplit(src).scheme or (DOCS / src).suffix not in (".svg", ".png"):
+            return tag
+        size = (DOCS / src).is_file() and image_size(DOCS / src)
+        if not size:
+            return tag
+        tag = re.sub(r"\s*/?>$", f' width="{size[0]}" height="{size[1]}" class="sized" decoding="async">', tag)
+        webp = (DOCS / src).with_suffix(".webp")
+        if webp.is_file():
+            tag = f'<picture><source srcset="{html.escape(src[:-4])}.webp" type="image/webp">{tag}</picture>'
+        return tag
+    return re.sub(r'<img [^>]*?src="([^"]+)"[^>]*>', one, body)
 
 
 def report(src, components, front=False, local_links=None):
@@ -172,19 +224,18 @@ REFERENCE_NOTES = {
     "new-protocols": "Every firmware program with its size in instruction words.",
     "verification": "Formal proofs, random tests, outside tests and their records.",
     "info": "Pin assignments for the Tiny Tapeout tile.",
-    "ethernet": "What the chip does and what the host does for 10BASE-T.",
-    "fpga": "Bitstream, board loading and bench checklist.",
     "ai-usage": "How AI tools were used and what checked their work.",
 }
 
 
 def reference(viewer):
-    cards = [(f"{name}.html", title, REFERENCE_NOTES[name]) for name, title in REFERENCE.items()]
-    cards.append(("viewer.html" if viewer else "#layout-renders", "Routed layout in 3D" if viewer else "Layout renders",
-                  "The routed tile, rendered from the GDS."))
+    # Verification is in the header nav, so it gets no card.
+    cards = [(f"{name}.html", title, REFERENCE_NOTES[name]) for name, title in REFERENCE.items() if name != "verification"]
+    cards.append(("power.html", "Power estimate", "About 13 mW at 50 MHz from gate-level simulation; an estimate, not a measurement."))
+    if viewer:
+        cards.append(("viewer.html", "Routed layout in 3D", "The routed tile in Tiny Tapeout’s 3D viewer, with GDS and OASIS."))
     tools = [("playground/index.html", "Assembly playground", "Edit and run engine programs in the browser model."),
              ("listen.html", "Audio", "The three engines play Smooth Grooves, with the piano roll and pin scope.")]
-    firmware, layout_section = more_firmware(render_md)
     def grid(items):
         return '<div class="ref-grid">' + "".join(
             f'<article class="ref-card"><h3><a href="{url}">{html.escape(title)}</a></h3><p>{html.escape(note)}</p>'
@@ -193,7 +244,7 @@ def reference(viewer):
     return ('<div class="doc wide"><div class="doc-main"><header class="doc-head"><h1>Reference</h1>'
             '<p class="lead">Manuals, records and tools.</p></header>'
             + grid(cards)  # playground and audio are in the header nav and on Demos
-            + layout_section + '<span id="design-documents"></span><span id="browser-tools"></span></div></div>')
+            + '<span id="layout-renders"></span><span id="design-documents"></span><span id="browser-tools"></span></div></div>')
 
 
 def hardware_and_area(viewer):
@@ -202,8 +253,9 @@ def hardware_and_area(viewer):
             "and a receive line decoder. All three share a 1,024-word packet RAM with DMA and a multiply-accumulate unit. "
             "The engines drive seven output pins and eight bidirectional pins. "
             "[Architecture](isa.md) · [Pin assignments](../info.yaml)")
-    signoff = (f'<p>The routed layout ({t("tile")}) is signed off at {t("signoff-clock")} with {t("signoff-slack")} setup margin '
-               f'at the slow corner; firmware and documents assume {t("run-clock")}. {run("signoff-run", "Sign-off run")}</p>')
+    signoff = (f'<p>The routed layout ({t("tile")}) passes the template STA at {t("signoff-clock")} (generic I/O constraints, one RC corner) with '
+               f'{t("signoff-slack")} setup margin at the slow corner. {TIMING_CLAIM} Firmware and documents assume {t("run-clock")}. <a href="verification.html#limits">Limits above {t("run-clock")}</a> '
+               f'{run("signoff-run", "Sign-off run")} · {run("sdc-run", "Constraints run")}</p>')
     return render_md(text, LOCAL_PAGES) + signoff + area(viewer)
 
 
@@ -230,16 +282,20 @@ def layout(out, directory):
         return False
     for ext in ("gds", "oas"):
         shutil.copyfile(directory / f"{stem}.{ext}", out / f"tinytapeout.{ext}")
-    still = "media/render/pemu-v5-layout-top-2400.jpg"
+    still = "media/render/pemu-v5-pixel-exploded-hero-1920.png"
     if (directory / "gds_render.png").is_file():
         still = "gds_render.png"
         shutil.copyfile(directory / still, out / still)
     body = ('<header class="extra-title"><h1>Routed layout</h1></header><p>'
-            '<a href="tinytapeout.gds">GDS</a> · <a href="tinytapeout.oas">OASIS</a></p>'
-            '<iframe id="layout-frame" title="Tiny Tapeout 3D layout viewer" style="width:100%;height:72vh;border:0" allowfullscreen></iframe>'
-            '<script>document.getElementById("layout-frame").src="https://gds-viewer.tinytapeout.com/?pdk=ihp-sg13cmos5l&model="+'
-            'encodeURIComponent(new URL("tinytapeout.oas",location.href).href);</script>'
-            f'<noscript><style>#layout-frame{{display:none}}</style><a href="{still}"><img width="100%" src="{still}" alt="Top view of the routed layout"></a></noscript>')
+            '<a href="tinytapeout.gds">GDS</a> · <a href="tinytapeout.oas">OASIS</a> · '
+            f'<a href="{still}">Full-size render</a></p>'
+            f'<a id="layout-still" href="{still}"><img style="width:100%" src="media/render/pemu-v5-pixel-exploded-hero-1920.png" alt="Exploded view of the Chronium layout"></a>'
+            '<iframe id="layout-frame" hidden title="Tiny Tapeout 3D layout viewer" style="width:100%;height:72vh;border:0" allowfullscreen></iframe>'
+            '<script>if(location.protocol==="https:"||location.protocol==="http:"){'
+            'const frame=document.getElementById("layout-frame");'
+            'frame.src="https://gds-viewer.tinytapeout.com/?pdk=ihp-sg13cmos5l&model="+'
+            'encodeURIComponent(new URL("tinytapeout.oas",location.href).href);'
+            'frame.hidden=false;document.getElementById("layout-still").hidden=true}</script>')
     (out / "viewer.html").write_text(page("Chronium layout", body, "viewer.html"))
     return True
 
@@ -248,10 +304,14 @@ def publish_tools(out):
     for tool in TOOLS:
         dest = out / tool
         shutil.copytree(DOCS / tool, dest, dirs_exist_ok=True,
-                        ignore=shutil.ignore_patterns("*.py", "__pycache__", "check*.js", "template.html"))
+                        ignore=shutil.ignore_patterns("*.py", "__pycache__", "check*.js", "template.html", "verify-worker.js"))
         path = dest / "index.html"
         text = path.read_text()
         if tool == "playground":
+            # "Verify with the real model": the worker and this commit's Python model, under playground/verify/
+            v = verify_bundle.bundle(str(dest))
+            text = text.replace('data-worker="verify/verify-worker.js" data-zip="verify/model.zip" data-rev=""',
+                                f'data-worker="verify/verify-worker.js?v={v["worker"]}" data-zip="verify/model.zip?v={v["zip"]}" data-rev="{v["rev"]}"', 1)
             # The playground's web-embeddable template contains its own header.
             fallback = ('<noscript><style>.examples,.intro,.bench,.tour{display:none!important}</style>'
                         '<h2>Recorded UART transmission</h2><p>Two bytes sent with the same UART program.</p>'
@@ -261,9 +321,40 @@ def publish_tools(out):
         text = re.sub(r'<nav aria-label="Site">.*?</nav>|<header id="site-nav">\s*</header>', "", text, count=1, flags=re.S)
         text = re.sub(r"<footer>.*?</footer>", "", text, count=1, flags=re.S)
         text = re.sub(r'<link[^>]+href="https://fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*', "", text)
-        text = text.replace("</head>", '<link rel="stylesheet" href="../report.css"></head>', 1)
+        title = re.search(r"<title>(.*?)</title>", text, re.S)[1]
+        found = re.search(r'<meta name="description" content="([^"]*)"', text)
+        desc = found[1] if found else DESC
+        social = (f'<meta property="og:type" content="website"><meta property="og:title" content="{title}">'
+                  f'<meta property="og:description" content="{desc}"><meta property="og:url" content="{SITE}{tool}/index.html">'
+                  f'<meta property="og:image" content="{SITE}og-keepstime.jpg"><meta property="og:image:width" content="1200">'
+                  f'<meta property="og:image:height" content="630"><meta property="og:site_name" content="Chronium">'
+                  f'<link rel="canonical" href="{SITE}{tool}/index.html"><meta name="twitter:card" content="summary_large_image">'
+                  '<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="../favicon.svg" type="image/svg+xml">'
+                  '<link rel="apple-touch-icon" href="../apple-touch-icon.png">')
+        text = text.replace("</head>", social + '<link rel="stylesheet" href="../report.css"><link rel="stylesheet" href="../transition.css">' + VT_JS + '</head>', 1)
         text = text.replace("<body>", "<body>" + nav("../", f"{tool}/index.html"), 1)
+        text = text.replace('<div class="wrap">', '<div class="wrap" role="main" id="content">', 1)
+        text = text.replace("<body>", '<body><a class="skiplink" href="#content">Skip to content</a>', 1)
         path.write_text(text.replace("</body>", footer("../") + "</body>", 1))
+
+
+def bust_cache(out):
+    """GitHub Pages caches files for 10 minutes, so a reader can get new HTML with old CSS/JS. Tag each local
+    stylesheet and script link with a short hash of its contents so a changed file is always fetched fresh."""
+    import hashlib, re
+    for page in out.rglob("*.html"):
+        html = page.read_text(encoding="utf-8")
+        def tag(m):
+            ref = m.group(2)
+            if "://" in ref or "?" in ref:
+                return m.group(0)
+            f = (page.parent / ref).resolve()
+            if not f.is_file():
+                return m.group(0)
+            return f'{m.group(1)}="{ref}?v={hashlib.sha256(f.read_bytes()).hexdigest()[:8]}"'
+        new = re.sub(r'(href|src)="([^"#]+\.(?:css|js))"', tag, html)
+        if new != html:
+            page.write_text(new, encoding="utf-8")
 
 
 def main(output, viewer_dir=None):
@@ -273,24 +364,46 @@ def main(output, viewer_dir=None):
     out.mkdir(parents=True)
     viewer = layout(out, Path(viewer_dir) if viewer_dir else None)
     if not viewer:
-        (out / "viewer.html").write_text(redirect("Layout renders", "reference.html#layout-renders"))
+        (out / "viewer.html").write_text(redirect("Layout tour", "tour.html"))
     assets = ["figures/v5-area.svg", "figures/v5-area.json", "figures/measure_v5_area.py",
-              "figures/v5-block-diagram.svg", "figures/v5-band.svg",
-              "media/clips/playground-uart.mp4", "media/print/lab-checklist.pdf", *EXTRA_ASSETS]
+              "figures/v5-block-diagram.svg", "figures/v5-band.svg", "figures/wu-claim-dark.svg", "figures/wu-claim-hero.svg", "figures/wu-ladder.svg",
+              "media/clips/playground-uart.mp4", "media/print/lab-checklist.pdf", *EXTRA_ASSETS, *TOUR_ASSETS,
+              "media/render/pemu-v5-pixel-exploded-hero-1280.png", "media/render/pemu-v5-pixel-exploded-hero-1920.png",
+              "media/render/pemu-v5-pixel-loop-1280.webm", "media/render/pemu-v5-pixel-loop-1280.mp4",
+              "media/render/pemu-v5-pixel-loop-1280-poster.png",
+              "media/render/pemu-v5-pixel-spin-960.webm", "media/render/pemu-v5-pixel-spin-960.mp4",
+              "media/render/pemu-v5-pixel-spin-960-poster.png"]
     # Every local picture the write-up and the datasheet show (wu-*.svg figures, the VGA frame, the layout render, the pinout).
     for pic in re.findall(r"!\[[^\]]*\]\(([^)\s:]+)\)", (DOCS / "writeup.md").read_text() + (DOCS / "info.md").read_text()):
+        if pic not in assets:
+            assets.append(pic)
+    # Scope figures of 10 Dec (write-up and Verification), each with its phone drawing, and the reflex chart's phone drawing.
+    for pic in sorted(p.relative_to(DOCS).as_posix() for p in [*(DOCS / "figures").glob("scope-*.svg"), DOCS / "figures/wu-board-reflex-phone.svg", DOCS / "figures/wu-nine-real-phone.svg",
+                                                                 DOCS / "figures/v5-block-diagram-phone.svg"]):
         if pic not in assets:
             assets.append(pic)
     for asset in assets:
         (out / asset).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(DOCS / asset, out / asset)
-    for name in ["report.js", "report.css", "extras.css", "maple-frame.json", "og.jpg", "favicon.svg",
+        if (DOCS / asset).with_suffix(".webp").is_file() and asset.endswith((".png", ".jpg")):
+            shutil.copyfile((DOCS / asset).with_suffix(".webp"), (out / asset).with_suffix(".webp"))
+    # The 3D layer view (front.py chip_band): its data, its script and the vendored three.js bundle with licence and hash.
+    for f in sorted((DOCS / "media/chip3d").iterdir()):
+        (out / "media/chip3d").mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(f, out / "media/chip3d" / f.name)
+    for name in ["chip3d.js", "vendor/three-chip.min.js", "vendor/three-LICENSE.txt", "vendor/SHA256SUMS", "report.js", "nav.js", "report.css", "transition.css", "extras.css", "tour.js", "tour.css", "scrolly.js", "scrolly.css", "results.js", "results.css", "bench.css", "margins.js", "scrolly_branchy.pasm", "maple-frame.json", "og-keepstime.jpg", "favicon.svg",
+                 "vapor.css", "vapor.js", *vapor.ASSETS,
                  "favicon.ico", "favicon-32.png", "apple-touch-icon.png", "fonts/chronium-pixel.ttf",
                  "brand/mark.svg", "brand/favicon-16.png"]:
         (out / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(HERE / name, out / name)
     for name in ["media/video/synthwave.mp4", "media/video/synthwave-poster.png", "media/video/title.mp4", "media/video/title-poster.png", "media/board/basys3-vga-clip.mp4",
-                 "media/board/basys3-vga-clip-poster.jpg", "media/board/basys3-vga-scene.jpg", "media/board/basys3-vga-text.jpg"]:
+                 "media/board/usb-keyboard-mac.mp4", "media/board/usb-keyboard-mac-poster.jpg", "media/board/midi-synth.mp4", "media/board/midi-synth-poster.jpg", "media/board/usb-keyboard-card.mp4", "media/board/usb-keyboard-card-poster.jpg",
+                 "media/board/scope-grid-clip.mp4", "media/board/scope-grid-clip-poster.jpg",
+                 "media/board/audio-shield-speaker.mp4", "media/board/audio-shield-speaker-poster.jpg",
+                 "media/board/basys3-vga-clip-poster.jpg", "media/board/basys3-vga-scene.jpg", "media/board/basys3-vga-text.jpg",
+                 "media/board/basys3-vga-text.webp", "media/board/basys3-vga-text-640.webp",
+                 "media/board/bench-jtag-esp32.mp4", "media/board/bench-jtag-esp32-poster.jpg", "media/board/bench-overview.jpg"]:
         (out / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(DOCS / name, out / name)
     (out / "figures/uart-comparison.svg").write_text(uart_figure())
@@ -300,18 +413,46 @@ def main(output, viewer_dir=None):
     (out / "figures/board-bridge-quad.svg").write_text(bridge_chart(compact=True))
     publish_tools(out)
     scripts = ["playground/pemu.js", "playground/data.js", "playground/play.js", "report.js"]
-    (out / "index.html").write_text(page("Chronium: a protocol chip with calculable pin timing", landing(), "index.html", scripts))
+    (out / "index.html").write_text(page("Chronium: a verified protocol emulator that keeps time", landing(), "index.html", ["report.js"],
+        description=LANDING_DESC))
     (out / "writeup.html").write_text(page("Write-up · Chronium", writeup_page((DOCS / "writeup.md").read_text(),
-        lambda md: render_md(md, LOCAL_PAGES), {"area": lambda: area(viewer)}), "writeup.html", scripts))
-    (out / "verification.html").write_text(page("Verification · Chronium", verification_page(render_md), "verification.html", ["report.js"]))
-    (out / "judges.html").write_text(page("For judges · Chronium", judges_page(lambda md: render_md(md, LOCAL_PAGES)), "judges.html",
-        description="Ten minutes: the claim, five checks with one command each and their expected output, and the limits."))
-    (out / "results.html").write_text(page("Protocol results · Chronium", results_page(), "results.html", ["report.js"]))
+        lambda md: render_md(md, LOCAL_PAGES), {"area": lambda: area(viewer)}), "writeup.html", scripts + ["scrolly.js", "margins.js"], styles=["scrolly.css"],
+        description="How Chronium works, how its timing claim was proved and measured, what the new-protocol tests showed, and its limits."))
+    (out / "verification.html").write_text(page("Verification · Chronium", verification_page(render_md), "verification.html", ["report.js", "scrolly.js", "margins.js"], styles=["scrolly.css"],
+        description="How Chronium was checked, from model to layout to an FPGA board: what each check shows and what it does not cover."))
+    (out / "results.html").write_text(page("Protocol results · Chronium", results_page(), "results.html", ["report.js", "scrolly.js", "results.js", "margins.js"], styles=["scrolly.css", "results.css"],
+        description="sigrok's 68 logic-level decoders, each given a transmitter by a fresh AI agent: 67 accepted on the model, 65 on the RTL over SPI."))
+    (out / "bench.html").write_text(page("Real devices, 14 December · Chronium", bench_page(doc, chapter, stat), "bench.html", ["report.js", "margins.js"],
+        styles=["bench.css"], description="The 14 December test matrix on the Basys 3: every row declared before it ran, every run published, FAILs included."))
     (out / "demos.html").write_text(page("Demos · Chronium", demos_page(), "demos.html",
-        ["report.js", "midi/band-smooth-grooves.js", "midi/band-viz.js", "demos.js"]))
+        ["report.js", "midi/band-smooth-grooves.js", "midi/band-viz.js", "demos.js", "margins.js"],
+        description="Chronium's demos: VGA video, a band on ten pins, and the FPGA board with a codec, a USB host, a scope and a network stack."))
     (out / "listen.html").write_text(page("Audio demo · Chronium", report(DOCS / "listen.md", {}), "listen.html", ["report.js"],
         description="Hear Smooth Grooves and follow the ten simulated output pins in the piano roll.", styles=["extras.css"]))
-    (out / "reference.html").write_text(page("Reference · Chronium", reference(viewer), "reference.html", styles=["extras.css"]))
+    (out / "tour.html").write_text(page("Layout tour · Chronium", tour_page(viewer), "tour.html", ["report.js", "tour.js"],
+        description="Scroll through Chronium’s signed-off layout: pins, engines, memories and helpers.", styles=["tour.css"]))
+    # GitHub Pages serves 404.html at the missing URL, so its relative links resolve from the site root via <base>.
+    (out / "404.html").write_text(page("Page not found · Chronium", '<div class="doc"><div class="doc-main"><header class="doc-head">'
+        '<h1>Page not found</h1><p class="lead">No page at this address. <a href="index.html">Home</a> · '
+        '<a href="reference.html">Reference</a></p></header></div></div>', "404.html",
+        base=f'<base href="{urlsplit(SITE).path}">'))
+    # The headline estimate as a stat block (pixel-font number, sans words), under the page title. The font has no
+    # lower case, so the unit is spelled out: "mW" would read as "MW".
+    watts = stat(N["power-typ"].replace(" mW", " milliwatts"), f"estimated at 50 MHz, typical corner, from gate-level simulation of "
+                 f"the routed layout: {N['power-idle']} mW idle to {N['power-eth']} mW with Ethernet loopback. Not a measurement.")
+    power = report(DOCS / "power.md", {})
+    power = re.sub(r"<table>.*?</table>", lambda m: stack_table(m[0]).replace("stack checks", "stack watts"),
+                   power, count=1, flags=re.S)
+    at = power.index("</header>")
+    at = power.find('<div class="tw">', 0, at) if '<div class="tw">' in power[:at] else at  # above the table, under the lead
+    power = power[:at] + watts + power[at:]
+    (out / "power.html").write_text(page("Power estimate · Chronium", power, "power.html", ["report.js"],
+        description="Estimated power of the Chronium tile: about 13 mW at 50 MHz, typical corner, from gate-level simulation."))
+    (out / "reference.html").write_text(page("Reference · Chronium", reference(viewer), "reference.html", ["margins.js"], styles=["extras.css"],
+        description="Chronium's manuals: instruction set, assembly guide, protocol catalogue, datasheet, power estimate and the AI disclosure."))
+    # For judges: the criteria mapped to the evidence (rival scan, 10 Dec). Linked from the footer and the write-up's top.
+    (out / "judges.html").write_text(page("For judges · Chronium", judges_page(), "judges.html", ["report.js", "margins.js"],
+        description="What the competition asks for, and where Chronium's evidence for each point is."))
     for name, (title, url) in RETIRED.items():
         (out / name).parent.mkdir(parents=True, exist_ok=True)
         (out / name).write_text(redirect(title, url, "../" if "/" in name else ""))
@@ -320,10 +461,13 @@ def main(output, viewer_dir=None):
         shutil.copyfile(DOCS / "midi" / script, out / "midi" / script)
     for name, body in manuals(render_md).items():
         body = body.replace('<article class="manual"', f'<article class="manual" data-full-manual="{REPO}/blob/{REV}/docs/{name}.md"')
+        if name not in REFERENCE:
+            continue  # retired stub (redirects to GitHub)
         (out / f"{name}.html").write_text(page(REFERENCE[name] + " · Chronium", body, f"{name}.html", ["report.js"], REFERENCE[name] + " for Chronium."))
     (out / ".nojekyll").touch()
     for rel in sorted(set(MISSING)):
         print(f"warning: linked file not in this tree: {rel}")
+    bust_cache(out)
     print(f"Built {out} (3D layout {'included' if viewer else 'unavailable'})")
 
 

@@ -9,7 +9,9 @@ You can also include images in this folder and reference them in the markdown. E
 
 ## How it works
 
-Chronium is a programmable protocol emulator: a tiny processor whose instruction set is built for driving and
+Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved.
+
+It is a programmable protocol emulator: a tiny processor whose instruction set is built for driving and
 sampling pins with cycle-exact timing. Hardware protocols (UART, SPI, I2C, WS2812, SD card commands and
 more) are firmware, so new protocols can be added after the chip is made.
 
@@ -17,13 +19,14 @@ more) are firmware, so new protocols can be added after the chip is made.
   64 words). Each has X/Y
   registers, 16-bit input and output shift registers, 4-word TX and RX FIFOs, a clock divider, and
   side-set pins that change in the same cycle as any instruction.
-- **Every instruction takes exactly 1 + delay ticks**, so the timing is set by the program. The core
+- **Every instruction takes exactly 1 + delay ticks, plus any stall ticks**, so the timing is set by the program. The core
   properties are proven formally.
 - **Additions to the RP2040 PIO model:** waits with a hardware timeout that traps to a recovery routine (bus hang
   detection, presence detect); a CRC unit for any polynomial up to 32 bits (CRC-32, so the Ethernet frame
   check is made and checked on chip); edge-triggered waits; a
   timestamp counter; relocatable programs; single-step debugging; and an **on-chip loopback mode**, in which
-  one engine can test the other with no external hardware.
+  every pin's input reads what the chip drives, so one engine can drive another's inputs and the chip can test
+  its own programs with no external hardware.
 - **Compare, add and wait-for-either:** `skip <cond>` cancels the next instruction when a
   condition holds (X < Y, X == Y, a pin, a flag, FIFO levels) while keeping its time slot, so branches
   stay constant-time; `mov x, x + src` adds; `wake <cond>` lets a wait also end on a second event. With
@@ -56,10 +59,8 @@ The full ISA and register map are in [docs/isa.md](https://github.com/jeddfadhle
 
 ## How to test
 
-Clock the design at 50 MHz. The layout is constrained and signed off at
-66 MHz (15.15 ns clock period, [src/config.json](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/src/config.json)):
-setup slack +0.617 ns slow, +1.80 ns typical, +2.27 ns fast; hold +0.110 ns fast, with slow = 1.08 V, 125 °C ([gds run 48222617918](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918)).
-50 MHz runs with that margin.
+Clock the design at 50 MHz, the guaranteed clock. The TT demo board can supply 50 MHz (confirmed by the Tiny Tapeout team, Dec 2026). The competition FAQ says "Tiny Tapeout has confirmed 60 MHz is OK"
+([FAQ](https://blog.janestreet.com/protocol-emulator-asic-competition/), "What clock frequency should I target?"). Our own timing constraints pass at 50 MHz (worst setup slack +1.399 ns over every corner, pad delay and duty cycle); at 66 MHz they pass with 4 ns pad delays and miss by up to 0.8 ns with 5 ns pads (falling-edge-to-pad paths). At 60 MHz, which Tiny Tapeout confirmed is OK for the demo board, they pass with 5 ns pads at a 50% duty cycle (+0.733 ns) and miss by 0.101 ns at the slow corner only if the clock is high for 55% of the period. Gate-level simulation passes at 50 MHz and at 66 MHz on all three corners with cell delays from the sign-off SDF, SRAM macros untimed, no wire (interconnect) delays, no setup/hold checks: it shows the logic is right with cell delays, not that the layout meets a clock speed; speed rests on the static timing above. The failing paths are pad outputs launched on the falling clock edge, which get only the low phase of the clock ([gate level with cell delays](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48442610619), [our constraints](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48443093657), [details](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/signoff-extra.md)). Under the Tiny Tapeout template's own constraints (4 ns pad delays, 50% duty) the layout passes at 66 MHz with setup slack +0.617 ns at the slow corner ([gds run 48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016)). Every `ui_in` and `uio_in` pin enters a two-flop synchroniser, so the inputs need no timing relation to the clock; `rst_n` is not synchronised.
 The host SPI clock must be at most clk / 8.
 
 Memories start undefined at power-up: the host writes every memory before use (the demo functions do).

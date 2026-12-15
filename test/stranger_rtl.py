@@ -139,7 +139,7 @@ def main():
     a.test_dir = HERE
     if " " in HERE:
         # cocotb's and Verilator's makefiles break on a space in the path
-        # (docs/HANDOVER.md): run through a symlink without one
+        # : run through a symlink without one
         link = os.path.join(tempfile.gettempdir(), "pemu-stranger-root")
         if os.path.islink(link):
             os.remove(link)

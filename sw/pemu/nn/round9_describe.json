@@ -1,0 +1,93 @@
+{
+ "train_share_B0": {
+  "NRZ": 0.1379,
+  "MANCH": 0.0504,
+  "PULSE": 0.3042,
+  "PWMBIT": 0.0202,
+  "ONEWIRE": 0.0189,
+  "PERIODIC": 0.1621,
+  "UNKNOWN": 0.3061
+ },
+ "train_real_unrepeated_B0": {
+  "NRZ": 2480,
+  "MANCH": 2517,
+  "PULSE": 41413,
+  "PWMBIT": 368,
+  "ONEWIRE": 133,
+  "PERIODIC": 3007,
+  "UNKNOWN": 2951
+ },
+ "train_share_N1": {
+  "NRZ": 0.1377,
+  "MANCH": 0.0509,
+  "PULSE": 0.2945,
+  "PWMBIT": 0.0214,
+  "ONEWIRE": 0.0187,
+  "PERIODIC": 0.1724,
+  "UNKNOWN": 0.3045
+ },
+ "train_real_unrepeated_N1": {
+  "NRZ": 3397,
+  "MANCH": 2950,
+  "PULSE": 41720,
+  "PWMBIT": 726,
+  "ONEWIRE": 228,
+  "PERIODIC": 5036,
+  "UNKNOWN": 5380
+ },
+ "generated_share": {
+  "NRZ": 0.2062,
+  "MANCH": 0.0604,
+  "PULSE": 0.1209,
+  "PWMBIT": 0.0302,
+  "ONEWIRE": 0.0302,
+  "PERIODIC": 0.2416,
+  "UNKNOWN": 0.3104
+ },
+ "pwmbit_oof_B0": {
+  "clock / full / PWMBIT answered": 0,
+  "clock / full / PWMBIT raw": 37,
+  "clock / full / windows": 611,
+  "clock / short / PWMBIT answered": 1,
+  "clock / short / PWMBIT raw": 21,
+  "clock / short / windows": 386,
+  "fresh4 mlx/sht / short / PWMBIT answered": 0,
+  "fresh4 mlx/sht / short / PWMBIT raw": 3,
+  "fresh4 mlx/sht / short / windows": 13,
+  "negative / full / PWMBIT answered": 4,
+  "negative / full / PWMBIT raw": 152,
+  "negative / full / windows": 1791,
+  "negative / short / PWMBIT answered": 1,
+  "negative / short / PWMBIT raw": 10,
+  "negative / short / windows": 428,
+  "other / full / PWMBIT answered": 2,
+  "other / full / PWMBIT raw": 17,
+  "other / full / windows": 814,
+  "other / short / PWMBIT answered": 0,
+  "other / short / PWMBIT raw": 2,
+  "other / short / windows": 1007
+ },
+ "pwmbit_oof_N1": {
+  "clock / full / PWMBIT answered": 0,
+  "clock / full / PWMBIT raw": 7,
+  "clock / full / windows": 611,
+  "clock / short / PWMBIT answered": 12,
+  "clock / short / PWMBIT raw": 16,
+  "clock / short / windows": 386,
+  "fresh4 mlx/sht / short / PWMBIT answered": 1,
+  "fresh4 mlx/sht / short / PWMBIT raw": 3,
+  "fresh4 mlx/sht / short / windows": 13,
+  "negative / full / PWMBIT answered": 0,
+  "negative / full / PWMBIT raw": 111,
+  "negative / full / windows": 1791,
+  "negative / short / PWMBIT answered": 1,
+  "negative / short / PWMBIT raw": 7,
+  "negative / short / windows": 428,
+  "other / full / PWMBIT answered": 0,
+  "other / full / PWMBIT raw": 8,
+  "other / full / windows": 814,
+  "other / short / PWMBIT answered": 2,
+  "other / short / PWMBIT raw": 4,
+  "other / short / windows": 1007
+ }
+}

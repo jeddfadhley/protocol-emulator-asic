@@ -1,0 +1,173 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "CAN -> UART bridge on Chronium, a real CAN controller sending",
+ "summary": "`python3 -m pemu.can_uart_bridge --seconds 0.3 --bit pemu_basys3.bit --peer-fw-sha 8d9470d2f9f8cb1058a8a371482d98f1d4a4cccd3ac1ba25389e15e0f0a9f4c2 --note run A readback; peer Teensy 4.0 FlexCAN can2_write_go (written for this row; 'g' sent at 'bridge running' by bridge_go.py); bus logic-level diode bus, 1N5819, 4.7 kOhm pull-up; HEAD d403b1cf; run by Claude --out test/board/2026-12-14-lab/bridge-teensy-go` from `sw/`, 2026-12-14T11:15:20.874Z to 2026-12-14T11:15:21.638Z. run.json holds every raw bus word and value; the limits below are measured from it.",
+ "folder": "test/board/2026-12-14-lab/bridge-teensy-go",
+ "ledger": {
+  "date": "2026-12-14",
+  "board": {
+   "name": "Digilent Basys 3",
+   "clock_hz": 50000000,
+   "chip_id": "0x5045",
+   "version": 5,
+   "port": "usbserial"
+  },
+  "bitstream": {
+   "file": "pemu_basys3.bit",
+   "sha256": "350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f"
+  },
+  "host_tool_commit": "d403b1cf96a45a664a97e5f5aaec5c89d6641feb",
+  "host": {
+   "platform": "macOS-14.5-arm64-arm-64bit",
+   "python": "3.12.9"
+  },
+  "probe": "none"
+ },
+ "commands": [
+  "cd sw",
+  "git checkout d403b1cf96a45a664a97e5f5aaec5c89d6641feb",
+  "python3 -m pemu.can_uart_bridge --seconds 0.3 --bit pemu_basys3.bit --peer-fw-sha 8d9470d2f9f8cb1058a8a371482d98f1d4a4cccd3ac1ba25389e15e0f0a9f4c2 --note run A readback; peer Teensy 4.0 FlexCAN can2_write_go (written for this row; 'g' sent at 'bridge running' by bridge_go.py); bus logic-level diode bus, 1N5819, 4.7 kOhm pull-up; HEAD d403b1cf; run by Claude --out test/board/2026-12-14-lab/bridge-teensy-go"
+ ],
+ "captures": [],
+ "limits": [
+  {
+   "param": "GO (the command's own verdict)",
+   "lo": 1,
+   "hi": 1,
+   "unit": "",
+   "source": "the command's GO rule (docs/real-devices.md)",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "result",
+     "go"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "FAIL"
+  },
+  {
+   "param": "frames forwarded (good records in the packet RAM)",
+   "lo": 5,
+   "hi": 1048576,
+   "unit": "",
+   "source": "--min-frames",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "result",
+     "records_good"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 39.0,
+    "max": 39.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "records with an error or a bad CRC, after the first good one",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "the GO rule (docs/can-uart-bridge.md)",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "result",
+     "records_bad"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "words written but not yet read by the UART engine's DMA",
+   "lo": 0,
+   "hi": 0,
+   "unit": "words",
+   "source": "every record was sent",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "result",
+     "tx_behind_words"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "Write example frames missing (a frame not ACKed is not repeated)",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "STM32_CAN begin(): no automatic retransmission",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "result",
+     "missing"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 391.0,
+    "max": 391.0
+   },
+   "verdict": "FAIL"
+  },
+  {
+   "param": "frames that are not the Write example's",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "the GO rule",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "result",
+     "wrong"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  }
+ ],
+ "notes": [
+  "Peer: STM32F103C8 'Blue Pill' (bxCAN) + SN65HVD230 transceiver, firmware pazi88/STM32_CAN example Write, unmodified (https://github.com/pazi88/STM32_CAN/tree/3fe2247/examples/Write, 3fe2247 on STM32duino Arduino_Core_STM32 3.1.0); image SHA-256 8d9470d2f9f8cb1058a8a371482d98f1d4a4cccd3ac1ba25389e15e0f0a9f4c2.",
+  "CAN bus through two SN65HVD230 3.3 V transceivers, 120 Ohm at each end.",
+  "run A readback; peer Teensy 4.0 FlexCAN can2_write_go (written for this row; 'g' sent at 'bridge running' by bridge_go.py); bus logic-level diode bus, 1N5819, 4.7 kOhm pull-up; HEAD d403b1cf; run by Claude",
+  "Published 14 Dec 2026: private absolute paths on the host Mac were rewritten as relative paths or bare file names, and the host's serial-port device names were replaced by placeholders (<teensy-serial-port>, <pico-serial-port>, <cp2102-serial-port>); the folder name was set to its place in the repository; run.txt, ledger.txt and README.md were re-rendered from witness.json; SHA256SUMS was regenerated after these edits. Nothing else changed: no measured value, verdict or log line other than those paths. bridge_go.py.txt (the wrapper that wrote 'g' to the Teensy when the tool printed 'bridge running') was put in this folder by hand after the tool wrote it, so it was not in the original SHA256SUMS; it is listed now."
+ ],
+ "verdict": "FAIL"
+}

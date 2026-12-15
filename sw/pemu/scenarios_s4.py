@@ -37,17 +37,18 @@ class Activity:
 
 def ws2812_bits(runs, n):
     """The first n bits of a WS2812 stream from (level, length) runs, each
-    checked for the 2/7-high, 10-clock shape (ws2812.pasm at CLKDIV 0)."""
+    checked for the shape of ws2812.pasm at CLKDIV 0: 3 high + 8 low (a 0),
+    6 high + 5 low (a 1)."""
     if runs and runs[0][0] == 0:
         runs = runs[1:]  # idle low before the first bit
     bits = []
     for i in range(n):
         (hl, hn), (ll, ln) = runs[2 * i], runs[2 * i + 1] if 2 * i + 1 < len(runs) else (0, 999)
         assert hl == 1 and ll == 0, f"bit {i}: levels {hl} {ll}"
-        assert hn in (2, 7), f"bit {i}: high for {hn}"
+        assert hn in (3, 6), f"bit {i}: high for {hn}"
         if i < n - 1:
-            assert hn + ln == 10, f"bit {i}: period {hn + ln}"
-        bits.append(int(hn == 7))
+            assert hn + ln == 11, f"bit {i}: period {hn + ln}"
+        bits.append(int(hn == 6))
     return bits
 
 
@@ -73,7 +74,7 @@ async def three_protocols(b):
                                set_count=1, out_right=True, x=7))
     await b.setup(1, program("spi_master"), 0, spi_cfg())
     await b.setup(2, program("ws2812"), 0,
-                  EngineConfig(clkdiv=0, side_base=LED_PIN, autopull=True, pull_thresh=8))
+                  EngineConfig(clkdiv=0, out_base=LED_PIN, autopull=True, pull_thresh=8))
     # the strip's bytes (G, R, B per LED) in the packet RAM, one per word,
     # streamed to engine 2 by DMA channel 2
     grb = []

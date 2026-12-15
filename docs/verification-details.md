@@ -130,7 +130,7 @@ Each scenario runs twice with identical code:
 | `sd_cmd` | CRC7 from the CRC unit matches SD CMD0/CMD8 (0x95, 0x87) |
 | `i2c` | write, then repeated-START read, ACK/NAK, clock stretching, missing device |
 | `i2c_timeout` | SCL held low: trap fires, bus error flagged, recovery afterwards |
-| `ws2812` | 24 bits with exact 10-tick periods and 2/7-tick high times |
+| `ws2812` | 24 bits with exact 10-tick periods and 3/6-tick high times |
 | `edge_stamp` | edge timestamps differ by exactly the input pulse widths |
 | `single_step` | debug stepping with PC visible after every tick |
 | `program_memory` | a 64-word program: far and near jumps across the halves, a trap into the upper half, PC bit 5 in STATUS; loading engine 1 leaves engine 0's memory alone; IMEM reads as 0 |
@@ -141,6 +141,7 @@ Each scenario runs twice with identical code:
 | `eth_ping` | a laptop model sends ARP and ping; the host code answers through the chip |
 | `usb_ls_rx`, `_slow`, `_fast` | a USB device model (its own encoder, ±1.2% clock, keep-alives) sends 7 packets; the sniffer's ring buffer decodes them all |
 | `usb_device_enum`, `usb_device_robust` | the chip as a USB low-speed device: a reference host (±0.25% clock, ±3 ns jitter, random gaps, keep-alives) enumerates it in Linux's order; every reply starts exactly 117 clocks after the host's EOP (allowed 67-216), every bit is 33 clocks, every EOP 66; tokens for another address or endpoint, bad CRCs and truncated packets get no answer ([usb-device.md](usb-device.md)) |
+| `usb_hid_keyboard` | the chip as a USB HID boot keyboard: the same reference host enumerates it, sends the HID class requests (GET_DESCRIPTOR HID and report, SET_IDLE, SET_PROTOCOL, SET_REPORT), then polls interrupt endpoint 1 and must read exactly the press/release reports for "Chronium", each once, toggles alternating, with a SET_REPORT arriving while a report is staged; every reply 117 clocks after the host's EOP ([usb-device.md](usb-device.md#hid-keyboard)) |
 | `usb_loopback` | engine 0 sends USB, engine 1 sniffs it on-chip |
 | `vga` | 45 lines of 640×480 VGA (sunset background and picture, engines 0 and 1), then 20 lines of the moving pattern (all three engines): every line 1600 clocks, HSYNC 96 pixels, every pixel's colour where a monitor samples it, held for both of its clocks, and black in the blanking. Whole frames (VSYNC, 525 lines) are checked on the model (`sw/tests/test_vga.py`) and once on the RTL (`VGA_FRAME=... make COCOTB_TEST_FILTER='test_vga_frame$'`, `VGA_DESIGN` picks the design: one frame, pixel for pixel equal to the model) |
 | `music_box` | a song from the packet RAM, timed by one engine and played by the other: every note's half period exact, its length, the gap between repeated notes, a rest, silence at the end |
@@ -198,7 +199,7 @@ FIFO:
 Inside the engine the FIFO's "never overflow" contract is **proven**, not
 assumed. It is assumed only when the FIFO is checked on its own.
 
-### Timing non-interference: data cannot move an edge (`formal/ni_run.sh`)
+### Timing non-interference: data cannot add a pin-write instant (`formal/ni_run.sh`)
 
 The properties above are about one engine. This proof compares **two
 copies** of the engine, running the same program with the same
@@ -327,7 +328,13 @@ outcomes. In place of 4-5:
   autopush or autopull reads, under the same "only when read" rule as 4.
 
 Such a program's pad timing is a function only of when its inputs and
-FIFOs answer, never of its data, its registers or its `skip` outcomes.
+FIFOs answer, never of its data, its registers or its `skip` outcomes,
+provided no flag it waits on is written under a `skip` (by this or any
+engine). C2 assumes this; C1, being about the program text, does not check
+it. A C1 program can break C2 itself: `pull` / `out x, 1` /
+`skip !xodd` / `set flag, 0` / `wait 1 flag 0` / `set pins, 1` /
+`set pins, 0` moves its edges with the data bit (a review counterexample,
+10 Dec), so it is outside Theorem C, and the timing tool flags it.
 
 **The shipped UART TX (`formal/ni_uart.v`).** Two chips run the real
 `uart_tx` words after the real host setup (generated from `sw/` by
@@ -380,6 +387,9 @@ opportunity are counted there.
 
 **Results.** All the theorems are unbounded: k-induction, with a BMC base
 case of the same depth from reset, so they hold for runs of any length.
+The check that the half-clock model equals `clk2fflogic` (last row) is
+bounded, to 11 half clocks; its inductive form (`xh_induct`) and the split
+`P_induct`/`C_induct` modes of `formal/ni_pad.sh` are not run in CI.
 Times are BMC plus induction, measured on a 10-core Apple-silicon Mac that
 other jobs were also using.
 
@@ -426,6 +436,85 @@ covered on the pin-path lemma. To keep the two-chip checks short, they
 search only runs where engine 1 stays off and the host does not read. A
 counterexample found there is still a counterexample.
 
+#### The property in standard terms, and why it is not vacuous
+
+Timing non-interference compares two runs, not one. Clarkson and Schneider
+call such a property a 2-safety hyperproperty (see
+[Hyperproperties](https://ecommons.cornell.edu/bitstream/1813/11660/4/hyperproperties-tr.pdf)).
+The harness checks it by self-composition. Two copies of the chip run side
+by side, and an ordinary safety property is stated on the pair. k-induction
+proves that property for runs of any length.
+
+**The observer.** The claim holds at clock granularity, at the pads. The
+observer sees which pads changed in each half clock. It watches
+`uo_out[6:0]`, `uio_out[7:0]` while driven, and `uio_oe[7:0]`. It does not
+see delays inside a half clock, supply current or `uo_out[7]`. The list
+below gives those limits.
+
+**Data and control.** The two copies share every input in the left column.
+Every input in the right column is free in each copy, on every clock.
+
+| The same in both copies | Free in each copy (data) |
+|---|---|
+| The clock, and `rst_n` after reset | Every input pin, `ui_in` and `uio_in` |
+| Every instruction word, for each engine, on every clock | Packet RAM read data |
+| Which host access happens on each clock, and its address | Host write data to `X`, `Y`, `CRC`, `CRCPOLY`, `STATUS`, the FIFOs, packet RAM, the DMA channels, `FLAGS`, `FLAG_SET`, `FLAG_CLR`, `PIN_OUT`, `PIN_OE`, `PIN_SET`, `PIN_CLR` |
+| Host write data to `CTRL`, `CTRL2`, `BANK`, `IMEM_SEL`, and each engine's `CLKDIV`, `PROG`, `PINMAP`, `PINCFG`, `SHIFT`, `TIMEOUT`, `TRAP` | The shared MAC's outputs and the line decoders' outputs |
+| Theorem P only: each value a control decision reads, when it reads it (assumptions 4 and 5) | The SPI read-back bit that drives `uo_out[7]` |
+| Theorem C only: the pin, flag or FIFO level a wait or blocking access reads (C2) | |
+
+**Not vacuous.** Strong assumptions could make the theorems true for no
+interesting run. Three kinds of check rule that out. All of them run in
+the `formal-pads-vacuity` and `formal-pads` jobs. The first four rows
+[passed in CI](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49436384461).
+
+| Check | Must | Result |
+|---|---|---|
+| Covers under theorem P's assumptions (`ni_pad.sh` mode `P_cover`) | reach all 7 | all reached by half clock 7 |
+| The same covers under theorem C's assumptions (`C_cover`) | reach all 7 | all reached by half clock 7 |
+| A leaking program, `leak_tx` (mode `leak`) | fail at the pads | fails at half clock 45 |
+| The same harness with the shipped `uart_tx` | pass | passes BMC to 52 half clocks |
+| One assumption dropped, or one harness piece broken (`ni_pad_sanity.sh`) | fail | 48 of 48 fail |
+
+The covers ([`ni_pad.v`](../formal/ni_pad.v), `NI_COVERS`) start from reset
+and keep every assumption. A program moves the same pad in both chips at
+once while their registers differ. A program moves a pad in one chip only.
+Engine 0 runs with a different X in each chip. A word enters the RX FIFO,
+and a word leaves the TX FIFO. The two TX FIFOs hold different numbers of
+words. The seventh is the late-edge cover above.
+
+[`leak_tx`](../formal/leak/leak_tx.pasm) pulls a byte, shifts one bit into
+X and branches on it. One branch holds the pin high for four ticks, so the
+next edge moves with the bit. The harness is the UART one, with only the
+pad claim kept and nothing assumed about decisions. The solver finds a pad
+change after a rising edge, outside chip A's *Opp*. The timing tool
+flags the same line, `jmp !x, low`. With `uart_tx` in its place, the
+same harness passes to the same depth.
+
+**From RTL to gates.** The proof runs on the RTL. The gates-eq check
+(later in this section) proves the submitted netlist equal to that RTL, flop by
+flop. It compares every next state and every chip output, for every input
+and state. So a property of the RTL's outputs, clock by clock, holds for
+the netlist's outputs too. The layout-eq check reads the GDS back and
+proves the extracted netlist equal as well ([layout-eq](layout-eq.md)).
+The proof's model decodes host writes without a register. `formal/hostdec.v`
+proves that decode equal to the chip's registered one on every clock.
+Timed gate-level simulation covers what happens inside a clock.
+
+**Prior work.** IODINE checks clock-precise constant time for Verilog
+designs (see [IODINE](https://arxiv.org/abs/1910.03111)). UPEC compares two
+copies of an SoC that differ only in a secret (see
+[UPEC](https://arxiv.org/abs/2108.01979)). ct-verif builds the same
+two-copy product for software (see
+[ct-verif](https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/almeida)).
+Clepsydra names the flow ruled out here a timing flow (see
+[Clepsydra](https://par.nsf.gov/servlets/purl/10366189)). Here the
+program itself is a free input, and the observer is the pads. XMOS's
+timing analyser bounds the worst-case time between firmware endpoints (see
+[XTA](https://www.xmos.com/download/XMOS-Timing-Analyzer-Whitepaper%281_1%29.pdf)).
+The timing tool walks paths in a similar way but checks that their length
+does not depend on data.
+
 **What this does not cover.**
 
 - **Wire and gate delays.** The proof is on the RTL, with ideal clock
@@ -459,8 +548,8 @@ counterexample found there is still a counterexample.
 ### Latency: what host traffic and other engines cannot move (`formal/lat_reflex.sh`)
 
 The proofs above compare two runs with the same host access pattern and
-the same programs on all three engines. They show that data never moves
-an edge. They say nothing about whether host traffic or another engine can.
+the same programs on all three engines. They show that data cannot add
+a pin-change instant. They say nothing about whether host traffic or another engine can.
 This proof answers that for one program, with an exact clock count.
 [`formal/lat_reflex.v`](../formal/lat_reflex.v) is the whole statement.
 
@@ -529,7 +618,7 @@ delays are added by the timed gate-level run and the bench, below.
 | RTL, asynchronous input (`test_reflex_latency_band`) | 60.05 to 79.98 ns | 19.93 ns | the same (traffic runs throughout) |
 | Basys 3, 50 MHz, XIAO RP2040 at 5 ns samples ([board-probe.md](board-probe.md)) | 72.4 to 92.4 ns (fit; includes about 12.4 ns of pad, routing and wire delay) | 20.0 ± 0.3 ns | the same bins under `hammer` and `imem`; 8 of 20,000 `imem` edges one clock later (a program-memory write), none further |
 
-Timed gate level on the lock commit: [gl-timed 48363499661](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48363499661), 178 of 178 chip tests at three corners (only the three long bit-error-rate tests are left out).
+Timed gate level on the lock RTL: [gl-timed 48388480514](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48388480514), 178 of 178 chip tests at three corners (only the three long bit-error-rate tests are left out).
 
 ### A shipped program against its protocol's spec (`formal/prog/run.sh`)
 
@@ -578,7 +667,7 @@ every value, and every timing within the stated limits.
 
 | Program | Proven (bounded, from reset) | Depth | Time | Cover step |
 |---|---|---|---|---|
-| `ws2812` | ANY 24-bit colour, G R B MSB first: each bit high exactly 2 ticks (0) or 7 ticks (1), period exactly 10 ticks, then low for good (the latch); the frame starts within 4 clocks | 280 | 2 min | 260 |
+| `ws2812` | ANY 24-bit colour, G R B MSB first: each bit high exactly 3 ticks (0) or 6 ticks (1), period exactly 10 ticks, then low for good (the latch); the frame starts within 4 clocks | 280 | 2 min | 260 |
 | `spi_master` | Mode 0 at CLKDIV 0, 1, 2 and 3. Two bytes of ANY value (at CLKDIV 0 pushed at ANY clocks). A device returns ANY two bytes and takes ANY time up to the documented 4(CLKDIV+1)-2 clocks after each SCK fall, with garbage on MISO until then. Proven: 8 SCK pulses per byte, high exactly 2 ticks, low exactly 2; MOSI right at every rise, set up at least 1 tick and held at least 2; the program never drives CS or a direction; every byte read is exactly the device's byte, in the FIFO within 2 ticks of its last fall | 90, 150, 215, 285 | 30 min, 16 s, 21 s, 34 s | 79, 142, 206, 270 |
 | `uart_rx` | CLKDIV 3 (32 clocks a bit). A frame of ANY byte and ANY stop bit; every edge ANY clock within +-12 of nominal (37% of a bit, so any baud error up to 3.7% either way, plus jitter). A good frame gives exactly its byte and no error flag; a low stop bit raises flag 0 and gives no byte | 365 | 12.5 min | 343 (good and bad frame) |
 | `i2c_master` | START, ANY byte, ACK or NAK from the target, STOP, at CLKDIV 0. The target releases ACK up to 3 clocks late and stretches SCL by ANY amount up to 3 clocks after each fall; a second run allows one stretch of up to 8 after every fall. Proven: idle until START; exactly 9 pulses; SDA never moves while SCL is high except START and STOP; the bits MSB first, then the ACK slot with SDA released; STOP, then idle for good. Timing in ticks: t_HD;STA >= 4, t_LOW >= 5, t_HIGH >= 3, t_SU;DAT >= 4, SDA moved only while SCL low and not on its fall, t_SU;STO >= 4. Never drives a line high; no bus error; the RX word is exactly {byte, ACK} | 185, 235 | 33 s, 24 min | 146 |
@@ -632,8 +721,7 @@ the programs to run, for example `formal/prog/run.sh yices spi_master`.
 On v5 the same eight proofs run on v5's engine (`formal/prog/*_spec.v`
 adapted: the 9-bit fetch address, the instruction SRAM's address register
 modelled, so each word arrives a clock after its address as on the chip,
-no host IMEM writes, the extension bank off and the MAC idle). Results on
-v5 are in the stage merge log (`docs/v5-plan.md`).
+no host IMEM writes, the extension bank off and the MAC idle).
 
 ### Gates equal RTL: sequential equivalence (`formal/gates_eq.sh`)
 
@@ -769,7 +857,7 @@ Notes:
 
   | Decoder | CLKDIV | Real-speed timing | Where |
   |---|---|---|---|
-  | WS2812 | 5 | 1.2 us bits, 240 / 840 ns highs | every run |
+  | WS2812 | 5 | 1.2 / 1.32 us bits, 360 / 720 ns highs | every run |
   | DHT22 (`am230x`) | 49 | 1 us ticks | every run |
   | DMX512 | 24 | 4 us bits (250 kbaud) | every run |
   | 1-Wire | 49 | 1 us ticks | sigrok workflow |
@@ -779,7 +867,7 @@ Notes:
   | NEC | 3514 | unit = 562.4 us (spec 562.5) | sigrok workflow |
 
   The last five take from about 10 seconds to 3 minutes each on the model
-  at real speed (NEC is 22 million clocks), so the 27 checks above also
+  at real speed (NEC is 22 million clocks), so the 28 checks above also
   keep a fast variant of each: the scenario runs 10 to 880 times faster
   and the decoder is given a matching "fake" sample rate (the same
   signal, uniformly sped up, relabelled). The fast variants run in the
@@ -805,7 +893,7 @@ Notes:
 - sigrok warns that CAN ID 0x7FF, used in two scenarios, was not allowed by
   Bosch CAN 2.0A. That warning is the only one accepted.
 
-Run: `cd sw && python3 -m pemu.independent` (the 27 checks, about 40 seconds),
+Run: `cd sw && python3 -m pemu.independent` (the 28 checks, about 90 seconds),
 `python3 -m pemu.independent --timing real` (the six real-speed variants,
 about 10 minutes), and for sigrok-cli
 `python3 -m pemu.sigrok_cli export-independent --timing all OUT` then
@@ -1503,8 +1591,13 @@ path without spaces, for example through a symlink.
 
 These sections describe the previous chip revision's layout and its timed
 gate-level runs. They are kept because the methods carry over and because
-the timed runs found real problems. No timed gate-level run of v5 is
-recorded yet. v5 layout figures are in [v5-layout-notes.md](v5-layout-notes.md).
+the timed runs found real problems. The v5 timed gate-level run is
+[48388480514](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48388480514)
+(178 of 178 at three corners, section 1 of [verification.md](verification.md)).
+Like the runs below it applies cell delays from the sign-off SDF only: wire
+delays, setup/hold checks and SRAM timing are not included, so it cannot
+show a setup shortfall such as the -0.18 ns below; timing rests on static
+timing analysis. The lock layout's sign-off table is in [v5-layout-notes.md](v5-layout-notes.md#lock-layout-sign-off).
 
 ### Physical implementation
 
@@ -1560,7 +1653,7 @@ with the layout's own delays (SDF) loaded into every cell:
 The three scenarios written after sign-off (`vga`, `music_box`,
 `midi_synth`) were then run the same way on the same netlist, and pass at
 all three corners at 50 MHz, so the chip's real gates produce the VGA
-signal and the music exactly as the model does. (That run used the first,
+signal and the music exactly as the model does (cell delays only, as below). (That run used the first,
 two-colour VGA programs; the 64-colour ones have not yet been run on the
 netlist.)
 

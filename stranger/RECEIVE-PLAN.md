@@ -1,5 +1,9 @@
 # Draft: a receive-side stranger test
 
+**Superseded on branch `stranger-receive` by the pre-registration
+[RECEIVE-PREREG.md](RECEIVE-PREREG.md)** (its "Changes from the draft" lists
+what differs). The text below is the draft as it was.
+
 **Status: draft for the coordinator. Not a pre-registration.** No drand
 round is named, no draw has been made, and nothing here binds anyone until a
 later commit copies the rules into `stranger/README.md` (as a "Stranger test

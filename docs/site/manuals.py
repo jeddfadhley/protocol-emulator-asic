@@ -2,7 +2,7 @@
 import re
 from html import escape
 
-from components import DOCS, source
+from components import DOCS, REPO, REV, source
 
 
 def excerpt(text, heading):
@@ -42,12 +42,18 @@ def manuals(render):
     lines = inventory.split("| **Protocols** |", 1)[1].split("\n")[1:]
     rows = []
     for line in lines:
-        if not line.startswith("|") or line.startswith("| **"):
+        if not line.startswith("|"):
             break
+        if line.startswith("| **"):  # a section row inside the table (e.g. "Beyond protocols")
+            rows.append(f"|{line.split('|')[1]}| | |")
+            continue
         _, firmware, size, role, _, _ = line.split("|")
         role = role.split(" (2 until the read fix")[0]
         rows.append(f"|{firmware}|{size}|{role}|")
     table = "| Firmware | Words | Protocol |\n|---|---|---|\n" + "\n".join(rows)
+    # The superoptimiser's shorter variants: their own table in new-protocols.md, kept whole.
+    short = inventory.split("Shorter versions found with the superoptimiser", 1)[1].split("\n## ", 1)[0]
+    table += "\n\nShorter versions found with the superoptimiser" + short
     docs["new-protocols"] = ('<header class="extra-title"><h1>Firmware protocol catalogue</h1></header>'
                              '<article class="manual" id="every-program-with-its-size"><p>'
                              + source("docs/new-protocols.md#every-program-with-its-size", "Inventory and program sizes")
@@ -58,7 +64,7 @@ def manuals(render):
                      "## What the chip does, and what the host does")),
         "info": ("Datasheet and pinout", pin_table),
         "fpga": ("FPGA setup", "The Basys 3 bitstream builds in CI ([run 48274166148](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48274166148)). <span class=\"num\" data-num=\"fpga\">The design runs on the board: bring-up and self-test pass, and the timing was measured with a 5 ns probe ([board results](https://jeddfadhley.github.io/protocol-emulator-asic/verification.html#on-the-board)).</span> "
-                 "[Build run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47826431138) · "
+                 
                  "[Rerun scope](../stranger/README.md#rule-8-reruns-on-the-rtl)\n\n"
                  "[Download a bitstream](fpga.md#4-get-the-fpga-design-file-the-bitstream) · "
                  "[Load the board](fpga.md#5-load-the-design-onto-the-board) · "
@@ -79,6 +85,8 @@ def ai_usage(render):
     """Plain AI disclosure: who did what and what checked the AI's work. The full account is on GitHub."""
     glance = excerpt((DOCS / "ai-usage.md").read_text(), "## At a glance")
     glance = "\n".join(line for line in glance.splitlines() if not line.startswith("!["))
+    # The excerpt's in-page links point at sections of the full document, which this page does not carry.
+    glance = re.sub(r"\]\((#[a-z0-9-]+)\)", lambda m: f"]({REPO}/blob/{REV}/docs/ai-usage.md{m[1]})", glance)
     checked = """The AI's claims are not accepted on its word. They rest on checks that anyone can rerun from the repository:
 
 - a Python reference model, compared with the RTL on every clock;

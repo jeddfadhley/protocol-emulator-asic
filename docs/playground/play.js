@@ -84,9 +84,16 @@
   const wires = (c) => (((c.pin_out & c.pin_oe) | ~c.pin_oe) & 0xff) | (c.pin_out & 0x7f00) | 0x8000;
 
   class Session {
-    constructor(example, sources, cfgs, inputs) {
+    // opts.record (for "Verify with the real model"): keep every clock's stimulus and results from
+    // reset, up to opts.cap clocks, for docs/playground/verify_run.py to replay on the Python model.
+    constructor(example, sources, cfgs, inputs, opts = {}) {
       this.example = example;
       this.inputs = inputs;
+      this.inputsAt = Object.assign({}, inputs);   // as they were for this run
+      this.sources = sources.slice();
+      this.cfgsIn = cfgs.map((c) => Object.assign({}, c || {}));
+      this.k = 0;           // clocks since reset, setup included
+      this.rec = opts.record ? { cap: opts.cap || Infinity, ops: [], times: [], vals: [], reads: [], digests: [], ui: 0xff } : null;
       this.core = new P.Core();
       this.progs = sources.map((s, e) => (s && s.trim() ? P.assemble(s, `engine ${e}`) : null));
       this.cfgs = cfgs.map(cfgOf);
@@ -98,6 +105,7 @@
       const banked = (e, f) => { if (e >> 1) host.write(P.A_BANK, e >> 1); const r = f(); if (e >> 1) host.write(P.A_BANK, 0); return r; };
       this.ui = 0xff;
       const host = this.host = {
+        banked,
         write: (a, v) => this.clock({ we: true, addr: a, wdata: v }),
         read: (a) => { this.clock({ pre: true, addr: a }); const r = this.clock({ re: true, addr: a }); this.clock({ rc: true, addr: a }); return r; },
         push: (e, w) => banked(e, () => host.write(P.engineBase(e) + P.R_FIFO, w)),
@@ -132,32 +140,25 @@
       const c = this.core;
       const w = wires(c);
       const r = c.clock(this.ui, w & 0xff, bus);
-      if (this.extra) this.extra.clock(0xff, 0xff, null);
       if (this.recording) {
-        const x = this.extra ? (wires(c) & ~this.extraMask) | (wires(this.extra) & this.extraMask) : wires(c);
-        this.trace.push(x);
+        // pin 15 is ui_in[7], an input: the level the page drives on it (high unless an example sets ui)
+        this.trace.push(this.ui & 0x80 ? wires(c) : wires(c) & 0x7fff);
+      }
+      const rec = this.rec, k = this.k++;
+      if (rec && k < rec.cap) {
+        if (bus || this.ui !== rec.ui) {
+          rec.ops.push([k, this.ui, bus ? (bus.we ? 1 : 0) | (bus.re ? 2 : 0) | (bus.rc ? 4 : 0) | (bus.pre ? 8 : 0) : 0,
+            bus ? bus.addr || 0 : 0, bus ? bus.wdata || 0 : 0]);
+          rec.ui = this.ui;
+        }
+        const v = c.pin_out + c.pin_oe * 65536;
+        if (!rec.vals.length || rec.vals[rec.vals.length - 1] !== v) { rec.times.push(k); rec.vals.push(v); }
+        if (bus && bus.re) rec.reads.push([k, r]);
+        if ((k + 1) % 8192 === 0 || k + 1 === rec.cap) rec.digests.push([k, stateDigest(c)]);
       }
       return r;
     }
 
-    // A second chip standing in for v5's third engine (the v4 model has
-    // two): its engine 0 runs `prog` on the pins in `mask`, which the trace
-    // takes from it. -> a host for it.
-    addCore(prog, cfg, mask) {
-      const x = new P.Core();
-      const host = {
-        write: (a, v) => { x.clock(0xff, 0xff, { we: true, addr: a, wdata: v }); },
-        read: (a) => { const r = x.clock(0xff, 0xff, { re: true, addr: a }); x.clock(0xff, 0xff, { rc: true, addr: a }); return r; },
-      };
-      host.write(P.A_CTRL, 0);
-      host.write(P.A_PIN_OE, mask);
-      host.write(P.A_IMEM_SEL, 1);
-      prog.code.forEach((w, i) => host.write(i, w));
-      configWrites(0, prog, cfgOf(cfg)).forEach(([a, v]) => host.write(a, v));
-      host.write(P.A_CTRL, 1 | 1 << 4);
-      this.extra = x; this.extraMask = mask; this.extraHost = host;
-      return host;
-    }
 
     // The host's background work every 32 clocks: keep the TX FIFOs fed from
     // the queues and empty the RX FIFOs, like the RP2040 on the demo board.
@@ -176,6 +177,16 @@
 
     get length() { return this.trace.length; }
 
+    // What the recorded run did, for verify_run.py replay(): ends the recording with the whole state.
+    record() {
+      const rec = this.rec, n = Math.min(this.k, rec.cap);
+      if (n && (!rec.digests.length || rec.digests[rec.digests.length - 1][0] !== n - 1)) rec.digests.push([n - 1, stateDigest(this.core)]);
+      const asm = this.progs.map((p) => (p ? { code: p.code.slice(), wrap: [p.wrap_bottom, p.wrap_top],
+        side: [p.side_count, p.side_pindir], trap: p.trap } : null));
+      return { sources: this.sources, asm, clocks: this.k, setup: this.k - this.length, cap: rec.cap === Infinity ? null : rec.cap,
+        ops: rec.ops, pins: [rec.times, rec.vals], reads: rec.reads, digests: rec.digests };
+    }
+
     run(n) {
       const end = this.length + n;
       while (this.length < end) {
@@ -190,6 +201,21 @@
       if (!p) return null;
       return p.lines[this.core.engines[e].pc] || null;
     }
+  }
+
+  // The core's whole state as one string, for "Verify with the real model" (verify_run.py digest()
+  // builds the same string from the Python model; sw/tests/test_playground.py compares the same fields).
+  function stateDigest(c) {
+    const e = c.engines.map((g) => [g.pc, g.delay, g.x, g.y, g.isr, g.isr_cnt, g.osr, g.osr_cnt,
+      g.crc, g.crc_x, g.time, g.divcnt, g.stalled, g.timed_out, g.rx_ovf, g.tx_ovf, g.armed, g.edge_lvl,
+      g.to_cnt, g.wake, g.annul, g.pop_armed, g.page, g.txf.join(","), g.rxf.join(",")]);
+    const l = c.lines.map((n) => [n.cfg, n.bitinc, n.sample_at, n.stat, n.phase, n.prev_in, n.prev_lvl,
+      n.seen, n.unlocked, n.quiet, n.run_val, n.run_len, n.stuff_pend, n.hold, n.rx_bit, n.rx_clk, n.rx_evt]);
+    let ram = 0;
+    c.ram.forEach((w, i) => { ram = (ram * 31 + w + i) % 1000000007; });
+    const dch = c.dch.map((ch) => [ch.addr, ch.count, ch.rx, ch.legacy]);
+    return JSON.stringify([c.pin_out, c.pin_oe, c.pin_late, c.flags, c.ctrl, c.ctrl2, c.bank,
+      c.imem_sel, dch, c.ram_addr, c.sync1, c.sync2, c.pulses, ram, e, l]);
   }
 
   // ---------------------------------------------------------------- decoders
@@ -387,7 +413,7 @@
     {
       id: "uart",
       title: "Serial text",
-      summary: "Engine 0 sends text as a UART, the format of every serial port. Each byte is a low start bit, 8 data bits (least significant first) and a high stop bit. Engine 1 reads it back through the on-chip loopback, so two programs talk with no wires.",
+      summary: "Engine 0 sends text as a UART; engine 1 reads it back through the on-chip loopback.",
       engines: [
         { prog: "uart_tx", cfg: { clkdiv: UART_DIV, out_base: 12, set_base: 12, set_count: 1, out_right: true, x: 7 } },
         { prog: "uart_rx", cfg: { clkdiv: UART_DIV, in_base: 12, jmp_pin: 12, in_right: true } },
@@ -396,8 +422,9 @@
       inputs: [{ id: "text", label: "Text to send", value: "Hi from Chronium!" }],
       setup: (h, inp) => h.send(0, bytesOf(inp.text)),
       clocks: (inp) => (inp.text.length + 2) * 10 * UART_CPB,
+      expect: (inp) => inp.text,   // the page warns when engine 1 reads back anything else
       pins: [[12, "TX (pin 12)"]],
-      note: "32 clocks per bit (1.56 Mbaud) so the whole message fits on screen. On the board, CLKDIV 53 gives 115,200 baud.",
+      note: "Engine 0 sends text as a UART, the format of every serial port. Each byte is a low start bit, 8 data bits (least significant first) and a high stop bit. Engine 1 reads it back through the on-chip loopback, so two programs talk with no wires. 32 clocks per bit (1.56 Mbaud) so the whole message fits on screen. On the board, CLKDIV 53 gives 115,200 baud.",
       decode(s) {
         const frames = decodeUart(s.trace, 12, UART_CPB);
         return {
@@ -409,8 +436,8 @@
     {
       id: "leds",
       title: "RGB LEDs",
-      summary: "WS2812 LEDs (NeoPixels) read colours from a single wire: a long high pulse is a 1, a short one a 0, 24 bits per LED. Side-set drives the pin while the program decides each bit, so every pulse lands on the exact tick.",
-      engines: [{ prog: "ws2812", cfg: { clkdiv: 5, side_base: 13, autopull: true, pull_thresh: 8 } }, null],
+      summary: "One wire carries colours to WS2812 LEDs: a long high pulse is a 1, a short one a 0.",
+      engines: [{ prog: "ws2812", cfg: { clkdiv: 5, out_base: 13, autopull: true, pull_thresh: 8 } }, null],
       inputs: [{ id: "colors", label: "Colours (hex RGB)", value: "ff0000 ffa000 30d030 0060ff b040ff" }],
       setup: (h, inp) => {
         const words = [];
@@ -420,9 +447,9 @@
         });
         h.send(0, words);
       },
-      clocks: (inp) => inp.colors.split(/[\s,]+/).filter(Boolean).slice(0, 8).length * 24 * 60 + 600,
+      clocks: (inp) => inp.colors.split(/[\s,]+/).filter(Boolean).slice(0, 8).length * 24 * 66 + 600,
       pins: [[13, "DIN (pin 13)"]],
-      note: "CLKDIV 5: a 120 ns tick, 1.2 µs per bit, as on the real chip at 50 MHz.",
+      note: "WS2812 LEDs (NeoPixels) read colours from a single wire: a long high pulse is a 1, a short one a 0, 24 bits per LED. Every bit is 11 ticks: the program drives the pin high, then writes the bit, then drives it low, on the same ticks whatever the colour. CLKDIV 5: a 120 ns tick, 1.2 µs per bit, as on the real chip at 50 MHz.",
       decode(s) {
         const leds = decodeWs2812(s.trace, 13, 4.5 * 6);
         return {
@@ -434,7 +461,7 @@
     {
       id: "vga",
       title: "VGA picture",
-      summary: "A 640×480 picture for any monitor. Engine 0 makes the sync pulses, 1600 clocks per line and 525 lines per frame, and gives every line its own colour from a 480-line table in the packet RAM: a sunset of 32 colours, dithered over 4 lines. Engine 1 draws a 64×32 picture (the emu, unless you turn it off) on top by adding one colour wire; DMA streams it from the packet RAM, one row of 4 words per 15 lines. Both are new programs: the chip has no video hardware.",
+      summary: "Two engines draw a 640×480 picture: one makes the sync pulses and line colours, the other adds a small image.",
       engines: [
         { prog: "vga_sync", cfg: { clkdiv: 15, out_base: 0, out_count: 8, set_base: 3, set_count: 5, autopull: true, pull_thresh: 16, crc_init: 478, x: 14, y: 0x88 } },
         { prog: "vga_pixels", cfg: { clkdiv: 1, out_base: 1, set_base: 1, set_count: 1, pull_thresh: 15 } },
@@ -458,13 +485,13 @@
       clocks: () => 2 * 525 * 1600,
       view: [0, 3400],
       pins: [[7, "HSYNC"], [3, "VSYNC"], [1, "Green (ink)"], [0, "Red"], [2, "Blue"]],
-      note: "TinyVGA Pmod wiring on the uio pins. Running two frames takes the simulator a few seconds (3.4 s in node on a laptop).",
+      note: "A 640×480 picture for any monitor. Engine 0 makes the sync pulses, 1600 clocks per line and 525 lines per frame, and gives every line its own colour from a 480-line table in the packet RAM: a sunset of 32 colours, dithered over 4 lines. Engine 1 draws a 64×32 picture (the emu, unless you turn it off) on top by adding one colour wire; DMA streams it from the packet RAM, one row of 4 words per 15 lines. Both are new programs: the chip has no video hardware. TinyVGA Pmod wiring on the uio pins. Running two frames takes the simulator a few seconds (3.4 s in node on a laptop).",
       decode(s) { return { vga: decodeVga(s.trace) }; },
     },
     {
       id: "music",
       title: "Music box",
-      summary: "The packet RAM holds a tune, one word per note. Both engines' DMA channels stream it: engine 0 (the conductor) times each note and raises a flag, and engine 1 (the instrument) plays square waves to a speaker. Once started, the chip plays the whole song with no help from the host.",
+      summary: "The packet RAM holds a tune. Two engines play it on a speaker with no help from the host.",
       engines: [
         { prog: "conductor", cfg: { clkdiv: 9, crc_init: DATA.music.step } },
         { prog: "tone", cfg: { clkdiv: 0, side_base: 7, crc_init: DATA.music.gap } },
@@ -486,7 +513,7 @@
         Math.min(400, Math.max(30, parseInt(inp.bpm, 10) || 120)) * 1e6) + 200000,
       view: [0, 1200000],
       pins: [[7, "Speaker (pin 7)"]],
-      note: "The simulator runs both engines 50 times faster than the chip (CLKDIV 0 and 9 instead of 49 and 499) and plays the result back 50 times slower, which is exactly the chip's waveform. The first 4 bars take a few seconds; type all for the whole tune (about 20 s). Three voices: the next example.",
+      note: "The packet RAM holds a tune, one word per note. Both engines' DMA channels stream it: engine 0 (the conductor) times each note and raises a flag, and engine 1 (the instrument) plays square waves to a speaker. Once started, the chip plays the whole song with no help from the host. The simulator runs both engines 50 times faster than the chip (CLKDIV 0 and 9 instead of 49 and 499) and plays the result back 50 times slower, which is exactly the chip's waveform. The first 4 bars take a few seconds; type all for the whole tune (about 20 s). Three voices: the next example.",
       decode(s) {
         const clockS = 50 / CLK_HZ;
         const notes = decodeNotes(s.trace, 7, clockS);
@@ -505,12 +532,13 @@
     {
       id: "songs",
       title: "Three voices",
-      summary: "Songs on three voices, each holding one note: the melody, the bass and the chord's most important other note (its 3rd or 7th first). The host sends each voice its next note (push a word, then set that voice's flag) and every engine runs `tone` on its own pin. This browser example uses a second simulated core for the third voice on pin 5. Press Run, then Play.",
+      summary: "Three engines each hold one note of a song. Press Run, then Play.",
       engines: [
         { source: toneOn(0), cfg: { clkdiv: 0, side_base: 7 } },
         { source: toneOn(1), cfg: { clkdiv: 0, side_base: 6 } },
+        { source: toneOn(2), cfg: { clkdiv: 0, side_base: 5 } },
       ],
-      pinOE: 1 << 7 | 1 << 6,
+      pinOE: 1 << 7 | 1 << 6 | 1 << 5,
       timeScale: (inp) => 50 * songOf(inp).tick_us,
       inputs: [{ id: "song", label: "Song", value: "smooth-grooves",
                  options: [["smooth-grooves", "Smooth Grooves (mine)"], ["gut-genug", "Gut Genug (mine)"],
@@ -518,18 +546,16 @@
                { id: "bars", label: "Bars to simulate (or all)", value: "4" }],
       setup: (h, inp, s) => {
         const song = songOf(inp);
-        h.write(P.engineBase(0) + P.R_CRC, song.gaps[0]);
-        h.write(P.engineBase(1) + P.R_CRC, song.gaps[1]);
-        s.addCore(P.assemble(toneOn(2), "voice 2"), { clkdiv: 0, side_base: 5, crc_init: song.gaps[2] }, 1 << 5);
+        [0, 1, 2].forEach((e) => h.banked(e, () => h.write(P.engineBase(e) + P.R_CRC, song.gaps[e])));
         s.song = song; s.next = 0;
       },
       service(s) {             // the host's writes, each when it is due (and its voice is ready)
         const ev = s.song.events, tk = s.song.tick_us;
         while (s.next < ev.length && ev[s.next][0] / tk <= s.length) {
           const [, v, w] = ev[s.next];
-          const h = v < 2 ? s.host : s.extraHost, e = v < 2 ? v : 0;
+          const h = s.host;
           if ((h.read(P.A_FLAGS) >> v) & 1) break;          // its last note not taken yet
-          h.write(P.engineBase(e) + P.R_FIFO, w);
+          h.push(v, w);
           h.write(P.A_FLAG_SET, 1 << v);
           s.next++;
         }
@@ -541,7 +567,7 @@
       },
       view: [0, 1200000],
       pins: [[7, "Melody (pin 7)"], [6, "Bass (pin 6)"], [5, "Inner (pin 5)"]],
-      note: "Each simulated clock is one tick of `tone` (1 µs, or 2 µs for songs with notes below B2); playback is in real time. Mix the three pins through 1 kΩ each into the amplifier. The first 4 bars take a few seconds to simulate; type all for the whole song.",
+      note: "Songs on three voices, each holding one note: the melody, the bass and the chord's most important other note (its 3rd or 7th first). The host sends each voice its next note (push a word, then set that voice's flag) and each of the three engines runs `tone` on its own pin. Press Run, then Play. Each simulated clock is one tick of `tone` (1 µs, or 2 µs for songs with notes below B2); playback is in real time. Mix the three pins through 1 kΩ each into the amplifier. The first 4 bars take a few seconds to simulate; type all for the whole song.",
       decode(s) {
         const song = songOf(s.inputs), clockS = song.tick_us * 1e-6;
         const notes = decodeNotes(s.trace, 7, clockS);
@@ -559,7 +585,7 @@
     {
       id: "blink",
       title: "Your own program",
-      summary: "A starting point: a square wave on pin 8 and a counter on pins 9 to 11. Change the program, press Run and watch the pins. Each instruction takes one tick plus its delay and any stalls.",
+      summary: "A starting point: a square wave on pin 8 and a counter on pins 9 to 11.",
       engines: [
         { source: ".program square\n; A square wave on pin 8 (side-set) and a counter on pins 9-11.\n.side_set 1\n.wrap_target\ntop:\n    nop           side 1 [3]   ; high for 4 ticks\n    mov pins, x   side 0       ; X on pins 9-11\n    jmp x--, top  side 0 [2]   ; count down: low for 4 ticks in all\n.wrap\n",
           cfg: { side_base: 8, out_base: 9, out_count: 3, x: 7 } },
@@ -567,13 +593,13 @@
       ],
       clocks: () => 400,
       pins: [[8, "Pin 8"], [9, "Pin 9"], [10, "Pin 10"], [11, "Pin 11"]],
-      note: "Engines start at their first instruction. Pins 8 to 14 are the chip's dedicated outputs.",
+      note: "A starting point: a square wave on pin 8 and a counter on pins 9 to 11. Change the program, press Run and watch the pins. Each instruction takes one tick plus its delay and any stalls. Engines start at their first instruction. Pins 8 to 14 are the chip's dedicated outputs.",
       decode() { return {}; },
     },
   ];
 
   const api = { CLK_HZ, Session, Trace, EXAMPLES, DEFAULT_CFG, cfgOf, configWrites, decodeUart, decodeWs2812,
-    decodeVga, decodeNotes, audioSamples, textPicture, emuPicture, pictureWords, wires };
+    decodeVga, decodeNotes, audioSamples, textPicture, emuPicture, pictureWords, wires, stateDigest };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PEMU_PLAY = api;
 })(typeof window !== "undefined" ? window : globalThis);

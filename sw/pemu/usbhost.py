@@ -98,6 +98,7 @@ class UsbLsHost:
         self.cells = set()               # every device line-state length seen
         self.eops = set()                # every device EOP SE0 length seen
         self.counts = {"NAK": 0, "keepalive": 0, "reset": 0}
+        self.toggles = {}                # interrupt endpoint -> the DATA PID due next
         self.done, self.result = False, None
         self.attached = False            # the cable is plugged in: see attach()
         self.attach_after = attach_after # or after this many clocks
@@ -382,6 +383,46 @@ class UsbLsHost:
             self.errors.append(f"t={self.t}: status stage brought {data.hex()}")
         self.log.append((setup.hex(), ""))
 
+    def control_out(self, addr, setup, data):
+        """A control write with a data stage: SETUP, OUT DATA1 with the
+        data (at most 8 bytes here), then an IN status stage (empty DATA1)."""
+        yield from self._setup_tx(addr, setup)
+        yield from self._gap(2, 20)
+        yield from self._out_tx(addr, PID_DATA1, data)
+        yield from self._gap(2, 20)
+        got = yield from self._in_tx(addr, PID_DATA1)
+        if got:
+            self.errors.append(f"t={self.t}: status stage brought {got.hex()}")
+        self.log.append((setup.hex(), data.hex()))
+
+    def interrupt_in(self, addr, endp):
+        """One interrupt IN transaction (one try per polling interval).
+        Returns the payload, or None for a NAK. DATA with the wrong toggle
+        is ACKed and dropped, as the USB spec asks of a host (8.6.4): it is
+        a repeat of a packet whose ACK the device did not see."""
+        yield from self._frame_guard()
+        t = yield from self._send(token(PID_IN, addr, endp))
+        try:
+            pkt = yield from self._receive(t)
+        except Timeout:
+            self.errors.append(f"t={self.t}: no answer to IN on endpoint {endp}")
+            return None
+        pid = pkt[0] & 15
+        if pid == PID_NAK:
+            self.counts["NAK"] += 1
+            return None
+        if pid not in (PID_DATA0, PID_DATA1):
+            self.errors.append(f"t={self.t}: IN on endpoint {endp} answered with {pkt.hex()}")
+            return None
+        yield from self._gap(2, 6)
+        yield from self._play(encode(handshake(PID_ACK)))
+        want = self.toggles.get(endp, PID_DATA0)
+        if pid != want:
+            self.counts["repeat"] = self.counts.get("repeat", 0) + 1
+            return None
+        self.toggles[endp] = want ^ PID_DATA0 ^ PID_DATA1
+        return bytes(pkt[1:-2])
+
     def get_descriptor(self, addr, kind, index, length, lang=0):
         return (yield from self.control_in(
             addr, setup_packet(0x80, 6, kind << 8 | index, lang, length)))
@@ -472,5 +513,86 @@ class UsbLsHost:
         yield from self.port_reset()
         yield from self.no_answer([token(PID_IN, self.addr, 0)])
         out["after_reset"] = yield from self.control_in(0, get8)
+        yield from self._idle(1_000)
+        return out
+
+    def hid_keyboard(self):
+        """Enumerate a boot keyboard and read its key reports.
+
+        The standard part is linux_enumeration's, with two variations a
+        host may use: the first device descriptor read is 8 bytes (enough
+        for bMaxPacketSize0), and each string is read with wLength 2 and
+        then in full. Then the HID class steps: GET_DESCRIPTOR(HID) and
+        GET_DESCRIPTOR(report) at the interface, SET_IDLE(0), SET_PROTOCOL
+        (report), SET_REPORT with the LED byte, and an unknown request that
+        must STALL. Then endpoint 1 is polled every `poll_ms`; after
+        `led_after` reports a second SET_REPORT arrives in the middle of
+        the typing. It stops when `want` characters have been pressed and
+        every key is released again (or after `max_polls` polls), and
+        two more polls must then be NAKed.
+        Configure with the attributes poll_ms, want, led_after, max_polls."""
+        out = {}
+        poll_clk = int(getattr(self, "poll_ms", 1.0) * 50_000)
+        want = getattr(self, "want", 1)
+        led_after = getattr(self, "led_after", None)
+        max_polls = getattr(self, "max_polls", 2_000)
+        yield from self._idle(500)
+        yield from self.port_reset()
+        out["device8"] = yield from self.get_descriptor(0, 1, 0, 8)
+        yield from self.port_reset()
+        yield from self.control_nodata(0, setup_packet(0, 5, self.addr, 0, 0))
+        yield from self._idle(self.settle_clk)
+        a = self.addr
+        out["device"] = dev = yield from self.get_descriptor(a, 1, 0, 18)
+        out["config9"] = cfg = yield from self.get_descriptor(a, 2, 0, 9)
+        total = cfg[2] | cfg[3] << 8 if len(cfg) >= 4 else 9
+        out["config"] = full = yield from self.get_descriptor(a, 2, 0, total)
+        out["string0"] = s0 = yield from self.get_descriptor(a, 3, 0, 255)
+        lang = s0[2] | s0[3] << 8 if len(s0) >= 4 else 0
+        for name, idx in (("product", 15), ("manufacturer", 14), ("serial", 16)):
+            if len(dev) == 18 and dev[idx]:
+                head = yield from self.get_descriptor(a, 3, dev[idx], 2, lang)
+                n = head[0] if head else 255
+                out[name] = yield from self.get_descriptor(a, 3, dev[idx], n, lang)
+        yield from self.control_nodata(a, setup_packet(0, 9, 1, 0, 0))   # SET_CONFIGURATION 1
+        self.toggles = {}                                              # endpoints start at DATA0
+        # the HID descriptor sits after the interface descriptor
+        hid = full[18:27] if len(full) >= 27 else b""
+        rlen = hid[7] | hid[8] << 8 if len(hid) == 9 else 255
+        out["hid"] = yield from self.control_in(a, setup_packet(0x81, 6, 0x2100, 0, 9))
+        out["report_desc"] = yield from self.control_in(a, setup_packet(0x81, 6, 0x2200, 0, rlen))
+        yield from self.control_nodata(a, setup_packet(0x21, 0x0A, 0, 0, 0))   # SET_IDLE 0
+        yield from self.control_nodata(a, setup_packet(0x21, 0x0B, 1, 0, 0))   # SET_PROTOCOL report
+        yield from self.control_out(a, setup_packet(0x21, 0x09, 0x0200, 0, 1), b"\x01")
+        try:
+            yield from self.control_in(a, setup_packet(0xC0, 0x42, 0, 0, 4))
+            self.errors.append("a vendor request was not STALLed")
+        except Stall:
+            out["stalled"] = True
+        reports, polls, pressed = [], 0, 0
+        last = bytes(8)
+        next_poll = self.t
+        while polls < max_polls:
+            yield from self._idle(max(0, next_poll - self.t))
+            next_poll = self.t + poll_clk
+            polls += 1
+            r = yield from self.interrupt_in(a, 1)
+            if r is not None:
+                reports.append(r)
+                pressed += sum(1 for c in r[2:] if c and c not in last[2:])
+                last = r
+                if led_after is not None and len(reports) == led_after:
+                    yield from self.control_out(a, setup_packet(0x21, 0x09, 0x0200, 0, 1),
+                                                b"\x02")
+            if pressed >= want and last == bytes(8):
+                break
+        out["reports"], out["polls"] = reports, polls
+        for _ in range(2):                  # nothing more to send: endpoint 1 NAKs
+            yield from self._idle(max(0, next_poll - self.t))
+            next_poll = self.t + poll_clk
+            naks = self.counts["NAK"]
+            r = yield from self.interrupt_in(a, 1)
+            if r is not None or self.counts["NAK"] != naks + 1:
+                self.errors.append(f"t={self.t}: endpoint 1 did not NAK after the text")
         yield from self._idle(1_000)
         return out

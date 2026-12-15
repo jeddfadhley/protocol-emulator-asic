@@ -48,7 +48,7 @@ def demos():
     yield "WS2812", (
         "WS2812/NeoPixel data on OUT13 (uo_out[5]); push one GRB byte per word, in bits [15:8].",
         setup(0, program("ws2812"), 0, EngineConfig(clkdiv=round(CLK_HZ / 8e6) - 1,
-                                                    side_base=LED_PIN, autopull=True,
+                                                    out_base=LED_PIN, autopull=True,
                                                     pull_thresh=8)),
         0x1, False, 0)
     i2c = i2c_cfg()

@@ -1,0 +1,6 @@
+1796842460.766 start ['stranger/ir_irmp/stress.py', 'a', 'b', 'c']
+1796842508.598 subprocess.Popen ('git', ['git', '-C', '~/stranger-r4/ir_irmp/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796842508.613 subprocess.Popen ('uname', ['uname', '-p'], None, None)
+1796842556.434 subprocess.Popen ('git', ['git', '-C', '~/stranger-r4/ir_irmp/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796842602.853 subprocess.Popen ('git', ['git', '-C', '~/stranger-r4/ir_irmp/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796844168.649 subprocess.Popen ('git', ['git', '-C', '~/stranger-r4/ir_irmp/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)

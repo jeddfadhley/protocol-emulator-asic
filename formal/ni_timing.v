@@ -5,7 +5,8 @@
 
 `default_nettype none
 
-// Timing non-interference: data cannot move an edge.
+// Timing non-interference: data cannot add a pin-write instant (it can only choose
+// whether a write at a fixed instant changes the pin).
 //
 // Two copies of the engine (A and B) run the same program with the same
 // configuration, from the same reset, with the same host access pattern.

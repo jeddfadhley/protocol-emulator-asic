@@ -1,10 +1,31 @@
 # v5-final RTL coverage
 
-**Measured on the pre-fix RTL (`65634bd`, before the pad-retention fix `4daffae`); rerun on the lock commit pending.**
+## Lock commit
+
+Measured on the lock commit `05ab6850b6dcfddf8e9023e090f508e95d65de35` by `coverage` run [48424182566](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48424182566) ([coverage.yaml](../../.github/workflows/coverage.yaml): `test/coverage/run.sh`, Verilator 5.052 built from its release tag). All 225 cases pass: 37 core, 184 chip, and 4 fresh-process SRAM start-up runs.
+
+| Source file | Physical lines | Line points | Branch arms | Toggle directions |
+|---|---:|---:|---:|---:|
+| pe_core.v | 123 / 123 | 44 / 44 | 80 / 80 | 4,508 / 4,602 |
+| pe_dma.v | 26 / 26 | 9 / 9 | 12 / 12 | 818 / 904 |
+| pe_engine.v | 437 / 441 | 108 / 110 | 150 / 150 | 3,310 / 3,330 |
+| pe_fifo.v | 16 / 16 | 4 / 4 | 8 / 8 | 216 / 216 |
+| pe_line.v | 120 / 120 | 16 / 16 | 54 / 54 | 562 / 616 |
+| pe_mac.v | 194 / 194 | 53 / 53 | 54 / 54 | 908 / 926 |
+| pe_spi.v | 48 / 48 | 6 / 6 | 22 / 22 | 222 / 222 |
+| pe_sram.v | 21 / 21 | 16 / 16 | 19 / 20 | 305 / 370 |
+| project.v | — | — | — | 423 / 424 |
+| **Total** | **985 / 989 (99.6%)** | **256 / 258** | **399 / 400 (99.75%)** | **11,272 / 11,610 (97.09%)** |
+
+The uncovered lines and branch arm are the same as in the table below: pe_engine.v 119–121 (dead CRC helper), 723 (unreachable opcode arm), and the pe_sram.v 137 hold arm. The 338 uncovered toggle directions are listed in the run's `zeros.txt` artifact. They have not been classified one by one against [holes.tsv](holes.tsv), which describes the earlier measurement below.
+
+## Earlier measurement (`65634bd`)
+
+The sections below describe the measurement that closed the missing tests. It ran on `65634bd`, before the pad-retention fix `4daffae`.
 
 Baseline revision `65634bd2c4ec5850bc263640696df5f0a6b53f34` on `gpt-cov2` matched `origin/v5-final`. Both runs used Verilator 5.052, cocotb 2.0.1 and the two RTL tops selected by `test/Makefile`. The core suite used seeds 1–150 × 3,000 random clocks, plus its bring-up and directed tests. The chip suite drove the physical SPI and GPIO ports, including the optional complete VGA frame. The three pre-existing out-of-spec SPI tests use cocotb's expected-failure verdict. The separate long-lockstep sharding, stranger protocol-attempt campaign, FPGA port and gate-level builds are outside this measurement.
 
-## Results
+### Results
 
 All 205 baseline Verilator cases passed (31 core, 174 chip). The full rerun passed 33 core and 176 chip cases, followed by four passing fresh-process SRAM runs, for **213/213**. The Icarus 12.0 four-state SRAM check also passed. No new chip bug was observed.
 

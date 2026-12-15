@@ -1,25 +1,17 @@
-# For judges: ten minutes
+# For judges
 
-**Chronium is a Tiny Tapeout chip that runs hardware protocols as firmware, and data cannot move its output edges: data decides whether a pin changes, never when, while the program's branches and waits decide the same way.**
+<!-- scorecard:start -->
+<!-- scorecard: generated from docs/site/sitenums.py SCORECARD by tools/check_numbers.py --write; do not edit -->
+| | Result | Basis |
+|---|---|---|
+| **49 of 50** | New protocols. Fresh AI agents wrote transmitters for 50 sigrok decoders the chip had no program for. The decoders accepted 49. | On the Python model, after retries, under rules fixed in advance. 46 also pass on the RTL. [Evidence](../docs/verification.md#blind-tests-rounds-and-counts) |
+| **67 of 68** | Catalogue coverage. Of sigrok's 68 logic-level decoders, 67 accepted a transmitter written blind. | On the Python model. 60 passed at the first attempt. The 68th passed only after a rig fix and is not counted. [Evidence](../docs/verification.md#blind-tests-rounds-and-counts) |
+| **72 programs** | Programs shipped. The firmware covers 27 protocols. Each protocol is a program, not a circuit. | Files in sw/programs: 68 full programs and 4 machine-shortened variants. 48 of them drive pins. [Evidence](../docs/new-protocols.md#every-program-with-its-size) |
+| **9 of 9** | Real devices. On an FPGA board, Chronium exchanged data with real devices over all nine protocols in the brief. | An FPGA, not the chip. Board runs are kept in 73 witness folders, FAILs included, and a script rechecks each folder. [Evidence](../docs/lab-2026-12-14.md) |
+| **17 of 48** | Timing guarantee. For 17 of the 48 shipped programs that drive pins, data cannot move a pin change to another clock tick. | A solver proves the hardware rule at the pads. A tested, unproved tool decides which programs qualify. A declared run tested a timing class for every shipped program, and 6 could not be fully exercised. [Evidence](../docs/timing-table.md) |
+<!-- scorecard slots, filled only when merged: board-all, can-chosen, stranger-round5, stranger-xvendor, swap3 -->
+<!-- scorecard:end -->
 
-## Five checks
+The five checks, with one command each, the output to expect and the time each takes, are now in the write-up: [Check it yourself](writeup.md#check-it-yourself).
 
-Once, from the repository root (Python 3.12; checks 2 and 3 also need yosys, yices, Icarus Verilog and cocotb, all in the [Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1)): `python3 -m venv .venv && . .venv/bin/activate && pip install -r test/requirements.txt`
-
-| Check | Run | You should see | Record |
-|---|---|---|---|
-| 1. A 6-instruction program sends text on a pin (1 s) | `cd sw && python3 hello_uart.py` | `Hi` | [Program](../sw/hello_uart.py) |
-| 2. Data cannot move an edge: proof for runs of any length; weakened versions must fail (1 min) | `./reproduce.sh --only ni` | `PASS  both theorems proved (unbounded), 17/17 weakened versions refuted` | Whole chip: [lock commit](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) |
-| 3. The RTL equals the Python model on every clock (15 min) | `./reproduce.sh --only cosim -j4` | `PASS  37/37 co-simulations equal, 40 random programs x 3,000 clocks (CI: 150)` | Long run: [lock commit](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48377560550) |
-| 4. A protocol drawn by a public beacon and written by a fresh AI agent passes sigrok (1 s) | `python3 stranger/judge.py maple_bus` | `maple_bus: PASS  (29032 clocks, decoder maple_bus)` | [sigrok-cli replay](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48380874842) |
-| 5. Shipped firmware passes sigrok's protocol decoders (1 min) | `./reproduce.sh --only sigrok` | `PASS  27/27 checks pass, 22 protocols` | [sigrok run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48380874842) |
-
-All checks at once: `./reproduce.sh -j4` (30 to 45 minutes on four cores). [Write-up (PDF)](https://jeddfadhley.github.io/protocol-emulator-asic/writeup.pdf) · [Verification](verification.md) · [Try to move an edge](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html#dare) · [How AI was used](ai-usage.md)
-
-## Limits
-
-- No silicon. The RTL runs on a Basys 3 FPGA board; most protocol results are simulation.
-- The guarantee needs the branches and waits to decide the same way for any data. A loop counted by data moves edges; the playground shows one.
-- The pad proof covers the digital RTL at the pads, not wire delays, glitches, the SPI MISO pin or the memories.
-- The blind programs were transmitters, judged in simulation; Fresh AI agents had the manual, the example programs, the assembler, the reference model, the judge and the sigrok decoder's source, and no project history; it is not a hidden test.
-- Through SPI a register write takes about 220 clocks, so FlexRay and LFAST cannot be fed fast enough.
+Each thing the competition asks for, and where this entry answers it: [Asked for, and where](asked-where.md).

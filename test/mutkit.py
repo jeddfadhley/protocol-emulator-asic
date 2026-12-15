@@ -194,7 +194,9 @@ def protocol_tests():
     fixed = ["test_reset_state", "test_reset_strap", "test_spi_registers", "test_fifo_port_burst",
              # added after the automated campaign's survivors (MUTATION_AUTO_RESULTS.md)
              "test_spi_uneven_sck", "test_spi_read_snapshot", "test_spi_engine1_bursts",
-             "test_pin_register_isolation", "test_engine_corners"]
+             "test_pin_register_isolation", "test_engine_corners",
+             # added after the lock commit's campaign (survivors 18, 172, 250)
+             "test_engine_corners_2", "test_pin_input_isolation"]
     return fixed + [f"test_{s.__name__}" for s in SCENARIOS]
 
 

@@ -54,7 +54,7 @@ import time
 
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import ClockCycles, FallingEdge
+from cocotb.triggers import ClockCycles, FallingEdge, Timer
 
 from pemu import sigrok
 from pemu.model import Core
@@ -129,6 +129,16 @@ class StrangerBench(RtlBench):
                 if ((pin_out ^ m.pin_out) & 0x7FFF & ~released) or ((pin_oe ^ m.pin_oe) & 0xFF):
                     self.mismatch = (self.cycles, f"pins: RTL out {pin_out:#06x} oe {pin_oe:#04x}, "
                                                   f"model out {m.pin_out & 0x7FFF:#06x} oe {m.pin_oe & 0xFF:#04x}")
+            if m is not None and self.mismatch is None:
+                # The SPI slave's SCK samples (pe_spi.v sck_s) are falling-edge
+                # flops, and bus_pre/bus_re decode them: read at the falling
+                # edge itself, they still show the previous clock's strobe,
+                # which the rising edge just gone has already acted on. Let
+                # the falling edge settle first (as test_gl_programs.py does),
+                # so the bus operation given to the model is the one the next
+                # rising edge acts on, and bus_rdata is the word the SPI slave
+                # loads at that edge. Pins are sampled above, before the settle.
+                await Timer(1, "ps")
                 we, re, pre, rc, addr, wdata, rdata = (int(s.value) for s in self.sig)
             wires, uio, ui = resolve(pin_out, pin_oe, self.dev_low, self.ui_drive,
                                      self.dev_high, self.pulldown)
@@ -258,6 +268,27 @@ async def test_stranger(dut):
             decoded_ok, got = not bad, got[:-1]
     else:
         decoded_ok = got == want and not bad and crashed is None
+
+    # STRANGER_EXPORT=<dir>: also write this trace as a sigrok session file
+    # with a one-entry manifest, as judge.py --export does for the model
+    # trace, so `python -m pemu.sigrok_cli compare <dir>/manifest.json` can
+    # judge the RTL trace with the real sigrok-cli (stranger/RTL-SPI-ALL.md).
+    export = os.environ.get("STRANGER_EXPORT")
+    if export:
+        from pemu import sigrok_cli
+        os.makedirs(export, exist_ok=True)
+        call = {"pd": att.DECODER, "trace": tr.samples, "channels": att.CHANNELS,
+                "samplerate": att.SAMPLERATE, "options": getattr(att, "OPTIONS", {}),
+                "stack": list(getattr(att, "STACK", ())), "_results": res,
+                "used": [f"*={att.ANNOTATION}"]}
+        # a scenario that raised gets an expected text no decoder emits (judge.py)
+        exp_want = want if crashed is None and not capped else [f"<{proto}: {crashed or 'capped'}>"]
+        entry = sigrok_cli.save_call(export, proto, call, {
+            "check": proto, "want": exp_want, "annotation": att.ANNOTATION,
+            "standin_verdict": "PASS" if decoded_ok else "FAIL"})
+        with open(os.path.join(export, "manifest.json"), "w") as f:
+            json.dump({"kind": "stranger", "level": level, **sigrok_cli.standin_version(),
+                       "entries": [entry]}, f, indent=1)
 
     # the trace: written for RTL, compared for gate level
     trace_file = os.path.join(outdir, f"{proto}.{level}.trace.gz")

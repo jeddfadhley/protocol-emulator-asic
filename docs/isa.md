@@ -258,7 +258,7 @@ nothing.
 **Reflex latency.** An engine at `CLKDIV` 0 running `wait 0 pin 0` then
 `set pins, 1` drives its output high exactly at rising edge k + 3, and not
 before, where k is the edge that samples the input low after it was high
-at edges k - 2 and k - 1. A one-clock low pulse is enough. At `CLKDIV` d the edge is k + 3 + d + φ, where φ in
+at edges k - 2 and k - 1. With no host write to this engine's instruction memory in that window, a one-clock low pulse is enough. At `CLKDIV` d the edge is k + 3 + d + φ, where φ in
 [0, d] is the divider phase (always within [k + 3 + d, k + 3 + 2d]), with
 the input held low until then. For an asynchronous input edge at 50 MHz
 this is 60 to 80 ns at CLKDIV 0, plus the input and output pad delays: one
@@ -269,13 +269,14 @@ and every program on the other two engines outside the exclusions below
 `formal/lat_reflex.sh`; [verification.md](verification.md)).
 
 **What can move an output edge, and by how much.** The timing proofs
-([verification.md](verification.md)) show that data never moves an edge. This table is
+([verification.md](verification.md)) show that data cannot add a pin-change instant (for programs whose
+branches and waits do not depend on the data). This table is
 about the other question: what the host and the other engines can do to
 **when** an engine's edge happens.
 
 | Cause | Effect on the engine's edges | Bound | Status |
 |---|---|---|---|
-| Host write to the instruction memory of this engine while it is enabled (`IMEM_SEL` selects it) | the engine stands still for one clock (no tick, divider holds): every later edge is one clock later | exactly +1 clock per write; the SPI rate limit (SCK at most clk/8, 16 bits a word) allows at most 1 write per 128 clocks | proved for the reflex program (variant B: exactly k + 3 + f for f writes) |
+| Host write to the instruction memory of this engine while it is enabled (`IMEM_SEL` selects it) | the engine stands still for one clock (no tick, divider holds). A pending edge moves one clock later only when the frozen clock falls inside the window that edge depends on. A freeze can also swallow a one-clock input pulse that a `wait` was due to sample | at most +1 clock per write; the SPI rate limit (SCK at most clk/8, 16 bits a word) allows at most 1 write per 128 clocks | proved for the reflex program with the input held low (variant B: k + 3 + f, where f counts the writes inside the response window) |
 | A `wait` on a pin, a flag (`FLAGS`, `FLAG_SET` or another engine's `set flag`), a FIFO level (blocking `push`/`pull`, autopush/autopull) or the MAC (`mput`/`mget`) | the edge follows the event the program waits for, at the reflex latency above for a pin; this is the program's own decision | as long as the event takes | by design; the decision is the only path (theorems P and C) |
 | MAC `mput`/`mget` by the owner | `BUSY` grows by one clock for every clock the unit's RAM access waits for the host (a `RAM_DATA` write or pre-read) or for any DMA channel (section 8.3, Contention) | +1 clock per contended clock; unbounded while a DMA channel streams without pause | by design |
 | TX DMA delayed (host RAM access, a higher-priority channel) | only through a blocking `pull` that finds the FIFO empty (row 2) | no bound is stated for DMA throughput under contention | **not proven** |
@@ -379,7 +380,12 @@ A threshold field of 0 means 16. Counts saturate at 16. `IN` without a push
 adds n to the ISR count, and the ISR keeps the newest 16 bits
 (`sw/tests/test_spec_clarifications.py:test_09_isr_count_saturates_and_isr_keeps_the_newest_bits`).
 `OUT` from an empty OSR (count 16) gives zeros and the count stays 16
-(`test_09_out_from_an_empty_osr_gives_zeros_and_count_stays_16`). `IN` takes
+(`test_09_out_from_an_empty_osr_gives_zeros_and_count_stays_16`), provided
+the shift direction is not changed part way through a word: if the host sets
+or clears `SHIFT.OUT_RIGHT` between two `OUT`s, bits not yet shifted out in
+the new direction remain, and the OSR can be nonzero at count 16 (found by
+the ISA conformance proof, `formal/isa.sh`). Set the direction before the
+word is pulled. `IN` takes
 the low n bits of its source in order; `OUT` to X, Y or ISR writes its n bits
 zero-extended (`test_09_narrow_values_keep_bit_order_and_are_zero_extended`).
 

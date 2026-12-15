@@ -30,8 +30,6 @@
       source: ".program bits\n; A WS2812-style bit: the branch on X decides the level, not the time.\n.side_set 1\n.wrap_target\n    pull               side 0\n    set y, 7           side 0\nbit:\n    out x, 1           side 0 [2]\n    jmp !x, zero       side 1 [1]\n    jmp next           side 1 [4]  ; a 1: 5 ticks\nzero:\n    nop                side 0 [4]  ; a 0: also 5 ticks\nnext:\n    jmp y--, bit       side 0\n.wrap\n" },
     { id: "count", title: "Loop counted by data",
       source: ".program late\n; The loop runs (data & 15) + 1 times, so the falling edge moves.\n.wrap_target\n    pull\n    out x, 4                ; X = low 4 bits of the word\n    set pins, 1\nhold:\n    jmp x--, hold\n    set pins, 0      [7]\n.wrap\n" },
-    { id: "wait", title: "Wait on an input",
-      source: ".program follow\n; Copy input pin 15 to pin 8: the edge follows the input.\n.wrap_target\n    wait 1 pin 0\n    set pins, 1\n    wait 0 pin 0\n    set pins, 0\n.wrap\n" },
   ];
 
   function rng(seed) {                      // mulberry32
@@ -52,8 +50,9 @@
     return false;
   }
 
-  // One run of `source` with the random data drawn from `seed`.
-  function runOnce(source, seed, clocks = CLOCKS) {
+  // One run of `source` with the random data drawn from `seed`. `cfg`: the engine settings
+  // (CFG unless a preset gives its own, as the playground's ?preset=dare-flagged does).
+  function runOnce(source, seed, clocks = CLOCKS, cfg = CFG) {
     const r = rng(seed);
     const words = Array.from({ length: 256 }, () => Math.floor(r() * 65536));
     const ui = Array.from({ length: Math.ceil(clocks / 32) + 64 }, () => Math.floor(r() * 256));
@@ -62,7 +61,7 @@
       setup: (h) => h.send(0, words),
       service: (s) => { s.ui = ui[Math.floor(s.length / 32)]; },
     };
-    const s = new PL.Session(ex, [source, null], [CFG, {}], {});
+    const s = new PL.Session(ex, [source, null], [cfg, {}], {});
     const eng = s.core.engines[0], prog = s.progs[0], orig = eng.execute;
     const rec = { writes: [], state: [], exec: [] };
     let last = 0;
@@ -82,12 +81,14 @@
 
   const sourceLine = (source, n) => (source.split(/\r\n|\r|\n/)[n - 1] || "").split(/;|\/\//)[0].trim();
 
-  // Run twice and compare. -> a verdict object for the page.
-  function dare(source, seeds = [1, 2], clocks = CLOCKS) {
+  // Run twice and compare. -> a verdict object for the page. opts.cfg and opts.pins: a preset's
+  // own engine settings and the pins whose edges it shows (CFG and PINS otherwise).
+  function dare(source, seeds = [1, 2], clocks = CLOCKS, opts = {}) {
+    const cfg = opts.cfg || CFG, pins = opts.pins || PINS;
     let a, b;
     try {
-      a = runOnce(source, seeds[0], clocks);
-      b = runOnce(source, seeds[1], clocks);
+      a = runOnce(source, seeds[0], clocks, cfg);
+      b = runOnce(source, seeds[1], clocks, cfg);
     } catch (exc) {
       if (exc instanceof P.AsmError) return { kind: "error", line: exc.line || null, text: exc.message };
       throw exc;
@@ -98,7 +99,7 @@
     let parted = null;
     for (let t = 0; t < clocks; t++) if (a.state[t] !== b.state[t]) { parted = t; break; }
     const lineOf = (t) => (t === null ? null : a.prog.lines[a.exec[t]] || null);
-    const edges = (rec) => PINS.flatMap((p) => rec.trace.edges(p).filter(([t]) => t > 0).map(([t]) => [t, p]));
+    const edges = (rec) => pins.flatMap((p) => rec.trace.edges(p).filter(([t]) => t > 0).map(([t]) => [t, p]));
     const ea = edges(a), eb = edges(b);
     const key = (e) => e[0] + ":" + e[1];
     const sb = new Set(eb.map(key)), sa = new Set(ea.map(key));

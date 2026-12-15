@@ -28,11 +28,12 @@ only, after the layout was signed off).
 | [`spi_master`](../sw/programs/spi_master.pasm) | 4 | SPI controller (2 until the read fix after sign-off; `spi_fast` below is the 2-instruction 25 MHz version) | with the hardware |
 | [`spi_device`](../sw/programs/spi_device.pasm) | 19 | SPI device | with the hardware |
 | [`i2c_master`](../sw/programs/i2c_master.pasm) | 27 | I2C controller, clock stretching, timeout | with the hardware |
+| [`i2c_stream`](../sw/programs/i2c_stream.pasm) | 10 | I2C controller in stream mode: the host plans each transfer as fixed-rate bus symbols ([`pemu/i2c_stream.py`](../sw/pemu/i2c_stream.py)), with no branch on data; clock stretching and timeout. The timing tool flags it: it waits on SCL, which it drives from the data, so the bus's rise time can move later edges | after sign-off |
 | [`ws2812`](../sw/programs/ws2812.pasm) | 4 | WS2812 LEDs | with the hardware |
-| [`sd_cmd`](../sw/programs/sd_cmd.pasm) | 15 | SD card commands + CRC7 | with the hardware |
+| [`sd_cmd`](../sw/programs/sd_cmd.pasm) | 22 | SD card commands + CRC7 | with the hardware |
 | [`usb_ls_tx`](../sw/programs/usb_ls_tx.pasm), [`usb_ls_rx`](../sw/programs/usb_ls_rx.pasm) | 8, 10 | USB low speed, transmit and sniffer | with the hardware |
 | [`eth_tx`](../sw/programs/eth_tx.pasm), [`eth_rx`](../sw/programs/eth_rx.pasm) | 16, 15 | 10BASE-T Ethernet ([ethernet.md](ethernet.md)) | with the hardware |
-| [`onewire`](../sw/programs/onewire.pasm) | 18 | 1-Wire (DS18B20) | after the first freeze |
+| [`onewire`](../sw/programs/onewire.pasm) | 26 | 1-Wire (DS18B20) | after the first freeze |
 | [`nec_ir`](../sw/programs/nec_ir.pasm) | 21 | NEC infrared remotes | after the first freeze |
 | [`ps2_host`](../sw/programs/ps2_host.pasm) | 29 | PS/2 keyboard host, both directions | after the first freeze |
 | [`swd`](../sw/programs/swd.pasm) | 13 | ARM Serial Wire Debug | after the first freeze |
@@ -59,12 +60,13 @@ only, after the layout was signed off).
 | [`can_rx_line`](../sw/programs/can_rx_line.pasm) | 42 | CAN receiver with acknowledge, bit timing and destuffing in the line decoder | with the hardware |
 | [`smbus_pec`](../sw/programs/smbus_pec.pasm) | 32 | SMBus controller with Packet Error Checking (CRC-8 on the chip) | later firmware |
 | [`spi_fast`](../sw/programs/spi_fast.pasm) | 2 | SPI controller at 25 MHz SCK (CLKDIV 0) | later firmware |
-| [`qspi_read`](../sw/programs/qspi_read.pasm) | 13 | Quad-SPI flash read (0x6B) at 25 MHz SCK | later firmware |
+| [`qspi_read`](../sw/programs/qspi_read.pasm) | 13 | Quad-SPI flash read (0x6B) at 25 MHz SCK, tested on a flash model only; no real flash read captured yet | later firmware |
 | [`autobaud`](../sw/programs/autobaud.pasm) | 56 | UART receiver for an unknown baud rate, locked on a 0x55 sync byte | later firmware |
-| [`usb_ls_dev`](../sw/programs/usb_ls_dev.pasm) | 346 | USB low-speed device, endpoint 0; enumerates in simulation ([usb-device.md](usb-device.md)), not yet on a real PC | later firmware |
+| [`usb_ls_dev`](../sw/programs/usb_ls_dev.pasm) | 346 | USB low-speed device, endpoint 0; enumerates in simulation (model and RTL; [usb-device.md](usb-device.md)), not yet on real hardware | later firmware |
+| [`usb_ls_hid`](../sw/programs/usb_ls_hid.pasm) | 363 | USB low-speed HID keyboard: `usb_ls_dev` plus interrupt endpoint 1; enumerates and types in simulation ([usb-device.md](usb-device.md#hid-keyboard)); from the FPGA board it typed to a Mac on 10 Dec 2026 ([records](../test/board/2026-12-10-usb-keyboard-mac-session/README.md)) | later firmware |
 | **Beyond protocols** |  |  |  |
 | [`reflex`](../sw/programs/reflex.pasm) | 5 | pin-to-pin reflex, used by the latency proof and the board probe | later firmware |
-| [`dmx_bridge_rx`](../sw/programs/dmx_bridge_rx.pasm), [`ws2812_bridge`](../sw/programs/ws2812_bridge.pasm) | 64, 18 | DMX512 in, WS2812 out, engine to engine through the packet RAM ([bridge.md](bridge.md)) | later firmware |
+| [`dmx_bridge_rx`](../sw/programs/dmx_bridge_rx.pasm), [`ws2812_bridge`](../sw/programs/ws2812_bridge.pasm) | 64, 20 | DMX512 in, WS2812 out, engine to engine through the packet RAM ([bridge.md](bridge.md)) | later firmware |
 | [`edge_stamp`](../sw/programs/edge_stamp.pasm) | 4 | edge timestamps (a logic analyser) | with the hardware |
 | [`record`](../sw/programs/record.pasm), [`replay`](../sw/programs/replay.pasm), [`replay_ir`](../sw/programs/replay_ir.pasm) | 12, 11, 15 | record any signal and play it back; learning IR remote | later firmware |
 | [`eth_trigger`](../sw/programs/eth_trigger.pasm) | 21 | Ethernet trigger: a pre-staged reply at a fixed time | later firmware |
@@ -90,6 +92,24 @@ correctness proof (bounded solver checks and tests only):
 | [`uart_tx_min`](../sw/programs/uart_tx_min.pasm) | 5 | 6 | by hand, then checked by the tool |
 | [`irda_tx_min`](../sw/programs/irda_tx_min.pasm) | 7 | 8 | by hand, then checked by the tool |
 
+## SPI modes 1 to 3 and an I2C target
+
+The competition brief asks for SPI modes 0 to 3 and for both controller and target roles. `spi_master` covers mode 0 only, and no program made the chip an I²C target. Five programs close both gaps. They are firmware only and were written on 15 Dec 2026, after the counted runs. The counts on this page leave them out, and they live in `sw/programs/added/`.
+
+| Program | Instructions | What it does | Timing tool |
+|---|---|---|---|
+| [`spi_master_mode1`](../sw/programs/added/spi_master_mode1.pasm) | 7 | SPI controller, mode 1 | not flagged |
+| [`spi_master_mode2`](../sw/programs/added/spi_master_mode2.pasm) | 4 | SPI controller, mode 2: `spi_master` with SCK inverted | not flagged |
+| [`spi_master_mode3`](../sw/programs/added/spi_master_mode3.pasm) | 7 | SPI controller, mode 3: `spi_master_mode1` with SCK inverted | not flagged |
+| [`spi_device_modes`](../sw/programs/added/spi_device_modes.pasm) | 19 | SPI device in any mode. Y sets the phase, and the clock polarity needs no setting | flagged |
+| [`i2c_target`](../sw/programs/added/i2c_target.pasm) | 63 | I²C target with a 7-bit address. It ACKs, takes written bytes and answers reads from the TX FIFO | flagged |
+
+Each program runs on the Python model and on the RTL against a device or controller model. sigrok's decoder reads the same bytes from the pins ([`scenarios_brief.py`](../sw/pemu/scenarios_brief.py)). The controllers run at SCK of a quarter, an eighth and a sixteenth of the clock. The device runs at a sixteenth and a thirty-second. The I²C target answers at 100 and 400 kHz and never stretches the clock. The [spec audit](spec-audit.md#spi-controller-modes-1-to-3-added-programs) checks the pins against the W25Q128JV flash and the [I²C specification](spec-audit.md#i2c-target-added-program).
+
+The two flagged programs follow a clock from outside, so the bus decides when they act. `spi_device` and `i2c_master` are flagged too.
+
+The limits are in each program's header. A mode 1 or mode 3 controller reads a device that answers within 4 × (CLKDIV + 1) − 2 clocks, as `spi_master` does. The SPI device needs at least 8 clocks between clock edges. With CPHA 0 it drops the reply byte due after a frame's last byte, as `spi_device` does. None of the five ran in the gate-level runs or the end-to-end proof.
+
 ## The blind test: five protocols after the first freeze
 
 The competition's main question is flexibility: can the chip be
@@ -101,7 +121,7 @@ did not fit.
 
 | Protocol | Program | Instructions | Uses | Host's share |
 |----------|---------|-------------:|------|--------------|
-| 1-Wire (DS18B20 sensors) | [`onewire.pasm`](../sw/programs/onewire.pasm) | 18 | open drain, µs timing | CRC-8 check |
+| 1-Wire (DS18B20 sensors) | [`onewire.pasm`](../sw/programs/onewire.pasm) | 26 | open drain, µs timing | CRC-8 check |
 | NEC infrared remotes | [`nec_ir.pasm`](../sw/programs/nec_ir.pasm) | 21 | wait timeout + trap, `jmp pin` | none |
 | PS/2 keyboard, both directions | [`ps2_host.pasm`](../sw/programs/ps2_host.pasm) | 29 | device-driven clock, timeout + trap, `pull noblock` | parity |
 | ARM Serial Wire Debug | [`swd.pasm`](../sw/programs/swd.pasm) | 13 | side-set clock, autopush/autopull, turnaround | packets, parity ([`swdhost.py`](../sw/pemu/swdhost.py)) |

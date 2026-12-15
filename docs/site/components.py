@@ -1,19 +1,26 @@
 """Site figures and tables built from recorded inputs and verdicts."""
 import json
+import os
 from html import escape
 from pathlib import Path
 
 DOCS = Path(__file__).resolve().parents[1]
 ROOT = DOCS.parent
 REPO = "https://github.com/jeddfadhley/protocol-emulator-asic"
-# The revision containing the published results used throughout this report.
-REV = "05ab6850"  # the lock commit
+# The revision the doc links point at: the commit the site is built from, so a linked page says what the site says
+# (review B12, 14 Dec: the old pin, 3d40a5ae, showed older numbers). GitHub Actions sets GITHUB_SHA; a local build links main.
+REV = os.environ.get("GITHUB_SHA", "")[:8] or "main"
 # Figure palette, design 1b (readable dark). Kept in step with the tokens in report.css.
 FIG = dict(bg="#1C1920", ink="#E9E7EC", dim="#ABA6B2", guide="#4A4452", s1="#FFAA55", s2="#FF7AC8")
 
 
+def source_revision(path):
+    # Every doc and record link resolves at the build revision (REV), so the numbers match the text built with it.
+    return REV
+
+
 def source(path, label):
-    return f'<a href="{REPO}/blob/{REV}/{path}">{escape(label)}</a>'
+    return f'<a href="{REPO}/blob/{source_revision(path)}/{path}">{escape(label)}</a>'
 
 
 def read_json(path):
@@ -90,7 +97,7 @@ def playground():
 <div class="entry"><input id="byte" name="byte" value="45" required pattern="[0-9a-fA-F]{{2}}" maxlength="2"
 title="Enter two hexadecimal digits, 00 to FF" spellcheck="false" autocomplete="off"><button>Run</button></div></form>
 <div id="wave" class="figscroll"><a href="figures/uart-comparison.svg">{uart_figure()}</a></div><output aria-live="polite" id="received" class="sr-only"></output>
-<figcaption class="one-line" title="Two bytes, 0x50 and byte B, from the same UART program: start bit at tick 1, data bit n at tick 9 + 8n, stop bit at tick 73. Recorded at 432 clocks per bit; the browser model redraws byte B when you press Run.">Same program, two bytes: edges vanish, never move. <a href="verification.html#timing-proof">The proof</a> · <a href="playground/index.html#uart">Try it in the playground →</a></figcaption></figure>"""
+<figcaption class="one-line" title="Two bytes, 0x50 and byte B, from the same UART program: start bit at tick 1, data bit n at tick 9 + 8n, stop bit at tick 73. Recorded at 432 clocks per bit; the browser model redraws byte B when you press Run.">Same program, two bytes: edges only on the ticks the program fixes. <a href="verification.html#timing-proof">The proof</a> · <a href="playground/index.html#uart">Try it in the playground →</a></figcaption></figure>"""
 
 
 def maple_figure():
@@ -132,7 +139,7 @@ def maple():
 <div class="panel-pad"><p class="label">Host configuration</p><code class="config">crc_out=True, <mark>crc_poly=0x0100</mark></code>
 <p class="label">Firmware excerpt · word address</p><div class="listing">{''.join(excerpt)}</div>
 <p class="note">The two one-bit OUTs feed the CRC. The marked instruction copies the result into the output shift register.</p>
-<details><summary>All {len(code)} instructions</summary><pre>{escape(program)}</pre></details></div>
+</div>
 <footer>{source('stranger/maple_bus/maple_tx.pasm', 'Assembly source')} · {source('stranger/maple_bus/attempt.py', 'Host configuration')}</footer></div>
 <div class="scope"><header>Decoded frame 1 <small>Full-chip RTL</small></header>
 <div class="panel-pad"><dl class="fields"><dt>Header</dt><dd>{header}</dd><dt>Payload</dt><dd>{payload}</dd>

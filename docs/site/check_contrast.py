@@ -19,6 +19,10 @@ PAIRS = [
     ("muted", "bg", "player time, input border", True), ("track", "bg", "player seek track (unplayed)", True),
     ("track", "card", "player seek track on cards", True), ("link", "bg", "player seek track (played)", True), ("guide", "card", "figure guides (decorative)", None),
     ("rule", "bg", "dividers (decorative)", None),
+    ("ok", "card", "bench PASS chip", False), ("fail", "card", "bench FAIL chip", False), ("stat", "card", "bench HARNESS FAULT chip", False),
+    ("muted", "card", "bench NOT RUN chip", False), ("ok", "bg", "bench PASS outcome", False), ("fail", "bg", "bench FAIL outcome", False),
+    ("stat", "bg", "bench HARNESS FAULT outcome", False),
+    ("bg", "link", "3D view, the chosen look", False), ("link", "card", "3D view, look buttons and frame", False),
 ]
 
 

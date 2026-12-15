@@ -1,0 +1,12 @@
+# Round 4 (ROUND4.md): one fresh agent per decoder, in this order, batches of 4.
+# Passed in the sweep, but the agent breached isolation (SWEEP-RESULTS.md):
+jitter
+pjdl
+st7735
+cjtag
+qi
+# No counted blind pass: harness faults (test 1's swim, the sweep's ir_rc5):
+swim
+ir_rc5
+# Never attempted (needs the IRMP C library, libirmp):
+ir_irmp

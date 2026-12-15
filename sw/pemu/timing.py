@@ -25,14 +25,30 @@ Terms
 * **Write opportunity.** A tick on which an instruction writes a pin group
   (side-set pins, `set` pins, `out` pins, `mov` pins, or their directions).
   The value written may depend on data; the tick may not, unless flagged.
-* **Flag.** Two copies of the engine run the program from the same state.
-  Wherever a decision reads data (X, Y or CRC loaded from data, an input
-  pin, ISR, OSR, TIME, a MAC result) the copies may go different ways.
-  Decisions on constants, on values the host set before the start, on OSR
-  and ISR bit counts, and on events (flags, FIFO levels, waits) are taken
-  the same way in both, as in Theorem P (docs/verification.md). A flag
-  means: some data can make the two copies write pins on different ticks,
-  or reach their next anchor on different ticks.
+* **Flag.** Two copies of the engine run the program from the same state,
+  in the same environment: the host's FIFO traffic and flag writes on the
+  same ticks, the same levels on the pins that WAITs (and `wake pin`) read,
+  the same host-set X, Y and CRC. A wait on a pin the program itself writes
+  with data breaks the second of these (the pad, an open-drain bus and
+  LOOPBACK read the output back), so such a wait is flagged (`_feedback`;
+  without a pin map in the configuration, every pin may be that pin). Wherever a decision reads data (an input
+  pin, a TX FIFO word through OSR, TIME, a MAC result, or X, Y, CRC or ISR
+  holding a value derived from one of those) the copies may go different
+  ways. A host value can travel through X, Y, CRC and ISR; while the copies
+  differ, each one carries where its value came from (see VREGS).
+  Decisions on constants, on host-set values and on the OSR and ISR bit
+  counts are worked out in each copy. A decision on an event (a flag, a
+  FIFO level, a wait, the MAC) is taken the same way in both, which holds
+  because the copies are flagged as soon as they change the event state
+  differently: a flag set or cleared, a FIFO word taken or pushed, or a MAC
+  command whose value sets its busy time, in one copy only or on different
+  ticks. A flag means: some data can make the two copies write pins, or
+  change flags, FIFO levels or the MAC, on different ticks; reach their
+  next anchor on different ticks; or reach a wait with different `wake`
+  conditions, or with a `wake` condition that holds in one copy only; with
+  side-set, also when they run different instructions on the same tick. A
+  program that can run past its last word is always flagged. The argument, its assumptions and how it is tested are in
+  docs/timing-soundness.md.
 
 This is a host tool. It does not change the assembler's output.
 """
@@ -49,10 +65,31 @@ D = "D"        # a value that depends on data
 HOST = "H"     # a value derived from what the host set before the start
 NODE_LIMIT = 200_000
 PAIR_LIMIT = 400_000
+# Printed (and the CLI exits 2) when either search hits its limit: the analysis gives no guarantee.
+INCOMPLETE = "INCOMPLETE: no guarantee (the state search stopped at its limit; treat the program as flagged)"
 
-# Configuration that changes timing (the SHIFTCTRL fields). Pin bases and
-# counts do not change when pins are written, only which pins.
-TIMING_FIELDS = ("autopull", "autopush", "pull_thresh", "push_thresh", "crc_in", "crc_out", "x", "y", "crc")
+# Configuration that changes timing (the SHIFTCTRL fields).
+TIMING_FIELDS = ("autopull", "autopush", "pull_thresh", "push_thresh", "crc_in", "crc_out", "crc_fcs", "x", "y", "crc")
+# The pin map fields that decide whether a wait can read a pin the program
+# itself writes with data (pin feedback, `_feedback`). Left unset, the pass
+# assumes the worst: any pin a wait reads may be any pin the program writes.
+# LINE_EN and RX_PIN are LINECFG.EN and LINECFG.RX_PIN: with the line decoder on,
+# the engine's view of pins 12-14 is decoded from RX_PIN (and RX_PIN + 1 with
+# SE0), so a wait on 12-14 reads those pins (judge 3 round 10, CE-L).
+PIN_FIELDS = ("in_base", "out_base", "out_count", "jmp_pin", "diff", "line_en", "rx_pin")
+LINE_PINS = frozenset((12, 13, 14))
+# The other SHIFTCTRL and engine fields, and why the verdict does not depend
+# on them: each changes only values the pass already treats as data, or
+# which pins are used (docs/timing-soundness.md, "Configuration").
+NOT_MODELLED = {
+    "in_right, out_right": "shift direction: changes only the bits of ISR and OSR, which are data here",
+    "crc32, crc_poly, crc_poly_x": "change only the CRC's value after a feed or a swap, which is data here",
+    "set_base, set_count, side_base": "taken as unknown: a SET, side-set or other constant write that runs while the "
+                                       "two copies differ (after a data decision) may be any pin a wait reads, so "
+                                       "such a wait is flagged (`_feedback`); otherwise the bases change only which "
+                                       "pins are written, not when",
+    "timeout": "part of the environment, the same in both runs",
+}
 
 # Per shipped program, the timing configuration the scenarios use (captured
 # from every EngineConfig the model scenarios pass to setup; the rest from
@@ -90,10 +127,12 @@ SHIPPED_CONFIG = {
     "eth_rx_line": [dict(autopush=True, crc_in=True)],
     "eth_trigger": [dict(crc_in=True)],
     "eth_tx": [dict(autopull=True)],
-    "eth_tx_fcs": [dict(autopull=True, crc_out=True)],
+    "eth_tx_fcs": [dict(autopull=True, crc_out=True, crc_fcs=True)],
     "hdlc_rx": [dict(autopush=True)],
     "hdlc_tx": [dict(crc_out=True)],
     "i2c_master": [dict()],
+    "i2c_stream": [dict(autopull=True, pull_thresh=15, push_thresh=5,
+                        in_base=4, out_base=4, out_count=2, diff=False)],   # pemu/spec_audit.py:375 (SDA = 4)
     "i2s": [dict(autopull=True)],
     "irda_rx": [dict()],
     "irda_tx": [dict(y=0)],
@@ -125,10 +164,13 @@ SHIPPED_CONFIG = {
     "uart_tx": [dict(x=7)],
     "usb_fs_rx": [dict(autopush=True, push_thresh=8, crc_in=True)],
     "usb_ls_dev": [dict(autopull=True, crc_in=True, crc_out=True)],
+    "usb_ls_hid": [dict(autopull=True, crc_in=True, crc_out=True)],     # pemu/usbdev.py:106 (usb_dev_cfg, loaded at pemu/usbhid.py:150)
     "usb_ls_rx": [dict(autopush=True)],
     "usb_ls_tx": [dict(autopull=True)],
     "vga_pixels": [dict(pull_thresh=15)],
-    "vga_sync": [dict(x=14, crc=478)],
+    "vga_car": [dict(pull_thresh=11)],                                  # pemu/vga.py:471 (Y = the road colour: any value)
+    "vga_scene": [dict(autopull=True)],                                 # pemu/vga.py:463 (X, Y, CRC = scene colours: any value)
+    "vga_sync": [dict(autopull=True, x=14, y=0x88, crc=478)],           # pemu/vga.py:239 and program header (Y = 0x88)
     "wiegand": [dict(autopush=True, push_thresh=15)],
     "ws2812": [dict(autopull=True, pull_thresh=8)],
 }
@@ -142,9 +184,40 @@ class Cfg:
     push_thresh: int = 16
     crc_in: bool = False
     crc_out: bool = False
+    crc_fcs: bool = False   # SHIFT.CRC_FCS: the source CRC reads bitrev16(~V)
     x: int = None      # X, Y, CRC as the host sets them before the start (None: any value)
     y: int = None
     crc: int = None
+    # the pin map (None: unknown, the pass assumes every pin may overlap)
+    in_base: int = None
+    out_base: int = None
+    out_count: int = None   # 1..16 (0 means 16, as the hardware reads it)
+    jmp_pin: int = None
+    diff: bool = None
+    line_en: bool = None    # LINECFG.EN (None: unknown, taken as on)
+    rx_pin: int = None      # LINECFG.RX_PIN (None: any pin)
+
+    def __post_init__(self):
+        # the register field holds 0 for 16 (as the hardware reads it)
+        for f in ("pull_thresh", "push_thresh"):
+            v = getattr(self, f)
+            if not 0 <= v <= 16:
+                raise ValueError(f"{f} must be 0..16 (0 means 16), not {v}")
+            if v == 0:
+                object.__setattr__(self, f, 16)
+        for f in ("x", "y", "crc"):
+            v = getattr(self, f)
+            if v is not None and not 0 <= v <= M16:
+                raise ValueError(f"{f} must be 0..0xFFFF, not {v}")
+        for f in ("in_base", "out_base", "jmp_pin", "rx_pin"):
+            v = getattr(self, f)
+            if v is not None and not 0 <= v <= 15:
+                raise ValueError(f"{f} must be 0..15, not {v}")
+        if self.out_count is not None:
+            if not 0 <= self.out_count <= 16:
+                raise ValueError(f"out_count must be 0..16 (0 means 16), not {self.out_count}")
+            if self.out_count == 0:
+                object.__setattr__(self, "out_count", 16)
 
     def text(self):
         parts = []
@@ -160,9 +233,14 @@ class Cfg:
             parts.append("CRC_IN")
         if self.crc_out:
             parts.append("CRC_OUT")
+        if self.crc_fcs:
+            parts.append("CRC_FCS")
         for r in ("x", "y", "crc"):
             if getattr(self, r) is not None:
                 parts.append(f"{r.upper()} = {getattr(self, r)}")
+        pm = [f"{f.upper()} {int(getattr(self, f))}" for f in PIN_FIELDS if getattr(self, f) is not None]
+        if pm:
+            parts.append("pins: " + " ".join(pm))
         return ", ".join(parts) or "defaults"
 
 
@@ -172,9 +250,17 @@ def parse_cfg(text):
     for item in filter(None, (t.strip() for t in (text or "").split(","))):
         k, _, v = item.partition("=")
         k = k.strip().lower()
-        if k not in TIMING_FIELDS:
-            raise ValueError(f"unknown timing config '{k}' (use {', '.join(TIMING_FIELDS)})")
-        kw[k] = int(v, 0) if k.endswith("thresh") or k in ("x", "y", "crc") else (v.strip().lower() not in ("0", "false", "no") if v else True)
+        if k not in TIMING_FIELDS + PIN_FIELDS:
+            raise ValueError(f"unknown timing config '{k}' (use {', '.join(TIMING_FIELDS + PIN_FIELDS)})")
+        if k in kw:
+            raise ValueError(f"'{k}' given twice")
+        if k.endswith("thresh") or k in ("x", "y", "crc", "in_base", "out_base", "out_count", "jmp_pin", "rx_pin"):
+            kw[k] = int(v, 0)
+        else:
+            b = v.strip().lower() if v else "1"
+            if b not in ("0", "1", "false", "true", "no", "yes"):
+                raise ValueError(f"'{k}' takes 0 or 1, not '{v}'")
+            kw[k] = b in ("1", "true", "yes")
     return Cfg(**kw)
 
 
@@ -183,9 +269,17 @@ def shipped_cfgs(name):
 
 
 # ----- one instruction, abstractly -----
-# State: (pc, x, y, crc, osr_cnt, isr_cnt, annul, page). x, y, crc: an int,
-# D (data), or a host symbol ("X0", "Y0", "C0", "H"). OSR and ISR bit counts
-# never depend on data, so they are tracked exactly.
+# State: (pc, x, y, crc, osr_cnt, isr_cnt, annul, page, isr, wake). x, y,
+# crc: an int, D (data), or a host symbol ("X0", "Y0", "C0", "H"). The OSR
+# and ISR bit counts are tracked exactly wherever they can change timing or
+# a FIFO access (`_needs`); a data `skip` that cancels an `out` gives the two
+# copies different counts, and the two-copy pass follows both. wake: the
+# condition armed by `wake` (0 = none, else 32 | code).
+
+# mput commands whose value changes how long the MAC is busy, or who owns it
+# (docs/isa.md section 8.3: CFG, BIAS value[0], RUN n, GIVE)
+MAC_TIMING_CMDS = (3, 4, 5, 13)
+
 
 @dataclass
 class Info:
@@ -199,6 +293,8 @@ class Info:
     why: str = ""                  # what the decision reads
     waits: str = ""                # anchor: what it waits for
     trap: tuple = None             # anchor with timeout: the state after the trap
+    acts: tuple = ()               # event changes when it executes (an anchor: when it completes)
+    wake: tuple = None             # anchor WAIT with an armed wake: (fork kind or None, what it reads)
 
 
 def _kind(*vals):
@@ -273,9 +369,9 @@ _NEEDS = {}
 
 
 def _needs(prog, cfg):
-    """Which parts of the state can change timing: the OSR count (autopull,
-    `pull ifempty` that blocks, `jmp !osre`, `skip osre`), the ISR count
-    (autopush, `push iffull` that blocks), and X, Y and CRC when a decision
+    """Which parts of the state can change timing or a FIFO access: the OSR
+    count (autopull, `pull ifempty`, `jmp !osre`, `skip osre`, `wake osre`),
+    the ISR count (autopush, `push iffull`), and X, Y and CRC when a decision
     reads them, directly or through a `mov`. The others are held constant,
     which keeps the state space small (a position counter, for example)."""
     key = (id(prog), tuple(prog.code), cfg)
@@ -285,9 +381,14 @@ def _needs(prog, cfg):
     live = set()
     flows = []   # (dst, srcs): dst's value comes from srcs
     srcname = {1: "x", 2: "y", 4: "crc", 6: "isr"}
+    # the pages a jump at pc can go to: its own, and the page armed by a `page` just before it
+    pages = {}
+    for q, w in enumerate(prog.code):
+        if w >> 13 == OP_SET and (w >> 5) & 7 == 7:
+            pages.setdefault(next_pc(prog, q), set()).add(w & 7)
     for pc, w in enumerate(prog.code):
         op = w >> 13
-        if op == OP_PUSHPULL and not w & 16 and w & 0x60 == 0x60:
+        if op == OP_PUSHPULL and not w & 16 and w & 0x40:   # ifempty / iffull
             if w & 128:
                 oc = True
             else:
@@ -295,16 +396,20 @@ def _needs(prog, cfg):
         elif op in (OP_JMP, OP_JMP_HI):
             cond = (w >> 5) & 7
             tgt = (w & 31) | (32 if op == OP_JMP_HI else 0)
-            same = tgt == (next_pc(prog, pc) & 63) and pc + 1 < len(prog.code)
+            npc = next_pc(prog, pc)
+            same = npc < len(prog.code) and all(p << 6 | tgt == npc for p in pages.get(pc, set()) | {pc >> 6})
             if cond == 7:
                 oc = True
             elif not same:
                 live |= {1: {"x"}, 2: {"x"}, 3: {"y"}, 4: {"y"}, 5: {"x", "y"}}.get(cond, set())
-        elif op == OP_SET and (w >> 5) & 7 == 6:
+        elif op == OP_SET and (w >> 5) & 7 in (5, 6):   # skip, wake
             sel = w & 15
             if sel == 7:
                 oc = True
             live |= {0: {"x", "y"}, 1: {"x", "y"}, 2: {"x"}, 3: {"x"}}.get(sel, set())
+        elif op == OP_PUSHPULL and w & 16 and not w & 128:   # mput: its value can set the MAC's busy time
+            if w & 15 in MAC_TIMING_CMDS:
+                live |= {["x", "y", None, "isr"][(w >> 5) & 3]} - {None}
         elif op == OP_MOV:
             dst, mop, src = (w >> 5) & 7, (w >> 3) & 3, w & 7
             d = {1: "x", 2: "y", 3: "crc", 5: "pc", 6: "isr"}.get(dst)
@@ -332,7 +437,7 @@ def next_pc(prog, pc):
 
 def step_info(prog, cfg, s):
     """What the instruction at state s does (one evaluation)."""
-    pc, x, y, crc, oc, ic, annul, page, isr = s
+    pc, x, y, crc, oc, ic, annul, page, isr, wake = s
     if pc >= len(prog.code):
         return Info("off")
     w = prog.code[pc]
@@ -344,15 +449,15 @@ def step_info(prog, cfg, s):
 
     need_oc, need_ic, need_crc, need_x, need_y, need_isr = _needs(prog, cfg)
 
-    def st(pc=npc, x=x, y=y, crc=crc, oc=oc, ic=ic, annul=0, page=0, isr=isr):
+    def st(pc=npc, x=x, y=y, crc=crc, oc=oc, ic=ic, annul=0, page=0, isr=isr, wake=0):
         return (pc, x if need_x else "X0", y if need_y else "Y0", crc if need_crc else "C0",
-                oc if need_oc else 16, ic if need_ic else 0, annul, page, isr if need_isr else 0)
+                oc if need_oc else 16, ic if need_ic else 0, annul, page, isr if need_isr else 0, wake)
 
-    def normal(succs, fork=None, why=""):
-        return Info("normal", w, dly, side, own, succs, fork, why)
+    def normal(succs, fork=None, why="", acts=()):
+        return Info("normal", w, dly, side, own, succs, fork, why, acts=tuple(acts))
 
-    def anchor(succs, waits, trap=None):
-        return Info("anchor", w, dly, side, own, succs, None, "", waits, trap)
+    def anchor(succs, waits, trap=None, acts=(), wake=None):
+        return Info("anchor", w, dly, side, own, succs, None, "", waits, trap, tuple(acts), wake)
 
     if annul:  # cancelled: no effect, same ticks, side-set still written
         return normal([st()])
@@ -397,14 +502,22 @@ def step_info(prog, cfg, s):
         trap = st(pc=prog.trap) if tmo else None
         if tmo:
             what += ", timeout"
-        return anchor([st()], what, trap)
+        acts = [("flag", idx & 7, 0)] if src == 2 and pol else []   # auto-clear
+        wk = None
+        if wake:
+            # an armed condition on X or Y can end the wait; on a flag, a FIFO
+            # level or the pin (JMP_PIN), it is an event like the wait's own
+            r, k, why = _cond(wake & 31, x, y, oc, cfg)
+            # (fork kind or None, what it reads, the result when each copy knows it)
+            wk = (None, "", None) if k == "event" or (wake & 15) == 6 else (k, why, r)
+        return anchor([st()], what, trap, acts, wk)
 
     if op == OP_IN:
         src, n = (w >> 5) & 7, (w & 15) or 16
         ncrc = D if cfg.crc_in and n == 1 else crc
         ncnt = min(ic + n, 16)
         if cfg.autopush and ncnt >= cfg.push_thresh:
-            return anchor([st(crc=ncrc, ic=0, isr=0)], "RX FIFO space (autopush)")
+            return anchor([st(crc=ncrc, ic=0, isr=0)], "RX FIFO space (autopush)", acts=[("rx",)])
         return normal([st(crc=ncrc, ic=ncnt, isr=D)])
 
     if op == OP_OUT:
@@ -425,7 +538,7 @@ def step_info(prog, cfg, s):
         else:
             succs = [st(**kw)]
         if pulls:
-            return anchor(succs, "TX FIFO word (autopull)")
+            return anchor(succs, "TX FIFO word (autopull)", acts=[("tx",)])
         if len(succs) > 1:
             return normal(succs, "data", "OSR (out pc)")
         return normal(succs)
@@ -435,7 +548,9 @@ def step_info(prog, cfg, s):
             dst = (w >> 5) & 3
             kw = [dict(x=D), dict(y=D), dict(ic=16, isr=D), dict(oc=0)][dst]
             return anchor([st(**kw)], "the MAC (mget)")
-        return anchor([st()], "the MAC (mput)")
+        cmd = w & 15
+        val = [x, y, "TIME", isr][(w >> 5) & 3] if cmd in MAC_TIMING_CMDS else 0
+        return anchor([st()], "the MAC (mput)", acts=[("mac", cmd, val)])
 
     if op == OP_PUSHPULL:
         is_pull, ifc, block = (w >> 7) & 1, (w >> 6) & 1, (w >> 5) & 1
@@ -443,17 +558,19 @@ def step_info(prog, cfg, s):
             if ifc and oc < cfg.pull_thresh:
                 return normal([st()])
             if block:
-                return anchor([st(oc=0)], "TX FIFO word (pull)")
-            return normal([st(oc=0)])
+                return anchor([st(oc=0)], "TX FIFO word (pull)", acts=[("tx",)])
+            return normal([st(oc=0)], acts=[("tx",)])
         if ifc and ic < cfg.push_thresh:
             return normal([st()])
         if block:
-            return anchor([st(ic=0, isr=0)], "RX FIFO space (push)")
-        return normal([st(ic=0, isr=0)])
+            return anchor([st(ic=0, isr=0)], "RX FIFO space (push)", acts=[("rx",)])
+        return normal([st(ic=0, isr=0)], acts=[("rx",)])
 
     if op == OP_MOV:
         dst, mop, src = (w >> 5) & 7, (w >> 3) & 3, w & 7
         v = [D, x, y, 0, crc, D, isr, D][src]
+        if src == 4 and cfg.crc_fcs:   # the source CRC reads bitrev16(~V)
+            v = int(f"{~v & M16:016b}"[::-1], 2) if isinstance(v, int) else _h(v)
         if mop == 1:
             v = (~v & M16) if isinstance(v, int) else _h(v)
         elif mop == 2:
@@ -484,6 +601,10 @@ def step_info(prog, cfg, s):
         return normal([st(x=imm)])
     if dst == 2:
         return normal([st(y=imm)])
+    if dst == 3:
+        return normal([st()], acts=[("flag", imm & 7, 0 if imm & 16 else 1)])
+    if dst == 5:
+        return normal([st(wake=32 | imm)])
     if dst == 6:
         r, k, why = _cond(imm, x, y, oc, cfg)
         if r is not None:
@@ -580,7 +701,8 @@ class Result:
 
     @property
     def flagged(self):
-        return bool(self.flags)
+        """Not qualifying: a data decision moves a write, or the search did not finish."""
+        return bool(self.flags) or not self.complete
 
     def check(self, anchor, pc, when, offset):
         site = self.sites.get(anchor, {}).get((pc, when))
@@ -607,7 +729,7 @@ def anchor_text(prog, aid):
 def initial_state(cfg=None):
     cfg = cfg or Cfg()
     host = lambda v, sym: sym if v is None else v
-    return (0, host(cfg.x, "X0"), host(cfg.y, "Y0"), host(cfg.crc, "C0"), 16, 0, 0, 0, 0)
+    return (0, host(cfg.x, "X0"), host(cfg.y, "Y0"), host(cfg.crc, "C0"), 16, 0, 0, 0, 0, 0)
 
 
 def analyse(prog, cfg=None):
@@ -625,6 +747,7 @@ def analyse(prog, cfg=None):
     s0 = initial_state(cfg)
     roots = {"start": ({s0}, 0, ())}
     seen, todo = {s0}, [s0]
+    off_from = {}   # pc past the program -> a pc that goes there
     while todo:
         s = todo.pop()
         inf = info(s)
@@ -641,6 +764,8 @@ def analyse(prog, cfg=None):
                 roots.setdefault(("trap", s[0]), (set(), 1, ()))[0].add(inf.trap)
                 nxt.append(inf.trap)
         for t in nxt:
+            if t[0] >= len(prog.code):
+                off_from.setdefault(t[0], s[0])
             if t not in seen:
                 seen.add(t)
                 todo.append(t)
@@ -649,6 +774,12 @@ def analyse(prog, cfg=None):
                     res.warnings.append(f"over {NODE_LIMIT} reachable states; stopped")
                     return res
     res.states = len(seen)
+    for off, pc in sorted(off_from.items()):
+        # what runs there is whatever instruction memory holds: no guarantee for any data
+        _flag(res, prog, set(), pc, f"nothing (it can go to word {off}, past the last word)",
+              "the engine then runs whatever instruction memory holds there, so no timing is guaranteed")
+
+    _feedback(prog, cfg, res, seen)
 
     # Phase 2: one graph per anchor, from all the states it completes into.
     for aid, (starts, first, own0) in roots.items():
@@ -671,8 +802,7 @@ def analyse(prog, cfg=None):
         offs = _segment_offsets(order, edges, len(starts), first)
         for s, o in offs.items():
             inf = info(s)
-            if inf.kind == "off":
-                res.warnings.append(f"can run past the last word (pc {s[0]}) after {res.anchors[aid]}")
+            if inf.kind == "off":   # flagged in phase 1
                 continue
             groups = inf.side + inf.own if inf.kind == "normal" else inf.side
             if groups:
@@ -682,8 +812,178 @@ def analyse(prog, cfg=None):
             if inf.kind == "anchor":
                 res.next_anchor.setdefault(aid, {}).setdefault(s[0], Offsets()).add(o)
     if res.writes_pins:
-        _flags(prog, cfg, res, info)
+        div = dict(groups={}, regs={})
+        _flags(prog, cfg, res, info, div)
+        _feedback_div(prog, cfg, res, seen, div["groups"])
+        if div["regs"]:
+            # a register written while the copies differ can hold different values in them
+            # (the pass stops tracking a register no decision reads, so the copies merge)
+            _feedback(prog, cfg, res, seen, extra=div["regs"])
     return res
+
+
+# ----- pin feedback -----
+# The two-copy pass assumes that a wait (and an armed `wake pin`) reads the
+# same level in both copies. That holds for a pin the outside world drives.
+# It fails for a pin whose written level can differ between the copies: a
+# bidirectional pad reads back its own output (through the 2-flop
+# synchroniser), an open-drain bus reads back the direction written (and the
+# bus's rise time), and CTRL.LOOPBACK feeds every output back. A written
+# level can differ in two ways: the value is data (`out`, or `mov` from a
+# register that can hold data), or the write runs while the copies differ
+# (after a data decision), so data decides whether, when or which constant is
+# written (judge 3 round 10: a `skip pin` over `set pins, 1`; equal-length
+# branches writing 0 or 1; X set under a skip, then `mov pins, x`). The
+# second kind is collected by the two-copy pass (`_flags`, argument `div`):
+# every pin group either copy writes while they differ. A wait on any of
+# those pins is flagged. With the line decoder on (LINECFG.EN, unknown counts
+# as on), pins 12-14 read RX_PIN (and RX_PIN + 1), so a wait on them reads
+# those pins too.
+
+ALL_PINS = frozenset(range(16))
+_REG_SRC = ("pins", "x", "y", None, "crc", "time", "isr", "osr")
+
+
+def _written_regs(word, cfg):
+    """The registers (by `_REG_SRC` name) an instruction can write."""
+    names = ("x", "y", "crc", "isr")
+    regs = {names[r] for r in _moves(word, cfg) if r is not None}
+    op = word >> 13
+    if op == OP_MOV and (word >> 5) & 7 == 7 or op == OP_PUSHPULL and (word & 0x90) in (0x80, 0x90):
+        regs.add("osr")   # mov osr, pull, mget osr (OSR is data anyway)
+    return regs
+
+
+def _data_regs(prog, cfg, extra=()):
+    """Registers that some instruction can load with data (a fixpoint over the
+    whole program, ignoring order). OSR, the input pins and TIME are data;
+    extra: registers written while the two copies differ."""
+    d = {"osr", "pins", "time"} | set(extra)
+    while True:
+        n = len(d)
+        for w in prog.code:
+            op, dst, src = w >> 13, (w >> 5) & 7, w & 7
+            cnt = (w & 15) or 16
+            if op == OP_IN and _REG_SRC[src] in d:
+                d.add("isr")
+                if cfg.crc_in and cnt == 1:
+                    d.add("crc")
+            elif op == OP_OUT:
+                d.update({1: ("x",), 2: ("y",), 6: ("isr",)}.get(dst, ()))
+                if cfg.crc_out and cnt == 1:
+                    d.add("crc")
+            elif op == OP_PUSHPULL and w & 16 and w & 128:      # mget
+                d.add(("x", "y", "isr", "osr")[dst & 3])
+            elif op == OP_MOV and dst in (1, 2, 3, 6, 7):
+                reg = {1: "x", 2: "y", 3: "crc", 6: "isr", 7: "osr"}[dst]
+                if _REG_SRC[src] in d or ((w >> 3) & 3 == 3 and reg in d):   # add, crc swap
+                    d.add(reg)
+        if len(d) == n:
+            return d
+
+
+def data_pins(prog, cfg, extra=()):
+    """{pin: pc of an instruction that can write it with data}: OUT to pins or
+    pindirs (always OSR data), MOV to pins or pindirs from a data register."""
+    regs, out = _data_regs(prog, cfg, extra), {}
+    for pc, w in enumerate(prog.code):
+        op, dst = w >> 13, (w >> 5) & 7
+        if op == OP_OUT and dst in (0, 4):
+            n = (w & 15) or 16
+        elif op == OP_MOV and dst in (0, 4) and _REG_SRC[w & 7] in regs:
+            n = cfg.out_count or 16
+        else:
+            continue
+        if cfg.out_base is None:
+            pins = set(ALL_PINS)
+        else:
+            pins = {(cfg.out_base + i) & 15 for i in range(n)}
+            if cfg.diff is not False:      # the differential pair mirrors OUT_BASE on OUT_BASE + 1
+                pins.add((cfg.out_base + 1) & 15)
+        for q in pins:
+            out.setdefault(q, pc)
+    return out
+
+
+def wait_pins(w, wake, cfg):
+    """The pins a wait word reads (with the `wake` condition armed on it)."""
+    pins = set()
+    src, idx = (w >> 5) & 3, w & 15
+    if src == 0:
+        pins.add(idx)
+    elif src in (1, 3):
+        i = idx if src == 1 else idx & 7
+        pins |= ALL_PINS if cfg.in_base is None else {(cfg.in_base + i) & 15}
+    if wake and wake & 15 == 6:
+        pins |= ALL_PINS if cfg.jmp_pin is None else {cfg.jmp_pin}
+    if cfg.line_en is not False and pins & LINE_PINS:
+        # the line decoder: pins 12-14 are decoded from RX_PIN (and RX_PIN + 1 with SE0)
+        pins |= ALL_PINS if cfg.rx_pin is None else {cfg.rx_pin, (cfg.rx_pin + 1) & 15}
+    return pins
+
+
+def group_pins(g, cfg):
+    """The pins a pin group can be: the OUT group from the pin map, if given;
+    SET and side-set pins are not in the pin map, so any pin."""
+    base, _, n = g
+    if base != "out" or cfg.out_base is None:
+        return ALL_PINS
+    n = n if isinstance(n, int) else (cfg.out_count or 16)
+    pins = {(cfg.out_base + i) & 15 for i in range(n)}
+    if cfg.diff is not False:
+        pins.add((cfg.out_base + 1) & 15)
+    return pins
+
+
+def _feedback(prog, cfg, res, states, extra=()):
+    """Flag every reachable wait that reads a pin the program writes with data
+    (extra: registers written while the copies differ, which count as data)."""
+    dp = data_pins(prog, cfg, extra)
+    if not dp:
+        return
+    flagged_at = {f["pc"] for f in res.flags}
+    for s in sorted(states, key=str):
+        pc = s[0]
+        if pc >= len(prog.code) or s[6] or prog.code[pc] >> 13 != OP_WAIT:
+            continue
+        hit = sorted(wait_pins(prog.code[pc], s[9], cfg) & dp.keys())
+        if not hit:
+            continue
+        q = hit[0]
+        wpc = dp[q]
+        w, wk = prog.code[pc], s[9]
+        unknown = cfg.out_base is None or (cfg.in_base is None and (w >> 5) & 3 in (1, 3)) or (
+            cfg.jmp_pin is None and wk and wk & 15 == 6)
+        unknown = " (the pin map is not given, so the pass assumes they can be the same pin)" if unknown else ""
+        _flag(res, prog, flagged_at, pc,
+              f"pin {q}, which the program also writes with data (line {_line(prog, wpc)}, `{prog.lines[wpc][1]}`)"
+              + (" or from a register written after a data decision, while the two runs differ" if extra else "")
+              + unknown,
+              "the level the wait reads can follow that write (the pad reads its own output back; an open-drain "
+              "bus reads back the direction, after its rise time; LOOPBACK), so the wait can end on different ticks")
+
+
+def _feedback_div(prog, cfg, res, states, div):
+    """Flag the data decision behind every pin write that runs while the copies
+    differ (div: {group: (decision pc, its text, writing pc)}) when a reachable
+    wait reads that pin: data decides whether, when or which value is written."""
+    if not div:
+        return
+    flagged_at = {f["pc"] for f in res.flags}
+    gp = [(group_pins(g, cfg), g, v) for g, v in sorted(div.items(), key=str)]
+    for s in sorted(states, key=str):
+        pc = s[0]
+        if pc >= len(prog.code) or s[6] or prog.code[pc] >> 13 != OP_WAIT:
+            continue
+        rp = wait_pins(prog.code[pc], s[9], cfg)
+        for pins, g, (pc0, why, wpc) in gp:
+            hit = sorted(rp & pins)
+            if hit:
+                _flag(res, prog, flagged_at, pc0, why,
+                      f"while the copies differ, {_src(prog, wpc)} writes {group_text(g)}, and {_src(prog, pc)} "
+                      f"reads pin {hit[0]}, which can be one of them; the pad (or the bus, or LOOPBACK) reads the "
+                      f"write back, so the wait can end on different ticks")
+                break
 
 
 def _segment_offsets(order, edges, nroots, first):
@@ -804,72 +1104,152 @@ def _reads(word):
         sel = word & 15
         return {0: (0, 1), 1: (0, 1), 2: (0,), 3: (0,)}.get(sel, ()), ("skip", word & 31)
     if op == OP_MOV and (word >> 5) & 7 == 5:
-        return {1: (0,), 2: (1,), 4: (2,)}.get(word & 7, ()), ("movpc", word & 31)
+        r = _MOV_SRC.get(word & 7)
+        return ((r,) if r is not None else ()), ("movpc", word & 31)
     return (), None
 
 
-def _kstep(word, s0, s1, k, live):
-    """Decrements of host-set X, Y, CRC since the copies were last equal
-    (k[r] = n: the value is the shared value minus n; None: unrelated)."""
+# Value provenance. A value the host set (or one derived from it) can sit in
+# X, Y, CRC or ISR; these are the only places the pass keeps a host value
+# (OSR, TIME, pins and MAC results are always data). VREGS gives each one's
+# index in the state. k: for each of them, its value relative to the moment
+# the copies were last equal: (b, n) = "register b's value at that moment,
+# minus n", or None = no known relation. All four are treated alike, by one
+# table of what each instruction writes (_moves); a test checks that table
+# against the model for every instruction word. Judge 3 round 5 (two
+# registers carrying one host symbol, n1-n4) and round 6 (the same through
+# ISR, m1-m5) were registers or moves missing from a hand-kept list.
+VREGS = (1, 2, 3, 8)                       # X, Y, CRC, ISR in the state tuple
+VREG_NAMES = ("X", "Y", "CRC", "ISR")
+KZERO = ((0, 0), (1, 0), (2, 0), (3, 0))
+_MOV_SRC = {1: 0, 2: 1, 4: 2, 6: 3}       # mov source field -> value register
+
+
+def _moves(word, cfg):
+    """What one (not cancelled) instruction does to the value registers
+    (0 X, 1 Y, 2 CRC, 3 ISR): {register: ("copy", r)} gets register r's value
+    unchanged, ("dec",) its own value minus 1, ("other",) anything else.
+    Registers not listed keep their value. Listing a write that does not
+    happen is safe (it only loses a relation); missing one is not, which is
+    what tests/test_timing_sound.py checks against the model."""
+    op = word >> 13
+    if op in (OP_JMP, OP_JMP_HI):
+        return {2: {0: ("dec",)}, 4: {1: ("dec",)}}.get((word >> 5) & 7, {})   # jmp x--, jmp y--
+    if op == OP_WAIT:
+        return {}
+    if op == OP_IN:
+        n = (word & 15) or 16
+        return {3: ("other",), **({2: ("other",)} if cfg.crc_in and n == 1 else {})}
+    if op == OP_OUT:
+        dst, n = (word >> 5) & 7, (word & 15) or 16
+        m = {r: ("other",) for d, r in ((1, 0), (2, 1), (6, 3)) if dst == d}
+        if cfg.crc_out and n == 1:
+            m[2] = ("other",)
+        return m
+    if op == OP_PUSHPULL:
+        if word & 16:                     # mput writes nothing; mget writes X, Y, ISR or OSR
+            return {[0, 1, 3, None][(word >> 5) & 3]: ("other",)} if word & 128 and (word >> 5) & 3 != 3 else {}
+        return {} if word & 128 else {3: ("other",)}   # pull: OSR only; push: ISR = 0
+    if op == OP_MOV:
+        dst, mop, src = (word >> 5) & 7, (word >> 3) & 3, word & 7
+        r = {1: 0, 2: 1, 3: 2, 6: 3}.get(dst)
+        if r is None:
+            return {}
+        sr = _MOV_SRC.get(src)
+        if mop == 0 and sr is not None and not (sr == 2 and cfg.crc_fcs):
+            return {r: ("copy", sr)}
+        return {r: ("other",)}
+    if op == OP_SET:
+        return {r: ("other",) for d, r in ((1, 0), (2, 1)) if (word >> 5) & 7 == d}
+    return {r: ("other",) for r in range(4)}
+
+
+def _kstep(word, s0, s1, k, live, cfg):
+    """k after one instruction (see VREGS)."""
     if s0[6]:  # cancelled: nothing changes
         return k
     nk = list(k)
-    op = word >> 13
-    if op in (OP_JMP, OP_JMP_HI):
-        cond = (word >> 5) & 7
-        for r, c in ((0, 2), (1, 4)):
-            if cond == c and _is_h(s0[1 + r]) and nk[r] is not None:
-                nk[r] = nk[r] + 1 if nk[r] < 4096 else None
-    elif op == OP_MOV:
-        dst, mop, src = (word >> 5) & 7, (word >> 3) & 3, word & 7
-        r = {1: 0, 2: 1, 3: 2}.get(dst)
-        if r is not None:
-            sr = {1: 0, 2: 1, 4: 2}.get(src)
-            nk[r] = k[sr] if mop == 0 and sr is not None else None
-    for r in range(3):
-        if not live[r] or not _is_h(s1[1 + r]):
-            nk[r] = 0
+    for r, eff in _moves(word, cfg).items():
+        if eff[0] == "copy":
+            nk[r] = k[eff[1]]
+        elif eff[0] == "dec" and k[r] is not None and k[r][1] < 4096:
+            nk[r] = (k[r][0], k[r][1] + 1)
+        else:
+            nk[r] = None
+    for r in range(4):
+        # constants are compared as values and data needs no relation: only a
+        # host-derived value carries an entry
+        if not live[r] or not _is_h(s1[VREGS[r]]):
+            nk[r] = KZERO[r]
     return tuple(nk)
 
 
-def _flags(prog, cfg, res, info):
-    """Two copies, tick by tick, from restart (see the module docstring)."""
-    _, _, need_crc, need_x, need_y, _ = _needs(prog, cfg)
-    live = (need_x, need_y, need_crc)
-    zero = (0, 0, 0)
+def _same_regs(a, b, regs):
+    """Value registers regs hold the same value in both copies: the same
+    symbol, and the same base register and count of decrements since the
+    copies were last equal (a different base may hold an equal value; it is
+    not assumed)."""
+    return all(a[0][VREGS[r]] == b[0][VREGS[r]] and a[2][r] is not None and a[2][r] == b[2][r] for r in regs)
+
+
+def _cond_regs(code):
+    return {0: (0, 1), 1: (0, 1), 2: (0,), 3: (0,)}.get(code & 15, ())
+
+
+def _src(prog, pc):
+    return f"`{prog.lines[pc][1]}` (line {_line(prog, pc)})"
+
+
+def act_text(x):
+    if x[0] == "flag":
+        return f"{'sets' if x[2] else 'clears'} flag {x[1]}"
+    if x[0] == "mac":
+        return f"sends the MAC command {x[1]}"
+    return {"tx": "takes a TX FIFO word", "rx": "pushes to the RX FIFO"}[x[0]]
+
+
+def _mac_data(acts, same):
+    """An mput whose value sets the MAC's busy time or owner, and may differ
+    between the copies (same: the copies are equal, so host-set values agree)."""
+    return any(x[0] == "mac" and not (isinstance(x[2], int) or x[2] == "TIME" or (same and _is_h(x[2])))
+               for x in acts)
+
+
+def _flags(prog, cfg, res, info, div=None):
+    """Two copies, tick by tick, from restart (see the module docstring and
+    docs/timing-soundness.md). Flag a data decision as soon as the copies
+    differ, on one tick, in the pins they write, in the event state they
+    change (a flag, a FIFO level, a MAC command), or in whether they reach a
+    wait; or reach the same wait with different `wake` conditions."""
+    _, _, need_crc, need_x, need_y, need_isr = _needs(prog, cfg)
+    live = (need_x, need_y, need_crc, need_isr)
+    zero = KZERO
 
     def tick(c):
-        """One tick of copy c = (state, delay, k): (kind, writes, [(next copy, outcome)], fork, word)."""
+        """One tick of copy c = (state, delay, k): (kind, writes, [(next copy, outcome)], info)."""
         s, d, k = c
         if d:
-            return "run", (), [((s, d - 1, k), 0)], None, None
+            return "run", (), [((s, d - 1, k), 0)], None
         inf = info(s)
         if inf.kind == "off":
-            return "off", (), [], None, None
+            return "off", (), [], inf
         if inf.kind == "anchor":
-            return "anchor", inf.side, [], None, inf.word
+            return "anchor", inf.side, [], inf
         return ("run", inf.side + inf.own,
-                [((t, inf.delay, _kstep(inf.word, s, t, k, live)), i) for i, t in enumerate(inf.succs)],
-                inf.fork, inf.word)
+                [((t, inf.delay, _kstep(inf.word, s, t, k, live, cfg)), i) for i, t in enumerate(inf.succs)], inf)
 
     def completions(c):
+        """The copies after the wait completes (several for `out pc` with autopull), then the trap."""
         s, _, k = c
         inf = info(s)
-        out = [(t, inf.delay, _kstep(inf.word, s, t, k, live)) for t in inf.succs]
-        if inf.trap:
-            out.append((inf.trap, 0, k))
-        return out
-
-    def norm(a, b):
-        if a == b:
-            a = b = (a[0], a[1], zero)
-        return a, b
+        done = [(t, inf.delay, _kstep(inf.word, s, t, k, live, cfg)) for t in inf.succs]
+        return done, ([(inf.trap, 0, k)] if inf.trap else [])
 
     c0 = (initial_state(cfg), 0, zero)
     start = (c0, c0)
     seen = {start}
     todo = [(start, None)]
-    flagged_at = set()
+    flagged_at = {f["pc"] for f in res.flags}
     while todo:
         (a, b), why0 = todo.pop()
         if len(seen) > PAIR_LIMIT:
@@ -877,53 +1257,110 @@ def _flags(prog, cfg, res, info):
             res.warnings.append(f"two-copy search stopped at {PAIR_LIMIT} states")
             return
         nxt = []
-        if a == b:
-            kind, wr, nexts, fork, word = tick(a)
+        if why0 is None:   # one copy: the two are known to be equal
+            kind, wr, nexts, inf = tick(a)
+            if kind == "off":   # flagged in phase 1
+                continue
+            pc = a[0][0]
+            if inf and _mac_data(inf.acts, True):
+                _flag(res, prog, flagged_at, pc, "the value it gives the MAC (data)",
+                      "that value sets how long the MAC is busy, or who owns it")
+                continue
             if kind == "anchor":
-                nxt = [((t, t), None) for t in completions(a)]
-            elif fork == "data":
-                pc = a[0][0]
-                nxt = [((t, u), None if t == u else (pc, info(a[0]).why)) for t, _ in nexts for u, _ in nexts]
+                if inf.wake and inf.wake[0] == "data":
+                    _flag(res, prog, flagged_at, pc, f"{inf.wake[1]} (the armed `wake` condition)",
+                          "the wait can end on different ticks")
+                    continue
+                done, trap = completions(a)
+                why = (pc, "OSR (out pc)") if len(done) > 1 else None
+                nxt = [((t, u), why) for t in done for u in done] + [((t, t), None) for t in trap]
+            elif inf and inf.fork == "data":
+                nxt = [((t, u), (pc, inf.why)) for t, _ in nexts for u, _ in nexts]
             else:
                 nxt = [((t, t), None) for t, _ in nexts]
         else:
             pc0, why0txt = why0
             if pc0 in flagged_at:
                 continue  # this decision is already flagged
-            ka, wa, na, fa, worda = tick(a)
-            kb, wb, nb, fb, wordb = tick(b)
+            ka, wa, na, ia = tick(a)
+            kb, wb, nb, ib = tick(b)
             if set(wa) != set(wb):
                 _flag(res, prog, flagged_at, pc0, why0txt,
                       f"one copy writes {', '.join(map(group_text, wa)) or 'nothing'}, "
                       f"the other {', '.join(map(group_text, wb)) or 'nothing'} on the same tick")
                 continue
+            if ka == "off" or kb == "off":
+                _flag(res, prog, flagged_at, pc0, why0txt, "a copy runs past the last word")
+                continue
+            if div is not None:
+                # pin and register writes while the copies differ: data decides whether, when or
+                # what is written (_feedback_div; _feedback with extra)
+                own = ia.own + ib.own if ka == kb == "anchor" and ia and ib else ()
+                for g, c in [(g, a) for g in wa] + [(g, b) for g in wb] + [(g, a if g in ia.own else b) for g in own]:
+                    div["groups"].setdefault(g, (pc0, why0txt, c[0][0]))
+                for c, i in ((a, ia), (b, ib)):
+                    if i and i.kind in ("normal", "anchor") and not c[1]:
+                        for r in _written_regs(i.word, cfg):
+                            div["regs"].setdefault(r, (pc0, why0txt, c[0][0]))
+            if prog.side_count and not a[1] and not b[1] and a[0][0] != b[0][0]:
+                # side-set writes on every evaluated tick, so "the same write ticks" says
+                # nothing; require the copies to run the same instruction instead
+                _flag(res, prog, flagged_at, pc0, why0txt,
+                      f"with side-set, the copies run different instructions on the same tick "
+                      f"(`{prog.lines[a[0][0]][1]}` and `{prog.lines[b[0][0]][1]}`), so data chooses "
+                      f"the side-set value written or when a pulse ends")
+                continue
+            xa = ia.acts if ia and ka == "run" else ()
+            xb = ib.acts if ib and kb == "run" else ()
+            if ka == kb == "anchor" and a[0][0] == b[0][0]:
+                xa, xb = ia.acts, ib.acts   # completes on this tick in both, or in neither
+            if set(xa) != set(xb) or _mac_data(xa + xb, False):
+                _flag(res, prog, flagged_at, pc0, why0txt,
+                      f"one copy {', '.join(map(act_text, xa)) or 'changes no flag, FIFO or MAC'}, "
+                      f"the other {', '.join(map(act_text, xb)) or 'changes none'} on the same tick")
+                continue
             if ka == "anchor" or kb == "anchor":
                 if ka == kb == "anchor" and a[0][0] == b[0][0]:
-                    ca, cb = completions(a), completions(b)
-                    nxt = [((t, u), why0) for t, u in zip(ca, cb)]
+                    pc, wk, wkb = a[0][0], ia.wake, ib.wake
+                    # the same condition code, and the same result in both copies: a known result
+                    # (a constant X or Y, the OSR count) must agree, a host-set one must read
+                    # equal registers, and one on data can differ
+                    if a[0][9] != b[0][9] or (wk and (wk[0] == "data" or wkb[0] == "data" or wk[2] != wkb[2] or (
+                            (wk[0] == "host" or wkb[0] == "host")
+                            and not (wk[0] == wkb[0] and _same_regs(a, b, _cond_regs(a[0][9])))))):
+                        _flag(res, prog, flagged_at, pc0, why0txt,
+                              f"the copies reach {_src(prog, pc)} with different `wake` conditions, "
+                              f"so the wait can end on different ticks")
+                        continue
+                    (da, ta), (db, tb) = completions(a), completions(b)
+                    pairs = [(t, u) for t in da for u in db] if len(da) > 1 else list(zip(da, db))
+                    nxt = [(p, why0) for p in pairs + list(zip(ta, tb))]
                 else:
                     which = a if ka == "anchor" else b
                     _flag(res, prog, flagged_at, pc0, why0txt,
                           f"the copies reach their next wait on different ticks "
                           f"(one at `{prog.lines[which[0][0]][1]}`, line {_line(prog, which[0][0])})")
                     continue
-            elif ka == "off" or kb == "off":
-                continue
             else:
                 joint = False
-                if fa == fb == "host":
-                    ra, keya = _reads(worda)
-                    rb, keyb = _reads(wordb)
-                    joint = (keya == keyb and ra == rb and ra and
-                             all(a[0][1 + r] == b[0][1 + r] and a[2][r] is not None and a[2][r] == b[2][r]
-                                 for r in ra))
+                if ia and ib and ia.fork == ib.fork == "host":
+                    ra, keya = _reads(ia.word)
+                    rb, keyb = _reads(ib.word)
+                    joint = keya == keyb and ra == rb and ra and _same_regs(a, b, ra)
                 nxt = [((t, u), why0) for t, i in na for u, j in nb if not joint or i == j]
         for (t, u), w in nxt:
-            t, u = norm(t, u)
+            # Merge equal copies. Copies that differed and hold a host-derived value (in
+            # X, Y, CRC or ISR) with no known relation (k None: `~x`, `::x`, an add,
+            # a CRC_FCS read) are not known to be equal, even with equal symbols, so
+            # they stay two copies. Equal k means equal values (same base, same
+            # decrements), so a merge is exact.
+            merge = t == u and (w is None or None not in t[2])
+            if merge:
+                t = u = (t[0], t[1], zero)
             p = (t, u)
             if p not in seen:
                 seen.add(p)
-                todo.append((p, w if t != u else None))
+                todo.append((p, None if merge else w))
 
 
 def _flag(res, prog, flagged_at, pc, why, detail):
@@ -945,7 +1382,7 @@ def cross_check(prog, cfg, res, seed=1, ticks=20_000, x=None, y=None, crc=None):
     rnd = random.Random(seed)
     ec = EngineConfig(out_base=0, out_count=4, set_base=5, set_count=3, side_base=9,
                       autopull=cfg.autopull, autopush=cfg.autopush, pull_thresh=cfg.pull_thresh,
-                      push_thresh=cfg.push_thresh, crc_in=cfg.crc_in, crc_out=cfg.crc_out)
+                      push_thresh=cfg.push_thresh, crc_in=cfg.crc_in, crc_out=cfg.crc_out, crc_fcs=cfg.crc_fcs)
     e = Engine()
     e.prog = prog.prog_reg(0)
     e.trap = prog.trap_reg()
@@ -1008,7 +1445,7 @@ def cross_check(prog, cfg, res, seed=1, ticks=20_000, x=None, y=None, crc=None):
                 miss(f"tick {t}: write from pc {pc}, past the program")
             stall_pc = None
             continue
-        inf = step_info(prog, cfg, (pc, 0, 0, 0, oc, ic, annul, 0, 0))
+        inf = step_info(prog, cfg, (pc, 0, 0, 0, oc, ic, annul, 0, 0, 0))
         is_anchor = inf.kind == "anchor"
         stalled = e.stalled and not fx.ev_timed_out
         first = stall_pc != pc
@@ -1071,11 +1508,17 @@ def report(res, title=None):
             out.append(f";   line {_line(prog, pc):4} {prog.lines[pc][1]:32} waits for {res.waits[pc]}: "
                        f"from tick {o.text()}")
     if res.flags:
-        out.append("; DATA CAN MOVE A PIN WRITE:")
+        out.append("; DATA CAN MOVE A PIN WRITE OR AN EVENT:")
         for f in res.flags:
             out.append(f";   line {f['line']} `{f['src']}` decides on {f['why']}: {f['detail']}")
-    elif res.writes_pins:
-        out.append("; no decision on data changes when a pin is written")
+    if not res.complete:
+        # The search stopped at its state limit: nothing above is a guarantee, and the program
+        # does not qualify (it counts as flagged in the table and the CLI exits non-zero).
+        out.append(f"; {INCOMPLETE}")
+    elif res.writes_pins and not res.flags:
+        out.append(f"; not flagged ({res.cfg.text()}): data cannot move a pin write to another tick; "
+                   "it chooses only the values written and, through a `skip`, whether a listed write happens. "
+                   "Tested, not proved: docs/timing-soundness.md")
     for w in dict.fromkeys(res.warnings):
         out.append(f"; warning: {w}")
     return "\n".join(out)
@@ -1098,16 +1541,35 @@ constant count is unrolled (`9 + 8k (k = 0..7)`); a loop that runs forever,
 or whose count the host or the data sets, gives `c + gk` for every k >= 0.
 
 **Data moves a write** (column "Data can move a write") means: two copies
-of the engine start from the same state, and wherever a decision reads data
-(X, Y or CRC loaded from data, an input pin, ISR, OSR, TIME, a MAC result)
-the copies may decide differently. Decisions on constants, on values the
-host set before the start, on OSR/ISR bit counts and on events (flags, FIFO
-levels, waits) are taken the same way in both, which is the premise of
-Theorem P in [verification.md](verification.md). The program is flagged
-if some data makes the copies write pins on different ticks or reach their
-next anchor on different ticks. An unflagged program meets that premise for
-every data value: its pin writes happen on the listed ticks whatever the
-data is, and data only chooses the values written. A flagged program meets
+of the engine start from the same state and see the same environment (host
+FIFO traffic and flag writes on the same ticks, the same levels on the pins
+that waits read, the same host-set X, Y and CRC). A wait on a pin that the
+program itself writes with data (`out` to pins or pindirs, or `mov` from a
+data register) is flagged, because the pad, an open-drain bus or LOOPBACK
+reads that output back; the pin map comes from the program's configuration,
+and without one every pin counts as overlapping. Wherever a decision reads
+data (an input pin read by `jmp`, `skip`, `in` or `mov`, a TX FIFO word
+through OSR, TIME, a MAC result, or X, Y, CRC or ISR holding a value derived
+from one of those) the copies may decide differently. The program is flagged if some data makes the copies write
+pins, or change a flag, a FIFO level or the MAC's busy time, on different
+ticks, reach their next anchor on different ticks, or reach a wait with
+different `wake` conditions or a `wake` condition that holds in one only.
+With side-set, every evaluated tick writes pins, so the copies must also run
+the same instruction on every tick they both evaluate. A program that can
+run past its last word is always flagged: the engine
+would then run whatever instruction memory holds. While none of that happens
+the copies see the same flags and FIFO levels, so their waits and event
+decisions agree, which gives Theorem P's premise in
+[verification.md](verification.md) for waits and FIFO accesses; a data `jmp`
+with equal-length arms is outside Theorem P. For an
+unflagged program, in that environment, the instants at which it can write
+pins are the listed ticks whatever the data is, and data only chooses the
+values written and, through a `skip`, whether a listed write happens. This
+is argued, and tested against brute-force model runs and a bounded
+exhaustive check of every short program, in
+[timing-soundness.md](timing-soundness.md); it is not a proof. If either search stops
+at its state limit, the report says `INCOMPLETE: no guarantee`, the command
+exits with status 2, and the program counts as flagged. A flagged program meets
 it only for the decisions listed; in most of them the data is a duration
 (tone, synth, replay, drums), a count or length taken from the TX FIFO
 word, or a received bit that the protocol answers.
@@ -1144,7 +1606,9 @@ def load_shipped(path):
 
 def doc(paths, seeds=3, ticks=20_000):
     rows, details = [], []
-    totals = dict(programs=0, writes=0, edges=0, mismatches=0, flagged=0)
+    from .oblivious import data_decisions
+    totals = dict(programs=0, writes=0, edges=0, mismatches=0, flagged=0, incomplete=0,
+                  qualifying=0, oblivious=0)
     for path in paths:
         prog = load_shipped(path)
         for cfg in shipped_cfgs(prog.name):
@@ -1158,22 +1622,31 @@ def doc(paths, seeds=3, ticks=20_000):
             for k in st:
                 totals[k] += st[k]
             totals["flagged"] += res.flagged
+            totals["incomplete"] += not res.complete
+            if res.writes_pins and not res.flagged:
+                totals["qualifying"] += 1
+                totals["oblivious"] += not data_decisions(prog, cfg)
             nsites = sum(len(v) for v in res.sites.values())
             waits = sorted(set(res.waits.values()))
             lines = sorted(f["line"] for f in res.flags)
             flag = ("no output pins" if not res.writes_pins else
                     "yes: line " + ", ".join(map(str, lines[:4])) + (f" and {len(lines) - 4} more" if len(lines) > 4 else "")
-                    if res.flags else "no")
+                    if res.flags else "INCOMPLETE: no guarantee" if not res.complete else "no")
             name = prog.name + ("" if len(shipped_cfgs(prog.name)) == 1 else f" ({cfg.text()})")
             rows.append(f"| [{name}](#{prog.name}) | {cfg.text()} | {len(waits)} | {nsites} | {flag} | "
                         f"{st['writes']} / {st['edges']} / {st['mismatches']} |")
             details.append(f"<details id=\"{prog.name}\"><summary><b>{name}</b>: "
-                           f"{'data can move a write' if res.flags else 'fixed ticks' if res.writes_pins else 'no output pins'}"
+                           f"{'data can move a write' if res.flags else 'incomplete, no guarantee' if not res.complete else 'fixed ticks' if res.writes_pins else 'no output pins'}"
                            f"</summary>\n\n```\n{report(res)}\n```\n</details>\n")
     head = DOC_HEAD % dict(seeds=seeds, ticks=ticks)
-    summary = (f"**Summary:** {totals['programs']} program configurations; {totals['flagged']} flagged; "
+    summary = (f"**Summary:** {totals['programs']} program configurations; {totals['flagged']} flagged "
+               f"({totals['incomplete']} of them because the analysis did not complete); "
                f"model check: {totals['writes']} pin writes, {totals['edges']} edges, "
-               f"{totals['mismatches']} mismatches.\n\n")
+               f"{totals['mismatches']} mismatches. "
+               f"Independent check: of the {totals['qualifying']} configurations that write pins and are not "
+               f"flagged, {totals['oblivious']} also pass [`sw/pemu/oblivious.py`](../sw/pemu/oblivious.py), "
+               f"a syntactic check that shares no code with the tool: no jump, skip, wake, `mov pc`, "
+               f"`out pc` or MAC timing value reads data, and no wait reads a pin the program writes with data.\n\n")
     table = ("| Program | Config | Kinds of wait | Write sites | Data can move a write | Model check: writes / edges / mismatches |\n"
              "|---|---|---|---|---|---|\n" + "\n".join(rows) + "\n\n")
     return head + "\n" + summary + table + "## Per program\n\n" + "\n".join(details), totals
@@ -1199,7 +1672,7 @@ def main(argv=None):
         with open(args.doc, "w") as f:
             f.write(text)
         print(totals)
-        return int(bool(totals["mismatches"]))
+        return int(bool(totals["mismatches"])) | (2 if totals["incomplete"] else 0)
     if not args.source:
         ap.error("a source file is needed")
     try:
@@ -1207,11 +1680,20 @@ def main(argv=None):
     except AsmError as exc:
         print(f"{args.source}: {exc}", file=sys.stderr)
         return 1
-    cfgs = [parse_cfg(args.config)] if args.config is not None else shipped_cfgs(prog.name)
+    try:
+        cfgs = [parse_cfg(args.config)] if args.config is not None else shipped_cfgs(prog.name)
+    except ValueError as exc:
+        # a configuration the tool does not model: no verdict at all
+        print(f"; INCOMPLETE: no guarantee (configuration not modelled: {exc})")
+        print(f"{args.source}: INCOMPLETE: no guarantee ({exc})", file=sys.stderr)
+        return 2
     rc = 0
     for cfg in cfgs:
         res = analyse(prog, cfg)
         print(report(res))
+        if not res.complete:
+            print(f"{args.source}: {INCOMPLETE}", file=sys.stderr)
+            rc |= 2
         for seed in range(args.check):
             st = cross_check(prog, cfg, res, seed=seed)
             print(f"; check seed {seed}: {st['writes']} writes, {st['edges']} edges, "

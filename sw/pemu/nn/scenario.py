@@ -116,7 +116,7 @@ def reference_word(ram, edges, idle, starts, k=5):
         level = idle ^ (sum(e <= s0 for e in edges) & 1)
         w = O.capture(level, later, windows=1)
         if not w or w[0] is None:
-            answers.append(None)
+            answers.append(O.ABANDONED)
             continue
         L, runs = O.window_of(w[0][2])
         c, mg, _ = O.infer(ram, O.extract(L, runs))

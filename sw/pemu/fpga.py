@@ -33,6 +33,7 @@ Command line (run from the sw/ directory):
                                             it through an IR LED on JB1
     python3 -m pemu.fpga usb-sniff          decode USB low-speed traffic (e.g. a keyboard)
     python3 -m pemu.fpga usb-device         a USB device on JA9/JA10 that a PC enumerates
+    python3 -m pemu.fpga usb-keyboard TEXT  a USB keyboard on JA9/JA10 that types TEXT
     python3 -m pemu.fpga lockstep           compare the board with the Python model, tick by tick
     python3 -m pemu.fpga vga [--emu] ["TEXT"] a picture on the Basys 3 VGA port (640x480)
     python3 -m pemu.fpga music              play a tune on a speaker on Pmod JA10
@@ -62,6 +63,7 @@ pyserial) is only needed to talk to real hardware.
 """
 
 import argparse
+import atexit
 import os
 import sys
 import time
@@ -221,13 +223,24 @@ class SerialLink:
     """
 
     def __init__(self, port=None, baud=BAUD, ser=None, timeout=1.0):
-        if ser is None:
+        own = ser is None
+        if own:
             serial = _serial()
             port = port or os.environ.get("PEMU_PORT") or find_port(baud)
             ser = serial.Serial(port, baud, timeout=timeout)
         self.ser = ser
         self.port = port
         self._pending = 0    # reply bytes of posted writes not yet read
+        self._closed = False
+        if own:
+            # A program that ends without close() (audio_shield board amp,
+            # any script) must still deliver its posted writes: pyserial opens
+            # the port non-blocking, and on macOS (BSD ttylclose) closing a
+            # non-blocking tty throws away every byte still queued for the
+            # USB chip, so the last writes (usually the one that starts the
+            # engines) never reach the board. The strong reference also keeps
+            # the port from being closed by garbage collection first.
+            atexit.register(self._close_at_exit)
         self._sync()
 
     def _drain(self):
@@ -343,11 +356,32 @@ class SerialLink:
         """Wait for the bridge to take every posted write, then close. Closing
         the port with writes still in flight drops them: a demo that ends
         with posted writes (vga, music: the last one starts the engines)
-        would leave the engines stopped."""
+        would leave the engines stopped. Safe to call twice; a SerialLink
+        that opened its own port is also closed this way when Python exits."""
+        if self._closed:
+            return
+        self._closed = True
+        atexit.unregister(self._close_at_exit)
         try:
             self._drain()
+            flush = getattr(self.ser, "flush", None)   # pyserial: wait until sent
+            if flush:
+                flush()
         finally:
             self.ser.close()
+
+    def _close_at_exit(self):
+        try:
+            self.close()
+        except Exception as e:      # noqa: BLE001  (exiting anyway: say why)
+            print(f"warning: closing {self.port}: {e}; the last writes may not have "
+                  "reached the board", file=sys.stderr)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
 
 
 # ---------------------------------------------------------------- CLI
@@ -357,16 +391,16 @@ def _int(s):
 
 
 def clock_warning(hz):
-    """A warning (or None) for PEMU clocked at hz instead of 50 MHz."""
+    """A warning (or None) for Chronium clocked at hz instead of 50 MHz."""
     if hz is None or abs(hz - NOMINAL_HZ) <= NOMINAL_HZ * 1e-4:
         return None
     ratio = hz / NOMINAL_HZ
     if abs(ratio - 1) <= 0.003:
-        return (f"PEMU is clocked at {hz / 1e6:.3f} MHz on this board "
+        return (f"Chronium is clocked at {hz / 1e6:.3f} MHz on this board "
                 f"({(ratio - 1) * 100:+.2f} %): "
                 "every protocol is that much off speed. Fine for UART, I2C, SPI, USB, VGA and "
                 "music; Ethernet asks for 0.01 %, so some receivers may reject it.")
-    return (f"PEMU is clocked at {hz / 1e6:.3f} MHz on this board, not 50 MHz: every protocol "
+    return (f"Chronium is clocked at {hz / 1e6:.3f} MHz on this board, not 50 MHz: every protocol "
             f"runs at {ratio:.2f} times its normal speed (UART 115200 baud becomes "
             f"{115200 * ratio:,.0f}). Ethernet, USB, VGA and the music pitch will not work; the "
             "on-chip self-tests still pass.")
@@ -391,8 +425,8 @@ def cmd_check(args, out):
     chip.check()
     clock = getattr(link, "clock_hz", lambda: None)()
     if clock is not None:
-        print(f"FPGA bridge: PEMU clocked at {clock / 1e6:.3f} MHz", file=out)
-    print(f"PEMU found: chip ID {chip.read(pemu_board.A_ID):#06x}, "
+        print(f"FPGA bridge: Chronium clocked at {clock / 1e6:.3f} MHz", file=out)
+    print(f"Chronium found: chip ID {chip.read(pemu_board.A_ID):#06x}, "
           f"version {chip.read(pemu_board.A_VERSION)}", file=out)
     return 0
 
@@ -500,7 +534,7 @@ def cmd_eth_serve(args, out):
     chip = pemu_board.Pemu(args.open_link())
     chip.check()
     chip.eth_start()
-    print(f"PEMU is {args.ip} (MAC 02:50:45:4d:55:01). On the laptop: give the "
+    print(f"Chronium is {args.ip} (MAC 02:50:45:4d:55:01). On the laptop: give the "
           f"Ethernet port a 192.168.7.x address, then  ping {args.ip}   (Ctrl-C to stop)",
           file=out)
     try:
@@ -573,6 +607,68 @@ def cmd_usb_device(args, out):
     return 0
 
 
+def cmd_usb_keyboard(args, out):
+    """Chronium as a USB low-speed HID keyboard (sw/programs/usb_ls_hid.pasm);
+    this computer plays the RP2350's part and, once the PC has configured
+    the keyboard and --delay seconds have passed, types the text. The run is
+    written as a witness folder (sw/pemu/witness.py; --out, default
+    test/board/<date>-usb-keyboard)."""
+    import shlex
+    from . import devbus, usbhid
+    link = args.open_link()
+    link.reset()
+    chip = pemu_board.Pemu(link)
+    chip.check()
+    ev = devbus.Evidence("usb_keyboard", out, [], args.out, args.bit,
+                         "Chronium as a USB low-speed keyboard typing to a PC",
+                         "the PC's USB port: D- on Pmod JA9 (pin 6), D+ on JA10 (pin 7), GND on JA11, "
+                         "1.5 kohm from D- to 3.3 V; no logic analyser")
+    text = " ".join(args.text)
+    ev.data["command"] = ("python3 -m pemu.fpga usb-keyboard " + " ".join(shlex.quote(t) for t in args.text)
+                          + f" --delay {args.delay:g}" + (f" --polls {args.polls}" if args.polls else ""))
+    ev.board(link, chip)
+    b = _Bench(chip)
+    _run(usbhid.usb_hid_start(b))
+    fw = usbhid.HidKeyboard(b)
+    ev.log("Chronium is a USB keyboard: D- on Pmod JA9 (pin 6), D+ on JA10 (pin 7), "
+           "GND to JA11; 1.5 kohm from D- to 3.3 V. Plug the cable into the PC now; "
+           "Ctrl-C stops.")
+    shown, polls, t_cfg, typing = 0, 0, None, False
+    try:
+        while args.polls is None or polls < args.polls:
+            polls += 1
+            _run(fw.poll())
+            for req in fw.requests[shown:]:
+                ev.log(f"  {usbhid.describe_request(req)}")
+            shown = len(fw.requests)
+            if fw.configured and t_cfg is None:
+                t_cfg = time.monotonic()
+                ev.log(f"configured; typing in {args.delay:g} s: click into the window "
+                       "that should receive the text")
+            if t_cfg is not None and not typing and time.monotonic() - t_cfg >= args.delay:
+                fw.type(text)
+                typing = True
+            if typing and not fw.reports:
+                ev.log(f"typed {text!r}: {len(fw.sent)} reports taken by the PC, "
+                       f"{fw.cancels} taken back for a SETUP; LEDs {fw.leds}")
+                break
+    except KeyboardInterrupt:
+        pass
+    ev.log(f"{shown} requests; device address {fw.addr}")
+    ok = typing and not fw.reports
+    ev.limit("key reports the PC did not take", 0, 0, "",
+             "every report must be read by the PC's interrupt IN polls", ["result", "reports_left"])
+    ev.limit("USB address set by the PC", 1, 127, "", "USB 2.0 specification 9.4.6: SET_ADDRESS 1 to 127",
+             ["result", "address"])
+    ev.limit("key reports taken by the PC", None, None, "", "informational", ["result", "reports_sent"])
+    ev.save(result={"go": bool(ok), "text": text, "typed": typing, "reports_sent": len(fw.sent),
+                    "reports_left": len(fw.reports), "cancels": fw.cancels,
+                    "leds": fw.leds.hex() if isinstance(fw.leds, (bytes, bytearray)) else fw.leds,
+                    "address": fw.addr, "configured": bool(fw.configured), "polls": polls},
+            requests=[usbhid.describe_request(r) for r in fw.requests])
+    return 0 if ok else 1
+
+
 def _ip(s):
     parts = tuple(int(p) for p in s.split("."))
     if len(parts) != 4 or not all(0 <= p < 256 for p in parts):
@@ -592,10 +688,10 @@ def cmd_lockstep(args, out):
                                  link_errors=(LinkError,),
                                  log=lambda s: print(s, file=out, flush=True))
     except AssertionError as e:
-        print(f"PEMU lockstep FAILED: {e}", file=out)
+        print(f"Chronium lockstep FAILED: {e}", file=out)
         return 1
     note = f" ({retries} program(s) rerun after a lost USB reply)" if retries else ""
-    print(f"PEMU lockstep PASSED: {n} ticks, every register equal to the model{note}",
+    print(f"Chronium lockstep PASSED: {n} ticks, every register equal to the model{note}",
           file=out)
     return 0
 
@@ -899,7 +995,7 @@ def cmd_demo_all(args, out):
     """Every check that needs no wiring, one line each, then a summary."""
     import io
     import traceback
-    print("PEMU on the FPGA: the no-wiring checks (nothing needs to be plugged in)",
+    print("Chronium on the FPGA: the no-wiring checks (nothing needs to be plugged in)",
           file=out, flush=True)
     results = []
     for name, argv in demo_all_steps(args.bits, args.clkdiv):
@@ -926,7 +1022,7 @@ def cmd_demo_all(args, out):
     if bad:
         print(f"{len(bad)} of {len(results)} FAILED: {', '.join(bad)}", file=out)
         return 1
-    print(f"ALL {len(results)} PASSED: the board and PEMU work.", file=out)
+    print(f"ALL {len(results)} PASSED: the board and Chronium work.", file=out)
     return 0
 
 
@@ -990,6 +1086,14 @@ def build_parser():
                                            "(the PC enumerates it)")
     ud.add_argument("--polls", type=int, default=None, help="stop after this many polls")
     ud.set_defaults(func=cmd_usb_device)
+    uk = sub.add_parser("usb-keyboard", help="be a USB keyboard on Pmod JA9/JA10 and type TEXT")
+    uk.add_argument("text", nargs="+")
+    uk.add_argument("--delay", type=float, default=5.0,
+                    help="seconds between configuration and typing (default 5)")
+    uk.add_argument("--polls", type=int, default=None, help="stop after this many polls")
+    uk.add_argument("--out", help="witness folder (default: test/board/<UTC date>-usb-keyboard)")
+    uk.add_argument("--bit", help="the loaded .bit file: its SHA-256 goes into the witness")
+    uk.set_defaults(func=cmd_usb_keyboard)
     ls = sub.add_parser("lockstep", help="compare the board with the Python model, tick by tick")
     ls.add_argument("--seed", type=int, default=1)
     ls.add_argument("--programs", type=int, default=40)

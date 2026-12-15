@@ -1,11 +1,6 @@
 # More firmware
 
-Short entries for firmware that is not one of the front-page demos, and the layout renders. Each links to its programs and tests.
-
-## 3D layout renders
-Power straps, lit pink to amber, cross the tile above the cyan, pink and purple signal wiring. The four lavender blocks are the SRAM macros: three engine instruction memories along the lower edge and the taller packet RAM at the lower right. All three views were rendered from the signed-off GDS, with layer heights exaggerated.
-
-[Layout notes](v5-layout-notes.md) · [Sign-off run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918)
+Short entries for firmware that is not one of the front-page demos. Each links to its programs and tests.
 
 ## CAN bus receiver
 The firmware catalogue includes a CAN receiver that fits in 42 instructions (`can_rx_line`, using the line decoder; `can_rx` is 64 without it). It removes the extra bits inserted in the frame, checks the CRC and acknowledges a valid frame by driving the bus for one bit.

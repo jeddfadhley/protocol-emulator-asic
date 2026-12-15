@@ -1,0 +1,12 @@
+bitstream.file: not given (--bit FILE hashes it)
+bitstream.sha256: 
+board.chip_id: 0x5045
+board.clock_hz: 50000000
+board.name: Digilent Basys 3
+board.port: usbserial
+board.version: 5
+date: 2026-12-10
+host.platform: macOS-14.5-arm64-arm-64bit
+host.python: 3.12.9
+host_tool_commit: 70b4b149cc0f9d84f360762643e26dd3989c5905
+probe: the PC's USB port: D- on Pmod JA9 (pin 6), D+ on JA10 (pin 7), GND on JA11, 1.5 kohm from D- to 3.3 V; no logic analyser

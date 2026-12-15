@@ -70,6 +70,23 @@ ROUND3_FILE = os.path.join(HERE, "round3.txt")
 BEACON_ROUND3_FILE = os.path.join(HERE, "beacon-round3.txt")
 
 
+# Round 4 (pre-registered in ROUND4.md): the decoders listed in round4.txt are
+# seeded with beacon-round4.txt. Their attempts live in stranger/<decoder>-r4/
+# (earlier rounds' attempts keep stranger/<decoder>/).
+ROUND4_FILE = os.path.join(HERE, "round4.txt")
+BEACON_ROUND4_FILE = os.path.join(HERE, "beacon-round4.txt")
+ROUND4_SUFFIX = "-r4"
+
+
+# Receive round (pre-registered in RECEIVE-PREREG.md): hand-ins are
+# stranger/<decoder>-rx/ for the decoders in receive.txt (the draw), seeded
+# with beacon-receive.txt. The example (example_uart_rx-rx, not in the pool)
+# is seeded with "practice".
+RECEIVE_FILE = os.path.join(HERE, "receive.txt")
+BEACON_RECEIVE_FILE = os.path.join(HERE, "beacon-receive.txt")
+RECEIVE_SUFFIX = "-rx"
+
+
 def _names(path):
     """Decoder ids in a list file (one per line, '#' starts a comment)."""
     if not os.path.exists(path):
@@ -87,6 +104,11 @@ def round3_names():
     return _names(ROUND3_FILE)
 
 
+def round4_names():
+    """Round 4's decoder ids (round4.txt)."""
+    return _names(ROUND4_FILE)
+
+
 # Round 5 (pre-registered in ROUND5-PREREG.md): hand-ins are stranger/<decoder>-r5/
 # for the decoders in round5.txt, seeded with beacon-round5.txt. The practice
 # protocol's dry run (r5pwb-r5) is seeded with "practice".
@@ -101,6 +123,15 @@ def beacon_for(proto):
     if proto.endswith("-r5") and proto[:-3] in _names(ROUND5_FILE):
         return open(BEACON_ROUND5_FILE).read().split()[0] if os.path.exists(BEACON_ROUND5_FILE) \
             else "dry-run"
+    if proto == "example_uart_rx" + RECEIVE_SUFFIX:
+        return "practice"
+    if proto.endswith(RECEIVE_SUFFIX) and proto[:-len(RECEIVE_SUFFIX)] in _names(RECEIVE_FILE):
+        # no fallback to another round's beacon: before the seed, a dry run
+        return (open(BEACON_RECEIVE_FILE).read().split()[0]
+                if os.path.exists(BEACON_RECEIVE_FILE) else "dry-run")
+    if os.path.exists(BEACON_ROUND4_FILE) and proto.endswith(ROUND4_SUFFIX) \
+            and proto[:-len(ROUND4_SUFFIX)] in round4_names():
+        return open(BEACON_ROUND4_FILE).read().split()[0]
     if os.path.exists(BEACON_ROUND3_FILE) and proto in round3_names():
         return open(BEACON_ROUND3_FILE).read().split()[0]
     if os.path.exists(BEACON_SWEEP_FILE) and proto in sweep_names():

@@ -1,0 +1,2 @@
+1796842592.437 start ['stranger/judge.py', 'swim']
+1796842598.639 subprocess.Popen ('git', ['git', '-C', '~/stranger-r4/swim/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)

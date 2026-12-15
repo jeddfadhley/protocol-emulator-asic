@@ -8,6 +8,8 @@ on:
     branches: [main]
     paths:
       - "docs/**"
+      - "README.md"
+      - "tools/check_numbers.py"
       - "stranger/results*/**"
       - "stranger/maple_bus/maple_tx.pasm"
       - ".github/workflows/pages.yaml"
@@ -27,21 +29,50 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   pages:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-24.04
+    # The owner's Mac is a deploy-only runner (label pages-mac) so deploys skip the shared queue.
+    # Set repo variable PAGES_RUNNER=github to fall back to GitHub's runners if the Mac is off.
+    runs-on: ${{ vars.PAGES_RUNNER == 'github' && 'ubuntu-24.04' || 'pages-mac' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0   # bench.html dates each declaration by the commit that added it (docs/site/bench.py)
 
       - uses: actions/setup-python@v6
+        if: runner.environment == 'github-hosted'
         with:
           python-version: "3.12"
 
-      - run: pip install markdown
+      - name: Python with markdown
+        run: |
+          if [ "$RUNNER_ENVIRONMENT" = "github-hosted" ]; then pip install markdown
+          else V="$HOME/pemu-pages-cache/venv"   # kept between deploys on the owner's Mac
+               [ -x "$V/bin/python3" ] && "$V/bin/python3" -c "import markdown" 2>/dev/null || { python3.12 -m venv "$V" && "$V/bin/pip" -q install markdown; }
+               echo "$V/bin" >> "$GITHUB_PATH"
+               # upload-pages-artifact calls GNU tar as gtar; macOS has bsdtar. A small stand-in:
+               mkdir -p "$RUNNER_TEMP/bin"
+               cat > "$RUNNER_TEMP/bin/gtar" <<'SH'
+          #!/bin/bash
+          args=()
+          for a in "$@"; do
+            case "$a" in
+              --hard-dereference) ;;
+              --dereference) args+=("-h") ;;
+              "--exclude=.[^/]*") args+=("--exclude=./.?*" "--exclude=*/.?*") ;;
+              *) args+=("$a") ;;
+            esac
+          done
+          exec /usr/bin/tar "${args[@]}"
+          SH
+               chmod +x "$RUNNER_TEMP/bin/gtar"; echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"; fi
 
       - name: Get the layout from the latest passing gds run on main
         env:
@@ -54,19 +85,24 @@ jobs:
           fi
           echo "layout from gds run $RUN_ID"
           mkdir -p viewer
+          # On the owner's Mac, keep each gds run's layout files: they only change when the chip does
+          CACHE="$HOME/pemu-pages-cache/gds-$RUN_ID"
+          if [ "$RUNNER_ENVIRONMENT" != "github-hosted" ] && [ -f "$CACHE/tinytapeout.gds" ]; then
+            cp -R "$CACHE/." viewer/ && echo "layout from the local cache" && exit 0
+          fi
           if gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n tt_submission -D sub \
              && gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n gds_render -D viewer; then
             cp sub/tt_submission/*.gds viewer/tinytapeout.gds
             cp sub/tt_submission/*.oas viewer/tinytapeout.oas
+            if [ "$RUNNER_ENVIRONMENT" != "github-hosted" ]; then mkdir -p "$CACHE" && cp -R viewer/. "$CACHE/"; fi
           else
             echo "::warning::layout artifacts not available; site built without the 3D viewer"
           fi
 
-      - run: python3 docs/site/build_site.py site viewer
+      # Every public headline number equals docs/site/sitenums.py, and the scorecard blocks are current.
+      - run: python3 tools/check_numbers.py
 
-      # The write-up as a PDF (docs/writeup.md with the site's styles, printed by headless Chrome)
-      - name: Write-up PDF
-        run: python3 tools/writeup_pdf.py site --max-pages 20
+      - run: python3 docs/site/build_site.py site viewer
 
       - uses: actions/upload-pages-artifact@v5
         with:

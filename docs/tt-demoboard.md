@@ -143,13 +143,31 @@ board UART again (`chronium.open_board_uart()`) after a reload.
 
 ## The clock
 
-The loader runs the chip at 50 MHz (`clock_project_PWM(50_000_000)`). The
+The TT demo board can supply 50 MHz (confirmed by the Tiny Tapeout team, Dec 2026). The loader runs the chip at 50 MHz (`clock_project_PWM(50_000_000)`). The
 SDK sets the RP2350 system clock to 100 MHz for this: the 12 MHz crystal
 through the PLL, divided by 2. The loader checks that the system clock
 divides exactly into a 50% duty clock, and stops the clock if it does not.
 For a 66 MHz test, use `chronium.Board(clock_hz=66_000_000)`, which gives
-a 132 MHz system clock. The layout is signed off at 66 MHz (`info.yaml`,
-`docs/info.md`).
+a 132 MHz system clock. Gate-level simulation with cell delays passes at
+66 MHz on all three corners, but it has untimed SRAM macros, no wire
+(interconnect) delays and no setup/hold checks, so it does not show that
+the layout meets 66 MHz. Our own timing constraints, with Tiny Tapeout's 5 ns pad
+delay estimate, pass at 50 MHz, and at 60 MHz with a 50% duty cycle
+(+0.733 ns, slow corner). At 66 MHz they miss by up to 0.8 ns
+(falling-edge-to-pad paths), so treat 66 MHz as a test. The PWM clock is 50%
+duty at the RP2350 pin; the duty at the tile, after the pad and clock mux, is
+not known ([docs/signoff-extra.md](signoff-extra.md)).
+
+The RP2350 drives `ui_in` and `uio_in` with no timing relation to the
+project clock. Every one of those pins enters a two-flop synchroniser, so the
+negative input hold slack in the sign-off checks (-1.37 ns, slow corner,
+for an input that changes right at the clock edge) can only move a change by
+one clock. `rst_n` is not synchronised. A release near a clock edge can let
+some flip-flops leave reset one clock before others. After reset the engines
+are stopped and the SPI slave is idle, so the RTL suggests this is harmless.
+A simulation released reset at every 0.1 ns step of the 20 ns clock: 200 of
+200 came up correctly on the RTL and on the timed gates
+(`test/test_reset_release.py`). Simulation cannot show metastability.
 
 The frequency is only as accurate as the board's crystal. The competition
 FAQ reports one demo board measured at +92 ppm, and says other boards will

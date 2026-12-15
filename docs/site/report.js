@@ -56,7 +56,7 @@ function serialPlayground() {
       }
     });
     s += narrow ? '<rect x="4" y="206" width="12" height="12" fill="' + C.bg + '" stroke="' + C.ink + '" stroke-width="2"/>' +
-      '<text x="24" y="218" font-size="17" fill="' + C.dim + '">no edge here; the other trace has one</text>'
+      '<text x="24" y="218" font-size="17" fill="' + C.dim + '">edge only in the other trace</text>'
       : '<rect x="' + L + '" y="186" width="10" height="10" fill="' + C.bg + '" stroke="' + C.ink + '" stroke-width="2"/>' +
       '<text x="' + (L + 18) + '" y="196" fill="' + C.dim + '">no edge in this trace; the other trace has one at the same tick</text>';
     document.getElementById("wave").innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" shape-rendering="crispEdges" aria-label="UART pin traces for ' +
@@ -122,27 +122,70 @@ document.querySelectorAll(".media audio, .media video, .listen audio, .listen-mi
 // Muted looping clips start on their own unless the reader asked for reduced motion; the poster stays otherwise.
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 document.querySelectorAll("video[data-autoloop]").forEach(video => {
-  if (!still.matches) video.play().catch(() => {});
+  // A loop starts when it comes into view and stops when it leaves, so a clip below the fold costs nothing until it is
+  // seen. With data saving on, the poster stays until the reader asks (the layout loop plays on a click).
+  const saving = navigator.connection && navigator.connection.saveData;
+  let userPaused = false;
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(seen => {
+      const inView = seen[seen.length - 1].isIntersecting;
+      if (inView && !userPaused && !still.matches && !saving) video.play().catch(() => {});
+      else if (!inView && !video.paused) video.pause();
+    }, { rootMargin: "200px" }).observe(video);
+  } else if (!still.matches && !saving) video.play().catch(() => {});
   still.addEventListener("change", () => { if (still.matches) video.pause(); });
+  if (!("toggle" in video.dataset)) return;
+  // The layout loop has no visible controls: a click, Enter or Space on it pauses or plays.
+  const title = video.getAttribute("aria-label") || "layout animation";
+  const label = () => video.setAttribute("aria-label", (video.paused ? "Play " : "Pause ") + title);
+  const toggle = () => {
+    userPaused = !video.paused;
+    if (userPaused) video.pause();
+    else video.play().catch(() => {});
+  };
+  video.tabIndex = 0;
+  video.setAttribute("role", "button");
+  video.addEventListener("click", toggle);
+  video.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggle(); } });
+  video.addEventListener("play", label);
+  video.addEventListener("pause", label);
+  label();
+});
+// Landing hero: the layout turntable. The poster stays for reduced motion and without JS; a click, Enter or Space pauses.
+document.querySelectorAll("[data-spin]").forEach(box => {
+  if (still.matches) return;
+  const base = box.dataset.spin;
+  const video = document.createElement("video");
+  Object.assign(video, {muted: true, loop: true, playsInline: true, preload: "auto", poster: base + "-poster.png"});
+  video.setAttribute("muted", ""); video.setAttribute("aria-hidden", "true");
+  for (const [ext, type] of [["webm", "video/webm"], ["mp4", "video/mp4"]]) {
+    const source = document.createElement("source"); source.src = base + "." + ext; source.type = type; video.append(source);
+  }
+  box.append(video);
+  box.setAttribute("role", "button"); box.tabIndex = 0;
+  const label = () => box.setAttribute("aria-label", (video.paused ? "Play" : "Pause") + " the turning layout");
+  const toggle = () => { if (video.paused) video.play().catch(() => {}); else video.pause(); };
+  video.addEventListener("playing", () => { box.classList.add("playing"); box.classList.remove("paused"); label(); });
+  video.addEventListener("pause", () => { box.classList.replace("playing", "paused"); label(); });
+  box.addEventListener("click", toggle);
+  box.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+  still.addEventListener("change", () => { if (still.matches) video.pause(); });
+  label();
+  video.play().catch(() => {});
 });
 function openLinkedSection() {
-  const id = location.hash.slice(1);
+  let id = location.hash.slice(1);
+  try { id = decodeURIComponent(id); } catch { return; }
   const section = document.getElementById(id);
-  if (section && section.tagName === "DETAILS") section.open = true;
+  // A deep link can target an individual round inside a closed group.
+  let revealed = false;
+  for (let folder = section?.closest("details"); folder; folder = folder.parentElement?.closest("details")) {
+    if (!folder.open) { folder.open = true; revealed = true; }
+  }
+  if (revealed) section.scrollIntoView();
   const manual = document.querySelector("[data-full-manual]");
   if (id && manual && !section) location.replace(manual.dataset.fullManual + location.hash);
 }
 openLinkedSection();
 addEventListener("hashchange", openLinkedSection);
 
-// Results grid on phones: squares without labels; tapping one shows its decoder and outcome.
-document.querySelectorAll(".decoders").forEach(list => {
-  const out = list.parentElement.querySelector(".tap-name");
-  list.addEventListener("click", event => {
-    const cell = event.target.closest("li");
-    if (!cell || !out) return;
-    list.querySelectorAll(".sel").forEach(c => c.classList.remove("sel"));
-    cell.classList.add("sel");
-    out.textContent = cell.querySelector("b").textContent + " · " + cell.querySelector("span").textContent;
-  });
-});

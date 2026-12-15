@@ -301,7 +301,7 @@ def make_gaps(rng, frames, clkdiv_b, back_to_back=0.4, max_gap=3000):
     """Idle clocks before each frame: 0 (back to back) with probability
     `back_to_back`, else random. A frame shorter than the one before gets
     extra gap, so that B has finished frame k before A finishes frame k + 2
-    (the doorbell is one bit; see docs/bridge-feasibility.md)."""
+    (the doorbell is one bit)."""
     tb = clkdiv_b + 1
     gaps = [200]
     for prev, f in zip(frames, frames[1:]):

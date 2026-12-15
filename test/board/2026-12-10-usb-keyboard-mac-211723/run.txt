@@ -1,0 +1,3 @@
+cd sw
+git checkout 70b4b149cc0f9d84f360762643e26dd3989c5905
+python3 -m pemu.fpga usb-keyboard 'hello from chronium' --delay 12

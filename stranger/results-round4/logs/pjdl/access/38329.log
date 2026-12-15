@@ -1,0 +1,9 @@
+1796841777.529 start ['.tmp/seeds.py', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
+1796841787.699 subprocess.Popen ('git', ['git', '-C', '~/stranger-r4/pjdl/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796841798.581 subprocess.Popen ('git', ['git', '-C', '~/stranger-r4/pjdl/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796841813.622 subprocess.Popen ('git', ['git', '-C', '~/stranger-r4/pjdl/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796841825.707 subprocess.Popen ('git', ['git', '-C', '~/stranger-r4/pjdl/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796841834.269 subprocess.Popen ('git', ['git', '-C', '~/stranger-r4/pjdl/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796841851.973 subprocess.Popen ('git', ['git', '-C', '~/stranger-r4/pjdl/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796841863.647 subprocess.Popen ('git', ['git', '-C', '~/stranger-r4/pjdl/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)
+1796841878.216 subprocess.Popen ('git', ['git', '-C', '~/stranger-r4/pjdl/build/libsigrokdecode', 'rev-parse', 'HEAD'], None, None)

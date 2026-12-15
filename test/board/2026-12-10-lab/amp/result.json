@@ -1,0 +1,19 @@
+{
+ "step": "amp",
+ "parts": {
+  "-": {
+   "verdict": "RAN",
+   "started": "2026-12-10 13:12:52",
+   "ended": "2026-12-10 13:12:52",
+   "mode": "board",
+   "commands": [
+    {
+     "cmd": "cd sw && python3 -m pemu.audio_shield board amp",
+     "commit": "c0b6baaf9c19b7d89d08df9b71fb0ec3952deaa9",
+     "time": "13:12:52"
+    }
+   ],
+   "results": {}
+  }
+ }
+}

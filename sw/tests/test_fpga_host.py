@@ -7,6 +7,7 @@ CLI command are checked without hardware or pyserial.
 """
 
 import io
+import json
 
 import pytest
 
@@ -296,6 +297,31 @@ def test_cli_usb_device_enumerates(link):
     usbdev.check_enumeration(host, None)
 
 
+def test_cli_usb_keyboard_types(link, tmp_path):
+    """usb-keyboard over the slow UART bridge: the host enumerates the
+    keyboard, sends the HID class requests, and reads the text from
+    endpoint 1 (one SET_REPORT in the middle of the typing)."""
+    from pemu import usbhid
+    host = usbhid.UsbLsHost(usbhid.DP, usbhid.DM, seed=3, attach_after=150_000,
+                            script="hid_keyboard", **usbhid.SHORT_TIMING)
+    host.want, host.led_after = 2, 1
+    link.ser.spi.gpio_devs.append(host)
+    link.ser.spi.pulldown = host.pulldown
+    rc, out = run(["usb-keyboard", "Hi", "--delay", "0", "--polls", "3000", "--out", str(tmp_path / "w")],
+                  link)
+    assert rc == 0, out
+    from pemu import witness
+    assert witness.check(str(tmp_path / "w"), decode=False) == ([], [])
+    with open(tmp_path / "w" / "witness.json") as f:
+        assert json.load(f)["verdict"] == "PASS"
+    assert "SET_IDLE" in out and "GET_DESCRIPTOR report (63 bytes)" in out, out
+    assert "typed 'Hi'" in out, out
+    while not host.done:                     # the host's last polls (no more keys)
+        link.ser.spi.clock()
+    assert not host.errors, (host.errors[:4], out)
+    usbhid.check_keyboard(host, None, "Hi")
+
+
 def test_cli_usb_selftest(link):
     rc, out = run(["usb-selftest"], link)
     assert rc == 0 and "PASSED" in out, out
@@ -375,6 +401,123 @@ def test_cli_closes_link_after_posted_writes(monkeypatch):
     rc = fpga.main(["vga"], out=io.StringIO())
     assert rc == 0 and made[0].closed_pending == 0
     assert made[0].ser.spi.core.ctrl & 3 == 3
+
+
+class TtyBridge(FakeBridge):
+    """FakeBridge behind a macOS tty opened the way pyserial opens it
+    (O_NONBLOCK): write() only queues the bytes; they reach the bridge while
+    the program waits (read, flush), and close() throws away whatever is
+    still queued (XNU ttylclose flushes instead of draining when the file
+    is non-blocking)."""
+
+    def __init__(self):
+        super().__init__()
+        self.queued = bytearray()
+        self.is_open = True
+
+    def write(self, data):
+        self.queued += data
+        return len(data)
+
+    def _send(self):
+        data, self.queued = bytes(self.queued), bytearray()
+        FakeBridge.write(self, data)
+
+    def read(self, n):
+        self._send()
+        return super().read(n)
+
+    def flush(self):
+        self._send()
+
+    def close(self):
+        self.queued.clear()
+        self.is_open = False
+
+
+def _own_port(monkeypatch, bridge):
+    """SerialLink() opens `bridge` as if it were the real port; returns the
+    exit hooks it registers."""
+    import types
+    hooks = []
+    fake = types.SimpleNamespace(Serial=lambda port, baud, timeout=None: bridge)
+    monkeypatch.setattr(fpga, "_serial", lambda: fake)
+    monkeypatch.setattr(fpga.atexit, "register", hooks.append)
+    monkeypatch.setattr(fpga.atexit, "unregister",
+                        lambda f: hooks.remove(f) if f in hooks else None)
+    return hooks
+
+
+def test_tty_close_drops_posted_writes():
+    """The lab bug of 10 Dec 2026, reproduced: a script that posts the write
+    starting the engines and closes the port at once loses that write, so
+    CTRL reads 0 afterwards (it looked like the board had been reset)."""
+    bridge = TtyBridge()
+    link = fpga.SerialLink(ser=bridge)
+    link.reset()
+    fpga.pemu_board.Pemu(link).write(fpga.pemu_board.A_FLAG_SET, 0x81)
+    bridge.close()                    # what pyserial's close does
+    assert bridge.spi.core.flags == 0
+
+
+def test_link_left_open_still_delivers_at_exit(monkeypatch):
+    """`audio_shield board amp` and other scripts end without close(): the
+    exit hook must drain the posted writes before the port closes."""
+    bridge = TtyBridge()
+    hooks = _own_port(monkeypatch, bridge)
+
+    def script():                     # opens, writes, returns: no close()
+        link = fpga.SerialLink("/dev/cu.usbserial-TEST1")
+        link.reset()
+        fpga.pemu_board.Pemu(link).write(fpga.pemu_board.A_FLAG_SET, 0x81)
+
+    script()
+    assert len(hooks) == 1 and bridge.is_open     # the hook keeps the port alive
+    hooks[0]()                                    # Python exits
+    assert not bridge.is_open and bridge.spi.core.flags == 0x81
+
+
+def test_close_is_idempotent_and_drops_exit_hook(monkeypatch):
+    bridge = TtyBridge()
+    hooks = _own_port(monkeypatch, bridge)
+    with fpga.SerialLink("/dev/cu.usbserial-TEST1") as link:
+        fpga.pemu_board.Pemu(link).write(fpga.pemu_board.A_FLAG_SET, 0x04)
+    assert hooks == [] and not bridge.is_open and bridge.spi.core.flags == 0x04
+    link.close()                                  # again: nothing happens
+
+
+def test_exit_hook_warns_instead_of_raising(monkeypatch, capsys):
+    bridge = TtyBridge()
+    hooks = _own_port(monkeypatch, bridge)
+    link = fpga.SerialLink("/dev/cu.usbserial-TEST1")
+    link._pending = 3                             # replies that never come
+    hooks[0]()
+    assert "may not have reached the board" in capsys.readouterr().err
+    assert not bridge.is_open
+
+
+def test_portcheck_steps_on_the_model(monkeypatch):
+    """pemu.portcheck's three steps against TtyBridge: the raw close loses
+    its flag, the closed and exit steps keep theirs, the verdict is PASS."""
+    from pemu import portcheck
+    bridge = TtyBridge()
+    hooks = _own_port(monkeypatch, bridge)
+
+    def reopen(port, baud, timeout=None):
+        bridge.is_open = True
+        return bridge
+    monkeypatch.setattr(fpga, "_serial", lambda: __import__("types").SimpleNamespace(Serial=reopen))
+    seen = []
+    for mode in ("closed", "raw", "exit"):
+        portcheck.child(mode, "/dev/cu.usbserial-TEST1")
+        for h in list(hooks):                         # that process exits
+            h()
+        seen.append(bridge.spi.core.flags)
+    assert seen == [1, 1, 5]
+    passed, lines = portcheck.verdict(*seen, ram_ok=True)
+    assert passed and "lost" in lines[1]
+    passed, lines = portcheck.verdict(0, 0, 4, ram_ok=True)
+    assert not passed and "GONE" in lines[0]
 
 
 def test_cli_load(link, tmp_path):
@@ -463,8 +606,8 @@ def test_clock_query_and_warning(capsys):
     assert link.clock_hz() == 25_000_000
     rc, out = run(["check"], link)
     assert rc == 0
-    assert "PEMU clocked at 25.000 MHz" in out
-    assert out.strip().splitlines()[-1].startswith("PEMU found: chip ID 0x5045")
+    assert "Chronium clocked at 25.000 MHz" in out
+    assert out.strip().splitlines()[-1].startswith("Chronium found: chip ID 0x5045")
     err = capsys.readouterr().err
     assert "warning" in err and "0.50 times" in err and "57,600" in err
 

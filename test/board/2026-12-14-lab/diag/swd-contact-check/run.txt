@@ -1,0 +1,3 @@
+cd sw
+git checkout 6efed8170017b61dac15e4ca00ef594b2a3e4fc4
+python3 -m pemu.swd_rp2040 --no-mem --note OFF-RECORD contact check before row 10 (jumpers in the Pico H debug plug) --out <swd-contact-check>

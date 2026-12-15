@@ -1,0 +1,84 @@
+{
+ "name": "dmx",
+ "setting": "replay.pasm, 250 kbit/s DMX512 (break 100 us, MAB 12 us), 6 slots, pin 7",
+ "xdiv": 20,
+ "ts_ns": 100.0,
+ "trig": [
+  7,
+  0
+ ],
+ "model_edges": 32,
+ "model_s": 0.4,
+ "samples_needed": 5621,
+ "xiao": {
+  "complete": true,
+  "mode": "capture",
+  "mhz_asked": 200,
+  "sys_hz": 200000000,
+  "div": 20,
+  "trig_pin": 3,
+  "samples": 5630,
+  "trig_level": 0,
+  "words": 563,
+  "words_asked": 563
+ },
+ "source": "board (Basys 3) captured by XIAO RP2040",
+ "timing": {
+  "pairs": 32,
+  "edges_pin7": [
+   32,
+   32
+  ],
+  "ppm": -78.60254338509787,
+  "offset_ns": -75.77021710108966,
+  "resid_max_ns": 75.77021710108966,
+  "resid_rms_ns": 15.387720053372732,
+  "raw_max_ns": 100.0,
+  "ts_ns": 100.0,
+  "within_1_sample": 32,
+  "span_us": 412.0
+ },
+ "pad_samples": 64,
+ "decoders": [
+  {
+   "name": "dmx",
+   "ok": true,
+   "got": [
+    "BREAK",
+    "STARTCODE 0",
+    "CHANNEL 1: 17",
+    "CHANNEL 2: 128",
+    "CHANNEL 3: 255",
+    "CHANNEL 4: 1",
+    "CHANNEL 5: 85",
+    "CHANNEL 6: 126"
+   ],
+   "want": [
+    "BREAK",
+    "STARTCODE 0",
+    "CHANNEL 1: 17",
+    "CHANNEL 2: 128",
+    "CHANNEL 3: 255",
+    "CHANNEL 4: 1",
+    "CHANNEL 5: 85",
+    "CHANNEL 6: 126"
+   ],
+   "problems": [
+    [
+     424,
+     "uart",
+     "rx-warning",
+     "Frame error"
+    ],
+    [
+     464,
+     "uart",
+     "rx-warning",
+     "Frame error"
+    ]
+   ],
+   "n_problems": 2
+  }
+ ],
+ "samples": 5694
+}

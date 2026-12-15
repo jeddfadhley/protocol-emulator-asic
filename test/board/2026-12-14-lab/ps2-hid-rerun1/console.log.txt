@@ -1,0 +1,15 @@
+loading: openFPGALoader -b basys3 pemu_basys3_ps2.bit
+bitstream: basys-ps2-bridge variant (NOT the lock bitstream), SHA-256 431393a4105ee15507a35f57a1baa95f9ab8856981b759f666566bde92975e46
+peer: Digilent Basys 3 PIC24 USB-HID bridge, factory firmware; keyboard: lab USB keyboard (make/model to be added from the owner)
+Type 'chronium' on the USB keyboard now (15 s), then press Enter here
+received 27 frames, 0 with a parity/framing error: 21 F0 21 33 F0 33 2D F0 2D 44 F0 44 31 F0 31 44 F0 44 43 F0 43 3C F0 3C 3A F0 3A
+make codes 21 33 2D 44 31 44 43 3C 3A; NOT as expected
+  set LEDs 0xED: line ACK, replies  (want FA): FAIL
+  LED byte 0x04 (Caps Lock on): line ACK, replies FE (want FA): FAIL
+Is the keyboard's Caps Lock LED on now? [y/n] owner: Caps Lock LED on
+  set LEDs 0xED: line ACK, replies FA (want FA): ok
+  LED byte 0x00 (all off): line ACK, replies FA (want FA): ok
+  echo 0xEE: line ACK, replies EE (want EE): ok
+  reset 0xFF: line ACK, replies FA AA (want FA AA): ok
+NO-GO: scan codes, Caps Lock LED, echo and reset through the Basys 3's PS/2 bridge
+witness: test/board/2026-12-14-lab/ps2-hid-rerun1 (FAIL); re-check: python3 tools/check_witness.py test/board/2026-12-14-lab/ps2-hid-rerun1

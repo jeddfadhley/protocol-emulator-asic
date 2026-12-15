@@ -11,7 +11,7 @@ Strict and raw are both 19 of 19. Blind coverage of the 68 is now
 ir_irmp has no blind attempt). The prediction was 16 to 19 raw passes,
 most likely 17 or 18. The result is at the top of that range.
 
-**Still open:** ROUND3.md also names private replays of judges (2) and
+**Update: done.** The private replays named below ran on 2026-12-10: 28 agree, 0 differ ([REPLAYS-RESULTS.md](REPLAYS-RESULTS.md)). **Still open (as first published):** ROUND3.md also names private replays of judges (2) and
 (3) in an Ubuntu 24.04 container. They need the Mac's docker and have not
 run yet. Until they do, the counts stand on the stand-in and the public
 sigrok-cli replay on GitHub, which gave the same decoder output on all 68
@@ -145,10 +145,14 @@ Transcripts and logs: local home paths replaced with `~`, the temp folder
 with `<tmp>`, the account name with `user`, family names with `<name>`
 ([scrub_round3.py](scrub_round3.py)). One opaque thinking signature in
 `transcripts-round3/i2c.jsonl` (line 91) was removed because a random
-substring matched the word list. The attempts themselves (`stranger/<decoder>/`)
-are byte-identical to the sandbox copies.
+substring matched the word list. The attempts themselves (`stranger/<decoder>/`) were
+not scrubbed: each folder has one commit, `e1db2dac`, pushed at 11:02 UTC on 9 Dec, before the
+drand round 34676212 that seeded the judge (16:00 UTC), and none has changed since. The sandboxes
+themselves are not published, so that the commit equals the sandbox copy cannot be checked from
+the repository.
 
 ## Still to do
 
 1. The private container replays of judges (2) and (3) (ROUND3.md,
-   "Judges"). They need the Mac's docker.
+   "Judges"). They need the Mac's docker. Done on 2026-12-10: 28 agree, 0 differ
+   ([REPLAYS-RESULTS.md](REPLAYS-RESULTS.md)).

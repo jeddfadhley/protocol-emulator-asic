@@ -1,0 +1,14 @@
+bitstream.file: pemu_basys3_ps2.bit
+bitstream.is_known_variant_build: True
+bitstream.sha256: 431393a4105ee15507a35f57a1baa95f9ab8856981b759f666566bde92975e46
+bitstream.variant: basys-ps2-bridge variant (NOT the lock bitstream)
+board.chip_id: 0x5045
+board.clock_hz: 50000000
+board.name: Digilent Basys 3
+board.port: usbserial
+board.version: 5
+date: 2026-12-14
+host.platform: macOS-14.5-arm64-arm-64bit
+host.python: 3.12.9
+host_tool_commit: c5373613d7399f1ba366e6fb244c5156598e41be
+probe: none: the Basys 3's own USB HID host (PS2Clk C17, PS2Data B17); JA3/JA4 monitor the lines

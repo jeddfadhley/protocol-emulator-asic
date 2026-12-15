@@ -1,0 +1,162 @@
+dac: glclaim dac typ w0000: 0 pin changes
+dac: glclaim dac typ wFFFF: 1 pin changes
+dac: glclaim dac typ w5555: 639 pin changes
+dac: glclaim dac typ wAAAA: 640 pin changes
+dac: glclaim dac typ rand1: 324 pin changes
+dac: glclaim dac typ rand2: 323 pin changes
+dac: glclaim dac typ rand3: 319 pin changes
+dac: glclaim dac typ rand4: 333 pin changes
+dac: TESTS=1 PASS=1 FAIL=0 SKIP=0
+dshot: glclaim dshot typ w0000: 64 pin changes
+dshot: glclaim dshot typ wFFFF: 64 pin changes
+dshot: glclaim dshot typ w5555: 64 pin changes
+dshot: glclaim dshot typ wAAAA: 64 pin changes
+dshot: glclaim dshot typ rand1: 64 pin changes
+dshot: glclaim dshot typ rand2: 64 pin changes
+dshot: glclaim dshot typ rand3: 64 pin changes
+dshot: glclaim dshot typ rand4: 64 pin changes
+dshot: TESTS=1 PASS=1 FAIL=0 SKIP=0
+i2s: glclaim i2s typ w0000: 798 pin changes
+i2s: glclaim i2s typ wFFFF: 799 pin changes
+i2s: glclaim i2s typ w5555: 1181 pin changes
+i2s: glclaim i2s typ wAAAA: 1182 pin changes
+i2s: glclaim i2s typ rand1: 993 pin changes
+i2s: glclaim i2s typ rand2: 990 pin changes
+i2s: glclaim i2s typ rand3: 996 pin changes
+i2s: glclaim i2s typ rand4: 991 pin changes
+i2s: TESTS=1 PASS=1 FAIL=0 SKIP=0
+irda_tx: glclaim irda_tx typ w0000: 108 pin changes
+irda_tx: glclaim irda_tx typ wFFFF: 12 pin changes
+irda_tx: glclaim irda_tx typ w5555: 60 pin changes
+irda_tx: glclaim irda_tx typ wAAAA: 60 pin changes
+irda_tx: glclaim irda_tx typ rand1: 54 pin changes
+irda_tx: glclaim irda_tx typ rand2: 56 pin changes
+irda_tx: glclaim irda_tx typ rand3: 72 pin changes
+irda_tx: glclaim irda_tx typ rand4: 60 pin changes
+irda_tx: TESTS=1 PASS=1 FAIL=0 SKIP=0
+irda_tx_min: glclaim irda_tx_min typ w0000: 108 pin changes
+irda_tx_min: glclaim irda_tx_min typ wFFFF: 12 pin changes
+irda_tx_min: glclaim irda_tx_min typ w5555: 60 pin changes
+irda_tx_min: glclaim irda_tx_min typ wAAAA: 60 pin changes
+irda_tx_min: glclaim irda_tx_min typ rand1: 54 pin changes
+irda_tx_min: glclaim irda_tx_min typ rand2: 56 pin changes
+irda_tx_min: glclaim irda_tx_min typ rand3: 72 pin changes
+irda_tx_min: glclaim irda_tx_min typ rand4: 60 pin changes
+irda_tx_min: TESTS=1 PASS=1 FAIL=0 SKIP=0
+pdm_mic: glclaim pdm_mic typ w0000: 121 pin changes
+pdm_mic: glclaim pdm_mic typ wFFFF: 121 pin changes
+pdm_mic: glclaim pdm_mic typ w5555: 121 pin changes
+pdm_mic: glclaim pdm_mic typ wAAAA: 121 pin changes
+pdm_mic: glclaim pdm_mic typ rand1: 121 pin changes
+pdm_mic: glclaim pdm_mic typ rand2: 121 pin changes
+pdm_mic: glclaim pdm_mic typ rand3: 121 pin changes
+pdm_mic: glclaim pdm_mic typ rand4: 121 pin changes
+pdm_mic: TESTS=1 PASS=1 FAIL=0 SKIP=0
+prbs_tx: glclaim prbs_tx typ w0000: 40 pin changes
+prbs_tx: glclaim prbs_tx typ wFFFF: 37 pin changes
+prbs_tx: glclaim prbs_tx typ w5555: 47 pin changes
+prbs_tx: glclaim prbs_tx typ wAAAA: 38 pin changes
+prbs_tx: glclaim prbs_tx typ rand1: 42 pin changes
+prbs_tx: glclaim prbs_tx typ rand2: 39 pin changes
+prbs_tx: glclaim prbs_tx typ rand3: 42 pin changes
+prbs_tx: glclaim prbs_tx typ rand4: 38 pin changes
+prbs_tx: TESTS=1 PASS=1 FAIL=0 SKIP=0
+reflex: glclaim reflex typ w0000: 53 pin changes
+reflex: glclaim reflex typ wFFFF: 53 pin changes
+reflex: glclaim reflex typ w5555: 53 pin changes
+reflex: glclaim reflex typ wAAAA: 53 pin changes
+reflex: glclaim reflex typ rand1: 53 pin changes
+reflex: glclaim reflex typ rand2: 53 pin changes
+reflex: glclaim reflex typ rand3: 53 pin changes
+reflex: glclaim reflex typ rand4: 53 pin changes
+reflex: TESTS=1 PASS=1 FAIL=0 SKIP=0
+sd_cmd: glclaim sd_cmd typ w0000: 195 pin changes
+sd_cmd: glclaim sd_cmd typ wFFFF: 201 pin changes
+sd_cmd: glclaim sd_cmd typ w5555: 275 pin changes
+sd_cmd: glclaim sd_cmd typ wAAAA: 277 pin changes
+sd_cmd: glclaim sd_cmd typ rand1: 247 pin changes
+sd_cmd: glclaim sd_cmd typ rand2: 239 pin changes
+sd_cmd: glclaim sd_cmd typ rand3: 245 pin changes
+sd_cmd: glclaim sd_cmd typ rand4: 237 pin changes
+sd_cmd: TESTS=1 PASS=1 FAIL=0 SKIP=0
+spi_fast: glclaim spi_fast typ w0000: 1024 pin changes
+spi_fast: glclaim spi_fast typ wFFFF: 1025 pin changes
+spi_fast: glclaim spi_fast typ w5555: 1535 pin changes
+spi_fast: glclaim spi_fast typ wAAAA: 1536 pin changes
+spi_fast: glclaim spi_fast typ rand1: 1289 pin changes
+spi_fast: glclaim spi_fast typ rand2: 1281 pin changes
+spi_fast: glclaim spi_fast typ rand3: 1278 pin changes
+spi_fast: glclaim spi_fast typ rand4: 1284 pin changes
+spi_fast: TESTS=1 PASS=1 FAIL=0 SKIP=0
+spi_master: glclaim spi_master typ w0000: 65 pin changes
+spi_master: glclaim spi_master typ wFFFF: 66 pin changes
+spi_master: glclaim spi_master typ w5555: 97 pin changes
+spi_master: glclaim spi_master typ wAAAA: 98 pin changes
+spi_master: glclaim spi_master typ rand1: 83 pin changes
+spi_master: glclaim spi_master typ rand2: 81 pin changes
+spi_master: glclaim spi_master typ rand3: 86 pin changes
+spi_master: glclaim spi_master typ rand4: 79 pin changes
+spi_master: TESTS=1 PASS=1 FAIL=0 SKIP=0
+uart_tx: glclaim uart_tx typ w0000: 17 pin changes
+uart_tx: glclaim uart_tx typ wFFFF: 17 pin changes
+uart_tx: glclaim uart_tx typ w5555: 81 pin changes
+uart_tx: glclaim uart_tx typ wAAAA: 65 pin changes
+uart_tx: glclaim uart_tx typ rand1: 43 pin changes
+uart_tx: glclaim uart_tx typ rand2: 43 pin changes
+uart_tx: glclaim uart_tx typ rand3: 47 pin changes
+uart_tx: glclaim uart_tx typ rand4: 37 pin changes
+uart_tx: TESTS=1 PASS=1 FAIL=0 SKIP=0
+uart_tx_min: glclaim uart_tx_min typ w0000: 17 pin changes
+uart_tx_min: glclaim uart_tx_min typ wFFFF: 17 pin changes
+uart_tx_min: glclaim uart_tx_min typ w5555: 81 pin changes
+uart_tx_min: glclaim uart_tx_min typ wAAAA: 65 pin changes
+uart_tx_min: glclaim uart_tx_min typ rand1: 43 pin changes
+uart_tx_min: glclaim uart_tx_min typ rand2: 43 pin changes
+uart_tx_min: glclaim uart_tx_min typ rand3: 47 pin changes
+uart_tx_min: glclaim uart_tx_min typ rand4: 37 pin changes
+uart_tx_min: TESTS=1 PASS=1 FAIL=0 SKIP=0
+vga_pixels: glclaim vga_pixels typ w0000: 39 pin changes
+vga_pixels: glclaim vga_pixels typ wFFFF: 86 pin changes
+vga_pixels: glclaim vga_pixels typ w5555: 535 pin changes
+vga_pixels: glclaim vga_pixels typ wAAAA: 512 pin changes
+vga_pixels: glclaim vga_pixels typ rand1: 296 pin changes
+vga_pixels: glclaim vga_pixels typ rand2: 325 pin changes
+vga_pixels: glclaim vga_pixels typ rand3: 327 pin changes
+vga_pixels: glclaim vga_pixels typ rand4: 251 pin changes
+vga_pixels: TESTS=1 PASS=1 FAIL=0 SKIP=0
+vga_plasma: glclaim vga_plasma typ w0000: 19 pin changes
+vga_plasma: glclaim vga_plasma typ wFFFF: 40 pin changes
+vga_plasma: glclaim vga_plasma typ w5555: 909 pin changes
+vga_plasma: glclaim vga_plasma typ wAAAA: 902 pin changes
+vga_plasma: glclaim vga_plasma typ rand1: 782 pin changes
+vga_plasma: glclaim vga_plasma typ rand2: 909 pin changes
+vga_plasma: glclaim vga_plasma typ rand3: 923 pin changes
+vga_plasma: glclaim vga_plasma typ rand4: 912 pin changes
+vga_plasma: TESTS=1 PASS=1 FAIL=0 SKIP=0
+vga_sync: glclaim vga_sync typ w0000: 128 pin changes
+vga_sync: glclaim vga_sync typ wFFFF: 251 pin changes
+vga_sync: glclaim vga_sync typ w5555: 220 pin changes
+vga_sync: glclaim vga_sync typ wAAAA: 129 pin changes
+vga_sync: glclaim vga_sync typ rand1: 305 pin changes
+vga_sync: glclaim vga_sync typ rand2: 375 pin changes
+vga_sync: glclaim vga_sync typ rand3: 337 pin changes
+vga_sync: glclaim vga_sync typ rand4: 319 pin changes
+vga_sync: TESTS=1 PASS=1 FAIL=0 SKIP=0
+ws2812: glclaim ws2812 typ w0000: 160 pin changes
+ws2812: glclaim ws2812 typ wFFFF: 160 pin changes
+ws2812: glclaim ws2812 typ w5555: 160 pin changes
+ws2812: glclaim ws2812 typ wAAAA: 160 pin changes
+ws2812: glclaim ws2812 typ rand1: 160 pin changes
+ws2812: glclaim ws2812 typ rand2: 160 pin changes
+ws2812: glclaim ws2812 typ rand3: 160 pin changes
+ws2812: glclaim ws2812 typ rand4: 160 pin changes
+ws2812: TESTS=1 PASS=1 FAIL=0 SKIP=0
+uart_tx_branchy: glclaim uart_tx_branchy typ w0000: 17 pin changes
+uart_tx_branchy: glclaim uart_tx_branchy typ wFFFF: 17 pin changes
+uart_tx_branchy: glclaim uart_tx_branchy typ w5555: 81 pin changes
+uart_tx_branchy: glclaim uart_tx_branchy typ wAAAA: 65 pin changes
+uart_tx_branchy: glclaim uart_tx_branchy typ rand1: 43 pin changes
+uart_tx_branchy: glclaim uart_tx_branchy typ rand2: 43 pin changes
+uart_tx_branchy: glclaim uart_tx_branchy typ rand3: 47 pin changes
+uart_tx_branchy: glclaim uart_tx_branchy typ rand4: 37 pin changes
+uart_tx_branchy: TESTS=1 PASS=1 FAIL=0 SKIP=0

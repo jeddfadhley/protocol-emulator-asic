@@ -5,7 +5,7 @@
 - Put the same Chronium design on an FPGA board and talk to it from any computer over USB.
 - Three steps: get the bitstream (CI builds it), load it, run `python3 -m pemu.fpga check`.
 - The host tool, the bitstream and the source use the code name PEMU, so their output reads "PEMU".
-- Reference board: Digilent Basys 3. The design builds for it in CI. On a board it has had one timing run (reflex band and DMX-to-WS2812 bridge, [board-probe.md](board-probe.md)) and ten protocol captures decoded by `sigrok-cli` ([board-capture-2026-12-09/](https://github.com/jeddfadhley/protocol-emulator-asic/tree/4777d9f1/docs/board-capture-2026-12-09)); no lockstep result on the board is recorded yet. ULX3S and Tang Nano 20K builds are untried on boards.
+- Reference board: Digilent Basys 3. The design builds for it in CI. On a board it has 13 witness folders, 10 from 9 Dec 2026 and three from 10 Dec ([test/board](../test/board/README.md); 4 record a FAIL): self-tests, edge timing of the reflex and the DMX-to-WS2812 bridge ([board-probe.md](board-probe.md)), ten protocol captures decoded by `sigrok-cli`, and a lockstep check of 240 ticks against the model (engines 0 and 1 only, [suite](../test/board/2026-12-09-suite/README.md)). ULX3S and Tang Nano 20K builds are untried on boards.
 
 ![Run Chronium on an FPGA in three steps: get the bitstream, load it onto the board, talk to Chronium from Python](figures/v5-fpga-steps.svg)
 
@@ -24,8 +24,8 @@ with Python 3.
 ```
 
 The reference board is the **Digilent Basys 3**, the one board the design
-has run on (one timing run and ten protocol captures, 9 Dec 2026:
-[board-probe.md](board-probe.md)). Two more boards are built automatically with open-source
+has run on (13 witness folders, 10 of 9 Dec 2026 and three of 10 Dec:
+[test/board](../test/board/README.md)). Two more boards are built automatically with open-source
 tools but have not been tried on real hardware yet (see
 [section 2](#2-supported-boards)), and section 1 shows how to put Chronium on
 any other board.
@@ -43,7 +43,7 @@ one short Verilog file (about 50 lines) plus that board's pin list.
 
 | Need | How much | Notes |
 |------|----------|-------|
-| Logic | about 5,500 LUT6 (Xilinx 7-series) or 8,400-9,800 LUT4 (Lattice ECP5, Gowin, iCE40) | plus about 1,300-1,700 flip-flops; no block RAM or DSP. Chronium's memories become LUT RAM (`-DPEMU_LUTRAM`). |
+| Logic | about 5,500 LUT6 (Xilinx 7-series) or 8,400-9,800 LUT4 (Lattice ECP5, Gowin, iCE40) | plus flip-flops: about 1,300-1,700 in earlier builds, not re-measured for the current RTL. Despite its name, `-DPEMU_LUTRAM` gives Chronium's memories a registered read, which infers block RAM (`src/pe_sram.v`). No build log in this repository records the current block RAM or DSP count. |
 | Speed | 50 MHz | See "The clock" below. |
 | A serial link to the computer | 2 pins | most boards have a USB-serial chip on board; otherwise any 3.3 V USB-serial adapter on two header pins |
 | Chronium's pins | 20 pins | 8 bidirectional, 7 outputs, 5 inputs (table below) |
@@ -53,7 +53,7 @@ Measured (open-source tools; the Fmax figures are nextpnr's estimates):
 
 | FPGA | Logic used | Fmax estimate | Fits? |
 |------|-----------|---------------|-------|
-| Xilinx Artix-7 xc7a35t (Basys 3) | ~5,500 LUT6, ~1,300 FF | ~64 MHz | yes, 50 MHz |
+| Xilinx Artix-7 xc7a35t (Basys 3) | ~5,500 LUT6; flip-flops not re-measured; memories in block RAM | ~64 MHz | yes, 50 MHz |
 | Lattice ECP5 LFE5U-85F, speed -6 (ULX3S) | 8,376 LUT4, 1,309 FF | 33 MHz (41 MHz on speed -8) | yes, at 25 MHz |
 | Gowin GW2AR-18 (Tang Nano 20K) | 9,745 LUT4, 1,718 FF | about 48.5 MHz | yes, at 27 MHz (misses 50.14 MHz) |
 | Lattice iCE40 UP5K / HX8K | ~8,200 LUT4 | | no: UP5K has 5,280 LUTs; HX8K (7,680) is too tight |
@@ -170,7 +170,7 @@ Then:
 
 | Board | FPGA | Clock for Chronium | Status | Build |
 |-------|------|----------------|--------|-------|
-| **Digilent Basys 3** (reference) | Artix-7 xc7a35t | 50 MHz | builds in CI; timed on a board once and ten protocol captures decoded ([board-probe.md](board-probe.md)); no lockstep result on the board recorded yet | `fpga/basys3`: open-source (openXC7) in CI, or Vivado |
+| **Digilent Basys 3** (reference) | Artix-7 xc7a35t | 50 MHz | builds in CI; 13 witness folders on a board, 4 record a FAIL ([test/board](../test/board/README.md)): timing, ten protocol captures decoded, a 240-tick lockstep check of engines 0 and 1 | `fpga/basys3`: open-source (openXC7) in CI, or Vivado |
 | Radiona **ULX3S** (12F/25F/45F/85F) | Lattice ECP5 | 25 MHz (half speed: the ECP5 reaches about 33 MHz) | builds and meets timing with the open-source tools (CI workflow `fpga-ports`); **not yet tested on hardware** | `fpga/ulx3s`: Yosys + nextpnr-ecp5 |
 | Sipeed **Tang Nano 20K** | Gowin GW2AR-18 | 27 MHz, straight from the board's oscillator (`make NO_PLL=1`): the design is too slow for the 50.14 MHz PLL clock (27 MHz × 13 / 7); nextpnr estimates about 48.5 MHz | the 27 MHz build meets timing with the open-source tools (CI workflow `fpga-ports`); the 50.14 MHz build (`make`) fails timing and is not built in CI; **not yet tested on hardware** | `fpga/tangnano20k`: Yosys + nextpnr-himbaechel + Apicula |
 
@@ -333,19 +333,19 @@ cd path/to/repository/sw
 python3 -m pemu.fpga check
 ```
 
-You should see `PEMU found: chip ID 0x5045, version 5` (an older bitstream
+You should see `Chronium found: chip ID 0x5045, version 5` (an older bitstream
 shows a lower version). Then run the self-test:
 
 ```bash
 python3 -m pemu.fpga selftest
 ```
 
-It prints `PEMU self-test PASSED`: engine 0 sends serial (UART) data,
+It prints `Chronium self-test PASSED`: engine 0 sends serial (UART) data,
 engine 1 receives it through an internal loopback, and the bytes
 come back intact. No wiring is needed.
 
 On a board whose Chronium clock is not 50 MHz, `check` also prints the clock
-(`FPGA bridge: PEMU clocked at 25.000 MHz`) and every command starts with a
+(`FPGA bridge: Chronium clocked at 25.000 MHz`) and every command starts with a
 warning saying which protocols are off speed.
 
 The pin names in the rest of this section (JA, JB, JC) are the Basys 3's.
@@ -369,15 +369,15 @@ You should see something like this (from the Python model of the chip:
 the board has not run it yet, so the times and bit counts will differ):
 
 ```
-PEMU on the FPGA: the no-wiring checks (nothing needs to be plugged in)
-  PASS  chip ID                       0.0 s  PEMU found: chip ID 0x5045, version 5
-  PASS  UART self-test                0.2 s  PEMU self-test PASSED
-  PASS  lockstep with the model       4.5 s  PEMU lockstep PASSED: 240 ticks, every register equal to the model
-  PASS  record/replay self-test       0.5 s  PEMU record/replay self-test PASSED (24 edges, every interval exact)
-  PASS  timing X-ray of uart_rx       1.6 s  PEMU uart_rx at CLKDIV 9 (625,000 baud): 8 shots, 95 cells of the glit
+Chronium on the FPGA: the no-wiring checks (nothing needs to be plugged in)
+  PASS  chip ID                       0.0 s  Chronium found: chip ID 0x5045, version 5
+  PASS  UART self-test                0.2 s  Chronium self-test PASSED
+  PASS  lockstep with the model       4.5 s  Chronium lockstep PASSED: 240 ticks, every register equal to the model
+  PASS  record/replay self-test       0.5 s  Chronium record/replay self-test PASSED (24 edges, every interval exact)
+  PASS  timing X-ray of uart_rx       1.6 s  Chronium uart_rx at CLKDIV 9 (625,000 baud): 8 shots, 95 cells of the glit
   PASS  BERT, on-chip loopback        4.0 s  BERT PASSED: 100,032 bits, 0 errors, BER < 3e-05
   PASS  What is this wire? (demo)     3.7 s  wire demo PASSED: sent uart, found UART, decoded live by uart_rx
-ALL 7 PASSED: the board and PEMU work.
+ALL 7 PASSED: the board and Chronium work.
 ```
 
 | Check | What it shows |
@@ -413,7 +413,7 @@ Ethernet commands:
 | Command | What it does |
 |---------|--------------|
 | `python3 -m pemu.fpga usb-selftest` | engine 0 sends USB low-speed packets from the packet RAM, engine 1 records and decodes them, inside the chip; no wiring needed |
-| `python3 -m pemu.fpga usb-device` | Chronium becomes a USB low-speed device on **JA9** (D-) and **JA10** (D+) that a PC enumerates; this computer supplies the descriptors. Wiring, the D+ pull-up change and limits: [usb-device.md](usb-device.md). Not yet tried on a board |
+| `python3 -m pemu.fpga usb-device` | Chronium becomes a USB low-speed device on **JA9** (D-) and **JA10** (D+) that a PC enumerates; this computer supplies the descriptors. Wiring, the D+ pull-up change and limits: [usb-device.md](usb-device.md). Not yet tried on a board. The keyboard variant, `usb-keyboard`, typed to a Mac on 10 Dec 2026 ([records](../test/board/2026-12-10-usb-keyboard-mac-session/README.md)) |
 | `python3 -m pemu.fpga eth-selftest` | sends a 10BASE-T frame from engine 0 to engine 1 inside the chip; no wiring needed |
 | `python3 -m pemu.fpga lockstep` | runs random programs (and directed ones for skip, wake and add) on the board and on the Python model, one tick at a time, and compares every engine register, the pins and the flags after each tick. About 5 minutes; `--seed N` for other programs |
 | `python3 -m pemu.fpga eth-send "hello"` | broadcasts a UDP packet (port 7777, from 192.168.7.2). Add `--count 10` to send several, one per second. Watch them arrive in Wireshark on the laptop. |
@@ -425,7 +425,7 @@ Ethernet commands:
 |---------|--------------|
 | `python3 -m pemu.fpga vga` | a 640×480 picture on the Basys 3's **VGA port** (other boards: a TinyVGA Pmod on Chronium pins 0-7): plug in any monitor. With no text it shows the Chronium emu. Give your own text: `vga "HI" "THERE"` (one big word of up to 5 letters, then up to two lines of 10), or `vga --emu "HI" "MUM"` to keep the emu (up to 3 lines of 5) |
 | `python3 -m pemu.fpga music` | Chronium plays Ode to Joy on a speaker on **Pmod JA10** (Chronium pin 7). The whole tune is in the packet RAM, and the PC does nothing once it starts. `--bpm 90` plays it slower |
-| `python3 -m pemu.fpga music --song gut-genug` | the same music box with *Gut Genug*, an original composition of mine. One voice can't play a chord, so it plays its melody (the packet RAM holds 127 notes: its melody interleaved with its chords would need 256) |
+| `python3 -m pemu.fpga music --song gut-genug` | the same music box with *Gut Genug*, an original composition by the project owner. One voice can't play a chord, so it plays its melody (the packet RAM holds 127 notes: its melody interleaved with its chords would need 256) |
 | `python3 -m pemu.fpga music --song gut-genug --voices 2` | two voices, sent by the PC: the melody on **JA10** (pin 7), the bass on **JA9** (pin 6), one steady note each (`--arp` instead plays the rest of each chord on JA9 as a fast arpeggio, 20 ms a note). Also `--song smooth-grooves` (mine too). Wire both pins to the speaker as below |
 | `python3 -m pemu.fpga dac --song smooth-grooves` | the **sound card**: the PC mixes every note of the song (or of any `.mid` file: `--song my.mid`), turns the mix into a 1-bit sigma-delta stream and sends it; `dac.pasm` puts one bit on **JA10** every 1.28 µs (781,250 a second). The stream needs 97,656 bytes a second, 97.7% of the 1 Mbaud link: the PC keeps the line busy and works out from the byte count how full Chronium's ring buffer (the whole 1,024-word packet RAM on v5) is, checking it now and then. Needs the RC filter below. Worked out and tested on the model with a simulated bridge; not yet run on the board |
 | `python3 -m pemu.fpga midi` | a MIDI synthesizer: play a MIDI keyboard into **Pmod JC3** (Chronium pin 11) and Chronium plays the notes on the speaker, over the whole piano. Hold several keys for a chiptune chord (the notes take turns, 25 ms each; `--arp-ms 40` slows them). Ctrl-C stops it |
@@ -753,14 +753,14 @@ resistors shrink the signal to about 0.6 V, which is marginal.
          │                  │
       [ 49.9 Ω ]          100 nF
          │                  │
-  RD- ───┴──────────────────┼─[ 470 Ω ]──────── JXADC7  (XA1_N, FPGA pin K3)
-                            │
-                           GND
+  RD- ───┴──────────────────┼─[ 470 Ω ]──┬───── JXADC7  (XA1_N, FPGA pin K3)
+                            │              │
+                           GND          [ 4.7 kΩ ]
+                                           │
+                                     JXADC12 (3.3 V)
 
-  bias point:  JXADC6 (3.3 V) ──[ 2.2 kΩ ]──┬──[ 1.5 kΩ ]── JXADC5 (GND)
+  bias point:  JXADC6 (3.3 V) ──[ 2.2 kΩ ]──┬──[ 1.0 kΩ ]── JXADC5 (GND)
                                              └── bias point
-
-  idle offset: 2.2 kΩ from RD- to JXADC12 (3.3 V)
 ```
 
 What each part does:
@@ -769,12 +769,21 @@ What each part does:
   internal termination cannot be used in this bank (it runs at 3.3 V).
 - **The bias point** sets the middle voltage of the pair to about 1.3 V,
   where the FPGA's differential receiver works (the transformer's output
-  floats otherwise). The 2.2 kΩ / 1.5 kΩ divider makes the voltage; the
-  100 nF capacitor keeps it steady.
-- **The idle offset** (2.2 kΩ from RD- to 3.3 V) holds RD- about 45 mV
-  above RD+ when nothing is being sent. The FPGA's differential receiver has
-  no hysteresis, so without it the idle line would read as random noise. A
-  real signal is tens of times bigger and overrides it.
+  floats otherwise). The 2.2 kΩ / 1.0 kΩ divider makes the voltage; the
+  100 nF capacitor keeps it steady. The divider's lower resistor is 1.0 kΩ,
+  not 1.5 kΩ, because the idle-offset current below also flows into this
+  point; with 1.5 kΩ the bias would rise to about 1.6 V.
+- **The idle offset** (4.7 kΩ from JXADC7, on the FPGA side of the 470 Ω,
+  to 3.3 V) sends about 0.4 mA through that 470 Ω, so the FPGA's N input
+  sits about 180 mV above its P input when nothing is being sent. The
+  offset must be on the FPGA side: the MagJack's receive winding joins RD+
+  and RD- at DC (about 1 Ω), so a resistor on RD- itself would leave only
+  about 1 mV across the pair. The FPGA's differential receiver has no
+  hysteresis, so without the offset the idle line would read as random
+  noise. A real signal is several times bigger and overrides it.
+- **Polarity matters.** The receive program has no automatic polarity
+  correction. If nothing is received, swap RD+ and RD- (the laptop's
+  adapter corrects its own side, so only this pair matters).
 - **470 Ω in series** with each wire protects the FPGA pins. The inputs draw
   almost no current, so these do not reduce the signal.
 

@@ -7,8 +7,13 @@ tables and older results are in
 
 Unless a row says otherwise, "CI run" means GitHub Actions run
 [48342849103](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849103)
-(`test.yaml` on the lock commit `05ab685`). This tree has the same `src/`,
-`formal/` and `sw/pemu/model.py` as that commit.
+(`test.yaml` on the lock commit `05ab685`). This tree has the same `src/`
+and `sw/pemu/model.py` as that commit. `formal/` differs in 11 files: it
+adds the ISA conformance proof (`isa.sh`, `isa_spec.v`, `isa_check.v`) and
+the layout read-back (`layout_eq.py`, `layout_eq_fetch.sh`), retimes the
+WS2812 spec to the fixed firmware (`prog/ws2812_spec.v`, `prog/sanity.sh`),
+and edits `ni_run.sh`, `ni_timing.v`, `deep/README.md` and
+`deep/terminal.sh` (`git diff --stat 05ab6850 -- formal/`).
 
 ![Formal methods, constrained random testing and AI-assisted checks, all resting on the layout checks](figures/v5-verification-layers.svg)
 
@@ -16,33 +21,108 @@ Unless a row says otherwise, "CI run" means GitHub Actions run
 
 | Method | What it proves | What it does not cover | Evidence |
 |---|---|---|---|
-| **Model-vs-RTL lockstep** | The RTL core equals the Python reference model ([sw/pemu/model.py](../sw/pemu/model.py)) on every clock. The check compares pins, output enables, flags, every engine register, FIFO levels, the MAC, the line decoders and the packet RAM. The test drives random programs over the whole encoding, random configuration, random input pins and random host traffic. 34 named coverage items and all 7 opcodes must each be hit, or the test fails ([test/test_cosim.py](../test/test_cosim.py)). | The SPI host interface: the core bench drives the register bus directly. The test is only as good as the model, and the model was written from the same spec. A bug in both would pass. | [test/test_cosim.py](../test/test_cosim.py). CI: 150 seeds x 3,000 clocks, 37/37 core tests ([test.yaml](../.github/workflows/test.yaml)). `lockstep-long` run [48377560550](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48377560550) on the lock commit `05ab685`: 20 shards x 50 seeds x 20,000 clocks = 20,000,000 random clocks, all shards pass ([lockstep-long.yaml](../.github/workflows/lockstep-long.yaml)). |
+| **Model-vs-RTL lockstep** | The RTL core equals the Python reference model ([sw/pemu/model.py](../sw/pemu/model.py)) on every clock of every random run (20 million random clocks in the long run). The check compares pins, output enables, flags, every engine register, FIFO levels, the MAC, the line decoders and the packet RAM. The test drives random programs over the whole encoding, random configuration, random input pins and random host traffic. 34 named coverage items and all 7 opcodes must each be hit, or the test fails ([test/test_cosim.py](../test/test_cosim.py)). | The SPI host interface: the core bench drives the register bus directly. The test is only as good as the model, and the model was written from the same spec. A bug in both would pass. | [test/test_cosim.py](../test/test_cosim.py). CI: 150 seeds x 3,000 clocks, 37/37 core tests ([test.yaml](../.github/workflows/test.yaml)). `lockstep-long` run [48377560550](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48377560550) on the lock commit `05ab685`: 20 shards x 50 seeds x 20,000 clocks = 20,000,000 random clocks, all shards pass ([lockstep-long.yaml](../.github/workflows/lockstep-long.yaml)). |
 | **cocotb directed and scenario tests (chip level)** | Real firmware runs on the whole chip, driven through the real SPI pins, against device models written separately from the chip. The tests decode content, check CRCs and time bits to the clock. 148 protocol scenarios ([sw/pemu/scenarios.py](../sw/pemu/scenarios.py)) plus 36 directed tests ([test/test.py](../test/test.py)): 184 tests, 183 run by default (the whole-frame VGA test needs `VGA_FRAME`). The scenarios also run on the model, inside the Python suite. | Device models are ours. Coverage is what each scenario exercises. Two tests are RTL-only and skipped at gate level ([test/test.py](../test/test.py)). | CI: chip `TESTS=184 PASS=183 FAIL=0 SKIP=1` (`test_vga_frame`). Model: 1,016 passed, 15 skipped. The `meminit` job reruns the same suites with the SRAMs random or all-X at power-up ([test.yaml](../.github/workflows/test.yaml)). |
 | **Second simulator** | Icarus and Verilator give the same result and the same clock count for every RTL test. | Both are event simulators of the same RTL. Neither checks the netlist. | [verilator.yaml](../.github/workflows/verilator.yaml), `equivalence` job, CI run. |
 | **Formal: block properties** | By BMC plus k-induction, so the properties hold in every reachable state. Every instruction takes exactly 1 + delay ticks plus stalls. Ticks are exactly CLKDIV + 1 clocks apart. Delay ticks are inert. FIFOs keep order and never over- or underflow. The DMA does at most one transfer per clock. The MAC grant rules hold. The line-decoder event rules hold. The registered host decode equals the plain decode. | RTL only, not the netlist. Some properties are proven only inside the block that states them (see details, section 3). | [formal/run.sh](../formal/run.sh); assertions e.g. [src/pe_engine.v](../src/pe_engine.v). CI `formal` job (`DEPTH=16`). |
-| **Timing table (assembler)** | A timing tool (`python3 -m pemu.asm --timing`) lists every pin write's tick for all 71 shipped program configurations (70 programs); on the model with random data, 210,234 edges all fell on a listed tick (0 mismatches). Of the 71, 25 write no output pin, 18 write pins on fixed ticks for all data, and 28 are flagged: a data decision (a length, duration or received bit) can move a write, and the tool names it. | A test with random data, not a proof; a program whose output path the random inputs never reach is covered by the static table only. | [docs/timing-table.md](timing-table.md), [sw/pemu/timing.py](../sw/pemu/timing.py), [sw/tests/test_asm_timing.py](../sw/tests/test_asm_timing.py). |
+| **Timing table (assembler)** | A timing tool (`python3 -m pemu.asm --timing`) lists every pin write's tick for all 73 shipped program configurations (72 programs; the units are defined under [Counting programs](#counting-programs)); on the model with random data, 210,925 edges all fell on a listed tick (0 mismatches). Of the 73, 25 write no output pin; of the 48 that write pins, 17 are not flagged and 31 are flagged: a data decision (a length, duration or received bit, or a wait on a pin the program drives with data) can move a write, and the tool names it. | A test with random data, not a proof. The tool is tested, not proved ([why its verdict holds](timing-soundness.md)); the 17 also pass a separate syntactic check that shares no code with it: no branch, skip, wake, computed jump or pin wait reads data ([oblivious.py](../sw/pemu/oblivious.py)); the separate [per-program proofs](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48915501079) established the result end to end for 9 of 17 and left 8 inconclusive. For the random test, a program whose output path the random inputs never reach is covered by the static table only. A `skip` lets data choose whether a listed write happens. If the search stops at its state limit the tool prints `INCOMPLETE: no guarantee` and exits non-zero, and the program does not qualify. | A bounded exhaustive check ran 3,738,048 program variants built from six instruction sets. The timing tool passed 2,384,378 of them, and the data changed the timing of none. The tool could not finish 52,992 variants, and those count as not qualified. Runs [48676541472](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48676541472), [48676546147](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48676546147), [48676551217](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48676551217), [48676555437](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48676555437), [48676560287](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48676560287), [48676564344](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48676564344); per-set counts in [timing-soundness.md](timing-soundness.md#the-github-runs-of-11-december). [docs/timing-table.md](timing-table.md), [sw/pemu/timing.py](../sw/pemu/timing.py), [sw/tests/test_asm_timing.py](../sw/tests/test_asm_timing.py). |
+| **Formal: ISA conformance** | One engine's RTL matches a spec written from docs/isa.md, tick by tick from any reachable state, for any instruction word. BMC from reset and k-induction (unbounded) pass; 4 of 4 covers are reached; 15 of 15 deliberate mutations (9 to the spec, 6 to a copy of the RTL) are caught. It found one gap in the manual, now fixed ([isa.md 2.4](isa.md#24-fifos-and-shift-registers): changing `SHIFT.OUT_RIGHT` mid-word). | Clocks where the host or DMA touches that engine; when ticks happen; `pe_core` arbitration, packet RAM, DMA and MAC. | [formal/isa.sh](../formal/isa.sh), [spec](../formal/isa_spec.v), [check](../formal/isa_check.v); run [48385506852](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48385506852) (branch `formal-isa-ci`, same `src/`). |
 | **Formal: engine non-interference** | Two copies of the engine run the same program with free data. Theorem 1: if they make the same control decisions, they have the same PC, delay, tick and TIME on every clock, and can write pins only on the same clocks. Theorem 2: constant-time programs have identical timing for all data. | Engine write strobes, not pads. The engine is checked alone. | [formal/ni_timing.v](../formal/ni_timing.v), [formal/ni_run.sh](../formal/ni_run.sh). 17 negative checks: 13 weakened assumptions plus 4 RTL mutations, each of which must produce a counterexample ([formal/ni_sanity.sh](../formal/ni_sanity.sh)). CI `formal` job. |
-| **Formal: pad proofs** | Two whole three-engine chips are compared at their real output ports, with both clock edges modelled. Theorem P covers any program; Theorem C covers constant-time programs. A UART proof uses the shipped `uart_tx`. A footprint lemma and a pin-path lemma complete the set. All are unbounded (k-induction). See section 2. | Wire and gate delays, glitches on the routed chip, SPI timing, inputs near a clock edge, SPI MISO, and the memories (cut). | [formal/ni_pad.sh](../formal/ni_pad.sh), [ni_pad.v](../formal/ni_pad.v), [ni_pad_chip.vh](../formal/ni_pad_chip.vh). 48 negative checks ([formal/ni_pad_sanity.sh](../formal/ni_pad_sanity.sh)). `formal-pads` run [48342880770](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) on the lock commit `05ab685`: P, C, UART, both lemmas and the half-clock model check proved; 48/48 counterexamples found. |
+| **Formal: pad proofs** | Two whole three-engine chips are compared at their real output ports, with both clock edges modelled. Theorem P covers any program; Theorem C covers constant-time programs. A UART proof uses the shipped `uart_tx`. A footprint lemma and a pin-path lemma complete the set. P, C, UART and both lemmas are unbounded (k-induction); the half-clock model the pad proofs use (made by a `sed` rewrite) is checked against Yosys's `clk2fflogic` by BMC to 11 half clocks only, and the inductive versions of that check (`xh_induct`, `P_induct`, `C_induct` in `formal/ni_pad.sh`) are not in CI. Theorem P assumes every value a branch or wait reads is equal in both chips. See section 2. | Wire and gate delays, glitches on the routed chip, SPI timing, inputs near a clock edge, SPI MISO, and the memories (cut). | [formal/ni_pad.sh](../formal/ni_pad.sh), [ni_pad.v](../formal/ni_pad.v), [ni_pad_chip.vh](../formal/ni_pad_chip.vh). 48 negative checks ([formal/ni_pad_sanity.sh](../formal/ni_pad_sanity.sh)). `formal-pads` run [48342880770](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770) on the lock commit `05ab685`: P, C, UART, both lemmas and the half-clock model check proved; 48/48 counterexamples found. |
 | **Formal: shipped firmware against protocol specs** | Eight shipped programs (`uart_tx`, `uart_rx`, `eth_tx`, `ws2812`, `spi_master`, `i2c_master`, `irda_tx`, `sent_rx`) run on the engine RTL after the real host setup. For any data and any input timing within stated limits, the line is exactly what the protocol requires. Eight planted program bugs are each caught ([formal/prog/sanity.sh](../formal/prog/sanity.sh)). | Bounded (1-2 frames), not inductive. `can_tx` and `dshot` are too long for the method. | [formal/prog/run.sh](../formal/prog/run.sh): 12 bounded checks and 12 reachability covers. CI `formal-programs` job, one shard per program plus the mutation checks ([test.yaml](../.github/workflows/test.yaml)); all eight also run in `./reproduce.sh --full` ([tools/reproduce.py](../tools/reproduce.py)). |
-| **Formal: reflex latency** | For the shipped `reflex.pasm` on engine 0, OUT rises exactly 3 clocks after the edge that samples IN low (CLKDIV 0), for any host traffic outside engine 0's configuration and any program on engines 1-2 that does not write OUT; exactly +1 clock per write to engine 0's program memory; within [k + 3 + d, k + 3 + 2d] at CLKDIV d. Unbounded (k-induction), with covers and 4 checks that must fail. | One program and one pin pair; the input is sampled ideally (pad and routing delays are for the timed gate-level run and the bench). | [formal/lat_reflex.v](../formal/lat_reflex.v), [formal/lat_reflex.sh](../formal/lat_reflex.sh); CI `formal` job and `formal-pads` job `reflex` (run 48342880770, lock commit); [verification-details.md, section 3](verification-details.md#latency-what-host-traffic-and-other-engines-cannot-move-formallat_reflexsh); [isa.md 2.1](isa.md#21-ticks-and-timing). |
+| **Formal: reflex latency** | For the shipped `reflex.pasm` on engine 0, OUT rises exactly 3 clocks after the edge that samples IN low (CLKDIV 0), for any host traffic outside engine 0's configuration and any program on engines 1-2 that does not write OUT; exactly +1 clock per write to engine 0's program memory inside the response window, with IN held low (such a write can swallow a one-clock pulse); within [k + 3 + d, k + 3 + 2d] at CLKDIV d. Unbounded (k-induction), with covers and 4 checks that must fail. | One program and one pin pair; the input is sampled ideally (pad and routing delays are for the timed gate-level run and the bench). | [formal/lat_reflex.v](../formal/lat_reflex.v), [formal/lat_reflex.sh](../formal/lat_reflex.sh); CI `formal` job and `formal-pads` job `reflex` (run 48342880770, lock commit); [verification-details.md, section 3](verification-details.md#latency-what-host-traffic-and-other-engines-cannot-move-formallat_reflexsh); [isa.md 2.1](isa.md#21-ticks-and-timing). |
 | **Formal: MAC constant time** | The MAC's busy time and its RAM request trace do not depend on operands, RAM words or the accumulator. | The MAC alone, not the engines that use it. | [formal/mac_run.sh](../formal/mac_run.sh): 6 negative checks (). CI `formal` job ([test.yaml](../.github/workflows/test.yaml)). |
-| **Mutation testing (hand-written)** | The checks notice realistic bugs. 81 bugs are planted one at a time in the RTL ([test/mutate.py](../test/mutate.py)) and every one must be caught. | The bugs were written by the people who wrote the tests. Zero-delay simulation cannot see a race between clock edges. | CI run: 10 shards (9 + 9 x 8 = **81/81 killed**). |
-| **Gate-level simulation** | The chip tests run on the routed netlist. This is how the pad glitch in section 3 was found. | The three long bit-error-rate tests (left out of the timed run, skipped in the zero-delay run). The SRAM macros' internal timing, which comes only from the macros' own simulation models. | Zero delay: `gds.yaml` `gl_test` on the signed-off layout, run [48222617918](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918): TESTS=175 PASS=172 FAIL=0 SKIP=3. On the lock commit `05ab685`, gds run [48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016) passed GDS and precheck. Timed: [gl-timed.yaml](../.github/workflows/gl-timed.yaml) run [48363499661](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48363499661) on the lock commit `05ab685`, SDF delays at a 15.15 ns clock: 178 of 178 tests pass at each of the typical, slow and fast corners (12 shards x 3 corners). The counts differ because the suite grew after sign-off: the lock commit has 184 chip tests; the timed run leaves out the 3 long bit-error-rate tests, the 2 tests that probe an RTL-only signal (skipped at gate level) and `test_vga_frame` (opt-in), so 184 - 6 = 178. The A16 failure in section 3 was on an earlier candidate layout (run 48072982610). |
-| **Formal: gates equal RTL** | Sequential equivalence of the lock commit's routed netlist (gds run 48342849016) against its RTL: 2,813 comparison points (24 output bits, 370 SRAM input pins, 2,412 next-state checks, 7 MAC checks), 0 non-equivalent, with the four SRAMs as black boxes. A planted netlist fault is caught. | Functional equivalence only: no delays. Manual dispatch, not on every push. | [formal/gates_eq.sh](../formal/gates_eq.sh); gates-eq run [48392034294](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48392034294) on the lock netlist; [verification-details.md, section 3](verification-details.md#gates-equal-rtl-sequential-equivalence-formalgates_eqsh). |
-| **Code coverage** | Verilator line, branch and toggle coverage of `src/` over the core and chip suites: lines 986/990 (99.6%), branches 397/398 (99.75%), toggles 11,178/11,482 (97.35%). Eight directed tests closed 231 missing counters; every remaining point is classified. | Measured on `65634bd`, before the last pad fix; not rerun on the lock commit. Coverage shows a line ran, not that its result was checked. | [test/coverage/README.md](../test/coverage/README.md), [holes.tsv](../test/coverage/holes.tsv). |
+| **Mutation testing (hand-written)** | The checks notice realistic bugs. 81 bugs are planted one at a time in the RTL ([test/mutate.py](../test/mutate.py)) and every one must be caught. A separate tool-chosen set (300 mutants from Yosys) killed 271 of 300 in the pre-declared run ([47550608043](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/47550608043)) and 282 of 300 on the lock commit, after 5 tests were written against the first survivors (18 of the 282 are hangs, which the tool counts as kills); see section 4a. | The bugs were written by the people who wrote the tests. Zero-delay simulation cannot see a race between clock edges. | CI run: 10 shards (9 + 9 x 8 = **81/81 killed**). |
+| **Gate-level simulation** | The chip tests run on the routed netlist. This is how the pad glitch in section 3 was found. | The three long bit-error-rate tests (left out of the timed run, skipped in the zero-delay run). The SRAM macros' internal timing, which comes only from the macros' own simulation models. | Zero delay: on the lock commit `05ab685`, gds run [48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016) passed GDS and precheck, and its zero-delay `gl_test` ran TESTS=184 PASS=181 FAIL=0 SKIP=3. Timed: [gl-timed.yaml](../.github/workflows/gl-timed.yaml) run [48388480514](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48388480514) on the lock RTL, cell delays from the sign-off SDF at a 20 ns clock (50 MHz; the run logs `CLK_NS: 20` in every shard; wire delays, setup/hold checks and SRAM timing not included; those rest on static timing analysis): 178 of 178 tests pass at each of the typical, slow and fast corners (12 shards x 3 corners). The counts differ because the suite grew after sign-off: the lock commit has 184 chip tests; the timed run leaves out the 3 long bit-error-rate tests, the 2 tests that probe an RTL-only signal (skipped at gate level) and `test_vga_frame` (opt-in), so 184 - 6 = 178. At 60 MHz with cell delays, 181 of 181 chip tests pass at each of the slow, typical and fast corners. That is gl-timed run [48647611197](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48647611197), with a 16.667 ns clock. With wire delays and setup and hold checks added, 181 of 181 chip tests pass at the typical corner and 50 MHz. The simulator reported 507 timing violations. Every one falls while reset is asserted or on the first flip-flop of an input synchroniser. That is run [48674232422](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48674232422); the classes are in [gl-slow66.md](gl-slow66.md#60-mhz-and-wire-delays-11-december). The A16 failure in section 3 was on an earlier candidate layout (run 48072982610). |
+| **Formal: gates equal RTL** | Register-matched sequential equivalence of the lock commit's routed netlist (gds run 48342849016) against its RTL: 2,813 comparison points (24 output bits, 370 SRAM input pins, 2,412 next-state checks, 7 MAC checks), 0 non-equivalent, with the four SRAMs as black boxes. A planted netlist fault is caught. | Functional equivalence only: no delays. Manual dispatch, not on every push. | [formal/gates_eq.sh](../formal/gates_eq.sh); gates-eq run [48392034294](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48392034294) on the lock netlist; [verification-details.md, section 3](verification-details.md#gates-equal-rtl-sequential-equivalence-formalgates_eqsh). |
+| **Layout read back from the GDS** | KLayout extracts the submitted GDS (SHA256 `620bb361…`) from its shapes; every placed cell is shape-identical to its PDK cell; the extracted netlist matches the sign-off `pnl.v` (40,492 of 40,492 nets, 94,829 of 94,829 instances) and is proved equal to the RTL with `formal/gates_eq.sh` (2,412 checks). Two planted faults (a deleted via, a Metal2 short) are each caught. | LibreLane's own LVS extracts from the routed DEF, not the GDS, and treats the standard cells as black boxes; this check exists to close that gap. Pad and analogue behaviour are not covered. | [layout-eq 48418705299](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48418705299) · [docs/layout-eq.md](layout-eq.md) |
+| **Code coverage** | Verilator line, branch and toggle coverage of `src/` over the core and chip suites, on the lock commit: lines 985/989 (99.6%), branches 399/400 (99.75%), toggles 11,272/11,610 (97.09%) ([coverage run 48424182566](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48424182566)). Earlier, eight directed tests closed 231 missing counters. | The 338 uncovered toggle directions on the lock commit are not classified one by one. Coverage shows a line ran, not that its result was checked. | [test/coverage/README.md](../test/coverage/README.md), [holes.tsv](../test/coverage/holes.tsv). |
 | **Random-program fuzzing** | Three random engine programs with DMA and SPI host traffic, RTL (Verilator) against the model on every clock, with an automatic reducer. The assembler fuzz (1,010,000 inputs) found 0 crashes and 0 round-trip failures, and found one bug: out-of-range `.trap`/`.wrap` targets, now rejected. | Local and manual-dispatch runs only. | [test/fuzz_programs.py](../test/fuzz_programs.py), [test/fuzz_evidence/README.md](../test/fuzz_evidence/README.md), [fuzz-programs.yaml](../.github/workflows/fuzz-programs.yaml). |
-| **sigrok cross-check** | Our traces are decoded by sigrok's protocol decoders, which other people wrote from the specs. 27 scenarios are decoded ([sw/pemu/independent.py](../sw/pemu/independent.py)), plus 6 at real protocol speed (). The unmodified `sigrok-cli` must produce the same annotations as our in-process stand-in. | Traces come from the model, not the RTL. sigrok does not check everything; missing checks (CAN CRC, 1-Wire CRC) are added from the spec. | [sigrok.yaml](../.github/workflows/sigrok.yaml), called from `test.yaml`: `sigrok / apt` and `sigrok / source` pass in the CI run. |
-| **Stranger blind test** | Fresh AI agents had the manual, the example programs, the assembler, the reference model, the judge and the sigrok decoder's source, and no project history; it is not a hidden test. They wrote firmware for protocols drawn at random from a public beacon, or listed in advance. sigrok judged the results. Blind coverage of sigrok's 68 logic decoders is **60 strict, 65 raw** on the model (67 is the most possible). Draw 2 passed 10 of 10 on the model; the catalogue sweep 22 of 28 under the access rules, 27 before the breach rule ([SWEEP-RESULTS.md](../stranger/SWEEP-RESULTS.md)). Rule 8 reran every attempt on the chip: the RTL equals the model on every clock (30/30 attempts, 100.6 million clocks), and the gate-level netlist equals the RTL (30/30; 7 of them on their first million clocks only). On the RTL through real SPI, 18 of 20 official attempts decode. lfast and FlexRay fail because their host programs refill the FIFO faster than SPI can. Round 3 (pre-registered, seed drand 34676212) gave the other 19 of sigrok's 68 logic decoders (the 18 Chronium ships, and z80) to fresh agents in isolated sandboxes: **19 of 19 pass** every public judge, 0 breaches. | Transmitters only, in simulation only. Not run on a board. Round 3's private container replays of the sigrok-cli judges have not run yet; its counts stand on the stand-in and the public sigrok-cli run. | [stranger/README.md:412-436](../stranger/README.md); [stranger/ROUND3-RESULTS.md](../stranger/ROUND3-RESULTS.md), Round 3 beacon fetch: sigrok run [48287347261](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48287347261); [test/stranger_rtl.py](../test/stranger_rtl.py); `stranger-rtl` run [48221258774](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48221258774) (`65634bd`, before the last pad fix); every attempt replayed in sigrok-cli: sigrok run [48380874842](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48380874842). |
+| **sigrok cross-check** | Our traces are decoded by sigrok's protocol decoders, which other people wrote from the specs. 28 scenarios are decoded ([sw/pemu/independent.py](../sw/pemu/independent.py)), plus 6 at real protocol speed (). The unmodified `sigrok-cli` must produce the same annotations as our in-process stand-in. | Traces come from the model, not the RTL. sigrok does not check everything; missing checks (CAN CRC, 1-Wire CRC) are added from the spec. | [sigrok.yaml](../.github/workflows/sigrok.yaml), called from `test.yaml`: `sigrok / apt` and `sigrok / source` pass in the CI run. |
+| **Stranger blind test** | Fresh AI agents (with the decoder source visible: [access rules](../stranger/README.md#the-rules); not a hidden test) wrote firmware for protocols drawn at random from a public beacon, or listed in advance. sigrok judged the results. **67 of 68**: sigrok logic-level decoders accept a transmitter written blind by a fresh AI agent: 60 of 68 at the first attempt, 67 with retries; the 68th passed in a labelled follow-up (ir_irmp, after a rig fix). Counted under the rules fixed before Round 3: 60 by the end of Round 3 (tests 1 and 2, the sweep and Round 3, each at its first attempt; Test 1's nine were written for an earlier manual and pass unchanged on this chip's model) and 7 in Round 4 (second attempts by fresh agents: five after an access breach, two after a harness fault or a failed first attempt). Two counted passes use host help (morse, usb_power_delivery). Judged by sigrok on the reference model, transmitters only. The 60 counted through Round 3 were rerun on the RTL with every host access over SPI: 57 decode, and the RTL equals the model on every clock in all 60. The FlexRay attempt and test 1's LFAST attempt fail because SPI cannot feed them fast enough as written; dcf77, at its declared 10 kHz clock, misses its first minute marker. All 68 attempts were later rerun on the RTL the same way: 65 of 68 decode ([run 48439202059](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48439202059)). Rounds, counts and reruns: [below](#blind-tests-rounds-and-counts). | Transmitters only. Receivers had a [separate blind round](../stranger/RECEIVE-RESULTS.md). On the FPGA, only the stand-in judged [Round 6](../stranger/ROUND6-BOARD-RESULTS.md). It decoded 19 of 37 attempts. Both the stand-in and sigrok-cli [judged Rounds 7c and 7d](lab-2026-12-14.md#blind-transmitters). The private container replays of the sigrok-cli judges, pre-registered for Rounds 3 and 4, ran on 10 Dec and give the same verdict for every attempt: 28 agree, 0 differ ([results](../stranger/REPLAYS-RESULTS.md); the run is private). | [stranger/README.md](../stranger/README.md); [ROUND3-RESULTS.md](../stranger/ROUND3-RESULTS.md), [ROUND4-RESULTS.md](../stranger/ROUND4-RESULTS.md); `stranger-rtl` set=blind60 run [48399534695](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48399534695) ([blind-controls.md](blind-controls.md)); every counted attempt replayed in sigrok-cli: sigrok run [48380874842](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48380874842) (the 60), [48389448499](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48389448499) (Round 4's seven). |
 | **Outside tests from the spec alone** | An outside agent wrote 180 tests from the public spec without seeing our code. They were run unmodified. RTL: 164 pass, 16 fail. Model: 162 pass, 16 fail, 2 skipped. All 16 failures test the older register behaviour that v5 changed on purpose (11 are the host RAM pointer no longer wrapping at word 127). | The tests were written for an earlier version of the spec. Run locally, not in CI. | [sealed/results/round1-on-v5.md:9](../sealed/results/round1-on-v5.md), [round1b-on-v5.md:9](../sealed/results/round1b-on-v5.md), triage files beside them. |
-| **FPGA board** | The bitstream builds in CI. The FPGA bridge, the host tool and the self-tests pass in simulation. On a Basys 3 (chip clock 50 MHz), timed by a XIAO RP2040 at 5 ns samples: the reflex band is 20.0 ± 0.3 ns wide and does not move under host traffic (5,000 to 20,000 edges per mode); the DMX-to-WS2812 bridge latency is 39.655-39.775 µs on all 5,000 frames, inside the window in [bridge.md](bridge.md). Ten protocol captures from the board's pins (UART at three rates, CAN at two, DALI, DMX512, NEC, 1-Wire, WS2812), recorded by the XIAO as a logic analyser, decode the same in our stand-in and in Ubuntu's `sigrok-cli` (10 of 10); the five with a known payload decode to it. | An FPGA, not the chip. One board, one run. A sampled edge timer, not a scope: levels after the RP2040's synchroniser, absolute times ±1 sample, WS2812 bytes not decoded. No v5 result of the lockstep check (`pemu.fpga lockstep`) is recorded. | [board-probe.md](board-probe.md), raw output in [board-probe-2026-12-09/](board-probe-2026-12-09/); captures in [board-capture-2026-12-09/](https://github.com/jeddfadhley/protocol-emulator-asic/tree/4777d9f1/docs/board-capture-2026-12-09), `board-capture` run [48370602267](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48370602267); [basys3.yaml](../.github/workflows/basys3.yaml) run 48057762085 (`93ae444`); [fpga-ports.yaml](../.github/workflows/fpga-ports.yaml). |
+| **FPGA board** | The bitstream builds in CI. The FPGA bridge, the host tool and the self-tests pass in simulation. On a Basys 3 (chip clock 50 MHz), timed by a XIAO RP2040 at 5 ns samples: the reflex band is 20.0 ± 0.3 ns wide and does not move under host traffic (5,000 to 20,000 edges per mode), except that 8 of 20,000 edges land one clock later while the host writes program memory, the one case the proof allows; the DMX-to-WS2812 bridge latency is 39.655-39.775 µs on all 5,000 frames, inside the window in [bridge.md](bridge.md). Ten protocol captures from the board's pins (UART at three rates, CAN at two, DALI, DMX512, NEC, 1-Wire, WS2812), recorded by the XIAO as a logic analyser, decode the same in our stand-in and in Ubuntu's `sigrok-cli` (10 of 10); the five with a known payload decode to it. The WS2812 capture decodes, but its low times (955-960 ns for a 0, 355-360 ns for a 1) were outside the datasheet windows, so that witness records FAIL; the firmware was fixed in `d41a6622` and the board recapture measures 835-840 ns and 470-480 ns, inside the WS2812 and earlier WS2812B windows but under the WS2812B V5 1-bit low minimum of 580 ns; the shipped program was then lengthened to a 600 ns low time and has no board capture yet ([witness](../test/board/2026-12-09-capture/README.md), [recapture](../test/board/2026-12-09-capture-ws2812/README.md)). On the lock commit's bitstream the same ten one-pin protocols pass sigrok-cli and every limit they were measured against (WS2812 against the WS2812 table only; its T1L fails WS2812B V5) ([capture-lock](../test/board/2026-12-09-capture-lock/README.md)). An outside UART, an XIAO RP2040's hardware UART, received 1 MiB from Chronium byte-exact at 115,741, 231,481 and 1,562,500 Bd ([forward](../test/board/2026-12-09-xiao-uart-hw-forward/README.md)); the other way 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) make that witness FAIL ([reverse](../test/board/2026-12-09-xiao-uart-hw-reverse/README.md)). Controls broken on purpose ([controls-broken](../test/board/2026-12-09-controls-broken/README.md), FAIL by design): a flipped instruction bit and a moved pin are caught, but the edge-against-model comparison misses CLKDIV + 1 (its straight-line fit absorbs a uniform rate error); only the datasheet windows catch it. An 8-hour overnight soak (9-10 Dec) compared all three engines with the model in 196 lockstep runs (294,000 ticks, 0 mismatches) and ran 1,204,253,046 BERT bits through the on-chip loopback with 0 errors; 11 programs were rerun after a lost USB reply, and each rerun passed ([board-soak.md](board-soak.md)). A second overnight soak on the board ran 357,000 lockstep ticks with 0 mismatches. It sent 1,004,191,077 loopback bits with 0 errors. It lost 0 USB replies, and the first soak lost 11. Its limits are in [board-soak-2026-12-11.md](board-soak-2026-12-11.md). On 10 Dec, in a university lab (Rohde & Schwarz RTB2004 scope, 1:1 wire leads): the UART transmitter's edges sat on its 8.64 µs bit grid (one capture: 12 edges within 0.8 ns of the grid); the reflex band was 20.8 ns wide in all three traffic cases, read from screenshots (about ±2 ns, no event count); an SGTL5000 codec returned CHIP_ID 0xA011 over I²C; a XIAO RP2040 I²C target passed with clock holding up to 1,000 µs; lwIP on the XIAO answered ARP and 10 of 10 pings, 0 bad frame checks ([test/board/2026-12-10-lab](../test/board/2026-12-10-lab/README.md); [write-up](writeup.md#a-scope-and-real-devices-10-december)). That evening, at home, a Mac enumerated the board as a low-speed USB keyboard (17 control requests, address 1) and took every key report of the text it typed, 38 reports in one run and 1,060 in the next; the engine did the wire protocol and every timed answer, Python on the same Mac chose the descriptors and key codes ([records](../test/board/2026-12-10-usb-keyboard-mac-session/README.md)). | An FPGA, not the chip. One board, one run. A sampled edge timer, not a scope: levels after the RP2040's synchroniser, absolute times ±1 sample, WS2812 bytes not decoded. The day suite's lockstep covered engines 0 and 1 only (240 ticks, programs labelled v4 in the tool's output; [suite](../test/board/2026-12-09-suite/README.md)); the soak's three-engine lockstep used a host tool not on main and a bitstream it did not record ([board-soak.md](board-soak.md)). | [board-probe.md](board-probe.md), raw data in [media/board/](media/board/); captures in [board-capture-2026-12-09/](https://github.com/jeddfadhley/protocol-emulator-asic/tree/4777d9f1/docs/board-capture-2026-12-09), `board-capture` run [48370602267](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48370602267); [basys3.yaml](../.github/workflows/basys3.yaml) run 48057762085 (`93ae444`, an earlier commit; not yet rebuilt on the lock); [fpga-ports.yaml](../.github/workflows/fpga-ports.yaml). |
 
 One command runs the main checks: `./reproduce.sh`. Its quick mode uses 40
 random seeds and CI uses 150 ([tools/reproduce.py](../tools/reproduce.py)).
 
+## Gate level: corners, power-on and every program
+
+- **What the gate-level runs with delays simulate:** cell delays from the sign-off SDF. The SRAM macros are untimed. Except in the one wire-delay run below, wire (interconnect) delays are not applied and there are no setup/hold checks. A pass shows the logic is right with cell delays; whether the layout meets a clock speed rests on static timing analysis. The evidence is strongest at the 50 MHz run clock, where our own constraints pass in every case.
+- **60 MHz, three corners** ([gl-slow66.md](gl-slow66.md#60-mhz-and-wire-delays-11-december)): At 60 MHz with cell delays, 181 of 181 chip tests pass at each of the slow, typical and fast corners. Cell delays only, as above (run [48647611197](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48647611197)).
+- **Wire delays and setup/hold checks, typical corner, 50 MHz** ([gl-slow66.md](gl-slow66.md#60-mhz-and-wire-delays-11-december)): With wire delays and setup and hold checks added, 181 of 181 chip tests pass at the typical corner and 50 MHz. The simulator reported 507 timing violations. Every one falls while reset is asserted or on the first flip-flop of an input synchroniser. The run fails on a violation of any other kind (run [48674232422](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48674232422)). The SRAM macros are still untimed.
+- **66 MHz, slow and fast corners** ([gl-slow66.md](gl-slow66.md)): 178 of 178 chip tests pass at both corners at 15.15 ns, and 200 of 200 random programs equal the Python model at every pin, enable and MISO sample (runs [48419321349](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48419321349), [48445320927](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48445320927)). Run 48419321349 shows red: its chip-test shards and their merge passed, and the job that failed, `fuzz-merge`, compared pins sampled before reset; that comparison was corrected and the random programs rerun green as 48445320927. The green record of the chip tests at 66 MHz is `gl-timed` run [48442610619](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48442610619): 181 of 181 at all three corners, with a later test list that has three more tests.
+- **Power-on with every flip-flop and memory word unknown** ([gl-xprop.md](gl-xprop.md)): across 212 fresh simulations, no unknown value reaches a pin, an output enable or engine timing state after reset; pins are defined within 2 clocks (run [48445324960](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48445324960)).
+- **Shipped programs on the timed netlist** ([gl-programs.md](gl-programs.md)): 156 jobs, 12,915,518 clocks, every output pin equal to the model on every clock except MISO (`uo_out[7]`), which is not compared, 0 mismatches (run [48646348452](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48646348452): 68 of the 68 shipped programs as they stand; the four superoptimiser variants are not run).
+- **Data and edge times, wire delays, three corners** ([gl-claim.md](gl-claim.md)): 8 data patterns per program on the routed netlist with cell and wire delays. All 17 qualifying programs pass at the typical, slow and fast corners: no pin edge moves to another clock, and each pin's delay has a 0 ps spread across data. The branching UART control moved 263 edges at each corner. The run used a private self-hosted runner; its record is in [test/gl-claim-results/](../test/gl-claim-results/README.md).
+- **Reset released at every point of the clock** (`test/test_reset_release.py`): reset is let go at each 0.1 ns step of the 20 ns clock. At every step the chip comes up, answers with its ID and sends a UART message: 200 of 200 on the RTL and 200 of 200 on the timed gates, typical corner (run [48646348452](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48646348452)). What this does not show is under Limits.
+
+### Counting programs
+
+One set of units is used in every document:
+
+- A **program** is one `.pasm` file in `sw/programs`. There are 72: 68, plus four shorter variants of existing programs found by the superoptimiser (`uart_tx_min`, `irda_tx_min`, `edge_stamp_min`, `edge_stamp_any_min`).
+- A **configuration** is a program with the engine settings its scenario uses, as [timing-table.md](timing-table.md) lists it. There are 73, because `pulse_bits` is listed with two settings. Every timing count is in configurations: 25 write no output pin, and of the 48 that write pins, 17 are not flagged and 31 are flagged.
+- The **programs-on-gates run** counts programs and leaves out the four variants, so its full set is 68. Its green run has all 68.
+- **27 protocols** is the catalogue in [new-protocols.md](new-protocols.md#every-program-with-its-size).
+- The **68 sigrok decoders** of the blind tests are a different 68: decoders, not shipped programs.
+
+## Blind tests: rounds and counts
+
+The headline is **67 of 68** sigrok logic-level decoders (60 of 68 at the first
+attempt, 67 with retries), counted under the
+rules fixed before Round 3 ([ROUND3.md](../stranger/ROUND3.md),
+[ROUND4.md](../stranger/ROUND4.md)). Counted under the rules fixed before Round 3: 60 by the end of Round 3 (tests 1 and 2, the sweep and Round 3, each at its first attempt; Test 1's nine were written for an earlier manual and pass unchanged on this chip's model) and 7 in Round 4 (second attempts by fresh agents: five after an access breach, two after a harness fault or a failed first attempt). Two counted passes use host help (morse, usb_power_delivery). Judged by sigrok on the reference model, transmitters only. Where each count comes from:
+
+| Round | Counted | What to know |
+|---|---|---|
+| Test 1 (draw 1) | 9 of 10 | Written for the earlier v4 chip and manual; the nine pass unchanged on this chip's model. usb_power_delivery and morse use host help (the host computes the CRC-32; the host looks up the dot-dash table). |
+| Test 2 (draw 2) | 10 of 10 | |
+| Catalogue sweep | 22 of 28 | 27 on the raw verdicts; five agents that touched shared files and ir_rc5 (a sandbox-only file) are withheld. The breach rule is retrospective, and the attempts were committed after the seed was published, unlike Rounds 3 and 4 ([SWEEP-RESULTS.md](../stranger/SWEEP-RESULTS.md)). dcf77 declares a 10 kHz chip clock. |
+| Round 3 | 19 of 19 | Attempts pushed before the drand seed; 0 breaches. ir_nec declares a 1 MHz chip clock ([ROUND3-RESULTS.md](../stranger/ROUND3-RESULTS.md)). |
+| Round 4 | 7 of 8 | Second attempts by fresh agents: five after an access breach, swim and ir_rc5 after a harness fault or a failed first attempt ([ROUND4-RESULTS.md](../stranger/ROUND4-RESULTS.md), run [48389448499](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48389448499)). |
+| Follow-up | 1, not counted | ir_irmp, after a fault in our own workflow step; passes with host help (run [48418378555](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48418378555)). |
+
+**On the RTL.** All 68 attempts were rerun on the lock RTL with every host
+access over SPI, under a [pre-registered](../stranger/RTL-SPI-ALL.md) plan:
+65 of 68 decode, and the RTL equals the model on every clock of all 68
+(155,376,762 clocks; run
+[48439202059](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48439202059),
+[results](../stranger/RTL-SPI-ALL-RESULTS.md)). An earlier rerun of the 60
+counted through Round 3 gave 57 of 60 ([blind-controls.md](blind-controls.md)). The FlexRay attempt and test 1's LFAST
+attempt fail because SPI cannot refill their FIFO fast enough as written (a
+later LFAST attempt with no host reads passes); dcf77 misses its first minute
+marker at its 10 kHz clock. The 68 are the 60 counted through Round 3 and
+Round 4's eight attempts. One of those eight, ir_irmp, is not among the
+counted 67, so of the 50 decoders the chip had no program for, 47 decode
+on the RTL and 46 of the counted 49 do.
+
+**On the FPGA board.** Round 6 ran 37 of the attempts on a Basys 3: 19 of 37
+decode, by one judge of the planned two, against a prediction of 31
+([results](../stranger/ROUND6-BOARD-RESULTS.md)). On 14 Dec both judges ran.
+Round 7c, the first complete run and the result of record, passed 21 of 37
+([judge run 49268770868](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49268770868)). Round 7d, a partial
+rerun after the input grounds were added, ran 35 and passed 27 of 37; `i2c`
+and `wiegand` were not rerun ([judge run 49287676525](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49287676525)).
+Of the 26 new targets among the 37, 7c passed 12 and 7d passed 18; the 26
+include `ir_irmp`, which the model score leaves out. Both rounds ended with
+harness faults on `counter` and `stepper_motor`, and 7c also on `spdif`
+([lab record](lab-2026-12-14.md#blind-transmitters)).
+
+**Judges.** Every counted trace decodes the same in sigrok-cli built from
+source (run [48380874842](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48380874842) for the 60; Round 4's seven
+in run [48389448499](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48389448499)). The private container replays pre-registered for Rounds
+3 and 4 ran on 10 Dec: 28 agree, 0 differ ([results](../stranger/REPLAYS-RESULTS.md); the run is private). The agents could read the decoder source, so it is
+not a hidden test.
+
 ## 2. The timing guarantee, step by step
 
-The claim: **for the 15 protocol outputs, data can decide whether an edge
-happens, never when.** "When" means which half clock. The argument has
+The claim: **for the 15 protocol outputs, the program fixes the half
+clocks in which a pin can change; the data only chooses whether it does.**
+This holds when every branch and wait decides the same way for all data
+(Theorem P), or the program makes no data-dependent decision (Theorem C).
+The data can still choose which of the fixed instants carry an edge: a
+`skip` can cancel one listed write and leave a later one. The argument has
 seven steps. Each step names its evidence and what it rests on.
 
 1. **Clock to tick.** An engine ticks every CLKDIV + 1 clocks. A host
@@ -61,7 +141,7 @@ seven steps. Each step names its evidence and what it rests on.
    differential mirror, host pin writes and reset. Call that set *Opp*.
    The footprint lemma proves that what the RTL actually writes is always
    inside *Opp* ([formal/ni_pad.v](../formal/ni_pad.v)).
-4. **Data cannot move an opportunity.** Take two whole chips with the
+4. **Data cannot add an opportunity.** Take two whole chips with the
    same program, the same configuration writes and host accesses on the
    same clocks, and free data everywhere else. If every control decision
    reads the same values in both (Theorem P), or the program makes no
@@ -75,16 +155,23 @@ seven steps. Each step names its evidence and what it rests on.
 5. **The assumptions are each needed.** 48 negative checks weaken one
    assumption or break one piece of the harness, and each must produce a
    counterexample. All 48 do (`formal-pads` run 48342880770 on the lock commit). So the proof
-   is not vacuous, and no listed assumption is redundant.
+   is not vacuous, and no listed assumption is redundant, as shown in the
+   reduced harness the negative checks use (one step per clock, engines
+   1-2 off, no host reads; [formal/ni_pad_sanity.sh](../formal/ni_pad_sanity.sh)).
 6. **The model shows the same timing.** Lockstep makes the RTL equal the
    model on every clock (20 million random clocks in the last long run).
    So cycle counts from the model or the assembler's reports are the RTL's
    cycle counts.
 7. **The netlist keeps it.** The gate-level re-run checks that the routed
    netlist behaves as the RTL clock for clock. Static timing sign-off
-   checks that every timed path, register to pad included, meets the clock. On
+   checks that every timed path, register to pad included, meets the clock
+   under the template's assumed 4 ns pad delays (pad outputs are half-cycle
+   paths; section 4). On
    the routed chip, an edge therefore appears at its RTL half clock plus
    that pin's fixed clock-to-pad delay.
+   A timed gate-level test with wire delays checks this directly. For the
+   17 qualifying programs, at three corners, the data moved no pin edge,
+   and a branching UART control did ([gl-claim.md](gl-claim.md)).
 
 **Where the argument stops.**
 
@@ -188,43 +275,406 @@ More bugs found by the checks are listed in
 - **GPIO release ordering** (section 3). The RTL fix holds pad data on
   every release. Enabling a GPIO can still switch data and OE on the same
   edge; [isa.md](isa.md#1-pins) gives the glitch-free order.
-- **No silicon, one board session.** Every result is from simulation,
-  formal proof or layout analysis, except one evening on a Basys 3 FPGA:
-  two timings measured with a XIAO RP2040 ([board-probe.md](board-probe.md))
-  and ten one-pin protocol captures with no device answering
-  ([board-capture-2026-12-09/](https://github.com/jeddfadhley/protocol-emulator-asic/tree/4777d9f1/docs/board-capture-2026-12-09)).
-  The FPGA is not the chip: its pads and clock are not the chip's.
+- **Board sessions on 9–14 Dec.** The Basys 3 FPGA has different pads and a different clock from the chip.
+  Outside these sessions the results come from simulation, formal proof or layout analysis.
+  On 9 Dec a XIAO RP2040 [measured two timings](board-probe.md) and
+  [captured ten protocols](https://github.com/jeddfadhley/protocol-emulator-asic/tree/4777d9f1/docs/board-capture-2026-12-09) on individual pins.
+  Chronium [passed transmit and failed receive](../test/board/README.md) against the XIAO hardware UART.
+  The [first overnight soak](board-soak.md) ended on 10 Dec.
+  That day the SGTL5000 codec and a XIAO I²C target [answered](../test/board/2026-12-10-lab/).
+  That evening a Mac enumerated the board as a low-speed USB keyboard.
+  It [accepted the text](../test/board/2026-12-10-usb-keyboard-mac-session/README.md) in both recorded runs.
+  The board also [ran 37 blind attempts in Round 6](../stranger/ROUND6-BOARD-RESULTS.md) that evening.
+  On 11 Dec the [second overnight soak](board-soak-2026-12-11.md) ended.
+  I also [tested paced UART receive](../test/board/).
+  By 14 Dec, all nine named protocols had exchanged data with real devices ([record](lab-2026-12-14.md)).
+- **The second soak does not show a better link.** The two board soaks used different USB drivers on a laptop that ran other jobs, so the drop from 11 lost replies to 0 cannot be put down to the driver alone. The second soak's link answered in about 12 ms, against about 16 ms in the first. In it, 4 of 238 bit-error runs stopped on an assertion in the host tool and gave no count. ([board-soak-2026-12-11.md](board-soak-2026-12-11.md)).
+- **Wire delays were simulated at one corner.** The wire-delay run is the typical corner at 50 MHz. Its 507 reported violations are accepted by class, not fixed: 252 on the first clock edge while reset is asserted, and 255 on the first flip-flop of the input synchroniser, whose input is asynchronous by design. The slow and fast corners and 60 and 66 MHz have cell delays only.
 - **Timed gate level leaves out three tests.** The timed run
-  ([48363499661](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48363499661)) passes 178 tests at three corners but leaves out
-  the three long bit-error-rate tests, and memory timing comes from the
-  SRAM macros' own models.
+  ([48388480514](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48388480514)) passes 178 tests at three corners but leaves out
+  the three long bit-error-rate tests. The four SRAM macros run untimed:
+  Icarus cannot parse their SDF entries, so those are dropped; every
+  standard cell is annotated and the run fails on any SDF error. An
+  earlier run had left 1,551 long-wire buffers without
+  their layout delays; the rerun fixed that and gave the same 178 of 178.
 - **Proofs are on the RTL.** The gate-equivalence check ties the
   submitted netlist to the RTL functionally (no delays). Timing is checked
   by static timing analysis and the netlist by gate-level simulation.
 - **Bounded firmware proofs.** The eight program proofs cover 1-2 frames.
 - **Tests outside CI.** The outside tests, the gate-equivalence check and
   the fuzzer run on demand only.
-- **Tool-chosen mutants survive.** The 81 hand-written mutants run in CI
-  (81 of 81 caught). A Yosys `mutate` campaign of 300 sampled mutants on the
-  lock commit kills 282 (18 of them by hanging the test) and leaves 18
-  alive, not yet classified as equivalent or missed
-  ([mutation 48342886656](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342886656)).
+- **Tool-chosen mutants: the score was taken before the survivors were
+  examined.** The 81 hand-written mutants run in CI (81 of 81 caught). A
+  Yosys `mutate` campaign of 300 sampled mutants on the lock commit killed
+  282 of 300 (18 of the 282 are hangs: the simulation did not finish, which
+  the tool counts as a kill; [mutation 48342886656](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342886656)); of the 18 survivors,
+  15 are equivalent (12 proved by an equivalence check, 3 by an argument)
+  and 3 were real test gaps, now killed by tests written after seeing them;
+  0 are open. Section 4a has the table.
 - **Recogniser on the RTL.** By default the RTL runs 4 of the 80 reference
   vectors. All 80 pass on the model.
 - **Device models are ours**, except where sigrok judges a trace. sigrok
   judges model traces, and the stranger rerun ties those traces to the RTL
   and the gate-level netlist.
+- **Limits moved here from the write-up** (10 Dec). The write-up's limits
+  list keeps the five that bear on its headline claims. The others:
+  - *5 second attempts replaced withheld runs.* An agent touched shared
+    files, so we discarded its run and used a fresh agent
+    ([round by round](#blind-tests-rounds-and-counts)).
+  - *18 of the 68 blind targets were protocols the chip already ships.* Round 3
+    withheld the programs for each agent's own protocol
+    ([ROUND3.md](../stranger/ROUND3.md)), but the manual has a worked UART
+    transmitter and names the other shipped programs. Of the 50 new targets,
+    49 are counted: the one not counted is ir_irmp. Two
+    counted passes use host help (usb_power_delivery, morse). dcf77 and
+    ir_nec declare 10 kHz and 1 MHz chip clocks. Draw 1's nine were written
+    for the earlier manual and pass unchanged on this chip's model. The
+    sweep's breach rule was written after the sweep
+    ([round by round](#blind-tests-rounds-and-counts)).
+  - *Claude wrote the attempts and their audits, and nearly all of the chip.*
+    The independent judge is sigrok ([AI use](ai-usage.md)).
+  - *Ethernet ran over two logic wires.* No transformer. The host built the
+    frames, and the XIAO ran our firmware around lwIP
+    ([lab row 13](#lab-session-10-december-every-result)).
+  - *Lab captures are thin.* The UART's command was not logged, and the lab
+    tool marks that step FAIL after its first attempt timed out. Nobody
+    counted sweeps. The 0.7 ns includes trigger jitter. Audio was judged
+    from a phone recording
+    ([lab rows 3 to 11](#lab-session-10-december-every-result)).
+  - *The reflex band's 20.0 ns width is a fit.* The probe samples every
+    5 ns, and the raw band spans five samples (25 ns). The fit assumes edges
+    spread evenly across one clock ([method](board-probe.md)).
+  - *The WS2812 recapture fails the WS2812B V5 datasheet.* Its 1-bit low
+    time is 470 to 480 ns, under the 580 ns minimum. The shipped program is
+    longer and has no board capture
+    ([recapture](../test/board/2026-12-09-capture-ws2812/README.md)).
+  - *Inputs and reset are asynchronous.* Input hold is negative at every
+    corner, and synchronisers limit the effect to one clock. The reset pin
+    has none, and the Tiny Tapeout multiplexer does not synchronise it. A
+    simulation released reset at every 0.1 ns of the clock: the chip came up
+    correctly each time, on the RTL and on the timed gates (typical corner).
+    That shows flip-flops may leave reset on different clocks without harm.
+    It does not show metastability: the simulator, Icarus, has no setup or
+    hold models
+    ([what it means](signoff-extra.md#what-the-negative-input-hold-means)).
+  - *The declared mutation run used earlier RTL.* On the frozen design the
+    tests catch 282 of 300, after five added tests
+    ([run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342886656)).
+  - *The clean-machine run shows red.* Its macOS job counts a skipped check
+    as a failure. All five checks pass on Ubuntu 24.04
+    ([that run](repro-check.md)).
 - **Host rate.** One SPI register write takes about 220 clocks
-  ([stranger/README.md:424-429](../stranger/README.md)). Firmware that
+  ([stranger/README.md](../stranger/README.md#rule-8-reruns-on-the-rtl)). Firmware that
   needs host refills faster than that fails on the chip even when it
   passes on the model (lfast, FlexRay).
 - **Input timing.** Inputs are synchronised by two flip-flops, so external
   events are seen 2 clocks later, with one clock of uncertainty near an
-  edge.
-- **Reference clock.** Firmware and these docs use 50 MHz, the
-  recommended clock. The layout is signed off at 66 MHz (15.15 ns,
-  setup slack +0.617 ns slow, +1.80 ns typical, +2.27 ns fast; hold +0.110 ns fast; [gds run 48222617918](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48222617918)), which is the margin. Layout numbers are in
-  [v5-layout-notes.md](v5-layout-notes.md).
+  edge. For the host SPI clock (SCK) the second stage is clocked on the
+  falling edge, so it has half a clock (10 ns at 50 MHz) of resolution
+  time, and its output drives logic into the packet RAM.
+- **Reference clock.** Firmware and these docs use 50 MHz. The
+  competition FAQ ("What clock frequency should I target?") says
+  "Tiny Tapeout has confirmed 60 MHz is OK"
+  ([FAQ](https://blog.janestreet.com/protocol-emulator-asic-competition/)).
+  The layout passes the template STA at 66 MHz (generic I/O constraints,
+  one RC corner; 15.15 ns). The constraints are
+  the template's: 4 ns input and output delay (the template's value at
+  50 MHz, kept at 66 MHz by `IO_DELAY_CONSTRAINT` in
+  [src/config.json:35](../src/config.json)) and a 6 fF output load; there
+  is no project SDC. Three PVT corners, nominal RC extraction only; the
+  SRAM timing comes from the vendor Liberty files. Results: setup slack +0.617 ns slow, +1.80 ns typical, +2.27 ns fast; hold
+  +0.110 ns fast, register to register ([gds run 48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016)
+  on the lock commit; the earlier sign-off run 48222617918 produced the
+  same GDS apart from timestamps). Static timing analysis checks every
+  timed path, register to pad included, under the template's assumed
+  4 ns pad delays. **Half-cycle paths.** Some paths launch on the
+  falling clock edge and so get half a period (7.58 ns at 66 MHz). Pad
+  outputs are among them (worst `_45913_`, `pin_neg[11]` to `uo_out[3]`,
+  +0.975 ns slow after the assumed 4 ns), and so are internal paths: 151
+  of the 1,000 worst slow-corner paths launch on the falling edge, the
+  worst at +0.759 ns from the SCK synchroniser (`u_spi.sck_s[0]`,
+  [src/pe_spi.v:52](../src/pe_spi.v)) to the packet RAM's write enable
+  `A_WEN`. Both assume a 50% duty cycle; at 66 MHz the clock's low phase
+  must be at least about 6.8 ns.
+  **Gate level with cell delays.** With cell delays from the sign-off SDF
+  and a 20 ns clock (50 MHz), 178 of 178 chip tests pass at the typical,
+  slow and fast corners (run 48388480514). With a 15.15 ns clock (66 MHz),
+  181 of 181 (run 48442610619; a later test list with three more tests;
+  the 3 long BERT tests left out of both). The SRAM macros are untimed,
+  wire (interconnect) delays are not applied and there are no setup/hold
+  checks, so these runs do not show that the layout meets a clock speed.
+  **Our own constraints** (`signoff/chronium_signoff.sdc`: 4 or 5 ns pad
+  delays, 45/50/55% duty cycle, input hold with 0 ns minimum delay; run
+  48443093657). At 50 MHz every case passes; the worst setup is +1.399 ns.
+  At 66 MHz, slow corner, setup passes with 4 ns pads (+0.616 ns, 0.000 at
+  55% high) and fails with 5 ns pads: -0.026 ns at 50% duty and -0.783 ns at
+  55%, on pad outputs launched on the falling edge. At 60 MHz (local run of
+  the same script and inputs, `signoff/sta-60mhz-local.txt`) it passes with
+  5 ns pads at 45% and 50% duty (+0.733 ns at 50%) and misses by 0.101 ns at
+  55% high. Output hold is positive. Input hold is negative at every corner
+  (-1.372 / -0.998 / -0.784 ns, slow/typ/fast): the clock reaches the first
+  flip-flop about 1.35 ns after the pin, so an input that changes within that
+  time after an edge may be captured one clock early. Every `ui_in` and
+  `uio_in` bit enters a two-flop synchroniser
+  ([src/pe_core.v:487](../src/pe_core.v), [src/pe_spi.v:106](../src/pe_spi.v));
+  the only other use is the `ui_in[7]` strap, read while reset is held,
+  so this moves a change by at most one clock. `rst_n` is not synchronised;
+  see [signoff-extra.md](signoff-extra.md#what-the-negative-input-hold-means).
+- **Power and IR drop.** Power is an estimate: 13 mW typical at 50 MHz
+  from gate-level activity ([power.md](power.md)); the flow's vectorless
+  figure at 66 MHz is 17.9 mW typical and 22.3 mW at the fast corner (gds
+  run 48342849016). Static IR drop at 1.08 V with 26 voltage sources per
+  net at the Metal4 strap tops (run 48443093657): worst 10.9 mV (1.01%)
+  with the `power_eth_loopback` activity, 9.6 mV with default activity.
+  The source placement is a model of the Tiny Tapeout grid.
+- **Repair buffers.** About 30% of the standard-cell area is
+  timing-repair buffers (13,079 cells, 159,898 µm²), 3,818 of them hold
+  buffers: with 0.5 to 0.7 ns of clock skew, 2,316 of the 2,430
+  flip-flop endpoints needed hold repair. The placement density setting
+  is 55% (`PL_TARGET_DENSITY_PCT`; settings of 60% and 65% did not route
+  with this configuration); timing-driven placement raised its own target
+  to 60.5% (`GPL-0110 Timing-driven: new target density: 0.6046`). Source:
+  the gds run 48342849016 logs. The lock-layout sign-off table is in
+  [v5-layout-notes.md](v5-layout-notes.md#lock-layout-sign-off).
+
+## 4a. The tool-chosen mutants that survived
+
+The lock commit's Yosys campaign (`test/mutate_auto.py`, seed 20261205,
+N = 300, Yosys 0.70+286 as pinned in CI) killed **282 of 300**; the run's
+merge job reports 18 of the 282 as hangs, counted as killed
+([mutation 48342886656](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342886656)). The pre-declared blind score was
+271 of 300: the same seed's first campaign, on an earlier commit, before 5
+tests written against its survivors were added
+([test/MUTATION_AUTO_RESULTS.md](../test/MUTATION_AUTO_RESULTS.md)). 282 is
+the same seed rerun on the lock commit after those tests. The campaign
+samples six modules; `pe_mac`, `pe_line` and `pe_sram` get no tool-chosen
+mutants.
+Each of the 18 survivors was then classified with the same Yosys:
+
+- **proof**: `python3 test/mutate_auto.py --classify` proves the mutated
+  module equal to the original at its outputs (`equiv_simple -seq 8`,
+  `equiv_induct -seq 8`), or, for the top level, the chip's pins equal with
+  `pe_core` and `pe_spi` as black boxes. Equal outputs mean no test can kill it.
+- **argument**: the checker cannot prove it (it compares internal signals,
+  or needs an invariant), and the reason no pin or bus read can differ is given.
+- **gap**: a real difference that no test exercised. A new chip test kills it.
+
+| # | Mutation (Yosys mode, cell) | Class | Why | Check |
+|---|---|---|---|---|
+| 1 | cnot1 `pe_engine` `y != 0` (JMP y), Y bit 15 flipped when bit 6 is 1 | equivalent | the flip happens only when bit 6 is 1, so the word is nonzero either way | proof |
+| 18 | cnot0 `pe_engine` `~pair_oe` bit 1, flipped when `pair_oe[6]` is 1 | **gap** | a differential pair at OUT_BASE 5 (pins 5/6) cleared pin 1's direction when the same MOV wrapped round to pin 1 | killed by `test_engine_corners_2` |
+| 62 | inv top `pin_oe[13]` | equivalent | `pin_oe[15:8]` is unused at the top (pins 8-15 have fixed directions) | proof (pins) |
+| 64 | const1 `pe_core` read-mux compare for `A_DMA0`, bit 0 | equivalent | the compare's constant bit is already 1 | proof |
+| 71 | cnot0 `pe_engine` `side_val` bit 3 | equivalent | SIDE_COUNT is at most 3, so `side_mask` covers at most bits 0-2 of `side_val` (invariant `side_mask == rotl16(nmask(side_count), side_base)`, proved by k-induction in `formal/run.sh`); bit 3 never reaches a pin | argument |
+| 118 | inv `pe_engine` mux input at the CRC `in` completion (line 574) | equivalent | proved | proof |
+| 134 | const0 `pe_core` `dma_chs[56]` | equivalent | `dma_chs` (every DMA channel's state) is an output for testbenches only; no logic in `pe_core` reads it | argument |
+| 142 | const1 top `pin_pad[15]` | equivalent | pin 15 is input-only; `pin_pad[15]` goes only to `_unused` | proof (pins) |
+| 147 | inv `pe_core` `~mask` bit 5 in one `merge()` | equivalent | proved | proof |
+| 163 | cnot1 `pe_core` read-mux compare for `A_DMA0_COUNT`, bit 2 | equivalent | proved | proof |
+| 170 | const0 `pe_engine` instruction-decode mux input (line 522) | equivalent | proved | proof |
+| 172 | cnot1 `pe_engine` `~side_oe` bit 3, flipped when `side_oe[11]` is 1 | **gap** | side-set to pin 11's direction cleared pin 3's direction when the same instruction was a MOV to pin directions 0-7 | killed by `test_engine_corners_2` |
+| 178 | const0 `pe_engine` `nmask` subtractor input, bit 15 | equivalent | proved | proof |
+| 190 | const0 `pe_core` reset mux input, bit 2 (line 119) | equivalent | proved | proof |
+| 233 | cnot0 top `pin_pad[15]` | equivalent | as #142 | proof (pins) |
+| 250 | cnot1 top `pins_ext[0]`, flipped when `pins_ext[8]` (`ui_in[0]`) is 1 | **gap** | pin 0's input read inverted while `ui_in[0]` was high; no test drove `ui_in[0]` high while reading pin 0 | killed by `test_pin_input_isolation` |
+| 253 | const0 top `bus_dec[2]` | equivalent | `bus_dec[2]` is the write strobe for 0x62, PIN_IN, which is read-only: `pe_core` reads `wc` only through `WC()` of its 21 writable addresses | argument |
+| 260 | cnot1 `pe_engine` `{16{dp_dst == 0}}` bit 12, flipped when bit 15 is 1 | equivalent | proved | proof |
+
+**Result: 282 of 300 killed; of the 18 survivors, 15 are equivalent (12
+proved, 3 by argument), 3 were test gaps and are now killed by new tests,
+and 0 are open.** The 282 stays the published score: the two new tests
+were written after seeing the survivors, so "297 of 300 killed, 3 never
+killable" is not a blind score. The three gaps share a pattern with the
+previous campaign's: a corner value that random co-simulation rarely
+draws (a pair that wraps, two pin-direction writers in one instruction)
+and an input pad the bench never drove high.
+
+New tests (`test/test.py`; also in the mutation stages' chip-test list,
+`test/mutkit.py`):
+
+| Test | What it checks | Kills |
+|---|---|---|
+| `test_engine_corners_2` | RTL against the model: a differential pair at OUT_BASE 5 with a MOV of 13 and 16 pins (wrapping to pins 0-1); side-set to a pin direction at bases 11, 3 and 7 together with MOV to pin directions 0-7 | 18, 172 |
+| `test_pin_input_isolation` | every input pad reaches exactly its own PIN_IN bit: one-hot and one-cold patterns on `uio_in` and on `ui_in[0:3]`, `ui_in[7]`, alone and together | 250 |
+
+Both pass on the unmutated RTL. Each gap mutant was applied with the
+campaign's own `make_mutant` and run against the new tests with the pinned
+Yosys: all three fail them; the 15 equivalent mutants (12 proved, 3 argued) pass them. In CI, the
+mutation workflow rerun on the three gap mutants alone, with the new tests in
+the suite, kills all three ([mutation 48396643735](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48396643735)).
+
+## Records behind the write-up
+
+The [write-up](writeup.md) keeps to the story. These are the records it
+leaves out and that no section above already holds.
+
+**Blind tests.** The tallies as published: 60 strict and 65 raw after Round 3
+([results](../stranger/ROUND3-RESULTS.md)); Round 4, 7 of 8 ([run 48389448499](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48389448499)).
+The 68 are 61 protocols and 7 measurement decoders. 43 protocols and the 7 measurement decoders were new
+to the chip; 18 it already ships, rewritten blind. Fresh AI agents had the manual, the example programs, the assembler, the reference model, the judge and the sigrok decoder's source, and no project history; it is not a hidden test.
+([rules](../stranger/README.md#the-rules)).
+
+**Timing tool.** For the shipped UART transmitter it prints:
+
+```
+$ python3 -m pemu.asm --timing programs/uart_tx.pasm
+; after `pull` (line 8) completes:
+;   line  9 set pins, 0   [7]    SET pins (value): tick 1
+;   line 11 out pins, 1          OUT pins (value): tick 9 + 8k (k = 0..7)
+;   line 13 set pins, 1   [5]    SET pins (value): tick 73
+; not flagged (X = 7): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens. Tested, not proved: docs/timing-soundness.md
+```
+
+For the main I²C program its verdict names the lines that decide on data. The first of three:
+
+```
+$ python3 -m pemu.asm --timing programs/i2c_master.pasm
+; DATA CAN MOVE A PIN WRITE OR AN EVENT:
+;   line 21 `jmp x--, start_cond  side 0` decides on X: one copy writes side-set pins (direction), the other side-set pins (direction), SET pins (direction) on the same tick
+```
+
+A bounded exhaustive check ran all 1,984,944 programs of two to four instructions over fixed instruction sets: in none that the tool passes did the data change when a pin is written ([timing-soundness.md](timing-soundness.md)). On 11 December the same check ran on GitHub over six instruction sets. A bounded exhaustive check ran 3,738,048 program variants built from six instruction sets. The timing tool passed 2,384,378 of them, and the data changed the timing of none. The tool could not finish 52,992 variants, and those count as not qualified.
+
+**Proofs.** In the whole-chip proof the memories, the SPI front end and
+the MAC are free inputs, and the 15 outputs are every driven pad except
+SPI MISO. A `skip` can cancel one listed write and leave a later one, so
+the data chooses which listed instants carry an edge. In the manual
+proof, all 15 planted errors are caught (9 in the spec, 6 in a copy of the RTL).
+
+**Model.** A second model written from the manual agrees in 650 of 650 runs
+with the reference model ([sw/indep/diff.py](../sw/indep/diff.py), a step
+of every CI test run).
+
+**Tool-chosen mutants.** The 18 surviving mutants were examined
+one by one: 15 cannot change any pin or bus read, and 3 were real test gaps,
+now covered by new tests, leaving 0 open; the score stays 282 (section 4a).
+
+**Two faults in the flow.** A pin driven high fell briefly when reset
+released it (section 3). The first timed gate-level runs failed at every
+corner: test faults, and one undocumented requirement, that the reset
+strap must be held 2 clocks after reset, now in the pin contract.
+
+**USB device.** The USB device is also a boot keyboard: a simulated host
+enumerates it, polls it and reads the key reports for "Chronium". On 10 December a Mac
+enumerated it from the FPGA board and took every key report it typed (38, then 1,060 for 530 characters), in two runs on one Mac, with Python on
+that Mac choosing the descriptors and key codes ([records](../test/board/2026-12-10-usb-keyboard-mac-session/README.md)). In simulation every reply starts 117 clocks after the
+host's packet ([usb-device.md](usb-device.md#hid-keyboard)).
+
+**Board.** Ten one-pin protocol captures decode in `sigrok-cli` and VGA
+runs on a monitor. A DMX-to-LED bridge put 5,000 of 5,000 frames inside a 120 ns
+window (width as predicted; its position was corrected by one clock
+after the run). 131 million bits through the on-chip loopback (no wire)
+had 0 errors. After the WS2812 retiming, the recapture measured low times of 835 to 840 ns and 470 to 480 ns, inside
+the WS2812 and earlier WS2812B windows. The current WS2812B V5 datasheet asks for a 1-bit low time of at least
+580 ns, so the [spec audit](spec-audit.md) lengthened it to 600 ns; that program has not been captured on the board.
+
+**Board run records.** Each board run is kept as a witness folder: raw
+captures, logs, commands, and every datasheet limit next to the value
+measured. Of the 13 witness folders, 4 record a FAIL
+([test/board](../test/board/README.md)). One FAIL found a real fault. The
+WS2812 LED capture decodes correctly, but both low times were outside the
+datasheet's ±150 ns: 955 to 960 ns and 355 to 360 ns
+([the run](../test/board/2026-12-09-capture/README.md)). The firmware was
+retimed ([d41a6622](https://github.com/jeddfadhley/protocol-emulator-asic/commit/d41a6622));
+the new widths are calculated from the tick rule. That run's verdict stays
+FAIL; [the recapture](../test/board/2026-12-09-capture-ws2812/README.md)
+with the fix is inside the window.
+
+![Four rows, one per WS2812 pulse width, each with the datasheet window, the value measured on the board and the value the corrected firmware gives; both measured low times sit just outside their windows](figures/wu-ws2812.svg)
+
+**What Chronium adds to a PIO-style instruction set.** Waits with timeouts
+and traps, a CRC unit, a line decoder for USB, CAN and Ethernet receivers,
+a packet RAM that feeds the engines by DMA, pin writes half a clock late,
+and 512 words of program memory per engine, which is what lets a
+346-instruction USB device fit ([manual](isa.md#overview)).
+
+**Sign-off summary.** Memories: three 512 × 16 SRAM blocks (programs) and
+one 1,024 × 16 (packet RAM). The layout passes the template STA at 66 MHz
+(generic I/O constraints, one RC corner) with +0.617 ns of setup slack at
+the slow corner. Our own constraints, stricter than the template's, pass
+at 50 MHz in every case. At 66 MHz they miss by up to 0.8 ns with 5 ns pad
+delays, and at 60 MHz by 0.101 ns if the clock is high for 55% of the
+period (section 4). DRC, LVS and antenna report 0, 0 and 0 errors, and the precheck
+passes ([sign-off run 48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016),
+[our constraints and IR drop, run 48443093657](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48443093657)).
+
+**Check it yourself: tool notes.** The five checks of the
+[write-up](writeup.md#check-it-yourself) need Python 3.12. Check 2 also
+needs yosys and yices, and check 3 run locally needs Icarus Verilog 12.
+All are in the Codespace. On Ubuntu 24.04, OSS CAD Suite goes at the end
+of `PATH` so that Ubuntu's Icarus 12 stays first. Homebrew no longer ships
+Icarus 12, so on macOS check 3 runs in the Codespace. On clean machines
+all five checks pass on Ubuntu 24.04, and on macOS four pass. The
+clean-machine run shows red for that reason: its two Ubuntu jobs are
+green, and its macOS job counts the skipped check as a failure
+([repro-check.md](repro-check.md), [run 48473470266](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48473470266)).
+Check 5 runs sigrok's decoders in-process through the project's Python
+harness; `sigrok-cli` itself runs in CI.
+
+**Area.** The full table, from the flow's final cell report (gds run
+48342849016); the core is 1,208,173 µm² and percentages are of the core:
+
+| Kind | Cells | Area (µm²) | Share of core |
+|---|---|---|---|
+| SRAM macros (three 512 × 16, one 1,024 × 16) | 4 | 215,602 | 17.8% |
+| Logic (combinational cells and inverters, tie cells included) | 24,309 | 232,009 | 19.2% |
+| Flip-flops and latches | 2,430 | 119,097 | 9.9% |
+| Timing-repair buffers (all repair steps) | 13,079 | 159,898 | 13.2% |
+| Other buffers and clock tree | 616 | 14,537 | 1.2% |
+| Antenna diodes | 111 | 604 | 0.1% |
+| **Placed total** | **40,549** | **741,747** | **61.4%** |
+| Fill | 54,280 | 422,525 | 35.0% |
+
+Utilisation is 61.4% with the macros and 53.0% of the area the macros leave.
+The placement density setting is 55% because settings of
+60% and 65% failed to route (`src/config.json`); timing-driven placement
+then raised its own target to 60.5% (`GPL-0110` in the run log). Two trials of a fourth
+engine did not route. DRC ran in KLayout. LVS ran on the routed DEF with cells
+and SRAMs as black boxes; the [GDS read-back](layout-eq.md) checks the
+GDS wiring and cell shapes, and SRAM internals stay unchecked.
+
+## Lab session, 10 December: every result
+
+The [write-up](writeup.md#a-scope-and-real-devices-10-december) tells the lab session of 10 December 2026 in three results and one scope figure. This is the full list: every result of the session, each with its weak point. The board was the Basys 3 running the lock commit's bitstream; this is an FPGA, not silicon. [Data and logs](../test/board/2026-12-10-lab/README.md)
+
+| # | Result | Measured | Weak point | Data |
+|---|---|---|---|---|
+| 1 | The board ran the lock commit's bitstream | Chip ID 0x5045, version 5, clock 50 MHz | None | [check](../test/board/2026-12-10-lab/check/results.txt) |
+| 2 | Scope settings | RTB2004, 2.5 GSa/s (1.25 GSa/s on two channels), Sample mode, read from the screenshots | Bandwidth option and lead details not recorded; 1:1 wire leads, not probes | [screenshots](../test/board/2026-12-10-lab/README.md#scope-files) |
+| 3 | UART transmit on the scope, infinite persistence | 27 lines 8.64 µs (432 clocks) apart across 225 µs, nothing between them | The command that drove it was not logged. The lab tool's own verdict for this step is FAIL: its first attempt timed out on the board link before the bitstream was loaded ([log](../test/board/2026-12-10-lab/grid/log.txt)). The UART was then driven by a hold script that is not in the repository, and the owner typed PASS from the scope ([readings](../test/board/2026-12-10-lab/grid/readings.txt)). Settings as typed: 20 µs/div, Auto trigger, infinite persistence, not the planned 10 µs/div and Normal. Number of sweeps unknown: nothing recorded it | [SCR12](../test/board/2026-12-10-lab/scope/SCR12.PNG) |
+| 4 | The same, one capture | 12 edges, each within 0.8 ns of the grid | One capture; 2 ns samples, interpolated | [40_01](../test/board/2026-12-10-lab/scope/40_01.CSV.gz) |
+| 5 | Zoom on the tenth bit boundary, 86.4 µs after the trigger | Rising and falling edges cross within about 0.7 ns | Traced from a screenshot at 5 ns/div; no count of sweeps; includes the scope's trigger jitter | [SCR13](../test/board/2026-12-10-lab/scope/SCR13.PNG) |
+| 6 | Contrast: a tone program the timing tool flags | No grid: edges at irregular positions that follow the notes | Qualitative | [SCR14](../test/board/2026-12-10-lab/scope/SCR14.PNG) · [log](../test/board/2026-12-10-lab/grid/log.txt) |
+| 7 | Reflex delay with no traffic, the host hammering, program memory rewritten | A band 20.8 ns wide in each case, in the same place | Read from screenshots, about ±2 ns, no event count; which screenshot is which case is inferred from save times; the hammer case ran about 80 s | [SCR16 to 18](../test/board/2026-12-10-lab/README.md#scope-files) · [readings](../test/board/2026-12-10-lab/reflex/readings.txt) |
+| 8 | Two tones over I²S from packet RAM to a MAX98357A amplifier, no host | 763.0 and 1525.8 Hz; predicted 762.9 and 1525.9 Hz | Measured from a phone recording of the speaker; no scope shot of the I²S lines | [readings](../test/board/2026-12-10-lab/amp/readings.txt) |
+| 9 | A MIDI keyboard played the chip as a synthesizer | The Mac reads the keyboard over USB and writes Chronium's registers; Chronium makes every audio sample. Key event to last register write: median 1.7 ms over 480 notes, 2.2 ms over 560, worst 57 ms | Host time, not key-to-sound delay | [logs](../test/board/2026-12-10-lab/synth/readings.txt) |
+| 10 | SGTL5000 codec over I²C | CHIP_ID 0xA011; CLK_CTRL, I2S_CTRL, SSS_CTRL, ANA_POWER and DIG_POWER read back as written | No I²C decode on the scope | [log](../test/board/2026-12-10-lab/shield/log.txt) |
+| 11 | The codec played a melody through its headphone output | Notes near 698, 622, 587, 466, 880, 1112 and 832 Hz in the recording | Song commands not in the log; the typed readings name two different songs; headphone jack, not line out; pitches not compared with prediction; a hum near 168 Hz, cause not found | [readings](../test/board/2026-12-10-lab/shield/readings.txt) |
+| 12 | XIAO RP2040 as an I²C target, 100 kHz | Only 0x50 answered; 16 random bytes each way matched at 0, 200 and 1,000 µs clock holding (longest measured 227 and 1,025 µs); trap below the hold time, then recovery | The I²C block is the RP2040's, its register file and clock holding are our script; hold times counted by the XIAO; no scope shot | [witness](../test/board/2026-12-10-lab/i2c/witness/README.md) · [log](../test/board/2026-12-10-lab/i2c/log.txt) |
+| 13 | 10 Mb/s Ethernet to the XIAO (our `eth_pico` firmware, third-party lwIP) | ARP answered; 10 of 10 pings; 22 frames, all with a good frame check; XIAO counted 0 bad | Two 3.3 V logic wires, no transformer or link pulses, so not 10BASE-T electrically; the Mac built the frames and their checks, Chronium did the line coding and timing; no scope shot | [capture](../test/board/2026-12-10-lab/eth/eth-pico-bench/tshark.txt) · [log](../test/board/2026-12-10-lab/eth/log.txt) |
+| 14 | Before the codec test, the shield's Teensy was reset to its factory program so it would not drive the shared lines | Scope at 1 MΩ: the I²C lines at 3.3 V (the shield's pull-ups), the five audio lines low | Scope only; the pull-up check was skipped | [readings](../test/board/2026-12-10-lab/teensy-wipe/readings.txt) |
+
+The synthesizer's worst case of 57 ms is from the second take (560 notes); the first take's worst was 42.5 ms. No scope statistics over counted edges were taken in this session.
+
+**Details the write-up leaves out.** Chronium supplied the SGTL5000's
+12.5 MHz clock; the codec sits on a Teensy audio shield. The zoom figure
+(row 5) is traced from the scope's screenshot because the saved data file
+holds a sweep with no edge. In the reflex shots (row 7) the answer crosses
+1 V between 81.6 and 102.4 ns in all three cases; the generator edge is
+from the scope's data, and the answer bands are traced from the
+screenshots because that channel was not exported. The scope agrees with
+one clock but does not tighten it: the counted measurement is still the
+probe's ([board-probe.md](board-probe.md), 5,000 to 20,000 edges per case).
+
+![Three scope panels, no host traffic, host hammering, program memory rewritten: in each, Chronium's answer rises inside the same band one clock wide](figures/scope-reflex.svg)
+
+**What the session does not show.**
+
+- The audio results come from a phone microphone. The I²S clocks, the codec's clock and its outputs were not put on the scope, and audio into the chip was not tried.
+- During program-memory writes the proof allows rare edges one clock late. None was seen on the scope, but the run was too short to expect one.
+- The reflex input rang to about -1.2 V on its lead.
+- The SGTL5000 codec stopped answering once when its clock stopped mid-run, until it was power-cycled.
+- No SPI device answered in this session. A Pico's SPI port did on 14 Dec ([lab record](lab-2026-12-14.md#spi)). No USB device was tried in the lab; the USB keyboard run that evening was at home ([records](../test/board/2026-12-10-usb-keyboard-mac-session/README.md)).
 
 ## 5. Running the checks
 

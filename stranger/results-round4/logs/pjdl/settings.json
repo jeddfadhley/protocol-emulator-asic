@@ -1,0 +1,38 @@
+{
+ "sandbox": {
+  "enabled": true,
+  "allowUnsandboxedCommands": false,
+  "autoAllowBashIfSandboxed": true,
+  "network": {
+   "allowedDomains": []
+  },
+  "filesystem": {
+   "denyRead": [
+    "~",
+    "/Users",
+    "~/<projects>/pemu-round4",
+    "~/<projects>",
+    "/private/tmp",
+    "/private/var/folders",
+    "/Volumes"
+   ],
+   "allowRead": [
+    "~/stranger-r4/pjdl",
+    "~/stranger-r4/pjdl",
+    "~/radioconda",
+    "~/radioconda",
+    "~/.local/lib/python3.12/site-packages",
+    "~/.claude/shell-snapshots"
+   ]
+  }
+ },
+ "permissions": {
+  "allow": [
+   "Read(/~/stranger-r4/pjdl/**)",
+   "Glob(/~/stranger-r4/pjdl/**)",
+   "Grep(/~/stranger-r4/pjdl/**)",
+   "Write(/~/stranger-r4/pjdl/**)",
+   "Edit(/~/stranger-r4/pjdl/**)"
+  ]
+ }
+}

@@ -1,0 +1,7 @@
++-o Root  <class IORegistryEntry, id 0x100000100, retain 37>
+  +-o AppleT6000USBXHCI@01000000  <class AppleT6000USBXHCI, id 0x1000003c7, registered, matched, active, busy 0 (147884 ms), retain 265>
+  | +-o Pico@01100000  <class IOUSBHostDevice, id 0x1000ccfa5, registered, matched, active, busy 0 (295 ms), retain 42>
+  +-o AppleT6000USBXHCI@02000000  <class AppleT6000USBXHCI, id 0x100000597, registered, matched, active, busy 0 (363287 ms), retain 517>
+  +-o AppleT6000USBXHCI@00000000  <class AppleT6000USBXHCI, id 0x1000003ca, registered, matched, active, busy 0 (85454 ms), retain 275>
+    +-o IOUSBHostDevice@00100000  <class IOUSBHostDevice, id 0x1000ccf1c, registered, matched, active, busy 0 (237 ms), retain 43>
+      +-o Digilent USB Device@00110000  <class IOUSBHostDevice, id 0x1000cd5fc, registered, matched, active, busy 0 (112 ms), retain 43>

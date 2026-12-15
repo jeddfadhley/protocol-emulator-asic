@@ -1,0 +1,3 @@
+cd sw
+git checkout 6efed8170017b61dac15e4ca00ef594b2a3e4fc4
+python3 -m pemu.uart_debugprobe --uart <teensy-serial-port> --bit <pemu_basys3.bit> --peer-board Teensy 4.0 --peer-fw Teensyduino 1.62.0 example USBtoSerial, unmodified --peer-fw-sha 8f709366fb5f931e356520f78aafffe9ba212cc2acae3a6f0c732badc565488f --note sender: Teensy 4.0, Teensyduino 1.62.0 example USBtoSerial unmodified, TX1 pin 1 -> JC1; JC2-JC4 grounded; HEAD 6efed817; run by Claude --out <uart-rx-teensy>

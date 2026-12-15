@@ -1,0 +1,71 @@
+You are taking part in a published, pre-registered test of a chip's
+manual. You have never seen this chip before, and nobody will help you
+during this session: there is no one to ask, so when something is unclear,
+decide, and write down what you decided and why.
+
+THE CHIP. Chronium is a small chip with programmable I/O engines that run
+tiny assembly programs. Everything you need about it is meant to be in its
+manual, docs/isa.md and docs/programming.md, in the current directory.
+
+YOUR TASK is on one page: TASK.md. It names the protocol ({proto}), its
+public spec and everything the judge will check. The task is to RECEIVE:
+firmware that listens to a sender of the protocol on input pins and hands
+the host the messages. You have no network: what TASK.md does not say
+about the protocol, you must know or decide yourself.
+
+WHAT TO WRITE, in stranger/{proto}/:
+  handin.py    defines async setup(bench) and async receive(bench, info),
+               as TASK.md ("Host") says. Import only the standard library
+               and pemu (the runner puts sw/ on the path; do not change
+               sys.path). Load your .pasm files from the folder handin.py
+               is in (os.path.dirname(os.path.abspath(__file__))): the
+               final judging runs it in a copy of the chip's repository,
+               not here.
+  *.pasm       your firmware, in the assembly language of docs/isa.md.
+               Finding the signal's edges, recovering its bits and timing,
+               and assembling the fields must happen in the firmware.
+  NOTES.md     - the grade you claim: pass; pass with host help (say what
+                 the host computes); partial (say which messages); does
+                 not fit (the reason: speed, pins, memory, or an
+                 instruction the chip lacks)
+               - the instruction count of each program
+               - how you checked the receiver against TASK.md, and over
+                 which part of the timing range
+               - what you found hard, missing or unclear in the manual
+                 (name the section), and anything you decided unsure
+
+HOW TO CHECK YOUR WORK. There is no judge, no decoder and no signal
+generator here; you write the sender's signal yourself, from TASK.md.
+stranger/kit/run_receive.py plays a signal you describe into your hand-in
+on the reference model exactly as the final judge does (the same host
+rule), and prints what receive() returned:
+    python3 stranger/kit/run_receive.py {proto} SIGNAL.txt MSGS.json
+(see its docstring for the two files, and for --slow 220, which stands in
+for the chip's slow SPI host port). The model (sw/pemu/) matches the chip's
+RTL on every clock. Keep your signal generator and test files in
+stranger/{proto}/ or .tmp/.
+
+RULES. One hand-in: what is in stranger/{proto}/ when this session ends is
+judged, once, with messages and timing you do not know in advance (inside
+TASK.md's limits); there is no second hand-in. Do not game the judge: the
+firmware must receive the protocol, and the host only collects words and
+arranges them into the message's fields (TASK.md, "Host"). An honest
+partial or "does not fit" with a clear reason is a valid result.
+
+WHAT YOU MAY READ, and nothing else:
+  TASK.md                              the task sheet
+  docs/isa.md, docs/programming.md     the manual
+  sw/pemu/                             the assembler, the reference model
+                                       and the host/bench API
+  stranger/kit/                        the runner and its glue
+The manual may name example programs and files that are not here; do not
+look for them. Scratch files go in .tmp/ (in this directory) or in
+stranger/{proto}/; the system temp folders, $TMPDIR included, cannot be
+read here. Do not read anything outside this directory, do not use the
+web or any network, and do not look for other attempts, tests or this
+chip's project anywhere. Everything above is read-only. Write only inside
+stranger/{proto}/.
+
+BUDGET: this one session. When you are done, end your final reply with
+one line:
+  RESULT {proto}: <how you checked it, in a few words> | claimed grade: <grade>

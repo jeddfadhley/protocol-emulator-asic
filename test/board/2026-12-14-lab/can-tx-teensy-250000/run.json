@@ -1,0 +1,212 @@
+{
+ "device": "can_peer",
+ "started_utc": "2026-12-14T11:57:32.399Z",
+ "command": "python3 -m pemu.can_peer tx --frames 20 --rate 250000 --bus logic-level --bit <pemu_basys3.bit> --peer-serial <teensy-serial-port> --peer-fw-sha 726e02441bec0f54d89339404bb696c58def8c1bf48d8957f623b533a5bc06a3 --note 250000 bit/s; peer Teensy 4.0 FlexCAN can2_peer_250000 (written for this row); diode part: 1N5819, 4.7 kOhm pull-up; static check passed before the first run; HEAD 6efed817; run by Claude --out <can-tx-teensy-250000>",
+ "commit": "6efed8170017b61dac15e4ca00ef594b2a3e4fc4",
+ "dirty": false,
+ "host": {
+  "platform": "macOS-14.5-arm64-arm-64bit",
+  "python": "3.12.9"
+ },
+ "bitstream": {
+  "file": "pemu_basys3.bit",
+  "sha256": "350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f"
+ },
+ "peer": {
+  "board": "STM32F103C8 \"Blue Pill\" (bxCAN) + SN65HVD230-type 3.3 V transceiver",
+  "firmware": "pazi88/STM32_CAN example Read (STM32duino core), unmodified: CAN1 on PA11/PA12, 500 kbit/s, frames printed on Serial (USART1 PA9, 115200)",
+  "url": "https://github.com/pazi88/STM32_CAN/tree/3fe2247/examples/Read",
+  "version": "STM32_CAN @ 3fe2247 (12 Jun 2025), STM32duino Arduino_Core_STM32 3.1.0",
+  "licence": "GPL-3.0, pazi88 (library); Arduino_Core_STM32: STMicroelectronics and contributors",
+  "image": null,
+  "image_sha256": "726e02441bec0f54d89339404bb696c58def8c1bf48d8957f623b533a5bc06a3",
+  "modified": false,
+  "written_by_us": false,
+  "bus": "logic-level",
+  "bus_label": "logic-level wired-AND bench bus, no transceivers (Schottky diodes + 4.7 kOhm pull-up, Siemens AP2921): off-spec; not supported by can2040 upstream, and outside ISO 11898-2 for any controller"
+ },
+ "board": {
+  "port": "usbserial",
+  "clock_hz": 50000000,
+  "chip_id": 20549,
+  "version": 5
+ },
+ "result": {
+  "direction": "tx",
+  "rate": 250000,
+  "seed": 611368978,
+  "bus": "logic-level",
+  "frames": [
+   "3B3#8AEE162D9C",
+   "0C1#D87EEA",
+   "4BF#250A4F92CA10",
+   "361#A62B323D8149",
+   "520#13A0",
+   "637#",
+   "1D6#CA9EC0",
+   "3ED#4430",
+   "503#0565528F67",
+   "0D0#D0",
+   "2A1#DCF1",
+   "54B#C7701698",
+   "098#74AEC7",
+   "545#9517C8BF",
+   "6C8#04C308617D8B4C",
+   "469#",
+   "1B3#BEA29D",
+   "39C#08D9",
+   "1DC#3EC711FE",
+   "360#3C898F160E"
+  ],
+  "sent": [
+   {
+    "frame": "3B3#8AEE162D9C",
+    "tail": 65361,
+    "acked": true,
+    "lost_arbitration": false
+   },
+   {
+    "frame": "0C1#D87EEA",
+    "tail": 65393,
+    "acked": true,
+    "lost_arbitration": false
+   },
+   {
+    "frame": "4BF#250A4F92CA10",
+    "tail": 65377,
+    "acked": true,
+    "lost_arbitration": false
+   },
+   {
+    "frame": "361#A62B323D8149",
+    "tail": 65399,
+    "acked": true,
+    "lost_arbitration": false
+   },
+   {
+    "frame": "520#13A0",
+    "tail": 65403,
+    "acked": true,
+    "lost_arbitration": false
+   },
+   {
+    "frame": "637#",
+    "tail": 65390,
+    "acked": true,
+    "lost_arbitration": false
+   },
+   {
+    "frame": "1D6#CA9EC0",
+    "tail": 65386,
+    "acked": true,
+    "lost_arbitration": false
+   },
+   {
+    "frame": "3ED#4430",
+    "tail": 65397,
+    "acked": true,
+    "lost_arbitration": false
+   },
+   {
+    "frame": "503#0565528F67",
+    "tail": 65362,
+    "acked": true,
+    "lost_arbitration": false
+   },
+   {
+    "frame": "0D0#D0",
+    "tail": 65398,
+    "acked": true,
+    "lost_arbitration": false
+   },
+   {
+    "frame": "2A1#DCF1",
+    "tail": 65391,
+    "acked": true,
+    "lost_arbitration": false
+   },
+   {
+    "frame": "54B#C7701698",
+    "tail": 65356,
+    "acked": true,
+    "lost_arbitration": false
+   },
+   {
+    "frame": "098#74AEC7",
+    "tail": 65393,
+    "acked": true,
+    "lost_arbitration": false
+   },
+   {
+    "frame": "545#9517C8BF",
+    "tail": 65355,
+    "acked": true,
+    "lost_arbitration": false
+   },
+   {
+    "frame": "6C8#04C308617D8B4C",
+    "tail": 65380,
+    "acked": true,
+    "lost_arbitration": false
+   },
+   {
+    "frame": "469#",
+    "tail": 65351,
+    "acked": true,
+    "lost_arbitration": false
+   },
+   {
+    "frame": "1B3#BEA29D",
+    "tail": 65405,
+    "acked": true,
+    "lost_arbitration": false
+   },
+   {
+    "frame": "39C#08D9",
+    "tail": 65367,
+    "acked": true,
+    "lost_arbitration": false
+   },
+   {
+    "frame": "1DC#3EC711FE",
+    "tail": 65359,
+    "acked": true,
+    "lost_arbitration": false
+   },
+   {
+    "frame": "360#3C898F160E",
+    "tail": 65404,
+    "acked": true,
+    "lost_arbitration": false
+   }
+  ],
+  "peer_logged": [
+   "3B3#8AEE162D9C",
+   "0C1#D87EEA",
+   "4BF#250A4F92CA10",
+   "361#A62B323D8149",
+   "520#13A0",
+   "637#",
+   "1D6#CA9EC0",
+   "3ED#4430",
+   "503#0565528F67",
+   "0D0#D0",
+   "2A1#DCF1",
+   "54B#C7701698",
+   "098#74AEC7",
+   "545#9517C8BF",
+   "6C8#04C308617D8B4C",
+   "469#",
+   "1B3#BEA29D",
+   "39C#08D9",
+   "1DC#3EC711FE",
+   "360#3C898F160E"
+  ],
+  "not_acked": 0,
+  "peer_missing": 0,
+  "peer_extra": 0,
+  "peer_order_ok": true,
+  "go": true
+ },
+ "finished_utc": "2026-12-14T11:57:34.948Z"
+}

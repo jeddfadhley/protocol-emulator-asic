@@ -1,0 +1,19 @@
+2026-12-14T13:02:40.108Z  peer: Teensy 4.0; firmware Teensyduino 1.62.0 example USBtoSerial, unmodified debugprobe-v2.3.1 (29 May 2026) (https://github.com/raspberrypi/debugprobe/releases/tag/debugprobe-v2.3.1), unmodified; image SHA-256 8f709366fb5f931e356520f78aafffe9ba212cc2acae3a6f0c732badc565488f
+2026-12-14T13:02:40.193Z  debugprobe UART TX GP4 (D9) -> Chronium uart_rx on pin 9 (JC1)
+2026-12-14T13:02:40.203Z  115,741 baud (XIAO -> Chronium pin 9): 1,048,576 bytes, seed 101, XIAO says uart 115741
+2026-12-14T13:03:07.825Z    65,514 bytes, 1016 wrong so far
+2026-12-14T13:03:35.456Z    131,047 bytes, 2033 wrong so far
+2026-12-14T13:04:02.079Z    196,583 bytes, 2033 wrong so far
+2026-12-14T13:04:28.702Z    262,119 bytes, 2033 wrong so far
+2026-12-14T13:04:55.325Z    327,655 bytes, 2033 wrong so far
+2026-12-14T13:05:23.964Z    393,187 bytes, 4064 wrong so far
+2026-12-14T13:05:50.603Z    458,723 bytes, 4064 wrong so far
+2026-12-14T13:06:17.226Z    524,259 bytes, 4064 wrong so far
+2026-12-14T13:06:43.849Z    589,795 bytes, 4064 wrong so far
+2026-12-14T13:07:12.488Z    655,320 bytes, 6095 wrong so far
+2026-12-14T13:07:39.111Z    720,856 bytes, 6095 wrong so far
+2026-12-14T13:08:05.750Z    786,392 bytes, 6095 wrong so far
+2026-12-14T13:08:32.374Z    851,928 bytes, 6095 wrong so far
+2026-12-14T13:08:59.013Z    917,464 bytes, 6095 wrong so far
+2026-12-14T13:09:25.636Z    983,000 bytes, 6095 wrong so far
+2026-12-14T13:09:39.678Z  NO-GO: timeout: expected 129 bytes from the FPGA, got 0

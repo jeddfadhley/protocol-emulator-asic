@@ -1,5 +1,32 @@
 # v5 layout notes (5-6 Dec 2026)
 
+> **Historical.** Everything below the table is the working log from before the lock layout. Some of it
+> is superseded: the lock layout signs off three PVT corners (not "typ only"), the IR-drop step runs
+> again, and the "about 63 MHz" estimate was replaced by the 66 MHz static-timing result. The current
+> numbers are in the table.
+
+## Lock layout sign-off
+
+gds run [48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016)
+on the lock commit `05ab6850` (`final/metrics.csv`, `58-openroad-stapostpnr/summary.rpt` and `max.rpt`,
+and the resizer logs of the same run).
+
+| Item | Value |
+|---|---|
+| Clock, constraints | 15.15 ns (66 MHz); template I/O constraints: 4 ns input and output delay, 6 fF load; no project SDC; 0.25 ns clock uncertainty; ±5% derate |
+| Corners | three PVT corners (slow 1.08 V 125 °C, typical, fast), nominal RC extraction only; SRAM timing from the vendor Liberty |
+| Setup slack | +0.617 ns slow, +1.796 ns typical, +2.269 ns fast; 0 violations, 0 slew, 0 capacitance |
+| Hold slack | +0.110 ns fast, register to register; hold repaired at the slow corner only |
+| Half-cycle paths (falling-edge launch) | worst pad `_45913_` to `uo_out[3]` +0.975 ns; 151 of the 1,000 worst slow-corner paths are internal falling-edge paths, worst `u_spi.sck_s[0]` to the packet RAM's `A_WEN` +0.759 ns; both assume a 50% duty cycle |
+| Clock skew | 0.5 to 0.7 ns |
+| Repair buffers | 13,079 cells, 159,898 µm², about 30% of standard-cell area; 3,818 hold buffers (2,316 of 2,430 flip-flop endpoints needed hold repair) and 3,958 placement-timing buffers |
+| Fan-out | two max-fan-out violations at each corner against the project's own limit of 8 (no slew or capacitance violation) |
+| Density | placement density setting 55% (60% and 65% did not route); timing-driven placement raised its own target to 60.5% (`GPL-0110`); utilisation 61.4% with macros, 53.0% of the area the macros leave |
+| DRC, LVS, antenna | 0, 0, 0 (KLayout full deck; Netgen with cells and SRAMs as black boxes; [GDS read-back](layout-eq.md) checks the cell shapes and wiring) |
+| Simulation | gate level with cell delays from the SDF: 178 of 178 chip tests at three corners at 50 MHz (run 48388480514) and 181 of 181 at 66 MHz (run 48442610619, a later test list). SRAM macros untimed, no wire (interconnect) delays, no setup/hold checks: these runs show the logic is right with cell delays, not that the layout meets a clock speed |
+
+## Working log (historical)
+
 ## Stage 1 / 1b status
 - RTL: stage 1 (SRAM macros) and 1b (9-bit PC/page/ljmp, wide DMA, PCn, BANK, FEATURES, hooks)
   are on `v5`. CI test (150-seed cosim, 135 chip tests, sw), formal (run.sh with the new
@@ -12,13 +39,20 @@
   GRT_ALLOW_CONGESTION 0.
   Run 47579846022: detailed routing took 43 min and finished with 0 violations. The run then stopped
   in OpenROAD.IRDropReport on PSM-0069.
-- PSM-0069 is a false short. Since the flow moved to LibreLane dev8, PSM flags each POWER stripe
-  that crosses the LEF Metal4 OBS band between the VDD! and VDDARRAY! columns. gdstk shows no
-  Metal4 there in either macro's GDS. So: `RUN_IRDROP_REPORT false` and
-  `ERROR_ON_PDN_VIOLATIONS false`, and the pdn_cfg.tcl wrapper only reports. LVS and precheck
-  still check connectivity. The stripes run through the macro power columns (loom's method); the
-  LEF is not edited. Full GDS run 47584410527 on 50696fa was still running when this was written.
-  The int-ac nosignoff failure "PSM-0069 after routing" is the same IR-drop step (its route DRC is 0).
+- PSM-0069 was a false short. Under LibreLane dev8, PSM flagged each POWER stripe that crossed
+  the LEF Metal4 OBS band between the VDD! and VDDARRAY! columns; gdstk shows no Metal4 there in
+  either macro's GDS. For a while `RUN_IRDROP_REPORT` and `ERROR_ON_PDN_VIOLATIONS` were off. The
+  lock layout uses notched macro LEFs (OBS removed only where the GDS has no metal), and both are
+  back on (`src/config.json`, "ERROR_ON_PDN_VIOLATIONS" and "RUN_IRDROP_REPORT"): the PDN check and
+  the IR-drop step run in the sign-off run 48342849016.
+- IR drop is **not claimed**. The step that runs is vectorless, at 1.20 V, with no voltage-source
+  file, so OpenROAD treats the block's Metal4 power stripes as ideal sources and the number only
+  measures Metal1 rail drop to the nearest stripe; the SRAMs are abstracts, so drop inside the
+  macro columns is not analysed. Its output is therefore not published as a result. A meaningful
+  figure needs sources at the strap tops where Tiny Tapeout's straps land, 1.08 V and
+  activity-based current. That analysis has since run (run 48443093657, 26 sources per net at
+  the strap tops, 1.08 V): worst drop 10.9 mV (1.01%) with real activity, 9.6 mV without
+  ([signoff-extra.md](signoff-extra.md#3-static-ir-drop)).
 
 ## Tier 0: global routing only, no overflow allowed (gds-sweep, to_step GlobalRouting)
 | content | floorplan | density | cells | util | Metal3 | overflow |

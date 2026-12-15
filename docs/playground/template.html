@@ -1,6 +1,6 @@
 <title>Chronium playground</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Run Chronium firmware in your browser and watch the pins, cycle by cycle.">
+<meta name="description" content="Chronium runs hardware protocols as firmware. The program fixes the instants at which a pin can change; the data only chooses whether it does. This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs that fail this; it is tested, not proved. Run its firmware in your browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&amp;family=Archivo+Narrow:wght@600&amp;family=JetBrains+Mono:wght@400;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;display=swap">
@@ -35,7 +35,7 @@ body {
   padding-right: max(17px, env(safe-area-inset-right, 0px)); padding-block: 0 51px;
 }
 .wrap { max-width: 1320px; margin: 0 auto; }
-html body .mast .inner, html body .foot .inner { max-width: 1384px; } /* header and footer span the playground width */
+body > .mast, body > .foot { margin-inline: calc(-1 * max(17px, env(safe-area-inset-left, 0px))) calc(-1 * max(17px, env(safe-area-inset-right, 0px))); } /* header and footer as on every other page: full width, not inset by the body padding */
 h1, h2, h3 { margin: 0; text-wrap: balance; }
 a { color: var(--ink); text-decoration: underline; text-underline-offset: 1.75px; }
 button, input, select { font: inherit; color: inherit; }
@@ -60,11 +60,27 @@ button, input, select { font: inherit; color: inherit; }
 .ex:hover { border-color: var(--ink); }
 .ex[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 
+/* "Try it": one-click presets (presets.js TRY), each a link to ?preset=NAME */
+.tryit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8.5px 10px; padding-block: 0 17px; }
+.tryit .lbl { font-family: var(--font-mono); font-size: 13px; text-transform: uppercase; letter-spacing: 1px; }
+.tryit a { border: 1px solid var(--edge); color: var(--ink); background: transparent; padding: 5px 12px; text-decoration: none; font-size: 15px; }
+.tryit a:hover, .tryit a[aria-current="true"] { background: var(--edge); color: var(--paper); }
+.tryit details { font-size: 14px; }
+.tryit details summary { cursor: pointer; }
+.tryit details a { border: 0; padding: 0 4px; text-decoration: underline; font-size: 14px; }
+.tryit details a:hover { background: transparent; color: var(--ink); }
+.dare .lead { font-size: 14px; border-left: 3px solid var(--edge); padding-left: 10px; }
+.dare .lead:empty { display: none; }
+
 /* intro + run bar */
 .intro { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 28px;
   align-items: end; padding-block: 0 17px; }
 .intro p { margin: 0; max-width: 70ch; }
 .intro .note { font-size: 15.9375px; margin-top: 6px; font-style: italic; }
+/* Room for what play.js fills in on load (the first example), so the bench below does not jump */
+.examples:empty { min-height: 47px; } #summary:empty { min-height: 26px; }
+#inputs:empty { min-height: 52px; }
+@media (max-width: 700px) { .examples:empty { min-height: 123px; } #summary:empty { min-height: 52px; } }
 .inputs { display: flex; flex-wrap: wrap; gap: 10px 17px; margin-top: 12px; }
 .inputs label { display: grid; gap: 3px; }
 .inputs input { border: 1px solid var(--rule); background: transparent; padding: 6px 9px; min-width: 0;
@@ -75,6 +91,7 @@ button, input, select { font: inherit; color: inherit; }
   white-space: nowrap; }
 .btn:hover { border-color: var(--ink); }
 .btn.primary { border-color: var(--ink); padding-inline: 21px; }
+#dare-run { max-width: 100%; white-space: normal; }
 .btn.primary::after { content: " →"; }
 .btn.primary:hover { background: var(--ink); color: var(--paper); }
 .btn:disabled { opacity: 0.45; cursor: default; }
@@ -94,8 +111,9 @@ progress { width: 120px; height: 6px; accent-color: var(--ink); }
 .section h3 { margin-bottom: 8.5px; }
 
 /* engine tabs: the current one underlined */
-.tabs { display: flex; gap: 4px; }
-.tab { border: 0; background: none; padding: 4px 8px; cursor: pointer; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.engines-note { margin: 0; padding: 8px 14px 10px; font-size: 14px; line-height: 1.45; color: var(--muted, #ABA6B2); max-width: none; }
+.tab { border: 0; background: none; padding: 4px 8px; cursor: pointer; white-space: nowrap; }
 .tab[aria-selected="true"] { text-decoration: underline; text-underline-offset: 4px; }
 .tab .pname { font-family: var(--font-mono); font-size: 12px; margin-left: 4px; text-transform: none;
   letter-spacing: 0; font-weight: 400; }
@@ -108,6 +126,7 @@ progress { width: 120px; height: 6px; accent-color: var(--ink); }
   border-right: 1px solid var(--rule); font-size: 11.5px; padding-block: 8px; }
 .gutter div { height: 20px; padding-inline: 8px 6px; white-space: pre; font-variant-numeric: tabular-nums; }
 .gutter .w { opacity: 0.75; }
+.gutter .pc .w { opacity: 1; }
 .gutter .pc { background: var(--pc-line); }
 .gutter .err { background: var(--err-line); }
 .codebox { position: relative; overflow: hidden; min-width: 0; }
@@ -148,6 +167,12 @@ progress { width: 120px; height: 6px; accent-color: var(--ink); }
   border-bottom: 1px solid var(--rule); min-height: 37px; overflow-wrap: anywhere; }
 .asm.ok::before { content: "✓ "; color: var(--edge); }
 .asm.err { text-decoration: underline; text-decoration-color: var(--model); }
+/* the timing tool's verdict on the program in the editor */
+.timing { padding: 8.5px 17px; font-size: 13px; border-bottom: 1px solid var(--rule); border-left: 3px solid var(--rule); overflow-wrap: anywhere; }
+.timing.qualifies { border-left-color: var(--ok); }
+.timing.flagged, .timing.incomplete { border-left-color: var(--bad); }
+.timing .why { display: block; font-size: 12px; opacity: .75; margin-top: 2px; }
+.timing code { font-family: var(--font-mono); }
 
 /* settings */
 details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-position: inside; }
@@ -165,6 +190,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
   background: #000; border: 1px solid var(--ink); }
 .caption { font-size: 15.9375px; }
 .caption .ok { color: var(--edge); font-weight: 600; }
+.caption.match.bad { color: var(--bad); }
 .leds { display: flex; gap: 14px; flex-wrap: wrap; padding: 6px 2px; }
 .led { display: grid; justify-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11.5px; }
 .led i { width: 34px; height: 34px; border: 1px solid var(--rule); display: block; box-shadow: none !important; }
@@ -201,7 +227,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
 
 /* how it works */
 /* the dare: one panel, its own editor, two runs compared */
-.dare { margin-top: 25.5px; }
+.dare { margin-top: 25.5px; scroll-margin-top: 72px; }   /* clear of the site's sticky header (?preset=dare) */
 .dare-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
 .dare-grid > * { padding: 17px; min-width: 0; }
 .dare-grid > * + * { border-left: 1px solid var(--rule); }
@@ -215,6 +241,8 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
 .dare .verdict.held { border-color: var(--ok); }
 .dare .verdict.moved, .dare .verdict.error { border-color: var(--bad); }
 .dare .verdict b { display: block; }
+.dare .verdict .why { display: block; margin-top: 8px; }
+.dare .verdict .why b { display: inline; }
 .dare svg { display: block; width: 100%; height: auto; margin-top: 6px; }
 @media (max-width: 1080px) { .dare-grid { grid-template-columns: minmax(0, 1fr); } .dare-grid > * + * { border-left: 0; border-top: 1px solid var(--rule); } }
 .how { margin-top: 34px; padding-top: 25.5px; border-top: 1px solid var(--rule);
@@ -271,6 +299,63 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
   .tour { position: fixed; top: 0; right: 0; bottom: 0; width: 420px; margin: 0; overflow-y: auto;
     border-width: 0 0 0 1px; z-index: 2; }
 }
+
+/* Site style (owner, 10 Dec): a pixel sun and gradient strip in the header, window-style panel title bars in the
+   site's pink-to-cyan run, two columns that fill, and the longer text folded. Decoration only: no simulator change. */
+.top { position: relative; align-items: center; border-bottom: 0; padding-block: 20px 16px; margin-bottom: 14px; overflow: hidden; }
+.top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px;
+  background: linear-gradient(90deg, #FF66B8, #C9A0FF 55%, #55E0F0); }
+.top::before { content: ""; position: absolute; right: 24px; bottom: 4px; width: 132px; height: 66px;
+  background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMiAxMSIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cmVjdCB4PSI4IiB5PSIwIiB3aWR0aD0iNiIgaGVpZ2h0PSIxIiBmaWxsPSIjRkZBQTU1Ii8+PHJlY3QgeD0iNSIgeT0iMSIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEiIGZpbGw9IiNGRkE1NjAiLz48cmVjdCB4PSI0IiB5PSIyIiB3aWR0aD0iMTQiIGhlaWdodD0iMSIgZmlsbD0iI0ZGQTA2QyIvPjxyZWN0IHg9IjMiIHk9IjMiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxIiBmaWxsPSIjRkY5Qzc4Ii8+PHJlY3QgeD0iMSIgeT0iNSIgd2lkdGg9IjIwIiBoZWlnaHQ9IjEiIGZpbGw9IiNGRjkyOEUiLz48cmVjdCB4PSIxIiB5PSI3IiB3aWR0aD0iMjAiIGhlaWdodD0iMSIgZmlsbD0iI0ZGODhBNiIvPjxyZWN0IHg9IjAiIHk9IjgiIHdpZHRoPSIyMiIgaGVpZ2h0PSIxIiBmaWxsPSIjRkY4NEIxIi8+PHJlY3QgeD0iMCIgeT0iMTAiIHdpZHRoPSIyMiIgaGVpZ2h0PSIxIiBmaWxsPSIjRkY3QUM4Ii8+PC9zdmc+") center / 132px 66px no-repeat; image-rendering: pixelated; pointer-events: none; }
+.brand h1 { font-family: var(--pix, var(--font-mono)); font-weight: 400; font-size: 30px; letter-spacing: 1px; text-transform: uppercase;
+  color: #FFAA55; -webkit-font-smoothing: none; }
+.top nav { position: relative; z-index: 1; margin-right: 140px; }
+@media (max-width: 900px) { .top::before { display: none; } .top nav { margin-right: 0; } }
+.ex[aria-selected="true"] { background: #FF7AC8; border-color: #FF7AC8; color: #1A0A12; }
+.ex:hover { border-color: #FF7AC8; }
+.panel { border: 2px solid var(--rule); background: #17141B; }
+.panel > header { background: linear-gradient(90deg, #FF66B8, #C9A0FF 55%, #55E0F0); border-bottom: 0; padding: 4px 12px; }
+.panel > header h2, .panel > header .tab, .panel > header .readout { color: #1A0A12; }
+.panel > header .tab[aria-selected="true"] { background: #1A0A12; color: #E9E7EC; text-decoration: none; }
+.bench { align-items: stretch; gap: 20px; }
+.bench > .col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.bench > .col > .panel:last-child { flex: 1; }
+.col .timing { padding: 14px 17px; }
+.intro { padding-bottom: 12px; }
+details.more { margin-top: 6px; font-size: 14px; }
+details.more > summary, details.how-fold > summary { cursor: pointer; font-family: var(--font-head); font-weight: 600; font-size: 11.6875px;
+  text-transform: uppercase; letter-spacing: .04em; color: #C9A0FF; }
+details.more .note { margin-top: 6px; font-style: normal; font-size: 14.5px; max-width: 80ch; }
+details.how-fold { margin-top: 24px; border: 2px solid var(--rule); padding: 10px 14px; }
+details.how-fold .how { margin-top: 12px; padding-top: 14px; }
+.dare { margin-top: 20px; }
+/* "Verify with the real model": the Python model in a worker, loaded only on request */
+.verify { padding: 14px 17px; display: grid; gap: 10px; font-size: 15px; }
+.verify p { margin: 0; max-width: 62ch; }
+.verify .vbar { display: flex; flex-wrap: wrap; gap: 8.5px; align-items: center; }
+.verify .vmeter { flex: 1 1 120px; min-width: 100px; height: 8px; border: 1px solid var(--rule); background: #1C1920; position: relative; }
+.verify .vmeter i { position: absolute; inset: 0 auto 0 0; width: 0; background: repeating-linear-gradient(90deg, #FF66B8 0 6px, #C9A0FF 6px 12px, #55E0F0 12px 18px); transition: width .2s; }
+.verify .vmeter[hidden] { display: none; }
+.verify .vstatus { font-family: var(--font-mono); font-size: 13px; min-height: 1.4em; }
+.verify .vresult { border-left: 3px solid var(--rule); padding: 2px 0 2px 10px; font-size: 14.5px; }
+.verify .vresult:empty { display: none; }
+.verify .vresult.ok { border-left-color: var(--ok); }
+.verify .vresult.bad { border-left-color: var(--bad); }
+.verify .vresult b.head { display: block; font-family: var(--pix, var(--font-mono)); font-weight: 400; letter-spacing: 1px; -webkit-font-smoothing: none; font-size: 13px; text-transform: uppercase; margin-bottom: 4px; }
+.verify .vresult.ok b.head { color: var(--ok); }
+.verify .vresult.bad b.head { color: var(--bad); }
+.verify .vresult p + p, .verify .vresult > * + .vbar { margin-top: 6px; }
+.verify details.more .note { font-size: 13.5px; }
+.verify .vresult code, .verify code { font-family: var(--font-mono); font-size: 13px; }
+.verify .vfoot { font-size: 12.5px; opacity: .75; }
+.timing .btn { margin-top: 8px; padding: 3px 10px; }
+.codebox .ln.flag { background: rgba(255, 128, 149, 0.12); box-shadow: inset 3px 0 0 var(--bad); }
+.gutter .flag { color: var(--bad); }
+/* Rounds 8 and 9: the example buttons in the pixel font. Headers keep the page's readable font, on a band that is a
+   stepped (pixelated) run of the site's pink to cyan. */
+.ex { font-family: var(--pix, var(--font-mono)); font-weight: 400; letter-spacing: 1px; -webkit-font-smoothing: none; font-size: 13px; padding: 7px 12px; }
+.panel > header { --band: linear-gradient(90deg, #FF66B8 0.0% 9.09%, #F573C4 9.09% 18.18%, #EB80D0 18.18% 27.27%, #E08DDC 27.27% 36.36%, #D69AE8 36.36% 45.45%, #C9A0FF 45.45% 54.55%, #B2ADFC 54.55% 63.64%, #9BBAF9 63.64% 72.73%, #84C7F6 72.73% 81.82%, #6DD3F3 81.82% 90.91%, #55E0F0 90.91% 100.0%); background: var(--band); padding: 5px 12px; }
+.top::after { --band: linear-gradient(90deg, #FF66B8 0.0% 9.09%, #F573C4 9.09% 18.18%, #EB80D0 18.18% 27.27%, #E08DDC 27.27% 36.36%, #D69AE8 36.36% 45.45%, #C9A0FF 45.45% 54.55%, #B2ADFC 54.55% 63.64%, #9BBAF9 63.64% 72.73%, #84C7F6 72.73% 81.82%, #6DD3F3 81.82% 90.91%, #55E0F0 90.91% 100.0%); background: var(--band); height: 4px; }
 </style>
 
 <div class="wrap">
@@ -281,6 +366,8 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     </div>
     <nav aria-label="Site"><a href="../index.html">Chronium home</a><a href="../reference.html">Reference</a><a href="#how">How it works</a><a href="https://github.com/jeddfadhley/protocol-emulator-asic">GitHub</a></nav>
   </header>
+
+  <nav class="tryit" id="tryit" aria-label="Try it"></nav>
 
   <aside class="tour" id="tour" aria-label="Guided tour" hidden>
     <div class="thead">
@@ -305,7 +392,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
   <section class="intro">
     <div>
       <p id="summary"></p>
-      <p class="note" id="note"></p>
+      <details class="more"><summary>How this example works</summary><p class="note" id="note"></p></details>
       <div class="inputs" id="inputs"></div>
     </div>
     <div class="runbar">
@@ -323,6 +410,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
         <h2>Program</h2>
         <div class="tabs" role="tablist" id="tabs"></div>
       </header>
+      <p class="engines-note">Three engines, each a tiny processor running its own program on its own pins. Pick a tab to edit one.</p>
       <div class="editor">
         <div class="gutter" id="gutter" aria-hidden="true"></div>
         <div class="codebox">
@@ -337,6 +425,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       </details>
     </section>
 
+    <div class="col">
     <section class="panel" aria-label="Output">
       <header><h2>Output</h2><span class="readout" id="runinfo"></span></header>
       <div class="section" id="out"></div>
@@ -357,10 +446,25 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
         <div id="regs"></div>
       </details>
     </section>
+    <section class="panel" aria-label="Timing check">
+      <header><h2>Timing check</h2></header>
+      <div class="timing" id="timing" aria-live="polite"></div>
+    </section>
+    <section class="panel" aria-label="Verify with the real model" id="verify" data-worker="verify/verify-worker.js" data-zip="verify/model.zip" data-rev="">
+      <header><h2>Check against the real model</h2></header>
+      <div class="verify">
+        <p>This page runs a JavaScript port of the chip's Python model, for speed. Replay this run on the Python model itself, in your browser, clock by clock.</p>
+        <div class="vbar"><button class="btn primary" id="verify-run">Verify with the real model</button><button class="btn" id="verify-stop" hidden>Stop</button><span class="vmeter" id="verify-meter" hidden><i></i></span></div>
+        <p class="vstatus" id="verify-status" aria-live="polite"></p>
+        <div class="vresult" id="verify-result" aria-live="polite"></div>
+        <p class="vfoot">Loads Pyodide (CPython in WebAssembly, about 6 MB from jsDelivr) and the repo's <code>sw/pemu</code> (50 KB) on first use, into a background worker. Nothing is uploaded.</p>
+      </div>
+    </section>
+    </div>
   </div>
 
-  <section class="panel dare" id="dare" aria-label="Dare: make data move an edge">
-    <header><h2>Dare: make data move an edge</h2></header>
+  <section class="panel dare" id="dare" aria-label="Try to make data move an edge">
+    <header><h2>Try to make data move an edge</h2></header>
     <div class="dare-grid">
       <div>
         <div class="presets" id="dare-presets"></div>
@@ -368,7 +472,8 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
         <p class="setup" id="dare-setup"></p>
       </div>
       <div>
-        <p>The guarantee: data decides whether a pin changes, never when, for programs whose branches and waits decide the same way for every input. Edit the program, then run it twice on different random data. The page compares the ticks on which it writes pins.</p>
+        <p>The program fixes when a pin can change; the data only chooses whether it does. That holds while branches and waits ignore the data. Edit the program, then run it on two random data sets.</p>
+        <p class="lead" id="dare-lead"></p>
         <p><button class="btn primary" id="dare-run">Run with two random data sets</button></p>
         <div class="verdict" id="dare-verdict" aria-live="polite"></div>
         <svg id="dare-wave" viewBox="0 0 600 96" role="img" aria-label="Pin traces of the two runs" hidden></svg>
@@ -376,7 +481,8 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     </div>
   </section>
 
-  <section class="how" id="how">
+  <details class="how-fold" id="how"><summary>How it works</summary>
+  <section class="how">
     <div>
       <h2>What you are running</h2>
       <p>Chronium has three engines with 512 words of program memory each. An instruction takes one tick plus its delay and any stalls.</p>
@@ -384,21 +490,21 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     </div>
     <div>
       <h2>Simulation</h2>
-      <p>This page runs a JavaScript model. Tests compare it with the Python reference model on random programs and host traffic. <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/6053262/sw/tests/test_playground.py">Model checks</a>.</p>
-      <p class="facts">clock 50 MHz · 3 engines × 512 words · 4-word FIFOs · 1,024-word packet RAM with DMA · CRC unit · 8 bidirectional pins, 7 outputs, 5 inputs</p>
+      <p>This page runs a JavaScript model, checked against the Python reference model on random programs and host traffic. <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/6053262/sw/tests/test_playground.py">Model checks</a>. <a href="#verify">Check against the real model</a> replays any run here on the Python model itself, clock by clock.</p>
     </div>
     <div>
       <h2>Writing programs</h2>
       <p><code>.side_set n</code> lets every instruction also drive n pins. <code>[d]</code> adds d ticks of delay. <code>.wrap_target</code> and <code>.wrap</code> loop at no cost. <code>wait</code> stalls until a pin, an edge or a flag; <code>skip</code> cancels the next instruction but keeps its timing. The full instruction set is in <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/isa.md" target="_blank" rel="noopener">docs/isa.md</a>.</p>
     </div>
   </section>
+  </details>
 </div>
 
 <!-- SCRIPTS -->
 <script>
 (function () {
   "use strict";
-  const P = window.PEMU, D = window.PEMU_DATA, PL = window.PEMU_PLAY, T = window.PEMU_TOUR;
+  const P = window.PEMU, D = window.PEMU_DATA, PL = window.PEMU_PLAY, T = window.PEMU_TOUR, PR = window.PEMU_PRESETS;
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => n.toLocaleString("en-US");
   const hex = (v, n = 4) => "0x" + v.toString(16).padStart(n, "0");
@@ -440,12 +546,61 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     loadExample(PL.EXAMPLES.find((e) => e.id === id) || PL.EXAMPLES[0]);
   }
 
+  // ------------------------------------------------------------ presets (presets.js): ?preset=NAME
+  const presetTitle = (id) => {
+    const p = PR.find(id), ex = PL.EXAMPLES.find((e) => e.id === PR.ALIASES[id]);
+    return p ? p.title : ex ? ex.title : id;
+  };
+  function buildTryStrip() {
+    const box = $("tryit"), cur = new URLSearchParams(location.search).get("preset");
+    const link = (id, text) => {
+      const a = document.createElement("a");
+      a.href = "?preset=" + encodeURIComponent(id); a.textContent = text;
+      if (id === cur) a.setAttribute("aria-current", "true");
+      return a;
+    };
+    const lbl = document.createElement("span");
+    lbl.className = "lbl"; lbl.textContent = "Try it";
+    box.appendChild(lbl);
+    PR.TRY.forEach(([id, text]) => box.appendChild(link(id, text)));
+    const shown = new Set(PR.TRY.map(([id]) => id));
+    const more = ["uart-send", "uart-receive", "ws2812", ...PR.EXAMPLES.map((e) => e.id)]
+      .filter((id, i, all) => !shown.has(id) && all.indexOf(id) === i);
+    const det = document.createElement("details"), sum = document.createElement("summary");
+    sum.textContent = "More presets";
+    det.appendChild(sum);
+    more.forEach((id) => det.appendChild(link(id, presetTitle(id))));
+    box.appendChild(det);
+  }
+  // -> false for an unknown name
+  function loadPreset(id) {
+    if (PR.ALIASES[id]) { selectExample(PR.ALIASES[id]); return true; }
+    const p = PR.find(id);
+    if (!p) return false;
+    endTour();
+    if (p.prog) {            // a dare: the editor shows the same program where the page has it
+      loadExample(PR.dareExample(p));
+      dareState.load(p);
+      // a flagged program: both editors open at the first flagged line
+      const v = timingVerdict(PR.sourceOf(p), PL.cfgOf(p.cfg));
+      if (v.kind === "flagged") {
+        [$("code"), $("dare-code")].forEach((ta) => {
+          ta.scrollTop = Math.max(0, v.flags[0][0] - 4) * (parseFloat(getComputedStyle(ta).lineHeight) || 20);
+        });
+        syncScroll();
+      }
+      $("dare").scrollIntoView();
+    } else loadExample(p);
+    return true;
+  }
+
   function loadExample(ex) {
     state.ex = ex;
     document.querySelectorAll(".ex").forEach((b) => b.setAttribute("aria-selected",
       String(b.id === (ex.tour ? "ex-tour" : "ex-" + ex.id))));
-    state.sources = ex.engines.map((e) => (e ? (e.source || D.programs[e.prog]) : ""));
-    state.cfgs = ex.engines.map((e) => PL.cfgOf(e ? e.cfg : {}));
+    const engines = [0, 1, 2].map((e) => ex.engines[e] || null);   // the chip's three engines
+    state.sources = engines.map((e) => (e ? (e.source || D.programs[e.prog]) : ""));
+    state.cfgs = engines.map((e) => PL.cfgOf(e ? e.cfg : {}));
     state.inputs = Object.fromEntries((ex.inputs || []).map((i) => [i.id, i.value]));
     state.engine = 0;
     state.session = null; state.result = null; state.audio = null;
@@ -481,7 +636,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
   function buildTabs() {
     const tabs = $("tabs");
     tabs.innerHTML = "";
-    [0, 1].forEach((e) => {
+    [0, 1, 2].forEach((e) => {
       const b = document.createElement("button");
       b.className = "tab"; b.setAttribute("role", "tab"); b.id = "tab-" + e;
       const name = (state.sources[e].match(/^\s*\.program\s+(\S+)/m) || [])[1];
@@ -501,7 +656,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
   }
 
   const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const MNEM = /^(\s*)(jmp|wait|in|out|push|pull|mov|set|clr|skip|wake|nop)\b/i;
+  const MNEM = /^(\s*)(ljmp|jmp|wait|in|out|push|pull|mov|set|clr|skip|wake|nop|page|mput|mget)\b/i;
   function highlightLine(line) {
     let code = line, comment = "";
     const m = /;|\/\//.exec(line);
@@ -551,7 +706,63 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       box.textContent = `${p.code.length} of 512 words · wrap ${p.wrap_bottom}–${p.wrap_top}` +
         (p.side_count ? ` · side-set ${p.side_count}${p.side_pindir ? " pindirs" : ""}` : "");
     }
+    renderTiming();
     syncScroll();
+  }
+
+  // ------------------------------------------------------------ timing verdict
+  // The timing tool (sw/pemu/timing.py) is Python, with no browser port, so the
+  // page shows the verdicts build.py computed for the programs it loads (D.timing).
+  const TABLE = "https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/timing-table.md";
+  const thresh = (v) => (v & 15) || 16;
+  function timingVerdict(source, cfg) {
+    const mine = D.timing.filter((v) => (v.prog ? D.programs[v.prog] : v.source) === source);
+    const same = (v) => Object.keys(v.cfg).every((k) => (k.endsWith("thresh") ? thresh(cfg[k]) : !!cfg[k]) === v.cfg[k]);
+    const pre = mine.find(same);
+    if (pre) return pre;
+    const live = liveVerdict(source, cfg);      // the same tool, run here once Python is loaded
+    if (live) return live;
+    if (!mine.length) return { kind: "edited" };
+    return { kind: "settings", config: mine[0].config };
+  }
+  function timingText(v) {
+    const code = (t) => `<code>${esc(t)}</code>`;
+    if (v.kind === "qualifies") return "<b>Timing tool: qualifies.</b> The data can't move an edge.";
+    if (v.kind === "none") return "<b>Timing tool:</b> this program writes no output pins.";
+    if (v.kind === "incomplete") return "<b>Timing tool: incomplete.</b> Its search stopped at its limit, so there is no guarantee.";
+    if (v.kind === "flagged") {
+      const [line, src, why] = v.flags[0], more = v.flags.slice(1).map((f) => f[0]);
+      return `<b>Timing tool: flagged.</b> Line ${line} (${code(src)}) branches on data (${esc(why)}).`
+        + (more.length ? ` Also line${more.length > 1 ? "s" : ""} ${more.join(", ")}.` : "");
+    }
+    if (v.kind === "pending") return "<b>Timing tool: running…</b>";
+    if (v.kind === "asm") return "<b>Timing tool:</b> the program does not assemble.";
+    if (v.kind === "settings") return `<b>Timing tool: not run for these settings yet.</b> Its precomputed verdict is for ${esc(v.config)}.`;
+    return "<b>Timing tool: not run on edited code yet.</b> It is Python "
+      + `(${code("python3 -m pemu.timing file.pasm")}); load Python here to run it on every edit.`;
+  }
+  function renderTiming() {
+    const box = $("timing"), src = state.sources[state.engine];
+    if (!src.trim()) { box.hidden = true; markFlags([]); return; }
+    const v = timingVerdict(src, state.cfgs[state.engine]);
+    box.hidden = false;
+    box.className = "timing " + v.kind;
+    const when = v.live ? `Run just now on this code, by <code>sw/pemu/timing.py</code> in Python in your browser`
+      : "Computed when this page was built";
+    box.innerHTML = timingText(v) + (v.config && v.kind !== "settings"
+      ? `<span class="why">${when} (settings: ${esc(v.config)}; X, Y and CRC: any value the host sets). The tool is tested, not proved. `
+        + `<a href="${TABLE}" target="_blank" rel="noopener">Its verdict on every shipped program</a>.</span>` : "")
+      + ((v.kind === "edited" || v.kind === "settings") && !V.worker
+        ? '<button class="btn" id="timing-load">Load Python and run it</button>' : "");
+    const b = $("timing-load");
+    if (b) b.onclick = () => { b.disabled = true; startPython().then(renderTiming, (err) => vSay("Python did not load: " + err.message)); };
+    markFlags(v.kind === "flagged" ? v.flags.map((f) => f[0]) : []);
+  }
+  // The flagged lines, marked in the editor (its text and gutter rows are one per source line).
+  function markFlags(lines) {
+    const set = new Set(lines);
+    document.querySelectorAll("#hl .ln").forEach((el, i) => el.classList.toggle("flag", set.has(i + 1)));
+    document.querySelectorAll("#gutter > div").forEach((el, i) => el.classList.toggle("flag", set.has(i + 1)));
   }
 
   function syncScroll() {
@@ -583,7 +794,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       const f = document.createElement("input");
       f.type = "number"; f.min = lo; f.max = hi; f.value = k === "out_count" || k.endsWith("thresh") ? (c[k] || 16) : c[k];
       f.id = `cfg-${k}`;
-      f.onchange = () => { c[k] = Math.max(lo, Math.min(hi, parseInt(f.value, 10) || 0)); f.value = c[k]; };
+      f.onchange = () => { c[k] = Math.max(lo, Math.min(hi, parseInt(f.value, 10) || 0)); f.value = c[k]; renderTiming(); };
       l.appendChild(f);
       box.appendChild(l);
     });
@@ -592,7 +803,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       l.className = "check";
       const f = document.createElement("input");
       f.type = "checkbox"; f.checked = !!c[k]; f.id = `cfg-${k}`;
-      f.onchange = () => { c[k] = f.checked; };
+      f.onchange = () => { c[k] = f.checked; renderTiming(); };
       l.append(f, label);
       box.appendChild(l);
     });
@@ -722,6 +933,23 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       t.className = "textout";
       t.textContent = r.text.value || " ";
       box.append(h, t);
+      if (state.ex.expect) {
+        // say whether what came back is what was sent: the model and timing
+        // checks above cannot tell a working program from a broken one
+        const want = state.ex.expect(state.inputs), got = r.text.value || "";
+        const full = state.session.length >= state.ex.clocks(state.inputs);
+        const c = document.createElement("div");
+        c.className = "caption match";
+        if (got === want) c.innerHTML = '<span class="ok">✓ Matches the text sent.</span>';
+        else if (!full && want.startsWith(got)) c.textContent = `Matches so far (${got.length} of ${want.length} characters). Run to the end to check the rest.`;
+        else {
+          c.classList.add("bad");
+          c.textContent = `✗ Not the text sent: ${state.ex.expectFrom || "engine 1 read back"} ${got.length} character${got.length === 1 ? "" : "s"} for the ${want.length} sent` +
+            (want.startsWith(got) ? "." : `, first different at character ${(([...got].findIndex((ch, i) => ch !== want[i]) + 1) || want.length + 1)}.`) +
+            " The checks below only compare the page with the model and test the timing; neither says the program is right.";
+        }
+        box.appendChild(c);
+      }
     }
     if (r.audio) {
       const bar = document.createElement("div");
@@ -750,7 +978,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       } else box.appendChild(notes);
       const more = document.createElement("p");
       more.className = "caption";
-      more.innerHTML = '<a href="../listen.html">Band recording with the piano roll</a>.';
+      more.innerHTML = '<a href="../demos.html">More demos</a>.';
       box.appendChild(more);
     }
     box.hidden = false;
@@ -797,17 +1025,17 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
 
   function renderRegs() {
     const s = state.session, c = s.core;
-    const eng = [0, 1].map((e) => (s.progs[e] ? c.engines[e] : null));
+    const eng = [0, 1, 2].map((e) => (s.progs[e] ? c.engines[e] : null));
     const cell = (e, f) => (e ? f(e) : "—");
     const fifo = (q) => (q.length ? q.map((w) => w.toString(16).padStart(4, "0")).join(" ") : "empty");
     const st = (e) => {
-      if (!(c.ctrl >> e & 1)) return '<span class="pill off">stopped</span>';
+      if (!c.enabled(e)) return '<span class="pill off">stopped</span>';
       const g = c.engines[e];
       if (g.timed_out) return '<span class="pill stall">timed out</span>';
       return g.stalled ? '<span class="pill stall">waiting</span>' : '<span class="pill run">running</span>';
     };
     const rows = [
-      ["State", (e) => st(e === eng[0] ? 0 : 1)],
+      ["State", (e) => st(eng.indexOf(e))],
       ["PC (line)", (e) => { const i = eng.indexOf(e); return `${e.pc} (line ${s.pcLine(i) || "?"})`; }],
       ["X", (e) => `${hex(e.x)} <span style="color:var(--muted)">${e.x}</span>`],
       ["Y", (e) => `${hex(e.y)} <span style="color:var(--muted)">${e.y}</span>`],
@@ -819,11 +1047,11 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
       ["RX FIFO", (e) => fifo(e.rxf)],
     ];
     const bits = (v, n) => v.toString(2).padStart(n, "0").replace(/(\d{4})(?=\d)/g, "$1 ");
-    $("regs").innerHTML = `<table><thead><tr><th></th><th>Engine 0</th><th>Engine 1</th></tr></thead><tbody>` +
-      rows.map(([name, f]) => `<tr><th>${name}</th><td>${cell(eng[0], f)}</td><td>${cell(eng[1], f)}</td></tr>`).join("") +
-      `<tr><th>FLAGS</th><td colspan="2">${bits(c.flags, 8)}</td></tr>` +
-      `<tr><th>PIN_OUT (15…0)</th><td colspan="2">${bits(c.pin_out, 16)}</td></tr>` +
-      `<tr><th>PIN_OE (15…0)</th><td colspan="2">${bits(c.pin_oe, 16)}</td></tr></tbody></table>`;
+    $("regs").innerHTML = `<table><thead><tr><th></th><th>Engine 0</th><th>Engine 1</th><th>Engine 2</th></tr></thead><tbody>` +
+      rows.map(([name, f]) => `<tr><th>${name}</th>${eng.map((e) => `<td>${cell(e, f)}</td>`).join("")}</tr>`).join("") +
+      `<tr><th>FLAGS</th><td colspan="3">${bits(c.flags, 8)}</td></tr>` +
+      `<tr><th>PIN_OUT (15…0)</th><td colspan="3">${bits(c.pin_out, 16)}</td></tr>` +
+      `<tr><th>PIN_OE (15…0)</th><td colspan="3">${bits(c.pin_oe, 16)}</td></tr></tbody></table>`;
   }
 
   // ------------------------------------------------------------ waveform
@@ -949,6 +1177,16 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     });
 
     drawTourMarks(g, col, rows, X, w, h, HL_H);
+
+    // where the real model first differed (Verify with the real model)
+    if (state.vmark && state.vmark.session === s) {
+      const x = Math.round(X(state.vmark.t)) + 0.5;
+      if (x >= LABEL_W && x <= w) {
+        g.strokeStyle = col.bad; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(x, AXIS_H); g.lineTo(x, h); g.stroke(); g.lineWidth = 1;
+        g.fillStyle = col.bad; g.fillText("Python differs", Math.min(x + 4, w - 90), AXIS_H + 8);
+      }
+    }
 
     // end of recording
     if (s.length < v1) {
@@ -1328,7 +1566,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
           r.ok = ok3 && r.bits53 === 432 && $("tour-res").className.includes("ok");
           tour.setDiv(3);
         } else if (id === "two") {
-          r.ok = $("tour-res").className.includes("ok") && state.session.progs.every(Boolean);
+          r.ok = $("tour-res").className.includes("ok") && state.session.progs.filter(Boolean).length === 2;   // engines 0 and 1; engine 2 idle
         } else if (id === "own") {
           const before = $("tour-res").className.includes("ok");
           $("code").value = T.BLINK.replace(/\[7\]/g, "[3]");
@@ -1420,23 +1658,60 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     document.title = "editortest " + (out.ok ? "ok" : "FAILED");
   }
 
+  // Every preset loaded as its link loads it, with what the page then shows (sw/tests/test_playground.py).
+  async function presettest() {
+    const out = { examples: {}, dares: {}, strip: [...document.querySelectorAll("#tryit a")].map((a) => a.getAttribute("href")) };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    for (const ex of PR.EXAMPLES) {
+      loadPreset(ex.id);
+      await wait(50);
+      out.examples[ex.id] = { summary: $("summary").textContent, out: $("out").textContent,
+        match: !!document.querySelector("#out .match .ok"), timing: $("timing").className, tab: $("tab-0").textContent };
+    }
+    for (const id of Object.keys(PR.ALIASES)) { loadPreset(id); out.examples[id] = { summary: $("summary").textContent }; }
+    for (const d of PR.DARES) {
+      loadPreset(d.id);
+      for (let k = 0; k < 40 && /Running|^$/.test($("dare-verdict").textContent); k++) await wait(50);
+      out.dares[d.id] = { verdict: $("dare-verdict").className, text: $("dare-verdict").textContent,
+        lead: $("dare-lead").textContent, wave: !$("dare-wave").hidden, editor: state.sources[0] === PR.sourceOf(d) };
+    }
+    out.ok = Object.values(out.examples).every((e) => e.summary) && Object.values(out.dares).every((d) => d.wave);
+    const pre = document.createElement("pre");
+    pre.id = "presettest";
+    pre.textContent = JSON.stringify(out);
+    document.body.appendChild(pre);
+    document.title = "presettest " + (out.ok ? "ok" : "FAILED");
+  }
+
   // ------------------------------------------------------------ start
   // ------------------------------------------------------------ dare
+  // The dare's engine settings and shown pins: its own (CFG, PINS) unless a preset (presets.js DARES) gives others.
+  const dareState = { opts: {} };
   function setupDare() {
     const D = window.PEMU_DARE, code = $("dare-code"), out = $("dare-verdict"), svg = $("dare-wave");
     let seed = 1;
-    $("dare-setup").textContent = D.SETUP;
+    const plain = () => { dareState.opts = {}; $("dare-setup").textContent = D.SETUP; $("dare-lead").textContent = ""; };
+    plain();
     D.PRESETS.forEach((p, i) => {
       const b = document.createElement("button");
       b.className = "btn"; b.type = "button"; b.textContent = p.title;
-      b.onclick = () => { code.value = p.source; out.className = "verdict"; out.textContent = ""; svg.hidden = true; };
+      b.onclick = () => { plain(); code.value = p.source; out.className = "verdict"; out.textContent = ""; svg.hidden = true; };
       $("dare-presets").appendChild(b);
       if (i === 0) code.value = p.source;
     });
+    // ?preset=dare...: a shipped program, its settings and first seeds, run at once
+    dareState.load = (d) => {
+      code.value = PR.sourceOf(d);
+      dareState.opts = { cfg: d.cfg, pins: d.pins };
+      seed = d.seeds[0];
+      $("dare-setup").textContent = d.setup;
+      $("dare-lead").textContent = d.lead;
+      $("dare-run").click();
+    };
     const esc = (x) => String(x).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
     const lineRef = (r) => `line ${r.line} (<code>${esc(r.text)}</code>)`;
     function draw(r) {
-      const pin = r.edge ? r.edge.pin : 8, mid = r.edge ? r.edge.tick : r.parted !== null ? r.parted : 0;
+      const pin = r.edge ? r.edge.pin : (dareState.opts.pins || D.PINS)[0], mid = r.edge ? r.edge.tick : r.parted !== null ? r.parted : 0;
       const t0 = Math.max(0, mid - 100), t1 = t0 + 300, W = 600, x = (t) => 40 + (t - t0) * (W - 50) / (t1 - t0);
       const css = getComputedStyle(document.documentElement);
       const col = [css.getPropertyValue("--model").trim(), css.getPropertyValue("--market").trim()];
@@ -1458,7 +1733,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     $("dare-run").onclick = () => {
       out.className = "verdict"; out.textContent = "Running…";
       setTimeout(() => {
-        const r = D.dare(code.value, [seed, seed + 1]);
+        const r = D.dare(code.value, [seed, seed + 1], D.CLOCKS, dareState.opts);
         seed += 2;
         out.className = "verdict " + r.kind;
         if (r.kind === "error") { out.innerHTML = `<b>The program does not assemble.</b>${esc(r.text)}`; svg.hidden = true; return; }
@@ -1472,11 +1747,189 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
             + (r.edge ? `Pin ${r.edge.pin} changes at tick ${r.edge.tick} in run ${r.edge.run}; the other run writes no pin on that tick. `
               : `The runs write pins on different ticks from tick ${r.moved}. `)
             + `Responsible: ${lineRef(r)}, which decided differently in the two runs at tick ${r.parted}. `
-            + "This program is outside the guarantee: it covers only programs whose branches and waits decide the same way for every input.";
+            + "This program is outside the guarantee, which holds for programs whose branches and waits do not depend on the data.";
+        }
+        const v = timingVerdict(code.value, PL.cfgOf(dareState.opts.cfg || D.CFG));
+        if (v.kind !== "edited" && v.kind !== "pending") {
+          out.innerHTML += `<span class="why">${timingText(v)}</span>`;
         }
         draw(r);
       }, 20);
     };
+  }
+
+  // ------------------------------------------------------------ verify with the real model
+  // The page's model is pemu.js, a JavaScript port of sw/pemu/model.py. On request, a worker
+  // (verify/verify-worker.js) loads Pyodide and the repo's own Python model, and this run is
+  // replayed on it: the same programs, settings and stimulus, which is every host bus operation
+  // and input this page applied, clock by clock (play.js Session opts.record; verify_run.py replay).
+  // Nothing loads until the reader presses a button.
+  const V = { worker: null, ready: null, info: null, id: 0, pending: {}, live: {}, timer: null, cap: 200000, rate: null };
+  const REPO = "https://github.com/jeddfadhley/protocol-emulator-asic";
+  function vSay(text) { $("verify-status").textContent = text; }
+  function vMeter(frac) {
+    const m = $("verify-meter");
+    m.hidden = frac === null;
+    if (frac !== null) m.firstElementChild.style.width = Math.round(100 * Math.min(1, frac)) + "%";
+  }
+  function startPython() {
+    if (V.ready) return V.ready;
+    const sec = $("verify");
+    V.ready = new Promise((resolve, reject) => {
+      if (!/^https?:$/.test(location.protocol)) {
+        reject(new Error("this needs the page served over http(s), as on the published site"));
+        return;
+      }
+      let w;
+      try { w = new Worker(new URL(sec.dataset.worker, location.href), { type: "module" }); }
+      catch (err) { reject(err); return; }
+      V.worker = w;
+      w.onmessage = (e) => {
+        const m = e.data;
+        if (m.type === "stage") { vSay(m.text + "…"); vMeter(m.pct / 100); }
+        else if (m.type === "ready") { V.info = m; vSay(`Python ${m.python} (Pyodide ${m.pyodide}) ready.`); vMeter(null); resolve(); }
+        else if (m.type === "progress") { if (V.onProgress) V.onProgress(m.clocks); }
+        else if (m.id === undefined) reject(new Error(m.text || "the worker stopped"));
+        else {
+          const p = V.pending[m.id];
+          if (!p) return;
+          delete V.pending[m.id];
+          if (m.type === "error") p.reject(new Error(m.text)); else p.resolve(m);
+        }
+      };
+      w.onerror = (e) => { e.preventDefault(); reject(new Error(e.message || "the worker could not start")); };
+      w.postMessage({ type: "init", zip: new URL(sec.dataset.zip, location.href).href });
+    });
+    V.ready.catch(() => stopPython());
+    return V.ready;
+  }
+  function stopPython() {
+    if (V.worker) V.worker.terminate();
+    V.worker = null; V.ready = null; V.info = null;
+    const p = V.pending; V.pending = {};
+    Object.values(p).forEach((x) => x.reject(new Error("stopped")));
+  }
+  function ask(msg) {
+    const id = ++V.id;
+    return new Promise((resolve, reject) => { V.pending[id] = { resolve, reject }; V.worker.postMessage(Object.assign({}, msg, { id })); });
+  }
+  // The live timing verdict for (source, settings): cached, or asked for (then the panel redraws).
+  function liveVerdict(source, cfg) {
+    if (!V.info) return null;
+    const keys = ["autopull", "autopush", "pull_thresh", "push_thresh", "crc_in", "crc_out"];
+    const sub = Object.fromEntries(keys.map((k) => [k, k.endsWith("thresh") ? cfg[k] : !!cfg[k]]));
+    const key = JSON.stringify([source, sub]);
+    if (V.live[key]) return V.live[key];
+    clearTimeout(V.timer);
+    V.timer = setTimeout(() => {
+      ask({ type: "timing", key, req: { source, cfg: sub } }).then((m) => {
+        V.live[key] = Object.assign(m.result, { live: true });
+        renderTiming();
+      }, () => {});
+    }, 250);
+    return { kind: "pending" };
+  }
+
+  function pinsDiff(js, py) {
+    const d = (js ^ py) >>> 0, out = [];
+    for (let b = 0; b < 16; b++) if ((d >> b) & 1) out.push(`pin ${b}: JavaScript ${(js >> b) & 1}, Python ${(py >> b) & 1}`);
+    for (let b = 0; b < 16; b++) if ((d >> (16 + b)) & 1) out.push(`output enable of pin ${b}: JavaScript ${(js >> (16 + b)) & 1}, Python ${(py >> (16 + b)) & 1}`);
+    return out.join("; ");
+  }
+
+  async function verifyRun(all) {
+    const s = state.session, res = $("verify-result");
+    if (!s || state.running) { vSay("Run the example first (Run, above), then verify it."); return; }
+    // The same run again, from reset, recording every clock's stimulus and results.
+    const cap = all ? null : V.cap;
+    let again;
+    try {
+      again = new PL.Session(s.example, s.sources, s.cfgsIn, s.inputsAt, cap ? { record: true, cap } : { record: true });
+      again.run(s.length - again.length);   // the constructor's last write is already recorded
+    } catch (err) { vSay("Could not repeat the run: " + (err.message || err)); return; }
+    const a = again.trace, b = s.trace;
+    let same = a.n === b.n && a.length === b.length;
+    for (let i = 0; same && i < a.n; i++) same = a.times[i] === b.times[i] && a.vals[i] === b.vals[i];
+    if (!same) { vSay("This run changed since it was drawn (inputs edited?): press Run, then verify."); return; }
+    const req = again.record();
+    const n = Math.min(req.clocks, cap || Infinity);
+    res.innerHTML = ""; res.className = "vresult";
+    $("verify-run").disabled = true; $("verify-stop").hidden = false;
+    try {
+      await startPython();
+      vSay(`Replaying ${fmt(n)} clocks on the Python model…`); vMeter(0);
+      V.onProgress = (k) => { vMeter(k / n); vSay(`Replaying on the Python model: clock ${fmt(k)} of ${fmt(n)}…`); };
+      const m = await ask({ type: "replay", req });
+      V.rate = m.result.compared / Math.max(1, m.ms) * 1000;
+      vMeter(null);
+      vSay(`Replayed in ${(m.ms / 1000).toFixed(1)} s on Python ${V.info.python} (Pyodide ${V.info.pyodide}).`);
+      renderVerify(m.result, s);
+    } catch (err) {
+      vMeter(null);
+      vSay(err.message === "stopped" ? "Stopped." : "The real model could not run: " + err.message);
+    } finally {
+      V.onProgress = null;
+      $("verify-run").disabled = false; $("verify-stop").hidden = true;
+    }
+  }
+
+  function renderVerify(r, s) {
+    const res = $("verify-result"), rev = $("verify").dataset.rev;
+    const model = rev ? `<a href="${REPO}/blob/${rev}/sw/pemu/model.py" target="_blank" rel="noopener"><code>sw/pemu/model.py</code></a> at <code>${esc(rev)}</code>`
+      : "<code>sw/pemu/model.py</code>";
+    const many = (k, one, more) => `${fmt(k)} ${k === 1 ? one : more}`;
+    const setup = r.setup, part = r.clocks < r.total;
+    const asm = r.asm.filter(Boolean), badAsm = asm.filter((x) => !x.same).map((x) => `engine ${x.engine}`);
+    const range = (part ? `The first ${fmt(r.clocks)} of ${fmt(r.total)} clocks from reset` : `All ${fmt(r.clocks)} clocks from reset`)
+      + ` (${fmt(setup)} of setup, then ${part ? fmt(r.clocks - setup) + " of" : ""} the ${fmt(s.length)} shown)`;
+    const checks = `every pin's value and output enable (<code>pin_out</code>, <code>pin_oe</code>) on every clock`
+      + (r.reads ? `, the data of ${many(r.reads, "host read", "host reads")}` : "")
+      + (r.digests ? `, and the whole core state at ${many(r.digests, "checkpoint", "checkpoints")}` : "");
+    const how = `<details class="more"><summary>What was compared, and on what</summary><p class="note">`
+      + `Stimulus: this page's own run, not a repo test. Every host bus operation (write, read, address, data) and the <code>ui_in</code> pins this page applied are recorded clock by clock from reset and replayed on ${model}, unmodified, in Pyodide. Its <code>uio</code> inputs come from its own pins, as the page feeds its JavaScript model. `
+      + `Pins and output enables are compared on every clock; the read data on every host read; the whole core state (engine registers, FIFOs, line decoders, DMA, a checksum of the packet RAM) every 8,192 clocks and on the last clock compared. `
+      + `The programs are assembled again by <code>pemu.asm</code>: ${asm.map((x) => `engine ${x.engine} ${x.same ? `${x.words} words, the same` : "different"}`).join(", ") || "none"}.</p></details>`;
+    state.vmark = null;
+    if (r.match) {
+      res.className = "vresult ok";
+      res.innerHTML = `<b class="head">Same on every clock compared</b><p>${range}: the Python model and this page agree on ${checks}.</p>` + how;
+      if (part) {
+        const secs = V.rate ? Math.ceil((r.total - r.clocks) / V.rate) : null;
+        res.innerHTML += `<div class="vbar"><button class="btn" id="verify-all">Compare all ${fmt(r.total)} clocks</button>`
+          + (secs ? `<span class="readout">about ${secs >= 90 ? Math.round(secs / 60) + " min" : secs + " s"} more</span>` : "") + "</div>";
+        $("verify-all").onclick = () => verifyRun(true);
+      }
+    } else {
+      res.className = "vresult bad";
+      const f = r.first;
+      let where = "";
+      if (f) {
+        const t = f.clock - setup;
+        const at = t >= 0 ? `clock ${fmt(f.clock)} from reset (clock ${fmt(t)} of the run shown, ${timeText(t)})` : `clock ${fmt(f.clock)} from reset, during setup`;
+        if (f.kind === "pins") where = `They first differ at ${at}: ${pinsDiff(f.js, f.py)}.`;
+        else if (f.kind === "read") where = `They first differ at ${at}: the host read register ${hex(f.addr, 2)} and got ${f.js === null ? "nothing" : hex(f.js)} from JavaScript, ${hex(f.py)} from Python.`;
+        else where = `They first differ at ${at}, inside the core: ${esc(f.parts.join(", "))} (the pins still matched).`;
+        if (t >= 0) state.vmark = { session: s, t };
+        where += ` Before it, they agreed on ${checks}.`;
+      }
+      res.innerHTML = `<b class="head">The models differ</b>`
+        + (where ? `<p>${where}</p>` : "")
+        + (badAsm.length ? `<p>The two assemblers gave different words for ${badAsm.join(", ")}.</p>` : "")
+        + how
+        + (state.vmark ? '<div class="vbar"><button class="btn" id="verify-show">Show it on the pins</button></div>' : "");
+      if (state.vmark) $("verify-show").onclick = () => {
+        const span = Math.max(40, Math.min(2000, (state.view[1] - state.view[0])));
+        state.view = [Math.max(0, state.vmark.t - span / 2), state.vmark.t + span / 2];
+        drawWave();
+        $("wave").scrollIntoView({ block: "center" });
+      };
+    }
+    drawWave();
+  }
+
+  function setupVerify() {
+    $("verify-run").onclick = () => verifyRun(false);
+    $("verify-stop").onclick = () => stopPython();
   }
 
   function init() {
@@ -1512,8 +1965,12 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     setupWave();
     setupTour();
     setupDare();
+    setupVerify();
+    buildTryStrip();
+    const preset = new URLSearchParams(location.search).get("preset");
     const route = () => {
       const h = (location.hash || "").slice(1);
+      if (!h && preset && loadPreset(preset)) return;
       const m = /^tour(?:-(\d+))?$/.exec(h);
       if (m) showTour(m[1] ? parseInt(m[1], 10) : 1); else selectExample(h);
       if (h === "dare") $("dare").scrollIntoView();
@@ -1522,6 +1979,7 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
     route();
     if (/[?&]selftest\b/.test(location.search)) selftest();
     if (/[?&]editortest\b/.test(location.search)) editortest();
+    if (/[?&]presettest\b/.test(location.search)) presettest();
   }
   init();
 })();

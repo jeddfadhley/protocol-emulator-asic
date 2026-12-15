@@ -496,7 +496,7 @@ def bit_clocks(clkdiv):
 async def bert_prbs7_reference(b):
     """The transmitter's output, sampled on the pin, is the standard PRBS-7
     (s[n] = s[n-6] ^ s[n-7], period 127, every non-zero 7-bit window once),
-    and every edge is on the 11-tick bit grid: data never moves an edge."""
+    and every edge is on the 11-tick bit grid the program fixes."""
     mon = b.monitor(PinSampler(TX_PIN))
     await b.setup(0, tx_program(7), 0, tx_cfg(7, seed=0x5A))
     await b.start(1)

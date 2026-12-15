@@ -9,7 +9,8 @@ SRC=../src
 mkdir -p build
 
 # Lift the engine's internal decision and timing signals to ports, without
-# touching the RTL: the proof runs on the same source that was taped out.
+# touching the RTL: the proof runs on a Yosys write/read round trip of the
+# taped-out source (the pad proof, ni_pad.sh, uses the combinational-decode build).
 SIGS="tick delay done trapped jump jump_addr annul pc page time_cnt to_cnt divcnt div_hit
       stalled clkdiv prog pinmap pincfg shiftcfg timeout trap smask"
 SEL=$(for s in $SIGS; do printf ' pe_engine/%s' "$s"; done)

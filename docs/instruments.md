@@ -14,7 +14,7 @@
 ## Overview
 
 Chronium was designed to *speak* protocols. Because its timing is exact to the
-clock, and proven not to depend on data ([verification.md](verification-details.md#timing-non-interference-data-cannot-move-an-edge-formalni_runsh)),
+clock, and its pin-change instants are proven not to depend on data ([verification.md](verification-details.md#timing-non-interference-data-cannot-add-a-pin-write-instant-formalni_runsh)),
 it can also *measure* other equipment. This page describes three
 instruments made with firmware and host software only, no extra hardware.
 (They were built and measured on the previous revision, which v5 runs
@@ -214,8 +214,8 @@ pattern checkers) or ITU-T O.150 PRBS-15, at up to 4.5 Mbit/s, and reports
 the exact position of each error.
 
 - `prbs_tx` (3 instructions) uses the CRC unit as the pattern generator.
-  Each bit takes exactly 11 ticks, with no branch, so data cannot move an
-  edge.
+  Each bit takes exactly 11 ticks, with no branch, so every possible edge
+  instant is fixed by the program.
 - `bert_rx` (14 instructions) needs **no setup and no shared seed**. A PRBS
   obeys a recurrence (for PRBS-7, each bit is the XOR of the bits 6 and 7
   before it). The checker uses the CRC unit to compute that recurrence on
@@ -404,7 +404,7 @@ The final locked test on unseen captures has not been run yet.
 
 ![How the chip recognises a wire: run-length window of up to 128 runs, 83 features, an integer network with 83 inputs, 16 hidden and 7 outputs, then a vote over several windows; the answer is a class or not sure. About 98 percent right when it answers; answers 44.4 percent of messy real wires, 51.2 percent with the vote.](figures/v5-recogniser.svg)
 
-*How the chip recognises a wire, with the honest numbers. The network has 83 inputs, 16 hidden and 7 outputs; the vote answers when two or more of up to 5 windows agree and none names another class. The numbers were measured on a selection set of real wires; the final locked test has not been run yet.*
+*How the chip recognises a wire, with the honest numbers. The network has 83 inputs, 16 hidden and 7 outputs; the vote answers when two or more of up to 5 windows agree and none names another class. The numbers were measured on a selection set of real wires, which helped choose the network.* *The sealed test came later (12 Dec, [rule published first](https://github.com/jeddfadhley/protocol-emulator-asic/blob/7fc05bb4/sw/pemu/nn/ROUND8-FRESH4.md)): on 69 unseen real wires the chip answered 11 and got 6 right, and failed the declared targets. [Every wire](../sw/pemu/nn/round8_fresh4_result.json)*
 
 ![The recogniser as three programs, one per engine, using 477, 494 and 464 of 512 instruction words, sharing one multiply-accumulate unit.](figures/v5-recogniser-split.svg)
 

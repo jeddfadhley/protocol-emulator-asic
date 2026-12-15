@@ -1,5 +1,0 @@
-usage: python3 -m pemu.fpga [-h] [--port PORT] [--baud BAUD]
-                            {ports,check,selftest,uart,peek,poke,eth-selftest,replay-selftest,bringup,ir-learn,eth-send,eth-serve,usb-selftest,usb-sniff,lockstep,vga,load,music,dac,midi,xray,bert,wire,demo-all,lab}
-                            ...
-python3 -m pemu.fpga: error: argument cmd: invalid choice: 'xray self' (choose from ports, check, selftest, uart, peek, poke, eth-selftest, replay-selftest, bringup, ir-learn, eth-send, eth-serve, usb-selftest, usb-sniff, lockstep, vga, load, music, dac, midi, xray, bert, wire, demo-all, lab)
-python3 -m pemu.fpga $c  0.03s user 0.01s system 95% cpu 0.039 total

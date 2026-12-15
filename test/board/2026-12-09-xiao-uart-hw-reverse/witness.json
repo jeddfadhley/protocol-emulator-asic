@@ -1,0 +1,457 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "XIAO RP2040 hardware UART TX into Chronium's uart_rx, 2026-12-09",
+ "summary": "The XIAO's UART1 sends from GP4 (D9) by DMA into Chronium pin 9 (Pmod JC1, ui_in[1], no pull-up); Chronium runs uart_rx.pasm with an RX DMA into the packet RAM, and the Mac reads each 1,024-byte block back. The verdict is FAIL: the data path was byte-exact in the fixed runs, but stray bytes arrived between blocks once at 1,562,500 Bd, and the first runs (harness before the fix) failed.",
+ "folder": "test/board/2026-12-09-xiao-uart-hw-reverse",
+ "ledger": {
+  "date": "2026-12-09",
+  "board": {
+   "name": "Digilent Basys 3 (Xilinx Artix-7 XC7A35T)",
+   "chip_clock": "50.000 MHz (the bridge's C reply)",
+   "chip_id": "0x5045, version 5",
+   "host_link": "the board's USB-UART bridge to a macOS laptop (port name not kept)"
+  },
+  "bitstream": {
+   "file": "pemu_basys3.bit",
+   "sha256": "350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f",
+   "built_by": "GitHub Actions run 48342849115 (workflow basys3, branch lock-candidate, commit 05ab6850b6dcfddf8e9023e090f508e95d65de35)"
+  },
+  "host_tool_commit": "5de97808 (branch real-devices; the first runs a55d876c)",
+  "probe": "Seeed XIAO RP2040, MicroPython, sw/xiao/uart_hw.py: hardware UARTs (PL011) with DMA; UART clock clk_peri = 48 MHz (reported by the script), so the XIAO's rates are 115,732.4 / 231,604.3 / 1,560,975.6 Bd against Chronium's 115,740.7 / 231,481.5 / 1,562,500 Bd (at most 0.1 % apart)"
+ },
+ "commands": [
+  "cd sw",
+  "python3 -m pemu.xiao_uart --hw --direction reverse --rx-pin 9 --bytes 65536   # smoke-reverse (a55d876c), then smoke-reverse-2",
+  "python3 -m pemu.xiao_uart --hw --direction both --rx-pin 9   # full-1MiB.log (a55d876c): reverse 115k and 231k",
+  "python3 -m pemu.xiao_uart --hw --direction reverse --rx-pin 9   # reverse-1MiB-fixed (5de97808)",
+  "# cold-reverse-1..3 (5de97808): XIAO machine.reset(), then --bytes 65536, three times"
+ ],
+ "captures": [],
+ "limits": [
+  {
+   "param": "smoke-reverse (a55d876c): byte errors per rate",
+   "lo": 0,
+   "hi": 0,
+   "unit": "bytes",
+   "source": "byte-exact transfer: every byte equal, SHA-256 equal on both sides, no UART error of any kind",
+   "measure": {
+    "kind": "json_values",
+    "file": "runs/smoke-reverse/run.json",
+    "path": [
+     "rates"
+    ],
+    "key": "byte_errors"
+   },
+   "note": "",
+   "measured": {
+    "n": 3,
+    "min": 65262.0,
+    "max": 65286.0
+   },
+   "verdict": "FAIL"
+  },
+  {
+   "param": "smoke-reverse-2 (a55d876c): byte errors per rate",
+   "lo": 0,
+   "hi": 0,
+   "unit": "bytes",
+   "source": "byte-exact transfer: every byte equal, SHA-256 equal on both sides, no UART error of any kind",
+   "measure": {
+    "kind": "json_values",
+    "file": "runs/smoke-reverse-2/run.json",
+    "path": [
+     "rates"
+    ],
+    "key": "byte_errors"
+   },
+   "note": "",
+   "measured": {
+    "n": 3,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "full-1MiB reverse (a55d876c): rates with GO, of the 2 run",
+   "lo": 2,
+   "hi": 2,
+   "unit": "rates",
+   "source": "byte-exact transfer: every byte equal, SHA-256 equal on both sides, no UART error of any kind",
+   "measure": {
+    "kind": "log_regex",
+    "file": "runs/full-1MiB.log",
+    "regex": "^GO [\\d,]+ baud XIAO -> chip",
+    "stat": "count"
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0,
+    "max": 0
+   },
+   "verdict": "FAIL"
+  },
+  {
+   "param": "reverse-1MiB-fixed: byte_errors per rate",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "byte-exact transfer: every byte equal, SHA-256 equal on both sides, no UART error of any kind",
+   "measure": {
+    "kind": "json_values",
+    "file": "runs/reverse-1MiB-fixed/run.json",
+    "path": [
+     "rates"
+    ],
+    "key": "byte_errors"
+   },
+   "note": "",
+   "measured": {
+    "n": 3,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "reverse-1MiB-fixed: stray_bytes per rate",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "byte-exact transfer: every byte equal, SHA-256 equal on both sides, no UART error of any kind",
+   "measure": {
+    "kind": "json_values",
+    "file": "runs/reverse-1MiB-fixed/run.json",
+    "path": [
+     "rates"
+    ],
+    "key": "stray_bytes"
+   },
+   "note": "",
+   "measured": {
+    "n": 3,
+    "min": 0.0,
+    "max": 4.0
+   },
+   "verdict": "FAIL"
+  },
+  {
+   "param": "reverse-1MiB-fixed: rx_overflow_blocks per rate",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "byte-exact transfer: every byte equal, SHA-256 equal on both sides, no UART error of any kind",
+   "measure": {
+    "kind": "json_values",
+    "file": "runs/reverse-1MiB-fixed/run.json",
+    "path": [
+     "rates"
+    ],
+    "key": "rx_overflow_blocks"
+   },
+   "note": "",
+   "measured": {
+    "n": 3,
+    "min": 0.0,
+    "max": 1.0
+   },
+   "verdict": "FAIL"
+  },
+  {
+   "param": "reverse-1MiB-fixed: framing_blocks per rate",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "byte-exact transfer: every byte equal, SHA-256 equal on both sides, no UART error of any kind",
+   "measure": {
+    "kind": "json_values",
+    "file": "runs/reverse-1MiB-fixed/run.json",
+    "path": [
+     "rates"
+    ],
+    "key": "framing_blocks"
+   },
+   "note": "",
+   "measured": {
+    "n": 3,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "cold-reverse-1: byte_errors per rate",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "byte-exact transfer: every byte equal, SHA-256 equal on both sides, no UART error of any kind",
+   "measure": {
+    "kind": "json_values",
+    "file": "runs/cold-reverse-1/run.json",
+    "path": [
+     "rates"
+    ],
+    "key": "byte_errors"
+   },
+   "note": "",
+   "measured": {
+    "n": 3,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "cold-reverse-1: stray_bytes per rate",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "byte-exact transfer: every byte equal, SHA-256 equal on both sides, no UART error of any kind",
+   "measure": {
+    "kind": "json_values",
+    "file": "runs/cold-reverse-1/run.json",
+    "path": [
+     "rates"
+    ],
+    "key": "stray_bytes"
+   },
+   "note": "",
+   "measured": {
+    "n": 3,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "cold-reverse-1: rx_overflow_blocks per rate",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "byte-exact transfer: every byte equal, SHA-256 equal on both sides, no UART error of any kind",
+   "measure": {
+    "kind": "json_values",
+    "file": "runs/cold-reverse-1/run.json",
+    "path": [
+     "rates"
+    ],
+    "key": "rx_overflow_blocks"
+   },
+   "note": "",
+   "measured": {
+    "n": 3,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "cold-reverse-1: framing_blocks per rate",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "byte-exact transfer: every byte equal, SHA-256 equal on both sides, no UART error of any kind",
+   "measure": {
+    "kind": "json_values",
+    "file": "runs/cold-reverse-1/run.json",
+    "path": [
+     "rates"
+    ],
+    "key": "framing_blocks"
+   },
+   "note": "",
+   "measured": {
+    "n": 3,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "cold-reverse-2: byte_errors per rate",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "byte-exact transfer: every byte equal, SHA-256 equal on both sides, no UART error of any kind",
+   "measure": {
+    "kind": "json_values",
+    "file": "runs/cold-reverse-2/run.json",
+    "path": [
+     "rates"
+    ],
+    "key": "byte_errors"
+   },
+   "note": "",
+   "measured": {
+    "n": 3,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "cold-reverse-2: stray_bytes per rate",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "byte-exact transfer: every byte equal, SHA-256 equal on both sides, no UART error of any kind",
+   "measure": {
+    "kind": "json_values",
+    "file": "runs/cold-reverse-2/run.json",
+    "path": [
+     "rates"
+    ],
+    "key": "stray_bytes"
+   },
+   "note": "",
+   "measured": {
+    "n": 3,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "cold-reverse-2: rx_overflow_blocks per rate",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "byte-exact transfer: every byte equal, SHA-256 equal on both sides, no UART error of any kind",
+   "measure": {
+    "kind": "json_values",
+    "file": "runs/cold-reverse-2/run.json",
+    "path": [
+     "rates"
+    ],
+    "key": "rx_overflow_blocks"
+   },
+   "note": "",
+   "measured": {
+    "n": 3,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "cold-reverse-2: framing_blocks per rate",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "byte-exact transfer: every byte equal, SHA-256 equal on both sides, no UART error of any kind",
+   "measure": {
+    "kind": "json_values",
+    "file": "runs/cold-reverse-2/run.json",
+    "path": [
+     "rates"
+    ],
+    "key": "framing_blocks"
+   },
+   "note": "",
+   "measured": {
+    "n": 3,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "cold-reverse-3: byte_errors per rate",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "byte-exact transfer: every byte equal, SHA-256 equal on both sides, no UART error of any kind",
+   "measure": {
+    "kind": "json_values",
+    "file": "runs/cold-reverse-3/run.json",
+    "path": [
+     "rates"
+    ],
+    "key": "byte_errors"
+   },
+   "note": "",
+   "measured": {
+    "n": 3,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "cold-reverse-3: stray_bytes per rate",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "byte-exact transfer: every byte equal, SHA-256 equal on both sides, no UART error of any kind",
+   "measure": {
+    "kind": "json_values",
+    "file": "runs/cold-reverse-3/run.json",
+    "path": [
+     "rates"
+    ],
+    "key": "stray_bytes"
+   },
+   "note": "",
+   "measured": {
+    "n": 3,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "cold-reverse-3: rx_overflow_blocks per rate",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "byte-exact transfer: every byte equal, SHA-256 equal on both sides, no UART error of any kind",
+   "measure": {
+    "kind": "json_values",
+    "file": "runs/cold-reverse-3/run.json",
+    "path": [
+     "rates"
+    ],
+    "key": "rx_overflow_blocks"
+   },
+   "note": "",
+   "measured": {
+    "n": 3,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "cold-reverse-3: framing_blocks per rate",
+   "lo": 0,
+   "hi": 0,
+   "unit": "",
+   "source": "byte-exact transfer: every byte equal, SHA-256 equal on both sides, no UART error of any kind",
+   "measure": {
+    "kind": "json_values",
+    "file": "runs/cold-reverse-3/run.json",
+    "path": [
+     "rates"
+    ],
+    "key": "framing_blocks"
+   },
+   "note": "",
+   "measured": {
+    "n": 3,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  }
+ ],
+ "notes": [
+  "Run order and harness: smoke-reverse, smoke-reverse-2 and full-1MiB used a55d876c; reverse-1MiB-fixed and cold-reverse-1..3 used 5de97808.",
+  "First runs (a55d876c), kept as recorded: smoke-reverse NO-GO at all 3 rates (about 99.6 % of bytes wrong, the XIAO's own SHA-256 equal to the sent data); smoke-reverse-2, the same command minutes later, GO at all 3 rates; full-1MiB reverse 115,741 Bd clean for 262,144 bytes, then 735,298 byte errors, and 231,481 Bd 1,044,520 byte errors from its first block.",
+  "Cause found in the harness: a byte left in the engine's RX FIFO shifts every later block by one byte, and RESTART does not flush the FIFO, so the next rate inherited it; the sticky RX_OVERFLOW was never cleared, so one event was counted in every later block. Fix 5de97808: FLUSH at setup, count and drop bytes found in the RX FIFO before each block (a stray byte makes the run NO-GO), clear RX_OVERFLOW after counting it. Where the stray bytes come from is not known: glitches on the pull-less input, or the XIAO's TX pin between blocks, are the candidates.",
+  "Fixed runs: 1 MiB at 115,741 and 231,481 Bd GO (0 stray bytes); 1 MiB at 1,562,500 Bd: 0 byte errors and SHA-256 equal, but 4 stray bytes before one block and 1 RX overflow, so NO-GO. Cold-start (XIAO reset before each): 9 of 9 rate runs GO, 0 stray bytes.",
+  "Local paths in the logs are replaced by <pemu_basys3.bit> and <evidence>; nothing else is changed.",
+  "Wiring: one jumper XIAO D9 (GP4) to Basys 3 JC1 = Chronium input pin 9, plus ground; strict continuity: PIN_IN bit 9 followed GP4 40/40."
+ ],
+ "verdict": "FAIL"
+}

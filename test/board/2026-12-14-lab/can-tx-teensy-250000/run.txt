@@ -1,0 +1,3 @@
+cd sw
+git checkout 6efed8170017b61dac15e4ca00ef594b2a3e4fc4
+python3 -m pemu.can_peer tx --frames 20 --rate 250000 --bus logic-level --bit <pemu_basys3.bit> --peer-serial <teensy-serial-port> --peer-fw-sha 726e02441bec0f54d89339404bb696c58def8c1bf48d8957f623b533a5bc06a3 --note 250000 bit/s; peer Teensy 4.0 FlexCAN can2_peer_250000 (written for this row); diode part: 1N5819, 4.7 kOhm pull-up; static check passed before the first run; HEAD 6efed817; run by Claude --out <can-tx-teensy-250000>

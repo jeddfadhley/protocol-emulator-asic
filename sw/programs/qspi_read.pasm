@@ -3,6 +3,8 @@
 ; (CLKDIV = 0): command and address on IO0, dummy clocks, then 4 bits per
 ; clock on IO0-IO3, 100 Mbit/s into the packet RAM. Written after
 ; sign-off, to measure the edge of what fits (docs/new-protocols.md).
+; Tested on the model's flash only: no read from a real flash has been
+; captured, and the 2-period lag below depends on the board's round trip.
 ;
 ; Host words (TX FIFO, autopull 16):
 ;   n1 - 1        single-wire clocks (32: command + 24-bit address)

@@ -1,0 +1,32 @@
+[
+ {
+  "control": "uart_fast__clkdiv",
+  "program": "uart_fast",
+  "mutation": "clkdiv",
+  "what": "engine 0 CLKDIV 26 -> 27",
+  "captured": true,
+  "edges_model": 602,
+  "edges_paired": 184,
+  "within_1_sample": 184,
+  "resid_max_ns": 4.216832861304283,
+  "decoder_ok": [
+   true
+  ],
+  "decoder_got": [
+   [
+    "32",
+    "33",
+    "30",
+    "34",
+    "30",
+    "30",
+    "20",
+    "42"
+   ]
+  ],
+  "summary": "uart_fast__clkdiv uart_fast_pin7: MATCH | 184 edges, 184 within 1 sample of the model after a +37042.6 ppm fit (max 4.2 ns)",
+  "model_compare": "FAIL",
+  "decode": "PASS",
+  "expected_fail_seen": true
+ }
+]

@@ -1,0 +1,215 @@
+{
+ "device": "ps2_bridge",
+ "started_utc": "2026-12-14T11:38:34.076Z",
+ "command": "python3 -m pemu.ps2_bridge --bit pemu_basys3_ps2.bit --keyboard lab USB keyboard (make/model to be added from the owner) --note rerun 1 after HARNESS FAULT (run 1: Claude closed the input before the Caps Lock question; its typing included an extra Enter key from Claude instruction); HEAD c5373613; run by Claude --out test/board/2026-12-14-lab/ps2-hid-rerun1",
+ "commit": "c5373613d7399f1ba366e6fb244c5156598e41be",
+ "dirty": false,
+ "host": {
+  "platform": "macOS-14.5-arm64-arm-64bit",
+  "python": "3.12.9"
+ },
+ "bitstream": {
+  "file": "pemu_basys3_ps2.bit",
+  "sha256": "431393a4105ee15507a35f57a1baa95f9ab8856981b759f666566bde92975e46",
+  "variant": "basys-ps2-bridge variant (NOT the lock bitstream)",
+  "is_known_variant_build": true
+ },
+ "bitstream_variant": "basys-ps2-bridge variant (NOT the lock bitstream)",
+ "peer": {
+  "board": "Digilent Basys 3 PIC24 USB-HID bridge, factory firmware",
+  "firmware": "Digilent PIC24 USB HID host firmware, as shipped",
+  "modified": false,
+  "written_by_us": false,
+  "keyboard": "lab USB keyboard (make/model to be added from the owner)"
+ },
+ "board": {
+  "port": "usbserial",
+  "clock_hz": 50000000,
+  "chip_id": 20549,
+  "version": 5
+ },
+ "result": {
+  "text": "chronium",
+  "seconds": 15.0,
+  "keyboard": "lab USB keyboard (make/model to be added from the owner)",
+  "words": [
+   51264,
+   64512,
+   51264,
+   52416,
+   64512,
+   52416,
+   52032,
+   64512,
+   52032,
+   53504,
+   64512,
+   53504,
+   35904,
+   64512,
+   35904,
+   53504,
+   64512,
+   53504,
+   37056,
+   64512,
+   37056,
+   52992,
+   64512,
+   52992,
+   52864,
+   64512,
+   52864
+  ],
+  "frames": 27,
+  "frame_errors": 0,
+  "codes": [
+   33,
+   240,
+   33,
+   51,
+   240,
+   51,
+   45,
+   240,
+   45,
+   68,
+   240,
+   68,
+   49,
+   240,
+   49,
+   68,
+   240,
+   68,
+   67,
+   240,
+   67,
+   60,
+   240,
+   60,
+   58,
+   240,
+   58
+  ],
+  "typing": {
+   "makes": [
+    33,
+    51,
+    45,
+    68,
+    49,
+    68,
+    67,
+    60,
+    58
+   ],
+   "stray_breaks": 0,
+   "unreleased": 0,
+   "ok": false
+  },
+  "commands": [
+   {
+    "sent": 237,
+    "words": [
+     0
+    ],
+    "line": "ACK",
+    "replies": [],
+    "ok": false,
+    "name": "set LEDs 0xED",
+    "want": [
+     250
+    ]
+   },
+   {
+    "sent": 4,
+    "words": [
+     0,
+     49024
+    ],
+    "line": "ACK",
+    "replies": [
+     254
+    ],
+    "ok": false,
+    "name": "LED byte 0x04 (Caps Lock on)",
+    "want": [
+     250
+    ]
+   },
+   {
+    "sent": 237,
+    "words": [
+     0,
+     65152
+    ],
+    "line": "ACK",
+    "replies": [
+     250
+    ],
+    "ok": true,
+    "name": "set LEDs 0xED",
+    "want": [
+     250
+    ]
+   },
+   {
+    "sent": 0,
+    "words": [
+     0,
+     65152
+    ],
+    "line": "ACK",
+    "replies": [
+     250
+    ],
+    "ok": true,
+    "name": "LED byte 0x00 (all off)",
+    "want": [
+     250
+    ]
+   },
+   {
+    "sent": 238,
+    "words": [
+     0,
+     64384
+    ],
+    "line": "ACK",
+    "replies": [
+     238
+    ],
+    "ok": true,
+    "name": "echo 0xEE",
+    "want": [
+     238
+    ]
+   },
+   {
+    "sent": 255,
+    "words": [
+     0,
+     65152,
+     60032
+    ],
+    "line": "ACK",
+    "replies": [
+     250,
+     170
+    ],
+    "ok": true,
+    "name": "reset 0xFF",
+    "want": [
+     250,
+     170
+    ]
+   }
+  ],
+  "leds_seen": "y",
+  "commands_failed": 2,
+  "led_confirmed": true,
+  "go": false
+ },
+ "finished_utc": "2026-12-14T11:39:24.336Z"
+}

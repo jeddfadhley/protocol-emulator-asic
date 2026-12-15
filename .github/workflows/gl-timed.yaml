@@ -26,7 +26,15 @@
 # macro's own setup/hold and access time are covered only by the layout flow's
 # timing analysis.
 #
-# Run: gh workflow run gl-timed.yaml [--ref v5] [-f gds_run_id=<id>] [-f corners=typ] [-f shards=12]
+# wires=true (opt-in, default off): Icarus built from git master (pinned
+# IVERILOG_SHA below) instead of Ubuntu's 12.0, and test/sdf.mk WIRES=yes:
+# the SDF's wire delays (INTERCONNECT) are applied as well as the cell delays,
+# and the cells' setup/hold/recovery/removal/width checks stay in with the
+# SDF's limits. Every "Timing violation" line is counted per corner in the
+# summary (a violation is a finding: it also drives the flop to X). SDF
+# warnings are listed, not fatal, in this mode.
+#
+# Run: gh workflow run gl-timed.yaml [--ref v5] [-f wires=true] [-f gds_run_id=<id>] [-f corners=typ] [-f shards=12]
 name: gl-timed
 
 on:
@@ -56,6 +64,10 @@ on:
         description: 'clock period (ns)'
         type: string
         default: '20'
+      wires:
+        description: 'also apply wire delays (INTERCONNECT) and the cells'' timing checks (Icarus master)'
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       ref:
@@ -84,6 +96,9 @@ on:
       clk_ns:
         type: string
         default: '20'
+      wires:
+        type: boolean
+        default: false
 
 # One run per branch: a newer run cancels the older one still running.
 # When another workflow calls this one, github.workflow is the CALLER's name;
@@ -96,6 +111,13 @@ permissions:
   actions: read
   contents: read
 
+env:
+  # Icarus git master with SDF INTERCONNECT and timing checks (wires=true only)
+  IVERILOG_SHA: 7a93fe4aba59ab3a00ebe4eff6c99617211b53df
+
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   plan:
     runs-on: ubuntu-24.04
@@ -142,6 +164,29 @@ jobs:
           curl -fsSL "$LIB/${PDK#ihp-}_udp.v" -o in/udp.v
           echo "cells: $LIB" >> in/gds.txt
           ls -la in in/sdf; cat in/gds.txt
+
+      - name: Cache Icarus master (wires=true)
+        if: inputs.wires
+        id: ivm
+        uses: actions/cache@v6
+        with:
+          path: ~/iv-master
+          key: iverilog-master-${{ env.IVERILOG_SHA }}-ubuntu-24.04
+
+      - name: Build Icarus master (wires=true)
+        if: inputs.wires && steps.ivm.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y make g++ bison flex gperf libreadline-dev libbz2-dev autoconf
+          git clone -q https://github.com/steveicarus/iverilog /tmp/ivsrc
+          cd /tmp/ivsrc && git checkout -q "$IVERILOG_SHA"
+          sh autoconf.sh && ./configure --prefix=$HOME/iv-master && make -j4 && make install
+
+      - name: Package Icarus master (wires=true)
+        if: inputs.wires
+        run: |
+          $HOME/iv-master/bin/iverilog -V 2>&1 | sed -n 1p | tee -a in/gds.txt
+          tar -C $HOME -czf in/iv-master.tgz iv-master
 
       - uses: actions/upload-artifact@v7
         with:
@@ -246,7 +291,10 @@ jobs:
       - name: Install iverilog
         env:
           HIT: ${{ steps.ivdeb.outputs.cache-hit }}
+          WIRES: ${{ inputs.wires }}
         run: |
+          # wires=true: Icarus master from the plan job instead (next steps)
+          [ "$WIRES" = true ] && exit 0
           if [ "$HIT" = true ] && sudo dpkg -i ~/iverilog-deb/*.deb; then exit 0; fi
           sudo apt-get update && sudo apt-get install -y -f iverilog
           mkdir -p ~/iverilog-deb && cd ~/iverilog-deb && apt-get download iverilog
@@ -271,8 +319,16 @@ jobs:
           SHARD: ${{ matrix.shard }}
           FILTER: ${{ matrix.filter }}
           CLK_NS: ${{ inputs.clk_ns }}
+          WIRES: ${{ inputs.wires }}
         run: |
           IN=$PWD/in
+          MODE=WIRES=no
+          if [ "$WIRES" = true ]; then
+            tar -C $HOME -xzf $IN/iv-master.tgz
+            export PATH=$HOME/iv-master/bin:$PATH
+            MODE=WIRES=yes
+          fi
+          iverilog -V 2>&1 | sed -n 1p
           SDF=$(ls $IN/sdf/*nom_${CORNER}_*.sdf | head -1)
           [ -f "$SDF" ] || { echo "::error::no SDF for corner $CORNER"; ls $IN/sdf; exit 1; }
           echo "corner $CORNER: $SDF"
@@ -281,12 +337,28 @@ jobs:
           cd test
           set +e
           make -f sdf.mk NETLIST=$IN/netlist.v SDF=$SDF CELLS=$IN/stdcell.v UDP=$IN/udp.v \
-               CLK_NS=$CLK_NS COCOTB_TEST_FILTER="'$FILTER'" > ../out/log_${CORNER}_${SHARD}.txt 2>&1
+               CLK_NS=$CLK_NS $MODE COCOTB_TEST_FILTER="'$FILTER'" > ../out/log_${CORNER}_${SHARD}.txt 2>&1
           set -e
           echo "$(( $(date +%s) - start ))" > ../out/secs_${CORNER}_${SHARD}.txt
-          grep -E "PASS|FAIL|SKIP|TESTS=" ../out/log_${CORNER}_${SHARD}.txt | tail -60 || true
+          LOG=../out/log_${CORNER}_${SHARD}.txt
+          grep -E "PASS|FAIL|SKIP|TESTS=|SDF (ERROR|WARNING|INFO)" $LOG | grep -v "Timing violation" | tail -60 || true
           cp sim_build/sdf/results.xml ../out/results_${CORNER}_${SHARD}.xml
+          if [ "$WIRES" = true ]; then
+            # violations: kept in full (first 20000 lines) and counted by check and scope
+            grep "Timing violation" $LOG > ../out/viol_${CORNER}_${SHARD}.txt || true
+            echo "timing violations: $(wc -l < ../out/viol_${CORNER}_${SHARD}.txt)"
+            head -20 ../out/viol_${CORNER}_${SHARD}.txt
+            grep -E "SDF (ERROR|WARNING)" $LOG > ../out/sdfwarn_${CORNER}_${SHARD}.txt || true
+            echo "SDF errors/warnings: $(wc -l < ../out/sdfwarn_${CORNER}_${SHARD}.txt)"
+            head -20 ../out/sdfwarn_${CORNER}_${SHARD}.txt
+            gzip -f ../out/viol_${CORNER}_${SHARD}.txt
+            [ $(stat -c %s $LOG) -lt 50000000 ] || { grep -v "Timing violation" $LOG > $LOG.t; mv $LOG.t $LOG; }
+            python -m cocotb_tools.check_results sim_build/sdf/results.xml
+            exit 0
+          fi
           python -m cocotb_tools.check_results sim_build/sdf/results.xml
+          # every cell annotated: Icarus reports any SDF it cannot read or apply
+          if grep -E "SDF (ERROR|WARNING)" ../out/log_${CORNER}_${SHARD}.txt; then echo "::error::SDF not fully read"; exit 1; fi
 
       - uses: actions/upload-artifact@v7
         if: always()
@@ -311,14 +383,17 @@ jobs:
           CORNERS: ${{ inputs.corners }}
           CLK_NS: ${{ inputs.clk_ns }}
           GDS_RUN: ${{ needs.plan.outputs.gds_run }}
+          WIRES: ${{ inputs.wires }}
         run: |
           python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
-          import glob, json, os, re
+          import collections, glob, gzip, json, os, re
           import xml.etree.ElementTree as ET
           plan = json.load(open("res/plan.json"))
           sel = plan["selected"]
           corners = [c.strip() for c in os.environ["CORNERS"].split(",") if c.strip()]
-          print(f"## Timed gate-level simulation, {os.environ['CLK_NS']} ns clock\n")
+          wires = os.environ.get("WIRES") == "true"
+          print(f"## Timed gate-level simulation, {os.environ['CLK_NS']} ns clock"
+                + (", wire delays + timing checks (Icarus master)" if wires else "") + "\n")
           print("Netlist and SDF: " + open("res/gds.txt").read().replace("\n", "; ") + "\n")
           print(f"Tests: {len(sel)} selected; left out: {', '.join(plan['left_out']) or 'none'}.\n")
           print("| corner | pass | fail | no result | slowest shard |")
@@ -339,6 +414,90 @@ jobs:
               s = max(secs, default=0)
               print(f"| {c} | {p} / {len(sel)} | {len(fl)} | {len(miss)} | {s//3600}h{s%3600//60:02d}m |")
               bad += [f"{c}: {t} FAIL" for t in fl] + [f"{c}: {t} no result" for t in miss]
+          if wires:
+              # Every timing violation and SDF message must fall in a known class below;
+              # anything else fails the run. Classes and evidence:
+              # private notes gl-wires-classify.md (run 48625478081: 507 violations,
+              # 87,552 SDF messages, all in these classes).
+              print("\n### Timing checks and SDF (wires=true)\n")
+              clk = float(os.environ["CLK_NS"])
+              # netlist: instance -> (cell, pin -> net), RESET_B nets tied high
+              inst, tiehi = {}, set()
+              for m in re.finditer(r"^\s*(sg13cmos5l_\w+)\s+(\S+)\s*\((.*?)\);",
+                                   open("res/netlist.v").read(), re.S | re.M):
+                  pins = {p: n.strip() for p, n in re.findall(r"\.(\w+)\(([^()]*)\)", m.group(3))}
+                  inst[m.group(2)] = (m.group(1), pins)
+                  if m.group(1).startswith("sg13cmos5l_tiehi"):
+                      tiehi.add(pins.get("L_HI"))
+              def qnet(scope):
+                  return inst.get(scope.split(".")[-1], ("", {}))[1].get("Q", "?")
+              vre = re.compile(r"Timing violation: (\$\w+(?: \w+)?) at (\S+) .*scope=(\S+)")
+              for c in corners:
+                  cls, other, kinds, n = collections.Counter(), [], collections.Counter(), 0
+                  for f in sorted(glob.glob(f"res/viol_{c}_*.txt.gz")):
+                      shard = re.search(rf"viol_{c}_(\d+)", f).group(1)
+                      # test start times: the tests ran in results.xml order, back to back
+                      starts, t0 = [], 0.0
+                      for tc in ET.parse(f"res/results_{c}_{shard}.xml").getroot().iter("testcase"):
+                          if tc.find("skipped") is None:
+                              starts.append(t0); t0 += float(tc.get("sim_time_ns"))
+                      for line in gzip.open(f, "rt"):
+                          n += 1
+                          m = vre.search(line)
+                          if not m:
+                              other.append(line.strip()); continue
+                          kind, t, scope = m.group(1), float(m.group(2)), m.group(3)
+                          kinds[kind] += 1
+                          eps = 5e-6 * t + 0.001   # times print with 6 significant digits
+                          start = max((s for s in starts if s <= t + eps), default=0.0)
+                          q = qnet(scope)
+                          if re.fullmatch(r"\\?u_core\.sync1\[\d+\]", q):
+                              # first stage of the 2-flop synchroniser on ui_in/uio_in
+                              # (D = pin AND rst_n): asynchronous inputs, metastability
+                              # here is what the second stage is for
+                              cls["async-input synchroniser sync1 (" + ("reset release" if t - start > clk else "test start") + ")"] += 1
+                          elif t - start <= 9 * clk + eps:
+                              # rst_n is low for the first 10 clocks of every test
+                              # (RtlBench.start_clock); seen only at the first edge, where
+                              # power-up X and the bench's input writes settle
+                              cls["reset asserted (first clocks of a test)"] += 1
+                          else:
+                              other.append(f"{kind} t={t} {scope} Q={q}")
+                  sdf = collections.Counter()
+                  for f in glob.glob(f"res/sdfwarn_{c}_*.txt"):
+                      for line in open(f):
+                          m = re.search(r"sorry: negative REMOVAL limit on combined RECREM in (\S+) ", line)
+                          if m:
+                              cell, pins = inst.get(m.group(1).split(".")[-1], ("", {}))
+                              if pins.get("RESET_B") in tiehi:
+                                  # Icarus clamps the negative removal limit to 0 (stricter);
+                                  # and RESET_B is tied high, so the check never fires
+                                  sdf["RECREM negative removal clamped to 0 (RESET_B tied high)"] += 1
+                              else:
+                                  sdf["OTHER: " + line.strip()[:200]] += 1
+                          elif re.search(r"cells\.sdf:(9|11): Chosen value not defined", line):
+                              # header VOLTAGE/TEMPERATURE with an empty typ field; no delay
+                              sdf["header VOLTAGE/TEMPERATURE typ field empty"] += 1
+                          elif re.match(r"SDF WARNING: \S+cells\.sdf:[\d\s.]+ns INFO ", line):
+                              # the warning's text was split by cocotb's stdout; its
+                              # message (a RECREM clamp) is on a later line of the log
+                              sdf["message split by interleaved cocotb output"] += 1
+                          else:
+                              sdf["OTHER: " + line.strip()[:200]] += 1
+                  w = sum(sdf.values())
+                  print(f"- **{c}**: {n} timing violations; SDF errors/warnings: {w}")
+                  print("  - by check: " + ", ".join(f"{k}: {v}" for k, v in kinds.most_common()))
+                  for k, v in cls.most_common():
+                      print(f"  - allowed, {k}: {v}")
+                  for k, v in sdf.most_common():
+                      print(f"  - SDF, {k}: {v}")
+                  for o in other[:30]:
+                      print(f"  - NOT ALLOWED: `{o}`")
+                  if other:
+                      bad.append(f"{c}: {len(other)} timing violations outside the allowed classes")
+                  nsdf = sum(v for k, v in sdf.items() if k.startswith("OTHER"))
+                  if nsdf:
+                      bad.append(f"{c}: {nsdf} SDF errors/warnings outside the known classes")
           if bad:
               print("\n**Problems:**\n\n" + "\n".join(f"- {b}" for b in bad))
           else:

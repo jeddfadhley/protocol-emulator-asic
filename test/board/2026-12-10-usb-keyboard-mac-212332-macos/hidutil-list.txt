@@ -1,0 +1,6 @@
+Services:
+VendorID ProductID LocationID         UsagePage Usage RegistryID  Transport            Class                                Product                            UserClass               Built-In 
+0x1209   0x2       0x2100000          1         6     0x1000cd6ac USB                  AppleUserHIDEventService             Chronium USB keyboard              AppleUserHIDEventDriver 0        
+Devices:
+VendorID ProductID LocationID UsagePage Usage RegistryID  Transport            Class                      Product                            UserClass                 Built-In 
+0x1209   0x2       0x2100000  1         6     0x1000cd6a3 USB                  AppleUserHIDDevice         Chronium USB keyboard              AppleUserUSBHostHIDDevice 0        

@@ -1,0 +1,44 @@
+[
+ {
+  "control": "uart_fast__pin",
+  "program": "uart_fast",
+  "mutation": "pin",
+  "what": "every pin field the program's setup names moved from pin 7 to pin 6",
+  "captured": true,
+  "edges_model": 602,
+  "edges_paired": 0,
+  "within_1_sample": null,
+  "resid_max_ns": null,
+  "decoder_ok": [
+   false
+  ],
+  "decoder_got": [
+   []
+  ],
+  "summary": "uart_fast__pin uart_fast_pin6: DIFF | no edges paired",
+  "model_compare": "FAIL",
+  "decode": "FAIL",
+  "expected_fail_seen": true
+ },
+ {
+  "control": "can_1m__pin",
+  "program": "can_1m",
+  "mutation": "pin",
+  "what": "every pin field the program's setup names moved from pin 7 to pin 6",
+  "captured": true,
+  "edges_model": 56,
+  "edges_paired": 0,
+  "within_1_sample": null,
+  "resid_max_ns": null,
+  "decoder_ok": [
+   false
+  ],
+  "decoder_got": [
+   []
+  ],
+  "summary": "can_1m__pin can_1m: DIFF | no edges paired",
+  "model_compare": "FAIL",
+  "decode": "FAIL",
+  "expected_fail_seen": true
+ }
+]

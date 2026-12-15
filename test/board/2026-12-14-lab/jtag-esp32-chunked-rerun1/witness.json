@@ -1,0 +1,151 @@
+{
+ "schema": "chronium-witness/1",
+ "title": "Chronium reads a real JTAG chain's IDCODEs and checks BYPASS",
+ "summary": "`python3 -m pemu.jtag_target --bit <pemu_basys3.bit> --expect 0x120034E5 --note RERUN 1 of row 20 (run 1 FAIL: ESP32 not yet wired, TDO all 0; cause fixed by wiring); peer ESP32-WROOM-32 dev board (tech hub); 4.7 kOhm TDO pull-up; tool link-retry 8985b1a2 (8-cycle commands); HEAD 8985b1a2; run by Claude --out <jtag-esp32-chunked-rerun1>` from `sw/`, 2026-12-14T13:43:29.453Z to 2026-12-14T13:43:32.175Z. run.json holds every raw bus word and value; the limits below are measured from it.",
+ "folder": "test/board/2026-12-14-lab/jtag-esp32-chunked-rerun1",
+ "ledger": {
+  "date": "2026-12-14",
+  "board": {
+   "name": "Digilent Basys 3",
+   "clock_hz": 50000000,
+   "chip_id": "0x5045",
+   "version": 5,
+   "port": "usbserial"
+  },
+  "bitstream": {
+   "file": "pemu_basys3.bit",
+   "sha256": "350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f"
+  },
+  "host_tool_commit": "8985b1a2eeaa7dbf55f066b67b23dd01e1afcf7d",
+  "host": {
+   "platform": "macOS-14.5-arm64-arm-64bit",
+   "python": "3.12.9"
+  },
+  "probe": "a JTAG target board: TCK/TMS/TDI <- JB1-JB3, TDO -> JC1, GND"
+ },
+ "commands": [
+  "cd sw",
+  "git checkout 8985b1a2eeaa7dbf55f066b67b23dd01e1afcf7d",
+  "python3 -m pemu.jtag_target --bit <pemu_basys3.bit> --expect 0x120034E5 --note RERUN 1 of row 20 (run 1 FAIL: ESP32 not yet wired, TDO all 0; cause fixed by wiring); peer ESP32-WROOM-32 dev board (tech hub); 4.7 kOhm TDO pull-up; tool link-retry 8985b1a2 (8-cycle commands); HEAD 8985b1a2; run by Claude --out <jtag-esp32-chunked-rerun1>"
+ ],
+ "captures": [],
+ "limits": [
+  {
+   "param": "GO (the command's own verdict)",
+   "lo": 1,
+   "hi": 1,
+   "unit": "",
+   "source": "the command's GO rule (docs/real-devices.md)",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "result",
+     "go"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "IDCODEs read, shown",
+   "lo": null,
+   "hi": null,
+   "unit": "",
+   "source": "recorded: clones differ from the STM32 datasheet",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "result",
+     "chain"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 2,
+    "min": 302003429.0,
+    "max": 302003429.0
+   },
+   "verdict": "INFO"
+  },
+  {
+   "param": "IDCODE 0x120034e5 read (1 = yes)",
+   "lo": 1,
+   "hi": 1,
+   "unit": "",
+   "source": "--expect (STM32F1: RM0008 debug chapter and ST's BSDL files)",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "result",
+     "expect_found",
+     "0x120034e5"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "BYPASS delay minus number of TAPs",
+   "lo": 0,
+   "hi": 0,
+   "unit": "bits",
+   "source": "IEEE 1149.1: BYPASS is one flip-flop",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "result",
+     "bypass_excess"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "verdict": "PASS"
+  },
+  {
+   "param": "IR capture, lowest two bits",
+   "lo": 1,
+   "hi": 1,
+   "unit": "",
+   "source": "IEEE 1149.1: the IR captures ...01",
+   "measure": {
+    "kind": "json_values",
+    "file": "run.json",
+    "path": [
+     "result",
+     "ir_capture_low2"
+    ]
+   },
+   "note": "",
+   "measured": {
+    "n": 1,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "verdict": "PASS"
+  }
+ ],
+ "notes": [
+  "Peer: STM32F103C8 \"Blue Pill\" (record the chip marking: clones are common), running any stock firmware (the TAP does not depend on it) not relevant to the test (n/a; n/a), flashed unmodified. The flashed image's SHA-256 was not given, so the run is not tied to an image.",
+  "RERUN 1 of row 20 (run 1 FAIL: ESP32 not yet wired, TDO all 0; cause fixed by wiring); peer ESP32-WROOM-32 dev board (tech hub); 4.7 kOhm TDO pull-up; tool link-retry 8985b1a2 (8-cycle commands); HEAD 8985b1a2; run by Claude",
+  "Published 14 Dec 2026: no private path or serial-port name was found in the files; the folder name was set to its place in the repository; run.txt, ledger.txt and README.md were re-rendered from witness.json; SHA256SUMS was regenerated. Nothing else changed."
+ ],
+ "verdict": "PASS"
+}

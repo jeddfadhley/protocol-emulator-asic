@@ -221,11 +221,11 @@
     { id: "next", title: "Where next",
       text: "Inspect the measurements, try another program or read the timing proof.",
       links: [
-        ["../xray-explorer/index.html", "Timing X-ray explorer", "Exact timing used to look inside another chip."],
+        ["https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/timing-table.md", "Timing table", "The timing tool's verdict on every shipped program."],
         [SITE + "writeup.html", "The write-up", "How Chronium works and how it was checked."],
         [SITE + "verification.html#timing-proof", "Timing proof", "Assumptions and pad assertions."],
         [SITE + "results.html", "Blind protocols", "Programs written from the manual alone."],
-        [SITE + "listen.html", "The band", "A recording from the simulated pins."],
+        [SITE + "demos.html", "Demos", "Video and a DMX-to-WS2812 bridge on the same engines."],
         ["#vga", "Keep playing", "A VGA picture made by two programs."],
       ] },
   ];

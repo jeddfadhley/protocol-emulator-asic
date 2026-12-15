@@ -261,9 +261,59 @@ def test_dare_verdicts():
     assert p["uart"]["kind"] == "held" and not p["uart"]["branched"]
     assert p["led"]["kind"] == "held" and p["led"]["branched"] and p["led"]["text"].startswith("jmp !x")
     assert p["count"]["kind"] == "moved" and p["count"]["text"] == "jmp x--, hold" and p["count"]["edge"]
-    assert p["wait"]["kind"] == "moved" and p["wait"]["text"].startswith("wait") and p["wait"]["edge"]
     assert not [k for k, v in out["shipped"].items() if v["kind"] == "held" and v["edge"]]
     assert sum(v["kind"] == "held" for v in out["shipped"].values()) >= 50
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_presets():
+    """The presets (docs/playground/presets.js, ?preset=NAME): each runs a program from the repo unchanged,
+    and its decoder reads back what was sent; the two dares give the verdicts their links promise."""
+    from pemu import can
+    sys_path = os.path.join(ROOT, "docs", "playground")
+    import sys
+    sys.path.insert(0, sys_path)
+    from verify_run import verdict
+    r = subprocess.run([NODE, os.path.join(sys_path, "check_presets.js")], capture_output=True, text=True, timeout=300)
+    assert r.returncode == 0, r.stderr
+    out = json.loads(r.stdout)
+    ex = out["examples"]
+    shipped = {os.path.basename(p)[:-5]: open(p).read() for p in glob.glob(os.path.join(ROOT, "sw", "programs", "*.pasm"))}
+    maple = open(os.path.join(ROOT, "stranger", "maple_bus", "maple_tx.pasm")).read()
+    for name, e in ex.items():
+        assert e["sources"][0] in list(shipped.values()) + [maple], name
+    assert ex["uart-send"]["text"] == ex["uart-send"]["expect"] == ex["uart-send"]["inputs"]["text"]
+    assert "".join(ex["uart-send"]["marks"]) == ex["uart-send"]["inputs"]["text"]
+    assert ex["uart-receive"]["text"] == ex["uart-receive"]["inputs"]["text"]
+    assert [w & 0xFF for w in ex["uart-receive"]["received"]] == list(ex["uart-receive"]["inputs"]["text"].encode())
+    assert ex["i2c"]["text"] == "START 50 W NACK C4 NACK 1A NACK 07 NACK STOP"
+    # the 9-bit words engine 0 pushed: the bytes as read back from SDA, and NACK
+    assert [w >> 1 for w in ex["i2c"]["received"]] == [0xA0, 0xC4, 0x1A, 0x07]
+    assert all(w & 1 for w in ex["i2c"]["received"])
+    assert ex["can"]["text"] == "ID 123 · data DE AD BE EF · CRC correct · no ACK (no other node)"
+    crc = can.crc15(can.frame_fields(0x123, bytes.fromhex("DEADBEEF"))[:-15])
+    assert f"CRC {crc:04X}" in ex["can"]["marks"]
+    raw = [1, 0x3F, 0x2C, 0x51, 0x23, 0x7B, 0xF1, 0x05]
+    ck = 0
+    for b in raw:
+        ck ^= b
+    assert ex["maple"]["marks"][-1] == f"check {ck:02X}"
+    assert ex["maple"]["text"].startswith(" ".join(f"{b:02X}" for b in raw) + f" · checksum on the wire {ck:02X}")
+    # the page's CAN words are sw/pemu/can.py's
+    js = subprocess.run([NODE, "-e", 'process.stdout.write(JSON.stringify(require(process.argv[1]).canWords(0x123, [0xDE, 0xAD, 0xBE, 0xEF])))',
+                         os.path.join(sys_path, "presets.js")], capture_output=True, text=True, check=True).stdout
+    assert json.loads(js) == can.tx_words(0x123, bytes.fromhex("DEADBEEF"))
+    d = out["dares"]
+    assert d["dare"]["kind"] == "held" and d["dare"]["prog"] == "uart_tx" and d["dare"]["edges"][0] > 0
+    assert d["dare-flagged"]["kind"] == "moved" and d["dare-flagged"]["edge"]
+    assert d["dare-flagged"]["line"] == 27 and d["dare-flagged"]["text"] == "jmp !x, byte"
+    cfg = json.loads(subprocess.run([NODE, "-e", 'const PL = require(process.argv[1] + "/play.js"), PR = require(process.argv[1] + "/presets.js");'
+                                     'process.stdout.write(JSON.stringify(PR.DARES.map((x) => PL.cfgOf(x.cfg))))', sys_path],
+                                    capture_output=True, text=True, check=True).stdout)
+    assert verdict(shipped["uart_tx"], cfg[0])["kind"] == "qualifies"
+    v = verdict(shipped["onewire"], cfg[1])
+    assert v["kind"] == "flagged" and [f[0] for f in v["flags"]] == [27]
+    assert out["try"] == ["dare", "dare-flagged", "can", "maple"]
 
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")
@@ -348,3 +398,64 @@ def test_editor_overlay_in_headless_chrome(tmp_path):
     assert out["ok"], out
     assert [c["name"] for c in out["checks"]] == ["loaded", "typed", "pasted", "scrolled", "middle",
                                                   "example switched"]
+
+
+@pytest.mark.skipif(_chrome() is None, reason="Chrome is not installed")
+def test_presets_in_headless_chrome(tmp_path):
+    """The built page in headless Chrome: ?presettest loads every preset as its link does and
+    writes what the page then shows (decoded output, the dare's verdict and traces)."""
+    page = tmp_path / "index.html"
+    shutil.copy(os.path.join(ROOT, "docs", "playground", "index.html"), page)
+    r = subprocess.run([_chrome(), "--headless=new", "--disable-gpu", "--no-sandbox",
+                        f"--user-data-dir={tmp_path / 'profile'}", "--virtual-time-budget=20000",
+                        "--dump-dom", page.as_uri() + "?presettest"], capture_output=True, text=True, timeout=300)
+    m = re.search(r'<pre id="presettest">(.*?)</pre>', r.stdout)
+    assert m, r.stdout[-2000:] + r.stderr[-2000:]
+    out = json.loads(html.unescape(m.group(1)))
+    assert out["ok"], out
+    assert out["strip"][:4] == ["?preset=dare", "?preset=dare-flagged", "?preset=can", "?preset=maple"]
+    ex = out["examples"]
+    assert ex["uart-send"]["match"] and ex["uart-receive"]["match"]
+    assert "checksum on the wire EF" in ex["maple"]["out"] and "CRC correct" in ex["can"]["out"]
+    assert ex["uart-send"]["timing"] == "timing qualifies"
+    d = out["dares"]
+    assert d["dare"]["verdict"] == "verdict held" and "Timing tool: qualifies" in d["dare"]["text"]
+    assert d["dare-flagged"]["verdict"] == "verdict moved" and "Timing tool: flagged. Line 27" in d["dare-flagged"]["text"]
+    assert d["dare"]["editor"] and d["dare-flagged"]["editor"]
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_verify_with_the_real_model():
+    """The page's "Verify with the real model": play.js records a run (opts.record), and
+    docs/playground/verify_run.py replays it on the Python model, as the page's worker does in Pyodide.
+    Examples as the page runs them agree; a changed pin, read or program word is reported at its clock."""
+    import sys
+    sys.path.insert(0, os.path.join(ROOT, "docs", "playground"))
+    import verify_run
+    r = subprocess.run([NODE, os.path.join(ROOT, "docs", "playground", "check_verify.js"), "60000",
+                        "uart", "leds", "blink", "songs",
+                        "uart-send", "uart-receive", "i2c", "can", "maple"], capture_output=True, text=True, timeout=300)
+    assert r.returncode == 0, r.stderr
+    recs = json.loads(r.stdout)
+    for name, rec in recs.items():
+        out = json.loads(verify_run.replay(json.dumps(rec)))
+        assert out["match"] and out["first"] is None, (name, out["first"])
+        assert out["clocks"] == min(rec["clocks"], 60000) and out["digests"] >= 1
+    assert json.loads(verify_run.replay(json.dumps(recs["uart"])))["reads"] > 0
+    assert json.loads(verify_run.replay(json.dumps(recs["songs"])))["clocks"] == 60000   # capped
+    # a pin_out bit flipped in the JavaScript record: reported at that clock, as a pin
+    rec = json.loads(json.dumps(recs["uart"]))
+    k = rec["pins"][0][40]
+    rec["pins"][1][40] ^= 1 << 12
+    out = json.loads(verify_run.replay(json.dumps(rec)))
+    assert not out["match"] and out["first"]["kind"] == "pins" and out["first"]["clock"] == k
+    # a read the JavaScript model answered differently
+    rec = json.loads(json.dumps(recs["uart"]))
+    rec["reads"][3][1] ^= 1
+    out = json.loads(verify_run.replay(json.dumps(rec)))
+    assert out["first"]["kind"] == "read" and out["first"]["clock"] == rec["reads"][3][0]
+    # pemu.js assembling one word differently
+    rec = json.loads(json.dumps(recs["blink"]))
+    rec["asm"][0]["code"][1] ^= 1
+    out = json.loads(verify_run.replay(json.dumps(rec)))
+    assert not out["match"] and out["first"] is None and not out["asm"][0]["same"]

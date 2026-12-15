@@ -1,0 +1,2 @@
+id_chip_id = 40977
+id_partid = 160

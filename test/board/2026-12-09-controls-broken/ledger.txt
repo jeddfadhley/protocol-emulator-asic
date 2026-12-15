@@ -1,0 +1,9 @@
+bitstream.built_by: GitHub Actions run 48342849115 (workflow basys3, branch lock-candidate, commit 05ab6850)
+bitstream.file: pemu_basys3.bit
+bitstream.sha256: 350824c426b26107e8bfeba8608a2a78b23e7fb39195bd9e5123b09ba91dff4f
+board.chip_clock: 50.000 MHz
+board.chip_id: 0x5045, version 5
+board.name: Digilent Basys 3
+date: 2026-12-09
+host_tool_commit: 595b8331 (branch board-witness, sw/pemu/boardcapture.py) with a control script that edits the setup writes
+probe: Seeed XIAO RP2040 at 200 MHz (sw/xiao/probe.py), Chronium pin 7 (JA10) to XIAO GP3

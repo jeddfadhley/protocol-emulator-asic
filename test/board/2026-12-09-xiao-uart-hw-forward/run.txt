@@ -1,0 +1,3 @@
+cd sw
+python3 -m pemu.xiao_uart --hw --direction forward --bytes 65536   # smoke-forward
+python3 -m pemu.xiao_uart --hw --direction both --rx-pin 9   # full-1MiB.log: the 1 MiB forward runs (stopped after the third forward rate)

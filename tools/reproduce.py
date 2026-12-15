@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Rerun PEMU verification stages and report their results.
+"""Rerun Chronium verification stages and report their results.
 
     ./reproduce.sh            # --quick: about 30-45 minutes on four cores
-    ./reproduce.sh --full     # CI scale with program proofs, about 4.6 hours on four cores
+    ./reproduce.sh --full     # CI scale with program proofs, about 2 hours on four cores
     ./reproduce.sh --pads     # also run the whole-chip pad proof and sanity checks
     ./reproduce.sh --only chip,sigrok      # some stages only
     ./reproduce.sh --list                  # the stages
@@ -338,13 +338,9 @@ def stage_mutation(c):
 def stage_sigrok(c):
     claim = "independent decoder cross-checks"
     rc, out = c.run([c.python, "-m", "pemu.independent"], "sw", "sigrok.log")
-    passed = re.findall(r"^PASS\s+(\S+(?: \S+)*?)\s{2,}", out, re.M)
-    # counted as the write-up does: both directions of a protocol are one
-    # (UART TX and RX), and SD card commands travel over SPI
-    protos = {re.sub(r" (TX|RX|host|device)$", "", p).replace("SD card cmds", "SPI")
-              for p in passed}
+    # The protocol count is defined once (docs/site/sitenums.py); this stage reports checks only.
     m = re.search(r"^(\d+)/(\d+) passed", out, re.M)
-    got = (f"{m.group(1)}/{m.group(2)} checks pass, {len(protos)} protocols" if m
+    got = (f"{m.group(1)}/{m.group(2)} checks pass" if m
            else "no summary (see build/reproduce/sigrok.log)")
     ok = rc == 0 and m is not None and int(m.group(2)) > 0 and m.group(1) == m.group(2)
     return ("PASS" if ok else "FAIL"), got, claim, ok
@@ -405,16 +401,17 @@ STAGES = [
 
 NOT_HERE = [
     ("Sign-off: DRC, LVS, antenna, precheck; zero-delay gate-level tests",
-     "needs the IHP PDK and LibreLane: gds run 46779093346"),
-    ("Timed gate-level: 126/126 at three corners",
-     "needs the PDK cell models and the layout's netlist and SDF: docs/verification-details.md, test/sdf.mk"),
-    ("FPGA lockstep, 18,000 ticks", "needs a Basys 3 board: docs/fpga.md section 10"),
+     "needs the IHP PDK and LibreLane: gds run 48342849016 on the lock commit"),
+    ("Timed gate-level: 178 of 178 at three corners (cell delays from the sign-off SDF; no wire delays, setup/hold checks or SRAM timing)",
+     "needs the PDK cell models and the layout's netlist and SDF: gl-timed run 48388480514, test/sdf.mk"),
+    ("FPGA board runs: 11 recorded runs on a Basys 3 (10 of 9 December and the lab session's I2C run of 10 December), 4 of them a FAIL",
+     "needs a Basys 3 board: test/board/README.md, docs/fpga.md section 10"),
     ("Superoptimiser results", "needs z3; tools/superopt/RESULTS.txt"),
 ]
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Rerun PEMU's checks and print the write-up's numbers.")
+    ap = argparse.ArgumentParser(description="Rerun Chronium's checks and print the write-up's numbers.")
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--quick", action="store_true", help="the default: fewer seeds, 12 mutations")
     g.add_argument("--full", action="store_true", help="CI scale, every mutation, program proofs")
@@ -450,7 +447,7 @@ def main():
         os.makedirs(os.path.join(c.out, sub), exist_ok=True)
 
     mode = "full" if args.full else "quick"
-    print(f"PEMU reproduce ({mode}): {len(only)} stages, {c.jobs} workers, "
+    print(f"Chronium reproduce ({mode}): {len(only)} stages, {c.jobs} workers, "
           f"Python {sys.version.split()[0]}, logs in build/reproduce/", flush=True)
     t_all = time.time()
     results = {}
@@ -510,7 +507,7 @@ def main():
     text = "\n".join(lines)
     print(text)
     with open(os.path.join(c.out, "summary.txt"), "w") as f:
-        f.write(f"PEMU reproduce ({mode})\n{text}\n")
+        f.write(f"Chronium reproduce ({mode})\n{text}\n")
     return 1 if failed else 0
 
 

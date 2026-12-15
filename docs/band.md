@@ -306,7 +306,7 @@ For every input:
 
 ## The song: Smooth Grooves
 
-*Smooth Grooves* is an original composition of mine: 8 bars at 95 bpm,
+*Smooth Grooves* is an original composition by the project owner: 8 bars at 95 bpm,
 about 20 s. The files are in `sw/board/songs/smooth-grooves-band/`.
 
 | Part | From | Engine and pins | Notes |

@@ -1,0 +1,15 @@
+# Inputs of the recorded run (sha256 of each file as simulated)
+gds run 48342849016: lock-candidate 05ab6850b6dcfddf8e9023e090f508e95d65de35 (success)
+PDK ihp-sg13cmos5l e73adb4045731ddec21634146d536380057f6a26 (LibreLane 3.1.0rc1)
+cells: https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog
+3b48a100495b9ddb9ee9623daf3d728aac296d7be62f4822450e010e3ab6732b  netlist.v
+766f044f59e173a8db533e76016d068b557cc980b06dc6f9ebd0aa10a37b4937  tt_um_jeddfadhley_protocol_emu__nom_fast_1p32V_m40C.sdf
+8d5cdb40cf439dd9d647924ace22d453ff3a3944386e59007131595ba20581e4  tt_um_jeddfadhley_protocol_emu__nom_slow_1p08V_125C.sdf
+01972e23b81b0129a7b9e4a700174f5052e6e467bd9920d90d8e2d9ce42a3201  tt_um_jeddfadhley_protocol_emu__nom_typ_1p20V_25C.sdf
+485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735  stdcell.v
+5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055  udp.v
+
+harness: jeddfadhley/protocol-emulator-asic 8b2aa18dea3ce5f9ea1fe1ec01523b9381294d8b (branch gl-claim; test/gl_claim.py and test/test_gl_claim.py, identical on main)
+rtl simulator: Icarus Verilog version 12.0 (stable) ()
+gate-level simulator: Icarus Verilog version 14.0 (devel) (s20260301-1478-g7a93fe4ab) (git 7a93fe4aba59ab3a00ebe4eff6c99617211b53df), test/sdf.mk WIRES=yes
+clock: 20 ns; patterns: w0000 wFFFF w5555 wAAAA rand1 rand2 rand3 rand4

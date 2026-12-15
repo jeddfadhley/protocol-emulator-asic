@@ -53,6 +53,9 @@ permissions:
   actions: write
   contents: write   # to commit the queue file back
 
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing command is not hidden by a pipe into tee
 jobs:
   start:
     runs-on: ubuntu-24.04

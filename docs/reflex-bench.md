@@ -56,7 +56,7 @@ From the `sw` folder:
 python3 -m pemu.fpga check
 ```
 
-Expect `PEMU clocked at 50.000 MHz` and chip ID 0x5045, version 5. If the ID
+Expect `Chronium clocked at 50.000 MHz` and chip ID 0x5045, version 5. If the ID
 does not read, stop here: the board is not running the design, and the
 measurement below cannot be made.
 
