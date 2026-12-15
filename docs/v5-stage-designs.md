@@ -1,4 +1,4 @@
-# PEMU v5 stage designs (stages 2–7), 5 Dec 2026
+# Chronium v5 stage designs (stages 2–7), 5 Dec 2026
 
 Build-ready designs for parallel branches. Read with `docs/v5-plan.md` and `docs/isa.md`.
 Numbers marked *est.* are estimates, not measurements. Rival designs were not consulted.

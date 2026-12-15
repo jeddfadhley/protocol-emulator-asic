@@ -34,7 +34,7 @@ A USB logic analyser is no longer needed: the scope's logic pod does that job.
 
 - [ ] **1a. Everything that needs no wiring:** `python3 -m pemu.fpga demo-all`
   (chip ID, self-test, lockstep with the model, record and replay, X-ray of
-  PEMU's own receiver, 100,000-bit error test, "What is this wire?" on a
+  Chronium's own receiver, 100,000-bit error test, "What is this wire?" on a
   built-in signal). Proves the new features run on hardware.
 - [ ] **1b. Rehearse the lab signals:** `python3 -m pemu.fpga lab ...` for each
   signal used in sitting 2, so nothing is debugged in the lab.
@@ -47,18 +47,18 @@ Bring: Basys 3 + cable, laptop, USB stick, the wiring card (`docs/lab-wiring.md`
 borrowed USB-serial adapters and jumper wires. Everything runs from one
 setup: probes stay clipped on, and `fpga lab` switches the signal.
 
-- [ ] **2a. The promise, photographed (most important).** Probe on PEMU's
-  serial output; PEMU sends random bytes; trigger on the start bit; infinite
+- [ ] **2a. The promise, photographed (most important).** Probe on Chronium's
+  serial output; Chronium sends random bytes; trigger on the start bit; infinite
   persistence. Every edge lands on a fixed grid whatever the byte: data
   chooses whether an edge happens at each instant the program fixes. Measure the bit time and the
   spread of edge positions. Screenshot.
-- [ ] **2b. The scope decodes PEMU.** Logic pod on the SPI and I2C pins (and
-  serial, if the scope has the UART option); PEMU sends known messages; the
+- [ ] **2b. The scope decodes Chronium.** Logic pod on the SPI and I2C pins (and
+  serial, if the scope has the UART option); Chronium sends known messages; the
   scope's decoders show them. Screenshot each, and export the waveforms to
   the USB stick so sigrok can decode the same real captures.
-- [ ] **2c. A real computer reads PEMU.** A borrowed USB-serial adapter on
-  PEMU's serial pins: the laptop receives PEMU's text, and sends text back
-  that PEMU decodes.
+- [ ] **2c. A real computer reads Chronium.** A borrowed USB-serial adapter on
+  Chronium's serial pins: the laptop receives Chronium's text, and sends text back
+  that Chronium decodes.
 - [ ] **2d. Timing X-ray on real chips.** `fpga xray uart` on each borrowed
   adapter (FTDI, CH340, CP2102): three different real fingerprints. A result
   no other entry has. The scope shows the damaged frames as they go out.
@@ -67,7 +67,7 @@ setup: probes stay clipped on, and `fpga lab` switches the signal.
   a 100 ns bit period. Skip if short of time.
 - [ ] **2f. Optional: sigrok talks to the scope.** PulseView on the laptop
   connected to the scope by USB or network (sigrok lists the R&S RT series
-  as supported); if it works, sigrok reads PEMU's pins live.
+  as supported); if it works, sigrok reads Chronium's pins live.
 - [ ] **2g. Before leaving:** copy the USB stick, photograph the setup, note
   the scope's options (logic pod, which decoders).
 
@@ -77,14 +77,14 @@ Bring together the IR parts, LED strip and level shifter, buzzer, MagJack,
 VGA cable. One wiring session, then the tests one after another.
 
 - [ ] **3a. A protocol nobody wrote.** `fpga ir-learn`: record a TV remote
-  button, then work the TV from PEMU. `fpga wire` on the remote: it should
+  button, then work the TV from Chronium. `fpga wire` on the remote: it should
   say NEC infrared.
 - [ ] **3b. LED strip and its X-ray.** Drive the strip; `fpga xray ws2812`
   measures its real timing tolerance.
 - [ ] **3c. VGA and music.** `fpga vga` on the monitor; `fpga music` and
   `fpga midi` on the buzzer.
 - [ ] **3d. Ethernet to the laptop (time-boxed, 1 hour).** The laptop pings
-  PEMU; Wireshark records the frames. One frame seen in Wireshark counts.
+  Chronium; Wireshark records the frames. One frame seen in Wireshark counts.
 
 ## Tiny Tapeout ASIC bring-up
 

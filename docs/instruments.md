@@ -180,7 +180,7 @@ fit, predicted from the fitted model (line) and then measured (dots).*
 cd sw
 python3 -m pemu.more xray                 # the 5 scenarios, on the model
 python3 -m pemu.more.xray_study           # the study above (about 50 min)
-python3 -m pemu.xray_cli self --sim       # X-ray PEMU's own uart_rx on the model
+python3 -m pemu.xray_cli self --sim       # X-ray Chronium's own uart_rx on the model
 python3 -m pemu.xray_cli self             # the same on a board: no wiring
 python3 -m pemu.xray_cli calibrate        # a wire from pin 8 to pin 9
 python3 -m pemu.xray_cli ws2812           # pin 8 to an LED's DIN, its DOUT to pin 9

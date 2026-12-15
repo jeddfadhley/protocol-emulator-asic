@@ -24,7 +24,7 @@ a real laptop has not been connected yet.
    laptop  <-- Cat5 cable -->  RJ45 jack with magnetics
                                  TD+/TD-  <- 2 x 33 ohm <-  GPIO0 / GPIO1 (eth_tx, PINCFG.DIFF)
                                  RD+/RD-  -> comparator  ->  IN8 = ui_in[0]  (eth_rx)
-                                                  PEMU  <-- SPI -->  host (RP2040, or a PC via the FPGA bridge)
+                                                  Chronium <-- SPI -->  host (RP2040, or a PC via the FPGA bridge)
 ```
 
 ## What the chip does, and what the host does
