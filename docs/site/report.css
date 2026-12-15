@@ -921,10 +921,11 @@ img.sized {height:auto}
 .psqs {display:flex;flex-wrap:wrap;gap:6px}
 .psq {display:inline-grid;place-items:center;place-content:center;padding:0;width:22px;height:22px;flex:none;box-shadow:2px 2px 0 #3A2232;text-decoration:none!important}
 .psq svg,.writeup .area .nine-cards .psq svg {width:14px;height:14px;min-width:14px;max-width:none;max-height:none;flex:none;margin:0;fill:var(--bg);display:block}
-.psq.pass {background:var(--ok)}
-.psq.fail {background:var(--link)}
+/* One colour code with the Round 5 grid (owner, 15 Dec): pass pink, FAIL orange, the odd case cyan */
+.psq.pass {background:var(--link)}
+.psq.fail {background:var(--stat)}
 .report span.psq::before,.report span.psq::after {content:none;display:none}
-.psq.fault {background:var(--stat)}
+.psq.fault {background:#5FE3F0}
 /* Hover: the card lifts like the How-it-works steps; a square lifts on its own */
 .rounds.nine li {transition:transform .12s,border-color .12s,box-shadow .12s}
 .rounds.nine li:hover,.rounds.nine li:focus-within {transform:translate(-2px,-2px);border-color:var(--link);box-shadow:6px 6px 0 #3A2232}
