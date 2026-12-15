@@ -597,7 +597,7 @@ the new widths are calculated from the tick rule. That run's verdict stays
 FAIL; [the recapture](../test/board/2026-12-09-capture-ws2812/README.md)
 with the fix is inside the window.
 
-![Four rows, one per WS2812 pulse width, each with the datasheet window, the value measured on the board and the value the corrected firmware gives; both measured low times sit just outside their windows](figures/wu-ws2812.svg)
+![Four rows, one per WS2812 pulse width: the first firmware on the board on 9 December, whose two low times sit outside the ±150 ns windows, and the shipped program timed on the board in the 14 December live-reload run (no LED attached), every high and low inside the WS2812B V5 windows](figures/wu-ws2812.svg)
 
 **What Chronium adds to a PIO-style instruction set.** Waits with timeouts
 and traps, a CRC unit, a line decoder for USB, CAN and Ethernet receivers,
