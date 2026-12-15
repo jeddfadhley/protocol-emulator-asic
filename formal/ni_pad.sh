@@ -6,6 +6,8 @@
 #   The additional modes release and xh_induct check per-pin OE release and
 #   prove the netlist rewrite compositionally for an unbounded run.
 #   P_induct and C_induct run the split two-predecessor physical-pad proofs.
+#   P_cover and C_cover reach the vacuity covers; leak is the negative
+#   control (a data-dependent program must fail at the pads).
 #
 # The design is read from src/ unchanged. Everything that names the RTL is
 # a variable here, so a branch whose chip differs (v5: SRAM program memory)
@@ -204,6 +206,33 @@ for m in $ONLY; do case $m in
   C)
     smt ni_pad_C "-DNI_HALF -DNI_CT" ni_pad.v ni_pad
     prove ni_pad_C ${DEPTH_C:-8} ;;
+  P_cover|C_cover)
+    # Vacuity: the covers in ni_pad.v (NI_COVERS) under theorem P's or C's
+    # own assumptions, both edges. BMC from reset must reach each one.
+    defines="-DNI_HALF -DNI_COVERS"
+    if [ "$m" = C_cover ]; then defines="$defines -DNI_CT"; fi
+    smt ni_pad_$m "$defines" ni_pad.v ni_pad
+    cover ni_pad_$m ${COVER_VAC:-16} "edges in both chips, different data, FIFOs fill and drain" ;;
+  leak)
+    # The negative control: the UART harness (ni_uart.v, same host script,
+    # same pin), keeping only the claim at the pads (NI_PADS_ONLY). With the
+    # shipped uart_tx, BMC to the same depth passes; with leak_tx (one data
+    # bit picks a branch: formal/leak/leak_tx.pasm) it must FAIL.
+    python3 prog/gen.py uart_tx build/uart_tx.vh out_base=8 set_base=8 set_count=1 out_right=1 x=7
+    python3 prog/gen.py leak/leak_tx.pasm build/leak_tx.vh out_base=8 set_base=8 set_count=1 out_right=1 x=7
+    ldep=${DEPTH_LEAK:-52}   # not d: smt() sets d
+    smt ni_leak_ok "-DNI_HALF -DNI_PADS_ONLY" ni_uart.v ni_uart
+    t0=$(date +%s)
+    yosys-smtbmc -s "$SOLVER" -t "$ldep" --presat build/ni_leak_ok.smt2 > build/ni_leak_ok.log 2>&1 || { tail -20 build/ni_leak_ok.log; exit 1; }
+    echo "== ni_leak: uart_tx, pads only, BMC depth $ldep: $(status build/ni_leak_ok.log) ($(( $(date +%s) - t0 )) s)"
+    smt ni_leak "-DNI_HALF -DNI_PADS_ONLY -DNI_LEAK" ni_uart.v ni_uart
+    t0=$(date +%s)
+    if yosys-smtbmc -s "$SOLVER" -t "$ldep" --presat build/ni_leak.smt2 > build/ni_leak.log 2>&1; then
+      echo "!! ni_leak: the leaking program passes (the pad claim would be vacuous)"; exit 1
+    elif ! found_counterexample "$?" build/ni_leak.log; then
+      tail -20 build/ni_leak.log; echo "!! ni_leak: the check did not run"; exit 1
+    fi
+    echo "== ni_leak: leak_tx fails at the pads, as it must ($(tr '\r' '\n' < build/ni_leak.log | grep -o 'Assert failed in .*' | head -1), step $(tr '\r' '\n' < build/ni_leak.log | grep -o 'Checking assertions in step [0-9]*' | tail -1 | grep -o '[0-9]*$'), $(( $(date +%s) - t0 )) s)" ;;
   uart)
     python3 prog/gen.py uart_tx build/uart_tx.vh out_base=8 set_base=8 set_count=1 out_right=1 x=7
     smt ni_uart "-DNI_HALF" ni_uart.v ni_uart

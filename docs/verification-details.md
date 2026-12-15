@@ -436,6 +436,85 @@ covered on the pin-path lemma. To keep the two-chip checks short, they
 search only runs where engine 1 stays off and the host does not read. A
 counterexample found there is still a counterexample.
 
+#### The property in standard terms, and why it is not vacuous
+
+Timing non-interference compares two runs, not one. Clarkson and Schneider
+call such a property a 2-safety hyperproperty (see
+[Hyperproperties](https://ecommons.cornell.edu/bitstream/1813/11660/4/hyperproperties-tr.pdf)).
+The harness checks it by self-composition. Two copies of the chip run side
+by side, and an ordinary safety property is stated on the pair. k-induction
+proves that property for runs of any length.
+
+**The observer.** The claim holds at clock granularity, at the pads. The
+observer sees which pads changed in each half clock. It watches
+`uo_out[6:0]`, `uio_out[7:0]` while driven, and `uio_oe[7:0]`. It does not
+see delays inside a half clock, supply current or `uo_out[7]`. The list
+below gives those limits.
+
+**Data and control.** The two copies share every input in the left column.
+Every input in the right column is free in each copy, on every clock.
+
+| The same in both copies | Free in each copy (data) |
+|---|---|
+| The clock, and `rst_n` after reset | Every input pin, `ui_in` and `uio_in` |
+| Every instruction word, for each engine, on every clock | Packet RAM read data |
+| Which host access happens on each clock, and its address | Host write data to `X`, `Y`, `CRC`, `CRCPOLY`, `STATUS`, the FIFOs, packet RAM, the DMA channels, `FLAGS`, `FLAG_SET`, `FLAG_CLR`, `PIN_OUT`, `PIN_OE`, `PIN_SET`, `PIN_CLR` |
+| Host write data to `CTRL`, `CTRL2`, `BANK`, `IMEM_SEL`, and each engine's `CLKDIV`, `PROG`, `PINMAP`, `PINCFG`, `SHIFT`, `TIMEOUT`, `TRAP` | The shared MAC's outputs and the line decoders' outputs |
+| Theorem P only: each value a control decision reads, when it reads it (assumptions 4 and 5) | The SPI read-back bit that drives `uo_out[7]` |
+| Theorem C only: the pin, flag or FIFO level a wait or blocking access reads (C2) | |
+
+**Not vacuous.** Strong assumptions could make the theorems true for no
+interesting run. Three kinds of check rule that out. All of them run in
+the `formal-pads-vacuity` and `formal-pads` jobs. The first four rows
+[passed in CI](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49436384461).
+
+| Check | Must | Result |
+|---|---|---|
+| Covers under theorem P's assumptions (`ni_pad.sh` mode `P_cover`) | reach all 7 | all reached by half clock 7 |
+| The same covers under theorem C's assumptions (`C_cover`) | reach all 7 | all reached by half clock 7 |
+| A leaking program, `leak_tx` (mode `leak`) | fail at the pads | fails at half clock 45 |
+| The same harness with the shipped `uart_tx` | pass | passes BMC to 52 half clocks |
+| One assumption dropped, or one harness piece broken (`ni_pad_sanity.sh`) | fail | 48 of 48 fail |
+
+The covers ([`ni_pad.v`](../formal/ni_pad.v), `NI_COVERS`) start from reset
+and keep every assumption. A program moves the same pad in both chips at
+once while their registers differ. A program moves a pad in one chip only.
+Engine 0 runs with a different X in each chip. A word enters the RX FIFO,
+and a word leaves the TX FIFO. The two TX FIFOs hold different numbers of
+words. The seventh is the late-edge cover above.
+
+[`leak_tx`](../formal/leak/leak_tx.pasm) pulls a byte, shifts one bit into
+X and branches on it. One branch holds the pin high for four ticks, so the
+next edge moves with the bit. The harness is the UART one, with only the
+pad claim kept and nothing assumed about decisions. The solver finds a pad
+change after a rising edge, outside chip A's *Opp*. The timing tool
+flags the same line, `jmp !x, low`. With `uart_tx` in its place, the
+same harness passes to the same depth.
+
+**From RTL to gates.** The proof runs on the RTL. The gates-eq check
+(later in this section) proves the submitted netlist equal to that RTL, flop by
+flop. It compares every next state and every chip output, for every input
+and state. So a property of the RTL's outputs, clock by clock, holds for
+the netlist's outputs too. The layout-eq check reads the GDS back and
+proves the extracted netlist equal as well ([layout-eq](layout-eq.md)).
+The proof's model decodes host writes without a register. `formal/hostdec.v`
+proves that decode equal to the chip's registered one on every clock.
+Timed gate-level simulation covers what happens inside a clock.
+
+**Prior work.** IODINE checks clock-precise constant time for Verilog
+designs (see [IODINE](https://arxiv.org/abs/1910.03111)). UPEC compares two
+copies of an SoC that differ only in a secret (see
+[UPEC](https://arxiv.org/abs/2108.01979)). ct-verif builds the same
+two-copy product for software (see
+[ct-verif](https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/almeida)).
+Clepsydra names the flow ruled out here a timing flow (see
+[Clepsydra](https://par.nsf.gov/servlets/purl/10366189)). Here the
+program itself is a free input, and the observer is the pads. XMOS's
+timing analyser bounds the worst-case time between firmware endpoints (see
+[XTA](https://www.xmos.com/download/XMOS-Timing-Analyzer-Whitepaper%281_1%29.pdf)).
+The timing tool walks paths in a similar way but checks that their length
+does not depend on data.
+
 **What this does not cover.**
 
 - **Wire and gate delays.** The proof is on the RTL, with ideal clock

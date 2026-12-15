@@ -281,6 +281,38 @@ module ni_pad (
   // after a falling edge (a late edge) a pad changes in one chip and not
   // in the other.
   always @(*) if (f_half >= 2'd2 && !clk) cover (chg_a != chg_b);
+`ifdef NI_COVERS
+  // Vacuity covers (formal/ni_pad.sh modes P_cover and C_cover): under the
+  // theorem's own assumptions, BMC from reset must reach every one of
+  // these, so the assumptions leave programs that move pads, data that
+  // differs and FIFOs that fill and drain. Kept out of the proof runs
+  // (NI_COVERS) so the proved model is unchanged.
+  reg [2:0]  tx_a_q = 3'd0, rx_a_q = 3'd0;   // engine 0's FIFO levels a clock ago
+  reg [15:0] eng_q = 16'h0;                  // the engines' early footprint (no host term)
+  reg        ev0_q = 1'b0;                   // engine 0 evaluated an instruction
+  reg [1:0]  out_of_reset = 2'd0;            // rising edges since reset ended (to 2):
+  `NI_POSEDGE begin                          // so the _q registers hold no pre-reset state
+    if (!rst_n) out_of_reset <= 2'd0;
+    else if (out_of_reset != 2'd2) out_of_reset <= out_of_reset + 2'd1;
+    tx_a_q <= a_e0_tx_count;
+    rx_a_q <= a_e0_rx_count;
+    eng_q  <= a_fe0 | a_fe1 | a_fe2;
+    ev0_q  <= a_ev0;
+  end
+  wire data_diff = a_e0_x != b_e0_x || a_e0_y != b_e0_y || a_e0_osr != b_e0_osr;
+  always @(*) if (f_half >= 2'd2 && rst_n && out_of_reset == 2'd2) begin
+    if (clk) begin
+      // a program moves the same pad in both chips at once, data differing
+      cover ((chg_a & chg_b & eng_q[14:0]) != 15'h0 && data_diff);
+      // a program moves a pad in one chip only: data decides whether
+      cover (((chg_a ^ chg_b) & eng_q[14:0]) != 15'h0);
+    end
+    cover (a_ctrl[0] && a_e0_x != b_e0_x);                   // engine 0 runs on different X
+    cover (ev0_q && a_e0_rx_count > rx_a_q);                 // a word enters the RX FIFO
+    cover (ev0_q && tx_a_q != 3'd0 && a_e0_tx_count < tx_a_q); // a word leaves the TX FIFO
+    cover (a_ctrl[0] && a_e0_tx_count != b_e0_tx_count);     // the TX FIFO levels differ
+  end
+`endif
 `endif
 `endif
 endmodule
