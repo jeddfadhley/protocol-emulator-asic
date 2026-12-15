@@ -93,7 +93,7 @@ def hero():
 <p class="desc">{escape(LANDING_WHAT)}</p>
 <p class="lede">{escape(LANDING_IS)}</p>
 <p class="hero-limits">{escape(LANDING_CONDITION)}
-An unproved tool finds that <a href="verification.html#guarantee">{t("timing-fixed")} of {t("timing-writers")} pin-driving programs qualify</a>. Of those, {t("ni-all-pass", N["ni-all-pass"].split()[0])} are proved end to end and {t("ni-all-unknown")} were inconclusive.</p>
+An unproved tool finds that <a href="verification.html#guarantee">{t("timing-fixed")} of {t("timing-writers")} pin-driving programs qualify</a>. Of those, all {t("ni-proved-total", N["ni-proved-total"].split()[0])} are proved end to end.</p>
 <p class="hero-actions"><a class="pix-btn" href="writeup.html">Read the write-up</a>
 <a class="pix-btn secondary" href="playground/index.html">Playground</a></p>
 <p class="hero-status">FPGA · No silicon yet · <a href="judges.html">For judges →</a></p></div>
@@ -228,9 +228,11 @@ def evidence_detail():
          "Clock-to-pad delay, glitches, SPI MISO and the memories. The general proof assumes matching branch and wait decisions.",
          run("pad-run", "Pad proof")),
         ("Per-program proofs",
-         f"The solver proved {t('ni-all-pass')} qualifying programs end to end without assuming their branch and wait decisions agree. The proofs cover dac, dshot, i2s, irda_tx, irda_tx_min, sd_cmd, uart_tx, uart_tx_min and ws2812.",
-         f"The remaining {t('ni-all-unknown')} results were inconclusive. Six did not close by induction at the deepest depth tried, and two ran out of step time.",
-         run("ni-all-run", "Program proofs") + " · " + f'<a href="{REPO}/blob/main/docs/ni-all-results.md">Per-program results</a>' + " · " + f'<a href="{REPO}/blob/main/formal/niall/RULES.md">Rules</a>'),
+         f"The solver proved {t('ni-all-pass')} qualifying programs end to end without assuming their branch and wait decisions agree. The proofs cover dac, dshot, i2s, irda_tx, irda_tx_min, sd_cmd, uart_tx, uart_tx_min and ws2812. "
+         f"That run left the other {t('ni-all-unknown')} inconclusive; a declared follow-up proved {t('ni-all2-pass')} of them (pdm_mic, prbs_tx, reflex, spi_fast, spi_master, vga_pixels, vga_plasma, vga_sync) with added helper invariants that are themselves proved.",
+         "Which programs qualify comes from the tested, unproved timing tool. The follow-up's helpers were chosen after reading why induction failed.",
+         run("ni-all-run", "Program proofs") + " · " + f'<a href="{REPO}/blob/main/docs/ni-all-results.md">Per-program results</a>' + " · " + f'<a href="{REPO}/blob/main/formal/niall/RULES.md">Rules</a>'
+         + " · " + run("ni-all2-run", "Follow-up proofs") + " · " + f'<a href="{REPO}/blob/main/docs/ni-all2-results.md">Follow-up results</a>'),
         ("Firmware proofs (bounded)",
          f"{t('firmware-proofs')} shipped programs (UART transmit and receive, SPI, I2C, Ethernet, WS2812, IrDA, SENT) produce exactly the "
          "line their protocol requires, for any data. Planted program bugs are caught.",
@@ -288,8 +290,8 @@ def evidence_plain():
     return [
         (f"{escape(CLAIM_ONE)} Proved on all {t('pad-outputs')} protocol outputs, in runs of any length, when branches and waits ignore the data.",
          f"The {t('timing-flagged')} programs flagged by the assembler, pad delay, glitches, SPI MISO and the memories."),
-        (f"The solver proved {t('ni-all-pass')} qualifying programs end to end.",
-         f"The other {t('ni-all-unknown')} results were inconclusive."),
+        (f"The solver proved all {t('ni-proved-total', N['ni-proved-total'].split()[0])} qualifying programs end to end, {t('ni-all-unknown')} of them in a declared follow-up.",
+         "Which programs qualify comes from the tested, unproved timing tool."),
         (f"{t('firmware-proofs')} shipped programs produce exactly the line their protocol requires, for any data.",
          "Runs longer than two frames, and the other programs."),
         (f"{t('enum-variants')} short program variants were checked, and data moved no pin change in any the tool passed.",

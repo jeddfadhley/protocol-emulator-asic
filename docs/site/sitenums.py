@@ -120,7 +120,7 @@ BLIND_RTL = ("All 68 attempts were rerun on the frozen RTL with every host acces
 LIMITS = [
     "No silicon. The same RTL runs on a Basys 3 FPGA board. A XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. An SGTL5000 audio codec and an RP2040's I²C block have answered over I²C. A Raspberry Pi Pico's hardware SPI port exchanged data with it on 14 Dec: Chronium as device passed on its first run, and as controller it failed once and passed on the second rerun. A Mac enumerated the board as a low-speed USB keyboard and took the text it typed: two runs on one Mac, with the descriptors and key codes chosen by Python on that Mac. An lwIP network stack answered pings over two 3.3 V logic wires, with frames built by the host, not through an Ethernet transformer.",
     # Program qualification comes from the assembler. The ni-all run tests the qualifying set separately.
-    "The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (17 of the 48 programs that drive pins), and 9 of those 17 are proved end to end. The other 8 results were inconclusive.",
+    "The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (17 of the 48 programs that drive pins), and all 17 are proved end to end: 9 in the first counted run and 8 in a declared follow-up that added helper invariants, themselves proved.",
     # Numbers from N (round7c, round7d and their -new counts), filled in after N below.
     "The blind transmitters were judged in simulation, apart from 37 rerun on an FPGA board. There both judges passed {round7c} in Round 7c, the result of record, and {round7d} in the partial rerun 7d, which ran {round7d-ran}. Of the 26 new targets among the 37, {round7c-new} passed in 7c and {round7d-new} in 7d. The agents could read the decoder source.",
     "Through SPI a register write takes about 220 clocks, too slow to feed the blind FlexRay attempt and test 1's LFAST attempt as written. A later LFAST attempt that makes no host reads passes on the RTL.",
@@ -320,6 +320,11 @@ N = {
     "receive-predicted": "3",
     "recogniser-run": 48981304254,  # test run on nn-round9 cb6ce5dc (r9_n1 weights): test_recogniser_* incl. vote_v9 on the RTL
     "ni-all-unknown": "8",
+    # ni-all2 declared follow-up, 15 Dec (docs/ni-all2-results.md, formal/niall2/PRENOTE.md): run 49629359931 on main c6b5fd5f,
+    # the 8 ni-all UNKNOWN programs all PASS at k = 6 with helper invariants that are asserted and proved, not assumed.
+    "ni-all2-run": 49629359931,
+    "ni-all2-pass": "8 of 8",
+    "ni-proved-total": "17 of 17",   # ni-all-pass + ni-all2-pass
     # Units, stated once (docs/verification.md, "Counting programs"): a program is one .pasm file in sw/programs (72: 68
     # plus four shorter variants: two found by the superoptimiser, two by hand and checked by it); a configuration is a program with the engine settings the
     # timing table lists (73: pulse_bits is listed twice). The timing counts (18, 30, 25, 48) are configurations.
@@ -675,6 +680,9 @@ def _qualifying_programs():
 QUALIFYING = _qualifying_programs()
 _proved, _attempted = map(int, N["ni-all-pass"].split(" of "))
 assert _proved + int(N["ni-all-unknown"]) == _attempted == len(QUALIFYING) == int(N["timing-fixed"])
+_proved2, _attempted2 = map(int, N["ni-all2-pass"].split(" of "))
+assert _proved2 == _attempted2 == int(N["ni-all-unknown"])
+assert N["ni-proved-total"] == f"{_proved + _proved2} of {_attempted}"
 _covered = [name for prefix, name in _PROTOCOL_NAMES if any(p.startswith(prefix) for p in QUALIFYING)]
 _others = [x for x in _FLAGGED_EXAMPLES if x not in _covered][:2]
 COVERED_SENTENCE = (f"The guarantee holds today for {N['timing-fixed']} of the {N['timing-writers']} shipped programs "
@@ -712,7 +720,9 @@ WRITEUP_NUM_CONTEXT = {
     "timing-fixed": r"qualif|guarantee|pad proof",
     "timing-flagged": r"flagged",
     "ni-all-pass": r"proved|end to end|qualif",
-    "ni-all-unknown": r"inconclusive|solver limit",
+    "ni-all-unknown": r"inconclusive|solver limit|follow-up|the other",
+    "ni-all2-pass": r"proved|follow-up|helper",
+    "ni-proved-total": r"proved|end to end|qualif",
     "programs": r"programs|catalogue|ship",
     "protocols": r"protocols|catalogue",
     "program-variants": r"variants|shortened",
@@ -951,6 +961,9 @@ SOURCES = {
     "ni-all-pass": (["run 48915501079"], "qualifying programs proved end to end (9 PASS, 8 UNKNOWN, 0 FAIL)"),
     "ni-all-run": (["run 48915501079"], "the ni-all counted run"),
     "ni-all-unknown": (["run 48915501079"], "qualifying programs not proved end to end: 6 did not close by induction up to 96 half clocks, 2 hit the 30-minute step cap (docs/ni-all-results.md)"),
+    "ni-all2-run": (["run 49629359931", "docs/ni-all2-results.md"], "the declared ni-all2 follow-up run"),
+    "ni-all2-pass": (["run 49629359931", "docs/ni-all2-results.md"], "ni-all UNKNOWN programs proved in the declared follow-up with proved helper invariants (8 PASS at k = 6, 0 FAIL)"),
+    "ni-proved-total": (["run 48915501079", "run 49629359931"], "qualifying programs proved end to end: ni-all-pass plus ni-all2-pass"),
     "enum-holes": (["docs/timing-soundness.md", "docs/media/overnight-2026-12-11/summary.json"], "tool-approved variants whose timing the data changed"),
     "enum-qualified": (["docs/timing-soundness.md", "docs/media/overnight-2026-12-11/summary.json"], "variants the tool approved, six instruction sets"),
     "enum-incomplete": (["docs/timing-soundness.md"], "variants the tool could not finish (counted as not qualified)"),
@@ -1073,8 +1086,8 @@ SCORECARD = [
          link="docs/lab-2026-12-14.md", slots=["board-all"]),
     dict(key="timing-fixed-of", head="Timing guarantee",
          say=f"In {N['timing-fixed']} of the {N['timing-writers']} programs that drive pins, an unproved tool finds data cannot move a pin change.",
-         basis=(f"A solver proves the hardware rule at the pads, and {N['ni-all-pass']} programs end to end. "
-                f"The other {N['ni-all-unknown']} were inconclusive. "
+         basis=(f"A solver proves the pad rule and {N['ni-proved-total']} programs end to end, "
+                f"{N['ni-all-unknown']} in a declared follow-up with proved helpers. "
                 f"A declared model run checked each configuration's timing class and did not fully exercise {N['timing-unexercised-of']}."),
          link="README.md#pin-timing-is-fixed-by-the-program", slots=[]),
 ]

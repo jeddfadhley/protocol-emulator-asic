@@ -205,7 +205,7 @@ A fourth engine failed to route in two trials despite the spare area.
 
 ## What it does not do
 
-- **The timing tool remains unproved.** Checks proved [9 of 17](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48915501079) qualifying programs end to end. The other 8 were inconclusive. Fixed schedules can still violate timing limits.
+- **The timing tool remains unproved.** Checks proved [9 of 17](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48915501079) qualifying programs end to end, and a declared follow-up proved [the other 8](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49629359931) with helper invariants that are themselves proved. Fixed schedules can still violate timing limits.
 - **The proof stops at the pad.** It leaves out pad delay, glitches, the SPI MISO pin and the memories. Its ruler starts when the program takes its byte, and the host decides when.
 - **The new-protocol tests are narrow.** Transmitter agents could read each decoder's source. Receivers ran only in simulation, on the model and the RTL. My agents generated the hidden test signals, and sigrok checked those signals.
 - **Board tests were limited.** I didn’t log the scope command. CAN used an off-spec diode bus and custom Teensy firmware. A TI C2000 also sent chosen frames from its own CAN controller, and Chronium [received 24 of 24](lab-2026-12-14.md#can-receive-with-chosen-frames-from-a-ti-c2000). For transmit the host calculated CRC and stuffed bits. Ethernet used two logic wires and host-built frames. A variant PS/2 bitstream rerouted two pins to the USB keyboard bridge.
