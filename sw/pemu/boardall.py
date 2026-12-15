@@ -80,7 +80,10 @@ SHIPPED = sorted(f[:-5] for f in os.listdir(PROGRAMS) if f.endswith(".pasm"))
 
 CALLS = ("band", "vga_scene", "plasma", "dmx_bridge", "dac", "i2c_stream", "i2c_stream_fm")
 # Shipped programs no scenario loads: a stimulus written for this test (declared)
-OWN = ("reflex", "uart_tx_min", "irda_tx_min")
+OWN = ("reflex", "uart_tx_min", "irda_tx_min", "edge_stamp_min", "edge_stamp_any_min", "autobaud")
+# Units cut shorter than CLOCK_CAP, decided before any run: their whole
+# stimulus needs more player entries than the player holds; the first part fits.
+UNIT_CAP = {"c-dac": 420_000, "c-plasma": 400_000}
 
 
 def shipped_units():
@@ -210,6 +213,19 @@ async def _own(b, name):
         await b.setup(0, prog, 0, EngineConfig(clkdiv=0, set_base=9, set_count=1, in_base=11))
         await b.start(1)
         await b.run(20_000)
+        return
+    if name in ("edge_stamp_min", "edge_stamp_any_min"):    # as scenarios.edge_stamp
+        from .scenarios import EDGE_PIN
+        b.ui(SquareWave([(1, 37), (0, 53), (1, 11), (0, 99)]), EDGE_PIN - 8)
+        await b.setup(0, prog, 0, EngineConfig(clkdiv=0, in_base=EDGE_PIN, autopush=True))
+        await b.start(1)
+        for _ in range(4):
+            await b.run(800)
+            await b.drain(0, 4)
+        return
+    if name == "autobaud":     # pemu/autobaud.py: 0x55 then 4 bytes at 115,200 baud + 2 %
+        from . import autobaud as ab
+        await ab.run(b, prog, ab.CLK_HZ / (115_200 * 1.02), [0xA7, 0x3C, 0x00, 0xFF], 0.0, 0, 1)
         return
     # uart_tx_min, irda_tx_min: the header's configuration, TX = pin 12, 8 bytes
     if name == "uart_tx_min":
@@ -360,6 +376,7 @@ def ref_path(out, u):
 
 def make_ref(u, out, cap=CLOCK_CAP):
     """Run a unit on the Python chip; write OUT/<unit>/ref.pkl.gz and prog.hex."""
+    cap = min(cap, UNIT_CAP.get(u.name, cap))
     d = os.path.join(out, u.name)
     os.makedirs(d, exist_ok=True)
     try:
@@ -526,6 +543,8 @@ def main(argv=None):
     ap.add_argument("--cap", type=int, default=CLOCK_CAP)
     ap.add_argument("--port")
     ap.add_argument("--witness")
+    ap.add_argument("--bit", help="board: the .bit file programmed into the board (hashed into the ledger)")
+    ap.add_argument("--note", help="board: a note for the ledger (HEAD, reruns)")
     ap.add_argument("--source", help="judge: board (default) or sim")
     ap.add_argument("--ledger", help="judge: JSON file with the ledger (bitstream, board, commit)")
     a = ap.parse_args(argv)

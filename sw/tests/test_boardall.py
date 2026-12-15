@@ -47,3 +47,70 @@ def test_judge_catches_one_bit():
     bad = dict(rec, windows=[dict(window=0, status=st, entries=[ev[0], (10, ev[1][1] ^ 1), ev[2]])])
     r = judge_record(info, ev, bad)
     assert r["verdict"] == "FAIL" and r["first_clock"] == 10
+
+
+class _FakeBoard:
+    """Answers the recorder protocol from the model, as a correct board would:
+    tests the board driver's sequencing (load, clear, windows, dumps)."""
+
+    def __init__(self, ev, info, depth):
+        self.ev, self.info, self.depth = ev, info, depth
+        self.loaded, self.skip, self.s = 0, 0, self
+
+    def write(self, data):
+        i = 0
+        while i < len(data):
+            c = chr(data[i])
+            if c == "w":
+                self.loaded += 1
+                i += 10
+            elif c == "j":
+                self.skip = int(data[i + 1:i + 9], 16)
+                i += 9
+            else:
+                i += {"n": 9, "m": 11, "r": 5}[c]
+
+    def x(self, data, n):
+        from pemu import recplay as R
+        c = chr(data[0])
+        if c == "S":
+            return bytes(n)
+        if c in "zg":
+            self.loaded = 0 if c == "z" else self.loaded
+            return b"k"
+        if c == "v":
+            return b"vrec1k"
+        if c == "q":
+            i = self.info
+            fields = dict(state=4, flags=0, loaded=self.loaded, events=len(self.ev),
+                          stored=min(self.depth, max(0, len(self.ev) - self.skip)),
+                          crc_in=int(i["crc_in"], 16), crc_out=int(i["crc_out"], 16), clocks=i["clocks"])
+            return ("q" + "".join(f"{fields[k]:0{d}x}" for k, d in R.STATUS_FIELDS) + "k").encode()
+        if c == "d":
+            v = int(data[1:9], 16)
+            a, k = v >> 16, v & 0xFFFF
+            win = self.ev[self.skip:self.skip + self.depth][a:a + k]
+            return ("d" + "".join(f"{t << 40 | s:018x}" for t, s in win) + "k").encode()
+        raise AssertionError(data[:20])
+
+    def status(self):
+        from pemu import recplay as R
+        return R.parse_status(self.x(b"q", R.STATUS_LEN + 2))
+
+
+def test_board_driver_against_a_fake_board(tmp_path, monkeypatch):
+    import json
+    from pemu import boardall as ba, boardall_run as br
+    u = next(x for x in ba.shipped_units() if x.name == "s-uart_tx")
+    ba.make_ref(u, str(tmp_path))
+    info = json.load(open(tmp_path / u.name / "ref.json"))
+    ref = ba.load_ref(str(tmp_path), u.name)
+    ev = R.events(ref["in_t"], ref["in_v"], ref["out_t"], ref["out_v"], ref["T"])
+    monkeypatch.setattr(ba, "RECORDER_DEPTH", 16)       # force several windows
+    fake = _FakeBoard(ev, info, 16)
+    rec = br.board_unit(str(tmp_path), u.name, fake)
+    assert len(rec["windows"]) == -(-len(ev) // 16) > 2
+    res = br.judge_record(info, ev, rec)
+    assert res["verdict"] == "PASS", res["problems"]
+    fake.ev = ev[:30] + [(ev[30][0], ev[30][1] ^ 1 << 16)] + ev[31:]
+    assert br.judge_record(info, ev, br.board_unit(str(tmp_path), u.name, fake))["verdict"] == "FAIL"

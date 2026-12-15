@@ -198,10 +198,13 @@ def board_unit(out, name, board):
             board.x(b, n)
         board.s.write(window_cmds(T, w))
         board.x(b"g", 1)
+        t_go = time.time()
         while True:
             st = board.status()
             if st["state"] == 4:
                 break
+            if time.time() - t_go > 30:          # the longest run is 2 s (CLOCK_CAP at 50 MHz)
+                raise TimeoutError(f"window {w}: run not done after 30 s (state {st['state']})")
             time.sleep(0.05)
         n = min(depth, max(0, st["events"] - w * depth))
         ents = []
@@ -342,13 +345,34 @@ def write_witness(out, folder, names, source, units, ledger, title, summary, not
     w.command(f"python3 -m pemu.boardall {source} OUT ...    # the runs")
     w.command("python3 -m pemu.boardall judge OUT --witness DIR")
     by = {u.name: u for u in units}
+    table = ["unit | authors | protocol | clocks | changes | result", "---|---|---|---:|---:|---"]
+    for u in units:
+        p = os.path.join(out, u.name, "ref.json")
+        if not os.path.exists(p):
+            continue
+        info = json.load(open(p))
+        rp = os.path.join(out, u.name, f"{source}_result.json")
+        if not info.get("fits"):
+            verdict = "excluded: " + (info.get("excluded") or info.get("status") or "")
+        elif os.path.exists(rp):
+            verdict = json.load(open(rp))["verdict"]
+        else:
+            verdict = "not run"
+        table.append(f"{u.name} | {u.author} | {u.protocol or '-'} | {info.get('clocks') or 0:,} | "
+                     f"{info.get('events') or 0:,} | {verdict}")
+    w.add_text("units.md", "\n".join(table) + "\n")
     for name in names:
         recp = os.path.join(out, name, f"{source}_record.json.gz")
-        if not os.path.exists(recp):
+        rp = os.path.join(out, name, f"{source}_result.json")
+        if not os.path.exists(rp):
+            continue
+        res = json.load(open(rp))
+        if res["verdict"] == "HARNESS FAULT" or not os.path.exists(recp):
+            w.add_text(f"units/{name}/harness-fault.json", json.dumps(res, indent=1) + "\n")
+            w.note(f"{name}: harness fault, not judged ({'; '.join(res.get('problems', []))[:200]})")
             continue
         _save_gz_json(w.path(f"units/{name}/ref.json.gz"), ref_record(out, name))
         w.add_file(recp, f"units/{name}/record.json.gz")
-        res = json.load(open(os.path.join(out, name, f"{source}_result.json")))
         if res.get("divergence"):
             w.add_text(f"units/{name}/first-divergence.json", json.dumps(res["divergence"], indent=1) + "\n")
         u = by.get(name)
@@ -370,7 +394,9 @@ def main(a, units):
         import concurrent.futures as cf
         scratch = os.environ.get("BOARDALL_SIM_BUILD") or os.path.join(out, "_simbuild")
         exe = build_sim(scratch)
-
+        json.dump(dict(stand_in="simulation: Verilator, fpga/test/tb_rec.v around pemu_rec_top "
+                                "(the board top without the PLL and pads)",
+                       tool_commit=_git_head()), open(os.path.join(out, "sim_ledger.json"), "w"), indent=1)
         names = [n for n in names if os.path.exists(os.path.join(out, n, "ref.json"))]
 
         def one(name):
@@ -397,24 +423,13 @@ def main(a, units):
                       f"{'; '.join(res.get('problems', [])[:2])}", flush=True)
         return 0
     if a.cmd == "board":
-        b = Board(a.port)
-        for name in names:
-            info = json.load(open(os.path.join(out, name, "ref.json")))
-            if not info.get("fits", False):
-                continue
-            rec = board_unit(out, name, b)
-            _save_gz_json(os.path.join(out, name, "board_record.json.gz"), rec)
-            res = judge_unit(out, name, rec)
-            if res["verdict"] != "PASS" and res.get("first_clock") is not None:
-                res["divergence"] = divergence(out, name, units, res, rec)
-            json.dump(res, open(os.path.join(out, name, "board_result.json"), "w"), indent=1)
-            print(f"{name:44s} {res['verdict']} {res.get('first_difference') or ''}", flush=True)
-        return 0
+        return board_run(a, out, names, units)
     if a.cmd == "judge":
         src = a.source or "board"
         done = [n for n in names if os.path.exists(os.path.join(out, n, f"{src}_record.json.gz"))]
         if a.witness:
-            ledger = dict(json.load(open(a.ledger))) if a.ledger else {}
+            lp = a.ledger or os.path.join(out, f"{src}_ledger.json")
+            ledger = dict(json.load(open(lp))) if os.path.exists(lp) else {}
             v = write_witness(out, a.witness, done, src, units, ledger,
                               ("SIMULATION STAND-IN, not a board run. " if src == "sim" else "")
                               + "board-all: every program on the Basys 3, edge for edge with the model",
@@ -426,6 +441,72 @@ def main(a, units):
     if a.cmd == "controls":
         return controls(out, units, a.only.split(",")[0] if a.only else "s-uart_tx")
     raise SystemExit(f"unknown command {a.cmd}")
+
+
+def _git_head():
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True,
+                              text=True).stdout.strip()
+    except OSError:
+        return ""
+
+
+def board_run(a, out, names, units):
+    """The run on the board: every included unit, in list order. A unit that
+    already has a PASS or FAIL result is never run again; a unit whose last
+    attempt was a harness fault is run again (the ledger says so)."""
+    import hashlib
+    if not a.port or not a.bit:
+        raise SystemExit("board: --port and --bit (the .bit file programmed into the board) are required")
+    ledger_p = os.path.join(out, "board_ledger.json")
+    led = json.load(open(ledger_p)) if os.path.exists(ledger_p) else dict(sessions=[])
+    led.update(bitstream=dict(file=os.path.basename(a.bit),
+                              sha256=hashlib.sha256(open(a.bit, "rb").read()).hexdigest()),
+               tool_commit=_git_head(), board="Digilent Basys 3 (XC7A35T), pemu_basys3_rec, 50 MHz")
+    led["sessions"].append(dict(started=time.strftime("%Y-%m-%d %H:%M:%S %Z"), note=a.note or "",
+                                port=os.path.basename(a.port)))
+    json.dump(led, open(ledger_p, "w"), indent=1)
+    b = Board(a.port)
+    ident = b.x(b"v", 6)
+    if ident != b"vrec1k":
+        raise SystemExit(f"board: the board answers {ident!r} to 'v', not b'vrec1k': "
+                         "wrong bitstream or port (harness fault, nothing run)")
+    faults_in_row = 0
+    for name in names:
+        info = json.load(open(os.path.join(out, name, "ref.json")))
+        if not info.get("fits", False):
+            continue
+        rp = os.path.join(out, name, "board_result.json")
+        if os.path.exists(rp) and json.load(open(rp))["verdict"] in ("PASS", "FAIL"):
+            continue
+        try:
+            rec = board_unit(out, name, b)
+        except Exception as ex:  # noqa: BLE001  link errors: harness fault, kept
+            res = dict(verdict="HARNESS FAULT", problems=[f"{type(ex).__name__}: {ex}"])
+            json.dump(res, open(rp, "w"), indent=1)
+            print(f"{name:44s} HARNESS FAULT {ex}", flush=True)
+            faults_in_row += 1
+            if faults_in_row >= 3:
+                raise SystemExit("board: three harness faults in a row; stopped (check the USB link)")
+            b = Board(a.port)
+            continue
+        faults_in_row = 0
+        _save_gz_json(os.path.join(out, name, "board_record.json.gz"), rec)
+        res = judge_unit(out, name, rec)
+        if res["verdict"] != "PASS" and res.get("first_clock") is not None:
+            res["divergence"] = divergence(out, name, units, res, rec)
+        res["wall_s"] = rec["wall_s"]
+        json.dump(res, open(rp, "w"), indent=1)
+        print(f"{name:44s} {res['verdict']} {res.get('first_difference') or ''}", flush=True)
+    if a.witness:
+        a.source = "board"
+        return main_judge(a, out, names, units)
+    return 0
+
+
+def main_judge(a, out, names, units):
+    a.cmd = "judge"
+    return main(a, units)
 
 
 def controls(out, units, name, alt="s-uart_tx_timing"):
