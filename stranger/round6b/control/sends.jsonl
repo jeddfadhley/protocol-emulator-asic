@@ -1,0 +1,2 @@
+{"name": "rc_encode", "try": 1, "host_writes": 49, "host_reads": 5, "scenario_s": 0.011}
+{"name": "miller", "try": 1, "host_writes": 75, "host_reads": 15, "scenario_s": 0.026}
