@@ -1,0 +1,43 @@
+ok   corners: ['fast', 'slow'] (need >= 2)
+ok   signal pins: bits [16, 17, 18] (uio 0-7 = bits 0-7; ui_in 0-3, 7 = bits 16-19, 23)
+ok   TASK.md one page: 70 lines, 5195 characters (at most 70, 5200)
+ok   selftest-1 messages: 12 messages (JSON round trip same), 12 expected texts, payload bits [24, 24, 24, 24, 24, 24]...
+ok   selftest-2 messages: 12 messages (JSON round trip same), 12 expected texts, payload bits [24, 24, 24, 24, 24, 24]...
+ok   selftest-3 messages: 12 messages (JSON round trip same), 12 expected texts, payload bits [24, 24, 24, 24, 24, 24]...
+ok   selftest-1 signal random shape: 1959249 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal random (must PASS): 12 texts match
+ok   selftest-1 signal again shape: 1668613 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal again (must PASS): 12 texts match
+ok   selftest-1 signal fast shape: 1143425 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal fast (must PASS): 12 texts match
+ok   selftest-1 signal slow shape: 10352754 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal slow (must PASS): 12 texts match
+ok   selftest-1 varied: two timing seeds give different signals
+ok   selftest-1 corners differ: every corner gives a different signal
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['read security memory', 'compare verification data, addr d9, data ff'] (0 vs 12 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['read security memory', 'compare verification data, addr d9, data ff'], want ['update security memory, addr 00, data 40', 'read security memory'] (12 vs 12 texts)
+ok   selftest-2 signal random shape: 5579712 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal random (must PASS): 12 texts match
+ok   selftest-2 signal again shape: 1752466 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal again (must PASS): 12 texts match
+ok   selftest-2 signal fast shape: 989675 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal fast (must PASS): 12 texts match
+ok   selftest-2 signal slow shape: 10419541 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal slow (must PASS): 12 texts match
+ok   selftest-2 varied: two timing seeds give different signals
+ok   selftest-2 corners differ: every corner gives a different signal
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['update security memory, addr 00, data 40', 'read security memory'] (0 vs 12 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['update security memory, addr 00, data 40', 'read security memory'], want ['read security memory', 'compare verification data, addr d9, data ff'] (12 vs 12 texts)
+ok   selftest-3 signal random shape: 2958695 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal random (must PASS): 12 texts match
+ok   selftest-3 signal again shape: 3104903 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal again (must PASS): 12 texts match
+ok   selftest-3 signal fast shape: 1325425 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal fast (must PASS): 12 texts match
+ok   selftest-3 signal slow shape: 14459979 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal slow (must PASS): 12 texts match
+ok   selftest-3 varied: two timing seeds give different signals
+ok   selftest-3 corners differ: every corner gives a different signal
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['update main memory, addr 00, data 00', 'compare verification data, addr 44, data ff'] (0 vs 12 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['update main memory, addr 00, data 00', 'compare verification data, addr 44, data ff'], want ['read security memory', 'compare verification data, addr d9, data ff'] (12 vs 12 texts)
+SELFTEST OK

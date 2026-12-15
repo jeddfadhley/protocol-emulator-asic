@@ -1,0 +1,43 @@
+ok   corners: ['fast', 'slow'] (need >= 2)
+ok   signal pins: bits [16, 17] (uio 0-7 = bits 0-7; ui_in 0-3, 7 = bits 16-19, 23)
+ok   TASK.md one page: 70 lines, 4442 characters (at most 70, 5200)
+ok   selftest-1 messages: 6 messages (JSON round trip same), 6 expected texts, payload bits [18, 18, 18, 18, 18, 18]...
+ok   selftest-2 messages: 6 messages (JSON round trip same), 6 expected texts, payload bits [18, 18, 18, 18, 18, 18]...
+ok   selftest-3 messages: 6 messages (JSON round trip same), 6 expected texts, payload bits [18, 18, 18, 18, 18, 18]...
+ok   selftest-1 signal random shape: 32266032 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal random (must PASS): 6 texts match
+ok   selftest-1 signal again shape: 30620507 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal again (must PASS): 6 texts match
+ok   selftest-1 signal fast shape: 25014212 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal fast (must PASS): 6 texts match
+ok   selftest-1 signal slow shape: 37570240 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-1 signal slow (must PASS): 6 texts match
+ok   selftest-1 varied: two timing seeds give different signals
+ok   selftest-1 corners differ: every corner gives a different signal
+ok   selftest-1 idle (must FAIL): texts differ at #0: got [], want ['32.7675in', '-7.7505in'] (0 vs 6 texts)
+ok   selftest-1 swapped (must FAIL): texts differ at #0: got ['32.7675in', '-7.7505in'], want ['-0.127in', '0.0in'] (6 vs 6 texts)
+ok   selftest-2 signal random shape: 28082015 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal random (must PASS): 6 texts match
+ok   selftest-2 signal again shape: 30860174 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal again (must PASS): 6 texts match
+ok   selftest-2 signal fast shape: 25014212 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal fast (must PASS): 6 texts match
+ok   selftest-2 signal slow shape: 37570240 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-2 signal slow (must PASS): 6 texts match
+ok   selftest-2 varied: two timing seeds give different signals
+ok   selftest-2 corners differ: every corner gives a different signal
+ok   selftest-2 idle (must FAIL): texts differ at #0: got [], want ['-0.127in', '0.0in'] (0 vs 6 texts)
+ok   selftest-2 swapped (must FAIL): texts differ at #0: got ['-0.127in', '0.0in'], want ['32.7675in', '-7.7505in'] (6 vs 6 texts)
+ok   selftest-3 signal random shape: 32098933 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal random (must PASS): 6 texts match
+ok   selftest-3 signal again shape: 31163331 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal again (must PASS): 6 texts match
+ok   selftest-3 signal fast shape: 25014212 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal fast (must PASS): 6 texts match
+ok   selftest-3 signal slow shape: 37570240 clocks (at most 40000000), only CHANNELS bits, 1,000 idle samples first, ends idle
+ok   selftest-3 signal slow (must PASS): 6 texts match
+ok   selftest-3 varied: two timing seeds give different signals
+ok   selftest-3 corners differ: every corner gives a different signal
+ok   selftest-3 idle (must FAIL): texts differ at #0: got [], want ['0.0mm', '32.7675in'] (0 vs 6 texts)
+ok   selftest-3 swapped (must FAIL): texts differ at #0: got ['0.0mm', '32.7675in'], want ['32.7675in', '-7.7505in'] (6 vs 6 texts)
+SELFTEST OK
