@@ -346,6 +346,19 @@ earlier result changes.
   exactly `1 + delay` ticks plus any stalls (isa.md 2.1).
 - **Wrap is free.** `.wrap` costs no cycles, so use it instead of a trailing
   `jmp`.
+- **Lookup tables live in the packet RAM, and firmware can fill them.**
+  The multiply-accumulate unit gives one engine a port into the 1,024-word
+  packet RAM (isa.md 8). The host makes that engine the owner once, by
+  writing its number with EN set to `MAC_CTRL` (0x7A), for example
+  `write(0x7A, 0 | 4)` for engine 0. The engine then writes with
+  `mput mac.pw, x` (pointer) and `mput mac.wr, y` (`RAM[PW] <- y`, `PW += 1`,
+  2 clocks), and reads with `mput mac.rd, x` then `mget y, mac.rdq`
+  (2 clocks). So a CRC step table, a symbol table or a modulo table can be
+  built by the firmware at start-up, before the signal, with a loop and
+  `mov x, x + y`. In the project's blind rounds, a table the host computes
+  from the spec and writes into the RAM counts as host help; one the engine
+  builds itself does not. The unit is the RAM's last user (host, then DMA,
+  then the unit), so DMA traffic can delay a read by a few clocks.
 - **Branch on data** with `out x, 1` followed by `jmp !x, ...`.
 - **Compare and branch on anything:** `skip <cond>` then `jmp`.
   A cancelled instruction still takes its tick, so both outcomes take the
