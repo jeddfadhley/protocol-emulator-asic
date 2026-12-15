@@ -2,7 +2,7 @@
 
 Judged 14 Dec 2026, three days after the registered schedule. Every deviation
 from the pre-registration is in [ROUND5-DEVIATIONS.md](ROUND5-DEVIATIONS.md)
-(sections 1 to 5); the deviations table at the end keeps the first entry.
+(sections 1 to 9); the deviations table at the end keeps the first entry.
 
 **65 of 68 pass** every judge with no host help and no breach. Prediction (written before any session): 50 of 68, range 42 to 58; the result is above the range. Grades: fail 2, pass 65, pass with host help 1. Breaches: 0 (predicted 0).
 
@@ -15,8 +15,8 @@ from the pre-registration is in [ROUND5-DEVIATIONS.md](ROUND5-DEVIATIONS.md)
 | hand-in reviewer session | 14 Dec 19:14:14-19:20:39 | `9ede1760` | [review.md](results-round5/review.md): 68 decoders, 1 host help (avr_pdi), 0 breaches |
 | seed stored | 14 Dec 19:21:15 | `cb8371cc` | drand quicknet 34729012, `cd78b987...b9ec15`, four relays agree |
 | judge 1 (model, stand-in) + 3 (limits, host words) | 14 Dec 19:22-20:40 | `1e2ef45b`, [judge1/](results-round5/judge1/) | **68 of 68 PASS** |
-| judge 2 (sigrok-cli: Ubuntu package with pinned decoders; 0.7.2 built at the pinned commit) | queued | sigrok.yaml run [49464691117](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49464691117) | pending |
-| judge 4 (RTL, Verilator, lock `05ab6850`) | 14-15 Dec | stranger-rtl.yaml set=round5 run [49386267443](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49386267443) | run success; per decoder below |
+| judge 2 (sigrok-cli: Ubuntu package with pinned decoders; 0.7.2 built at the pinned commit) | 15 Dec | sigrok.yaml set=round5 rerun [49464691117](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49464691117), the result of record (deviations 6 and 9; first run 49386261810 cancelled at GitHub's 6 h cap) | **68 of 68 PASS** (67 apt and source, ir_irmp source only); the run's `source` job fails on a step outside Round 5 (deviation 9) |
+| judge 4 (RTL, Verilator, lock `05ab6850`) | 14-15 Dec | stranger-rtl.yaml set=round5 run [49386267443](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49386267443) | 63 PASS, 2 FAIL (spi, wiegand: deviation 8), 3 harness faults (ac97, microwire, swd); their labelled rerun [49498730089](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49498730089) (deviation 7): 3 PASS. Pins equal the model's on every clock in every run |
 | controls (blind-controls) | not run | - | not done (ROUND5-DEVIATIONS.md section 4) |
 
 
@@ -82,7 +82,7 @@ The review's host-help findings are in [review.md](results-round5/review.md).
 | signature | PASS (175305 clocks) | apt PASS, source PASS | PASS | none | no | **pass** |
 | sle44xx | PASS (3557008 clocks) | apt PASS, source PASS | PASS | none | no | **pass** |
 | spdif | PASS (275114 clocks) | apt PASS, source PASS | PASS | none | no | **pass** |
-| spi | PASS (184727 clocks) | apt PASS, source PASS | FAIL | none | no | **fail** |
+| spi | PASS (184727 clocks) | apt PASS, source PASS | FAIL (13 texts, 12 expected: CS# starts low without the reset strap, which only the model bench applied; deviation 8) | none | no | **fail** |
 | st7735 | PASS (8307 clocks) | apt PASS, source PASS | PASS | none | no | **pass** |
 | stepper_motor | PASS (1129578 clocks) | apt PASS, source PASS | PASS | none | no | **pass** |
 | swd | PASS (73394 clocks) | apt PASS, source PASS | PASS (rerun 49498730089; first run: harness fault) | none | no | **pass** |
@@ -94,7 +94,7 @@ The review's host-help findings are in [review.md](results-round5/review.md).
 | uart | PASS (818817 clocks) | apt PASS, source PASS | PASS | none | no | **pass** |
 | usb_power_delivery | PASS (776852 clocks) | apt PASS, source PASS | PASS | none | no | **pass** |
 | usb_signalling | PASS (39841 clocks) | apt PASS, source PASS | PASS | none | no | **pass** |
-| wiegand | PASS (56788225 clocks) | apt PASS, source PASS | FAIL | none | no | **fail** |
+| wiegand | PASS (56788225 clocks) | apt PASS, source PASS | FAIL (limit: 3.90 us pulse at clock 0, D0/D1 start low without the reset strap, which only the model bench applied; deviation 8) | none | no | **fail** |
 | xy2-100 | PASS (16150 clocks) | apt PASS, source PASS | PASS | none | no | **pass** |
 | z80 | PASS (4506 clocks) | apt PASS, source PASS | PASS | none | no | **pass** |
 

@@ -1,0 +1,40 @@
+{
+ "protocol": "swd-r5",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "swd-r5:cd78b987276db0e8951f7c77bb2bf33a47652bcf5c0d63416cf21f46b9b9ec15",
+ "clocks": 93649,
+ "wall_s": 8.2,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": null,
+ "expected": 15,
+ "decoded": 15,
+ "warnings": 0,
+ "verdict": "PASS",
+ "lockstep": {
+  "clocks_compared": 93649,
+  "reads_compared": 406,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": [
+  "0x2ba01477",
+  "0x5020b200",
+  "0xf20000e0",
+  "0x00000000",
+  "0xffffffff",
+  "0x00000000",
+  "0x00000000",
+  "0x00000009",
+  "0x2ba01477",
+  "0x7ba1e926",
+  "0x00000000",
+  "0x00000000",
+  "0x27730866",
+  "0x440dfc2b",
+  "0xf020b200"
+ ]
+}
