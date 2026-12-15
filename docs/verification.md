@@ -130,6 +130,11 @@ Run after the count above and not part of it. Each result is as its page states 
 | Coverage sweep (10,000 variants of one parametrised program) | 5,233 of 5,233 feasible variants pass on the model (4,767 infeasible); 40 of 40 sampled pass on the RTL | [REPORT.md](../sw/tests/sweep-protocols/record/REPORT.md), [RTL-SAMPLE.md](../sw/tests/sweep-protocols/record/RTL-SAMPLE.md) |
 | Spec judges (shipped programs, not blind) | 34 of 48 pin-driving programs meet every checked limit; 2 violate at least one; 12 have no public timing spec. Judged on the Python model, with ideal edges | [spec-judges.md](spec-judges.md) |
 
+**Two of the runs cited above show red on GitHub.** Neither failure touches a verdict.
+
+- Round 5, sigrok run [49464691117](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49464691117): the `source` job recorded every Round 5 verdict, then failed on its `ir_irmp` step. That step judges traces from earlier rounds, which `set=round5` does not export ([ROUND5-DEVIATIONS.md, deviation 9](../stranger/ROUND5-DEVIATIONS.md#9-judge-2-rerun-the-result-of-record-one-failing-step-outside-round-5-15-dec-2026)).
+- Cross-vendor, run [49504565904](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49504565904): only the `kit` job failed; every export and RTL job passed. A kit test written before phase A still asserted that no hand-in existed (`sw/tests/test_xvendor.py`). The test was fixed after phase B ([XVENDOR-RESULTS.md, Deviations 1](../stranger/XVENDOR-RESULTS.md#deviations)).
+
 Protocols with a program that passed its judge on the RTL, all rounds and shipped programs together: [protocol-coverage.md](protocol-coverage.md) (64 real-world protocols). Judge strictness and cost per hand-in, draft: [METRICS.md](../stranger/METRICS.md).
 
 ## 2. The timing guarantee, step by step

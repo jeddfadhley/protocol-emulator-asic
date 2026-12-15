@@ -40,7 +40,7 @@ Three details of that proof:
 
 - A host write into an engine's program memory can add one clock.
 - The proof cuts the SPI slave, the memories, the MAC and the line decoders to free inputs. It resolves time to the half clock, 10 ns at 50 MHz.
-- 48 deliberately broken versions of the proof must each fail. They run in a reduced harness, with one step per clock, engines 1 and 2 off and no host reads. The one-engine proof that `./reproduce.sh --only ni` runs has 17 weakened versions of its own.
+- 48 deliberately broken versions of the proof must each fail. They run in a reduced harness, with one step per clock, engines 1 and 2 off and no host reads. The one-engine proof that `./reproduce.sh --only ni` runs has 17 negative checks of its own: 13 weakened proofs and 4 RTL mutants.
 
 Of the 48 shipped programs that drive pins, 17 qualify for the all-data guarantee and 31 are flagged by the timing tool ([table](docs/timing-table.md)). That split comes from the tool, not from the proof. A separate [end-to-end proof run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48915501079) (commit `6ad9b957`) proved 9 of the 17 qualifying programs and left 8 inconclusive. A declared run on the model gave each of the 73 configurations a checked timing class, tested and not proved. It found no data-dependent movement in the 17 on the code it reached, and it did not drive 6 of the 73 far enough to judge, one of the 17 among them ([record](sw/tests/TIMING-ALL72-RESULTS.md)).
 
