@@ -397,7 +397,10 @@ def run(chip, link, ev, peer_obj, frames, seed):
     res["go"] = bool(res["table_ok"] and done is not None and res["peer_sent"] == n and res["peer_abort"] == -1
                      and res["peer_tec_start"] == 0 and res["peer_tec_max"] == 0
                      and res["errors_reported"] == 0 and res["order_ok"])
-    ev.log(f"sender: {'no done line' if done is None else f'done {d['sent']}, abort {d['abort']}, TEC start {d['tec_start']} max {d['tec_max']} end {d['tec_end']}'}")
+    sender = ("no done line" if done is None else
+              f"done {d['sent']}, abort {d['abort']}, TEC start {d['tec_start']} "
+              f"max {d['tec_max']} end {d['tec_end']}")
+    ev.log(f"sender: {sender}")
     ev.log(f"Chronium decoded {len(dec)} frames: {res['missing']} missing, {res['extra']} extra, "
            f"{res['repeated']} repeated, {res['errors_reported']} with an error; "
            f"order {'same as declared' if res['order_ok'] else 'DIFFERENT'}")
