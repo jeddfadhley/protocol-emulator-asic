@@ -1,6 +1,8 @@
-# Round 6b: the Round 6 attempts with the chip feeding its own queue (pre-registration, draft)
+# Round 8: the Round 6 attempts with the chip feeding its own queue (pre-registration)
 
-**Draft, not yet a pre-registration.** The owner fills in the prediction below. The commit that holds the filled file is then pushed before any board run of this round. The next commit records that commit and its push time in `stranger/round6b/PREREG` and changes nothing else. Nothing below changes after that push. What happens goes in ROUND6B-RESULTS.md.
+**Name.** The owner named this round **Round 8** on 15 Dec 2026, before the push. Its files keep the working name `round6b` (this file, `stranger/round6b/`, `sw/board/round6b*.py`, `round6b_*.sh`). "Round 6b" below means Round 8.
+
+The owner filled in the prediction below. The commit that holds the filled file is then pushed before any board run of this round. The next commit records that commit and its push time in `stranger/round6b/PREREG` and changes nothing else. Nothing below changes after that push. What happens goes in ROUND6B-RESULTS.md.
 
 ## Why
 
@@ -103,9 +105,9 @@ The board control shows that the board still starves those two programs that day
 
 ## Prediction
 
-**OWNER TO FILL: point prediction and range, before the push.**
+**Owner's prediction (15 Dec 2026, before the push): 34 PASS, range 30 to 36.** The owner accepted Claude's suggestion unchanged; the reasoning is Claude's.
 
-Claude's suggestion, for the owner to accept or change: **34 PASS, range 30 to 36.** The model gives 36 PASS and 1 FAIL. The suggestion takes two off for the 13 ms burst windows of `counter` and `stepper_motor`. The low end allows four more losses among the five B attempts and the attempts whose SPI traffic changes. **A count of 37 would need `dcf77` to pass, which the model does not predict.**
+The suggestion was **34 PASS, range 30 to 36.** The model gives 36 PASS and 1 FAIL. The suggestion takes two off for the 13 ms burst windows of `counter` and `stepper_motor`. The low end allows four more losses among the five B attempts and the attempts whose SPI traffic changes. **A count of 37 would need `dcf77` to pass, which the model does not predict.**
 
 The reasons, by letter.
 
