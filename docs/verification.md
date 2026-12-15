@@ -123,6 +123,7 @@ Run after the count above and not part of it. Each result is as its page states 
 | Round | Result | Record |
 |---|---|---|
 | Round 5 (all 68 decoders, fresh agents) | 65 of 68 pass every judge with no host help and no breach | [ROUND5-RESULTS.md](../stranger/ROUND5-RESULTS.md) |
+| Follow-up timing proofs, 15 Dec | All 8 programs the counted run left UNKNOWN proved, with helper invariants that are themselves proved; both negative controls failed as required. Declared first, one setup deviation | [ni-all2-results.md](ni-all2-results.md) |
 | Round 5 effort per blind program | Median 8.3 minutes (1.7 to 48.6), $1.51 at list price, 23 turns, 4 or more commands that ran the model, 40-word program. Exact simulator runs are not logged | [ROUND5-EFFORT.md](../stranger/ROUND5-EFFORT.md) |
 | Round 5 controls | 514 of 607 controls rejected, over 68 hand-ins | [ROUND5-CONTROLS-RESULTS.md](../stranger/ROUND5-CONTROLS-RESULTS.md) |
 | Invented protocols | Claude 27 of 30, GPT 23 of 30 pass on the model and the RTL; the other 10 pass with host help; no fail. The protocols, their novelty review and both decoders are Claude's, so the two scores are not a neutral comparison of vendors | [INVENTED-RESULTS.md](../stranger/INVENTED-RESULTS.md) |

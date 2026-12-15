@@ -1,0 +1,187 @@
+{
+ "job": "leak_tx",
+ "verdict": "FAIL",
+ "k": null,
+ "why": "counterexample to the claim from reset (one step per clock, depth <= 79)",
+ "engines": [
+  {
+   "engine": 0,
+   "program": "leak_tx",
+   "config": {
+    "out_base": 8,
+    "set_base": 8,
+    "set_count": 1,
+    "out_right": true,
+    "x": 7
+   },
+   "data_regs": [],
+   "tool_cfg": "X = 7, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0 LINE_EN 0",
+   "tool_flagged": true,
+   "tool_flags": [
+    "X"
+   ],
+   "words": 5
+  }
+ ],
+ "script_writes": 13,
+ "env_mask": 0,
+ "cex_vcd": "leak_tx/failsearch.bmc.vcd",
+ "harness_sha256": "a54354350d43a4e694e058c0ba06634144e7c43bdeec928bef9d13d76bea8d72",
+ "harness": "leak_tx/k12_d3.v",
+ "dropped_helpers": [
+  "h_e0_fetch",
+  "h_e0_jump",
+  "h_e0_pc"
+ ],
+ "dropped_not_inductive": [
+  "h_e0_fetch",
+  "h_e0_jump",
+  "h_e0_pc"
+ ],
+ "cover": "PASSED",
+ "solver_seconds": 53.0,
+ "steps": [
+  {
+   "tag": "k6_d0.bmc",
+   "mode": "bmc",
+   "depth": 6,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 0.7,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k6_d0.ind",
+   "mode": "ind",
+   "depth": 6,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 5.5,
+   "failed_lines": [
+    128,
+    141
+   ],
+   "failed_files": [
+    "k6_d0.v"
+   ]
+  },
+  {
+   "tag": "k12_d0.bmc",
+   "mode": "bmc",
+   "depth": 12,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 1.1,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k12_d0.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 8.2,
+   "failed_lines": [
+    128,
+    141
+   ],
+   "failed_files": [
+    "k12_d0.v"
+   ]
+  },
+  {
+   "tag": "k12_d2.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 8.9,
+   "failed_lines": [
+    128
+   ],
+   "failed_files": [
+    "k12_d2.v"
+   ]
+  },
+  {
+   "tag": "k12_d3.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 8.3,
+   "failed_lines": [
+    114,
+    141
+   ],
+   "failed_files": [
+    "k12_d3.v"
+   ]
+  },
+  {
+   "tag": "failsearch.bmc",
+   "mode": "bmc",
+   "depth": 79,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 7.9,
+   "failed_lines": [
+    100
+   ],
+   "failed_files": [
+    "failsearch.v"
+   ]
+  },
+  {
+   "tag": "cover",
+   "mode": "cover",
+   "depth": 215,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 12.5,
+   "failed_lines": [],
+   "failed_files": []
+  }
+ ],
+ "wall_seconds": 62.0,
+ "method": "formal/niall2 follow-up: RULES.md run on the harness with added helper invariants",
+ "added_helpers_kept": [
+  "h_n2_idle",
+  "h_n2_e0_idle_pc",
+  "h_n2_e0_cfg_clkdiv",
+  "h_n2_e0_cfg_prog",
+  "h_n2_e0_cfg_pinmap",
+  "h_n2_e0_cfg_pincfg",
+  "h_n2_e0_cfg_shiftcfg",
+  "h_n2_e0_cfg_timeout",
+  "h_n2_e0_cfg_trap",
+  "h_n2_e0_no_page",
+  "h_n2_e0_no_wake",
+  "h_n2_e0_no_wait",
+  "h_n2_e0_annul_pc",
+  "h_n2_e0_pc_reach"
+ ],
+ "invariant_groups": [
+  "annul",
+  "cfg",
+  "idle",
+  "pc",
+  "pop",
+  "unused"
+ ],
+ "tools": {
+  "yosys": "Yosys 0.71+245 (git sha1 db1aa28dd, Release, Clang /usr/bin/clang++ 21.1.8)",
+  "yices": "Yices 2.8.0"
+ },
+ "ladder": [
+  6,
+  12
+ ],
+ "github_run_id": "49629359931",
+ "github_sha": "c6b5fd5fd852ee0ceed9c3d9ec9ced3caef7df20",
+ "github_server_url": "https://github.com",
+ "github_repository": "jeddfadhley/protocol-emulator-asic",
+ "github_job": "control"
+}

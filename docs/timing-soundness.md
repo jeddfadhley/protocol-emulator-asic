@@ -275,6 +275,8 @@ data. In the same environment, every decision in them then reads equal
 values in both runs, which is Theorem P's premise for their own decisions.
 ### Per-program proofs
 
+**Follow-up, 15 December:** a declared follow-up proved all 8 of the programs this run left unproved, using added helper invariants that are themselves proved. Both negative controls failed as required. See [ni-all2-results.md](ni-all2-results.md). The run below is unchanged.
+
 A [separate run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48915501079) (commit `6ad9b957`) checked all 17 configurations
 without assuming that their program decisions agree. It proved the timing
 claim end to end for 9 of 17 (7 programs and 2 shortened variants of them,

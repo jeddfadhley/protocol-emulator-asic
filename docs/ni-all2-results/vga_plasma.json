@@ -1,0 +1,142 @@
+{
+ "job": "vga_plasma",
+ "verdict": "PASS",
+ "k": 6,
+ "why": "k-induction closed at depth 6 half clocks",
+ "engines": [
+  {
+   "engine": 0,
+   "program": "vga_sync",
+   "config": {
+    "out_base": 0,
+    "out_count": 8,
+    "set_base": 3,
+    "set_count": 5,
+    "autopull": true,
+    "x": 14,
+    "crc_init": 478,
+    "clkdiv": 15
+   },
+   "data_regs": [
+    "y"
+   ],
+   "tool_cfg": "autopull at 16, X = 14, Y = D, CRC = 478, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 8 JMP_PIN 0 DIFF 0 LINE_EN 0",
+   "tool_flagged": false,
+   "tool_flags": [],
+   "words": 64
+  },
+  {
+   "engine": 1,
+   "program": "vga_plasma",
+   "config": {
+    "out_base": 8,
+    "set_base": 8,
+    "out_count": 3,
+    "set_count": 3,
+    "y": 0
+   },
+   "data_regs": [
+    "x",
+    "crc"
+   ],
+   "tool_cfg": "X = D, Y = 0, CRC = D, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 3 JMP_PIN 0 DIFF 0 LINE_EN 0",
+   "tool_flagged": false,
+   "tool_flags": [],
+   "words": 21
+  }
+ ],
+ "script_writes": 25,
+ "env_mask": 0,
+ "harness_sha256": "8f1a7bb86931391f05d142cb2a946762c0b976144d27687291f1769ea435900a",
+ "harness": "vga_plasma/k6_d0.v",
+ "dropped_helpers": [],
+ "dropped_not_inductive": [],
+ "cover": "PASSED",
+ "solver_seconds": 118.6,
+ "steps": [
+  {
+   "tag": "k6_d0.bmc",
+   "mode": "bmc",
+   "depth": 6,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 0.7,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k6_d0.ind",
+   "mode": "ind",
+   "depth": 6,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 24.0,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "cover",
+   "mode": "cover",
+   "depth": 227,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 93.8,
+   "failed_lines": [],
+   "failed_files": []
+  }
+ ],
+ "wall_seconds": 122.9,
+ "method": "formal/niall2 follow-up: RULES.md run on the harness with added helper invariants",
+ "added_helpers_kept": [
+  "h_n2_idle",
+  "h_n2_e0_idle_pc",
+  "h_n2_e1_idle_pc",
+  "h_n2_e0_cfg_clkdiv",
+  "h_n2_e0_cfg_prog",
+  "h_n2_e0_cfg_pinmap",
+  "h_n2_e0_cfg_pincfg",
+  "h_n2_e0_cfg_shiftcfg",
+  "h_n2_e0_cfg_timeout",
+  "h_n2_e0_cfg_trap",
+  "h_n2_e0_no_page",
+  "h_n2_e0_no_wake",
+  "h_n2_e0_no_wait",
+  "h_n2_e0_annul_pc",
+  "h_n2_e0_pc_reach",
+  "h_n2_e1_cfg_clkdiv",
+  "h_n2_e1_cfg_prog",
+  "h_n2_e1_cfg_pinmap",
+  "h_n2_e1_cfg_pincfg",
+  "h_n2_e1_cfg_shiftcfg",
+  "h_n2_e1_cfg_timeout",
+  "h_n2_e1_cfg_trap",
+  "h_n2_e1_no_page",
+  "h_n2_e1_no_wake",
+  "h_n2_e1_annul_pc",
+  "h_n2_e1_pc_reach"
+ ],
+ "invariant_groups": [
+  "annul",
+  "cfg",
+  "idle",
+  "pc",
+  "pop",
+  "unused"
+ ],
+ "tools": {
+  "yosys": "Yosys 0.71+245 (git sha1 db1aa28dd, Release, Clang /usr/bin/clang++ 21.1.8)",
+  "yices": "Yices 2.8.0"
+ },
+ "ladder": [
+  6,
+  12,
+  24,
+  48,
+  96
+ ],
+ "github_run_id": "49629359931",
+ "github_sha": "c6b5fd5fd852ee0ceed9c3d9ec9ced3caef7df20",
+ "github_server_url": "https://github.com",
+ "github_repository": "jeddfadhley/protocol-emulator-asic",
+ "github_job": "prove"
+}
