@@ -2,7 +2,7 @@
 
 ## At a glance
 
-- **AI wrote all of it.** Anthropic's Claude wrote nearly all of the RTL, model, assembler, firmware, tests, proofs and documents. OpenAI's GPT models wrote five RTL fixes, the timing restructure of the core and the engine, one layout settings change and part of the proof and evidence work, listed with their commits below. Codex also reviewed and edited the website and write-up.
+- **AI wrote all of it.** Anthropic's Claude wrote nearly all of the RTL, model, assembler, firmware, tests, proofs and documents. OpenAI's GPT models wrote five RTL fixes, the timing restructure of the core and the engine, one layout settings change and part of the proof and evidence work, listed with their commits below. GPT (gpt-6.3-astra, through Codex) wrote much of the write-up's text from 12 December, with Claude checking its numbers; the owner edited the title, opening, problem and key takeaways. GPT agents also wrote hand-ins in two blind rounds (below).
 - **The owner** does not write code: they set the goal, made the decisions, ran the hardware and handled the submission.
 - **The rule:** trust nothing without a check, preferably one the AI did not design (sigrok's decoders, the sign-off tools, the board). Separate agents reviewed the claims.
 - Examples of AI mistakes and the checks that caught them appear in the table [Where the AI was wrong](#where-the-ai-was-wrong-and-what-caught-it).
@@ -57,14 +57,18 @@ and how each piece was checked:
 
 Because OpenAI's models also wrote some RTL and proofs, the outside test
 below (also by an OpenAI model) is independent of Claude, but not of every
-model that touched the chip. The owner stopped using GPT on 9 December.
+model that touched the chip. GPT stopped writing chip code on 9 December; later GPT work was the write-up text and the blind-round hand-ins below.
 
 **Fresh agents for the blind tests.** Each blind attempt
-([stranger/README.md](../stranger/README.md)) was written by a fresh Claude
-session (Round 4: Claude Opus 5.5, `claude-opus-5-5`) in its own sandbox,
-with no project history. The judging, the breach audits and the
-mutant triage were also done by Claude agents, so the same model family
-wrote the chip, the blind attempts and the audits of those attempts.
+([stranger/README.md](../stranger/README.md)) was written by a fresh agent
+in its own sandbox, with no project history: Claude sessions (Round 4:
+Claude Opus 5.5, `claude-opus-5-5`) in every round, and also GPT sessions
+(gpt-6.3-astra, through Codex) in the cross-vendor round (all 38 hand-ins,
+[results](../stranger/XVENDOR-RESULTS.md)) and the invented-protocols round
+(30 of the 60 hand-ins, [results](../stranger/INVENTED-RESULTS.md)). The task
+sheets, hidden tests, reviewer rulings, judging, breach audits and mutant
+triage were done by Claude agents in every round, so the judging side is
+one model family even where the programmer was not.
 sigrok's decoders and the public drand beacon are the outside parts.
 
 **The project owner** does not write code and did not edit any of these

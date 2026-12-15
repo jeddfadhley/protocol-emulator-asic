@@ -214,9 +214,9 @@ A fourth engine failed to route in two trials despite the spare area.
 
 I wrote none of the code. I chose what Chronium should do, what to cut and what evidence would justify a claim. I reviewed the work in plain language and ran the hardware.
 
-Anthropic’s Claude agents wrote the RTL, model, assembler, firmware, tests, proofs, documents and site. Until 9 December, OpenAI’s GPT agents worked on separate branches. They contributed five RTL fixes, a timing restructure, a layout settings change and proof work. Claude reviewed those changes and CI checked them before merging. OpenAI models also reviewed this write-up, and Codex edited it and the site.
+Anthropic’s Claude agents wrote the RTL, model, assembler, firmware, tests, proofs, documents and site. Until 9 December, OpenAI’s GPT agents worked on separate branches. They contributed five RTL fixes, a timing restructure, a layout settings change and proof work. Claude reviewed those changes and CI checked them before merging. GPT (through Codex) wrote much of this write-up's text and edited the site; Claude checked the numbers, and the owner edited the opening and takeaways. GPT agents also wrote hand-ins in two blind rounds.
 
-The same model family wrote the chip, the new programs and their audits. AI also wrote the test harnesses. The [full account](ai-usage.md) records where the agents went wrong.
+Claude wrote the chip, the task sheets, the hidden tests and the audits, so the judging side is one model family. AI also wrote the test harnesses. The [full account](ai-usage.md) records where the agents went wrong.
 
 ## Key takeaways
 
