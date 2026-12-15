@@ -1,0 +1,165 @@
+{
+ "protocol": "microwire",
+ "round": "test1",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo2 inverted on clocks 4556-4596 (around the uo1 edges at 4569 and 4583)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 288,
+    "expected": 288,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 142
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 288,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo2 edge at clock 4499 moved 29 clocks later (past the next two uo1 edges)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 288,
+    "expected": 288,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 140
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 288,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo1 held at 0 from clock 4597 to the end (302 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 143,
+    "expected": 288,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 143
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 143,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "microwire_tx.pasm:19 `out pins, 1     side 1 [1]`: 1 -> 0",
+   "judge": "microwire: FAIL  (17181 clocks, decoder microwire)",
+   "seconds": 0.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 302,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "microwire_tx.pasm:21 `nop             side 1`: 1 -> 0",
+   "judge": "microwire: FAIL  (17181 clocks, decoder microwire)",
+   "seconds": 0.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 274,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "microwire_tx.pasm:19 `out pins, 1     side 1 [1]`: 1 -> 0",
+   "judge": "microwire: PASS  (15306 clocks, decoder microwire)",
+   "seconds": 0.4,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 288,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (637 changes); timing only: largest change of one interval 7 clocks (50% of that interval)",
+    "max_rel": 0.5
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "microwire_tx.pasm:16-17 swapped: `pull            side 0 [3]` / `out x, 16       side 1`",
+   "judge": "microwire: FAIL  (22704 clocks, decoder microwire)",
+   "seconds": 0.5,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 88,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 0.6,
+ "expected": 288,
+ "decoder": "microwire",
+ "judge_export_verdict": "PASS",
+ "samples": 17181,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 288,
+   "expected": 288,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 288,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 2,
+ "wall_s": 2.7
+}

@@ -1,0 +1,160 @@
+{
+ "protocol": "usb_power_delivery",
+ "round": "test1",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo0 inverted for T = 80 clocks at clock 220239 (inside a 4112-clock run)",
+   "standin": {
+    "verdict": "PASS",
+    "texts": 8,
+    "expected": 8,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null
+   },
+   "decoder_output_changed": false,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 8,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo0 edge at clock 215591 moved 48 clocks later (0.6 T, T = 80 clocks)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 8,
+    "expected": 8,
+    "same_texts": true,
+    "warnings": 1,
+    "first_diff": null
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 8,
+    "warnings": 1,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo0 held at 0 from clock 215591 to the end (1887 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 5,
+    "expected": 8,
+    "same_texts": false,
+    "warnings": 3,
+    "first_diff": 5
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 5,
+    "warnings": 3,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "pd_sym.pasm:80 `set pins, 0x1E`: 0x1E -> 0x1d",
+   "judge": "usb_power_delivery: FAIL  (481441 clocks, decoder usb_power_delivery)",
+   "seconds": 9.9,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 8,
+    "warnings": 21,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "pd_sym.pasm:27 `wait 0 flag 0`: 0 -> 1",
+   "judge": "usb_power_delivery: FAIL  (314796 clocks, decoder usb_power_delivery)  [scenario raised TimeoutError('TX FIFO never drained')]",
+   "seconds": 6.9,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 1,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "pd_sym.pasm:72 `set pins, 0x0A`: 0x0A -> 0xb",
+   "judge": "usb_power_delivery: FAIL  (481441 clocks, decoder usb_power_delivery)",
+   "seconds": 9.8,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 8,
+    "warnings": 6,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "pd_sym.pasm:75-76 swapped: `jmp posted` / `set pins, 0x14`",
+   "judge": "usb_power_delivery: FAIL  (481441 clocks, decoder usb_power_delivery)",
+   "seconds": 9.9,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 8,
+    "warnings": 9,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 10.2,
+ "expected": 8,
+ "decoder": "usb_power_delivery",
+ "judge_export_verdict": "PASS",
+ "samples": 481441,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 8,
+   "expected": 8,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 8,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 48.2
+}

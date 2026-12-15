@@ -1,0 +1,175 @@
+{
+ "protocol": "sdcard_sd",
+ "round": "round3",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uio0 inverted on clocks 14816-14834 (around the uo0 edges at 14821 and 14829)",
+   "standin": {
+    "verdict": "PASS",
+    "texts": 27,
+    "expected": 27,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 27,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uio0 edge at clock 14259 moved 13 clocks later (past the next two uo0 edges)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 27,
+    "expected": 27,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 12
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 27,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo0 held at 0 from clock 14829 to the end (2179 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "expected": 27,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 13
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "sd_host.pasm:37 `pull block          side 0`: 0 -> 1",
+   "judge": "sdcard_sd: PASS  (29618 clocks, decoder sdcard_sd)",
+   "seconds": 1.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 27,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (5022 changes); timing only: largest change of one interval 2 clocks (33% of that interval)",
+    "max_rel": 0.3333333333333333
+   }
+  },
+  {
+   "kind": "const",
+   "what": "sd_host.pasm:25 `.define D 2`: 2 -> 3",
+   "judge": "sdcard_sd: PASS  (38300 clocks, decoder sdcard_sd)",
+   "seconds": 1.5,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 27,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (5022 changes); timing only: largest change of one interval 2 clocks (40% of that interval)",
+    "max_rel": 0.4
+   }
+  },
+  {
+   "kind": "const",
+   "what": "sd_host.pasm:35 `out pins, 1         side 0 [D]`: 0 -> 1",
+   "judge": "sdcard_sd: FAIL  (300106 clocks, decoder sdcard_sd)  [scenario raised TimeoutError('RX FIFO: got 0 of 9 words')]",
+   "seconds": 11.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 1,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "sd_host.pasm:52-53 swapped: `jmp !y, tail0       side 0` / `set x, 31           side 0`",
+   "judge": "sdcard_sd: PASS  (29618 clocks, decoder sdcard_sd)",
+   "seconds": 1.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 27,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (5022 changes); timing only: largest change of one interval 2 clocks (17% of that interval)",
+    "max_rel": 0.16666666666666666
+   }
+  }
+ ],
+ "judge_s": 1.2,
+ "expected": 27,
+ "decoder": "sdcard_sd",
+ "judge_export_verdict": "PASS",
+ "samples": 29618,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 27,
+   "expected": 27,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 27,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 3,
+ "wall_s": 16.9
+}

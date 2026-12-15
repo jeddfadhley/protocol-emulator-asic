@@ -1,0 +1,170 @@
+{
+ "protocol": "tdm_audio",
+ "round": "test2",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo0 inverted on clocks 2820-2834 (around the uo1 edges at 2823 and 2831)",
+   "standin": {
+    "verdict": "PASS",
+    "texts": 40,
+    "expected": 40,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null
+   },
+   "decoder_output_changed": false,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 40,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo0 edge at clock 2947 moved 9 clocks later (past the next two uo1 edges)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 40,
+    "expected": 40,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 20
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 40,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo1 held at 0 from clock 2831 to the end (680 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 20,
+    "expected": 40,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 20
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 20,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "tdm_tx.pasm:17 `set x, 15       side 0b10`: 15 -> 16",
+   "judge": "tdm_audio: PASS  (6046 clocks, decoder tdm_audio)",
+   "seconds": 0.3,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 40,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "inside the judged messages",
+    "note": "the sequence of wire values differs from change 35 of 1401 (clean) / 1481 (changed), first at clock 163: inside the judged messages (clean messages span 0-5,619)"
+   }
+  },
+  {
+   "kind": "const",
+   "what": "tdm_tx.pasm:21 `jmp x--, bit    side 0b01`: 0b01 -> 0b10",
+   "judge": "tdm_audio: FAIL  (5767 clocks, decoder tdm_audio)",
+   "seconds": 0.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 1,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "tdm_tx.pasm:20 `out pins, 1     side 0b00`: 0b00 -> 0b1",
+   "judge": "tdm_audio: FAIL  (5767 clocks, decoder tdm_audio)",
+   "seconds": 0.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 1,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "tdm_tx.pasm:17-18 swapped: `set x, 15       side 0b10` / `nop             side 0b11`",
+   "judge": "tdm_audio: PASS  (5767 clocks, decoder tdm_audio)",
+   "seconds": 0.3,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 40,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "inside the judged messages",
+    "note": "the sequence of wire values differs from change 1 of 1401 (clean) / 1401 (changed), first at clock 27: inside the judged messages (clean messages span 0-5,619)"
+   }
+  }
+ ],
+ "judge_s": 0.4,
+ "expected": 40,
+ "decoder": "tdm_audio",
+ "judge_export_verdict": "PASS",
+ "samples": 5767,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 40,
+   "expected": 40,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 40,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 1,
+ "wall_s": 2.0
+}

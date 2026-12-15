@@ -1,0 +1,173 @@
+{
+ "protocol": "onewire_link",
+ "round": "round3",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uio0 inverted for T = 375 clocks at clock 285012 (inside a 3100-clock run)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 87,
+    "expected": 88,
+    "same_texts": false,
+    "warnings": 2,
+    "first_diff": 45
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 87,
+    "warnings": 2,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uio0 edge at clock 287650 moved 225 clocks later (0.6 T, T = 375 clocks)",
+   "standin": {
+    "verdict": "PASS",
+    "texts": 88,
+    "expected": 88,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 88,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uio0 held at 1 from clock 287650 to the end (94 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 43,
+    "expected": 88,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 43
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 43,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "onewire_master.pasm:90 `jmp y--, nzl [26]`: 26 -> 25",
+   "judge": "onewire_link: PASS  (662179 clocks, decoder onewire_link)",
+   "seconds": 11.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 88,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (189 changes); timing only: largest change of one interval 100 clocks (3% of that interval)",
+    "max_rel": 0.03225806451612903
+   }
+  },
+  {
+   "kind": "const",
+   "what": "onewire_master.pasm:101 `set pindirs, 0 [15]`: 0 -> 1",
+   "judge": "onewire_link: PASS  (664879 clocks, decoder onewire_link)",
+   "seconds": 11.3,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 88,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "identical",
+    "note": "the decoder's wires are identical, clock for clock"
+   }
+  },
+  {
+   "kind": "const",
+   "what": "onewire_master.pasm:82 `set pindirs, 0 [31]`: 0 -> 1",
+   "judge": "onewire_link: FAIL  (664879 clocks, decoder onewire_link)",
+   "seconds": 11.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 24,
+    "warnings": 21,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "onewire_master.pasm:67-68 swapped: `set y, 1` / `in y, 2`",
+   "judge": "onewire_link: PASS  (664879 clocks, decoder onewire_link)",
+   "seconds": 11.5,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 88,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "identical",
+    "note": "the decoder's wires are identical, clock for clock"
+   }
+  }
+ ],
+ "judge_s": 11.2,
+ "expected": 88,
+ "decoder": "onewire_link",
+ "judge_export_verdict": "PASS",
+ "samples": 664879,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 88,
+   "expected": 88,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 88,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 1,
+ "wall_s": 58.0
+}

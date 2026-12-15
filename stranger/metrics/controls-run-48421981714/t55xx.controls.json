@@ -1,0 +1,170 @@
+{
+ "protocol": "t55xx",
+ "round": "test2",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo0 inverted for T = 200 clocks at clock 7509641 (inside a 10200-clock run)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 7,
+    "expected": 8,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 5
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 7,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo0 edge at clock 7501641 moved 120 clocks later (0.6 T, T = 200 clocks)",
+   "standin": {
+    "verdict": "PASS",
+    "texts": 8,
+    "expected": 8,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null
+   },
+   "decoder_output_changed": false,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 8,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo0 held at 0 from clock 7501641 to the end (23456 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 5,
+    "expected": 8,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 5
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 5,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "t55xx_write.pasm:38 `nop             side 1`: 1 -> 0",
+   "judge": "t55xx: FAIL  (13782753 clocks, decoder t55xx)",
+   "seconds": 203.6,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "t55xx_write.pasm:25 `out x, 1        side 0`: 0 -> 1",
+   "judge": "t55xx: PASS  (13782753 clocks, decoder t55xx)",
+   "seconds": 205.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 8,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "after the last judged message",
+    "note": "the sequence of wire values differs from change 46913 of 46913 (clean) / 47777 (changed), first at clock 13,782,641: after the last judged message (clean messages span 146,841-11,531,041)"
+   }
+  },
+  {
+   "kind": "const",
+   "what": "t55xx_write.pasm:52 `jmp idle        side 0`: 0 -> 1",
+   "judge": "t55xx: PASS  (13782753 clocks, decoder t55xx)",
+   "seconds": 202.6,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 8,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (46913 changes); timing only: largest change of one interval 200 clocks (100% of that interval)",
+    "max_rel": 1.0
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "t55xx_write.pasm:50-51 swapped: `nop             side 0` / `jmp x--, trail  side 1`",
+   "judge": "t55xx: FAIL  (13610624 clocks, decoder t55xx)",
+   "seconds": 200.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 1,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 200.2,
+ "expected": 8,
+ "decoder": "t55xx",
+ "judge_export_verdict": "PASS",
+ "samples": 13782753,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 8,
+   "expected": 8,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 8,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 1039.7
+}

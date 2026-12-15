@@ -1,0 +1,180 @@
+{
+ "protocol": "flexray",
+ "round": "test2",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uio0 inverted for T = 5 clocks at clock 9773 (inside a 15-clock run)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 296,
+    "expected": 296,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 142
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 296,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uio0 edge at clock 9748 moved 3 clocks later (0.6 T, T = 5 clocks)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 296,
+    "expected": 296,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 141
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 296,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uio0 held at 1 from clock 9748 to the end (1004 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 148,
+    "expected": 296,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 141
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 148,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "flexray_tx.pasm:110 `nop [31]`: 31 -> 30",
+   "judge": "flexray: PASS  (20611 clocks, decoder flexray)",
+   "seconds": 0.6,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 296,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (2009 changes); timing only: largest change of one interval 1 clocks (1% of that interval)",
+    "max_rel": 0.009259259259259259
+   }
+  },
+  {
+   "kind": "const",
+   "what": "flexray_tx.pasm:100 `c1: out pins, 1 [3]`: 3 -> 2",
+   "judge": "flexray: PASS  (20563 clocks, decoder flexray)",
+   "seconds": 0.6,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 296,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (2009 changes); timing only: largest change of one interval 4 clocks (20% of that interval)",
+    "max_rel": 0.2
+   }
+  },
+  {
+   "kind": "const",
+   "what": "flexray_tx.pasm:43 `set pins, 0 [4]`: 4 -> 3",
+   "judge": "flexray: PASS  (20611 clocks, decoder flexray)",
+   "seconds": 0.6,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 296,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (2009 changes); timing only: largest change of one interval 1 clocks (10% of that interval)",
+    "max_rel": 0.1
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "flexray_tx.pasm:84-85 swapped: `set pins, 1 [2]` / `jmp !x, crc1`",
+   "judge": "flexray: PASS  (20599 clocks, decoder flexray)",
+   "seconds": 0.6,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 296,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "after the last judged message",
+    "note": "the sequence of wire values differs from change 2001 of 2009 (clean) / 2001 (changed), first at clock 19,212: after the last judged message (clean messages span 481-19,106)"
+   }
+  }
+ ],
+ "judge_s": 0.7,
+ "expected": 296,
+ "decoder": "flexray",
+ "judge_export_verdict": "PASS",
+ "samples": 20620,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 296,
+   "expected": 296,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 296,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 3.8
+}

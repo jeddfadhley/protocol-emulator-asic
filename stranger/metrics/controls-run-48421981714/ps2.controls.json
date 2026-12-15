@@ -1,0 +1,175 @@
+{
+ "protocol": "ps2",
+ "round": "round3",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo1 inverted on clocks 357029-363027 (around the uo0 edges at 359028 and 361028)",
+   "standin": {
+    "verdict": "PASS",
+    "texts": 16,
+    "expected": 16,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo1 edge at clock 365028 moved 3001 clocks later (past the next two uo0 edges)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 15,
+    "expected": 16,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 8
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 15,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo0 held at 1 from clock 363028 to the end (177 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 8,
+    "expected": 16,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 8
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 8,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "ps2_dev_tx.pasm:25 `set pins, 1     side 1`: 1 -> 0",
+   "judge": "ps2: PASS  (738033 clocks, decoder ps2)",
+   "seconds": 12.0,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "inside the judged messages",
+    "note": "the sequence of wire values differs from change 28 of 444 (clean) / 423 (changed), first at clock 46,028: inside the judged messages (clean messages span 10,028-717,028)"
+   }
+  },
+  {
+   "kind": "const",
+   "what": "ps2_dev_tx.pasm:13 `pull            side 1`: 1 -> 0",
+   "judge": "ps2: FAIL  (738033 clocks, decoder ps2)",
+   "seconds": 12.0,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 15,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "ps2_dev_tx.pasm:14 `mov crc, x      side 1`: 1 -> 0",
+   "judge": "ps2: PASS  (738033 clocks, decoder ps2)",
+   "seconds": 12.1,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "before the first judged message",
+    "note": "the sequence of wire values differs from change 2 of 444 (clean) / 460 (changed), first at clock 5,028: before the first judged message (clean messages span 10,028-717,028)"
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "ps2_dev_tx.pasm:18-19 swapped: `nop             side 1` / `out pins, 1     side 1`",
+   "judge": "ps2: PASS  (738033 clocks, decoder ps2)",
+   "seconds": 12.3,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "inside the judged messages",
+    "note": "the sequence of wire values differs from change 6 of 444 (clean) / 388 (changed), first at clock 12,028: inside the judged messages (clean messages span 10,028-717,028)"
+   }
+  }
+ ],
+ "judge_s": 12.0,
+ "expected": 16,
+ "decoder": "ps2",
+ "judge_export_verdict": "PASS",
+ "samples": 738033,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 16,
+   "expected": 16,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 16,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 1,
+ "wall_s": 62.1
+}

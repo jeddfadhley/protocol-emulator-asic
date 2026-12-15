@@ -1,0 +1,175 @@
+{
+ "protocol": "parallel",
+ "round": "sweep",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uio4 inverted on clocks 506-518 (around the uo0 edges at 509 and 515)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 45,
+    "expected": 45,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 22
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 45,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uio4 edge at clock 171 moved 9 clocks later (past the next two uo0 edges)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 45,
+    "expected": 45,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 14
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 45,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo0 held at 0 from clock 519 to the end (45 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 23,
+    "expected": 45,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 23
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 23,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "parallel_tx.pasm:14 `out pins, 8     side 2 [1]`: 8 -> 7",
+   "judge": "parallel: FAIL  (1299 clocks, decoder parallel)",
+   "seconds": 0.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 45,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "parallel_tx.pasm:15 `jmp x--, byte   side 3 [1]`: 1 -> 0",
+   "judge": "parallel: PASS  (1242 clocks, decoder parallel)",
+   "seconds": 0.1,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 45,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (142 changes); timing only: largest change of one interval 12 clocks (50% of that interval)",
+    "max_rel": 0.5
+   }
+  },
+  {
+   "kind": "const",
+   "what": "parallel_tx.pasm:14 `out pins, 8     side 2 [1]`: 1 -> 2",
+   "judge": "parallel: PASS  (1359 clocks, decoder parallel)",
+   "seconds": 0.1,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 45,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (142 changes); timing only: largest change of one interval 10 clocks (50% of that interval)",
+    "max_rel": 0.5
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "parallel_tx.pasm:15-16 swapped: `jmp x--, byte   side 3 [1]` / `nop             side 2 [1]`",
+   "judge": "parallel: PASS  (1422 clocks, decoder parallel)",
+   "seconds": 0.1,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 45,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "inside the judged messages",
+    "note": "the sequence of wire values differs from change 50 of 142 (clean) / 139 (changed), first at clock 189: inside the judged messages (clean messages span 35-877)"
+   }
+  }
+ ],
+ "judge_s": 0.1,
+ "expected": 45,
+ "decoder": "parallel",
+ "judge_export_verdict": "PASS",
+ "samples": 1299,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 45,
+   "expected": 45,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 45,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 0.7
+}

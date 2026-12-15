@@ -1,0 +1,164 @@
+{
+ "protocol": "stepper_motor",
+ "round": "sweep",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo1 inverted on clocks 32413-33076 (around the uo0 edges at 32634 and 32855)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 134,
+    "expected": 134,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 67
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 134,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo1 edge at clock 28281 moved 128 clocks later (past the next two uo0 edges)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 134,
+    "expected": 134,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 55
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 134,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo0 held at 0 from clock 32855 to the end (135 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 67,
+    "expected": 134,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 67
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 67,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "stepper.pasm:16 `set pins, 1`: 1 -> 0",
+   "judge": "stepper_motor: FAIL  (49418 clocks, decoder stepper_motor)",
+   "seconds": 1.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "stepper.pasm:13 `out x, 15`: 15 -> 14",
+   "judge": "stepper_motor: PASS  (49418 clocks, decoder stepper_motor)",
+   "seconds": 1.1,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 134,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "identical",
+    "note": "the decoder's wires are identical, clock for clock"
+   }
+  },
+  {
+   "kind": "const",
+   "what": "stepper.pasm:12 `out pins, 1`: 1 -> 2",
+   "judge": "stepper_motor: FAIL  (49418 clocks, decoder stepper_motor)",
+   "seconds": 1.0,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 70,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "stepper.pasm:17-18 swapped: `mov y, osr` / `hi: jmp y--, hi`",
+   "judge": "stepper_motor: FAIL  (49418 clocks, decoder stepper_motor)",
+   "seconds": 1.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 1,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 1.1,
+ "expected": 134,
+ "decoder": "stepper_motor",
+ "judge_export_verdict": "PASS",
+ "samples": 49418,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 134,
+   "expected": 134,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 134,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 5.5
+}

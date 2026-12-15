@@ -1,0 +1,170 @@
+{
+ "protocol": "dali",
+ "round": "round3",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo4 inverted for T = 20832 clocks at clock 3534957 (inside a 526008-clock run)",
+   "standin": {
+    "verdict": "PASS",
+    "texts": 18,
+    "expected": 18,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null
+   },
+   "decoder_output_changed": false,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 18,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo4 edge at clock 3954201 moved 12500 clocks later (0.6 T, T = 20832 clocks)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 18,
+    "expected": 18,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 10
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 18,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo4 held at 1 from clock 3954201 to the end (85 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 9,
+    "expected": 18,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 9
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 9,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "dali_tx.pasm:13 `set pins, 1      [29]`: 29 -> 28",
+   "judge": "dali: PASS  (7750838 clocks, decoder dali)",
+   "seconds": 123.0,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 18,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (170 changes); timing only: largest change of one interval 651 clocks (3% of that interval)",
+    "max_rel": 0.03125
+   }
+  },
+  {
+   "kind": "const",
+   "what": "dali_tx.pasm:13 `set pins, 1      [29]`: 29 -> 30",
+   "judge": "dali: PASS  (7750838 clocks, decoder dali)",
+   "seconds": 125.3,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 18,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (170 changes); timing only: largest change of one interval 651 clocks (3% of that interval)",
+    "max_rel": 0.03125
+   }
+  },
+  {
+   "kind": "const",
+   "what": "dali_tx.pasm:21 `set pins, 1`: 1 -> 0",
+   "judge": "dali: FAIL  (7750838 clocks, decoder dali)",
+   "seconds": 124.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "dali_tx.pasm:12-13 swapped: `set pins, 0      [31]` / `set pins, 1      [29]`",
+   "judge": "dali: FAIL  (7750838 clocks, decoder dali)",
+   "seconds": 123.8,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 122.0,
+ "expected": 18,
+ "decoder": "dali",
+ "judge_export_verdict": "PASS",
+ "samples": 7750838,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 18,
+   "expected": 18,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 18,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 2,
+ "wall_s": 713.4
+}

@@ -1,0 +1,165 @@
+{
+ "protocol": "aud",
+ "round": "test1",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo3 inverted on clocks 834-840 (around the uo0 edges at 835 and 837)",
+   "standin": {
+    "verdict": "PASS",
+    "texts": 24,
+    "expected": 24,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null
+   },
+   "decoder_output_changed": false,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 24,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo3 edge at clock 757 moved 7 clocks later (past the next two uo0 edges)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 24,
+    "expected": 24,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 11
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 24,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo0 held at 1 from clock 781 to the end (158 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 24,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 12
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "aud_tx.pasm:15 `mov x, osr        side 0`: 0 -> 1",
+   "judge": "aud: PASS  (3407 clocks, decoder aud)",
+   "seconds": 0.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 24,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "before the first judged message",
+    "note": "the sequence of wire values differs from change 2 of 463 (clean) / 439 (changed), first at clock 37: before the first judged message (clean messages span 43-1,521)"
+   }
+  },
+  {
+   "kind": "const",
+   "what": "aud_tx.pasm:20 `set y, 1          side 1`: 1 -> 0",
+   "judge": "aud: FAIL  (3302 clocks, decoder aud)",
+   "seconds": 0.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "aud_tx.pasm:16 `set pins, 1       side 0`: 1 -> 2",
+   "judge": "aud: FAIL  (3407 clocks, decoder aud)",
+   "seconds": 0.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "aud_tx.pasm:30-31 swapped: `out pins, 4       side 0` / `jmp y--, nib      side 1`",
+   "judge": "aud: FAIL  (3269 clocks, decoder aud)",
+   "seconds": 0.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 19,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 0.3,
+ "expected": 24,
+ "decoder": "aud",
+ "judge_export_verdict": "PASS",
+ "samples": 3407,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 24,
+   "expected": 24,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 24,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 1,
+ "wall_s": 1.6
+}

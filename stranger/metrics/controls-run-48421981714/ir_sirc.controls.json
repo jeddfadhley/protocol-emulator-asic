@@ -1,0 +1,175 @@
+{
+ "protocol": "ir_sirc",
+ "round": "test2",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo0 inverted for T = 3029 clocks at clock 6454515 (inside a 30000-clock run)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 6,
+    "expected": 7,
+    "same_texts": false,
+    "warnings": 1,
+    "first_diff": 3
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 6,
+    "warnings": 1,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo0 edge at clock 6441030 moved 1818 clocks later (0.6 T, T = 3029 clocks)",
+   "standin": {
+    "verdict": "PASS",
+    "texts": 7,
+    "expected": 7,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null
+   },
+   "decoder_output_changed": false,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 7,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo0 held at 1 from clock 6441030 to the end (127 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 3,
+    "expected": 7,
+    "same_texts": false,
+    "warnings": 1,
+    "first_diff": 3
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 3,
+    "warnings": 1,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "sirc_tx.pasm:21 `set pins, 1     [27]`: 27 -> 28",
+   "judge": "ir_sirc: PASS  (14321877 clocks, decoder ir_sirc)",
+   "seconds": 211.4,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 7,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (254 changes); timing only: largest change of one interval 1000 clocks (3% of that interval)",
+    "max_rel": 0.03333333333333333
+   }
+  },
+  {
+   "kind": "const",
+   "what": "sirc_tx.pasm:19 `nop             [23]`: 23 -> 24",
+   "judge": "ir_sirc: PASS  (14221862 clocks, decoder ir_sirc)",
+   "seconds": 206.6,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 7,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (254 changes); timing only: largest change of one interval 1000 clocks (1% of that interval)",
+    "max_rel": 0.008333333333333333
+   }
+  },
+  {
+   "kind": "const",
+   "what": "sirc_tx.pasm:24 `set pins, 0     [29]`: 0 -> 1",
+   "judge": "ir_sirc: FAIL  (14221862 clocks, decoder ir_sirc)",
+   "seconds": 208.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 3,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "sirc_tx.pasm:16-17 swapped: `set pins, 0     [31]` / `nop             [31]`",
+   "judge": "ir_sirc: PASS  (14221862 clocks, decoder ir_sirc)",
+   "seconds": 211.3,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 7,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (254 changes); timing only: largest change of one interval 32000 clocks (1056% of that interval)",
+    "max_rel": 10.564542753383956
+   }
+  }
+ ],
+ "judge_s": 210.5,
+ "expected": 7,
+ "decoder": "ir_sirc",
+ "judge_export_verdict": "PASS",
+ "samples": 14221862,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 7,
+   "expected": 7,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 7,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 1080.6
+}
