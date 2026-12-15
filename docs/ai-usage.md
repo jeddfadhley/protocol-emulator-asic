@@ -7,7 +7,7 @@
 - **The rule:** trust nothing without a check, preferably one the AI did not design (sigrok's decoders, the sign-off tools, the board). Separate agents reviewed the claims.
 - Examples of AI mistakes and the checks that caught them appear in the table [Where the AI was wrong](#where-the-ai-was-wrong-and-what-caught-it).
 
-![Who did what: the owner decides, Claude writes, tests and proofs check, reviewer agents attack the claims, results are published with run IDs](figures/v5-who-did-what.svg)
+![Who did what: the owner decides and runs the hardware, Claude writes the RTL, firmware, tests and docs, GPT wrote RTL and timing fixes, proof work, write-up text and blind-round hand-ins, tests and proofs check both, reviewer agents attack the claims, results are published with run IDs](figures/v5-who-did-what.svg)
 
 The competition allows AI tools if the write-up says how they were used.
 This page is that account. In short: AI wrote everything, a person

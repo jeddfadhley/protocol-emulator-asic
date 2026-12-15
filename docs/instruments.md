@@ -159,7 +159,7 @@ error can be changed with sliders (checked against this Python by
 is one sample wide, 217 clocks into the bit, where its source says it
 samples. 8,253 cells, none differ.*
 
-![Three WS2812-style LED maps: high time of a 0 bit across, high time of a 1 bit down. Each has a blue rectangle where every bit is read right, a black threshold line and an orange band one oscillator tick wide. Labels give the inferred threshold, oscillator period, sample tick and reset time for each LED.](figures/xray-ws2812-variants.png)
+![Three WS2812-style LED maps: high time of a 0 bit across, high time of a 1 bit down. Each has a blue rectangle where every bit is read right and a black threshold line. The first two LEDs also have an orange band one oscillator tick wide, and their labels give the inferred threshold, oscillator period, sample tick and reset time. The third LED's label gives its threshold and reset time and says no oscillator slower than one 20 ns Chronium clock was seen.](figures/xray-ws2812-variants.png)
 
 *Figure 4. Three simulated LEDs with invented parameters (named after the
 designs they resemble, not measured parts). Chronium reads what LED 1 forwards
@@ -395,16 +395,18 @@ runs on the chip as engine firmware on the shared multiply-accumulate
 unit, bit-exact with its reference on all 80 test vectors. Round 3
 (`sw/pemu/nn/ROUND3.md`, gates declared beforehand) was right 98.3% of the
 time when it answered, on 71% of 162 fresh real wires, but failed its
-simulated-accuracy gate (89.7% against 95%). The shipped network is round
-6's `r6_ft`; on round 7's set of messy real wires (SEL7,
-`sw/pemu/nn/ROUND7.md`) it is right 98.5% of the time when it answers but
-answers for only 44.4% of wires, or 98.7% / 51.2% with the vote rule v5
-ships. SEL7 was used to choose that rule, so these figures are optimistic.
-The final locked test on unseen captures has not been run yet.
+simulated-accuracy gate (89.7% against 95%). The first shipped network,
+round 6's `r6_ft`, failed its sealed test on unseen captures (12 Dec,
+`sw/pemu/nn/ROUND8-FRESH4.md`). Round 9 (`sw/pemu/nn/ROUND9.md`, rule
+pushed before training) replaced it with network N1 and a vote that also
+accepts a single clean window. Cross-validated on 1,366 real wires, N1 is
+right 97% of the time when it answers, names 28% of wires right and
+refuses 92% of junk wires. No sealed test is left, so these figures are
+optimistic: expect a fresh test to come in lower.
 
-![How the chip recognises a wire: run-length window of up to 128 runs, 83 features, an integer network with 83 inputs, 16 hidden and 7 outputs, then a vote over several windows; the answer is a class or not sure. About 98 percent right when it answers; answers 44.4 percent of messy real wires, 51.2 percent with the vote.](figures/v5-recogniser.svg)
+![How the chip recognises a wire: a window of up to 128 runs, 83 features, an integer network with 83 inputs, 16 hidden and 7 outputs, then a vote over up to 5 windows; the answer is a class or not sure. Cross-validated on 1,366 real wires: 97 percent of its answers right, 28 percent of wires named right, 92 percent of junk wires refused. The first version's sealed test: 6 right of 11 answers.](figures/v5-recogniser.svg)
 
-*How the chip recognises a wire, with the honest numbers. The network has 83 inputs, 16 hidden and 7 outputs; the vote answers when two or more of up to 5 windows agree and none names another class. The numbers were measured on a selection set of real wires, which helped choose the network.* *The sealed test came later (12 Dec, [rule published first](https://github.com/jeddfadhley/protocol-emulator-asic/blob/7fc05bb4/sw/pemu/nn/ROUND8-FRESH4.md)): on 69 unseen real wires the chip answered 11 and got 6 right, and failed the declared targets. [Every wire](../sw/pemu/nn/round8_fresh4_result.json)*
+*How the chip recognises a wire. The network has 83 inputs, 16 hidden and 7 outputs; the vote answers when every answering window of up to 5 names the same class and either two or more windows answer, or exactly one answers and none says not sure. The numbers are grouped 5-fold cross-validation ([result](../sw/pemu/nn/round9_result.json)) on data earlier rounds partly looked at.* *The first version, `r6_ft`, had a sealed test (12 Dec, [rule published first](https://github.com/jeddfadhley/protocol-emulator-asic/blob/7fc05bb4/sw/pemu/nn/ROUND8-FRESH4.md)): on 69 unseen real wires it answered 11 and got 6 right, and failed the declared targets. [Every wire](../sw/pemu/nn/round8_fresh4_result.json)*
 
 ![The recogniser as three programs, one per engine, using 477, 494 and 464 of 512 instruction words, sharing one multiply-accumulate unit.](figures/v5-recogniser-split.svg)
 

@@ -232,46 +232,46 @@ ROUNDS = {
     "D2": "dsi em4305 flexray ir_rc6 ir_sirc maple_bus sle44xx t55xx tdm_audio xy2-100".split(),
     "SW": "ac97 avr_pdi caliper dcf77 em4100 lpc miller ook sae_j1850_vpw sdq spdif stepper_motor tlc5620 parallel "
           "ieee488 mcs48 counter guess_bitrate numbers_and_state pwm signature timing".split(),
-    "RAW": "cjtag jitter pjdl qi st7735".split(),
-    "NONE": "swim ir_rc5 ir_irmp".split(),
+    "R4": "cjtag jitter pjdl qi st7735 swim ir_rc5".split(),
+    "FU": ["ir_irmp"],
 }
 
 
 def coverage():
+    """wu-coverage-68.svg: one square per sigrok logic decoder, labelled with the round that passed it blind.
+    docs/site/results.py reads the names and round labels back from this file. Counts: sitenums blind-total (strict
+    headline, HEADLINE_MODE), stranger/ROUND3-RESULTS.md (draws 1-2, sweep, round 3: 60) and ROUND4-RESULTS.md
+    (7 counted; ir_irmp passed in the follow-up run after a harness fix, not counted)."""
     assert sum(len(v) for v in ROUNDS.values()) == 68 and len(set(sum(ROUNDS.values(), []))) == 68
-    s = Svg(520, "60 of sigrok's 68 logic decoders passed blind",
-            "A grid of 68 squares, one per sigrok decoder that reads logic signals. 60 are filled: each was "
+    counted = 68 - len(ROUNDS["FU"])
+    assert N["blind-total"] == N["blind-counted"] == f"{counted} of 68", "the figure draws the strict headline"
+    head = f"{counted} of sigrok's 68 logic decoders passed blind"
+    s = Svg(520, head,
+            f"A grid of 68 squares, one per sigrok decoder that reads logic signals. {counted} are filled: each was "
             "written from the manual by a fresh AI agent and passed sigrok's decoder under the strict rules "
-            "(9 in draw 1, 10 in draw 2, 22 in the catalogue sweep, 19 in round 3). 5 are outlined: they passed, "
-            "but the agent broke the access rules, so they count only in the raw total of 65 (cjtag, jitter, pjdl, "
-            "qi, st7735). 3 are grey: swim and ir_rc5 failed and ir_irmp has not been attempted. These 8 are "
-            "round 4.")
-    s.title(16, 30, "60 of sigrok's 68 logic decoders passed blind")
+            f"({len(ROUNDS['D1'])} in draw 1, {len(ROUNDS['D2'])} in draw 2, {len(ROUNDS['SW'])} in the catalogue sweep, "
+            f"{len(ROUNDS['R3'])} in round 3, {len(ROUNDS['R4'])} in round 4). 1 is outlined: ir_irmp was not judged by "
+            "sigrok-cli in round 4 because of a harness fault, and passed with host help in a follow-up judged after "
+            "the fix, not counted in round 4.")
+    s.title(16, 30, head)
     cols, cw, ch, gx, gy = 7, 106, 34, 4, 4
     x0, y0 = 16 + (768 - (cols * cw + (cols - 1) * gx)) / 2, 52
-    order = [(n, k) for k in ("D1", "D2", "SW", "R3", "RAW", "NONE") for n in ROUNDS[k]]
-    tag = {"D1": "draw 1", "D2": "draw 2", "SW": "sweep", "R3": "round 3"}
+    order = [(n, k) for k in ("D1", "D2", "SW", "R3", "R4", "FU") for n in ROUNDS[k]]
+    tag = {"D1": "draw 1", "D2": "draw 2", "SW": "sweep", "R3": "round 3", "R4": "round 4", "FU": "follow-up"}
     for i, (name, k) in enumerate(order):
         x, y = x0 + (i % cols) * (cw + gx), y0 + (i // cols) * (ch + gy)
-        if k in tag:
-            rect(s, x, y, cw, ch, C["BB"], C["B"], 1.2, rx=3)
-            cls = "t"
-        elif k == "RAW":
-            rect(s, x, y, cw, ch, C["P"], C["B"], 1.5, "4 3", 3)
-            cls = "t"
+        if k == "FU":
+            rect(s, x, y, cw, ch, C["BB"], C["B"], 1.5, "4 3", 3)
         else:
-            rect(s, x, y, cw, ch, C["G"], C["R"], 1.2, rx=3)
-            cls = "m"
-        s.text(x + cw / 2, y + 16, name, 12 if len(name) <= 14 else 10.5, cls, "middle")
-        s.text(x + cw / 2, y + 29, tag.get(k, "raw only" if k == "RAW" else "not yet"), 10, "m", "middle")
+            rect(s, x, y, cw, ch, C["BB"], C["B"], 1.2, rx=3)
+        s.text(x + cw / 2, y + 16, name, 12 if len(name) <= 14 else 10.5, "t", "middle")
+        s.text(x + cw / 2, y + 29, tag[k], 10, "m", "middle")
     ly = y0 + 10 * (ch + gy) + 26
     rect(s, 40, ly - 13, 18, 16, C["BB"], C["B"], 1.2, rx=2)
-    s.text(66, ly, "60 strict passes", 14)
-    rect(s, 240, ly - 13, 18, 16, C["P"], C["B"], 1.5, "4 3", 2)
-    s.text(266, ly, "5 passed with a rule breach (raw 65)", 14)
-    rect(s, 560, ly - 13, 18, 16, C["G"], C["R"], 1.2, rx=2)
-    s.text(586, ly, "3 with no blind pass", 14)
-    s.text(40, ly + 26, "Round 4, pre-registered, gives the last 8 (outlined and grey) to fresh agents.", 13, "m")
+    s.text(66, ly, f"{counted} counted passes", 14)
+    rect(s, 300, ly - 13, 18, 16, C["BB"], C["B"], 1.5, "4 3", 2)
+    s.text(326, ly, "1 follow-up pass, host help (ir_irmp)", 14)
+    s.text(40, ly + 26, "ir_irmp passed in a follow-up judged after a harness fix, not counted in Round 4.", 13, "m")
     s.save("wu-coverage-68.svg")
 
 

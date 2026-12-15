@@ -186,11 +186,13 @@ def html_cell(md):
 
 # One line per protocol for the write-up's tiles (site cards and the SVG): each says what nine-protocols.md says.
 # A row whose result of record is a FAIL says so first, then the rerun that passed (the declarations' record rule).
-SHORT = {"UART": "Receive passed after 3 host-link faults", "SPI": "Controller FAIL, then GO on rerun 2",
+# One line per tile in figures/wu-nine-real.svg (about 39 characters fit). Each says what docs/lab-2026-12-14.md records;
+# the squares under it carry the 14 Dec runs, harness faults included.
+SHORT = {"UART": "TX 3 rates; RX 2 rates, FAIL at 1.56 MBd", "SPI": "Controller FAIL, then passed on rerun 2",
          "I²C": "Both devices answered (10 Dec)", "USB": "Typed into a Mac (10 Dec)",
          "Ethernet": "lwIP answered 10 of 10 pings (10 Dec)", "JTAG": "Passed once scans were split",
-         "SWD": "Port IDs and a boot ROM word, first run", "PS/2": "FAIL (typo, ACK glitch), GO on rerun 2",
-         "CAN": "TX FAIL, GO on rerun 3; RX third sender"}
+         "SWD": "Port IDs and a boot ROM word, first run", "PS/2": "FAIL (typo, LED errors), rerun 2 passed",
+         "CAN": "TX FAIL, then passed; RX Teensy, C2000"}
 
 # Why the passing rerun was allowed, for each row whose result of record is a FAIL. Each cause is in that run's LOG.md
 # line (checked at build time by the words in the second field).

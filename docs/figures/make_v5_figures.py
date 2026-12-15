@@ -169,17 +169,26 @@ def block_v5_phone():
 
 # ---------------------------------------------------------- 2. recogniser
 def recogniser():
-    # numbers: sw/pemu/nn/ROUND6.md (83-16-7), ROUND7.md (L1 vote .444 -> .512,
-    # right when answering ~98%), VARLEN.md (window up to 128 runs)
+    # shape and window: sw/pemu/nn/recogniser.json (83-16-7, 128 runs, K = 5); numbers: round 9 (sw/pemu/nn/ROUND9.md,
+    # round9_result.json: N1 under vote V9, the shipped network, grouped 5-fold cross-validation), the same source as
+    # wu-neural-net.svg. The first version's (r6_ft) sealed test: round8_fresh4_result.json.
+    nn = os.path.join(HERE, "..", "..", "sw", "pemu", "nn")
+    rec = json.load(open(os.path.join(nn, "recogniser.json")))
+    r9 = json.load(open(os.path.join(nn, "round9_result.json")))["candidates"]["N1"]["V9"]["la"]
+    ch = json.load(open(os.path.join(nn, "round8_fresh4_result.json")))["chip"]
+    shape = f"{len(rec['W1'][0])} · {len(rec['W1'])} · {len(rec['W2'])}"
+    awa, overall, neg = (round(100 * r9[k]) for k in ("awa", "overall", "neg"))
+    K = rec["params"]["K"]
     s = Svg(410, "How the chip recognises a wire",
-            "Five steps, left to right: an unknown wire; a window of up to 128 run lengths; 83 features; "
-            "a tiny integer network with 83 inputs, 16 hidden and 7 outputs; a vote over up to 5 windows. "
-            "The answer is a class or not sure. About 98 percent right when it answers; it answers 44.4 percent "
-            "of messy real wires, 51.2 percent with the vote. Measured on a selection set; the final locked "
-            "test has not been run yet.")
+            f"Five steps, left to right: an unknown wire; a window of up to {rec['window_runs']} run lengths; "
+            f"{len(rec['W1'][0])} features; a tiny integer network with {len(rec['W1'][0])} inputs, {len(rec['W1'])} hidden "
+            f"and {len(rec['W2'])} outputs; a vote over up to {K} windows. The answer is a class or not sure. "
+            f"Cross-validated on {r9['n']:,} real wires: {awa} percent of its answers right, {overall} percent of wires "
+            f"named right, {neg} percent of junk wires refused. No sealed test is left for this network; the first "
+            f"version's sealed test (12 Dec) got {ch['correct']} right of {ch['answered']} answers on 69 unseen wires.")
     s.title(16, 30, "How the chip recognises a wire", size=18)
-    steps = (("Wire", ("unknown",)), ("Window", ("≤ 128 runs",)), ("Features", ("83 numbers",)),
-             ("Network", ("83 · 16 · 7",)), ("Vote", ("up to 5", "windows")))
+    steps = (("Wire", ("unknown",)), ("Window", (f"≤ {rec['window_runs']} runs",)),
+             ("Features", (f"{len(rec['W1'][0])} numbers",)), ("Network", (shape,)), ("Vote", (f"up to {K}", "windows")))
     for i, (h, sub) in enumerate(steps):
         x = 16 + i * 156
         s.box(x, 52, 128, 92); s.label(x, 52, 128, 92, h, sub)
@@ -187,14 +196,15 @@ def recogniser():
             s.arrow(x - 28, 98, x, 98)
     s.arrow(720, 144, 720, 172)
     s.box(436, 172, 352, 46, "b"); s.label(436, 172, 352, 46, "Answer: a class, or “not sure”", (), "bt")
-    tiles = (("about 98%", "right when it answers"), ("44.4%", "of messy wires answered"),
-             ("51.2%", "answered with the vote"))
+    tiles = ((f"{awa}%", "of its answers right"), (f"{overall}%", "of real wires named right"),
+             (f"{neg}%", "of junk wires refused"))
     for i, (big, lab) in enumerate(tiles):
         x = 16 + i * 260
         s.box(x, 250, 248, 96, "g")
         s.text(x + 124, 292, big, 30, "bt", "middle", True)
         s.text(x + 124, 324, lab, 14, "t", "middle")
-    s.text(16, 384, "Measured on a selection set. Sealed test (12 Dec): 6 right of 11 answers on 69 unseen wires.", 14, "m")
+    s.text(16, 384, f"Cross-validated on {r9['n']:,} real wires; no sealed test left. First version's sealed test: "
+           f"{ch['correct']} right of {ch['answered']}.", 14, "m")
     s.save("v5-recogniser.svg")
 
 
@@ -557,12 +567,21 @@ def glance_flows():
                 s.arrow(x + 142, 89, x + 155, 89)
             x += 157
     # docs/ai-usage.md "Who did what"
-    s = Svg(150, "Who did what", "The owner decides; Claude writes the code, proofs and documents; tests and "
-            "proofs check it; separate reviewer agents attack the claims; results are published with run IDs.")
+    s = Svg(236, "Who did what", "The owner decides and runs the hardware; Claude writes the code, tests, proofs and "
+            "documents; GPT wrote RTL and timing fixes, part of the proof work, much of the write-up text and the "
+            "cross-vendor blind-round hand-ins; tests, proofs and outside judges check it; separate reviewer agents attack "
+            "the claims; results are published with run IDs.")
     s.title(16, 30, "Who did what")
     chain(s, (("Owner", ("decides, runs", "the hardware")), ("Claude", ("writes RTL, firmware,", "tests, docs")),
               ("Checks", ("tests, proofs,", "outside judges")), ("Reviewer agents", ("attack the", "claims")),
               ("Published", ("with CI", "run IDs"))))
+    # docs/ai-usage.md "At a glance": GPT's share, checked by the same tests and proofs
+    s.box(173, 146, 140, 80, "f", 6)
+    s.pix(243, 166, "GPT", 14, "t", "middle")
+    for k, l in enumerate(("RTL, timing fixes,", "proofs, write-up,", "blind hand-ins")):
+        s.text(243, 184 + k * 18, l, 14, "t", "middle")
+    s.line(86, 126, 86, 186); s.arrow(86, 186, 171, 186)
+    s.line(315, 186, 400, 186); s.arrow(400, 186, 400, 128)
     s.save("v5-who-did-what.svg")
     # docs/fpga.md sections 4-6
     s = Svg(150, "Run Chronium on an FPGA in three steps", "Get the bitstream from CI, load it onto the board, "
