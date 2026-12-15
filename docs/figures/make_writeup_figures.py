@@ -291,35 +291,51 @@ def coverage_round5():
             f"A grid of {total} squares, one per sigrok decoder that reads logic signals, in alphabetical order. "
             f"{passed} are filled: a fresh AI agent wrote each transmitter without examples or decoder code, and it passed "
             "every judge, the RTL included, with no host help. "
-            f"{len(model_only)} have a dashed pink outline: {' and '.join(model_only)} passed on the model and in sigrok-cli "
+            f"{len(model_only)} have a thick orange outline and an orange cross: {' and '.join(model_only)} passed on the model and in sigrok-cli "
             "but failed on the RTL, whose bench did not apply the reset strap the model bench applied. "
-            f"{len(helped)} has a dashed lavender outline: {' and '.join(helped)} passed every judge with host help, so it "
+            f"{len(helped)} has a thick cyan outline and a cyan plus: {' and '.join(helped)} passed every judge with host help, so it "
             "is not counted.")
     s.title(16, 30, head)
+    # Owner, 15 Dec: the three states must read apart at a glance, colour-blind readers included. Pass: quiet lavender
+    # tile. The two exceptions: a tinted fill, a thick solid outline in a hue far from lavender (orange, cyan) and a
+    # mark (cross, plus), so they differ in lightness, hue and shape, not by dashes alone.
+    ORANGE, ORANGE_BG, CYAN, CYAN_BG = C["T"], "#3D2812", "#5FE3F0", "#123438"
+    def tile(x, y, w, h, kind, rx=3):
+        if kind == "model":
+            rect(s, x, y, w, h, ORANGE_BG, ORANGE, 3, rx=rx)
+        elif kind == "help":
+            rect(s, x, y, w, h, CYAN_BG, CYAN, 3, rx=rx)
+        else:
+            rect(s, x, y, w, h, C["BB"], "#5A4E70", 1, rx=rx)
+    def mark(x, y, kind, r=4):
+        colour = ORANGE if kind == "model" else CYAN
+        if kind == "model":
+            s.o.append(f'<path d="M{x-r} {y-r}L{x+r} {y+r}M{x+r} {y-r}L{x-r} {y+r}" stroke="{colour}" stroke-width="2.2"/>')
+        else:
+            s.o.append(f'<path d="M{x-r} {y}H{x+r}M{x} {y-r}V{y+r}" stroke="{colour}" stroke-width="2.2"/>')
     cols, cw, ch, gx, gy = 7, 106, 34, 4, 4
     x0, y0 = 16 + (768 - (cols * cw + (cols - 1) * gx)) / 2, 52
     for i, (name, (_, _, grade)) in enumerate(rows):
         x, y = x0 + (i % cols) * (cw + gx), y0 + (i // cols) * (ch + gy)
-        if name in model_only:
-            rect(s, x, y, cw, ch, C["G"], C["N"], 1.5, "4 3", 3)
-            tag, cls = "model only", "nt"
-        elif name in helped:
-            rect(s, x, y, cw, ch, C["G"], C["B"], 1.5, "4 3", 3)
-            tag, cls = "host help", "bt"
-        else:
-            rect(s, x, y, cw, ch, C["BB"], C["B"], 1.2, rx=3)
-            tag, cls = "pass", "m"
+        kind = "model" if name in model_only else "help" if name in helped else "pass"
+        tile(x, y, cw, ch, kind)
+        if kind != "pass":
+            mark(x + cw - 9, y + 9, kind)
+        tag = {"model": "RTL fail", "help": "host help", "pass": "pass"}[kind]
         s.text(x + cw / 2, y + 16, name, 12 if len(name) <= 14 else 10.5, "t", "middle")
-        s.text(x + cw / 2, y + 29, tag, 10, cls, "middle")
+        if kind == "pass":
+            s.text(x + cw / 2, y + 29, tag, 10, "m", "middle")
+        else:
+            s.o.append(f'<text x="{x + cw / 2}" y="{y + 29}" font-size="10" text-anchor="middle" fill="{ORANGE if kind == "model" else CYAN}">{tag}</text>')
     ly = y0 + 10 * (ch + gy) + 26
-    rect(s, 40, ly - 13, 18, 16, C["BB"], C["B"], 1.2, rx=2)
-    s.text(66, ly, f"{passed} pass every judge", 14)
-    rect(s, 270, ly - 13, 18, 16, C["G"], C["N"], 1.5, "4 3", 2)
-    s.text(296, ly, f"{len(model_only)} pass on the model only", 14)
-    rect(s, 520, ly - 13, 18, 16, C["G"], C["B"], 1.5, "4 3", 2)
-    s.text(546, ly, f"{len(helped)} pass with host help", 14)
-    s.text(40, ly + 26, f"Model only: {' and '.join(model_only)} failed on the RTL, whose bench skipped the reset strap the model bench applied.", 13, "m")
-    s.text(40, ly + 46, f"Host help: {' and '.join(helped)} passed every judge but leaned on the host, so it is not counted.", 13, "m")
+    tile(40, ly - 13, 22, 18, "pass", 2)
+    s.text(70, ly, f"{passed} pass every judge", 14)
+    tile(262, ly - 13, 22, 18, "model", 2); mark(273, ly - 4, "model", 3.5)
+    s.text(292, ly, f"{len(model_only)} pass on the model, fail on the RTL", 14)
+    tile(560, ly - 13, 22, 18, "help", 2); mark(571, ly - 4, "help", 3.5)
+    s.text(590, ly, f"{len(helped)} needed host help", 14)
+    s.text(40, ly + 26, f"Orange: {' and '.join(model_only)} failed on the RTL because their test bench left one reset pin unset.", 13, "m")
+    s.text(40, ly + 46, f"Cyan: {' and '.join(helped)} passed every judge but leaned on the host, so it is not counted.", 13, "m")
     s.save("wu-round5-68.svg")
 
 
