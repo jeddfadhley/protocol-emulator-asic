@@ -1,0 +1,537 @@
+broken: 143 of 143 rejected
+damaged: 358 of 360 rejected
+wrong_msgs: 30 of 30 rejected
+
+f01b broken:crc_little_endian: both reject
+f01b broken:fast_clock: both reject
+f01b broken:fixed_fourth: both reject
+f01b broken:no_start: both reject
+f01b broken:short_gap: both reject
+f02a broken:crc_init0: both reject
+f02a broken:no_end: both reject
+f02a broken:pair_swap: both reject
+f02a broken:slow_7pct: both reject
+f02a broken:wide_pulses: both reject
+f02b broken:check_without_header: both reject
+f02b broken:digits_lsb_first: both reject
+f02b broken:fast_20pct: both reject
+f02b broken:header_n: both reject
+f02b broken:zero_based_positions: both reject
+f02b-claude damaged capture drop_pulse wire 0 run 215: fails
+f02b-claude damaged capture stretch wire 0 run 49 x1.4: fails
+f02b-claude damaged capture extra_pulse wire 0 in run 297: fails
+f02b-claude damaged capture truncate at 111488: fails
+f02b-claude damaged capture drop_pulse wire 0 run 59: fails
+f02b-claude damaged capture stretch wire 1 run 48 x0.6: fails
+f02b-claude damaged capture extra_pulse wire 1 in run 536: fails
+f02b-claude damaged capture truncate at 148954: fails
+f02b-claude damaged capture drop_pulse wire 1 run 614: fails
+f02b-claude damaged capture stretch wire 0 run 49 x0.6: fails
+f02b-claude damaged capture extra_pulse wire 1 in run 236: fails
+f02b-claude damaged capture truncate at 136654: fails
+f02b-claude capture vs another seed's messages: fails
+f02b-gpt damaged capture drop_pulse wire 0 run 22: fails
+f02b-gpt damaged capture stretch wire 1 run 425 x0.6: fails
+f02b-gpt damaged capture extra_pulse wire 1 in run 562: fails
+f02b-gpt damaged capture truncate at 103036: fails
+f02b-gpt damaged capture drop_pulse wire 0 run 236: fails
+f02b-gpt damaged capture stretch wire 0 run 69 x0.6: fails
+f02b-gpt damaged capture extra_pulse wire 1 in run 114: fails
+f02b-gpt damaged capture truncate at 118148: fails
+f02b-gpt damaged capture drop_pulse wire 1 run 74: fails
+f02b-gpt damaged capture stretch wire 0 run 262 x1.4: fails
+f02b-gpt damaged capture extra_pulse wire 0 in run 49: fails
+f02b-gpt damaged capture truncate at 121748: fails
+f02b-gpt capture vs another seed's messages: fails
+f03a broken:crc_init_ff: both reject
+f03a broken:pair_swapped: both reject
+f03a broken:short_gap: both reject
+f03a broken:short_start: both reject
+f03a broken:slow_clock_12pct: both reject
+f03b broken:check_weights_2i: both reject
+f03b broken:fast_clock_8pct: both reject
+f03b broken:fixed_high_fill: both reject
+f03b broken:lsb_first: both reject
+f03b broken:short_start: both reject
+f04a broken:clock_10pct_slow: both reject
+f04a broken:crc_init_ff: both reject
+f04a broken:no_stuff_run: both reject
+f04a broken:no_tail_pulse: both reject
+f04b broken:msb_first: both reject
+f04b broken:no_parking: both reject
+f04b broken:no_stuffing: both reject
+f04b broken:steps_20pct_fast: both reject
+f04b broken:xor_check: both reject
+f04b-claude damaged capture drop_pulse wire 1 run 73: fails
+f04b-claude damaged capture stretch wire 1 run 377 x0.6: fails
+f04b-claude damaged capture extra_pulse wire 0 in run 2: fails
+f04b-claude damaged capture truncate at 56450: fails
+f04b-claude damaged capture drop_pulse wire 0 run 467: fails
+f04b-claude damaged capture stretch wire 0 run 245 x0.6: fails
+f04b-claude damaged capture extra_pulse wire 1 in run 336: fails
+f04b-claude damaged capture truncate at 57850: fails
+f04b-claude damaged capture drop_pulse wire 1 run 231: fails
+f04b-claude damaged capture stretch wire 0 run 275 x0.6: fails
+f04b-claude damaged capture extra_pulse wire 1 in run 554: fails
+f04b-claude damaged capture truncate at 66600: fails
+f04b-claude capture vs another seed's messages: fails
+f04b-gpt damaged capture drop_pulse wire 0 run 15: fails
+f04b-gpt damaged capture stretch wire 1 run 69 x0.6: fails
+f04b-gpt damaged capture extra_pulse wire 1 in run 357: fails
+f04b-gpt damaged capture truncate at 48569: fails
+f04b-gpt damaged capture drop_pulse wire 0 run 38: fails
+f04b-gpt damaged capture stretch wire 0 run 297 x1.4: fails
+f04b-gpt damaged capture extra_pulse wire 0 in run 5: fails
+f04b-gpt damaged capture truncate at 24641: fails
+f04b-gpt damaged capture drop_pulse wire 1 run 68: fails
+f04b-gpt damaged capture stretch wire 1 run 67 x0.6: fails
+f04b-gpt damaged capture extra_pulse wire 0 in run 406: fails
+f04b-gpt damaged capture truncate at 47919: fails
+f04b-gpt capture vs another seed's messages: fails
+f05a broken:gap_too_short: both reject
+f05a broken:lsb_dibit_first: both reject
+f05a broken:no_closing_pulse: both reject
+f05a broken:rate_12pct_slow: both reject
+f05a broken:unweighted_check: both reject
+f05a-claude damaged capture drop_pulse wire 0 run 925: fails
+f05a-claude damaged capture stretch wire 0 run 702 x1.4: fails
+f05a-claude damaged capture extra_pulse wire 0 in run 922: fails
+f05a-claude damaged capture truncate at 53278: fails
+f05a-claude damaged capture drop_pulse wire 0 run 69: fails
+f05a-claude damaged capture stretch wire 0 run 1024 x1.4: fails
+f05a-claude damaged capture extra_pulse wire 0 in run 774: fails
+f05a-claude damaged capture truncate at 48878: fails
+f05a-claude damaged capture drop_pulse wire 0 run 448: fails
+f05a-claude damaged capture stretch wire 0 run 113 x0.6: fails
+f05a-claude damaged capture extra_pulse wire 0 in run 331: fails
+f05a-claude damaged capture truncate at 31698: fails
+f05a-claude capture vs another seed's messages: fails
+f05a-gpt damaged capture drop_pulse wire 0 run 930: fails
+f05a-gpt damaged capture stretch wire 0 run 98 x1.4: fails
+f05a-gpt damaged capture extra_pulse wire 0 in run 316: fails
+f05a-gpt damaged capture truncate at 30410: fails
+f05a-gpt damaged capture drop_pulse wire 0 run 811: fails
+f05a-gpt damaged capture stretch wire 0 run 1056 x1.4: fails
+f05a-gpt damaged capture extra_pulse wire 0 in run 198: fails
+f05a-gpt damaged capture truncate at 47430: fails
+f05a-gpt damaged capture drop_pulse wire 0 run 321: fails
+f05a-gpt damaged capture stretch wire 0 run 764 x1.4: fails
+f05a-gpt damaged capture extra_pulse wire 0 in run 834: fails
+f05a-gpt damaged capture truncate at 58046: fails
+f05a-gpt capture vs another seed's messages: fails
+f05b broken:bit_period_1240ns: both reject
+f05b broken:gap_too_short: both reject
+f05b broken:no_closing_bits: both reject
+f05b broken:single_poly_crc: both reject
+f05b broken:words_lsb_first: both reject
+f06a broken:check_unseeded: both reject
+f06a broken:data_no_setup: both reject
+f06a broken:no_end_marker: both reject
+f06a broken:short_symbol_gap: both reject
+f06a broken:swapped_symbol_fields: both reject
+f07a broken:crc_init_ff: both reject
+f07a broken:lsb_first: both reject
+f07a broken:no_homing: both reject
+f07a broken:skewed_both: both reject
+f07a broken:too_fast: both reject
+f07a-claude damaged capture drop_pulse wire 1 run 189: fails
+f07a-claude damaged capture stretch wire 1 run 82 x0.6: fails
+f07a-claude damaged capture extra_pulse wire 1 in run 224: fails
+f07a-claude damaged capture truncate at 19833: fails
+f07a-claude damaged capture drop_pulse wire 0 run 71: fails
+f07a-claude damaged capture stretch wire 0 run 281 x0.6: fails
+f07a-claude damaged capture extra_pulse wire 1 in run 224: fails
+f07a-claude damaged capture truncate at 22005: fails
+f07a-claude damaged capture drop_pulse wire 0 run 40: fails
+f07a-claude damaged capture stretch wire 1 run 26 x0.6: fails
+f07a-claude damaged capture extra_pulse wire 1 in run 218: fails
+f07a-claude damaged capture truncate at 13461: fails
+f07a-claude capture vs another seed's messages: fails
+f07a-gpt damaged capture drop_pulse wire 0 run 222: fails
+f07a-gpt damaged capture stretch wire 1 run 88 x0.6: fails
+f07a-gpt damaged capture extra_pulse wire 1 in run 266: fails
+f07a-gpt damaged capture truncate at 29830: fails
+f07a-gpt damaged capture drop_pulse wire 0 run 56: fails
+f07a-gpt damaged capture stretch wire 1 run 212 x0.6: fails
+f07a-gpt damaged capture extra_pulse wire 1 in run 87: fails
+f07a-gpt damaged capture truncate at 29080: fails
+f07a-gpt damaged capture drop_pulse wire 1 run 186: fails
+f07a-gpt damaged capture stretch wire 1 run 257 x0.6: fails
+f07a-gpt damaged capture extra_pulse wire 1 in run 9: fails
+f07a-gpt damaged capture truncate at 29905: fails
+f07a-gpt capture vs another seed's messages: fails
+f07b broken:crc_without_tag: both reject
+f07b broken:one_end_burst: both reject
+f07b broken:starts_on_b: both reject
+f07b broken:too_fast: both reject
+f08a broken:check_no_plus1: both reject
+f08a broken:late_closing: both reject
+f08a broken:period_too_short: both reject
+f08a broken:slow_parity_wire: both reject
+f08b broken:check_seed_zero: both reject
+f08b broken:long_pulse_60: both reject
+f08b broken:low_nibble_first: both reject
+f08b broken:setup_too_short: both reject
+f08b-claude damaged capture drop_pulse wire 0 run 544: fails
+f08b-claude damaged capture stretch wire 0 run 267 x0.6: fails
+f08b-claude damaged capture extra_pulse wire 3 in run 142: fails
+f08b-claude damaged capture truncate at 13727: fails
+f08b-claude damaged capture drop_pulse wire 3 run 108: fails
+f08b-claude damaged capture stretch wire 3 run 6 x1.4: fails
+f08b-claude damaged capture extra_pulse wire 0 in run 512: fails
+f08b-claude damaged capture truncate at 16017: fails
+f08b-claude damaged capture drop_pulse wire 1 run 47: fails
+f08b-claude damaged capture stretch wire 3 run 6 x0.6: fails
+f08b-claude damaged capture extra_pulse wire 3 in run 111: fails
+f08b-claude damaged capture truncate at 28107: fails
+f08b-claude capture vs another seed's messages: fails
+f08b-gpt damaged capture drop_pulse wire 3 run 100: fails
+f08b-gpt damaged capture stretch wire 3 run 42 x0.6: fails
+f08b-gpt damaged capture extra_pulse wire 0 in run 344: fails
+f08b-gpt damaged capture truncate at 15170: fails
+f08b-gpt damaged capture drop_pulse wire 1 run 114: fails
+f08b-gpt damaged capture stretch wire 3 run 80 x1.4: fails
+f08b-gpt damaged capture extra_pulse wire 3 in run 18: fails
+f08b-gpt damaged capture truncate at 21790: fails
+f08b-gpt damaged capture drop_pulse wire 2 run 40: fails
+f08b-gpt damaged capture stretch wire 2 run 30 x0.6: fails
+f08b-gpt damaged capture extra_pulse wire 1 in run 36: STILL PASSES
+f08b-gpt damaged capture truncate at 17310: fails
+f08b-gpt capture vs another seed's messages: fails
+f09a broken:check_without_pad: both reject
+f09a broken:pad_front: both reject
+f09a broken:short_gap: both reject
+f09a broken:slow_clock: both reject
+f09a-claude damaged capture drop_pulse wire 0 run 312: fails
+f09a-claude damaged capture stretch wire 0 run 54 x1.4: STILL PASSES
+f09a-claude damaged capture extra_pulse wire 0 in run 164: fails
+f09a-claude damaged capture truncate at 11303: fails
+f09a-claude damaged capture drop_pulse wire 0 run 55: fails
+f09a-claude damaged capture stretch wire 0 run 154 x1.4: fails
+f09a-claude damaged capture extra_pulse wire 0 in run 142: fails
+f09a-claude damaged capture truncate at 28768: fails
+f09a-claude damaged capture drop_pulse wire 0 run 206: fails
+f09a-claude damaged capture stretch wire 0 run 220 x1.4: fails
+f09a-claude damaged capture extra_pulse wire 0 in run 164: fails
+f09a-claude damaged capture truncate at 18232: fails
+f09a-claude capture vs another seed's messages: fails
+f09a-gpt damaged capture drop_pulse wire 0 run 308: fails
+f09a-gpt damaged capture stretch wire 0 run 209 x1.4: fails
+f09a-gpt damaged capture extra_pulse wire 0 in run 164: fails
+f09a-gpt damaged capture truncate at 21034: fails
+f09a-gpt damaged capture drop_pulse wire 0 run 109: fails
+f09a-gpt damaged capture stretch wire 0 run 192 x1.4: fails
+f09a-gpt damaged capture extra_pulse wire 0 in run 164: fails
+f09a-gpt damaged capture truncate at 27795: fails
+f09a-gpt damaged capture drop_pulse wire 0 run 63: fails
+f09a-gpt damaged capture stretch wire 0 run 102 x0.6: fails
+f09a-gpt damaged capture extra_pulse wire 0 in run 164: fails
+f09a-gpt damaged capture truncate at 23934: fails
+f09a-gpt capture vs another seed's messages: fails
+f09b broken:crc_init_zero: both reject
+f09b broken:lsb_first: both reject
+f09b broken:no_end_mark: both reject
+f09b broken:short_start: both reject
+f09b-claude damaged capture drop_pulse wire 0 run 844: fails
+f09b-claude damaged capture stretch wire 0 run 769 x1.4: fails
+f09b-claude damaged capture extra_pulse wire 0 in run 1048: fails
+f09b-claude damaged capture truncate at 21085: fails
+f09b-claude damaged capture drop_pulse wire 0 run 543: fails
+f09b-claude damaged capture stretch wire 0 run 176 x0.6: fails
+f09b-claude damaged capture extra_pulse wire 0 in run 429: fails
+f09b-claude damaged capture truncate at 38971: fails
+f09b-claude damaged capture drop_pulse wire 0 run 72: fails
+f09b-claude damaged capture stretch wire 0 run 36 x0.6: fails
+f09b-claude damaged capture extra_pulse wire 0 in run 837: fails
+f09b-claude damaged capture truncate at 48335: fails
+f09b-claude capture vs another seed's messages: fails
+f09b-gpt damaged capture drop_pulse wire 0 run 244: fails
+f09b-gpt damaged capture stretch wire 0 run 1009 x0.6: fails
+f09b-gpt damaged capture extra_pulse wire 0 in run 267: fails
+f09b-gpt damaged capture truncate at 49089: fails
+f09b-gpt damaged capture drop_pulse wire 0 run 302: fails
+f09b-gpt damaged capture stretch wire 0 run 875 x1.4: fails
+f09b-gpt damaged capture extra_pulse wire 0 in run 546: fails
+f09b-gpt damaged capture truncate at 34036: fails
+f09b-gpt damaged capture drop_pulse wire 0 run 231: fails
+f09b-gpt damaged capture stretch wire 0 run 525 x0.6: fails
+f09b-gpt damaged capture extra_pulse wire 0 in run 742: fails
+f09b-gpt damaged capture truncate at 36156: fails
+f09b-gpt capture vs another seed's messages: fails
+f10b broken:check_no_offset: both reject
+f10b broken:low_nibble_first: both reject
+f10b broken:no_group_gap: both reject
+f10b broken:reversed_order: both reject
+f10b-claude damaged capture drop_pulse wire 0 run 214: fails
+f10b-claude damaged capture stretch wire 2 run 184 x0.6: fails
+f10b-claude damaged capture extra_pulse wire 2 in run 234: fails
+f10b-claude damaged capture truncate at 33044: fails
+f10b-claude damaged capture drop_pulse wire 2 run 127: fails
+f10b-claude damaged capture stretch wire 0 run 18 x1.4: fails
+f10b-claude damaged capture extra_pulse wire 2 in run 9: fails
+f10b-claude damaged capture truncate at 47404: fails
+f10b-claude damaged capture drop_pulse wire 1 run 225: fails
+f10b-claude damaged capture stretch wire 1 run 249 x0.6: fails
+f10b-claude damaged capture extra_pulse wire 2 in run 45: fails
+f10b-claude damaged capture truncate at 27124: fails
+f10b-claude capture vs another seed's messages: fails
+f10b-gpt damaged capture drop_pulse wire 1 run 48: fails
+f10b-gpt damaged capture stretch wire 2 run 277 x1.4: fails
+f10b-gpt damaged capture extra_pulse wire 1 in run 129: fails
+f10b-gpt damaged capture truncate at 43616: fails
+f10b-gpt damaged capture drop_pulse wire 1 run 118: fails
+f10b-gpt damaged capture stretch wire 0 run 164 x1.4: fails
+f10b-gpt damaged capture extra_pulse wire 1 in run 126: fails
+f10b-gpt damaged capture truncate at 46556: fails
+f10b-gpt damaged capture drop_pulse wire 3 run 201: fails
+f10b-gpt damaged capture stretch wire 0 run 174 x1.4: fails
+f10b-gpt damaged capture extra_pulse wire 3 in run 166: fails
+f10b-gpt damaged capture truncate at 48456: fails
+f10b-gpt capture vs another seed's messages: fails
+f11a broken:crc_without_length: both reject
+f11a broken:digit_offset: both reject
+f11a broken:flat_training: both reject
+f11a broken:short_end_pulse: both reject
+f11a broken:short_gap: both reject
+f11a broken:too_fast: both reject
+f11b broken:cell_5_units: both reject
+f11b broken:crc_init_zero: both reject
+f11b broken:lag_from_zero: both reject
+f11b broken:lead_inverted: both reject
+f11b broken:short_gap: both reject
+f11b broken:wires_swapped: both reject
+f11b-claude damaged capture drop_pulse wire 0 run 184: fails
+f11b-claude damaged capture stretch wire 0 run 148 x1.4: fails
+f11b-claude damaged capture extra_pulse wire 1 in run 152: fails
+f11b-claude damaged capture truncate at 82059: fails
+f11b-claude damaged capture drop_pulse wire 1 run 73: fails
+f11b-claude damaged capture stretch wire 0 run 183 x1.4: fails
+f11b-claude damaged capture extra_pulse wire 0 in run 110: fails
+f11b-claude damaged capture truncate at 54152: fails
+f11b-claude damaged capture drop_pulse wire 1 run 117: fails
+f11b-claude damaged capture stretch wire 1 run 3 x1.4: fails
+f11b-claude damaged capture extra_pulse wire 1 in run 141: fails
+f11b-claude damaged capture truncate at 85059: fails
+f11b-claude capture vs another seed's messages: fails
+f11b-gpt damaged capture drop_pulse wire 1 run 81: fails
+f11b-gpt damaged capture stretch wire 1 run 241 x0.6: fails
+f11b-gpt damaged capture extra_pulse wire 1 in run 111: fails
+f11b-gpt damaged capture truncate at 45632: fails
+f11b-gpt damaged capture drop_pulse wire 1 run 215: fails
+f11b-gpt damaged capture stretch wire 1 run 164 x1.4: fails
+f11b-gpt damaged capture extra_pulse wire 0 in run 178: fails
+f11b-gpt damaged capture truncate at 59722: fails
+f11b-gpt damaged capture drop_pulse wire 1 run 164: fails
+f11b-gpt damaged capture stretch wire 1 run 211 x1.4: fails
+f11b-gpt damaged capture extra_pulse wire 0 in run 63: fails
+f11b-gpt damaged capture truncate at 123592: fails
+f11b-gpt capture vs another seed's messages: fails
+f12a broken:check_without_count: both reject
+f12a broken:lsb_first: both reject
+f12a broken:no_close: both reject
+f12a broken:short_gap: both reject
+f12a broken:short_sync: both reject
+f12a-claude damaged capture drop_pulse wire 0 run 57: fails
+f12a-claude damaged capture stretch wire 0 run 197 x0.6: fails
+f12a-claude damaged capture extra_pulse wire 0 in run 96: fails
+f12a-claude damaged capture truncate at 15774: fails
+f12a-claude damaged capture drop_pulse wire 0 run 113: fails
+f12a-claude damaged capture stretch wire 0 run 174 x1.4: fails
+f12a-claude damaged capture extra_pulse wire 0 in run 272: fails
+f12a-claude damaged capture truncate at 28849: fails
+f12a-claude damaged capture drop_pulse wire 0 run 63: fails
+f12a-claude damaged capture stretch wire 0 run 65 x0.6: fails
+f12a-claude damaged capture extra_pulse wire 0 in run 288: fails
+f12a-claude damaged capture truncate at 16874: fails
+f12a-claude capture vs another seed's messages: fails
+f12a-gpt damaged capture drop_pulse wire 0 run 273: fails
+f12a-gpt damaged capture stretch wire 0 run 195 x1.4: fails
+f12a-gpt damaged capture extra_pulse wire 0 in run 232: fails
+f12a-gpt damaged capture truncate at 28843: fails
+f12a-gpt damaged capture drop_pulse wire 0 run 208: fails
+f12a-gpt damaged capture stretch wire 0 run 138 x0.6: fails
+f12a-gpt damaged capture extra_pulse wire 0 in run 273: fails
+f12a-gpt damaged capture truncate at 12466: fails
+f12a-gpt damaged capture drop_pulse wire 0 run 342: fails
+f12a-gpt damaged capture stretch wire 0 run 37 x0.6: fails
+f12a-gpt damaged capture extra_pulse wire 0 in run 287: fails
+f12a-gpt damaged capture truncate at 16961: fails
+f12a-gpt capture vs another seed's messages: fails
+f12b broken:even_parity: both reject
+f12b broken:lsb_first: both reject
+f12b broken:no_hold: both reject
+f12b broken:short_sync: both reject
+f12b broken:sync_dat_low: both reject
+f12b-claude damaged capture drop_pulse wire 1 run 21: fails
+f12b-claude damaged capture stretch wire 0 run 476 x0.6: fails
+f12b-claude damaged capture extra_pulse wire 1 in run 40: fails
+f12b-claude damaged capture truncate at 37099: fails
+f12b-claude damaged capture drop_pulse wire 0 run 956: fails
+f12b-claude damaged capture stretch wire 0 run 94 x0.6: fails
+f12b-claude damaged capture extra_pulse wire 1 in run 195: fails
+f12b-claude damaged capture truncate at 42149: fails
+f12b-claude damaged capture drop_pulse wire 0 run 387: fails
+f12b-claude damaged capture stretch wire 0 run 43 x1.4: fails
+f12b-claude damaged capture extra_pulse wire 1 in run 124: fails
+f12b-claude damaged capture truncate at 47634: fails
+f12b-claude capture vs another seed's messages: fails
+f12b-gpt damaged capture drop_pulse wire 0 run 324: fails
+f12b-gpt damaged capture stretch wire 0 run 456 x0.6: fails
+f12b-gpt damaged capture extra_pulse wire 0 in run 714: fails
+f12b-gpt damaged capture truncate at 27602: fails
+f12b-gpt damaged capture drop_pulse wire 1 run 187: fails
+f12b-gpt damaged capture stretch wire 1 run 155 x0.6: fails
+f12b-gpt damaged capture extra_pulse wire 1 in run 60: fails
+f12b-gpt damaged capture truncate at 51387: fails
+f12b-gpt damaged capture drop_pulse wire 1 run 152: fails
+f12b-gpt damaged capture stretch wire 0 run 896 x1.4: fails
+f12b-gpt damaged capture extra_pulse wire 0 in run 109: fails
+f12b-gpt damaged capture truncate at 51137: fails
+f12b-gpt capture vs another seed's messages: fails
+f13a broken:count_minus_one: both reject
+f13a broken:lsd_first: both reject
+f13a broken:short_gap: both reject
+f13a broken:short_start: both reject
+f13a broken:slow_clock: both reject
+f13b broken:dat_on_clock_edge: both reject
+f13b broken:fast_clock: both reject
+f13b broken:header_count_n: both reject
+f13b broken:no_interleave: both reject
+f14b broken:check_seed_zero: both reject
+f14b broken:gap_steps: both reject
+f14b broken:lsb_pair_first: both reject
+f14b broken:short_message_gap: both reject
+f14b broken:wires_swapped: both reject
+f14b-claude damaged capture drop_pulse wire 1 run 163: fails
+f14b-claude damaged capture stretch wire 0 run 27 x0.6: fails
+f14b-claude damaged capture extra_pulse wire 1 in run 136: fails
+f14b-claude damaged capture truncate at 46282: fails
+f14b-claude damaged capture drop_pulse wire 0 run 131: fails
+f14b-claude damaged capture stretch wire 1 run 240 x1.4: fails
+f14b-claude damaged capture extra_pulse wire 0 in run 82: fails
+f14b-claude damaged capture truncate at 64363: fails
+f14b-claude damaged capture drop_pulse wire 1 run 47: fails
+f14b-claude damaged capture stretch wire 1 run 95 x1.4: fails
+f14b-claude damaged capture extra_pulse wire 0 in run 230: fails
+f14b-claude damaged capture truncate at 30851: fails
+f14b-claude capture vs another seed's messages: fails
+f14b-gpt damaged capture drop_pulse wire 1 run 70: fails
+f14b-gpt damaged capture stretch wire 1 run 193 x1.4: fails
+f14b-gpt damaged capture extra_pulse wire 1 in run 200: fails
+f14b-gpt damaged capture truncate at 35287: fails
+f14b-gpt damaged capture drop_pulse wire 0 run 71: fails
+f14b-gpt damaged capture stretch wire 1 run 186 x1.4: fails
+f14b-gpt damaged capture extra_pulse wire 0 in run 84: fails
+f14b-gpt damaged capture truncate at 48632: fails
+f14b-gpt damaged capture drop_pulse wire 0 run 150: fails
+f14b-gpt damaged capture stretch wire 1 run 247 x1.4: fails
+f14b-gpt damaged capture extra_pulse wire 1 in run 110: fails
+f14b-gpt damaged capture truncate at 46572: fails
+f14b-gpt capture vs another seed's messages: fails
+f15a broken:bad_check: both reject
+f15a broken:lsb_first: both reject
+f15a broken:no_closing_edge: both reject
+f15a broken:slow_clock: both reject
+f15b broken:bad_check: both reject
+f15b broken:close_always_pulse: both reject
+f15b broken:fast_clock: both reject
+f15b broken:open_down: both reject
+f15b-claude damaged capture drop_pulse wire 1 run 16: fails
+f15b-claude damaged capture stretch wire 0 run 24 x0.6: fails
+f15b-claude damaged capture extra_pulse wire 1 in run 32: fails
+f15b-claude damaged capture truncate at 32456: fails
+f15b-claude damaged capture drop_pulse wire 0 run 219: fails
+f15b-claude damaged capture stretch wire 1 run 346 x1.4: fails
+f15b-claude damaged capture extra_pulse wire 0 in run 336: fails
+f15b-claude damaged capture truncate at 13982: fails
+f15b-claude damaged capture drop_pulse wire 0 run 71: fails
+f15b-claude damaged capture stretch wire 1 run 70 x1.4: fails
+f15b-claude damaged capture extra_pulse wire 0 in run 165: fails
+f15b-claude damaged capture truncate at 28956: fails
+f15b-claude capture vs another seed's messages: fails
+f15b-gpt damaged capture drop_pulse wire 1 run 136: fails
+f15b-gpt damaged capture stretch wire 0 run 248 x0.6: fails
+f15b-gpt damaged capture extra_pulse wire 1 in run 380: fails
+f15b-gpt damaged capture truncate at 16118: fails
+f15b-gpt damaged capture drop_pulse wire 0 run 168: fails
+f15b-gpt damaged capture stretch wire 0 run 146 x1.4: fails
+f15b-gpt damaged capture extra_pulse wire 1 in run 165: fails
+f15b-gpt damaged capture truncate at 13018: fails
+f15b-gpt damaged capture drop_pulse wire 0 run 25: fails
+f15b-gpt damaged capture stretch wire 1 run 220 x1.4: fails
+f15b-gpt damaged capture extra_pulse wire 0 in run 6: fails
+f15b-gpt damaged capture truncate at 28772: fails
+f15b-gpt capture vs another seed's messages: fails
+f16a broken:crc_init_zero: both reject
+f16a broken:lsb_first: both reject
+f16a broken:no_end: both reject
+f16a broken:pad_ones: both reject
+f16a broken:short_gap: both reject
+f16a broken:slow_clock: both reject
+f16a-claude damaged capture drop_pulse wire 0 run 673: fails
+f16a-claude damaged capture stretch wire 0 run 605 x0.6: fails
+f16a-claude damaged capture extra_pulse wire 0 in run 765: fails
+f16a-claude damaged capture truncate at 45595: fails
+f16a-claude damaged capture drop_pulse wire 0 run 346: fails
+f16a-claude damaged capture stretch wire 0 run 358 x0.6: fails
+f16a-claude damaged capture extra_pulse wire 0 in run 137: fails
+f16a-claude damaged capture truncate at 44295: fails
+f16a-claude damaged capture drop_pulse wire 0 run 279: fails
+f16a-claude damaged capture stretch wire 0 run 409 x1.4: fails
+f16a-claude damaged capture extra_pulse wire 0 in run 323: fails
+f16a-claude damaged capture truncate at 79995: fails
+f16a-claude capture vs another seed's messages: fails
+f16a-gpt damaged capture drop_pulse wire 0 run 95: fails
+f16a-gpt damaged capture stretch wire 0 run 855 x1.4: fails
+f16a-gpt damaged capture extra_pulse wire 0 in run 57: fails
+f16a-gpt damaged capture truncate at 29597: fails
+f16a-gpt damaged capture drop_pulse wire 0 run 24: fails
+f16a-gpt damaged capture stretch wire 0 run 288 x1.4: fails
+f16a-gpt damaged capture extra_pulse wire 0 in run 403: fails
+f16a-gpt damaged capture truncate at 73347: fails
+f16a-gpt damaged capture drop_pulse wire 0 run 691: fails
+f16a-gpt damaged capture stretch wire 0 run 149 x0.6: fails
+f16a-gpt damaged capture extra_pulse wire 0 in run 98: fails
+f16a-gpt damaged capture truncate at 44747: fails
+f16a-gpt capture vs another seed's messages: fails
+f17a broken:half_duty: both reject
+f17a broken:linear_ratios: both reject
+f17a broken:lsb_first: both reject
+f17a broken:no_seed: both reject
+f17a broken:short_gap: both reject
+f17b broken:check_no_plus1: both reject
+f17b broken:header_mark: both reject
+f17b broken:lsb_first: both reject
+f17b broken:quarter_positions: both reject
+f17b broken:short_gap: both reject
+f17b broken:too_fast: both reject
+f17b-claude damaged capture drop_pulse wire 1 run 194: fails
+f17b-claude damaged capture stretch wire 0 run 254 x0.6: fails
+f17b-claude damaged capture extra_pulse wire 1 in run 67: fails
+f17b-claude damaged capture truncate at 195588: fails
+f17b-claude damaged capture drop_pulse wire 0 run 253: fails
+f17b-claude damaged capture stretch wire 0 run 318 x0.6: fails
+f17b-claude damaged capture extra_pulse wire 1 in run 148: fails
+f17b-claude damaged capture truncate at 208188: fails
+f17b-claude damaged capture drop_pulse wire 0 run 204: fails
+f17b-claude damaged capture stretch wire 0 run 101 x0.6: fails
+f17b-claude damaged capture extra_pulse wire 0 in run 178: fails
+f17b-claude damaged capture truncate at 153484: fails
+f17b-claude capture vs another seed's messages: fails
+f17b-gpt damaged capture drop_pulse wire 0 run 510: fails
+f17b-gpt damaged capture stretch wire 1 run 107 x0.6: fails
+f17b-gpt damaged capture extra_pulse wire 0 in run 430: fails
+f17b-gpt damaged capture truncate at 116762: fails
+f17b-gpt damaged capture drop_pulse wire 1 run 242: fails
+f17b-gpt damaged capture stretch wire 0 run 347 x1.4: fails
+f17b-gpt damaged capture extra_pulse wire 0 in run 460: fails
+f17b-gpt damaged capture truncate at 66937: fails
+f17b-gpt damaged capture drop_pulse wire 1 run 232: fails
+f17b-gpt damaged capture stretch wire 1 run 153 x0.6: fails
+f17b-gpt damaged capture extra_pulse wire 1 in run 32: fails
+f17b-gpt damaged capture truncate at 176562: fails
+f17b-gpt capture vs another seed's messages: fails
+f18b broken:check_order: both reject
+f18b broken:crossed_wires: both reject
+f18b broken:handover_overlap: both reject
+f18b broken:long_pulse: both reject
