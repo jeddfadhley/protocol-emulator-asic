@@ -17,7 +17,7 @@ from the pre-registration is in [ROUND5-DEVIATIONS.md](ROUND5-DEVIATIONS.md)
 | judge 1 (model, stand-in) + 3 (limits, host words) | 14 Dec 19:22-20:40 | `1e2ef45b`, [judge1/](results-round5/judge1/) | **68 of 68 PASS** |
 | judge 2 (sigrok-cli: Ubuntu package with pinned decoders; 0.7.2 built at the pinned commit) | 15 Dec | sigrok.yaml set=round5 rerun [49464691117](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49464691117), the result of record (deviations 6 and 9; first run 49386261810 cancelled at GitHub's 6 h cap) | **68 of 68 PASS** (67 apt and source, ir_irmp source only); the run's `source` job fails on a step outside Round 5 (deviation 9) |
 | judge 4 (RTL, Verilator, lock `05ab6850`) | 14-15 Dec | stranger-rtl.yaml set=round5 run [49386267443](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49386267443) | 63 PASS, 2 FAIL (spi, wiegand: deviation 8), 3 harness faults (ac97, microwire, swd); their labelled rerun [49498730089](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49498730089) (deviation 7): 3 PASS. Pins equal the model's on every clock in every run |
-| controls (blind-controls) | not run | - | not done (ROUND5-DEVIATIONS.md section 4) |
+| controls (blind-controls) | not run with the round | - | not done then (ROUND5-DEVIATIONS.md section 4); run afterwards: [ROUND5-CONTROLS-RESULTS.md](ROUND5-CONTROLS-RESULTS.md) |
 
 
 ## Verdicts
