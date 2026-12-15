@@ -5,7 +5,7 @@ Each folder is one run of Chronium on a board: the raw captures and logs, sigrok
 ```
 python3 tools/check_witness.py                         # every witness folder under test/board/, at any depth (83 on 15 Dec)
 python3 tools/check_witness.py --control               # and copies broken on purpose, which must fail
-python3 tools/check_witness.py --expect-at-least 73    # as CI runs it: fail if fewer are found
+python3 tools/check_witness.py --expect-at-least 83    # as CI runs it: fail if fewer are found
 ```
 
 The check re-hashes every file, re-measures every limit, re-decodes every capture with sigrok-cli (with the decoders at the pinned commit: `SIGROKDECODE_DIR`, see `.github/workflows/witness.yaml`) and recomputes every verdict. Without sigrok-cli it says so and judges the recorded decodes.
