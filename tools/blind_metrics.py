@@ -286,11 +286,22 @@ def selftest_counts(texts):
     return o
 
 
-def receive_selftests():
+def _rx_names(sums):
+    """Decoder names whose selftest.txt is pinned in stranger/rx/<sums>."""
+    p = os.path.join(S, "rx", sums)
+    if not os.path.exists(p):
+        return set()
+    return {l.split()[1].split("/")[0] for l in open(p) if l.strip().endswith("/selftest.txt")}
+
+
+def receive_selftests(sums="SHA256SUMS"):
+    """Self-tests of one round in stranger/rx/: the receive round (SHA256SUMS) or
+    phase B of the cross-vendor round (SHA256SUMS-xvendor-b), which share the folder."""
+    names = _rx_names(sums)
     t = {}
     for p in sorted(glob.glob(os.path.join(S, "rx", "*", "selftest.txt"))):
         n = os.path.basename(os.path.dirname(p))
-        if n != "example_uart_rx":
+        if n != "example_uart_rx" and n in names:
             t[n] = open(p).read()
     return t
 
@@ -471,6 +482,8 @@ def page():
       "[docs/blind-controls-results.md](../docs/blind-controls-results.md).")
     w("")
     rx = selftest_counts(receive_selftests())
+    xvb = receive_selftests("SHA256SUMS-xvendor-b")
+    xvb = selftest_counts(xvb) if xvb else None
     r5t = round5_selftests()
     r5 = selftest_counts(r5t) if r5t is not None else None
     w("**Hidden-test self-tests.** Before a task sheet was sealed, its examiner's hidden test had to "
@@ -481,6 +494,7 @@ def page():
     w("| round | decoders | self-tests OK | wrong inputs run (must FAIL) | failed | not failed | kinds of wrong input | good inputs run (must PASS) | passed |")
     w("|---|---:|---:|---:|---:|---:|---|---:|---:|")
     for name, o, src in [("receive", rx, "stranger/rx/&lt;decoder&gt;/selftest.txt"),
+                         ("cross-vendor B", xvb, "stranger/rx/&lt;decoder&gt;/selftest.txt"),
                          ("round 5", r5, f"stranger/r5/&lt;decoder&gt;/selftest.txt on branch `stranger-round5`")]:
         if o is None:
             w(f"| {name} | no data (branch not fetched) | | | | | | | |")
@@ -489,7 +503,9 @@ def page():
         w(f"| {name} | {o['decoders']} | {o['ok']} | {o['fail_n']} | {o['fail_ok']} | "
           f"{o['fail_n'] - o['fail_ok']} | {kinds} | {o['pass_n']} | {o['pass_ok']} |")
     w("")
-    w("Sources: receive, `stranger/rx/<decoder>/selftest.txt` (the organiser's `example_uart_rx` left out). "
+    w("Sources: receive, `stranger/rx/<decoder>/selftest.txt` for the decoders pinned in `stranger/rx/SHA256SUMS` "
+      "(the organiser's `example_uart_rx` left out). Cross-vendor phase B, the same folder, for the decoders "
+      "pinned in `stranger/rx/SHA256SUMS-xvendor-b`. "
       "Round 5, `stranger/r5/<decoder>/selftest.txt` on branch `stranger-round5`, for the decoders in "
       "`stranger/round5.txt` (the practice decoder `r5pwb` left out). "
       "The receive round's good inputs include each examiner's timing corners.")
@@ -502,8 +518,9 @@ def page():
           f"{dr['mut_rej']} of {dr['mut']} one-number firmware changes were rejected.")
         w("")
     w("**Rounds with no data.** Blind controls exist only for the 60 passes above. Round 4, the receive "
-      "round and the cross-vendor round have none. Round 5's controls were not run "
-      "(ROUND5-DEVIATIONS.md section 4). Tests 1 and 2, the sweep and Rounds 3 and 4 had no hidden test, "
+      "round and the cross-vendor round have none. Round 5's controls ran separately, under their own "
+      "sealed rule, and are reported in [ROUND5-CONTROLS-RESULTS.md](ROUND5-CONTROLS-RESULTS.md), "
+      "not in this table. Tests 1 and 2, the sweep and Rounds 3 and 4 had no hidden test, "
       "so they have no self-tests. This page does not count real hand-ins that a judge failed. "
       "Each round's results page grades those.")
     w("")

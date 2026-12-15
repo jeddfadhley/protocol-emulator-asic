@@ -25,13 +25,14 @@ A judge is only worth something if it fails wrong input. Two kinds of record tes
 | round | decoders | self-tests OK | wrong inputs run (must FAIL) | failed | not failed | kinds of wrong input | good inputs run (must PASS) | passed |
 |---|---:|---:|---:|---:|---:|---|---:|---:|
 | receive | 8 | 8 | 48 | 48 | 0 | idle line 24; another set's messages 24 | 120 | 120 |
+| cross-vendor B | 30 | 30 | 180 | 180 | 0 | idle line 90; another set's messages 90 | 426 | 426 |
 | round 5 | 68 | 68 | 1461 | 1461 | 0 | wrong firmware written by the examiner 1053; idle line 204; another set's messages 204 | 204 | 204 |
 
-Sources: receive, `stranger/rx/<decoder>/selftest.txt` (the organiser's `example_uart_rx` left out). Round 5, `stranger/r5/<decoder>/selftest.txt` on branch `stranger-round5`, for the decoders in `stranger/round5.txt` (the practice decoder `r5pwb` left out). The receive round's good inputs include each examiner's timing corners.
+Sources: receive, `stranger/rx/<decoder>/selftest.txt` for the decoders pinned in `stranger/rx/SHA256SUMS` (the organiser's `example_uart_rx` left out). Cross-vendor phase B, the same folder, for the decoders pinned in `stranger/rx/SHA256SUMS-xvendor-b`. Round 5, `stranger/r5/<decoder>/selftest.txt` on branch `stranger-round5`, for the decoders in `stranger/round5.txt` (the practice decoder `r5pwb` left out). The receive round's good inputs include each examiner's timing corners.
 
 Round 5's dry run also ran controls on its practice decoder, which is not a blind protocol (`results-round5-dryrun/dryrun-controls.txt` on `stranger-round5`). 2 of 2 host cheats were rejected. 17 of 33 one-number firmware changes were rejected.
 
-**Rounds with no data.** Blind controls exist only for the 60 passes above. Round 4, the receive round and the cross-vendor round have none. Round 5's controls were not run (ROUND5-DEVIATIONS.md section 4). Tests 1 and 2, the sweep and Rounds 3 and 4 had no hidden test, so they have no self-tests. This page does not count real hand-ins that a judge failed. Each round's results page grades those.
+**Rounds with no data.** Blind controls exist only for the 60 passes above. Round 4, the receive round and the cross-vendor round have none. Round 5's controls ran separately, under their own sealed rule, and are reported in [ROUND5-CONTROLS-RESULTS.md](ROUND5-CONTROLS-RESULTS.md), not in this table. Tests 1 and 2, the sweep and Rounds 3 and 4 had no hidden test, so they have no self-tests. This page does not count real hand-ins that a judge failed. Each round's results page grades those.
 
 ## 2. What a hand-in cost the programmer session
 
