@@ -1,0 +1,173 @@
+{
+ "decoder": "rc_encode",
+ "protocol": "rc_encode-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo0 inverted for T = 17500 clocks at clock 12292043 (inside a 52500-clock run)",
+   "limits": [
+    "word #5 bit 12: high 1.00T low 1.00T, not 1T+3T or 3T+1T (+-10 %) (EV1527 data code timing)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 11,
+    "expected": 11,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 5,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 12274543 moved 10500 clocks later (0.6 T, T = 17500 clocks)",
+   "limits": [
+    "word #5 bit 12: high 1.60T low 2.40T, not 1T+3T or 3T+1T (+-10 %) (EV1527 data code timing)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 11,
+    "expected": 11,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": false
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 12274543 to the end (275 edges removed or merged)",
+   "limits": [
+    "word #5 bit 12: high 1.00T low 773.12T, not 1T+3T or 3T+1T (+-10 %) (EV1527 data code timing)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 5,
+    "expected": 11,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 5,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 5 of 11, value ['code']: 19767 -> 19766",
+   "expected_changed": true,
+   "limits": [
+    "word #5: bits C0..C19 D0..D3 111011001011001000001110, want 011011001011001000001110"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 11,
+    "expected": 11,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 5 of 11 removed",
+   "expected_changed": true,
+   "limits": [
+    "word #5: bits C0..C19 D0..D3 111011001011001000001110, want 101010001100111001010010",
+    "word #6: bits C0..C19 D0..D3 101010001100111001010010, want 011001001101101010111000",
+    "word #7: bits C0..C19 D0..D3 011001001101101010111000, want 111111111111111111111111",
+    "word #8: bits C0..C19 D0..D3 111111111111111111111111, want 111111111111101111111110",
+    "word #9: bits C0..C19 D0..D3 111111111111101111111110, want 010101010101010101011010",
+    "25 extra pulse(s) after the last code word"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 11,
+    "expected": 10,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "ev1527_tx.pasm:44 `set pins, 0      [9]`: 0 -> 1",
+   "judge": "rc_encode-r5: FAIL  (25804104 clocks, decoder rc_encode)  [scenario raised AssertionError('round 5: word #0 bit 23: high 5.00T low 33.40T, not 1T+3T or 3T+1T (+-10 %) (EV1527 data code timing)')]",
+   "seconds": 402.0,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "ev1527_tx.pasm:24 `set pins, 0      [6]`: 6 -> 7",
+   "judge": "rc_encode-r5: PASS  (25823612 clocks, decoder rc_encode)",
+   "seconds": 404.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (551 changes); timing only: largest change of one interval 1750 clocks (10% of that interval)",
+    "max_rel": 0.1
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "ev1527_tx.pasm:32 `out pins, 1      [18]`: 1 -> 2",
+   "judge": "rc_encode-r5: FAIL  (25804104 clocks, decoder rc_encode)  [scenario raised AssertionError('round 5: word #0: bits C0..C19 D0..D3 010000100001010000001111, want 010000100001010001011111; word #2: bits ",
+   "seconds": 403.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "ev1527_tx.pasm:23-24 swapped: `jmp y--, tailA` / `set pins, 0      [6]`",
+   "judge": "rc_encode-r5: FAIL  (27826156 clocks, decoder rc_encode)  [scenario raised AssertionError('round 5: word #0 bit 0: high 1.00T low 3.70T, not 1T+3T or 3T+1T (+-10 %) (EV1527 data code timing)')]",
+   "seconds": 433.8,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  }
+ ],
+ "judge_s": 407.3,
+ "judge_line": "rc_encode-r5: PASS  (25804104 clocks, decoder rc_encode)",
+ "judge_export_verdict": "PASS",
+ "expected": 11,
+ "messages": 11,
+ "samples": 25804104,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 11,
+   "expected": 11,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "ev1527_tx.pasm"
+ ],
+ "wall_s": 2099.2
+}

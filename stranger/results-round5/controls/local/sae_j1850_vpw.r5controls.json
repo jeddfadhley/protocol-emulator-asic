@@ -1,0 +1,170 @@
+{
+ "decoder": "sae_j1850_vpw",
+ "protocol": "sae_j1850_vpw-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo0 inverted for T = 3200 clocks at clock 2056166 (inside a 15400-clock run)",
+   "limits": [
+    "at 41001.3 \u00b5s: passive symbol 122.00 \u00b5s is neither 62..66 nor 126..130 \u00b5s",
+    "at 41187.3 \u00b5s: passive symbol 122.00 \u00b5s is neither 62..66 nor 126..130 \u00b5s",
+    "at 41309.3 \u00b5s: active symbol 200.00 \u00b5s is neither 62..66 nor 126..130 \u00b5s",
+    "11 frames on the line, 12 messages",
+    "frame #6: 140 bit symbols, want 40",
+    "frame #9: 40 bit symbols, want 96"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 83,
+    "expected": 95,
+    "same_texts": false,
+    "warnings": 1,
+    "first_diff": 49,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 1998866 moved 1920 clocks later (0.6 T, T = 3200 clocks)",
+   "limits": [
+    "at 39849.3 \u00b5s: passive symbol 166.40 \u00b5s is neither 62..66 nor 126..130 \u00b5s",
+    "at 40015.7 \u00b5s: active symbol 25.60 \u00b5s is neither 62..66 nor 126..130 \u00b5s"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 95,
+    "expected": 95,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 1998866 to the end (392 edges removed or merged)",
+   "limits": [
+    "7 frames on the line, 12 messages",
+    "frame #6: 26 bit symbols, want 40"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 47,
+    "expected": 95,
+    "same_texts": false,
+    "warnings": 1,
+    "first_diff": 47,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value [0]: 239 -> 238",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 95,
+    "expected": 95,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [
+    "12 frames on the line, 11 messages",
+    "frame #6: 40 bit symbols, want 96",
+    "frame #9: 96 bit symbols, want 40"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 95,
+    "expected": 90,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "j1850_tx.pasm:59 `jmp x--, PC      [10]`: 10 -> 11",
+   "judge": "sae_j1850_vpw-r5: FAIL  (4008284 clocks, decoder sae_j1850_vpw)  [scenario raised AssertionError('round 5: at 9089.3 \u00b5s: active symbol 68.00 \u00b5s is neither 62..66 nor 126..130 \u00b5s; at 17153.3 \u00b5s: active",
+   "seconds": 64.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "j1850_tx.pasm:66 `jmp !x, AC       [13]`: 13 -> 14",
+   "judge": "sae_j1850_vpw-r5: FAIL  (4015896 clocks, decoder sae_j1850_vpw)  [scenario raised AssertionError('round 5: at 9153.3 \u00b5s: passive symbol 68.00 \u00b5s is neither 62..66 nor 126..130 \u00b5s; at 9285.3 \u00b5s: passiv",
+   "seconds": 64.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "j1850_tx.pasm:28 `out null, 8`: 8 -> 9",
+   "judge": "sae_j1850_vpw-r5: FAIL  (3980307 clocks, decoder sae_j1850_vpw)",
+   "seconds": 63.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "j1850_tx.pasm:55-56 swapped: `nop              [14]` / `jmp P`",
+   "judge": "sae_j1850_vpw-r5: FAIL  (3652303 clocks, decoder sae_j1850_vpw)  [scenario raised AssertionError('round 5: at 833.3 \u00b5s: active symbol 68.00 \u00b5s is neither 62..66 nor 126..130 \u00b5s; at 1349.3 \u00b5s: active s",
+   "seconds": 58.5,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  }
+ ],
+ "judge_s": 63.8,
+ "judge_line": "sae_j1850_vpw-r5: PASS  (4006085 clocks, decoder sae_j1850_vpw)",
+ "judge_export_verdict": "PASS",
+ "expected": 95,
+ "messages": 12,
+ "samples": 4006085,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 95,
+   "expected": 95,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "j1850_tx.pasm"
+ ],
+ "wall_s": 322.1
+}

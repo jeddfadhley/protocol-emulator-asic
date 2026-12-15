@@ -1,0 +1,162 @@
+{
+ "decoder": "miller",
+ "protocol": "miller-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo0 inverted for T = 126 clocks at clock 866922 (inside a 582-clock run)",
+   "limits": [
+    "frame 7: pause at clock 866922 is 515778 clocks after S, not 2186 x 64/fc for fc = 13.56 MHz +/- 7 kHz"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 7,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 867402 moved 76 clocks later (0.6 T, T = 126 clocks)",
+   "limits": [
+    "pause at clock 867276 is 202 clocks (4.04 us), t1 must be 28/fc..40.5/fc"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": false
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 1 from clock 867402 to the end (2715 edges removed or merged)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 8,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 7,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value ['short']: 0 -> 1",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 11,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "miller_tx.pasm:49 `jmp em2         [29]`: 29 -> 30",
+   "judge": "miller-r5: FAIL  (1733045 clocks, decoder miller)  [scenario raised AssertionError('round 5: frame 0: pause at clock 2636 is 474 clocks after S, not 2 x 64/fc for fc = 13.56 MHz +/- 7 kHz; frame 1: pa",
+   "seconds": 28.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "miller_tx.pasm:53 `nop             [22]`: 22 -> 23",
+   "judge": "miller-r5: FAIL  (1736582 clocks, decoder miller)  [scenario raised AssertionError('round 5: frame 0: pause at clock 2636 is 474 clocks after S, not 2 x 64/fc for fc = 13.56 MHz +/- 7 kHz; frame 1: pa",
+   "seconds": 28.6,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "miller_tx.pasm:40 `gap:    set x, 31`: 31 -> 30",
+   "judge": "miller-r5: PASS  (1728728 clocks, decoder miller)",
+   "seconds": 28.4,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (5430 changes); timing only: largest change of one interval 64 clocks (3% of that interval)",
+    "max_rel": 0.02961591855622397
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "miller_tx.pasm:97-98 swapped: `nop` / `jmp emA`",
+   "judge": "miller-r5: FAIL  (1733045 clocks, decoder miller)  [scenario raised AssertionError('round 5: frame 0: next start of communication only 1420 clocks after the last pause (end of communication + two Y ne",
+   "seconds": 28.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  }
+ ],
+ "judge_s": 28.3,
+ "judge_line": "miller-r5: PASS  (1729496 clocks, decoder miller)",
+ "judge_export_verdict": "PASS",
+ "expected": 12,
+ "messages": 12,
+ "samples": 1729496,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 12,
+   "expected": 12,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 1,
+ "pasm_files": [
+  "miller_tx.pasm"
+ ],
+ "wall_s": 146.3
+}

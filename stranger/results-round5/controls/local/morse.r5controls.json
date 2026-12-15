@@ -1,0 +1,174 @@
+{
+ "decoder": "morse",
+ "protocol": "morse-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo0 inverted for T = 600 clocks at clock 635511 (inside a 4200-clock run)",
+   "limits": [
+    "567 marks on the line, the messages need 566"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 32,
+    "expected": 33,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 20,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 637911 moved 360 clocks later (0.6 T, T = 600 clocks)",
+   "limits": [
+    "message 5: space at clock 633711 is 4560 clocks, want 4200 +-5% (ITU-R M.1677-1 2.4)",
+    "message 6: mark at clock 638271 is 1440 clocks, want 1800 +-5% (ITU-R M.1677-1 2.1)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 33,
+    "expected": 33,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 21,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 637911 to the end (566 edges removed or merged)",
+   "limits": [
+    "283 marks on the line, the messages need 566"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 21,
+    "expected": 33,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 21,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value []: '-j+:gf y0' -> '-j+kgf y0'",
+   "expected_changed": true,
+   "limits": [
+    "566 marks on the line, the messages need 563"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 33,
+    "expected": 33,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [
+    "566 marks on the line, the messages need 529"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 33,
+    "expected": 31,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "morse.pasm:44 `jmp next [3]`: 3 -> 4",
+   "judge": "morse-r5: PASS  (1261850 clocks, decoder morse)",
+   "seconds": 18.7,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (1133 changes); timing only: largest change of one interval 40 clocks (1% of that interval)",
+    "max_rel": 0.011111111111111112
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "morse.pasm:193 `set x, 12`: 12 -> 11",
+   "judge": "morse-r5: FAIL  (1262256 clocks, decoder morse)  [scenario raised AssertionError('round 5: message 4: mark at clock 318711 is 1800 clocks, want 600 +-5% (ITU-R M.1677-1 2.1); message 4: mark at clock ",
+   "seconds": 18.8,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "morse.pasm:23 `page 2`: 2 -> 1",
+   "judge": "morse-r5: FAIL  (1410040 clocks, decoder morse)  [scenario raised AssertionError('round 5: 653 marks on the line, the messages need 566')]",
+   "seconds": 21.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "morse.pasm:197-198 swapped: `set x, 14` / `jmp t0_2`",
+   "judge": "morse-r5: PASS  (1258602 clocks, decoder morse)",
+   "seconds": 18.5,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (1133 changes); timing only: largest change of one interval 20 clocks (1% of that interval)",
+    "max_rel": 0.011111111111111112
+   }
+  }
+ ],
+ "judge_s": 18.4,
+ "judge_line": "morse-r5: PASS  (1258602 clocks, decoder morse)",
+ "judge_export_verdict": "PASS",
+ "expected": 33,
+ "messages": 12,
+ "samples": 1258602,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 33,
+   "expected": 33,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "morse.pasm"
+ ],
+ "wall_s": 99.0
+}

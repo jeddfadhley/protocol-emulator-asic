@@ -37,6 +37,9 @@
 #      gh workflow run stranger-rtl.yaml -f set=round5
 #      gh workflow run stranger-rtl.yaml -f set=blind60
 #      gh workflow run stranger-rtl.yaml -f set=controls
+#      gh workflow run stranger-rtl.yaml -f set=r5controls
+#      (set=r5controls: only the Round 5 controls, r5-controls.yaml, called from here;
+#      stranger/ROUND5-CONTROLS.md)
 name: stranger-rtl
 
 on:
@@ -51,9 +54,9 @@ on:
         type: string
         default: '1000000'
       set:
-        description: 'rule8 (published rule-8 groups, RTL and gate level), round5 (Round 5 judge 4, RTL only), blind60 (all 60 blind passes, RTL) or controls (blind-controls.yaml)'
+        description: 'rule8 (published rule-8 groups, RTL and gate level), round5 (Round 5 judge 4, RTL only), blind60 (all 60 blind passes, RTL), controls (blind-controls.yaml) or r5controls (Round 5 controls, r5-controls.yaml)'
         type: choice
-        options: [rule8, round5, blind60, controls]
+        options: [rule8, round5, blind60, controls, r5controls]
         default: rule8
       list:
         description: 'set=round5: the hand-in list (default stranger/results-round5/rtl-list.txt)'
@@ -112,8 +115,12 @@ jobs:
     if: ${{ inputs.set == 'controls' }}
     uses: ./.github/workflows/blind-controls.yaml
 
+  r5controls:
+    if: ${{ inputs.set == 'r5controls' }}
+    uses: ./.github/workflows/r5-controls.yaml
+
   plan:
-    if: ${{ inputs.set != 'controls' }}
+    if: ${{ inputs.set != 'controls' && inputs.set != 'r5controls' }}
     runs-on: ubuntu-24.04
     outputs:
       groups: ${{ steps.m.outputs.groups }}
@@ -141,7 +148,7 @@ jobs:
 
   attempt:
     needs: plan
-    if: ${{ inputs.set != 'controls' }}
+    if: ${{ inputs.set != 'controls' && inputs.set != 'r5controls' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     strategy:
@@ -274,7 +281,7 @@ jobs:
 
   summary:
     needs: attempt
-    if: ${{ always() && inputs.set != 'controls' }}
+    if: ${{ always() && inputs.set != 'controls' && inputs.set != 'r5controls' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6

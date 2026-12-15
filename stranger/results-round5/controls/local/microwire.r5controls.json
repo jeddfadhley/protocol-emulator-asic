@@ -1,0 +1,157 @@
+{
+ "decoder": "microwire",
+ "protocol": "microwire-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo2 inverted on clocks 1715913-1716061 (around the uo1 edges at 1715962 and 1716012)",
+   "limits": [
+    "DI hold 20 ns at 1715912 (TDIH >= 100 ns)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 240,
+    "expected": 240,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 120,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo2 edge at clock 1712262 moved 101 clocks later (past the next two uo1 edges)",
+   "limits": [
+    "frame 5: no start bit on the first SK rising edge"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 168,
+    "expected": 240,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 90,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo1 held at 0 from clock 1716012 to the end (252 edges removed or merged)",
+   "limits": [
+    "6 instruction frames, 12 messages",
+    "frame 5: 33 SK clocks, READ needs 73"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 120,
+    "expected": 240,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 120,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value ['cmd']: 'READ' -> 'RIAD'; expected() raised KeyError('RIAD'), so there is no expected list to judge",
+   "not_made": true
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [
+    "12 instruction frames, 11 messages",
+    "frame 6: 25 SK clocks, ERASE needs 9",
+    "frame 7 (EWDS) starts 5.983 ms before the ERASE cycle ends",
+    "frame 9: 9 SK clocks, WRITE needs 25",
+    "frame 10: 25 SK clocks, EWEN needs 9"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 240,
+    "expected": 216,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "microwire.pasm:130 `set x, 15       side 0`: 0 -> 1",
+   "judge": "microwire-r5: FAIL  (2053779 clocks, decoder microwire)  [scenario raised AssertionError('round 5: frame 1: 26 SK clocks, WRITE needs 25; frame 2: 26 SK clocks, WRITE needs 25; frame 3: 26 SK clocks, ",
+   "seconds": 30.5,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "microwire.pasm:127 `set y, 29       side 0`: 0 -> 1",
+   "judge": "microwire-r5: FAIL  (2053779 clocks, decoder microwire)  [scenario raised AssertionError('round 5: frame 3: 26 SK clocks, WRAL needs 25')]",
+   "seconds": 30.5,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "microwire.pasm:83 `hb: out pins, 1     side 0`: 0 -> 1",
+   "judge": "microwire-r5: FAIL  (2053779 clocks, decoder microwire)  [scenario raised AssertionError('round 5: DI setup 0 ns at 812 (TDIS >= 100 ns); DI setup 0 ns at 2662 (TDIS >= 100 ns); DI setup 0 ns at 31491",
+   "seconds": 30.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "microwire.pasm:83-84 swapped: `hb: out pins, 1     side 0` / `jmp x--, hb     side 1`",
+   "judge": "microwire-r5: FAIL  (2050937 clocks, decoder microwire)  [scenario raised AssertionError('round 5: frame 0: no start bit on the first SK rising edge; frame 0: 1 SK clocks, EWEN needs 9; frame 1: no st",
+   "seconds": 30.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  }
+ ],
+ "judge_s": 30.3,
+ "judge_line": "microwire-r5: PASS  (2053779 clocks, decoder microwire)",
+ "judge_export_verdict": "PASS",
+ "expected": 240,
+ "messages": 12,
+ "samples": 2053779,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 240,
+   "expected": 240,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "microwire.pasm"
+ ],
+ "wall_s": 155.1
+}

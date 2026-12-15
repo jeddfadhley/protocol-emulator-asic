@@ -1,0 +1,274 @@
+{
+ "decoder": "qi",
+ "protocol": "qi-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo0 inverted for T = 12500 clocks at clock 11805076 (inside a 89500-clock run)",
+   "limits": [
+    "packet at clock 11805076: lone half-bit at clock 11805076",
+    "packet 3 (clock 11805076): only 38500 clocks without transitions before it (need >= 50000)",
+    "packet 3 (clock 11805076): preamble of 0 ONE bits (need 11..25)",
+    "packet 3 (clock 11805076): bytes [] are not message 3 ['0x51', '0xe0', '0x66', '0xd3', '0x3a', '0x7c']",
+    "packet 4 (clock 11856076): only 38500 clocks without transitions before it (need >= 50000)",
+    "packet 4 (clock 11856076): bytes ['0x51', '0xe0', '0x66', '0xd3', '0x3a', '0x7c'] are not message 4 ['0x1', '0x0']",
+    "packet 5 (clock 14216576): bytes ['0x1', '0x0'] are not message 5 ['0x4f', '0xa4', '0xcd', '0xce', '0xd3']",
+    "packet 6 (clock 15481076): bytes ['0x4f', '0xa4', '0xcd', '0xce', '0xd3'] are not message 6 ['0x5', '0x3c']",
+    "packet 7 (clock 17566576): bytes ['0x5', '0x3c'] are not message 7 ['0x3', '0x80']",
+    "packet 8 (clock 18827076): bytes ['0x3', '0x80'] are not message 8 ['0x85', '0xd0', '0xac', '0x7', '0x92', '0x6c', '0x49', '0x9b', '0x31']",
+    "packet 9 (clock 20092576): bytes ['0x85', '0xd0', '0xac', '0x7', '0x92', '0x6c', '0x49', '0x9b', '0x31'] are not message 9 ['0x17', '0x0']",
+    "packet 10 (clock 23278076): bytes ['0x17', '0x0'] are not message 10 ['0x4', '0xdc']",
+    "12 packets on the wire, 11 messages"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 11,
+    "expected": 11,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 11,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 12781076 moved 7500 clocks later (0.6 T, T = 12500 clocks)",
+   "limits": [
+    "packet at clock 11856076: lone half-bit at clock 12843576",
+    "packet 3 (clock 11856076): bit at clock 12756076 lasts 32500 clocks (f_CLK 2 kHz +-4 %: 24038..26042)",
+    "packet 3 (clock 11856076): 25 bits after the preamble, not whole 11-bit bytes",
+    "packet 3 (clock 11856076): 2 bytes, header 0x51 needs 7",
+    "packet 3 (clock 11856076): bytes ['0x51'] are not message 3 ['0x51', '0xe0', '0x66', '0xd3', '0x3a', '0x7c']"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "expected": 11,
+    "same_texts": false,
+    "warnings": 1,
+    "first_diff": 3,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "warnings": 1,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 12781076 to the end (769 edges removed or merged)",
+   "limits": [
+    "packet 3 (clock 11856076): 23 bits after the preamble, not whole 11-bit bytes",
+    "packet 3 (clock 11856076): 2 bytes, header 0x51 needs 7",
+    "packet 3 (clock 11856076): bytes ['0x51'] are not message 3 ['0x51', '0xe0', '0x66', '0xd3', '0x3a', '0x7c']",
+    "4 packets on the wire, 11 messages"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 3,
+    "expected": 11,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 3,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 3,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 5 of 11, value [2]: 205 -> 204",
+   "expected_changed": false,
+   "limits": [
+    "packet 5 (clock 15481076): bytes ['0x4f', '0xa4', '0xcd', '0xce', '0xd3'] are not message 5 ['0x4f', '0xa4', '0xcc', '0xce', '0xd3']"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 11,
+    "expected": 11,
+    "same_texts": true,
+    "warnings": 0,
+    "decoder_verdict": "PASS"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 11,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 5 of 11 removed",
+   "expected_changed": true,
+   "limits": [
+    "packet 5 (clock 15481076): bytes ['0x4f', '0xa4', '0xcd', '0xce', '0xd3'] are not message 5 ['0x5', '0x3c']",
+    "packet 6 (clock 17566576): bytes ['0x5', '0x3c'] are not message 6 ['0x3', '0x80']",
+    "packet 7 (clock 18827076): bytes ['0x3', '0x80'] are not message 7 ['0x85', '0xd0', '0xac', '0x7', '0x92', '0x6c', '0x49', '0x9b', '0x31']",
+    "packet 8 (clock 20092576): bytes ['0x85', '0xd0', '0xac', '0x7', '0x92', '0x6c', '0x49', '0x9b', '0x31'] are not message 8 ['0x17', '0x0']",
+    "packet 9 (clock 23278076): bytes ['0x17', '0x0'] are not message 9 ['0x4', '0xdc']",
+    "11 packets on the wire, 10 messages"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 11,
+    "expected": 10,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 11,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "qi_tx.pasm:73 `jmp !osre, dbit [23]`: 23 -> 24",
+   "judge": "qi-r5: PASS  (26184147 clocks, decoder qi)",
+   "seconds": 687.8,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 11,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (1539 changes); timing only: largest change of one interval 500 clocks (4% of that interval)",
+    "max_rel": 0.04
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "qi_tx.pasm:95 `nop [22]`: 22 -> 23",
+   "judge": "qi-r5: PASS  (25885655 clocks, decoder qi)",
+   "seconds": 703.5,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 11,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (1539 changes); timing only: largest change of one interval 500 clocks (4% of that interval)",
+    "max_rel": 0.04
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "qi_tx.pasm:40 `set y, 2`: 2 -> 3",
+   "judge": "qi-r5: FAIL  (22320309 clocks, decoder qi)  [scenario raised AssertionError(\"round 5: packet 0 (clock 91576): 25 bytes, header 0xf3 needs 26; packet 0 (clock 91576): bytes ['0xf3', '0xe4', '0x43', '0x",
+   "seconds": 586.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 4,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "qi_tx.pasm:60-61 swapped: `nop [22]` / `jmp x--, pre`",
+   "judge": "qi-r5: FAIL  (24234730 clocks, decoder qi)  [scenario raised AssertionError('round 5: packet 0 (clock 91576): bit at clock 91576 lasts 13500 clocks (f_CLK 2 kHz +-4 %: 24038..26042); packet 1 (clock 7",
+   "seconds": 638.6,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 2,
+    "warnings": 4,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 682.6,
+ "judge_line": "qi-r5: PASS  (25879643 clocks, decoder qi)",
+ "judge_export_verdict": "PASS",
+ "expected": 11,
+ "messages": 11,
+ "samples": 25879643,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 11,
+   "expected": 11,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 11,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "qi_tx.pasm"
+ ],
+ "wall_s": 3383.1
+}

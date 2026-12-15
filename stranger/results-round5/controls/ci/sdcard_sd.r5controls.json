@@ -1,0 +1,249 @@
+{
+ "decoder": "sdcard_sd",
+ "protocol": "sdcard_sd-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uio0 inverted on clocks 392755-392957 (around the uo0 edges at 392822 and 392890)",
+   "limits": [
+    "CMD changes with the rising CLK edge at sample 392958 (command #8): setup/hold",
+    "N_CC = 0 CLK cycles before command #9 (< 8)",
+    "N_RC = 0 CLK cycles before command #11 (< 8)",
+    "N_RC = 2 CLK cycles before command #12 (< 8)",
+    "N_RC = 0 CLK cycles before command #14 (< 8)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 29,
+    "expected": 28,
+    "same_texts": false,
+    "warnings": 7,
+    "first_diff": 15,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 29,
+    "warnings": 7,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uio0 edge at clock 339035 moved 136 clocks later (past the next two uo0 edges)",
+   "limits": [],
+   "standin": {
+    "verdict": "PASS",
+    "texts": 28,
+    "expected": 28,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 28,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 392890 to the end (5775 edges removed or merged)",
+   "limits": [
+    "command #8 not found on CMD"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 15,
+    "expected": 28,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 15,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 15,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 7 of 15, value ['cmd']: 7 -> 6",
+   "expected_changed": true,
+   "limits": [
+    "N_RC = 0 CLK cycles before command #11 (< 8)",
+    "N_RC = 2 CLK cycles before command #12 (< 8)",
+    "N_RC = 0 CLK cycles before command #14 (< 8)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 28,
+    "expected": 27,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 28,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 7 of 15 removed",
+   "expected_changed": true,
+   "limits": [
+    "N_RC = 0 CLK cycles before command #11 (< 8)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 28,
+    "expected": 26,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 28,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "sd_cmd_host.pasm:58 `jmp x--, resp_inner side 0`: 0 -> 1",
+   "judge": "sdcard_sd-r5: FAIL  (785582 clocks, decoder sdcard_sd)  [scenario raised AssertionError('round 5: N_RC = 0 CLK cycles before command #2 (< 8); N_RC = 0 CLK cycles before command #3 (< 8); N_RC = 0 CLK",
+   "seconds": 13.8,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 13,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "sd_cmd_host.pasm:33 `set pindirs, 1     side 0`: 1 -> 2",
+   "judge": "sdcard_sd-r5: FAIL  (785582 clocks, decoder sdcard_sd)  [scenario raised AssertionError('round 5: command #0 not found on CMD')]",
+   "seconds": 13.9,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "sd_cmd_host.pasm:51 `set y, 7           side 1`: 7 -> 8",
+   "judge": "sdcard_sd-r5: PASS  (848978 clocks, decoder sdcard_sd)",
+   "seconds": 14.9,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 28,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "inside the judged messages",
+    "note": "the sequence of wire values differs from change 1608 of 11921 (clean) / 12854 (changed), first at clock 109,466: inside the judged messages (clean messages span 69,414-661,694)"
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "sd_cmd_host.pasm:48-49 swapped: `out pins, 1        side 0` / `jmp x--, crc       side 1`",
+   "judge": "sdcard_sd-r5: FAIL  (780465 clocks, decoder sdcard_sd)  [scenario raised AssertionError('round 5: command #8 not found on CMD')]",
+   "seconds": 13.6,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 15,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 13.8,
+ "judge_line": "sdcard_sd-r5: PASS  (785582 clocks, decoder sdcard_sd)",
+ "judge_export_verdict": "PASS",
+ "expected": 28,
+ "messages": 15,
+ "samples": 785582,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 28,
+   "expected": 28,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 28,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 1,
+ "pasm_files": [
+  "sd_cmd_host.pasm"
+ ],
+ "wall_s": 71.9
+}

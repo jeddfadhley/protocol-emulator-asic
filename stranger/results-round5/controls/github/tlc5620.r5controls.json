@@ -1,0 +1,242 @@
+{
+ "decoder": "tlc5620",
+ "protocol": "tlc5620-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo1 inverted on clocks 4478-4656 (around the uo0 edges at 4509 and 4625)",
+   "limits": [
+    "tsu(DATA-CLK): DATA changed 0 ns before CLK fall at 4657 (min 50 ns)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 5,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo1 edge at clock 3921 moved 69 clocks later (past the next two uo0 edges)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 5,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 4625 to the end (132 edges removed or merged)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 6,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 6,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 6,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value ['rng']: 1 -> 0",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 11,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "tlc5620.pasm:14 `jmp !osre, abit     side 0 [6]`: 6 -> 7",
+   "judge": "tlc5620-r5: PASS  (19299 clocks, decoder tlc5620)",
+   "seconds": 0.4,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (290 changes); timing only: largest change of one interval 4 clocks (14% of that interval)",
+    "max_rel": 0.14285714285714285
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "tlc5620.pasm:20 `out null, 8         side 0`: 0 -> 1",
+   "judge": "tlc5620-r5: PASS  (19204 clocks, decoder tlc5620)",
+   "seconds": 0.4,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "inside the judged messages",
+    "note": "the sequence of wire values differs from change 32 of 290 (clean) / 296 (changed), first at clock 1,001: inside the judged messages (clean messages span 73-9,161)"
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "tlc5620.pasm:25 `set pins, 0b01      side 0 [3]`: 0 -> 1",
+   "judge": "tlc5620-r5: FAIL  (19204 clocks, decoder tlc5620)  [scenario raised AssertionError('round 5: f(CLK): CLK fall-to-fall 800 ns at 797 (min 1000 ns, 1 MHz); f(CLK): CLK fall-to-fall 800 ns at 1561 (min 1",
+   "seconds": 0.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "tlc5620.pasm:19-20 swapped: `pull block          side 0` / `out null, 8         side 0`",
+   "judge": "tlc5620-r5: FAIL  (24980 clocks, decoder tlc5620)",
+   "seconds": 0.5,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 0.4,
+ "judge_line": "tlc5620-r5: PASS  (19204 clocks, decoder tlc5620)",
+ "judge_export_verdict": "PASS",
+ "expected": 12,
+ "messages": 12,
+ "samples": 19204,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 12,
+   "expected": 12,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 12,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "tlc5620.pasm"
+ ],
+ "wall_s": 2.4
+}

@@ -1,0 +1,243 @@
+{
+ "decoder": "usb_power_delivery",
+ "protocol": "usb_power_delivery-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo0 inverted for T = 83 clocks at clock 340828 (inside a 2236-clock run)",
+   "limits": [
+    "frame 7: inter-frame gap 21.52 us < 25 us",
+    "frame 7: not 269 BMC bit cells ending in an edge (found 0)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 45,
+    "expected": 45,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 45,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 335436 moved 50 clocks later (0.6 T, T = 83 clocks)",
+   "limits": [
+    "frame 6: bit time 2.320..4.320 us, outside tUnitInterval 3.03..3.70 us"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 45,
+    "expected": 45,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 45,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 335436 to the end (3066 edges removed or merged)",
+   "limits": [
+    "frame 6: not 149 BMC bit cells ending in an edge (found 122)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 23,
+    "expected": 45,
+    "same_texts": false,
+    "warnings": 4,
+    "first_diff": 23,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 23,
+    "warnings": 4,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 7 of 14, value ['data', 1]: 1305074459 -> 1305074458",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 45,
+    "expected": 45,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 45,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 7 of 14 removed",
+   "expected_changed": true,
+   "limits": [
+    "frame 7: bit time 3.320..41.400 us, outside tUnitInterval 3.03..3.70 us",
+    "frame 7: bit rate after the Preamble 292028 differs from the Preamble's 301205 by more than 0.25 %",
+    "frame 8: inter-frame gap 1.66 us < 25 us",
+    "frame 8: not 389 BMC bit cells ending in an edge (found 0)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 45,
+    "expected": 42,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 45,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "encoder.pasm:337 `wait 1 flag 3`: 3 -> 4",
+   "judge": "usb_power_delivery-r5: FAIL  (300469 clocks, decoder usb_power_delivery)  [scenario raised AssertionError('round 5: send #1: TX FIFO never drained')]",
+   "seconds": 10.9,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 4,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "encoder.pasm:294 `page 0`: 0 -> 1",
+   "judge": "usb_power_delivery-r5: FAIL  (802948 clocks, decoder usb_power_delivery)  [scenario raised AssertionError('round 5: frame 2: inter-frame gap 4.98 us < 25 us; frame 2: not 429 BMC bit cells ending in a",
+   "seconds": 26.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 44,
+    "warnings": 24,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "encoder.pasm:304 `wait 1 flag 3`: 1 -> 0",
+   "judge": "usb_power_delivery-r5: FAIL  (770546 clocks, decoder usb_power_delivery)  [scenario raised AssertionError(\"round 5: frame 0: bit time 3.320..41.400 us, outside tUnitInterval 3.03..3.70 us; frame 0: bi",
+   "seconds": 24.8,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 34,
+    "warnings": 26,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "encoder.pasm:363-364 swapped: `wait 1 flag 3` / `set flag, 1`",
+   "judge": "usb_power_delivery-r5: FAIL  (300469 clocks, decoder usb_power_delivery)  [scenario raised AssertionError('round 5: send #1: TX FIFO never drained')]",
+   "seconds": 10.6,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 5,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 25.2,
+ "judge_line": "usb_power_delivery-r5: PASS  (776852 clocks, decoder usb_power_delivery)",
+ "judge_export_verdict": "PASS",
+ "expected": 45,
+ "messages": 14,
+ "samples": 776852,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 45,
+   "expected": 45,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 45,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "bmc.pasm",
+  "encoder.pasm"
+ ],
+ "wall_s": 100.4
+}

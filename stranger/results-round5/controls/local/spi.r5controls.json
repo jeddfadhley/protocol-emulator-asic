@@ -1,0 +1,160 @@
+{
+ "decoder": "spi",
+ "protocol": "spi-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo1 inverted on clocks 92038-92114 (around the uo0 edges at 92063 and 92089)",
+   "limits": [
+    "transfer 8: MOSI changed while SCK high at clock 92038 (hold, 4.4.2)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 8,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo1 edge at clock 96211 moved 53 clocks later (past the next two uo0 edges)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 8,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 92063 to the end (3481 edges removed or merged)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 8,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value [0]: 41 -> 40",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 11,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "spi_tx.pasm:14 `out pins, 1         side 0 [12]`: 12 -> 11",
+   "judge": "spi-r5: FAIL  (177787 clocks, decoder spi)  [scenario raised AssertionError('round 5: transfer 0: SCK low 24 clocks, need >= 25 (SCK at most 1000000 Hz, 4.5); transfer 0: SCK low 24 clocks, need >= 25",
+   "seconds": 3.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "spi_tx.pasm:15 `jmp y--, bit        side 1 [12]`: 12 -> 13",
+   "judge": "spi-r5: PASS  (191717 clocks, decoder spi)",
+   "seconds": 3.4,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (7216 changes); timing only: largest change of one interval 2 clocks (8% of that interval)",
+    "max_rel": 0.07692307692307693
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "spi_tx.pasm:19 `set pins, 1         side 0 [12]`: 0 -> 1",
+   "judge": "spi-r5: FAIL  (184727 clocks, decoder spi)  [scenario raised AssertionError('round 5: transfer 0: CS# released with SCK high at clock 1765 (4.4.1); transfer 1: CS# released with SCK high at clock 3527",
+   "seconds": 3.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "spi_tx.pasm:18-19 swapped: `out null, 8         side 0 [6]` / `set pins, 1         side 0 [12]`",
+   "judge": "spi-r5: FAIL  (4000046 clocks, decoder spi)  [scenario raised AssertionError('round 5: finish: past MAX_CLOCKS 4000000; 4000046 clocks, more than MAX_CLOCKS 4000000')]",
+   "seconds": 67.5,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  }
+ ],
+ "judge_s": 3.2,
+ "judge_line": "spi-r5: PASS  (184727 clocks, decoder spi)",
+ "judge_export_verdict": "PASS",
+ "expected": 12,
+ "messages": 12,
+ "samples": 184727,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 12,
+   "expected": 12,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 1,
+ "pasm_files": [
+  "spi_tx.pasm"
+ ],
+ "wall_s": 81.1
+}

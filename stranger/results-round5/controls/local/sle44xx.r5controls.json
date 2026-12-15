@@ -1,0 +1,158 @@
+{
+ "decoder": "sle44xx",
+ "protocol": "sle44xx-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uio0 inverted on clocks 1776622-1778170 (around the uo1 edges at 1777121 and 1777671)",
+   "limits": [
+    "I/O edge 0.02 us after CLK rise at 35532.4 us (start/stop needs >= 1 us)",
+    "I/O changes on the same clock as CLK at 35563.4 us"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 11,
+    "expected": 11,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "uio0 edge at clock 2284372 moved 950 clocks later (past the next two uo1 edges)",
+   "limits": [
+    "I/O changes 0.02 us after CLK fall at 45706.4 us (hold >= 1 us)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 11,
+    "expected": 11,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo1 held at 0 from clock 1778171 to the end (3369 edges removed or merged)",
+   "limits": [],
+   "standin": {
+    "verdict": "PASS",
+    "texts": 11,
+    "expected": 11,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 5 of 11, value ['addr']: 255 -> 254",
+   "expected_changed": false,
+   "limits": [],
+   "standin": {
+    "verdict": "PASS",
+    "texts": 11,
+    "expected": 11,
+    "same_texts": true,
+    "warnings": 0,
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 5 of 11 removed",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 11,
+    "expected": 10,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "sle44xx.pasm:35 `mov osr, y           side 0`: 0 -> 1",
+   "judge": "sle44xx-r5: FAIL  (3557008 clocks, decoder sle44xx)  [scenario raised AssertionError('round 5: CLK high 1.00 us at 719.4 us (spec >= 9 us); CLK period 15.00 us at 719.4 us (spec f_CLK <= 50 kHz, perio",
+   "seconds": 60.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "sle44xx.pasm:69 `out x, 1             side 0`: 0 -> 1",
+   "judge": "sle44xx-r5: FAIL  (2619766 clocks, decoder sle44xx)  [scenario raised AssertionError('round 5: CLK period 15.00 us at 734.4 us (spec f_CLK <= 50 kHz, period >= 20 us); CLK low 5.00 us at 744.4 us (spe",
+   "seconds": 44.3,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "sle44xx.pasm:51 `set x, 31            side 0`: 31 -> 30",
+   "judge": "sle44xx-r5: FAIL  (3553993 clocks, decoder sle44xx)",
+   "seconds": 59.7,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "sle44xx.pasm:74-75 swapped: `mov pindirs, ~null   side 0 [5]` / `nop                  side 1 [4]`",
+   "judge": "sle44xx-r5: FAIL  (2619766 clocks, decoder sle44xx)  [scenario raised AssertionError('round 5: CLK period 15.00 us at 1238.4 us (spec f_CLK <= 50 kHz, period >= 20 us); CLK low 5.00 us at 1248.4 us (s",
+   "seconds": 44.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  }
+ ],
+ "judge_s": 59.6,
+ "judge_line": "sle44xx-r5: PASS  (3557008 clocks, decoder sle44xx)",
+ "judge_export_verdict": "PASS",
+ "expected": 11,
+ "messages": 11,
+ "samples": 3557008,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 11,
+   "expected": 11,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "sle44xx.pasm"
+ ],
+ "wall_s": 300.7
+}

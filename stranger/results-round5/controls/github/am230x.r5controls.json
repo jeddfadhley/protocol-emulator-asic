@@ -1,0 +1,279 @@
+{
+ "decoder": "am230x",
+ "protocol": "am230x-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uio0 inverted for T = 1300 clocks at clock 3524351 (inside a 50000-clock run)",
+   "limits": [
+    "frame 6: start low 487.0 us, the host held it 1000 us: the sensor drove the line during the start",
+    "frame 6: Trel 487.00 us, spec 75..85 us",
+    "frame 6: Treh 33.38 us, spec 75..85 us",
+    "frame 6 bit 0: TLOW 80.00 us, spec 48..55 us",
+    "frame 6 bit 0: TH0 80.00 us, spec 22..30 us",
+    "frame 6 bit 22: TH1 26.00 us, spec 68..75 us",
+    "frame 6 bit 24: TH0 70.00 us, spec 22..30 us",
+    "frame 6 bit 26: TH1 26.00 us, spec 68..75 us",
+    "frame 6 bit 27: TH0 70.00 us, spec 22..30 us",
+    "frame 6 bit 34: TH1 26.00 us, spec 68..75 us",
+    "frame 6 bit 35: TH0 70.00 us, spec 22..30 us",
+    "frame 6 bit 38: TH1 26.00 us, spec 68..75 us",
+    "line pulled low at clock 3724920 outside any reply"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 55,
+    "expected": 60,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 30,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 55,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uio0 edge at clock 3500001 moved 780 clocks later (0.6 T, T = 1300 clocks)",
+   "limits": [
+    "frame 6: start low 984.4 us, the host held it 1000 us: the sensor drove the line during the start"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 60,
+    "expected": 60,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 60,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uio0 held at 1 from clock 3500001 to the end (516 edges removed or merged)",
+   "limits": [
+    "frame 6: host start low not seen at clock 3500000"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 30,
+    "expected": 60,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 30,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 30,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value ['rh']: 0 -> 1",
+   "expected_changed": true,
+   "limits": [
+    "frame 6 bit 15: TH1 26.00 us, spec 68..75 us",
+    "frame 6 bit 37: TH1 26.00 us, spec 68..75 us",
+    "frame 6 bit 38: TH0 70.00 us, spec 22..30 us",
+    "frame 6 bit 39: TH0 71.00 us, spec 22..30 us"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 60,
+    "expected": 60,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 60,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [
+    "frame 6 bit 7: TH1 26.00 us, spec 68..75 us",
+    "frame 6 bit 12: TH1 26.00 us, spec 68..75 us",
+    "frame 6 bit 13: TH1 26.00 us, spec 68..75 us",
+    "frame 6 bit 14: TH1 26.00 us, spec 68..75 us",
+    "frame 6 bit 22: TH0 70.00 us, spec 22..30 us",
+    "frame 6 bit 25: TH1 26.00 us, spec 68..75 us",
+    "frame 6 bit 26: TH0 70.00 us, spec 22..30 us",
+    "frame 6 bit 28: TH1 26.00 us, spec 68..75 us",
+    "frame 6 bit 30: TH1 26.00 us, spec 68..75 us",
+    "frame 6 bit 31: TH1 26.00 us, spec 68..75 us",
+    "frame 6 bit 33: TH1 26.00 us, spec 68..75 us",
+    "frame 6 bit 34: TH0 70.00 us, spec 22..30 us",
+    "frame 6 bit 35: TH1 26.00 us, spec 68..75 us",
+    "frame 6 bit 36: TH1 26.00 us, spec 68..75 us",
+    "frame 7 bit 0: TH1 26.00 us, spec 68..75 us",
+    "frame 7 bit 1: TH1 26.00 us, spec 68..75 us",
+    "frame 7 bit 2: TH1 26.00 us, spec 68..75 us",
+    "frame 7 bit 3: TH1 26.00 us, spec 68..75 us",
+    "frame 7 bit 4: TH1 26.00 us, spec 68..75 us",
+    "frame 7 bit 5: TH1 26.00 us, spec 68..75 us"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 60,
+    "expected": 55,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 60,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "am230x.pasm:42 `wait 0 gpio 0`: 0 -> 1",
+   "judge": "am230x-r5: FAIL  (13683013 clocks, decoder am230x)  [scenario raised AssertionError('round 5: send #3: past MAX_CLOCKS 13682500; 13683013 clocks, more than MAX_CLOCKS 13682500')]",
+   "seconds": 365.0,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "am230x.pasm:69 `set pindirs, 1 [31]`: 1 -> 0",
+   "judge": "am230x-r5: FAIL  (6410003 clocks, decoder am230x)  [scenario raised AssertionError('round 5: frame 0 bit 39: TH0 4868.62 us, spec 22..30 us; frame 0: Ten 1000.00 us, spec 45..55 us; frame 1: host star",
+   "seconds": 176.7,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 24,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "am230x.pasm:48 `set pindirs, 0 [31]`: 31 -> 30",
+   "judge": "am230x-r5: PASS  (6410003 clocks, decoder am230x)",
+   "seconds": 174.1,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 60,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (1033 changes); timing only: largest change of one interval 50 clocks (1% of that interval)",
+    "max_rel": 0.0125
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "am230x.pasm:31-32 swapped: `mov crc, y` / `out y, 8`",
+   "judge": "am230x-r5: FAIL  (6410003 clocks, decoder am230x)  [scenario raised AssertionError('round 5: frame 0 bit 33: TH1 26.00 us, spec 68..75 us; frame 0 bit 35: TH1 26.00 us, spec 68..75 us; frame 0 bit 36:",
+   "seconds": 173.9,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 60,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 175.1,
+ "judge_line": "am230x-r5: PASS  (6410003 clocks, decoder am230x)",
+ "judge_export_verdict": "PASS",
+ "expected": 60,
+ "messages": 12,
+ "samples": 6410003,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 60,
+   "expected": 60,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 60,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "am230x.pasm"
+ ],
+ "wall_s": 1083.3
+}

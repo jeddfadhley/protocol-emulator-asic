@@ -1,0 +1,155 @@
+{
+ "decoder": "pwm",
+ "protocol": "pwm-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo0 inverted for T = 20 clocks at clock 856222 (inside a 260-clock run)",
+   "limits": [
+    "period at clock 856102 is 140 clocks = 357.143 kHz, outside 21..28 kHz (1786..2380 clocks)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 857,
+    "expected": 856,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 428,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 856102 moved 12 clocks later (0.6 T, T = 20 clocks)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 856,
+    "expected": 856,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 427,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 1 from clock 856102 to the end (857 edges removed or merged)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 428,
+    "expected": 856,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 428,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 7 of 15, value ['cycles']: 77 -> 76",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 856,
+    "expected": 855,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 7 of 15 removed",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 856,
+    "expected": 779,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "pwm.pasm:40 `out isr, 8`: 8 -> 7",
+   "judge": "pwm-r5: FAIL  (10000019 clocks, decoder pwm)  [scenario raised AssertionError('round 5: send #8: past MAX_CLOCKS 10000000; 10000019 clocks, more than MAX_CLOCKS 10000000')]",
+   "seconds": 153.7,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "pwm.pasm:13 `set x, 25`: 25 -> 24",
+   "judge": "pwm-r5: FAIL  (10000064 clocks, decoder pwm)  [scenario raised AssertionError('round 5: finish: past MAX_CLOCKS 10000000; 10000064 clocks, more than MAX_CLOCKS 10000000')]",
+   "seconds": 167.0,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "pwm.pasm:57 `jmp x--, lchk    [18]`: 18 -> 19",
+   "judge": "pwm-r5: FAIL  (1769193 clocks, decoder pwm)",
+   "seconds": 27.9,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "pwm.pasm:26-27 swapped: `set pins, 1` / `mov x, crc`",
+   "judge": "pwm-r5: FAIL  (1722152 clocks, decoder pwm)",
+   "seconds": 28.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true
+  }
+ ],
+ "judge_s": 26.4,
+ "judge_line": "pwm-r5: PASS  (1722152 clocks, decoder pwm)",
+ "judge_export_verdict": "PASS",
+ "expected": 856,
+ "messages": 15,
+ "samples": 1722152,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 856,
+   "expected": 856,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "pwm.pasm"
+ ],
+ "wall_s": 405.9
+}

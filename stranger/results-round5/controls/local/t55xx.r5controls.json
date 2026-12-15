@@ -1,0 +1,178 @@
+{
+ "decoder": "t55xx",
+ "protocol": "t55xx-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo0 inverted for T = 200 clocks at clock 5983571 (inside a 8200-clock run)",
+   "limits": [
+    "command #4: 3 bits between gaps, want 2",
+    "command #4: bit 1 field-on 0.50 FC is neither '0' nor '1'"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 436,
+    "expected": 436,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 5935971 moved 120 clocks later (0.6 T, T = 200 clocks)",
+   "limits": [
+    "carrier period 520 clocks at 5935571 (100..150 kHz is 333..500)",
+    "carrier period 280 clocks at 5936091 (100..150 kHz is 333..500)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 436,
+    "expected": 436,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": false
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 1 from clock 5935971 to the end (23664 edges removed or merged)",
+   "limits": [
+    "4 commands on the wire, 10 sent"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 244,
+    "expected": 436,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 244,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 5 of 10, value ['block']: 0 -> 1",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 436,
+    "expected": 436,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 5 of 10 removed",
+   "expected_changed": true,
+   "limits": [
+    "10 commands on the wire, 9 sent",
+    "command #5: 6 bits between gaps, want 70",
+    "command #6: 70 bits between gaps, want 38",
+    "command #6: field on 96.5 FC before the start gap, need >= 764",
+    "command #8: field on 96.5 FC before the start gap, need >= 764"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 436,
+    "expected": 430,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "sequencer.pasm:76 `set x, 24`: 24 -> 25",
+   "judge": "t55xx-r5: PASS  (11714204 clocks, decoder t55xx)",
+   "seconds": 197.8,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "values",
+    "where": "after the last judged message",
+    "note": "the sequence of wire values differs from change 47328 of 47328 (clean) / 47708 (changed), first at clock 11,638,171: after the last judged message (clean messages span 110,971-10,811,971)"
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "carrier.pasm:11 `set pins, 1`: 1 -> 2",
+   "judge": "t55xx-r5: FAIL  (11638205 clocks, decoder t55xx)  [scenario raised AssertionError('round 5: no carrier on the data line')]",
+   "seconds": 198.0,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "sequencer.pasm:54 `set x, 23`: 23 -> 24",
+   "judge": "t55xx-r5: PASS  (11811897 clocks, decoder t55xx)",
+   "seconds": 200.4,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "wires": {
+    "class": "values",
+    "where": "after the last judged message",
+    "note": "the sequence of wire values differs from change 47328 of 47328 (clean) / 48196 (changed), first at clock 11,638,171: after the last judged message (clean messages span 110,971-10,811,971)"
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "sequencer.pasm:94-95 swapped: `skip !xodd` / `set flag, 3`",
+   "judge": "t55xx-r5: FAIL  (40001821 clocks, decoder t55xx)  [scenario raised AssertionError('round 5: finish: past MAX_CLOCKS 40000000; 40001821 clocks, more than MAX_CLOCKS 40000000')]",
+   "seconds": 670.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  }
+ ],
+ "judge_s": 197.2,
+ "judge_line": "t55xx-r5: PASS  (11638205 clocks, decoder t55xx)",
+ "judge_export_verdict": "PASS",
+ "expected": 436,
+ "messages": 10,
+ "samples": 11638205,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 436,
+   "expected": 436,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "carrier.pasm",
+  "sequencer.pasm"
+ ],
+ "wall_s": 1489.7
+}

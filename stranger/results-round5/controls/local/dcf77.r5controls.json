@@ -1,0 +1,164 @@
+{
+ "decoder": "dcf77",
+ "protocol": "dcf77-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo0 inverted for T = 100 clocks at clock 362941 (inside a 800-clock run)",
+   "limits": [
+    "710 second marks, want 709 (1 lead-in + 59 per minute)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 709,
+    "expected": 708,
+    "same_texts": false,
+    "warnings": 1,
+    "first_diff": 354,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 363491 moved 60 clocks later (0.6 T, T = 100 clocks)",
+   "limits": [
+    "minute 5 second 58: mark 160 clocks, want 100 +-1"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 708,
+    "expected": 708,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": true
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 0 from clock 363491 to the end (709 edges removed or merged)",
+   "limits": [
+    "355 second marks, want 709 (1 lead-in + 59 per minute)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 354,
+    "expected": 708,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 354,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value ['dst_announce']: 0 -> 1",
+   "expected_changed": true,
+   "limits": [
+    "minute 6 second 16: mark 100 clocks, want 200 +-1"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 708,
+    "expected": 708,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [
+    "709 second marks, want 650 (1 lead-in + 59 per minute)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 708,
+    "expected": 649,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "dcf77_enc.pasm:190 `set flag, 2`: 2 -> 1",
+   "judge": "dcf77-r5: FAIL  (727518 clocks, decoder dcf77)  [scenario raised AssertionError('round 5: minute 1 second 35: mark 100 clocks, want 200 +-1; minute 2 second 35: mark 100 clocks, want 200 +-1; minute 4",
+   "seconds": 12.9,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "dcf77_enc.pasm:167 `wait 1 flag 3`: 1 -> 0",
+   "judge": "dcf77-r5: FAIL  (679551 clocks, decoder dcf77)  [scenario raised AssertionError('round 5: 661 second marks, want 709 (1 lead-in + 59 per minute)')]",
+   "seconds": 12.6,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "dcf77_enc.pasm:378 `clr flag, 1`: 1 -> 0",
+   "judge": "dcf77-r5: FAIL  (727518 clocks, decoder dcf77)  [scenario raised AssertionError('round 5: 721 second marks, want 709 (1 lead-in + 59 per minute)')]",
+   "seconds": 13.7,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "dcf77_mark.pasm:19-20 swapped: `set x, 15           [1]` / `w2: jmp x--, w2         [5]`",
+   "judge": "dcf77-r5: FAIL  (2000039 clocks, decoder dcf77)  [scenario raised AssertionError('round 5: send #0: past MAX_CLOCKS 2000000; 2000039 clocks, more than MAX_CLOCKS 2000000')]",
+   "seconds": 36.8,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false
+  }
+ ],
+ "judge_s": 13.0,
+ "judge_line": "dcf77-r5: PASS  (727518 clocks, decoder dcf77)",
+ "judge_export_verdict": "PASS",
+ "expected": 708,
+ "messages": 12,
+ "samples": 727518,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 708,
+   "expected": 708,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": []
+ },
+ "counting_judges": [
+  "standin"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "dcf77_enc.pasm",
+  "dcf77_mark.pasm"
+ ],
+ "wall_s": 90.4
+}
