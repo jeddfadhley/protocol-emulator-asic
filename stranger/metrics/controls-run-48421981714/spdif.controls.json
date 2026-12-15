@@ -1,0 +1,168 @@
+{
+ "protocol": "spdif",
+ "round": "sweep",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo0 inverted for T = 16 clocks at clock 16563 (inside a 48-clock run)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 31,
+    "expected": 31,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 15
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 31,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo0 edge at clock 16835 moved 10 clocks later (0.6 T, T = 16 clocks)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 31,
+    "expected": 31,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 15
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 31,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo0 held at 1 from clock 16835 to the end (731 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 15,
+    "expected": 31,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 15
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 15,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "spdif_tx.pasm:34 `set x, 24`: 24 -> 25",
+   "judge": "spdif: PASS  (34928 clocks, decoder spdif)",
+   "seconds": 0.7,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 31,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "identical",
+    "note": "the decoder's wires are identical, clock for clock"
+   }
+  },
+  {
+   "kind": "const",
+   "what": "spdif_tx.pasm:62 `mov pins, isr        [12]`: 12 -> 11",
+   "judge": "spdif: PASS  (34928 clocks, decoder spdif)",
+   "seconds": 0.7,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 31,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (1462 changes); timing only: largest change of one interval 1 clocks (6% of that interval)",
+    "max_rel": 0.0625
+   }
+  },
+  {
+   "kind": "const",
+   "what": "spdif_tx.pasm:62 `mov pins, isr        [12]`: 12 -> 13",
+   "judge": "spdif: PASS  (34928 clocks, decoder spdif)",
+   "seconds": 0.8,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 31,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (1462 changes); timing only: largest change of one interval 1 clocks (6% of that interval)",
+    "max_rel": 0.0625
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "spdif_tx.pasm:44-45 swapped: `mov x, ::y` / `set y, 4             [30]`",
+   "judge": "spdif: FAIL  (the stand-in decoder raised ValueError(\"invalid literal for int() with base 2: '111111111111111111111201'\"); not judged)",
+   "seconds": 0.8,
+   "standin": {
+    "verdict": "FAIL",
+    "why": "spdif: FAIL  (the stand-in decoder raised ValueError(\"invalid literal for int() with base 2: '111111111111111111111201'\"); not judged)"
+   },
+   "no_verdict": true
+  }
+ ],
+ "judge_s": 0.7,
+ "expected": 31,
+ "decoder": "spdif",
+ "judge_export_verdict": "PASS",
+ "samples": 34928,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 31,
+   "expected": 31,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 31,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 3.8
+}

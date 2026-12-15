@@ -1,0 +1,160 @@
+{
+ "protocol": "pwm",
+ "round": "sweep",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo0 inverted for T = 10 clocks at clock 40425 (inside a 622-clock run)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 41,
+    "expected": 40,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 19
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 41,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo0 edge at clock 41779 moved 6 clocks later (0.6 T, T = 10 clocks)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 40,
+    "expected": 40,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 20
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 40,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo0 held at 0 from clock 41779 to the end (41 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 20,
+    "expected": 40,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 20
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 20,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "pwm_tx.pasm:14 `set pins, 0`: 0 -> 1",
+   "judge": "pwm: FAIL  (84077 clocks, decoder pwm)",
+   "seconds": 3.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "pwm_tx.pasm:12 `set pins, 1`: 1 -> 0",
+   "judge": "pwm: FAIL  (84077 clocks, decoder pwm)",
+   "seconds": 3.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "pwm_tx.pasm:12 `set pins, 1`: 1 -> 2",
+   "judge": "pwm: FAIL  (84077 clocks, decoder pwm)",
+   "seconds": 3.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "pwm_tx.pasm:11-12 swapped: `mov y, osr` / `set pins, 1`",
+   "judge": "pwm: FAIL  (84077 clocks, decoder pwm)",
+   "seconds": 3.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 40,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 3.1,
+ "expected": 40,
+ "decoder": "pwm",
+ "judge_export_verdict": "PASS",
+ "samples": 84077,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 40,
+   "expected": 40,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 40,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 16.0
+}

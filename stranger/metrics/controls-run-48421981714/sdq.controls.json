@@ -1,0 +1,165 @@
+{
+ "protocol": "sdq",
+ "round": "sweep",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo4 inverted for T = 100 clocks at clock 87341 (inside a 375-clock run)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 41,
+    "expected": 41,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 20
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 41,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo4 edge at clock 87579 moved 60 clocks later (0.6 T, T = 100 clocks)",
+   "standin": {
+    "verdict": "PASS",
+    "texts": 41,
+    "expected": 41,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null
+   },
+   "decoder_output_changed": false,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 41,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo4 held at 1 from clock 87579 to the end (335 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 20,
+    "expected": 41,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 20
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 20,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "sdq_tx.pasm:14 `nop             [31]`: 31 -> 30",
+   "judge": "sdq: PASS  (245207 clocks, decoder sdq)",
+   "seconds": 4.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 41,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (670 changes); timing only: largest change of one interval 25 clocks (2% of that interval)",
+    "max_rel": 0.015625
+   }
+  },
+  {
+   "kind": "const",
+   "what": "sdq_tx.pasm:26 `set pins, 1     [1]`: 1 -> 0",
+   "judge": "sdq: FAIL  (245357 clocks, decoder sdq)",
+   "seconds": 4.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 3,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "sdq_tx.pasm:26 `set pins, 1     [1]`: 1 -> 2",
+   "judge": "sdq: FAIL  (245357 clocks, decoder sdq)",
+   "seconds": 4.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 3,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "sdq_tx.pasm:20-21 swapped: `set pins, 0     [3]` / `jmp !x, zero`",
+   "judge": "sdq: FAIL  (230957 clocks, decoder sdq)",
+   "seconds": 3.9,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 19,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 4.2,
+ "expected": 41,
+ "decoder": "sdq",
+ "judge_export_verdict": "PASS",
+ "samples": 245357,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 41,
+   "expected": 41,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 41,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 21.2
+}

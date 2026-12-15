@@ -1,0 +1,170 @@
+{
+ "protocol": "mdio",
+ "round": "round3",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uio1 inverted on clocks 20664-20718 (around the uio0 edges at 20675 and 20707)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 20,
+    "expected": 20,
+    "same_texts": true,
+    "warnings": 2,
+    "first_diff": null
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 20,
+    "warnings": 2,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uio1 edge at clock 21547 moved 25 clocks later (past the next two uio0 edges)",
+   "standin": {
+    "verdict": "PASS",
+    "texts": 20,
+    "expected": 20,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 20,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uio0 held at 0 from clock 20675 to the end (1665 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "expected": 20,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 10
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 10,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "mdio_master.pasm:24 `nop                  side 0 [2]`: 2 -> 3",
+   "judge": "mdio: PASS  (44842 clocks, decoder mdio)",
+   "seconds": 1.6,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 20,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (3537 changes); timing only: largest change of one interval 4 clocks (33% of that interval)",
+    "max_rel": 0.3333333333333333
+   }
+  },
+  {
+   "kind": "const",
+   "what": "mdio_master.pasm:35 `set pindirs, 0       side 0`: 0 -> 1",
+   "judge": "mdio: PASS  (41512 clocks, decoder mdio)",
+   "seconds": 1.5,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 20,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "inside the judged messages",
+    "note": "the sequence of wire values differs from change 205 of 3537 (clean) / 3586 (changed), first at clock 2,419: inside the judged messages (clean messages span 63-41,331)"
+   }
+  },
+  {
+   "kind": "const",
+   "what": "mdio_master.pasm:32 `in pins, 1           side 1 [1]`: 1 -> 2",
+   "judge": "mdio: FAIL  (1209 clocks, decoder mdio)  [scenario raised AssertionError('frame 6C6F FFFF: read back BEFA BEFE, expected data 9656')]",
+   "seconds": 0.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "mdio_master.pasm:31-32 swapped: `out pindirs, 1       side 0 [2]` / `in pins, 1           side 1 [1]`",
+   "judge": "mdio: FAIL  (1602 clocks, decoder mdio)  [scenario raised AssertionError('frame 6C6F FFFF: read back B636 4B71, expected data 9656')]",
+   "seconds": 0.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 1,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 1.5,
+ "expected": 20,
+ "decoder": "mdio",
+ "judge_export_verdict": "PASS",
+ "samples": 41512,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 20,
+   "expected": 20,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 20,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 5.4
+}

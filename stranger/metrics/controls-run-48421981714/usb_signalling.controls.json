@@ -1,0 +1,163 @@
+{
+ "protocol": "usb_signalling",
+ "round": "round3",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo0 inverted for T = 33 clocks at clock 8346 (inside a 132-clock run)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 415,
+    "expected": 488,
+    "same_texts": false,
+    "warnings": 1,
+    "first_diff": 231
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 415,
+    "warnings": 1,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "no uo0 edge with room to move",
+   "skipped": true
+  },
+  {
+   "fault": "cut",
+   "what": "uo1 held at 1 from clock 8264 to the end (143 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 507,
+    "expected": 488,
+    "same_texts": false,
+    "warnings": 1,
+    "first_diff": 305
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 507,
+    "warnings": 1,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "usb_ls_tx.pasm:87 `set x, 5`: 5 -> 6",
+   "judge": "usb_signalling: PASS  (23245 clocks, decoder usb_signalling)",
+   "seconds": 0.5,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 488,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "identical",
+    "note": "the decoder's wires are identical, clock for clock"
+   }
+  },
+  {
+   "kind": "const",
+   "what": "usb_ls_tx.pasm:117 `nop [1]`: 1 -> 0",
+   "judge": "usb_signalling: PASS  (23245 clocks, decoder usb_signalling)",
+   "seconds": 0.5,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 488,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (294 changes); timing only: largest change of one interval 1 clocks (2% of that interval)",
+    "max_rel": 0.015151515151515152
+   }
+  },
+  {
+   "kind": "const",
+   "what": "usb_ls_tx.pasm:102 `jmp y--, bitloop [19]`: 19 -> 20",
+   "judge": "usb_signalling: PASS  (23245 clocks, decoder usb_signalling)",
+   "seconds": 0.5,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 488,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (294 changes); timing only: largest change of one interval 1 clocks (3% of that interval)",
+    "max_rel": 0.030303030303030304
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "usb_ls_tx.pasm:128-129 swapped: `pull block` / `set y, 6`",
+   "judge": "usb_signalling: PASS  (23245 clocks, decoder usb_signalling)",
+   "seconds": 0.5,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 488,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "identical",
+    "note": "the decoder's wires are identical, clock for clock"
+   }
+  }
+ ],
+ "judge_s": 0.5,
+ "expected": 488,
+ "decoder": "usb_signalling",
+ "judge_export_verdict": "PASS",
+ "samples": 23245,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 488,
+   "expected": 488,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 488,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 3.0
+}

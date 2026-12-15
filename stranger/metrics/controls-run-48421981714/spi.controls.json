@@ -1,0 +1,165 @@
+{
+ "protocol": "spi",
+ "round": "round3",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo2 inverted on clocks 1956-1963 (around the uo0 edges at 1958 and 1961)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 79,
+    "expected": 79,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 39
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 79,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo2 edge at clock 1829 moved 7 clocks later (past the next two uo0 edges)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 79,
+    "expected": 79,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 36
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 79,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo0 held at 0 from clock 1958 to the end (632 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 39,
+    "expected": 79,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 39
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 39,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "spi_tx.pasm:14 `pull                side 2`: 2 -> 1",
+   "judge": "spi: PASS  (4468 clocks, decoder spi)",
+   "seconds": 0.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 79,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "before the first judged message",
+    "note": "the sequence of wire values differs from change 2 of 1282 (clean) / 1291 (changed), first at clock 32: before the first judged message (clean messages span 35-3,890)"
+   }
+  },
+  {
+   "kind": "const",
+   "what": "spi_tx.pasm:18 `jmp x--, bit        side 1`: 1 -> 2",
+   "judge": "spi: FAIL  (4468 clocks, decoder spi)",
+   "seconds": 0.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "const",
+   "what": "spi_tx.pasm:15 `out x, 16           side 2`: 16 -> 15",
+   "judge": "spi: FAIL  (5002 clocks, decoder spi)",
+   "seconds": 0.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 93,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "spi_tx.pasm:14-15 swapped: `pull                side 2` / `out x, 16           side 2`",
+   "judge": "spi: FAIL  (4846 clocks, decoder spi)",
+   "seconds": 0.2,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 88,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 0.2,
+ "expected": 79,
+ "decoder": "spi",
+ "judge_export_verdict": "PASS",
+ "samples": 4468,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 79,
+   "expected": 79,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 79,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 1.2
+}

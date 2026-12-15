@@ -1,0 +1,174 @@
+{
+ "protocol": "caliper",
+ "round": "sweep",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo1 inverted on clocks 58823-59271 (around the uo0 edges at 58972 and 59122)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "expected": 16,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 7
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo1 edge at clock 62072 moved 301 clocks later (past the next two uo0 edges)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "expected": 16,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 8
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo0 held at 0 from clock 59522 to the end (384 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 8,
+    "expected": 16,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 8
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 8,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "caliper_tx.pasm:13 `out pins, 1     side 0 [2]`: 2 -> 3",
+   "judge": "caliper: PASS  (135776 clocks, decoder caliper)",
+   "seconds": 4.1,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (789 changes); timing only: largest change of one interval 50 clocks (33% of that interval)",
+    "max_rel": 0.3333333333333333
+   }
+  },
+  {
+   "kind": "const",
+   "what": "caliper_tx.pasm:19 `jmp x--, flg    side 1 [2]`: 2 -> 3",
+   "judge": "caliper: PASS  (129776 clocks, decoder caliper)",
+   "seconds": 4.1,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (789 changes); timing only: largest change of one interval 50 clocks (33% of that interval)",
+    "max_rel": 0.3333333333333333
+   }
+  },
+  {
+   "kind": "const",
+   "what": "caliper_tx.pasm:13 `out pins, 1     side 0 [2]`: 0 -> 1",
+   "judge": "caliper: FAIL  (124577 clocks, decoder caliper)",
+   "seconds": 3.9,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 6,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "caliper_tx.pasm:15-16 swapped: `pull            side 0` / `set x, 7        side 0`",
+   "judge": "caliper: PASS  (124625 clocks, decoder caliper)",
+   "seconds": 3.9,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 16,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "identical",
+    "note": "the decoder's wires are identical, clock for clock"
+   }
+  }
+ ],
+ "judge_s": 3.9,
+ "expected": 16,
+ "decoder": "caliper",
+ "judge_export_verdict": "PASS",
+ "samples": 124577,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 16,
+   "expected": 16,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 16,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 20.6
+}

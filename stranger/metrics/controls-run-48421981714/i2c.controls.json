@@ -1,0 +1,170 @@
+{
+ "protocol": "i2c",
+ "round": "round3",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uio0 inverted on clocks 49293-49691 (around the uio1 edges at 49442 and 49617)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 48,
+    "expected": 49,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 24
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 48,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uio0 edge at clock 50767 moved 201 clocks later (past the next two uio1 edges)",
+   "standin": {
+    "verdict": "PASS",
+    "texts": 49,
+    "expected": 49,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 49,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uio1 held at 1 from clock 49617 to the end (571 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 24,
+    "expected": 49,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 24
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 24,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "i2c_tx.pasm:39 `jmp !y, ack         side 0`: 0 -> 1",
+   "judge": "i2c: PASS  (100030 clocks, decoder i2c)",
+   "seconds": 2.0,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 49,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (1485 changes); timing only: largest change of one interval 25 clocks (100% of that interval)",
+    "max_rel": 1.0
+   }
+  },
+  {
+   "kind": "const",
+   "what": "i2c_tx.pasm:51 `wait 1 pin 1        side 0 [1]`: 1 -> 2",
+   "judge": "i2c: PASS  (100255 clocks, decoder i2c)",
+   "seconds": 1.9,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 49,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (1485 changes); timing only: largest change of one interval 25 clocks (33% of that interval)",
+    "max_rel": 0.3333333333333333
+   }
+  },
+  {
+   "kind": "const",
+   "what": "i2c_tx.pasm:33 `set pindirs, 1      side 0 [2]`: 1 -> 0",
+   "judge": "i2c: FAIL  (100030 clocks, decoder i2c)",
+   "seconds": 1.9,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "i2c_tx.pasm:28-29 swapped: `out x, 1            side 1` / `jmp x--, byte       side 1`",
+   "judge": "i2c: FAIL  (110658 clocks, decoder i2c)",
+   "seconds": 2.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 1.9,
+ "expected": 49,
+ "decoder": "i2c",
+ "judge_export_verdict": "PASS",
+ "samples": 100030,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 49,
+   "expected": 49,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 49,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 0,
+ "wall_s": 10.3
+}

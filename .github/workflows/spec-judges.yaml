@@ -1,0 +1,39 @@
+name: spec-judges
+# Every shipped program that drives pins, judged against its protocol's
+# published timing limits, with a negative control per judge
+# (sw/pemu/spec_judges.py). Fails when a control does not fail; the job also
+# fails if the regenerated docs/spec-judges.md differs from the committed one.
+on:
+  push:
+    paths:
+      - 'sw/programs/**'
+      - 'sw/pemu/**'
+      - 'sw/tests/test_spec_judges.py'
+      - 'docs/spec-judges.md'
+      - '.github/workflows/spec-judges.yaml'
+  workflow_dispatch:
+defaults:
+  run:
+    shell: bash
+jobs:
+  judges:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install Python packages
+        run: pip install -r test/requirements.txt
+      - name: Spec judge tests
+        run: cd sw && python -m pytest -q -n 4 tests/test_spec_judges.py
+      - name: Every judge and control at 50 MHz
+        run: mkdir -p build && cd sw && python -m pemu.spec_judges --doc ../build/spec-judges.md --json ../build/spec-judges.json
+      - name: The committed report is current
+        run: diff -u docs/spec-judges.md build/spec-judges.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: spec-judges
+          path: build/spec-judges.*

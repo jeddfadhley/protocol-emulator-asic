@@ -1,0 +1,175 @@
+{
+ "protocol": "jtag",
+ "round": "round3",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo1 inverted on clocks 2534-2546 (around the uo3 edges at 2537 and 2543)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 20,
+    "expected": 20,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 9
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 20,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo1 edge at clock 2663 moved 11 clocks later (past the next two uo3 edges)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 20,
+    "expected": 20,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 10
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 20,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo3 held at 0 from clock 2543 to the end (486 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 9,
+    "expected": 20,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 9
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 9,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "jtag.pasm:31 `set pins, 1      side 0 [1]`: 1 -> 2",
+   "judge": "jtag: PASS  (5196 clocks, decoder jtag)",
+   "seconds": 0.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 20,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (1198 changes); timing only: largest change of one interval 2 clocks (50% of that interval)",
+    "max_rel": 0.5
+   }
+  },
+  {
+   "kind": "const",
+   "what": "jtag.pasm:29 `out y, 1         side 0`: 0 -> 1",
+   "judge": "jtag: PASS  (5148 clocks, decoder jtag)",
+   "seconds": 0.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 20,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "before the first judged message",
+    "note": "the sequence of wire values differs from change 15 of 1198 (clean) / 1238 (changed), first at clock 101: before the first judged message (clean messages span 139-5,031)"
+   }
+  },
+  {
+   "kind": "const",
+   "what": "jtag.pasm:37 `nop              side 1 [1]`: 1 -> 2",
+   "judge": "jtag: PASS  (5196 clocks, decoder jtag)",
+   "seconds": 0.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 20,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (1198 changes); timing only: largest change of one interval 2 clocks (50% of that interval)",
+    "max_rel": 0.5
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "jtag.pasm:44-45 swapped: `in pins, 1       side 1` / `jmp x--, shift   side 1`",
+   "judge": "jtag: FAIL  (189 clocks, decoder jtag)  [scenario raised AssertionError('TDO read back [0, 0, 0, 0], target sent [1, 0, 0, 0]')]",
+   "seconds": 0.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 1,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 0.2,
+ "expected": 20,
+ "decoder": "jtag",
+ "judge_export_verdict": "PASS",
+ "samples": 5148,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 20,
+   "expected": 20,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 20,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 2,
+ "wall_s": 1.2
+}

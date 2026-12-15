@@ -1,0 +1,180 @@
+{
+ "protocol": "sle44xx",
+ "round": "test2",
+ "controls": [
+  {
+   "fault": "flip",
+   "what": "uo2 inverted on clocks 151575-153073 (around the uo1 edges at 152074 and 152574)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 5,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 5
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 5,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "shift",
+   "what": "uo2 edge at clock 144324 moved 751 clocks later (past the next two uo1 edges)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 5
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "fault": "cut",
+   "what": "uo1 held at 1 from clock 155574 to the end (301 edges removed or merged)",
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 6,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 6
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 6,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "programs": [
+  {
+   "kind": "const",
+   "what": "sle44xx_cmd.pasm:24 `set pins, 1        side 1 [9]`: 9 -> 8",
+   "judge": "sle44xx: PASS  (329077 clocks, decoder sle44xx)",
+   "seconds": 10.9,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (774 changes); timing only: largest change of one interval 50 clocks (9% of that interval)",
+    "max_rel": 0.09090909090909091
+   }
+  },
+  {
+   "kind": "const",
+   "what": "sle44xx_cmd.pasm:22 `set pins, 0        side 0 [4]`: 0 -> 1",
+   "judge": "sle44xx: PASS  (329578 clocks, decoder sle44xx)",
+   "seconds": 10.8,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "inside the judged messages",
+    "note": "the sequence of wire values differs from change 60 of 774 (clean) / 764 (changed), first at clock 25,324: inside the judged messages (clean messages span 1,324-311,374)"
+   }
+  },
+  {
+   "kind": "const",
+   "what": "sle44xx_cmd.pasm:20 `nop                side 1 [9]`: 9 -> 10",
+   "judge": "sle44xx: PASS  (341977 clocks, decoder sle44xx)",
+   "seconds": 11.2,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (774 changes); timing only: largest change of one interval 50 clocks (10% of that interval)",
+    "max_rel": 0.1
+   }
+  },
+  {
+   "kind": "swap",
+   "what": "sle44xx_cmd.pasm:15-16 swapped: `pull               side 1` / `set pins, 0        side 1 [9]`",
+   "judge": "sle44xx: PASS  (329578 clocks, decoder sle44xx)",
+   "seconds": 10.9,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "values",
+    "where": "after the last judged message",
+    "note": "the sequence of wire values differs from change 774 of 774 (clean) / 775 (changed), first at clock 312,374: after the last judged message (clean messages span 1,324-311,374)"
+   }
+  }
+ ],
+ "judge_s": 10.7,
+ "expected": 12,
+ "decoder": "sle44xx",
+ "judge_export_verdict": "PASS",
+ "samples": 329578,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 12,
+   "expected": 12,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null
+  },
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 12,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": []
+  }
+ },
+ "programs_refused_by_assembler": 1,
+ "wall_s": 59.3
+}
