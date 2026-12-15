@@ -948,11 +948,12 @@ SOURCES = {
 # over what) and the link to the evidence. "slots" name unmerged branches whose results will update the entry once merged;
 # a slot is never shown on a page and states no result.
 SCORECARD = [
-    dict(key="blind-new-pass", head="New protocols",
-         say=f"Fresh AI agents wrote transmitters for {N['blind-new-count']} sigrok decoders the chip had no program for. "
-             f"The decoders accepted {N['blind-new-pass'].split()[0]}.",
-         basis=f"On the Python model, after retries, under rules fixed in advance. {N['rtl-new-pass'].split()[0]} also pass on the RTL.",
-         link="docs/verification.md#blind-tests-rounds-and-counts", slots=[]),
+    dict(key="round5", head="Blind round",
+         say=f"Fresh AI agents, working from a one-page task sheet and the manual, wrote transmitters for all 68 sigrok logic decoders. "
+             f"{N['round5'].split()[0]} passed every judge.",
+         basis=(f"Judged by the model, sigrok and the RTL on a public random seed, with no host help. "
+                f"Predicted {N['round5-predicted']} beforehand. An earlier round: {N['blind-new-pass']} new decoders."),
+         link="stranger/ROUND5-RESULTS.md", slots=[]),
     dict(key="blind-counted", head="Catalogue coverage",
          say=f"Of sigrok's 68 logic-level decoders, {N['blind-counted'].split()[0]} accepted a transmitter written blind.",
          basis=f"On the Python model. {N['blind-first']} passed at the first attempt. The 68th passed only after a rig fix and is not counted.",
