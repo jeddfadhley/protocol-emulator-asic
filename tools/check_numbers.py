@@ -124,7 +124,7 @@ def check(bad):
     import front
     pages = site_pages()
     for name, markup in pages.items():
-        if front.scorecard_html() not in markup:
+        if front.scorecard_html() not in markup and front.scorecard_html(compact=True) not in markup:
             bad.append(f"{name}: does not carry front.scorecard_html()")
 
     # 2. Sources.

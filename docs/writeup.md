@@ -159,9 +159,9 @@ I paid for flat subscriptions, [about $2,000](https://github.com/jeddfadhley/pro
 
 ## Key takeaways
 
-A decoder accepted WS2812 pulses outside the maker’s limits. Measuring the pulses on the wire showed that the [replacement program](../test/board/2026-12-14-lab/swap3/README.md) met those limits.
+Passing a decoder doesn’t prove the timing is right. One decoder accepted LED pulses that broke the LED maker’s own limits, so the pulses were also measured on the wire. The [replacement program](../test/board/2026-12-14-lab/swap3/README.md) met those limits.
 
-The replay results taught a similar lesson about the host. A program can time every bit correctly and still run out of data halfway through a message.
+A program can time every bit perfectly and still stall if the host computer sends data too slowly. That’s why Round 8 moved each message into the chip’s packet memory before sending it.
 
 ## Check it yourself
 

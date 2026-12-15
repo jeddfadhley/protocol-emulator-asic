@@ -70,12 +70,15 @@ def stat(big, say, sub=""):
     return f'<div class="stat"><p class="big">{big}</p>' + (f'<p class="stat-sub">{sub}</p>' if sub else '') + f'<p class="say">{say}</p></div>'
 
 
-def scorecard_html():
+def scorecard_html(compact=False):
     """The five-number scorecard (sitenums.SCORECARD), the same block on the landing and judges pages and, as markdown,
-    in README.md and docs/judges.md. Each number keeps its basis in the muted line under it."""
-    items = "".join(f'<div class="stat"><p class="lab">{escape(e["head"])}</p><p class="big">{t(e["key"], e["big"])}</p>'
-                    f'<p class="say">{escape(e["say"])}</p><p class="basis">{escape(e["basis"])} '
-                    f'<a href="{REPO}/blob/{REV}/{e["link"]}">Evidence →</a></p></div>' for e in SCORECARD)
+    in README.md and docs/judges.md. Each number keeps its basis in the muted line under it; the landing (compact) drops it."""
+    def card(e):
+        ev = f'<a href="{REPO}/blob/{REV}/{e["link"]}">Evidence →</a>'
+        tail = (f'<p class="say">{escape(e["say"])} {ev}</p>' if compact else
+                f'<p class="say">{escape(e["say"])}</p><p class="basis">{escape(e["basis"])} {ev}</p>')
+        return f'<div class="stat"><p class="lab">{escape(e["head"])}</p><p class="big">{t(e["key"], e["big"])}</p>{tail}</div>'
+    items = "".join(card(e) for e in SCORECARD)
     return f'<section class="scoreline scorecard" id="scorecard" aria-label="Scorecard">{items}</section>'
 
 
@@ -92,14 +95,13 @@ def hero():
 <h1 class="pix">Chronium</h1>
 <p class="desc">{escape(LANDING_WHAT)}</p>
 <p class="lede">{escape(LANDING_IS)}</p>
-<p class="hero-limits">{escape(LANDING_CONDITION)}
-An unproved tool finds that <a href="verification.html#guarantee">{t("timing-fixed")} of {t("timing-writers")} pin-driving programs qualify</a>. Of those, {t("ni-all-pass", N["ni-all-pass"].split()[0])} are proved end to end and {t("ni-all-unknown")} were inconclusive.</p>
+<p class="hero-limits">{escape(LANDING_CONDITION)}</p>
 <p class="hero-actions"><a class="pix-btn" href="writeup.html">Read the write-up</a>
 <a class="pix-btn secondary" href="playground/index.html">Playground</a></p>
 <p class="hero-status">FPGA · No silicon yet · <a href="judges.html">For judges →</a></p></div>
 <figure class="hero-claim"><a href="figures/wu-claim-hero.svg" aria-label="Enlarge the UART timing comparison"><img src="figures/wu-claim-hero.svg" width="600" height="446" fetchpriority="high" decoding="async"
 alt="Two programs send 0x55 and 0x0F. The branching example runs up to 400 ns late. With Chronium’s shipped UART transmitter, six edges disappear and none shifts."></a>
-<figcaption><span class="big">{escape(STORY_SHORT)}</span> In this simulation the top program branches on each bit. In the shipped UART program, hollow squares mark edges that disappear when the byte changes.</figcaption></figure></div>'''
+<figcaption><span class="big">{escape(STORY_SHORT)}</span> Top: branching on data makes edges late. Bottom: Chronium’s UART keeps every edge on its tick.</figcaption></figure></div>'''
 
 
 def usb_point():
@@ -165,7 +167,7 @@ def landing():
                  'if(m[h])location.replace(m[h]);})();</script>')
     # Owner's site review (10 Dec): the interactive timing figure repeated the hero figure and is gone from this page.
     # It lives in the playground, one button away.
-    return redirects + hero() + scorecard_html() + stats() + protocol_row()
+    return redirects + hero() + scorecard_html(compact=True) + protocol_row()
 
 
 # ---------------------------------------------------------------- scope figures (lab session, 10 Dec)
