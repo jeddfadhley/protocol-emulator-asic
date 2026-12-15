@@ -9,7 +9,7 @@
 | **72 programs** | Programs shipped. The firmware covers 27 protocols. Each protocol is a program, not a circuit. | Files in sw/programs: 68 full programs and 4 machine-shortened variants. 48 of them drive pins. [Evidence](../docs/new-protocols.md#every-program-with-its-size) |
 | **9 of 9** | Real devices. On an FPGA board, not the chip, Chronium exchanged data with real devices in all nine brief protocols. | The host did CAN transmit CRC and stuffing, USB descriptors and Ethernet framing. A script rechecks every run, FAILs included. [Evidence](../docs/lab-2026-12-14.md) |
 | **17 of 48** | Timing guarantee. In 17 of the 48 programs that drive pins, an unproved tool finds data cannot move a pin change. | A solver proves the hardware rule at the pads, and 9 of 17 programs end to end. The rest hit solver limits. A declared run tested every program's timing class, and 6 were not fully exercised. [Evidence](../docs/timing-table.md) |
-<!-- scorecard slots, filled only when merged: board-all, can-chosen, stranger-round5, stranger-xvendor, swap3 -->
+<!-- scorecard slots, filled only when merged: board-all -->
 <!-- scorecard:end -->
 
 The five checks, with one command each, the output to expect and the time each takes, are now in the write-up: [Check it yourself](writeup.md#check-it-yourself).

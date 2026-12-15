@@ -677,11 +677,11 @@ SCORECARD = [
          say=f"Fresh AI agents wrote transmitters for {N['blind-new-count']} sigrok decoders the chip had no program for. "
              f"The decoders accepted {N['blind-new-pass'].split()[0]}.",
          basis=f"On the Python model, after retries, under rules fixed in advance. {N['rtl-new-pass'].split()[0]} also pass on the RTL.",
-         link="docs/verification.md#blind-tests-rounds-and-counts", slots=["stranger-round5", "stranger-xvendor"]),
+         link="docs/verification.md#blind-tests-rounds-and-counts", slots=[]),
     dict(key="blind-counted", head="Catalogue coverage",
          say=f"Of sigrok's 68 logic-level decoders, {N['blind-counted'].split()[0]} accepted a transmitter written blind.",
          basis=f"On the Python model. {N['blind-first']} passed at the first attempt. The 68th passed only after a rig fix and is not counted.",
-         link="docs/verification.md#blind-tests-rounds-and-counts", slots=["stranger-round5"]),
+         link="docs/verification.md#blind-tests-rounds-and-counts", slots=[]),
     dict(key="programs", head="Programs shipped", big=f"{N['programs']} programs",
          say=f"The firmware covers {N['protocols']} protocols. Each protocol is a program, not a circuit.",
          basis=f"Files in sw/programs: {N['programs-gl']} full programs and 4 machine-shortened variants. {N['timing-writers']} of them drive pins.",
@@ -689,7 +689,7 @@ SCORECARD = [
     dict(key="brief-board", head="Real devices",
          say="On an FPGA board, not the chip, Chronium exchanged data with real devices in all nine brief protocols.",
          basis="The host did CAN transmit CRC and stuffing, USB descriptors and Ethernet framing. A script rechecks every run, FAILs included.",
-         link="docs/lab-2026-12-14.md", slots=["can-chosen", "swap3", "board-all"]),
+         link="docs/lab-2026-12-14.md", slots=["board-all"]),
     dict(key="timing-fixed-of", head="Timing guarantee",
          say=f"In {N['timing-fixed']} of the {N['timing-writers']} programs that drive pins, an unproved tool finds data cannot move a pin change.",
          basis=(f"A solver proves the hardware rule at the pads, and {N['ni-all-pass']} programs end to end. "
@@ -698,10 +698,6 @@ SCORECARD = [
          link="docs/timing-table.md", slots=[]),
 ]
 SCORECARD_SLOTS = {  # branch -> what it may change once merged (no result is stated until then)
-    "stranger-round5": "a second blind round over all 68 decoders",
-    "stranger-xvendor": "a blind round written by another vendor's agents",
-    "can-chosen": "CAN frames chosen in advance, on the board",
-    "swap3": "protocol swaps on the board",
     "board-all": "every shipped program on the board",
 }
 for _e in SCORECARD:
