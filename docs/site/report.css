@@ -171,9 +171,14 @@ figure svg {display:block;width:100%;height:auto}
    its whole cell still wraps (phone check, 15 Dec). Phones only: wide screens keep their column widths. */
 @media screen and (max-width:820px){
  .report td code {overflow-wrap:break-word}
- /* Manual tables of three or more columns (protocol catalogue) are left as they were: whole tokens there push the
-    other columns down to a letter a line. They need cards of their own. */
- .report .manual tr:has(> :nth-child(3)) td code {overflow-wrap:anywhere}
+ /* Manual tables of three or more columns (protocol catalogue, opcode table, superoptimiser table) become one card a
+    row (manuals.py card_table): the first cell is the card's title, each other cell sits beside its column name.
+    As columns in 354 px, whole tokens pushed the other columns down to a letter a line. */
+ .report .manual table.manual-cards tr {padding:12px 10px}
+ .report .manual table.manual-cards td {position:relative;padding:2px 0 2px 104px;border:0;text-align:left !important;overflow-wrap:break-word}
+ .report .manual table.manual-cards td::before {position:absolute;left:0;top:4px;white-space:nowrap}
+ .report .manual table.manual-cards td:first-child {padding-left:0;font-weight:600;font-size:16px}
+ .report .manual table.manual-cards td:first-child::before,.report .manual table.manual-cards td:empty {display:none}
 }
 .report pre {margin:0;font:15px/1.8 var(--mono);background:var(--card);padding:22px 24px;overflow:auto;max-width:100%;color:var(--text);border:0}
 .report pre .c {color:var(--muted)}

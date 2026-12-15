@@ -78,7 +78,23 @@ def manuals(render):
                       + '<p>' + source(f"docs/{name}.md", "Complete technical record on GitHub")
                       + '</p></article>')
     docs["ai-usage"] = ai_usage(render)
-    return docs
+    return {name: re.sub(r"<table>.*?</table>", card_table, body, flags=re.S) for name, body in docs.items()}
+
+
+def card_table(m):
+    """A manual table of three or more columns shows each row as a labelled card on phones (report.css, "manual-cards"):
+    in 354 px its columns broke program names and header words mid-word (phone check, 15 Dec). Cells keep their
+    attributes, so the wide layout is unchanged. Left as tables: two-column tables, which fit, and a table whose headers
+    are numbers (the side-set matrix), which reads as a grid and scrolls sideways in its wrapper if it must."""
+    table = m[0]
+    heads = [escape(re.sub(r"<[^>]+>", "", h).strip(), quote=True) for h in re.findall(r"<th\b[^>]*>(.*?)</th>", table, re.S)]
+    rows = re.findall(r"<tr>\s*<td\b.*?</tr>", table, re.S)
+    if len(heads) < 3 or any(h.isdigit() for h in heads) or any(len(re.findall(r"<td\b", r)) != len(heads) for r in rows):
+        return table
+    def label(row):
+        names = iter(heads)
+        return re.sub(r"<td\b", lambda _: f'<td data-label="{next(names)}"', row[0])
+    return re.sub(r"<tr>\s*<td\b.*?</tr>", label, table, flags=re.S).replace("<table>", '<table class="stack manual-cards">', 1)
 
 
 def ai_usage(render):
