@@ -692,7 +692,7 @@ COVERED_SENTENCE = (f"The guarantee holds today for {N['timing-fixed']} of the {
 # The README's opening is checked the same way (README_LEAD_NUMS). The landing page, info.yaml, docs/info.md and the
 # playground still carry STORY_SENTENCE and STORY_CONDITION.
 # The flexibility number the opening must state. The E rewrite (15 Dec) switches it to "round5" (65 of 68).
-WRITEUP_LEAD_FLEX = "blind-new-pass"
+WRITEUP_LEAD_FLEX = "round5"
 WRITEUP_LEAD_NUMS = [WRITEUP_LEAD_FLEX, "timing-fixed", "timing-writers"]
 README_LEAD_NUMS = ["blind-new-pass", "blind-counted", "timing-fixed", "timing-writers"]
 # Every number in docs/writeup.md (prose, tables, headings and captions; not code, alt text, comments or the sections in
