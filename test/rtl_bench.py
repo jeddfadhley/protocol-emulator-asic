@@ -111,6 +111,20 @@ def fill_srams(dut, top=None, srams=SRAMS):
 clear_srams = fill_srams  # the name it had while it only cleared
 
 
+def step_gpio(devs, wires):
+    """Step every GPIO device one clock; return (low, high), the pins pulled
+    low and driven high. A device's step() returns either an int (pins it
+    pulls low) or a (low, high) tuple, as sw/pemu/bench.py ModelBench._cycle."""
+    low = high = 0
+    for dev in devs:
+        r = dev.step(wires)
+        if isinstance(r, tuple):
+            low, high = low | r[0], high | r[1]
+        else:
+            low |= r
+    return low, high
+
+
 class RtlBench(HostApi):
     def __init__(self, dut, half_period=4):
         self.dut = dut
@@ -186,13 +200,7 @@ class RtlBench(HostApi):
             wires, uio, ui = resolve(pin_out, pin_oe, self.dev_low, self.ui_drive,
                                      self.dev_high, self.pulldown)
             self.wires = wires
-            low = high = 0
-            for dev in self.gpio_devs:
-                r = dev.step(wires)
-                if isinstance(r, tuple):
-                    low, high = low | r[0], high | r[1]
-                else:
-                    low |= r
+            low, high = step_gpio(self.gpio_devs, wires)
             drive = self.ui_drive
             for dev, b in self.ui_devs:
                 drive = (drive & ~(1 << b)) | (dev.step(wires) << b)

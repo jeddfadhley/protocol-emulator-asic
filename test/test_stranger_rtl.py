@@ -59,7 +59,7 @@ from cocotb.triggers import ClockCycles, FallingEdge
 from pemu import sigrok
 from pemu.model import Core
 from pemu.periph import resolve
-from rtl_bench import HOST_MASK, RtlBench, fill_srams
+from rtl_bench import HOST_MASK, RtlBench, fill_srams, step_gpio
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STRANGER = os.path.join(HERE, "..", "stranger")
@@ -130,11 +130,10 @@ class StrangerBench(RtlBench):
                     self.mismatch = (self.cycles, f"pins: RTL out {pin_out:#06x} oe {pin_oe:#04x}, "
                                                   f"model out {m.pin_out & 0x7FFF:#06x} oe {m.pin_oe & 0xFF:#04x}")
                 we, re, pre, rc, addr, wdata, rdata = (int(s.value) for s in self.sig)
-            wires, uio, ui = resolve(pin_out, pin_oe, self.dev_low, self.ui_drive)
+            wires, uio, ui = resolve(pin_out, pin_oe, self.dev_low, self.ui_drive,
+                                     self.dev_high, self.pulldown)
             self.wires = wires
-            low = 0
-            for dev in self.gpio_devs:
-                low |= dev.step(wires)
+            low, high = step_gpio(self.gpio_devs, wires)   # int or (low, high), as ModelBench
             drive = self.ui_drive
             for dev, b in self.ui_devs:
                 drive = (drive & ~(1 << b)) | (dev.step(wires) << b)
@@ -153,7 +152,7 @@ class StrangerBench(RtlBench):
                     if got != rdata:
                         self.mismatch = (self.cycles, f"read {addr:#04x}: RTL {rdata:#06x}, "
                                                       f"model {got:#06x}")
-            self.dev_low, self.ui_drive = low & 0xFF, drive & 0xFF
+            self.dev_low, self.dev_high, self.ui_drive = low & 0xFF, high & 0xFF, drive & 0xFF
             self.cycles += 1
 
     # The scenario notices the cap at its next wait or host access.

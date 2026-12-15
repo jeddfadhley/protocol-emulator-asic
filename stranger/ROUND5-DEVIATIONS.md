@@ -208,3 +208,33 @@ relays agree.
   (`47a15c70`, 04:38:49Z): sigrok.yaml `set=round5` run
   [49464691117](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49464691117)
   on `47a15c70`.
+
+## 7. Judge 4: three RTL runs crashed in the harness; a labelled rerun (15 Dec 2026, written before it is dispatched)
+
+- **Record stays.** stranger-rtl.yaml `set=round5` run
+  [49386267443](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/49386267443)
+  (commit `1e2ef45b`, finished 08:20:52Z on 15 Dec; src/ and model.py identical
+  to `05ab6850`) is judge 4's first run and is published as it is: 63 PASS,
+  2 FAIL (spi, wiegand; section 8), 3 with no verdict (ac97, microwire, swd).
+- **Harness fault.** For ac97-r5, microwire-r5 and swd-r5 the simulation
+  stopped at `test/test_stranger_rtl.py` line 137, in `StrangerBench._pins`
+  (`low |= dev.step(wires)`), with
+  `TypeError: unsupported operand type(s) for |=: 'int' and 'tuple'`. Their
+  peer devices return a `(low, high)` tuple from `step()`. The model's bench
+  (`sw/pemu/bench.py`, `ModelBench._cycle`, lines 52-58) and the plain RTL
+  bench (`test/rtl_bench.py`, `RtlBench._pins`) accept both shapes and pass
+  `dev_high` and `pulldown` to `resolve()`; the stranger harness's own `_pins`
+  accepted only an int and passed neither. The hand-ins never ran on the RTL.
+- **Fix.** `test/rtl_bench.py` gets `step_gpio()`, the ModelBench rule
+  (int: pins pulled low; tuple: pins pulled low, pins driven high), used by
+  `RtlBench._pins` (unchanged behaviour) and by `StrangerBench._pins`, which
+  now also passes `dev_high` and `pulldown` to `resolve()` as both other
+  benches do. Unit test `test/test_step_gpio.py`: int shape, tuple shape,
+  mixed, and the same result as ModelBench for one clock. Nothing else in the
+  judge changes.
+- **Rerun.** stranger-rtl.yaml `set=round5` gets a `list` input; the rerun
+  uses [rtl-rerun-list.txt](results-round5/rtl-rerun-list.txt) (ac97-r5,
+  microwire-r5, swd-r5 only), RTL only, the same lock check against
+  `05ab6850`. Its verdicts are judge 4's result for those three decoders;
+  `finalize` reads the first run for the other 65 and the rerun for these
+  three. The headline rule is unchanged.
