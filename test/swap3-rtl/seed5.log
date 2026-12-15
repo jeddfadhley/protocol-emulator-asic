@@ -1,0 +1,27 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/private/tmp/claude-504/s/077942782422/scratchpad/s3rec/test'
+rm -f results.xml
+COCOTB_TEST_MODULES=test_swap3_rtl COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb_core TOPLEVEL_LANG=verilog \
+         /opt/homebrew/bin/vvp -M /Users/jedd/radioconda/lib/python3.12/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl_core/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:94   in _embed_init_python              Using Python 3.12.10 interpreter at /Users/jedd/radioconda/bin/python3.12
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797354435
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /Users/jedd/radioconda/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_swap3_rtl.test_swap3_rtl (1/1)
+2954089.00ns INFO     cocotb.tb_core                     swap3 RTL: 6 swaps, 147703 clocks, RTL == model every clock; pins 8/9/10/12 == no-swap run every clock; GO on the model's checker (UART 26 bytes, SPI 136 words, WS2812 4 phases, I2C 3 phases)
+5915149.00ns INFO     cocotb.tb_core                     negative control freeze1: differs from clock 46705 on the model and on the RTL; GO rule fails
+8869249.00ns INFO     cocotb.tb_core                     negative control imem7: differs from clock 44755 on the model and on the RTL; GO rule fails
+8869249.00ns INFO     cocotb.regression                  test_swap3_rtl.test_swap3_rtl passed
+8869249.00ns INFO     cocotb.regression                  ***************************************************************************************
+                                                         ** TEST                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         ***************************************************************************************
+                                                         ** test_swap3_rtl.test_swap3_rtl   PASS     8869249.00          58.97     150395.79  **
+                                                         ***************************************************************************************
+                                                         ** TESTS=1 PASS=1 FAIL=0 SKIP=0             8869249.00          58.97     150393.75  **
+                                                         ***************************************************************************************
+FST info: dumpfile tb_core.fst opened for output.
+make[1]: Leaving directory '/private/tmp/claude-504/s/077942782422/scratchpad/s3rec/test'
+SWAP3_SWAPS=6 SWAP3_SEED=$s make TB=core COCOTB_TEST_MODULES=test_swap3_rtl  59.98s user 0.33s system 99% cpu 1:00.60 total

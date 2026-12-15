@@ -1,0 +1,6 @@
+<testsuites name="results">
+  <testsuite name="all" package="all">
+    <property name="random_seed" value="1797354435" />
+    <testcase name="test_swap3_rtl" classname="test_swap3_rtl" file="/private/tmp/claude-504/s/077942782422/scratchpad/s3rec/test/test_swap3_rtl.py" lineno="74" time="58.9727201461792" sim_time_ns="8869249.0" ratio_time="150395.79280072657" />
+  </testsuite>
+</testsuites>

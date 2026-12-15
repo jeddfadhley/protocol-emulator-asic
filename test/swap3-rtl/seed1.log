@@ -1,0 +1,29 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/private/tmp/claude-504/s/077942782422/scratchpad/s3rec/test'
+mkdir -p sim_build/rtl_core
+/opt/homebrew/bin/iverilog -o sim_build/rtl_core/sim.vvp -s tb_core -g2012 -I/private/tmp/claude-504/s/077942782422/scratchpad/s3rec/test/../src -f sim_build/rtl_core/cmds.f  /private/tmp/claude-504/s/077942782422/scratchpad/s3rec/test/../src/project.v /private/tmp/claude-504/s/077942782422/scratchpad/s3rec/test/../src/pe_spi.v /private/tmp/claude-504/s/077942782422/scratchpad/s3rec/test/../src/pe_core.v /private/tmp/claude-504/s/077942782422/scratchpad/s3rec/test/../src/pe_engine.v /private/tmp/claude-504/s/077942782422/scratchpad/s3rec/test/../src/pe_fifo.v /private/tmp/claude-504/s/077942782422/scratchpad/s3rec/test/../src/pe_dma.v /private/tmp/claude-504/s/077942782422/scratchpad/s3rec/test/../src/pe_mac.v /private/tmp/claude-504/s/077942782422/scratchpad/s3rec/test/../src/pe_line.v /private/tmp/claude-504/s/077942782422/scratchpad/s3rec/test/../src/pe_sram.v /private/tmp/claude-504/s/077942782422/scratchpad/s3rec/test/tb_core.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_swap3_rtl COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb_core TOPLEVEL_LANG=verilog \
+         /opt/homebrew/bin/vvp -M /Users/jedd/radioconda/lib/python3.12/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl_core/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:94   in _embed_init_python              Using Python 3.12.10 interpreter at /Users/jedd/radioconda/bin/python3.12
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797354383
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /Users/jedd/radioconda/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_swap3_rtl.test_swap3_rtl (1/1)
+2297929.00ns INFO     cocotb.tb_core                     swap3 RTL: 4 swaps, 114895 clocks, RTL == model every clock; pins 8/9/10/12 == no-swap run every clock; GO on the model's checker (UART 18 bytes, SPI 95 words, WS2812 3 phases, I2C 2 phases)
+4600389.00ns INFO     cocotb.tb_core                     negative control freeze1: differs from clock 48403 on the model and on the RTL; GO rule fails
+6898329.00ns INFO     cocotb.tb_core                     negative control imem7: differs from clock 46531 on the model and on the RTL; GO rule fails
+6898329.00ns INFO     cocotb.regression                  test_swap3_rtl.test_swap3_rtl passed
+6898329.00ns INFO     cocotb.regression                  ***************************************************************************************
+                                                         ** TEST                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         ***************************************************************************************
+                                                         ** test_swap3_rtl.test_swap3_rtl   PASS     6898329.00          45.31     152235.18  **
+                                                         ***************************************************************************************
+                                                         ** TESTS=1 PASS=1 FAIL=0 SKIP=0             6898329.00          45.31     152232.43  **
+                                                         ***************************************************************************************
+FST info: dumpfile tb_core.fst opened for output.
+make[1]: Leaving directory '/private/tmp/claude-504/s/077942782422/scratchpad/s3rec/test'
+SWAP3_SWAPS=4 SWAP3_SEED=1 make TB=core COCOTB_TEST_MODULES=test_swap3_rtl  46.39s user 0.38s system 98% cpu 47.461 total
