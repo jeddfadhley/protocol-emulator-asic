@@ -45,7 +45,7 @@ Each blind hand-in came from one fresh session. The table counts what that sessi
 | round 3 | 19 | 5 (3-10) | 11 (6-19) | 21 (16-32) | 6.1 (2.0-18.0) | `stranger/transcripts-round3/` |
 | round 4 | 8 | 6 (4-12) | 15 (8-24) | 26 (16-47) | 21.4 (1.8-51.3) | `stranger/transcripts-round4/` |
 | receive | 8 | 7 (3-14) | 14 (7-31) | 25 (14-46) | 15.6 (6.3-63.5) | `stranger/transcripts-receive/` |
-| round 5 | 68 | 6 (1-21) | 13 (5-29) | 23 (12-55) | 8.3 (1.7-48.6) | harness logs on the machine that ran it (`~/stranger-r5p-logs/`), not in the repo |
+| round 5 | 68 | 6 (1-21) | 13 (5-29) | 23 (12-55) | 8.3 (1.7-48.6) | `stranger/transcripts-round5/` |
 | cross-vendor A | 8 | 8 (5-14) | 18 (15-38) | not comparable | 4.8 (3.9-14.2) | harness logs on the machine that ran it (`~/stranger-xvp-a-logs/`), not in the repo |
 | **all Claude sessions** | 151 | 5 (1-21) | 12 (5-31) | 21 (10-55) | 6.7 (1.2-63.5) | |
 
@@ -58,7 +58,7 @@ What each column counts:
 
 Sessions frozen by a pause, with the time taken out: receive ir_rc5 (20.3 min), receive st7735 (13.9 min), round 5 ir_irmp (671.6 min), round 5 ir_nec (672.6 min), round 5 ir_rc5 (672.6 min). Sessions with more than one final result, where Claude Code resumed after a background command finished: test 1 swim, round 4 ir_irmp, round 4 ir_rc5, round 4 qi, receive sae_j1850_vpw, round 5 ac97, round 5 caliper, round 5 dali, round 5 ir_nec, round 5 maple_bus, round 5 microwire, round 5 miller, round 5 ps2, round 5 sae_j1850_vpw, round 5 spdif, round 5 swim, round 5 wiegand. Their minutes include the wait.
 
-Every session is counted, whatever its grade. Test 1 includes swim, which was not judged. The sweep includes the six attempts that were not counted. The cross-vendor round (GPT through Codex) is still being judged. Its row is cost only. Round 5 and the cross-vendor round have no transcripts in the repository yet, so their rows can be recomputed only on the machine that holds the logs. Every round that wrote firmware has a row. Round 6 wrote none: it reran earlier hand-ins on a board.
+Every session is counted, whatever its grade. Test 1 includes swim, which was not judged. The sweep includes the six attempts that were not counted. The cross-vendor round (GPT through Codex) is still being judged. Its row is cost only. The cross-vendor round has no transcripts in the repository yet, so its rows can be recomputed only on the machine that holds the logs. Every round that wrote firmware has a row. Round 6 wrote none: it reran earlier hand-ins on a board.
 
 ## 3. Limits the programmers and reviewers found
 
