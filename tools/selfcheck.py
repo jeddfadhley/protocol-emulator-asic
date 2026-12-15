@@ -161,7 +161,7 @@ WRITEUP_NUMS = [
     (r"\| Python model, after retries \| \d+ \| \d+ \| (\d+) \|", "blind-counted", lambda v: v.split()[0]),
     (r"(\d+ of \d+) sigrok decoders accepted", "blind-new-pass", None),
     (r"\[(\d+ of \d+)\]\([^)]*\) qualifying programs end to end", "ni-all-pass", None),
-    (r"The other (\d+) were inconclusive", "ni-all-unknown", None),
+    (r"proved \[the other (\d+)\]\([^)]*\) with helper invariants", "ni-all-unknown", None),
     (r"Across ([\d,]+) FPGA frames", "bridge-board", lambda v: v.split()[0]),
     (r"(20 million) random clocks", "long-clocks", None),
     (r"([\d,]+) comparison points", "eq-points", None),
