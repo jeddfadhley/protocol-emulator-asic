@@ -593,9 +593,11 @@ WS2812 LED capture decodes correctly, but both low times were outside the
 datasheet's ±150 ns: 955 to 960 ns and 355 to 360 ns
 ([the run](../test/board/2026-12-09-capture/README.md)). The firmware was
 retimed ([d41a6622](https://github.com/jeddfadhley/protocol-emulator-asic/commit/d41a6622));
-the new widths are calculated from the tick rule. That run's verdict stays
-FAIL; [the recapture](../test/board/2026-12-09-capture-ws2812/README.md)
-with the fix is inside the window.
+that run's verdict stays FAIL, and [the recapture](../test/board/2026-12-09-capture-ws2812/README.md)
+of that fix is inside the ±150 ns window. The shipped program was retimed
+again afterwards; it was timed on the board in the
+[14 Dec live-reload run](../test/board/2026-12-14-lab/swap3/README.md), with
+every high and low inside the WS2812B V5 windows (no LED attached).
 
 ![Four rows, one per WS2812 pulse width: the first firmware on the board on 9 December, whose two low times sit outside the ±150 ns windows, and the shipped program timed on the board in the 14 December live-reload run (no LED attached), every high and low inside the WS2812B V5 windows](figures/wu-ws2812.svg)
 
