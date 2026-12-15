@@ -1,0 +1,15 @@
+Chronium bring-up
+Stage 1 SPI link + ID/VERSION: PASS (ID 0x5045, VERSION 0x0005)
+Stage 2 register write/readback: PASS (X/Y of engines 0-2, 4 patterns)
+Stage 3 packet RAM: PASS (1024 words x 5 patterns)
+Stage 4 instruction memory: PASS (engines 0-2 ran their own program)
+Chronium self-test PASSED
+Stage 5a UART loopback: PASS 
+Chronium record/replay self-test PASSED (24 edges, every interval exact)
+Stage 5b record/replay: PASS 
+Chronium USB self-test PASSED
+Stage 5c USB: PASS 
+Chronium Ethernet self-test PASSED
+Stage 5d Ethernet: PASS 
+Chronium bring-up ALL PASSED
+Stage 6 clock sweep: SKIPPED (pass max_mhz=66 on the demo board to run it)

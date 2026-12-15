@@ -6,6 +6,11 @@ SPI bit-banged through the same pins
 ([`sw/tests/test_ttboard_loader.py`](../sw/tests/test_ttboard_loader.py)).
 That test does not cover the real SDK, real GPIO timing or the RTL SPI
 slave (the RTL SPI slave is covered by `test/test.py`).
+The same bring-up ladder, driven from a Mac through the FPGA bridge, has
+passed on a Basys 3 FPGA running the lock RTL: 11 of 11 runs and a 10-minute
+soak of 168 runs with no failure, off-record
+([15 December](../test/board/2026-12-15-bringup/README.md)). That was not
+the demo board.
 
 ## What you need
 
