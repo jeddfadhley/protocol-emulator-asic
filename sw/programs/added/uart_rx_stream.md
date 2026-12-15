@@ -84,3 +84,57 @@ cd sw && python3 programs/added/uart_rx_stream_sweep.py PROG CLKDIV single|strea
 - A rate passes only if every run gets exactly the bytes sent and leaves flag 0 clear.
 
 Not done: RTL or cosim, a formal proof of the variant, or a hardware run.
+
+## RTL check, 15 Dec
+
+The full chip RTL (`test/tb.v`, Icarus 12.0, cocotb 2.0.1), in lockstep with
+the Python model, on branch `uart-stream` after merging origin/main
+(522cf63e) at 7c14ff4c. The test is
+[`test/test_uart_stream_rtl.py`](../../../test/test_uart_stream_rtl.py):
+
+```
+cd test && make COCOTB_TEST_MODULES=test_uart_stream_rtl [UART_STREAM_OUT=../build/uart_stream_rtl.jsonl]
+```
+
+- The program is loaded and configured over the SPI host port, bit by bit
+  (CLKDIV 3, 32 clocks a bit, TIMEOUT 15 for the variant). An RX DMA puts
+  each received word in the packet RAM, and the host reads it back.
+- The sender is `FracUart` from `uart_rx_stream_sweep.py`, held idle until
+  the engine runs. The data always includes 00 FF 55 AA, and the first edge
+  has a seeded random sub-bit phase.
+- The lockstep is `StrangerBench` (`test/test_stranger_rtl.py`). Every clock,
+  the model gets the same pins and the same host bus operation as the RTL.
+  The RTL's pins must equal the model's, and on every host read the RTL's
+  read data must equal the model's.
+- A case passes only if there is no lockstep mismatch, every byte is
+  received in order, and flag 0 is clear. The `uart_rx` case must instead
+  lose bytes.
+
+| Case | Program | Sender | Bytes | Clocks compared | Lockstep | Result |
+|---|---|---|---|---|---|---|
+| `stream_fast` | uart_rx_stream | +3.0 %, back to back | 32 of 32 | 22,097 | match | PASS |
+| `stream_slow` | uart_rx_stream | -4.0 %, back to back | 32 of 32 | 22,832 | match | PASS |
+| `lone` | uart_rx_stream | 0 %, 12 idle bits between bytes (each byte leaves through the trap to `flush`) | 4 of 4 | 11,380 | match | PASS |
+| `stop2_fast` | uart_rx_stream | +2.5 %, 8N2 (1 idle bit) | 32 of 32 | 23,146 | match | PASS |
+| `shipped_fast` | uart_rx (shipped) | +3.0 %, back to back | 14 received, wrong from byte 3, flag 0 set | 18,756 | match | FAILS, as expected |
+
+All 5 tests pass in 15 s of wall time. The shipped `uart_rx` loses the
+stream on the RTL exactly as the model does: the lockstep matches on every
+clock. With `STRANGER_SELFTEST=8000` (one model pin flipped at clock 8000),
+`stream_fast` fails at clock 8000, so the lockstep check is live.
+
+The bench note: with the RX DMA writing the packet RAM, the RAM data port
+(`bus_rdata`, address 0x69) shows X on clocks with no host read.
+`StrangerBench` converts `bus_rdata` every clock, so the test counts X as
+-1. It is still compared only on host reads, and on those it never
+matches the model.
+
+Not done: a formal proof. `formal/prog/uart_rx_spec.v` (one frame, every
+edge within +-12 clocks) would carry over with small changes:
+`formal/prog/gen.py` already takes a `.pasm` path and `timeout=15`, and the
+byte's deadline must move from clock 330 to after the trap at tick 92 (about
+clock 380), so the BMC depth grows from 365 to about 420. The proof that
+matters here is back to back frames with a constant rate error. That needs
+a new sender with two or more frames and a drift, and a depth of about 700
+clocks or an induction like `formal/deep/uart_induct.sh`. That is a larger
+job.
