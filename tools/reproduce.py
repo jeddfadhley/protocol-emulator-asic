@@ -26,6 +26,7 @@ are in build/reproduce/. Exit status 0 only if no stage failed.
 import argparse
 import concurrent.futures as cf
 import json
+import importlib.util
 import os
 import re
 import shlex
@@ -67,6 +68,7 @@ class Ctx:
         self.jobs = args.jobs or os.cpu_count() or 2
         self.out = os.path.join(REAL_ROOT, "build", "reproduce")
         os.makedirs(self.out, exist_ok=True)
+        self._logs = set()                    # logs already started in this run
         # cocotb's Makefile splits paths on spaces: run from a space-free link
         self.root, self._tmp = REAL_ROOT, None
         if re.search(r"\s", REAL_ROOT):
@@ -90,7 +92,9 @@ class Ctx:
         p = subprocess.run(cmd, cwd=cwd, env=self.env(cwd, **extra), text=True,
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                            errors="replace", timeout=timeout)
-        with open(os.path.join(self.out, log), "a") as f:
+        mode = "a" if log in self._logs else "w"   # a stage's log starts fresh each run
+        self._logs.add(log)
+        with open(os.path.join(self.out, log), mode) as f:
             f.write(f"$ (cd {cwd} && {' '.join(cmd)})\n{p.stdout}\n")
         return p.returncode, p.stdout
 
@@ -147,7 +151,8 @@ def junit(path, passed=None):
 # status is PASS, FAIL or SKIP.
 
 def stage_python(c):
-    rc, out = c.run([c.python, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"],
+    xdist = ["-n", str(min(c.jobs, 4))] if c.jobs > 1 and importlib.util.find_spec("xdist") else []
+    rc, out = c.run([c.python, "-m", "pytest", "-q", "-p", "no:cacheprovider", *xdist, "tests"],
                     "sw", "python.log")
     m = re.search(r"(\d+) passed(?:, (\d+) skipped)?", out)
     failed = re.search(r"(\d+) failed", out)
@@ -334,7 +339,8 @@ def stage_mutation(c):
         prog.tick(f"[{i}] {r}")
         return i, r, mutate.MUTATIONS[i][3]
 
-    os.makedirs(os.path.join(c.out, "mutation"), exist_ok=True)
+    shutil.rmtree(os.path.join(c.out, "mutation"), ignore_errors=True)
+    os.makedirs(os.path.join(c.out, "mutation"))
     with cf.ThreadPoolExecutor(jobs) as ex:
         res = list(ex.map(one, picks))
     killed = sum(r == "KILLED" for _, r, _ in res)
@@ -395,6 +401,7 @@ def stage_programs(c):
     return ("PASS" if ok else "FAIL"), f"{passed}/24 bounded checks and covers passed", claim, ok
 
 
+BG_LOGS = {"python": "python.log", "programs": "program-proofs.log"}   # logs of the background stages
 STAGES = [
     # key, title, function, runs alongside the others (long, single-threaded)
     ("python", "Model, assembler and firmware tests (pytest)", stage_python, True),
@@ -452,9 +459,10 @@ def main():
         except ImportError as exc:
             ap.exit(1, f"{exc}. Activate the venv and run python -m pip install -r test/requirements.txt\n")
     c = Ctx(args)
-    for name in os.listdir(c.out):            # fresh logs for this run
-        p = os.path.join(c.out, name)
-        shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
+    if not args.only:                         # a full run starts from an empty folder;
+        for name in os.listdir(c.out):        # --only keeps the other stages' logs
+            p = os.path.join(c.out, name)
+            shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
     for sub in ("chip", "mutation"):
         os.makedirs(os.path.join(c.out, sub), exist_ok=True)
 
@@ -490,7 +498,7 @@ def main():
         print(f"    {st}  {got}  ({fmt_time(dt)})", flush=True)
     for key, fut in background.items():
         title = next(t for k, t, _, _ in STAGES if k == key)
-        print(f"[bg] {title}: waiting ...", flush=True)
+        print(f"[bg] {title}: waiting ... (progress in build/reproduce/{BG_LOGS[key]})", flush=True)
         results[key] = fut.result()
         st, got, _, _, dt = results[key]
         print(f"    {st}  {got}  ({fmt_time(dt)})", flush=True)

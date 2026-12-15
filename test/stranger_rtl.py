@@ -3,7 +3,7 @@
 """Stranger test, rule 8: run passing attempts on the RTL (test_stranger_rtl.py)
 and print one table.
 
-    python3 test/stranger_rtl.py [--sim verilator] [--gates] [-j 6] \\
+    python3 test/stranger_rtl.py [--sim verilator|icarus] [--gates] [-j 6] \\
         [--dir stranger] [--out test/stranger_out] [--cap N] test1 test2 | <proto> ...
     python3 test/stranger_rtl.py --table test/stranger_out     # just the table
     python3 test/stranger_rtl.py --check UP stranger/rule8-verdicts.txt
