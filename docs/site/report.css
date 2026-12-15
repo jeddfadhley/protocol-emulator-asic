@@ -818,10 +818,6 @@ img.sized {height:auto}
 .report a.pix-btn {display:inline-block;background:var(--btn);color:var(--btntext);font:400 15px/1 var(--pix);letter-spacing:1px;text-transform:uppercase;padding:12px 14px;text-decoration:none;-webkit-font-smoothing:none}
 .report a.pix-btn:hover {background:var(--btn-hover);color:var(--btntext)}
 .report .stat > .stat-sub {margin:-4px 0 0;font:400 var(--pix-small)/1.2 var(--pix);text-transform:uppercase;letter-spacing:1px;color:var(--text);-webkit-font-smoothing:none}
-.report table.evidence td > p {margin:0;max-width:none}
-.report table.evidence details {margin-top:8px}
-.report table.evidence summary {cursor:pointer;font:600 14px var(--sans);color:var(--link)}
-.report table.evidence details > p {margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--muted);max-width:none}
 .report .wu-pdf {margin-top:40px;font:600 16px var(--sans)}
 @media print {.wu-pdf {display:none!important}}
 /* Demos: the recording from the board, a portrait clip in a tile the size of the Video tile, with the site's player under it. */
@@ -1020,3 +1016,51 @@ video[data-toggle]:focus-visible {outline-offset:-3px}
    pixel, then 15 px muted text with its link. Sentence-length headlines (claims, where-to-find) stay smaller. */
 .report .judges .sum-tests .big,.report .judges .nine-cards .big,.report .judges .rounds.nine .big {font-size:24px}
 .report .judges .rounds li > p:not(.rc-foot) {font-size:15px;color:var(--muted)}
+
+/* ---- Evidence tower (verification.html #evidence; owner, 15 Dec: in place of the four-column table). ----
+   Twelve checks stacked like the chip, the model at the base and the board on top, on a spine with a tick a layer.
+   Each layer is a card (white pixel label, big orange result, one line) and a button; it opens in place to what it
+   does not cover (orange, the odd-case colour), the full result and the records. Without script every layer is open.
+   Layers narrow a little towards the top (--lv is the level, 1 at the base). */
+.report .tower-note {color:var(--muted);font-size:15px;margin:0 0 18px}
+.report .tower,.report .tower .layers {list-style:none;margin:0;padding:0}
+.report .tower {position:relative;--step:7px;--gut:46px}
+.report .tower::before {content:"";position:absolute;left:14px;top:6px;bottom:6px;width:2px;background:var(--guide)}
+.report .tower .band {position:relative;padding-left:var(--gut);margin:0 0 18px}
+.report .tower .band:last-child {margin-bottom:0}
+.report .tower .band-lab {position:relative;margin:0 0 8px;font:400 var(--pix-small)/1.2 var(--pix);letter-spacing:1px;text-transform:uppercase;color:var(--muted);-webkit-font-smoothing:none}
+.report .tower .band-lab::before {content:"";position:absolute;left:calc(9px - var(--gut));top:2px;width:12px;height:12px;background:var(--bg);border:2px solid var(--muted);box-sizing:border-box}
+.report .tower .layers {display:flex;flex-direction:column;gap:6px}
+.report .tower .layer {position:relative;background:var(--card);border:2px solid var(--rule);margin-right:calc((var(--lv) - 1) * var(--step))}
+.report .tower .layer::before {content:"";position:absolute;left:calc(15px - var(--gut));top:26px;width:calc(var(--gut) - 17px);height:2px;background:var(--guide)}
+.report .tower .layer.open {border-color:var(--muted)}
+.report .tower .layer-head {display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"lvl lab tog" "lvl big tog" "lvl say tog";column-gap:14px;row-gap:6px;
+  width:100%;margin:0;padding:14px 16px;background:none;border:0;border-radius:0;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.report .tower .layer-head:hover {background:rgba(255,255,255,.03)}
+.report .tower .layer-head:focus-visible {outline:2px solid var(--link);outline-offset:2px}
+.report .tower .lvl {grid-area:lvl;font:400 var(--pix-small)/1.2 var(--pix);color:var(--muted);-webkit-font-smoothing:none;padding-top:1px}
+.report .tower .layer-head .lab {grid-area:lab;color:var(--text)}
+.report .tower .layer-head .big {grid-area:big;font-size:24px;white-space:normal}
+.report .tower .layer-head .say {grid-area:say;font-size:15px;line-height:1.45;color:var(--text)}
+.report .tower .tog {grid-area:tog;align-self:start;font:400 20px/1 var(--pix);color:var(--link);-webkit-font-smoothing:none}
+.report .tower .tog::before {content:"+"}
+.report .tower .layer-head[aria-expanded="true"] .tog::before {content:"\2212"}
+.report .tower:not(.js) .layer-head {cursor:default}
+.report .tower:not(.js) .layer-head:hover {background:none}
+.report .tower:not(.js) .tog {display:none}
+.report .tower .layer-more {padding:0 16px 16px 58px;font-size:15px;line-height:1.5}
+.report .tower .layer-more p {margin:0 0 8px;max-width:none}
+.report .tower .layer-more .lab {display:block;margin:14px 0 4px;color:var(--text)}
+.report .tower .gap {border-left:3px solid var(--stat);background:rgba(255,170,80,.07);padding:2px 12px 4px}
+.report .tower .gap .lab {color:var(--stat);margin-top:8px}
+.report .tower .rec {margin-top:12px}
+.report .tower .rec .lab {display:inline;margin:0 8px 0 0}
+@media(max-width:640px){
+  .report .tower {--step:2px;--gut:30px}
+  .report .tower::before {left:8px}
+  .report .tower .band-lab::before {left:calc(3px - var(--gut))}
+  .report .tower .layer::before {left:calc(9px - var(--gut));width:calc(var(--gut) - 11px)}
+  .report .tower .layer-head {padding:12px;column-gap:10px}
+  .report .tower .layer-more {padding:0 12px 14px}
+}
+@media print {.report .tower .layer-more[hidden] {display:block!important}.report .tower .tog {display:none}}

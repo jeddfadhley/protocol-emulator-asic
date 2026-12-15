@@ -318,23 +318,56 @@ def evidence_plain():
 
 
 def evidence_rows():
-    """(method, shows, does not cover, record): a plain sentence, then the full text in a fold when it says more."""
-    def cell(plain, full):
-        if len(re.sub(r"<[^>]+>", "", full)) < 100:      # already one short sentence: no fold
+    """(method, plain shows, shows, does not cover, record). The plain sentence is the layer's one line; the full text sits
+    under it when the layer opens. A short "does not cover" is already one sentence, so it is not repeated."""
+    def gap(plain, full):
+        if len(re.sub(r"<[^>]+>", "", full)) < 100:
             return f'<p>{full}</p>'
-        return f'<p>{plain}</p><details><summary>More</summary><p>{full}</p></details>'
-    return [(m, cell(p, shows), cell(q, gap), link)
-            for (m, shows, gap, link), (p, q) in zip(evidence_detail(), evidence_plain(), strict=True)]
+        return f'<p>{plain}</p><p>{full}</p>'
+    return [(m, p, f'<p>{shows}</p>', gap(q, g), link)
+            for (m, shows, g, link), (p, q) in zip(evidence_detail(), evidence_plain(), strict=True)]
+
+
+# The evidence tower (owner, 15 Dec: in place of the four-column table). The checks stack like the chip, from the model
+# at the base to the board on top, in four bands. Each layer is a card (label, big result, one line); it opens in place
+# to what it does not cover (orange, the odd-case colour), the full result and its records. Without script every layer
+# shows open. Layer: (band, method as in evidence_detail, big result, anchor id).
+TOWER = [("Outside judges and board", "FPGA board (Basys 3)", lambda: t("reflex-band"), ""),
+         ("Outside judges and board", "New protocols (sigrok)", lambda: t("blind-total"), "blind-rules"),
+         ("Gates and layout", "Layout sign-off", lambda: t("run-clock"), ""),
+         ("Gates and layout", "Layout read back from the GDS", lambda: t("layout-eq-nets") + " nets", ""),
+         ("Gates and layout", "Gates equal RTL; gate-level simulation", lambda: t("eq-points") + " of " + t("eq-points"), "timed-gates"),
+         ("Proofs", "Per-program proofs", lambda: t("ni-proved-total"), ""),
+         ("Proofs", "Pad-timing proof (induction)", lambda: t("pad-outputs") + " outputs", ""),
+         ("Proofs", "Timing tool (exhaustive check)", lambda: t("enum-variants") + " variants", "tool-tests"),
+         ("Proofs", "Firmware proofs (bounded)", lambda: t("firmware-proofs") + " programs", ""),
+         ("Model and RTL", "Mutation testing", lambda: t("mutate-blind"), ""),
+         ("Model and RTL", "Chip tests over SPI", lambda: t("chip-tests-pass"), ""),
+         ("Model and RTL", "Lockstep against the model", lambda: t("long-clocks") + " clocks", "")]
 
 
 def evidence_table():
-    def mark(method):
-        anchors = {"New protocols": "blind-rules", "Timing tool": "tool-tests", "Gates equal": "timed-gates"}
-        return next((f' id="{anchor}"' for prefix, anchor in anchors.items() if method.startswith(prefix)), "")
-    body = "".join(f'<tr{mark(m)}><th scope="row">{m}</th>' + labelled([shows, gap, link], ["Shows", "Does not cover", "Record"]) + '</tr>'
-                   for m, shows, gap, link in evidence_rows())
-    return ('<div class="card tw"><table class="evidence stack"><thead><tr><th scope="col">Method</th><th scope="col">Shows</th>'
-            '<th scope="col">Does not cover</th><th scope="col">Record</th></tr></thead><tbody>' + body + '</tbody></table></div>')
+    rows = {m: r for m, *r in evidence_rows()}
+    assert sorted(rows) == sorted(m for _, m, _, _ in TOWER), "every check is one layer"
+    bands, level = [], len(TOWER)
+    for band, method, big, anchor in TOWER:
+        plain, shows, gap, link = rows[method]
+        key = re.sub(r"[^a-z0-9]+", "-", method.lower()).strip("-")
+        ident = f' id="{anchor}"' if anchor else ""
+        layer = (f'<li class="layer"{ident} style="--lv:{level}">'
+                 f'<button class="layer-head" type="button" aria-expanded="true" aria-controls="ev-{key}">'
+                 f'<span class="lvl" aria-hidden="true">{level:02d}</span><span class="lab">{method}</span>'
+                 f'<span class="big">{big()}</span><span class="say">{plain}</span><span class="tog" aria-hidden="true"></span></button>'
+                 f'<div class="layer-more" id="ev-{key}"><div class="gap"><p class="lab">+ Doesn’t cover</p>{gap}</div>'
+                 f'<p class="lab">Shows</p>{shows}<p class="rec"><span class="lab">Record</span> {link}</p></div></li>')
+        if not bands or bands[-1][0] != band:
+            bands.append((band, []))
+        bands[-1][1].append(layer)
+        level -= 1
+    body = "".join(f'<li class="band"><h3 class="band-lab">{band}</h3><ol class="layers">{"".join(ls)}</ol></li>' for band, ls in bands)
+    return ('<p class="tower-note">The checks stack like the chip: the model at the base, the board on top. '
+            'Tap, click or press Enter on a layer for what it does not cover, the full result and its records.</p>'
+            f'<ol class="tower" data-tower>{body}</ol>')
 
 
 REPRODUCE = """```sh

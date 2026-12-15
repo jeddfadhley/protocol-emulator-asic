@@ -189,3 +189,30 @@ function openLinkedSection() {
 openLinkedSection();
 addEventListener("hashchange", openLinkedSection);
 
+
+// ---- Evidence tower (verification.html #evidence). The page ships every layer open; this closes them and makes each
+// layer's head a toggle, one open at a time. A deep link (#blind-rules) or a find in page (until-found) opens its layer.
+document.querySelectorAll("[data-tower]").forEach(tower => {
+  const heads = [...tower.querySelectorAll(".layer-head")];
+  const more = head => document.getElementById(head.getAttribute("aria-controls"));
+  const set = (head, open) => {
+    head.setAttribute("aria-expanded", String(open));
+    if (open) more(head).removeAttribute("hidden"); else more(head).setAttribute("hidden", "until-found");
+    head.closest(".layer").classList.toggle("open", open);
+  };
+  const only = layer => heads.forEach(h => set(h, h.closest(".layer") === layer));
+  tower.classList.add("js");
+  heads.forEach(head => {
+    set(head, false);
+    head.addEventListener("click", () => only(head.getAttribute("aria-expanded") === "true" ? null : head.closest(".layer")));
+    more(head).addEventListener("beforematch", () => only(head.closest(".layer")));
+  });
+  const deep = () => {
+    let id = location.hash.slice(1);
+    try { id = decodeURIComponent(id); } catch { return; }
+    const layer = id && document.getElementById(id)?.closest(".layer");
+    if (layer && tower.contains(layer)) { only(layer); layer.scrollIntoView(); }
+  };
+  deep();
+  addEventListener("hashchange", deep);
+});
