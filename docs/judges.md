@@ -20,7 +20,7 @@ In the blind test called [Round 5](../stranger/ROUND5-RESULTS.md), each agent re
 ![One blind test, left to right: a fresh AI agent with the manual and programming tools writes a transmitter program. The program runs on the Python model, 68 of 68 decoded in Round 5, on the RTL, 66 of 68 in Round 5, and on an FPGA board, 36 of 37 in Round 8. sigrok's decoder must recover the message. Notes below: 65 of 68 pass every judge in Round 5. In Round 8 packet RAM and DMA carried send(); over USB the same 37 gave 19 in Round 6, 21 in Round 7c and 27 in Round 7d](figures/wu-blind-flow-r5.svg)
 *Each program runs in a simulation, on the chip design and on a board. sigrok’s decoder checks every run.*
 
-The table compares the results with predictions I published before each test.
+Each result below sits beside the prediction I published before the test.
 
 | Blind test | What the agents wrote | Passed | Predicted |
 |---|---|---|---|
@@ -29,8 +29,8 @@ The table compares the results with predictions I published before each test.
 | [GPT, a different AI family](../stranger/XVENDOR-RESULTS.md) | Receivers for 30 decoders | 29 of 30 | 17 |
 | [Invented protocols](../stranger/INVENTED-RESULTS.md) | Programs for protocols invented for the test | Claude 27 of 30, GPT 23 of 30 | 21 and 19 |
 
-![A grid of 68 squares, one per sigrok logic decoder, in alphabetical order. 65 are filled: they passed every judge in Round 5 with no host help. spi and wiegand have thick orange outlines and a cross: they passed on the model but failed on the RTL, whose test bench left one reset pin unset. avr_pdi has a thick cyan outline and a plus: it passed with host help, so it is not counted](figures/wu-round5-68.svg)
-*Round 5, one square per decoder. Orange squares failed on the chip design; the cyan one needed the host's help. The failing spi is a blind agent's program, not the shipped SPI program.*
+![A grid of 68 squares, one per sigrok logic decoder, in alphabetical order. 65 are pink: they passed every judge in Round 5 with no host help. spi and wiegand have orange outlines and a cross: they passed on the model but failed on the RTL, whose test bench left one reset pin unset. avr_pdi has a cyan outline and a plus: it passed with host help, so it is not counted](figures/wu-round5-68.svg)
+*Round 5, one square per decoder. Pink squares passed; orange squares failed on the chip design; the cyan one needed the host's help. The failing spi is a blind agent's program, not the shipped SPI program.*
 
 The [Maple Bus transmitter](../stranger/maple_bus-r5/handin.py) needed a checksum, a value that helps detect errors. Maple Bus calculates it by combining bytes with an operation called XOR. Chronium lacks that instruction, so the agent programmed the engine’s checksum unit to perform it. The decoder accepted the result.
 
@@ -38,17 +38,8 @@ The [Maple Bus transmitter](../stranger/maple_bus-r5/handin.py) needed a checksu
 
 In simulation, programs for [64 real-world protocols](protocol-coverage.md) passed their tests on the chip design, some with help from the host. The chip ships programs for 27 of them; blind agents’ programs added the rest. On a Basys 3 FPGA board, Chronium exchanged signals with real devices over all nine competition protocols. The [lab log](lab-2026-12-14.md) records failures alongside reruns.
 
-| Protocol | Real device | Result |
-|---|---|---|
-| UART | XIAO RP2040 | Sending passed at three rates. Receiving failed at the fastest. |
-| SPI | Raspberry Pi Pico | Failed first, then passed on a rerun. |
-| I²C | SGTL5000 audio codec | The audio chip returned its ID and the values written to it. |
-| USB | A Mac | Chronium typed text as a low-speed keyboard. |
-| Ethernet | XIAO RP2040 running lwIP | The device answered all ten pings over logic wires. |
-| JTAG | ESP32 | Passed after the host split its scans into shorter ones. |
-| SWD | RP2040 | Chronium read the port IDs on the first run. |
-| PS/2 | The board's keyboard bridge | FAIL under the original rule. A later rerun passed. |
-| CAN | Teensy and TI C2000 | Sending failed first, then passed. Receiving passed. |
+![Nine tiles, one per protocol in the brief, each with its peer device, a one-line result and one square per 14 December run of record. UART, XIAO RP2040 and CP2102: transmit passed at all 3 rates; receive passed at the 2 lower rates and FAILed at 1.56 MBd; runs: harness fault, harness fault, harness fault, pass (two host-link timeouts and one board unplugged from USB). SPI, Pico: controller FAIL, then passed on rerun 2; harness fault, FAIL, pass, pass. I²C, SGTL5000 and RP2040: both devices answered (10 Dec). USB, a Mac: typed into a Mac (10 Dec). Ethernet, XIAO: lwIP answered 10 of 10 pings (10 Dec). JTAG, ESP32: passed once scans were split; pass, FAIL, FAIL, FAIL, pass. SWD, RP2040: port IDs and a boot ROM word, first run; pass. PS/2, PIC24 bridge: FAIL (typo, LED errors), passed on rerun 2; harness fault, FAIL, pass. CAN, Teensy FlexCAN and TI C2000: transmit FAIL, then passed; receive passed from a Teensy and from a C2000; FAIL, FAIL, FAIL, pass, FAIL, FAIL, pass, pass, pass.](figures/wu-nine-real.svg)
+*The nine competition protocols, each on a real device. Each square is one counted run on 14 December. The I²C audio chip returned its ID and the values written to it.*
 
 ![A dark text-editor window holding the word Chronium in ASCII art, a drawing of a chip labelled CHRONIUM v5, IHP 130 nm, 0x5045, and two lines: Typed by Chronium, acting as a USB keyboard. Low speed USB, bit by bit, at 50 MHz. Hello, Mac!](media/board/usb-keyboard-mac-textedit.png) ![The bench: the Basys 3 FPGA board on a desk, wired through a breadboard to a USB-C plug with bare wires that goes into the Mac behind it](media/board/usb-keyboard-mac-poster.jpg)
 *What Chronium [typed into a Mac](media/board/usb-keyboard-mac.mp4) as a USB keyboard, and the bench. The board drives the USB data wires at low speed, 1.5 Mbit/s.*

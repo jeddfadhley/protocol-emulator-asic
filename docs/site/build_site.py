@@ -393,7 +393,7 @@ def main(output, viewer_dir=None):
         if pic not in assets:
             assets.append(pic)
     # Scope figures of 10 Dec (write-up and Verification), each with its phone drawing, and the reflex chart's phone drawing.
-    for pic in sorted(p.relative_to(DOCS).as_posix() for p in [*(DOCS / "figures").glob("scope-*.svg"), DOCS / "figures/wu-board-reflex-phone.svg", DOCS / "figures/wu-nine-real-phone.svg",
+    for pic in sorted(p.relative_to(DOCS).as_posix() for p in [*(DOCS / "figures").glob("scope-*.svg"), DOCS / "figures/wu-board-reflex-phone.svg", DOCS / "figures/wu-nine-real-phone.svg", DOCS / "figures/wu-round5-68-phone.svg",
                                                                  DOCS / "figures/v5-block-diagram-phone.svg"]):
         if pic not in assets:
             assets.append(pic)

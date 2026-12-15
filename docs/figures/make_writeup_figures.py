@@ -8,7 +8,7 @@ import json
 import os
 import sys
 
-from make_v5_figures import C, Svg
+from make_v5_figures import C, PIX, PIX_FACE, Svg
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data", "board-probe-2026-12-09")
@@ -275,8 +275,9 @@ def coverage():
     s.save("wu-coverage-68.svg")
 
 
-def coverage_round5():
-    """wu-round5-68.svg (the submission summary, section 1): one square per sigrok logic decoder, graded as Round 5
+def coverage_round5(phone=False):
+    """wu-round5-68.svg (the submission summary, section 1; phone=True writes the three-column wu-round5-68-phone.svg
+    the site shows below 820 px): one square per sigrok logic decoder, graded as Round 5
     counts it: a pass passes every judge, RTL included, with no host help. Grades and counts: sitenums ROUND5_ROWS and N
     (stranger/ROUND5-RESULTS.md). wu-coverage-68.svg stays as drawn: it records the earlier rounds, and
     docs/site/results.py reads its round labels."""
@@ -287,52 +288,77 @@ def coverage_round5():
     assert len(rows) == total == 68 and sum(g == "pass" for _, (_, _, g) in rows) == passed
     assert len(model_only) == int(N["round5-fail"]) and len(helped) == int(N["round5-hosthelp"])
     head = f"Round 5: {passed} of sigrok's {total} logic decoders passed blind"
-    s = Svg(528, head,
+    cols = 3 if phone else 7
+    nrows = -(-len(rows) // cols)
+    Wd = 360 if phone else 800
+    H = 52 + 22 * phone + nrows * 38 + (176 if phone else 96)
+    s = Svg(H, head,
             f"A grid of {total} squares, one per sigrok decoder that reads logic signals, in alphabetical order. "
-            f"{passed} are filled: a fresh AI agent wrote each transmitter without examples or decoder code, and it passed "
+            f"{passed} are pink: a fresh AI agent wrote each transmitter without examples or decoder code, and it passed "
             "every judge, the RTL included, with no host help. "
-            f"{len(model_only)} have a thick orange outline and an orange cross: {' and '.join(model_only)} passed on the model and in sigrok-cli "
+            f"{len(model_only)} have an orange outline and an orange cross: {' and '.join(model_only)} passed on the model and in sigrok-cli "
             "but failed on the RTL, whose bench did not apply the reset strap the model bench applied. "
-            f"{len(helped)} has a thick cyan outline and a cyan plus: {' and '.join(helped)} passed every judge with host help, so it "
-            "is not counted.")
-    s.title(16, 30, head)
-    # Owner, 15 Dec: the three states must read apart at a glance, colour-blind readers included. Pass: quiet lavender
-    # tile. The two exceptions: a tinted fill, a thick solid outline in a hue far from lavender (orange, cyan) and a
-    # mark (cross, plus), so they differ in lightness, hue and shape, not by dashes alone.
+            f"{len(helped)} has a cyan outline and a cyan plus: {' and '.join(helped)} passed every judge with host help, so it "
+            "is not counted.", W=Wd)
+    if phone:
+        s.title(16, 30, f"Round 5: {passed} of {total} sigrok")
+        s.title(16, 52, "decoders passed blind")
+    else:
+        s.title(16, 30, head)
+    # Owner, 15 Dec: the three states must read apart at a glance, colour-blind readers included. The two exceptions
+    # keep a tinted fill, a solid outline in a hue far from the pass colour (orange, cyan) and a mark (cross, plus), so
+    # they differ in lightness, hue and shape. Owner, 15 Dec (later): pass tiles in the site's pink, and the pixel look
+    # of the block diagram: square corners, 1.5 to 2 px outlines, tags and marks in the pixel face and on a 2 px grid.
     ORANGE, ORANGE_BG, CYAN, CYAN_BG = C["T"], "#3D2812", "#5FE3F0", "#123438"
-    def tile(x, y, w, h, kind, rx=3):
+    PLUS = ("..#..", "..#..", "#####", "..#..", "..#..")
+    CROSS = ("#...#", ".#.#.", "..#..", ".#.#.", "#...#")
+    def tile(x, y, w, h, kind):
         if kind == "model":
-            rect(s, x, y, w, h, ORANGE_BG, ORANGE, 3, rx=rx)
+            rect(s, x, y, w, h, ORANGE_BG, ORANGE, 2)
         elif kind == "help":
-            rect(s, x, y, w, h, CYAN_BG, CYAN, 3, rx=rx)
+            rect(s, x, y, w, h, CYAN_BG, CYAN, 2)
         else:
-            rect(s, x, y, w, h, C["BB"], "#5A4E70", 1, rx=rx)
-    def mark(x, y, kind, r=4):
-        colour = ORANGE if kind == "model" else CYAN
-        if kind == "model":
-            s.o.append(f'<path d="M{x-r} {y-r}L{x+r} {y+r}M{x+r} {y-r}L{x-r} {y+r}" stroke="{colour}" stroke-width="2.2"/>')
-        else:
-            s.o.append(f'<path d="M{x-r} {y}H{x+r}M{x} {y-r}V{y+r}" stroke="{colour}" stroke-width="2.2"/>')
-    cols, cw, ch, gx, gy = 7, 106, 34, 4, 4
-    x0, y0 = 16 + (768 - (cols * cw + (cols - 1) * gx)) / 2, 52
+            rect(s, x, y, w, h, C["NB"], C["N"], 1.5)
+    def mark(x, y, kind, px=2):
+        """A 5 by 5 pixel cross (RTL fail) or plus (host help) with its top left corner at (x, y)."""
+        colour, rows_ = (ORANGE, CROSS) if kind == "model" else (CYAN, PLUS)
+        s.o.append(f'<g fill="{colour}" shape-rendering="crispEdges">' + "".join(
+            f'<rect x="{x + i * px}" y="{y + j * px}" width="{px}" height="{px}"/>'
+            for j, r in enumerate(rows_) for i, c in enumerate(r) if c == "#") + "</g>")
+    s.o.append(f"<style>.ct{{fill:{CYAN}}}</style>")
+    cw, ch, gx, gy = 106, 34, 4, 4
+    x0, y0 = 16 + (Wd - 32 - (cols * cw + (cols - 1) * gx)) / 2, 52 + 22 * phone
     for i, (name, (_, _, grade)) in enumerate(rows):
         x, y = x0 + (i % cols) * (cw + gx), y0 + (i // cols) * (ch + gy)
         kind = "model" if name in model_only else "help" if name in helped else "pass"
         tile(x, y, cw, ch, kind)
         if kind != "pass":
-            mark(x + cw - 9, y + 9, kind)
+            mark(x + cw - 14, y + 4, kind)
         tag = {"model": "RTL fail", "help": "host help", "pass": "pass"}[kind]
         s.text(x + cw / 2, y + 16, name, 12 if len(name) <= 14 else 10.5, "t", "middle")
-        if kind == "pass":
-            s.text(x + cw / 2, y + 29, tag, 10, "m", "middle")
-        else:
-            s.o.append(f'<text x="{x + cw / 2}" y="{y + 29}" font-size="10" text-anchor="middle" fill="{ORANGE if kind == "model" else CYAN}">{tag}</text>')
-    ly = y0 + 10 * (ch + gy) + 26
-    tile(40, ly - 13, 22, 18, "pass", 2)
+        s.pix(x + cw / 2, y + 29, tag, 9, {"model": "ti", "help": "ct", "pass": "nt"}[kind], "middle")
+    ly = y0 + nrows * (ch + gy) + 26
+    if phone:
+        for k, (kind, words) in enumerate((("pass", f"{passed} pass every judge"),
+                                           ("model", f"{len(model_only)} pass on the model, fail on the RTL"),
+                                           ("help", f"{len(helped)} needed host help"))):
+            y = ly + k * 26
+            tile(16, y - 13, 22, 18, kind)
+            if kind != "pass":
+                mark(22, y - 9, kind)
+            s.text(46, y, words, 13)
+        y = ly + 3 * 26 + 4
+        for line in _wrap(f"Orange: {' and '.join(model_only)} failed on the RTL because their test bench left one reset pin unset.", 50) + \
+                    _wrap(f"Cyan: {' and '.join(helped)} passed every judge but leaned on the host, so it is not counted.", 50):
+            s.text(16, y, line, 12, "m")
+            y += 17
+        s.save("wu-round5-68-phone.svg")
+        return
+    tile(40, ly - 13, 22, 18, "pass")
     s.text(70, ly, f"{passed} pass every judge", 14)
-    tile(262, ly - 13, 22, 18, "model", 2); mark(273, ly - 4, "model", 3.5)
+    tile(262, ly - 13, 22, 18, "model"); mark(268, ly - 9, "model")
     s.text(292, ly, f"{len(model_only)} pass on the model, fail on the RTL", 14)
-    tile(560, ly - 13, 22, 18, "help", 2); mark(571, ly - 4, "help", 3.5)
+    tile(560, ly - 13, 22, 18, "help"); mark(566, ly - 9, "help")
     s.text(590, ly, f"{len(helped)} needed host help", 14)
     s.text(40, ly + 26, f"Orange: {' and '.join(model_only)} failed on the RTL because their test bench left one reset pin unset.", 13, "m")
     s.text(40, ly + 46, f"Cyan: {' and '.join(helped)} passed every judge but leaned on the host, so it is not counted.", 13, "m")
@@ -480,9 +506,23 @@ def claim(dark=False, hero=False):
     Wd, Hd, L, R = (600, 446, 84, 546) if hero else (800, 520, 112, 780)
     X = lambda tick: L + (R - L) * (tick + 3) / 84
     o = []
+    # Owner, 15 Dec: the site's dark drawing (summary and write-up pages) takes the block diagram's pixel look: title,
+    # panel heads and byte labels in the embedded pixel face, no bold. The white markdown drawing and the landing
+    # page's hero keep their faces.
+    pixel = dark and not hero
     T = lambda x, y, s, size=14, fill=INK, anchor="start", bold=False: o.append(
         f'<text x="{x:.1f}" y="{y}" font-size="{size}" fill="{fill}"' + (f' text-anchor="{anchor}"' if anchor != "start" else "")
         + (' font-weight="700"' if bold else "") + f'>{s}</text>')
+    if pixel:
+        plain = T
+        def T(x, y, s, size=14, fill=INK, anchor="start", bold=False, pix=False):
+            if not pix:
+                return plain(x, y, s, size, fill, anchor, bold)
+            o.append(f'<text x="{x:.1f}" y="{y}" font-family="{PIX}, system-ui, sans-serif" font-size="{size}" fill="{fill}" '
+                     f'letter-spacing="1"' + (f' text-anchor="{anchor}"' if anchor != "start" else "") + f'>{s}</text>')
+    else:
+        _T = T
+        T = lambda x, y, s, size=14, fill=INK, anchor="start", bold=False, pix=False: _T(x, y, s, size, fill, anchor, bold)
 
     def wave(levels, hi, colour):
         pts, level = f"M{X(-3):.1f} {hi}", 1
@@ -500,13 +540,19 @@ def claim(dark=False, hero=False):
         for k, (r, colour) in enumerate(zip(runs, colours)):
             hi = top + 12 + k * 64
             wave(r["level"], hi, colour)
-            T(16, hi + 24, f'0x{r["byte"]:02X}', 20 if hero else 15, INK, bold=True)
+            T(16, hi + 24, f'0x{r["byte"]:02X}', 20 if hero else 15, INK, bold=not pixel, pix=True)
 
-    T(16, 30, "UART timing for two bytes" if hero else "Different data. Same edge times.", 24 if hero else 20, bold=True)
+    if pixel:
+        T(16, 30, "DIFFERENT DATA. SAME EDGE TIMES.", 16, ORANGE, pix=True)
+    else:
+        T(16, 30, "UART timing for two bytes" if hero else "Different data. Same edge times.", 24 if hero else 20, bold=True)
     # 1. the usual way
     base = d["baseline"]["runs"]
     worst = max(max(r["late"]) for r in base)
-    T(16, 62, "Branching example" if hero else "The usual way: the program tests each bit and branches", 20 if hero else 15, RED, bold=True)
+    if pixel:
+        T(16, 62, "THE USUAL WAY: THE PROGRAM TESTS EACH BIT AND BRANCHES", 12, RED, pix=True)
+    else:
+        T(16, 62, "Branching example" if hero else "The usual way: the program tests each bit and branches", 20 if hero else 15, RED, bold=True)
     panel(78, base, (RED, RED))
     for k, r in enumerate(base):
         hi = 78 + 12 + k * 64
@@ -520,7 +566,10 @@ def claim(dark=False, hero=False):
     a, b = d["runs"]
     kept = set(b["edges"])
     gone, moved = len(set(a["edges"]) - kept), len((kept | set(a["edges"])) - set(grid))
-    T(16, 276, "Chronium UART" if hero else "Chronium: the shipped transmitter", 20 if hero else 15, ORANGE, bold=True)
+    if pixel:
+        T(16, 276, "CHRONIUM: THE SHIPPED TRANSMITTER", 12, ORANGE, pix=True)
+    else:
+        T(16, 276, "Chronium UART" if hero else "Chronium: the shipped transmitter", 20 if hero else 15, ORANGE, bold=True)
     panel(292, (a, b), (ORANGE, PINK))
     for tick in a["edges"]:
         if tick not in kept:
@@ -539,7 +588,8 @@ def claim(dark=False, hero=False):
     with open(os.path.join(HERE, "wu-claim-hero.svg" if hero else "wu-claim-dark.svg" if dark else "wu-claim.svg"), "w") as f:
         f.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {Wd} {Hd}" width="{Wd}" height="{Hd}" '
                 f'font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img">'
-                f'<title>{title}</title><desc>{desc}</desc><rect width="{Wd}" height="{Hd}" fill="{BG}"/>' + "".join(o) + "</svg>\n")
+                f'<title>{title}</title><desc>{desc}</desc>' + (f"<style>{PIX_FACE}</style>" if pixel else "")
+                + f'<rect width="{Wd}" height="{Hd}" fill="{BG}"/>' + "".join(o) + "</svg>\n")
 
 
 # ------------------------------------------------------------ 9. WS2812 pulse widths against the datasheet
@@ -866,4 +916,4 @@ def nine_real(phone=False):
     s.save("wu-nine-real-phone.svg" if phone else "wu-nine-real.svg")
 
 if __name__ == "__main__":
-    neural_flow(); neural_net(); blind_flow(); blind_flow_round5(); coverage_round5(); timing_flow(); how_it_runs(); tick_ruler(); proof(); proofs(); ladder(); coverage(); board_reflex(); board_reflex(phone=True); board_bridge(); claim(); claim(dark=True); claim(dark=True, hero=True); ws2812_windows(); nine_real(); nine_real(phone=True)
+    neural_flow(); neural_net(); blind_flow(); blind_flow_round5(); coverage_round5(); coverage_round5(phone=True); timing_flow(); how_it_runs(); tick_ruler(); proof(); proofs(); ladder(); coverage(); board_reflex(); board_reflex(phone=True); board_bridge(); claim(); claim(dark=True); claim(dark=True, hero=True); ws2812_windows(); nine_real(); nine_real(phone=True)

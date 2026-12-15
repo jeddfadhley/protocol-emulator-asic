@@ -195,7 +195,7 @@ def svg_size(path):
 
 
 def phone_picture(markup):
-    """Every figures/scope-NAME.svg picture, the reflex chart, the nine-protocol tiles and the block diagram get their figures/NAME-phone.svg twin
+    """Every figures/scope-NAME.svg picture, the reflex chart, the nine-protocol tiles, the Round 5 grid and the block diagram get their figures/NAME-phone.svg twin
     below 820 px."""
     def one(m):
         phone = FIGS / (m[1] + "-phone.svg")
@@ -203,7 +203,7 @@ def phone_picture(markup):
             return m[0]
         w, h = svg_size(phone)
         return f'<picture><source media="(max-width:820px)" srcset="figures/{m[1]}-phone.svg" width="{w}" height="{h}">{m[0]}</picture>'
-    return re.sub(r'<img [^>]*?src="figures/(scope-[a-z]+|wu-board-reflex|wu-nine-real|v5-block-diagram)\.svg"[^>]*>', one, markup)
+    return re.sub(r'<img [^>]*?src="figures/(scope-[a-z]+|wu-board-reflex|wu-nine-real|wu-round5-68|v5-block-diagram)\.svg"[^>]*>', one, markup)
 
 
 def scope_figure(name):
@@ -731,6 +731,32 @@ def demos_page():
 POST = "https://blog.janestreet.com/protocol-emulator-asic-competition/"
 
 
+def summary_cards(markup):
+    """Submission summary tables as cards in the Results page's style (owner, 15 Dec: "tables that you can highlight",
+    like the step and round cards): small pixel label, big pixel headline, one line under it. Each known table shape
+    becomes cards; any other table is left for stack_table. Cell text and links are kept as written."""
+    def cells(table):
+        heads = [re.sub(r"<[^>]+>", "", h).strip() for h in re.findall(r"<th\b[^>]*>(.*?)</th>", table, re.S)]
+        rows = [[c.strip() for c in re.findall(r"<td\b[^>]*>(.*?)</td>", r, re.S)]
+                for r in re.findall(r"<tr>\s*<td\b.*?</tr>", table, re.S)]
+        return heads, rows
+    def one(m):
+        heads, rows = cells(m[0])
+        if heads == ["Blind test", "What the agents wrote", "Passed", "Predicted"]:
+            items = [f'<li><span class="lab">{test}</span><b class="big">{passed.replace(", ", ",<br>")}</b><p>{wrote}</p>'
+                     f'<p class="rc-foot"><span>Predicted: {pred}</span></p></li>' for test, wrote, passed, pred in rows]
+            return f'<ol class="rounds sum-cards sum-tests">{"".join(items)}</ol>'
+        if heads == ["Claim", "Check", "Record"]:
+            items = [f'<li><span class="lab">Claim</span><b class="big">{claim}</b><p>{check}</p>'
+                     f'<p class="rc-foot"><span>{record}</span></p></li>' for claim, check, record in rows]
+            return f'<ol class="rounds sum-cards sum-claims">{"".join(items)}</ol>'
+        if heads == ["To find", "Open"]:
+            items = [f'<li><b class="big">{find}</b><p>{links}</p></li>' for find, links in rows]
+            return f'<ul class="rounds sum-cards sum-find">{"".join(items)}</ul>'
+        return m[0]
+    return re.sub(r'(?:<div class="tw">\s*)?<table>.*?</table>(?:\s*</div>)?', one, markup, flags=re.S)
+
+
 def judges_page(text=None, render=None):
     """docs/judges.md (the submission summary; the URL stays judges.html), whole, in document order, so the site page and
     the markdown cannot drift: the title, the opening paragraph as the lead, the other paragraphs above the first '## '
@@ -747,11 +773,17 @@ def judges_page(text=None, render=None):
     lead = re.fullmatch(r"<p>(.*)</p>", render(lead).strip(), flags=re.S)[1]
     body = render(intro) if intro else ""
     for name, contents in zip(parts[1::2], parts[2::2], strict=True):
-        markup = re.sub(r"<table>.*?</table>", lambda m: stack_table(m[0]), render(contents), flags=re.S)
+        markup = summary_cards(render(contents))
+        markup = re.sub(r"<table>.*?</table>", lambda m: stack_table(m[0]), markup, flags=re.S)
         body += chapter(re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"), escape(name), markup)
     # Site colours: the timing figure in its dark drawing (as on the write-up page). Each picture paragraph becomes a
     # centred figure; an italic line right under the picture is its caption; two pictures side by side are a pair.
     body = body.replace("figures/wu-claim.svg", "figures/wu-claim-dark.svg")
+    # The nine-protocol tiles as the write-up page's HTML cards (owner, 15 Dec: selectable text, not a picture); the
+    # italic line under the picture follows them. The markdown keeps figures/wu-nine-real.svg.
+    body, n = re.subn(r'<p>\s*<img [^>]*src="figures/wu-nine-real\.svg"[^>]*>\s*(?:<em>((?:(?!</p>).)*?)</em>)?\s*</p>',
+                      lambda m: nine_cards() + (f'<p class="rounds-sum">{m[1]}</p>' if m[1] else ""), body, flags=re.S)
+    assert n <= 1, "docs/judges.md: one nine-protocol figure"
 
     def figure(m):
         pics, cap = re.findall(r"<img [^>]*>", m[1]), m[2]
