@@ -1,0 +1,245 @@
+{
+ "decoder": "dali",
+ "protocol": "dali-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo0 inverted for T = 20832 clocks at clock 9698624 (inside a 861924-clock run)",
+   "limits": [
+    "frame 6: only 8410.9 us idle before its start bit (need >= 13500.0 us)",
+    "frame 7: only 8410.9 us idle before its start bit (need >= 13500.0 us)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 36,
+    "expected": 36,
+    "same_texts": true,
+    "warnings": 0,
+    "first_diff": null,
+    "decoder_verdict": "PASS"
+   },
+   "decoder_output_changed": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 36,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "PASS"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 9090590 moved 12500 clocks later (0.6 T, T = 20832 clocks)",
+   "limits": [
+    "frame 5: low level for 666.6 us at clock 9069758 (half-bit 400.0-433.3 us, double 800.0-866.7 us)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 33,
+    "expected": 36,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 16,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 33,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 1 from clock 9090590 to the end (175 edges removed or merged)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 15,
+    "expected": 36,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 15,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 15,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value ['address']: 142 -> 143",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 36,
+    "expected": 36,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 36,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 36,
+    "expected": 33,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 36,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "dali_tx.pasm:15 `set pins, 0       [7]`: 7 -> 8",
+   "judge": "dali-r5: FAIL  (19689471 clocks, decoder dali)  [scenario raised AssertionError('round 5: frame 0: low level for 468.7 us at clock 843722 (half-bit 400.0-433.3 us, double 800.0-866.7 us); frame 1: low",
+   "seconds": 558.8,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 36,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "dali_tx.pasm:13 `jmp x--, settle   [9]`: 9 -> 10",
+   "judge": "dali-r5: PASS  (20739163 clocks, decoder dali)",
+   "seconds": 583.1,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 36,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (350 changes); timing only: largest change of one interval 83328 clocks (10% of that interval)",
+    "max_rel": 0.09907120743034056
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "dali_tx.pasm:13 `jmp x--, settle   [9]`: 9 -> 8",
+   "judge": "dali-r5: PASS  (18577683 clocks, decoder dali)",
+   "seconds": 525.9,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 36,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (350 changes); timing only: largest change of one interval 83328 clocks (10% of that interval)",
+    "max_rel": 0.09907120743034056
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "dali_tx.pasm:21-22 swapped: `jmp !osre, bitloop` / `nop`",
+   "judge": "dali-r5: FAIL  (20128185 clocks, decoder dali)  [scenario raised AssertionError('round 5: frame 0: low level for 885.4 us at clock 906218 (half-bit 400.0-433.3 us, double 800.0-866.7 us); frame 1: low",
+   "seconds": 567.8,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 36,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 549.6,
+ "judge_line": "dali-r5: PASS  (19659426 clocks, decoder dali)",
+ "judge_export_verdict": "PASS",
+ "expected": 36,
+ "messages": 12,
+ "samples": 19659426,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 36,
+   "expected": 36,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 36,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 1,
+ "pasm_files": [
+  "dali_tx.pasm"
+ ],
+ "wall_s": 3180.1
+}

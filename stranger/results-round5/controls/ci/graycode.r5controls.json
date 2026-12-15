@@ -1,0 +1,223 @@
+{
+ "decoder": "graycode",
+ "protocol": "graycode-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "no run of uo0 is 3T (6000 clocks) long",
+   "not_made": true
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo0 edge at clock 730021 moved 3151 clocks later (past the next two uo1 edges)",
+   "limits": [
+    "state of 1 clocks at 733172 (< 500 = 10 us)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 1405,
+    "expected": 1405,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 724,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 1405,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo1 held at 0 from clock 711021 to the end (352 edges removed or merged)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 1053,
+    "expected": 1405,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 705,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 1053,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 8 of 16, value []: 135 -> 134",
+   "expected_changed": true,
+   "limits": [
+    "recording ends at A,B=(1, 0), final position 220 needs (0, 0)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 1405,
+    "expected": 1404,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 1405,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 8 of 16 removed",
+   "expected_changed": true,
+   "limits": [
+    "recording ends at A,B=(1, 0), final position 86 needs (1, 1)"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 1405,
+    "expected": 1270,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 1405,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "graycode.pasm:75 `set pins, 3 [17]`: 3 -> 2",
+   "judge": "graycode-r5: FAIL  (1433989 clocks, decoder graycode)  [scenario raised AssertionError('round 5: A and B change on the same clock at 3271; A and B change on the same clock at 7271; A and B change on t",
+   "seconds": 21.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 1113,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "graycode.pasm:79 `set pins, 0 [17]`: 17 -> 18",
+   "judge": "graycode-r5: PASS  (1443730 clocks, decoder graycode)",
+   "seconds": 21.9,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 1405,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (1406 changes); timing only: largest change of one interval 50 clocks (5% of that interval)",
+    "max_rel": 0.05
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "graycode.pasm:57 `set pins, 1 [17]`: 1 -> 0",
+   "judge": "graycode-r5: FAIL  (1433989 clocks, decoder graycode)  [scenario raised AssertionError('round 5: A and B change on the same clock at 3271; A and B change on the same clock at 7271; A and B change on t",
+   "seconds": 21.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 1108,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "graycode.pasm:21-22 swapped: `set pins, 2 [17]` / `jmp x--, step3`",
+   "judge": "graycode-r5: FAIL  (1302192 clocks, decoder graycode)  [scenario raised AssertionError('round 5: A and B change on the same clock at 1371; A and B change on the same clock at 4471; A and B change on t",
+   "seconds": 19.8,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 1113,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 21.9,
+ "judge_line": "graycode-r5: PASS  (1433989 clocks, decoder graycode)",
+ "judge_export_verdict": "PASS",
+ "expected": 1405,
+ "messages": 16,
+ "samples": 1433989,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 1405,
+   "expected": 1405,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 1405,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "graycode.pasm"
+ ],
+ "wall_s": 110.2
+}

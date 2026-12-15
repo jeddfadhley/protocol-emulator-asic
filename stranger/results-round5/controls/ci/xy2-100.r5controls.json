@@ -1,0 +1,236 @@
+{
+ "decoder": "xy2-100",
+ "protocol": "xy2-100-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uo2 inverted on clocks 3092-3127 (around the uo0 edges at 3103 and 3116)",
+   "limits": [
+    "DATA changes at 3092 while CLOCK is low (must change at the rising edge) [S-edge]"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 1,
+    "first_diff": 6,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 1,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "uo2 edge at clock 2753 moved 26 clocks later (past the next two uo0 edges)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 1,
+    "first_diff": 5,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 1,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.cut",
+   "what": "uo0 held at 1 from clock 3103 to the end (241 edges removed or merged)",
+   "limits": [
+    "120 CLOCK falling edges, want 20 per frame = 240 [S-frame]"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 6,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 6,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 6,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 6 of 12, value []: 44653 -> 44652",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 12,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 6 of 12 removed",
+   "expected_changed": true,
+   "limits": [
+    "240 CLOCK falling edges, want 20 per frame = 220 [S-frame]"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "expected": 11,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "xy2.pasm:16 `set pins, 0         side 3 [7]`: 3 -> 2",
+   "judge": "xy2-100-r5: FAIL  (16150 clocks, decoder xy2-100)  [scenario raised AssertionError('round 5: 252 CLOCK falling edges, want 20 per frame = 240 [S-frame]')]",
+   "seconds": 0.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 0,
+    "warnings": 12,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "xy2.pasm:29 `nop                 side 2 [5]`: 2 -> 1",
+   "judge": "xy2-100-r5: FAIL  (16150 clocks, decoder xy2-100)  [scenario raised AssertionError('round 5: bit 2: CLOCK low 120 ns at 166, want 200-300 ns [S-clk]; bit 2: clock period 380 ns (rise to rise) at 153, ",
+   "seconds": 0.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "xy2.pasm:18 `nop                 side 2 [5]`: 2 -> 1",
+   "judge": "xy2-100-r5: FAIL  (16150 clocks, decoder xy2-100)  [scenario raised AssertionError('round 5: bit 0: CLOCK low 120 ns at 122, want 200-300 ns [S-clk]; bit 1: clock period 380 ns at 141, want 490-510 ns",
+   "seconds": 0.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "xy2.pasm:33-34 swapped: `nop                 side 3 [5]` / `nop                 side 2 [5]`",
+   "judge": "xy2-100-r5: FAIL  (16150 clocks, decoder xy2-100)  [scenario raised AssertionError('round 5: 432 CLOCK falling edges, want 20 per frame = 240 [S-frame]')]",
+   "seconds": 0.4,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 12,
+    "warnings": 5,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 0.4,
+ "judge_line": "xy2-100-r5: PASS  (16150 clocks, decoder xy2-100)",
+ "judge_export_verdict": "PASS",
+ "expected": 12,
+ "messages": 12,
+ "samples": 16150,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 12,
+   "expected": 12,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 12,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "xy2.pasm"
+ ],
+ "wall_s": 2.2
+}

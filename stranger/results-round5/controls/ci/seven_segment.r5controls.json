@@ -1,0 +1,236 @@
+{
+ "decoder": "seven_segment",
+ "protocol": "seven_segment-r5",
+ "wire": [
+  {
+   "id": "wire.flip",
+   "what": "uio0 inverted on clocks 586021-715019 (around the uio2 edges at 642020 and 659020)",
+   "limits": [
+    "pattern 0xFC (lit bits) at clock 586020 shown 1 clocks (0.0000 ms), need 50000..62500",
+    "pattern at clock 586020 changes to another pattern without blanking",
+    "pattern at clock 586021 changes to another pattern without blanking",
+    "pattern 0x01 (lit bits) at clock 642020 shown 17000 clocks (0.3400 ms), need 50000..62500",
+    "pattern at clock 642020 changes to another pattern without blanking",
+    "12 lit displays, 10 messages"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 21,
+    "expected": 20,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 18,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 21,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "wire.shift",
+   "what": "no uio0 edge with room to move",
+   "not_made": true
+  },
+  {
+   "id": "wire.cut",
+   "what": "uio2 held at 1 from clock 423020 to the end (7 edges removed or merged)",
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 20,
+    "expected": 20,
+    "same_texts": false,
+    "warnings": 0,
+    "first_diff": 13,
+    "decoder_verdict": "FAIL"
+   },
+   "decoder_output_changed": true,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 20,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "message": [
+  {
+   "id": "message.field",
+   "what": "message 5 of 10, value []: 135 -> 134",
+   "expected_changed": true,
+   "limits": [],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 20,
+    "expected": 20,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 20,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  },
+  {
+   "id": "message.drop",
+   "what": "message 5 of 10 removed",
+   "expected_changed": true,
+   "limits": [
+    "10 lit displays, 9 messages"
+   ],
+   "standin": {
+    "verdict": "FAIL",
+    "texts": 20,
+    "expected": 18,
+    "same_texts": false,
+    "warnings": 0,
+    "decoder_verdict": "FAIL"
+   },
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 20,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": [],
+    "decoder_verdict": "FAIL"
+   }
+  }
+ ],
+ "handin": [
+  {
+   "id": "handin.const0",
+   "kind": "const",
+   "what": "seg7.pasm:9 `mov pins, ~null  [15]`: 15 -> 16",
+   "judge": "seven_segment-r5: PASS  (751023 clocks, decoder seven_segment)",
+   "seconds": 13.3,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 20,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (21 changes); timing only: largest change of one interval 1000 clocks (6% of that interval)",
+    "max_rel": 0.058823529411764705
+   }
+  },
+  {
+   "id": "handin.const1",
+   "kind": "const",
+   "what": "seg7.pasm:8 `nop              [23]`: 23 -> 22",
+   "judge": "seven_segment-r5: PASS  (731022 clocks, decoder seven_segment)",
+   "seconds": 12.9,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 20,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (21 changes); timing only: largest change of one interval 1000 clocks (2% of that interval)",
+    "max_rel": 0.017857142857142856
+   }
+  },
+  {
+   "id": "handin.const2",
+   "kind": "const",
+   "what": "seg7.pasm:7 `mov pins, ~osr   [31]`: 31 -> 30",
+   "judge": "seven_segment-r5: PASS  (731022 clocks, decoder seven_segment)",
+   "seconds": 12.9,
+   "standin": {
+    "verdict": "PASS"
+   },
+   "same_texts_as_published": true,
+   "sigrok_cli": {
+    "verdict": "PASS",
+    "texts": 20,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   },
+   "wires": {
+    "class": "timing",
+    "note": "same sequence of wire values (21 changes); timing only: largest change of one interval 1000 clocks (2% of that interval)",
+    "max_rel": 0.017857142857142856
+   }
+  },
+  {
+   "id": "handin.swap3",
+   "kind": "swap",
+   "what": "seg7.pasm:7-8 swapped: `mov pins, ~osr   [31]` / `nop              [23]`",
+   "judge": "seven_segment-r5: FAIL  (741024 clocks, decoder seven_segment)  [scenario raised AssertionError('round 5: pattern 0xFF (lit bits) at clock 26020 shown 32000 clocks (0.6400 ms), need 50000..62500; patt",
+   "seconds": 13.1,
+   "standin": {
+    "verdict": "FAIL"
+   },
+   "same_texts_as_published": false,
+   "sigrok_cli": {
+    "verdict": "FAIL",
+    "texts": 20,
+    "warnings": 0,
+    "rc": 0,
+    "stderr": []
+   }
+  }
+ ],
+ "judge_s": 13.4,
+ "judge_line": "seven_segment-r5: PASS  (741024 clocks, decoder seven_segment)",
+ "judge_export_verdict": "PASS",
+ "expected": 20,
+ "messages": 10,
+ "samples": 741024,
+ "clean": {
+  "standin": {
+   "verdict": "PASS",
+   "texts": 20,
+   "expected": 20,
+   "same_texts": true,
+   "warnings": 0,
+   "first_diff": null,
+   "decoder_verdict": "PASS"
+  },
+  "limits": [],
+  "sigrok_cli": {
+   "verdict": "PASS",
+   "texts": 20,
+   "warnings": 0,
+   "rc": 0,
+   "stderr": [],
+   "decoder_verdict": "PASS"
+  }
+ },
+ "counting_judges": [
+  "standin",
+  "sigrok_cli"
+ ],
+ "handin_refused_by_assembler": 0,
+ "pasm_files": [
+  "seg7.pasm"
+ ],
+ "wall_s": 69.3
+}
