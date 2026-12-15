@@ -1348,7 +1348,7 @@ FS) and DMA channel 2, reached through `BANK.ENG`; `CTRL2` (0x79);
 - **Mutations** (`test/mutate.py`): 8 new (engine 2 priority, flag tree,
   CTRL[10], absent engine 3 block, channel 2 registers, engine 2 freeze,
   channel 2 RX word); all 28 core/DMA mutations killed.
-- **Quick layout** (gds-quick run 47570854540, stops at
+- **Quick layout** (gds-quick run 47570854540, commit `2becf8ba`, stops at
   `OpenROAD.STAMidPNR-3`, after global routing; flow 60 min): 4 macros
   placed and PDN connected; 30,179 standard cells; utilisation 0.482 (all) /
   0.370 (standard cells); instance area 582,366 µm²; setup slack typical
@@ -1420,7 +1420,7 @@ FS) and DMA channel 2, reached through `BANK.ENG`; `CTRL2` (0x79);
   checks r6_ft against the reference. (Found at the stage 3 merge on 6 Dec:
   branch C's end-to-end test had last passed before C moved onto round 6's
   weights.)
-- **Quick layout** (gds-quick, run 47571890246): utilisation 41.0% (std cells
+- **Quick layout** (gds-quick, run 47571890246, commit `1c97a8f4`): utilisation 41.0% (std cells
   31.3%), 26,888 cells, setup WS +4.18 ns typ / +5.23 slow / +5.51 fast at
   20 ns, 0 setup violations, antenna 0, max slew 12 (typ).
 
@@ -1504,8 +1504,8 @@ FS) and DMA channel 2, reached through `BANK.ENG`; `CTRL2` (0x79);
 | Build | Std cells | Utilisation (all / std) | Setup WS typ (ns) | Hold WS typ | Slew / cap viol. | GRT usage | Flow time |
 |---|---|---|---|---|---|---|---|
 | v5 base (run 47559926039) | 20,696 | 0.352 / 0.246 | +3.568 | +0.101 | 4 / 0 | – | 20 min |
-| + stage 2 (run 47572068293) | 22,180 | 0.364 / 0.260 | +3.834 | +0.200 | 13 / 5 | 48.8% | 21 min |
-| + stage 5 (run 47574357136) | 23,941 | 0.384 / 0.283 | +3.515 | +0.191 | 14 / 5 | 52.4% | 31 min |
+| + stage 2 (run 47572068293, commit `8c246cb6`) | 22,180 | 0.364 / 0.260 | +3.834 | +0.200 | 13 / 5 | 48.8% | 21 min |
+| + stage 5 (run 47574357136, commit `18e359be`) | 23,941 | 0.384 / 0.283 | +3.515 | +0.191 | 14 / 5 | 52.4% | 31 min |
 
 Fast/slow-corner setup slack is unchanged (+5.51 / +5.23 ns); their negative
 hold numbers are the same as the base (hold repair runs later in the full

@@ -272,7 +272,7 @@ data. In the same environment, every decision in them then reads equal
 values in both runs, which is Theorem P's premise for their own decisions.
 ### Per-program proofs
 
-A [separate run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48915501079) checked all 17 configurations
+A [separate run](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48915501079) (commit `6ad9b957`) checked all 17 configurations
 without assuming that their program decisions agree. It proved the timing
 claim end to end for 9 of 17. The other 8 reached the depth or time limit
 without a conclusive result.

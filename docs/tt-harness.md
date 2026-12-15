@@ -29,8 +29,8 @@ Sources, as read on 9 Dec 2026:
 
 | Run | What | Result |
 |-----|------|--------|
-| [48417145010](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48417145010) | The template's `test`, `docs` and `gds` workflows, copied job for job (gds, precheck, gl_test; viewer left out, see below), on main a4fd03f3 + this page | all five jobs passed: test (RTL) 187 tests, 0 failed, 1 skipped; gds 1 h 27 min; precheck passed; gl_test 187 tests, 0 failed, 3 skipped (5 h 14 min) |
-| [48418138263](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48418138263) | `docs.yaml` on this branch: the TT docs action with `pdk: ihp-sg13cmos5l`, and `tools/tt_sdk_check.py` on main's loader and on tt-demoboard 46ae9120 | docs, tt-sdk (both loaders: all checks passed) and writeup-pdf passed |
+| [48417145010](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48417145010) (commit `7389778f`) | The template's `test`, `docs` and `gds` workflows, copied job for job (gds, precheck, gl_test; viewer left out, see below), on main a4fd03f3 + this page | all five jobs passed: test (RTL) 187 tests, 0 failed, 1 skipped; gds 1 h 27 min; precheck passed; gl_test 187 tests, 0 failed, 3 skipped (5 h 14 min) |
+| [48418138263](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48418138263) (commit `fe73fa63`) | `docs.yaml` on this branch: the TT docs action with `pdk: ihp-sg13cmos5l`, and `tools/tt_sdk_check.py` on main's loader and on tt-demoboard 46ae9120 | docs, tt-sdk (both loaders: all checks passed) and writeup-pdf passed |
 | [48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016) | Our `gds.yaml` on the lock commit 05ab6850 (same `src/` as main): gds, precheck, gl_test | gds, precheck and gl_test passed |
 
 GitHub dispatches only workflow file names that exist on the default branch,
