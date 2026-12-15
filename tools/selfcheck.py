@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Release self-check: nothing unfinished ships, and README numbers match docs/site/sitenums.py.
 
-    python3 tools/selfcheck.py        # exit 0 when clean; prints every problem otherwise
+    python3 tools/selfcheck.py                   # exit 0 when clean; prints every problem otherwise
+    python3 tools/selfcheck.py --legacy-writeup  # also the fixed write-up phrase patterns (until the E rewrite lands)
 
 1. No template or to-do text in the public pages: {{NAME}}, TODO, LOCK: comments, "pending",
    "still running", "had not finished when", or wording the release replaced.
-2. Every number README.md and docs/writeup.md state for a sitenums key equals that key's value. The openings of both are
-   checked for their numbers, not their wording (sitenums WRITEUP_LEAD_NUMS, README_LEAD_NUMS).
+2. Every number README.md states for a sitenums key equals that key's value (README_NUMS phrases). In docs/writeup.md
+   every number a reader sees (prose, tables, headings, captions) must be a sitenums value, whole or as a small count with
+   its context word in the same sentence, or sit in an allowed phrase (sitenums WRITEUP_NUM_*; check_writeup_numbers).
+   Wording is free. --legacy-writeup also runs the fixed phrase patterns of the 14 Dec text (WRITEUP_NUMS). The openings
+   of both are checked for their numbers, not their wording (sitenums WRITEUP_LEAD_NUMS, README_LEAD_NUMS).
 3. Every workflow run README.md links is a value in sitenums.py (one run per claim).
 4. Superseded numbers do not appear on any public page.
 5. No merge-conflict markers (<<<<<<<, =======, >>>>>>> at line start) in any tracked file.
@@ -26,7 +30,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs" / "site"))
 from sitenums import (BLIND_HEADLINE, BLIND_SUBLINE, INFO_DESCRIPTION, LIMITS, N, QUALIFYING, README_LEAD_NUMS, STORY_CONDITION,  # noqa: E402
-                      STORY_SENTENCE, WRITEUP_LEAD_NUMS, WRITEUP_LEAD_SENTENCE_MAX, WRITEUP_PROSE_MAX, WRITEUP_READER_MAX)
+                      STORY_SENTENCE, WRITEUP_LEAD_NUMS, WRITEUP_LEAD_SENTENCE_MAX, WRITEUP_NUM_ALLOW, WRITEUP_NUM_ALLOW_LEGACY,
+                      WRITEUP_NUM_CONTEXT, WRITEUP_NUM_SKIP, WRITEUP_NUM_WINDOW, WRITEUP_PROSE_MAX, WRITEUP_READER_MAX)
 
 # Public pages: what the site, the README and a judge read.
 PUBLIC = ["README.md", "docs/power.md", "docs/writeup.md", "docs/verification.md", "docs/judges.md", "docs/info.md",
@@ -331,9 +336,101 @@ def check_lead(bad, name, lead, keys):
                 bad.append(f"{name}: the opening does not state {number} (sitenums {key} is {N[key]!r})")
 
 
-def check_writeup(bad):
+NUM_TOKEN = r"(?<![\w.,/#-])[+\-−]?\d+(?:,\d{3})*(?:\.\d+)?(?![\w]|[.,]\d)"
+
+
+def writeup_reader_text(md):
+    """The write-up as a reader meets it, for the number check: prose, tables, headings and captions. Left out: the
+    header comment, code blocks, picture alt text, link targets, HTML tags and the WRITEUP_NUM_SKIP sections. Inline
+    code becomes the placeholder ‹code› so that the words around it keep their places."""
+    md = re.sub(r"<!--.*?-->", "", md, flags=re.S)
+    md = re.sub(r"^```.*?^```", "", md, flags=re.S | re.M)
+    for head in WRITEUP_NUM_SKIP:
+        md = re.sub(rf"^## {re.escape(head)}\n.*?(?=^## |\Z)", "", md, flags=re.S | re.M)
+    md = re.sub(r"`[^`\n]*`", "‹code›", md)
+    md = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", md)
+    md = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", md)
+    md = re.sub(r"<[^>]+>", "", md)
+    return re.sub(r"\*", "", md)
+
+
+def number_problems(text):
+    """Every number token in text that is not a sitenums value (whole, or a small count with its context word near it)
+    and not inside an allowed phrase. Returns (token, excerpt) pairs."""
+    ok = bytearray(len(text))
+
+    def mark(a, b):
+        ok[a:b] = b"\x01" * (b - a)
+
+    # 1. Whole values: "65 of 68" (and "65 of the 68", "65/68"), values with units, large or decimal numbers.
+    for key, value in N.items():
+        v = str(value)
+        if len(v) > 60 or not re.search(r"\d", v):
+            continue
+        if re.fullmatch(r"\d+", v) and int(v) < 1000:
+            continue  # a small bare count needs its context word (2.)
+        forms = [v]
+        m = re.fullmatch(r"(\S+) of (\S+)", v)
+        if m:
+            forms += [f"{m[1]} of the {m[2]}", f"{m[1]}/{m[2]}"]
+        for f in forms:
+            for hit in re.finditer(r"(?<![\w.])" + re.escape(f) + r"(?![\w]|[.,]\d)", text):
+                mark(hit.start(), hit.end())
+    # 3. Allowed phrases.
+    for pat in WRITEUP_NUM_ALLOW + WRITEUP_NUM_ALLOW_LEGACY:
+        for hit in re.finditer(pat, text, flags=re.M):
+            mark(hit.start(), hit.end())
+    # 2. Small bare counts and ratio sides, with the key's context word in the window (prose) or the row and header (tables).
+    table_ctx = {}  # row start -> (row end, header row + row)
+    pos, header, prev_table = 0, "", False
+    for line in text.splitlines(keepends=True):
+        is_row = line.startswith("|")
+        if is_row and not prev_table:
+            header = line
+        if is_row:
+            table_ctx[pos] = (pos + len(line), header + " " + line)
+        prev_table = is_row
+        pos += len(line)
+    parts = {}
+    for key, rx in WRITEUP_NUM_CONTEXT.items():
+        v = str(N[key])
+        for n in (v.split(" of ") if re.fullmatch(r"[\d,]+ of [\d,]+", v) else [v] if re.fullmatch(r"[\d,]+", v) else []):
+            parts.setdefault(n, []).append(rx)
+    row_starts = sorted(table_ctx)
+    for hit in re.finditer(NUM_TOKEN, text):
+        a, b = hit.span()
+        if all(ok[a:b]) or hit.group() not in parts:
+            continue
+        row = next((s for s in reversed(row_starts) if s <= a < table_ctx[s][0]), None)
+        if row is not None:
+            ctx = table_ctx[row][1]
+        else:
+            # The token's own sentence (or list item, caption or heading), at most WRITEUP_NUM_WINDOW characters each side.
+            ends = [m.end() for m in re.finditer(r"[.!?](?=\s)|\n\s*\n|\n[-#|]", text[:a])]
+            start = max([0] + ends)
+            stop = re.search(r"[.!?](?=\s|$)|\n\s*\n|\n[-#|]", text[b:])
+            stop = b + stop.start() if stop else len(text)
+            ctx = text[max(start, a - WRITEUP_NUM_WINDOW):min(stop, b + WRITEUP_NUM_WINDOW)]
+        if any(re.search(rx, ctx, flags=re.I) for rx in parts[hit.group()]):
+            mark(a, b)
+    out = []
+    for hit in re.finditer(NUM_TOKEN, text):
+        a, b = hit.span()
+        if not all(ok[a:b]):
+            out.append((hit.group(), re.sub(r"\s+", " ", text[max(0, a - 50):b + 30]).strip()))
+    return out
+
+
+def check_writeup_numbers(bad):
+    """Every number docs/writeup.md shows a reader is a sitenums value or an allowed phrase (sitenums WRITEUP_NUM_*)."""
+    text = writeup_reader_text((ROOT / "docs" / "writeup.md").read_text())
+    for token, excerpt in number_problems(text):
+        bad.append(f"writeup: {token} is not a sitenums value (with its unit or context word) or an allowed phrase: …{excerpt}…")
+
+
+def check_writeup(bad, legacy=False):
     """The write-up's opening states its headline numbers and stays short; the page states sitenums numbers; every run
-    it links is a sitenums value."""
+    it links is a sitenums value. legacy=True also runs the fixed WRITEUP_NUMS patterns of the 14 Dec text."""
     text = (ROOT / "docs" / "writeup.md").read_text()
     # Include headings, captions and table cells in the reader's count. Exclude code blocks and image alt text.
     visible = plain(re.sub(r"^```.*?^```", "", text, flags=re.M | re.S))
@@ -352,7 +449,8 @@ def check_writeup(bad):
     for mark, name in (("(", "parenthesis"), (";", "semicolon")):
         if mark in plain(lead):
             bad.append(f"writeup: a {name} in the opening; put the aside in its own sentence or in Limits")
-    for pat, key, norm in WRITEUP_NUMS:
+    check_writeup_numbers(bad)
+    for pat, key, norm in (WRITEUP_NUMS if legacy else []):
         hits = re.findall(pat, text)
         if not hits:
             bad.append(f"writeup: no match for {key} ({pat})")
@@ -411,7 +509,12 @@ def check_program_sizes(bad):
                     bad.append(f"new-protocols.md:{i}: {n} is {w} instructions, table says {z}")
 
 
-def main():
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--legacy-writeup", action="store_true",
+                    help="also run the fixed write-up phrase patterns (WRITEUP_NUMS) of the 14 Dec text; drop with the E rewrite")
+    args = ap.parse_args(argv)
     bad = []
     check_program_sizes(bad)
     for rel in PUBLIC:
@@ -511,7 +614,7 @@ def main():
         bad.append("front.py hero(): LANDING_WHAT first, then the limits line, then STORY_SHORT")
     if "configurations" in hero:
         bad.append('front.py hero(): says "configurations"; the landing page and the write-up say "programs"')
-    check_writeup(bad)
+    check_writeup(bad, legacy=args.legacy_writeup)
     import check_numbers  # the scorecard, the sources and every ratio on the headline pages (tools/check_numbers.py)
     check_numbers.check(bad)
     check_power(bad)
@@ -519,7 +622,9 @@ def main():
     check_chip3d(bad)
     for b in bad:
         print(b)
-    print(f"selfcheck: {len(bad)} problem(s); {len(README_NUMS)} README and {len(WRITEUP_NUMS)} write-up numbers checked against sitenums.py")
+    wu = len(re.findall(NUM_TOKEN, writeup_reader_text((ROOT / "docs" / "writeup.md").read_text())))
+    print(f"selfcheck: {len(bad)} problem(s); {len(README_NUMS)} README phrases and {wu} write-up numbers checked against sitenums.py"
+          + (f", plus {len(WRITEUP_NUMS)} legacy write-up phrases" if args.legacy_writeup else ""))
     return 1 if bad else 0
 
 
