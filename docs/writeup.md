@@ -46,6 +46,8 @@ Chronium has three small processors called engines, each running a program from 
 
 ![Block diagram: a host talks SPI to the chip; three engine slices, each with a program SRAM, an engine, a CRC unit and a line decoder, share the pins, a packet RAM with DMA and a multiply-accumulate unit](figures/v5-block-diagram.svg)
 
+*Three engines share the pins, a packet memory and a multiply unit. A host loads programs over SPI.*
+
 The [instructions](isa.md) follow the RP2040’s programmable input/output system, or PIO. An engine can set a pin high or low, send a bit or jump to another instruction.
 
 Beyond PIO, each engine has its own checksum unit, the hardware behind the Maple Bus trick. An engine can therefore check and acknowledge a CAN message, called a frame, on its own. Chronium also adds a shared packet memory, receive decoders and wait timeouts. The [comparison with PIO](programming.md#appendix-chronium-compared-with-rp2040-pio-and-ti-pru) lists the rest.
@@ -58,7 +60,7 @@ The engines share packet RAM, a memory where whole messages can wait. Direct mem
 
 On the FPGA board, DMA fed one engine sending UART and another sending SPI. The third engine was reloaded 20 times, alternating between the WS2812 protocol for LEDs and I²C.
 
-A separate board timed every UART byte and every SPI period throughout the swaps. Every interval [stayed within 10 ns of its mean](../test/board/2026-12-14-lab/swap3/verdict.json), the finest step the checker can see.
+A separate board timed every UART byte and every SPI period throughout the swaps. Every interval [stayed within 10 ns of its mean](../test/board/2026-12-14-lab/swap3/verdict.json), one sample of the checker.
 
 ### Counting out a byte
 
@@ -104,7 +106,7 @@ A Basys 3 FPGA board ran the same RTL, with the FPGA’s memories standing in fo
 
 *Chronium [typed this into a Mac](media/board/usb-keyboard-mac.mp4) by acting as a USB keyboard.*
 
-![Nine tiles, one per protocol in the brief, each with its peer device, a one-line result and one square per 14 December run of record. UART: transmit passed at all 3 rates; receive passed at the 2 lower rates and FAILed at 1.56 MBd. SPI: controller FAIL, then passed on rerun 2. I²C, USB and Ethernet: the devices answered on 10 Dec. JTAG: passed once scans were split. SWD: passed on the first run. PS/2: FAIL, then passed on rerun 2. CAN: transmit FAIL, then passed; receive passed.](figures/wu-nine-real.svg)
+![Nine tiles, one per competition protocol, each with its peer device, a one-line result and one square per 14 December run of record. UART: transmit passed at all 3 rates; receive passed at the 2 lower rates and FAILed at 1.56 MBd. SPI: controller FAIL, then passed on rerun 2. I²C, USB and Ethernet: the devices answered on 10 Dec. JTAG: passed once scans were split. SWD: passed on the first run. PS/2: FAIL, then passed on rerun 2. CAN: transmit FAIL, then passed; receive passed.](figures/wu-nine-real.svg)
 
 SPI, JTAG and CAN failed at first and passed on reruns. **PS/2 remains a FAIL under the project’s rerun rule.** Its first counted run failed, and the passing rerun fixed only one of two faults. I published every failure alongside its rerun in the [lab log](lab-2026-12-14.md).
 
@@ -128,6 +130,8 @@ I predicted 34 before Round 8 ran. A second check, sigrok’s own command-line t
 ## From the design to the layout
 
 ![Exploded view of the signed-off layout, drawn from the GDS: metal layers lifted apart above the cells and the four SRAM blocks](media/render/pemu-v5-pixel-exploded-hero-1280.png)
+
+*The signed-off layout, drawn from the final file, with its metal layers lifted apart.*
 
 The [layout](v5-layout-notes.md#lock-layout-sign-off) fills a block of eight tiles by four. It passed the Tiny Tapeout precheck and the timing sign-off of the standard design flow at 66 MHz. The project’s own stricter timing checks pass only at the lower clock of [50 MHz](signoff-extra.md).
 

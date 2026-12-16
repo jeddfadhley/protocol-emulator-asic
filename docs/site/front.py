@@ -283,11 +283,12 @@ def evidence_detail():
          "Rerun on the RTL over SPI, all but three of those earlier attempts decode."
          + f" {run('rtl-all68-run', 'RTL run')}",
          "Real devices. Three Round 5 programs passed the RTL judge only on a rerun after a fault in the test rig. Judging ran three days late. "
-         f"Every session was Claude Opus. Receivers were tested in a separate blind round, where {t('receive-pass')} of {t('receive-drawn')} drawn protocols passed in simulation.",
+         f"Every session was Claude Opus. Receivers were tested in a separate blind round, where {t('receive-pass')} of {t('receive-drawn')} drawn protocols passed in simulation. "
+         f"The checks rejected {t('round5-controls')} deliberately altered copies, and {t('round5-controls-weak')} wrong ones passed.",
          '<a href="results.html">Results</a> · ' + source("stranger/ROUND5-RESULTS.md", "Round 5") + ' · ' + source("docs/verification.md#later-rounds", "Later rounds") + ' · '
          + source("docs/protocol-coverage.md", "Protocol coverage") + ' · ' + source("docs/spec-judges.md", "Spec judges")),
         ("FPGA board (Basys 3)",
-         f"Self-tests pass, and VGA runs on a monitor. The chip's reaction-time band is {t('reflex-band')} wide under every traffic case. "
+         f"Self-tests pass, and VGA runs on a monitor. The design's reaction-time band is {t('reflex-band')} wide under every traffic case. "
          "During program writes, 8 of 20,000 edges came one clock later. "
          f"A DMX-to-WS2812 bridge program kept {t('bridge-board')} frames in a 120 ns band, after a one-clock position correction. "
          f"In Round 8, {t('round8')} earlier blind transmitters decoded from the board's pins, by both judges. "
@@ -329,7 +330,7 @@ def evidence_plain():
          "Speed, which rests on static timing. The full suite with wire delays ran at one corner at 50 MHz."),
         (f"{t('round5')} transmitters passed every judge in Round 5, in simulation. Fresh AI agents wrote them from the manual and a one-page task sheet.",
          "Real devices."),
-        (f"On the board, the chip’s reaction time varied by {t('reflex-band')}, one clock. During program writes, 8 of 20,000 edges came one clock later.",
+        (f"On the board, the design’s reaction time varied by {t('reflex-band')}, one clock. During program writes, 8 of 20,000 edges came one clock later.",
          "Data independence, which the proof covers. The probe samples every 5 ns, and the scope pictures are single captures. One board, an FPGA."),
         (f"{t('run-clock')} is the guaranteed clock, and every setup check passes there under our own constraints.",
          "Faster clocks, where our own constraints can miss, and real pad loads."),
@@ -637,7 +638,7 @@ def rounds():
              ("Round 3", N["round3"], "The 18 shipped protocols and Z80, rewritten with the project’s programs withheld.", N["round3-drand"], rev_source("round3-rev", "stranger/ROUND3-RESULTS.md", "Record")),
              ("Round 4", N["round4"], "Second attempts, by fresh agents, at the 8 still without a counted pass.", N["round4-drand"], source("stranger/ROUND4-RESULTS.md", "Record"))]
     counted = [int(big.split()[0]) for _, big, *_ in cards]
-    # Rounds 6, 7c and 7d reran earlier attempts on a board: they add no decoder to the count. Round 6 had one judge of two;
+    # Rounds 6, 7c, 7d and 8 reran earlier attempts on a board: they add no decoder to the count. Round 6 had one judge of two;
     # 7c and 7d had both (docs/lab-2026-12-14.md, "Blind transmitters").
     lab = f"{REPO}/blob/{REV}/docs/lab-2026-12-14.md"
     board = [("Round 6", N["round6"], "The same attempts on an FPGA board’s pins. The second judge never ran.", None,
@@ -645,7 +646,9 @@ def rounds():
              ("Round 7c", N["round7c"], "The same 37 on the board, both judges. The result of record.", "both",
               f'<a href="{lab}#round-7c">Record</a>'),
              ("Round 7d", N["round7d"], f"A partial rerun after a wiring fix: {N['round7d-ran']} run, i2c and wiegand not.", "both",
-              f'<a href="{lab}#round-7d">Record</a>')]
+              f'<a href="{lab}#round-7d">Record</a>'),
+             ("Round 8", N["round8"], "The same 37 on the board, fed from packet RAM by DMA.", "both",
+              f'<a href="{REPO}/blob/main/stranger/ROUND6B-RESULTS.md">Record</a>')]
     assert sum(counted) == int(N["blind-counted"].split()[0]), counted          # 9 + 10 + 22 + 19 + 7 = 67
     for _, _, say, _, _ in cards + board:
         assert len(say.split()) <= 14, say
@@ -657,7 +660,8 @@ def rounds():
                   for name, big, say, drand, link in cards + board)
     total = " + ".join(str(n) for n in counted)
     return (f'<ol class="rounds">{out}</ol>'
-            f'<p class="rounds-sum">{total} = {t("blind-counted")} counted. ir_irmp, the 68th target, passed in a follow-up and is not counted. Rounds 6, 7c and 7d reran earlier attempts on a board and add nothing to the count.</p>')
+            f'<p class="rounds-sum">{total} = {t("blind-counted")} counted. ir_irmp, the 68th target, passed in a follow-up and is not counted. Rounds 6, 7c, 7d and 8 reran earlier attempts on a board and add nothing to the count.</p>'
+            f'<p class="rounds-sum">Round 5 is a separate blind test, with no decoder source. {t("round5")} passed every judge. {source("stranger/ROUND5-RESULTS.md", "Round 5 results")}</p>')
 
 
 def results_page():
@@ -699,6 +703,7 @@ def results_page():
 <tr><th scope="row"><a href="#round-7">FPGA, Round 7d rerun, {t("round7d-ran")} run</a></th><td>{t("round7d-new")}</td><td>{t("round7d")}</td></tr>
 <tr><th scope="row"><a href="#round-6">FPGA, Round 6, one judge</a></th><td>{t("round6-new")}</td><td>{t("round6")}</td></tr>
 </tbody></table></div>
+<p class="grid-note">These are the earlier rounds, where agents could read the decoder source. The headline blind test is Round 5, where they could not. In it, {t("round5")} transmitters passed every judge. That count is a separate result from the RTL row above. <a href="judges.html#1-flexibility-protocols-nobody-here-chose">Round 5 in the summary</a></p>
 <p class="grid-note">Real devices on the Basys 3: <a href="bench.html">the 14 December test matrix</a>, with every run published.</p>
 <p class="grid-note">The model count includes retries. The host used SPI in the Verilog (RTL) rerun. The RTL count includes <code>ir_irmp</code>, a follow-up excluded from the model score. Of the new targets, {t('rtl-new-pass')} passed both. On the FPGA only the stand-in judged Round 6; both judges ran in Rounds 7c and 7d. The 26 new FPGA targets include <code>ir_irmp</code>.</p>"""
     return doc("Protocol results", "Could Chronium transmit a protocol it had no program for? Fresh AI agents wrote a transmitter for each of 50 new targets and rewrote 18 existing ones. They could read the sigrok decoder source and run the judge.", summary + signatures() + under,
@@ -794,9 +799,9 @@ def summary_cards(markup):
         heads, rows = cells(m[0])
         if heads == ["Blind test", "What the agents wrote", "Passed", "Predicted"]:
             return tests_bars(rows)   # bars of passes against the prediction (SITE-RULES 3.0); sumfigs.py
-        if heads == ["Claim", "Check", "Record"]:
-            items = [f'<li><span class="lab">Claim</span><b class="big">{claim}</b><p>{check}</p>'
-                     f'<p class="rc-foot"><span>{record}</span></p></li>' for claim, check, record in rows]
+        if heads == ["Claim", "Record"]:
+            items = [f'<li><span class="lab">Claim</span><b class="big">{claim}</b>'
+                     f'<p class="rc-foot"><span>{record}</span></p></li>' for claim, record in rows]
             return f'<ol class="rounds sum-cards sum-claims">{"".join(items)}</ol>'
         if heads == ["To find", "Open"]:
             items = [f'<li><b class="big">{find}</b><p>{links}</p></li>' for find, links in rows]

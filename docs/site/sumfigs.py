@@ -126,7 +126,7 @@ def tests_bars(rows):
     return (f'<figure class="fx fx-tests" data-fx><ol class="fx-list">{"".join(items)}</ol>{legend}'
             '<p class="fx-hint" hidden>Point to, tap or tab to a test for its numbers and record.</p><div class="fx-out" aria-live="polite" hidden></div>'
             '<p class="fx-why"><b>Why it matters:</b> every result beat the prediction published before its test.</p>'
-            '<figcaption>Four blind tests. Each bar is the share that passed; the dashed mark is my prediction.</figcaption></figure>')
+            '<figcaption>Four blind tests. Each bar is the share that passed. The dashed mark is my prediction.</figcaption></figure>')
 
 
 REPLAY_NOTE = {
@@ -177,7 +177,7 @@ BLOCKS = {
     "host": ("Host", "PC or RP2040", "Loads programs and moves data over SPI."),
     "port": ("SPI host port", "", "The host’s way in: programs, data and registers, over an SPI slave interface."),
     "sram": ("Program SRAM", "512 × 16", "This engine’s own program: 512 words of 16 bits, in 8 pages of 64."),
-    "engine": ("Engine", "", "Runs its program and drives or samples the pins with cycle-exact timing."),
+    "engine": ("Engine", "", "Runs its program and drives or samples the pins."),
     "crc": ("CRC", "Up to 32-bit", "Updates a checksum as each bit goes out or comes in."),
     "line": ("Line decoder", "", "Turns a received line (NRZ, NRZI, Manchester or biphase-mark) into bits, with destuffing."),
     "pins": ("Pins", "", "Up to 16, driven or sampled by the engines with exact timing."),

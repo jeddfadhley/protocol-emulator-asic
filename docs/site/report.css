@@ -858,7 +858,7 @@ img.sized {height:auto}
 .blind-steps li:not(:last-child)::after {content:"";position:absolute;right:-13px;top:34px;width:8px;height:8px;background:var(--stat);clip-path:polygon(0 0,100% 50%,0 100%)}
 .blind-steps .pix-icon {display:block;color:var(--link)}
 .blind-steps li:nth-child(even) .pix-icon {color:var(--stat)}
-.report .blind-steps .lab {margin:10px 0 2px;color:var(--muted);display:block}
+.report .blind-steps .lab {margin:10px 0 2px;color:var(--text);display:block}
 .report .blind-steps h3 {font:700 17px/1.25 var(--sans);margin:0}
 .report .blind-steps p {font-size:15px;line-height:1.4;margin:6px 0 0;color:var(--muted);max-width:none}
 .blind-rules {margin-top:22px;background:var(--card);padding:12px 16px}

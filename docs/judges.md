@@ -1,6 +1,6 @@
 # Submission summary
 
-Chronium is a programmable protocol chip, designed for fabrication on Tiny Tapeout. A protocol sets the rules for how devices exchange signals. A fixed circuit cannot learn a new protocol, but Chronium learns one when you load a short program. Three small processors called engines each run their own program. A late signal can make a device read the wrong bit. In Chronium, a program can be written so that its instructions set the moments when a pin can change. The data then only decides whether it does.
+Chronium is a programmable protocol chip, designed for fabrication on Tiny Tapeout. A protocol sets the rules for how devices exchange signals. A fixed circuit cannot learn a new protocol, but Chronium learns one when you load a short program. A late signal can make a device read the wrong bit. In Chronium, a program can be written so that its instructions set the moments when a pin can change. The data then only decides whether it does. Three small processors called engines each run their own program.
 
 ![Block diagram: a host talks SPI to the chip; three engine slices, each with a program SRAM, an engine, a CRC unit and a line decoder, share the pins, a packet RAM with DMA and a multiply-accumulate unit](figures/v5-block-diagram.svg)
 *Three engines share the pins, a packet memory and a multiply unit. A host loads programs over SPI.*
@@ -33,13 +33,13 @@ Each result below sits beside the prediction I published before the test.
 
 *Round 5, one tile per decoder. Green tiles passed, pink tiles with a cross failed on the chip design, and the orange tile with a plus needed the host's help. The failing spi is a blind agent's program, not the shipped SPI program.*
 
-The [Maple Bus transmitter](../stranger/maple_bus-r5/handin.py) needed a checksum built with an operation called XOR. Chronium lacks that instruction, so the agent programmed the engine’s checksum unit to perform it. The decoder accepted the result.
+The [transmitter](../stranger/maple_bus-r5/handin.py) for Maple Bus, the Sega Dreamcast’s controller link, needed a checksum built with an operation called XOR. Chronium lacks that instruction, so the agent programmed the engine’s checksum unit to perform it. The decoder accepted the result.
 
 ## 2. Which protocols are demonstrated
 
-In simulation, programs for [64 real-world protocols](protocol-coverage.md) passed their tests on the chip design, some with help from the host. The project’s own programs cover 27 of them, and blind agents’ programs added the rest. A Basys 3 FPGA board ran all nine against real devices, and the [lab log](lab-2026-12-14.md) records failures alongside reruns.
+In simulation, programs for [64 real-world protocols](protocol-coverage.md) passed their tests on the chip design, some with help from the host. The project’s own programs cover 27 of them, and blind agents’ programs added the rest. A Basys 3 FPGA board ran all nine competition protocols against real devices, and the [lab log](lab-2026-12-14.md) records failures alongside reruns.
 
-![Nine tiles, one per protocol in the brief, each with its peer device, a one-line result and one square per 14 December run of record. UART: transmit passed at all 3 rates; receive passed at the 2 lower rates and FAILed at 1.56 MBd. SPI: controller FAIL, then passed on rerun 2. I²C, USB and Ethernet: the devices answered on 10 Dec. JTAG: passed once scans were split. SWD: passed on the first run. PS/2: FAIL, then passed on rerun 2. CAN: transmit FAIL, then passed; receive passed.](figures/wu-nine-real.svg)
+![Nine tiles, one per competition protocol, each with its peer device, a one-line result and one square per 14 December run of record. UART: transmit passed at all 3 rates; receive passed at the 2 lower rates and FAILed at 1.56 MBd. SPI: controller FAIL, then passed on rerun 2. I²C, USB and Ethernet: the devices answered on 10 Dec. JTAG: passed once scans were split. SWD: passed on the first run. PS/2: FAIL, then passed on rerun 2. CAN: transmit FAIL, then passed; receive passed.](figures/wu-nine-real.svg)
 *Each square is one counted run on 14 December. The I²C audio chip returned its ID and the values written to it.*
 
 ![A dark text-editor window holding the word Chronium in ASCII art, a drawing of a chip labelled CHRONIUM v5, IHP 130 nm, 0x5045, and two lines: Typed by Chronium, acting as a USB keyboard. Low speed USB, bit by bit, at 50 MHz. Hello, Mac!](media/board/usb-keyboard-mac-textedit.png) ![The bench: the Basys 3 FPGA board on a desk, wired through a breadboard to a USB-C plug with bare wires that goes into the Mac behind it](media/board/usb-keyboard-mac-poster.jpg)
@@ -53,7 +53,7 @@ The board also replayed transmitters from earlier blind tests. When the host fed
 
 A mathematical proof [shows for the chip design](verification.md#2-the-timing-guarantee-step-by-step) that data cannot move a pin change in such programs. Separate proofs cover **all 17** programs, including the UART transmitter and SPI controller. The [timing table](timing-table.md) shows why the tool flags each of the others.
 
-**Three protocols at once.** On the board, one engine sent UART while another sent SPI. The third switched 20 times between I²C and WS2812, a protocol for LEDs. A separate board measured every UART byte and SPI clock period. Every interval [stayed within 10 ns of its mean](../test/board/2026-12-14-lab/swap3/verdict.json), the finest step the checker can see.
+**Three protocols at once.** On the board, one engine sent UART while another sent SPI. The third switched 20 times between I²C and WS2812, a protocol for LEDs. A separate board measured every UART byte and SPI clock period. Every interval [stayed within 10 ns of its mean](../test/board/2026-12-14-lab/swap3/verdict.json), one sample of the checker.
 
 <a id="4-how-it-was-built-and-verified"></a>
 
