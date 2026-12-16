@@ -1,0 +1,75 @@
+--- a/src/frontend/aig/mod.rs
++++ b/src/frontend/aig/mod.rs
+@@ -146,6 +146,9 @@
+     ts: Transys,
+     ts_symbols: VarSymbols,
+     original_vars: Vec<Var>,
++    // full-width traces: the model's own inputs and latches, before simplification
++    orig_inputs: Vec<Var>,
++    orig_latches: Vec<Var>,
+ }
+ 
+ impl AigFrontend {
+@@ -174,6 +177,8 @@
+             warn!("fairness constraints are ignored when solving the safety property");
+             aig.fairness.clear();
+         }
++        let orig_inputs: Vec<Var> = aig.inputs.clone();
++        let orig_latches: Vec<Var> = aig.latchs.iter().map(|l| l.input).collect();
+         aig.comb_simplify();
+         let (aig, coi_map) = aig.coi_simplify();
+         let (ts, map) = Transys::from_aig_compact(&aig);
+@@ -191,6 +196,8 @@
+             ts,
+             ts_symbols,
+             original_vars,
++            orig_inputs,
++            orig_latches,
+         }
+     }
+ 
+@@ -246,30 +253,21 @@
+                     res.push(format!("b{}", bl_cex.prop));
+                 } else {
+                     res.push("j0".to_string());
+-                }
+-                let mut line = String::new();
+-                let mut lbstate = Vec::new();
+-                for l in cex.state[0].iter() {
+-                    lbstate.push(Lbool::from(l.polarity()));
+-                    line.push(if l.polarity() { '1' } else { '0' })
+                 }
+-                res.push(line);
+-                let mut line = String::new();
+-                for i in cex.input[0].iter() {
+-                    line.push(if i.polarity() { '1' } else { '0' })
+-                }
+-                res.push(line);
+-                for c in cex.input[1..].iter() {
+-                    let map: GHashMap<Var, bool> =
+-                        GHashMap::from_iter(c.iter().map(|l| (l.var(), l.polarity())));
+-                    let mut line = String::new();
+-                    let mut input = Vec::new();
+-                    for l in self.ts.input.iter() {
+-                        let r = if let Some(r) = map.get(l) { *r } else { true };
+-                        line.push(if r { '1' } else { '0' });
+-                        input.push(Lbool::from(r));
+-                    }
+-                    res.push(line);
++                // full-width trace: one column per input and latch of the model as
++                // read (rIC3 1.5.2 wrote only the simplified model's); a column the
++                // simplified model does not have is 0
++                let full = |vals: &GHashMap<Var, bool>, cols: &Vec<Var>| -> String {
++                    cols.iter()
++                        .map(|v| if *vals.get(v).unwrap_or(&false) { '1' } else { '0' })
++                        .collect()
++                };
++                let to_orig = |c: &LitVec| -> GHashMap<Var, bool> {
++                    GHashMap::from_iter(c.iter().map(|l| (self.original_vars[usize::from(l.var())], l.polarity())))
++                };
++                res.push(full(&to_orig(&cex.state[0]), &self.orig_latches));
++                for c in cex.input.iter() {
++                    res.push(full(&to_orig(c), &self.orig_inputs));
+                 }
+                 res.push(".\n".to_string());
+                 Box::new(res.join("\n"))

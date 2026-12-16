@@ -5,6 +5,7 @@
 # (rIC3 links it), Boost iostreams (lrat_isa). Builds with -j2.
 # On a conda shell, unset CC CXX CFLAGS CXXFLAGS CPPFLAGS LDFLAGS first.
 set -e
+here0=$(cd "$(dirname "$0")" && pwd)
 D=$1; [ -n "$D" ] || { echo "usage: $0 DIR"; exit 2; }
 mkdir -p "$D"; D=$(cd "$D" && pwd); cd "$D"
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=url.https://github.com/.insteadOf GIT_CONFIG_VALUE_0=git@github.com:
@@ -12,6 +13,11 @@ pin() { [ -d "$1" ] || git clone -q "$2" "$1"; git -C "$1" checkout -q "$3"; }
 # Certificate producer (untrusted): rIC3 1.5.2
 pin rIC3 https://github.com/gipsyh/rIC3 7d3c9378704b9266bd35bda4dfc535bb7d170e2d
 git -C rIC3 submodule update --init deps/cadical-rs/cadical deps/kissat-rs/kissat
+# pad theorem P (PRENOTE-P): counterexample traces over every input of the model
+# (rIC3 1.5.2 writes only the simplified model's; aigsim needs all). rIC3 is
+# not trusted: aigsim replays every trace.
+here=$here0
+if [ "${RIC3_FULL_TRACE:-1}" = 1 ]; then git -C rIC3 apply --check "$here/ric3-full-trace.patch" 2>/dev/null && git -C rIC3 apply "$here/ric3-full-trace.patch"; fi
 ( cd rIC3 && cargo build --release -j 2 )
 # Witness checker: Certifaiger 10.4.1, with the AIGER tools, CaDiCaL and lrat-trim
 pin certifaiger https://github.com/Froleyks/certifaiger b540f0c595f07fc4e66c2f7e12de9ad97ce56888

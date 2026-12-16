@@ -12,6 +12,9 @@
 #      lrat-trim. Only cake_lpr's verdict is the pass criterion.
 #   lrat-trim exits 20 when it checks a proof of UNSAT; lrat_isa_verified is 1
 #   when lrat_isa printed "s VERIFIED UNSAT" (null when it was not run).
+#   QUERIES="Reset Transition Safety" checks only those queries (used to show
+#   a witness is rejected for another model: the witness-only queries Base and
+#   Inductive do not depend on the model). Unset: all queries, as a full check.
 # Usage: check_cert.sh MODEL.aig WITNESS.aig OUTDIR
 # Tools: CERT_BIN (certifaiger, aigsplit, aigtocnf, cadical, lrat-trim),
 #        CAKE_LPR, LRAT_ISA (optional). Writes OUTDIR/cert.json.
@@ -31,6 +34,7 @@ if [ $ok = 1 ]; then
   for a in "$OUT"/q_*.aig "$OUT"/[A-Z]*.aig; do
     [ -f "$a" ] || continue
     n=$(basename "$a" .aig); n=${n#q_}
+    if [ -n "${QUERIES:-}" ]; then case " $QUERIES " in *" $n "*) ;; *) continue ;; esac; fi
     "$B/aigtocnf" "$a" "$OUT/$n.cnf"
     t0=$(now)
     "$B/cadical" --quiet --unsat --lrat --no-factor "$OUT/$n.cnf" "$OUT/$n.lrat" > "$OUT/$n.sat.log" 2>&1; src=$?
