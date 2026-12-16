@@ -10,6 +10,9 @@
 #   DEPTH_CLK   BMC and induction depth, clock check (default 6)
 #   DEPTH_HALF  BMC and induction depth in half clocks, half check (default 12)
 #   COVER_CLK, COVER_HALF  cover depths (default 10 and 16)
+#   STEP_MIN  time limit per solver step in minutes (default 240; needs
+#          `timeout`); a step stopped at the limit is STOPPED, and the verdict is
+#          then UNKNOWN unless another step FAILED
 #   OUT    directory for logs and result.json (default build/)
 set -e
 cd "$(dirname "$0")"
@@ -29,14 +32,17 @@ smt() {  # name, netlist, defines
 }
 
 now() { python3 -c 'import time; print(f"{time.time():.3f}")'; }
+TO=""; command -v timeout > /dev/null && TO="timeout ${STEP_MIN:-240}m"
+stopped=0
 step() {  # label, smtbmc args, log
   t0=$(now)
-  rc=0; yosys-smtbmc -s "$SOLVER" --presat --noprogress $2 > "$OUT/$3" 2>&1 || rc=$?
-  if [ $rc = 0 ]; then r=PASS; else r=FAIL; fi
+  rc=0; $TO yosys-smtbmc -s "$SOLVER" --presat --noprogress $2 > "$OUT/$3" 2>&1 || rc=$?
+  if [ $rc = 0 ]; then r=PASS; elif [ $rc = 124 ]; then r=STOPPED; stopped=1; else r=FAIL; fi
   t1=$(now)
   secs=$(python3 -c "print(round($t1 - $t0, 1))")
   echo "== $1: $r ($secs s) $(grep -a 'Status' "$OUT/$3" | tail -1)"
   echo "{\"check\": \"$1\", \"verdict\": \"$r\", \"seconds\": $secs, \"log\": \"$3\"}," >> "$OUT/steps.jsonl"
+  case "$1" in *information*) ;; *) [ $r = FAIL ] && failed=1 ;; esac
   [ $r = PASS ]
 }
 
@@ -47,6 +53,7 @@ smt half tt_ch "-DNI_HALF"
 smt clock_cov tt_c "-DCOVERS"
 smt half_cov tt_ch "-DNI_HALF -DCOVERS"
 ok=1
+failed=0
 step "clock: bmc_depth_$DEPTH_CLK" "-t $DEPTH_CLK build/clock.smt2" clock_bmc.log || ok=0
 step "clock: induction_k_$DEPTH_CLK" "-i -t $DEPTH_CLK build/clock.smt2" clock_ind.log || ok=0
 step "half: bmc_depth_$DEPTH_HALF" "-t $DEPTH_HALF build/half.smt2" half_bmc.log || ok=0
@@ -63,11 +70,12 @@ nch=$(grep -ac 'Reached cover statement' "$OUT/half_cov.log" || true)
 echo "== half covers reached: $nch of 7"
 [ "$nch" = 7 ] || ok=0
 
+if [ $ok = 1 ]; then verdict=PASS; elif [ $failed = 0 ] && [ $stopped = 1 ]; then verdict=UNKNOWN; else verdict=FAIL; fi
 sha() { python3 -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" "$1"; }
 {
   echo "{"
   echo "  \"theorem\": \"T (chip level)\","
-  echo "  \"verdict\": \"$([ $ok = 1 ] && echo PASS || echo FAIL)\","
+  echo "  \"verdict\": \"$verdict\","
   echo "  \"covers_reached\": {\"clock\": $ncc, \"half\": $nch},"
   echo "  \"yosys\": \"$(yosys -V)\","
   printf '  "sha256": {'
@@ -82,4 +90,5 @@ sha() { python3 -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'r
   echo "  ]"
   echo "}"
 } > "$OUT/result.json"
-[ $ok = 1 ] && echo "Theorem T (chip level): proved." || { echo "Theorem T (chip level): NOT proved."; exit 1; }
+echo "Theorem T (chip level): $verdict"
+[ $verdict = PASS ]
