@@ -337,6 +337,12 @@ N = {
     "ni-all2-run": 49629359931,
     "ni-all2-pass": "8 of 8",
     "ni-proved-total": "17 of 17",   # ni-all-pass + ni-all2-pass
+    # Theorem T, 16 Dec (formal/oblivious-all/RESULTS-2026-12-16.md): the taint rule proved sound for every program at engine
+    # level, unbounded; counted home-PC runs 49754911073 and 49757925047 (private runner, results JSON in the repo).
+    "taint-controls": "40 of 40",
+    # Certify every pass, 16 Dec (docs/certify-results.md, formal/certify/RULES-2026-12-16.md): home-PC run 49759697511.
+    "certify-proved": "67 of 77",
+    "certify-sw": "23 of 23",
     # Units, stated once (docs/verification.md, "Counting programs"): a program is one .pasm file in sw/programs (72: 68
     # plus four shorter variants: two found by the superoptimiser, two by hand and checked by it); a configuration is a program with the engine settings the
     # timing table lists (73: pulse_bits is listed twice). The timing counts (18, 30, 25, 48) are configurations.
@@ -1011,6 +1017,9 @@ SOURCES = {
     "ni-all2-run": (["run 49629359931", "docs/ni-all2-results.md"], "the declared ni-all2 follow-up run"),
     "ni-all2-pass": (["run 49629359931", "docs/ni-all2-results.md"], "ni-all UNKNOWN programs proved in the declared follow-up with proved helper invariants (8 PASS at k = 6, 0 FAIL)"),
     "ni-proved-total": (["run 48915501079", "run 49629359931"], "qualifying programs proved end to end: ni-all-pass plus ni-all2-pass"),
+    "taint-controls": (["formal/oblivious-all/RESULTS-2026-12-16.md"], "broken versions of Theorem T (rule lines, assumptions, semantics) that fail, as they must"),
+    "certify-proved": (["docs/certify-results.md"], "accepted (program, configuration) pairs certified by a solver proof, of 77 real ones; 10 not certified, 0 failed"),
+    "certify-sw": (["docs/certify-results.md"], "accepted programs under sw/ certified"),
     "enum-holes": (["docs/timing-soundness.md", "docs/media/overnight-2026-12-11/summary.json"], "tool-approved variants whose timing the data changed"),
     "enum-qualified": (["docs/timing-soundness.md", "docs/media/overnight-2026-12-11/summary.json"], "variants the tool approved, six instruction sets"),
     "enum-incomplete": (["docs/timing-soundness.md"], "variants the tool could not finish (counted as not qualified)"),

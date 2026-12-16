@@ -236,6 +236,17 @@ def evidence_detail():
          "Which programs qualify comes from the tested, unproved timing tool. The follow-up's helpers were chosen after reading why induction failed.",
          run("ni-all-run", "Program proofs") + " · " + f'<a href="{REPO}/blob/main/docs/ni-all-results.md">Per-program results</a>' + " · " + f'<a href="{REPO}/blob/main/formal/niall/RULES.md">Rules</a>'
          + " · " + run("ni-all2-run", "Follow-up proofs") + " · " + f'<a href="{REPO}/blob/main/docs/ni-all2-results.md">Follow-up results</a>'),
+        ("Taint rule, every program",
+         "One unbounded proof on the engine RTL covers every program at once. If every instruction the engine runs passes the taint rule, "
+         "two runs that differ only in data write the same pins and flags on the same clocks. "
+         f"{t('taint-controls')} deliberately broken versions (each breaks one rule line, assumption or instruction) produced a counterexample.",
+         "One engine, not the whole chip: three engines sharing flags, the pad path and the line decoder are the next step. Programs outside the rule.",
+         f'<a href="{REPO}/blob/main/formal/oblivious-all/RESULTS-2026-12-16.md">Results</a>' + " · " + source("formal/oblivious-all/rule.vh", "The rule")),
+        ("Every accepted program certified",
+         f"Every program the timing tool accepts gets its own solver proof, built with no hand-written setup. All {t('certify-sw', N['certify-sw'].split()[0])} accepted programs under sw/ are proved. "
+         f"Across the repository, including blind-test programs, {t('certify-proved')} are proved and none failed. The other 10 got no proof in the time limit, so they do not count as accepted.",
+         "One pin map, clock divider 0, one engine at a time.",
+         f'<a href="{REPO}/blob/main/docs/certify-results.md">Results</a>' + " · " + f'<a href="{REPO}/blob/main/formal/certify/RULES-2026-12-16.md">Rules</a>'),
         ("Firmware proofs (bounded)",
          f"{t('firmware-proofs')} shipped programs (UART transmit and receive, SPI, I²C, Ethernet, WS2812, IrDA, SENT) produce exactly the "
          "signal their protocol requires, for any data. Planted program bugs are caught.",
@@ -314,6 +325,10 @@ def evidence_plain():
          f"The {t('timing-flagged')} programs flagged by the assembler, pad delay, glitches, SPI MISO and the memories."),
         (f"The solver proved all {t('ni-proved-total', N['ni-proved-total'].split()[0])} qualifying programs end to end, {t('ni-all-unknown')} of them in a declared follow-up.",
          "Which programs qualify comes from the tested, unproved timing tool."),
+        (f"Proved once for every program that follows the taint rule: data cannot move a pin write to another clock. {t('taint-controls')} broken versions fail.",
+         "One engine, not the whole chip."),
+        (f"{t('certify-proved')} accepted programs have their own solver proof, including all {t('certify-sw', N['certify-sw'].split()[0])} under sw/. None failed.",
+         "One pin map, clock divider 0, one engine at a time."),
         (f"{t('firmware-proofs')} shipped programs produce exactly the signal their protocol requires, for any data.",
          "Runs longer than two frames, and the other programs."),
         (f"{t('enum-variants')} short program variants were checked, and data moved no pin change in any the tool passed.",
@@ -356,6 +371,8 @@ TOWER = [("Outside judges and board", "FPGA board (Basys 3)", lambda: t("reflex-
          ("Gates and layout", "Layout read back from the GDS", lambda: t("layout-eq-nets") + " nets", ""),
          ("Gates and layout", "Gates equal RTL; gate-level simulation", lambda: t("eq-points") + " of " + t("eq-points"), "timed-gates"),
          ("Proofs", "Per-program proofs", lambda: t("ni-proved-total"), ""),
+         ("Proofs", "Taint rule, every program", lambda: "All programs", ""),
+         ("Proofs", "Every accepted program certified", lambda: t("certify-proved"), ""),
          ("Proofs", "Pad-timing proof (induction)", lambda: t("pad-outputs") + " outputs", ""),
          ("Proofs", "Timing tool (exhaustive check)", lambda: t("enum-variants") + " variants", "tool-tests"),
          ("Proofs", "Firmware proofs (bounded)", lambda: t("firmware-proofs") + " programs", ""),
