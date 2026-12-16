@@ -423,6 +423,43 @@ def verification_limits():
             + source("docs/verification.md", "Full verification records") + '</p>')
 
 
+def bridge_figure(width):
+    """The DMX-to-WS2812 bridge on the board (owner, 16 Dec: "a bridge diagram"; draft C chosen). A small pixel chip,
+    DMX512 in on pin 10 and WS2812 out on pin 13 (docs/bridge.md), beside three boxes in the box standard. The words
+    are the old sentence's; the six cells under the spread are the six 20 ns clocks of the 120 ns prediction."""
+    pf = 'font-family="Chronium Pixel, ui-monospace, Menlo, monospace" letter-spacing="1"'
+    pins = "".join(f'<rect x="62" y="{52 + 28 * i}" width="14" height="8"/><rect x="284" y="{52 + 28 * i}" width="14" height="8"/>'
+                   for i in range(8))
+    blocks = "".join(
+        f'<rect x="100" y="{y}" width="160" height="46" fill="{fill}" stroke="{ink}" stroke-width="2"/>'
+        f'<text x="180" y="{y + 28}" fill="{ink}" font-size="14" text-anchor="middle" {pf}>{name}</text>'
+        for y, name, fill, ink in ((74, "ENGINE 0", "#3A2232", "#FF7AC8"), (140, "PACKET RAM", "#2A2238", "#C9A0FF"),
+                                   (206, "ENGINE 1", "#3A2232", "#FF7AC8")))
+    chip = (f'<svg class="brc-svg" viewBox="-30 0 420 300" role="img" aria-label="A chip with DMX512 entering on pin 10 and '
+            f'WS2812 leaving on pin 13. Inside, engine 0 feeds the packet RAM and engine 1 reads it." shape-rendering="crispEdges">'
+            f'<rect x="-30" width="420" height="300" fill="#1C1920"/><g fill="#E9E7EC">{pins}</g>'
+            f'<rect x="76" y="34" width="208" height="232" fill="#100D12" stroke="#6E6878" stroke-width="2"/>'
+            f'<rect x="76" y="34" width="12" height="12" fill="#6E6878"/>'
+            f'<text x="180" y="60" fill="#FFAA55" font-size="14" text-anchor="middle" {pf}>CHRONIUM</text>{blocks}'
+            f'<g stroke="#E9E7EC" stroke-width="2" fill="none"><path d="M180 120v14M180 186v14"/><path d="M-22 98h116M266 230h116"/></g>'
+            f'<g fill="#E9E7EC"><path d="M174 130h12l-6 8zM174 196h12l-6 8zM92 92v12l8-6zM374 224v12l8-6z"/></g>'
+            f'<rect x="62" y="94" width="14" height="8" fill="#FFAA55"/><rect x="284" y="226" width="14" height="8" fill="#FFAA55"/>'
+            f'<text x="-24" y="86" fill="#E9E7EC" font-size="14" {pf}>DMX512</text><text x="-24" y="120" fill="#ABA6B2" font-size="13">pin 10</text>'
+            f'<text x="384" y="218" fill="#E9E7EC" font-size="14" text-anchor="end" {pf}>WS2812</text>'
+            f'<text x="384" y="252" fill="#ABA6B2" font-size="13" text-anchor="end">pin 13</text></svg>')
+    ok, odd = '<i class="brc-mk brc-ok" aria-hidden="true"></i>', '<i class="brc-mk brc-odd" aria-hidden="true"></i>'
+    six = '<span class="brc-six" aria-hidden="true">' + "<i></i>" * 6 + '</span>'
+    cards = (f'<li><span class="lab">{ok}Frames</span><span class="big">{t("bridge-board")}</span>'
+             f'<p class="say">DMX frames produced a WS2812 edge.</p></li>'
+             f'<li><span class="lab">{ok}Spread</span><span class="big">{width}</span>{six}'
+             f'<p class="say">The fitted spread, against a prediction of 120 ns.</p></li>'
+             f'<li><span class="lab">{odd}Predicted start</span><span class="big">1 clock late</span>'
+             f'<p class="say">The predicted start was one clock late.</p></li>')
+    return (f'<figure class="brc" id="bridge"><div class="brc-grid">{chip}<ol class="brc-cards">{cards}</ol></div>'
+            f'<figcaption><b>Bridge.</b> DMX512 in, WS2812 out, on the FPGA board. This probe measured timing only. '
+            f'<a href="figures/board-bridge.svg">Bridge chart</a></figcaption></figure>')
+
+
 def on_the_board():
     from board import numbers
     b = numbers()
@@ -438,7 +475,7 @@ def on_the_board():
 {scope_figure("zoom")}
 <p><b>Reflex.</b> Predicted: a band one clock (20 ns) wide whatever the host does. Measured: {t("reflex-none", w(b["none"]))} with no traffic, {t("reflex-hammer", w(b["hammer"]))} under heavy host traffic. Each width is fitted to 5,000 or more edges. While the host rewrote program memory, 8 of 20,000 edges came one clock later, as the proof allows. This test measures the delay from an input to its answer, not whether data moves an edge. On the lab scope the band was 20.8 ns wide in all three traffic cases, read from screenshots (about ±2 ns, no event count). <a href="writeup.html#measured-on-an-fpga-board">Charts and method</a></p>
 {scope_figure("reflex")}
-<p><b>Bridge.</b> {t("bridge-board")} DMX frames produced a WS2812 edge. The fitted spread was {t("bridge-width", w(b["bridge"]))} against a prediction of 120 ns. The predicted start was one clock late. This probe measured timing only. <a href="figures/board-bridge.svg">Bridge chart</a></p>
+{bridge_figure(t("bridge-width", w(b["bridge"])))}
 <div class="tw"><table class="stack"><thead><tr><th>Test on the board</th><th>Result</th></tr></thead><tbody>
 <tr><td data-label="Test">Bit-error test through the on-chip loopback, PRBS-7 and PRBS-15 at 142 kbit/s</td><td data-label="Result">{t("board-bert", "131 million bits, 0 errors")}</td></tr>
 <tr><td data-label="Test">Two overnight soaks, 9-10 and 11 December: three engines in lockstep with the model, and a bit-error test through the on-chip loopback</td><td data-label="Result">{t("soak-ticks")} and {t("soak2-ticks")} lockstep ticks, {t("soak2-mismatches")} mismatches. {t("soak-bert-bits")} and {t("soak2-bert-bits")} bits, {t("soak2-bert-errors")} errors. Lost USB replies: {t("soak-reruns")}, then {t("soak2-reruns")}. {source("docs/board-soak.md", "First")} · {source("docs/board-soak-2026-12-11.md", "Second")}</td></tr>

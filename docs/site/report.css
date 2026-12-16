@@ -1074,3 +1074,21 @@ video[data-toggle]:focus-visible {outline-offset:-3px}
 .report .sg-head .lab {color:var(--text)}
 .report .sg-head .big {font-size:24px;color:var(--stat)}
 @media (prefers-reduced-motion: reduce) {.rounds li {transition:none}.rounds li:hover,.rounds li:focus-within {transform:none}}
+
+/* ---- Bridge figure (verification.html #bridge; owner, 16 Dec: "a bridge diagram", draft C). A small pixel chip beside
+   three boxes in the box standard (SITE-RULES 2.3). Marks follow 2.2: green tick = pass, orange plus = odd case. */
+.report .brc {margin:24px 0}
+.brc-grid {display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:14px;align-items:stretch}
+.brc-svg {width:100%;height:auto;display:block;border:2px solid var(--rule);box-sizing:border-box;align-self:center}
+.brc-cards {list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:10px}
+.report .doc .chapter .body .brc-cards li {margin:0;max-width:none;background:var(--card);border:2px solid var(--rule);padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.report .brc-cards .lab {color:var(--text)}
+.report .brc-cards .big {font-size:24px;white-space:normal}
+.report .doc .chapter .body .brc-cards .say {font-size:15px;line-height:1.45;color:var(--muted);margin:0;max-width:none}
+.brc-mk {display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;background-size:14px 14px;image-rendering:pixelated}
+.brc-ok {background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath fill='%237FD99A' d='M5 1h1v1H5zM4 2h1v1H4zM3 3h1v1H3zM0 3h1v1H0zM1 4h1v1H1zM2 5h1v1H2zM3 4h1v1H3zM2 4h1v1H2z'/%3E%3C/svg%3E")}
+.brc-odd {background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23FFAA55' d='M3 1h1v5H3zM1 3h5v1H1z'/%3E%3C/svg%3E")}
+.brc-six {display:grid;grid-template-columns:repeat(6,1fr);gap:3px;max-width:240px}
+.brc-six i {height:8px;background:var(--ok)}
+.report .brc figcaption {margin:14px 0 0;font-size:15px;line-height:1.5;color:var(--muted);text-align:center}
+@media(max-width:700px){.brc-grid {grid-template-columns:1fr}.brc-svg {max-width:420px;margin:0 auto}}
