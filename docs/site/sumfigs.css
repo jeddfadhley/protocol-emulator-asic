@@ -149,3 +149,8 @@
 /* Blind-test boxes: smaller headline, equal boxes, one border weight everywhere. */
 .report .fx-b .big {font-size:20px}
 .fx-b {grid-template-columns:minmax(0,18em) minmax(0,1fr);min-height:92px}
+/* Round 5 grid (owner 16 Dec: "a bit smaller", "some boxes thicker"): one line per tile so every tile is the same
+   height; long names are cut with an ellipsis (full name in the readout); smaller headline numbers. */
+.report .fx-grid a.r5t {font-size:11.5px;padding:3px 20px 3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+.fx-grid {gap:3px}
+.report .fx-r5 .fx-head .big {font-size:24px}
