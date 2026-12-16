@@ -1,4 +1,4 @@
-// Art page lightbox (art.py, art.css). Each picture link opens its 1600 px copy in an in-page viewer.
+// Art page lightbox (art.py, art.css). Each picture link opens its 2560 px copy in an in-page viewer.
 // Keys: Esc closes, Left/Right move. Touch: swipe to move, tap the backdrop to close. Without JS the links open the image.
 (() => {
   const box = document.getElementById("lb");
