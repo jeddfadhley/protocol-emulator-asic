@@ -131,3 +131,21 @@
 .report .doc .chapter .body .fx p,.report .doc .chapter .body .fx li,.report .judges .fx p,.report .judges .fx li {max-width:none}
 .report .doc .chapter .body .fx li {margin:0}
 .report .doc .chapter .body ol.fx-list,.report .doc .chapter .body ol.fx-grid,.report .judges ol.fx-list,.report .judges ol.fx-grid {padding:0;margin-left:0;margin-right:0}
+/* Owner comments 16 Dec. Block diagram: host on top so the chip sits centred, and colour by role
+   (control lavender, engine slice pink, shared blocks orange, pins white), matching v5-block-diagram.svg. */
+.bd {grid-template-columns:1fr;justify-items:stretch;max-width:640px;margin:0 auto}
+.report .fx .bd-wire {padding:0;margin:0 auto;height:30px;display:flex;align-items:center;justify-content:center;gap:8px}
+.bd-wire::after {position:static;order:-1;width:0;height:100%;border-top:0;border-left:2px solid var(--guide);margin-left:-30px}
+.bd-host {max-width:200px;margin:0 auto;width:100%}
+.bd-host,.bd-port {border-color:var(--s3);background:#2A2238}
+.report .bd-host .lab,.report .bd-port .lab {color:var(--s3)}
+.bd-stack {border-color:var(--s2)}
+.bd-four .bd-b {border-color:var(--s2);background:#3A2232}
+.report .bd-four .bd-b .lab {color:var(--s2)}
+.bd-ram,.bd-mac {border-color:var(--s1);background:#2A2018}
+.report .bd-ram .lab,.report .bd-mac .lab {color:var(--s1)}
+.bd-pins {border-color:var(--text)}
+.bd-b:hover,.bd-b.sel {filter:brightness(1.25)}
+/* Blind-test boxes: smaller headline, equal boxes, one border weight everywhere. */
+.report .fx-b .big {font-size:20px}
+.fx-b {grid-template-columns:minmax(0,18em) minmax(0,1fr);min-height:92px}
