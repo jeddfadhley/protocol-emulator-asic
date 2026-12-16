@@ -1,0 +1,1534 @@
++ set -eu
++ dirname formal/deep/run.sh
++ cd formal/deep/..
++ mkdir -p build
++ yosys -qp read_verilog ../src/pe_dma.v; read_verilog -formal deep/dma_window.v; prep -top dma_window -flatten; async2sync; dffunmap; write_smt2 -wires build/dma_window.smt2
++ yosys -qp read_verilog ../src/pe_spi.v; hierarchy -top pe_spi; proc; expose pe_spi/cs_n pe_spi/sck_rise pe_spi/data_phase pe_spi/rw pe_spi/bitcnt; read_verilog -formal deep/spi_words.v; prep -top spi_words -flatten; clk2fflogic; write_smt2 -wires build/spi_words.smt2
++ set -- -t 64
++ yosys-smtbmc -s yices -t 64 --noprogress --presat --dump-vcd build/dma_window.bmc%.vcd build/dma_window.smt2
+##   0:00:00  Solver: yices
+##   0:00:00  Checking assumptions in step 0..
+##   0:00:00  Checking assertions in step 0..
+##   0:00:00  Checking assumptions in step 1..
+##   0:00:00  Checking assertions in step 1..
+##   0:00:00  Checking assumptions in step 2..
+##   0:00:00  Checking assertions in step 2..
+##   0:00:00  Checking assumptions in step 3..
+##   0:00:00  Checking assertions in step 3..
+##   0:00:00  Checking assumptions in step 4..
+##   0:00:00  Checking assertions in step 4..
+##   0:00:00  Checking assumptions in step 5..
+##   0:00:00  Checking assertions in step 5..
+##   0:00:00  Checking assumptions in step 6..
+##   0:00:00  Checking assertions in step 6..
+##   0:00:00  Checking assumptions in step 7..
+##   0:00:00  Checking assertions in step 7..
+##   0:00:00  Checking assumptions in step 8..
+##   0:00:00  Checking assertions in step 8..
+##   0:00:00  Checking assumptions in step 9..
+##   0:00:00  Checking assertions in step 9..
+##   0:00:00  Checking assumptions in step 10..
+##   0:00:00  Checking assertions in step 10..
+##   0:00:00  Checking assumptions in step 11..
+##   0:00:00  Checking assertions in step 11..
+##   0:00:00  Checking assumptions in step 12..
+##   0:00:00  Checking assertions in step 12..
+##   0:00:00  Checking assumptions in step 13..
+##   0:00:00  Checking assertions in step 13..
+##   0:00:00  Checking assumptions in step 14..
+##   0:00:00  Checking assertions in step 14..
+##   0:00:00  Checking assumptions in step 15..
+##   0:00:00  Checking assertions in step 15..
+##   0:00:00  Checking assumptions in step 16..
+##   0:00:00  Checking assertions in step 16..
+##   0:00:00  Checking assumptions in step 17..
+##   0:00:00  Checking assertions in step 17..
+##   0:00:00  Checking assumptions in step 18..
+##   0:00:00  Checking assertions in step 18..
+##   0:00:01  Checking assumptions in step 19..
+##   0:00:01  Checking assertions in step 19..
+##   0:00:01  Checking assumptions in step 20..
+##   0:00:01  Checking assertions in step 20..
+##   0:00:01  Checking assumptions in step 21..
+##   0:00:01  Checking assertions in step 21..
+##   0:00:01  Checking assumptions in step 22..
+##   0:00:01  Checking assertions in step 22..
+##   0:00:01  Checking assumptions in step 23..
+##   0:00:01  Checking assertions in step 23..
+##   0:00:01  Checking assumptions in step 24..
+##   0:00:01  Checking assertions in step 24..
+##   0:00:01  Checking assumptions in step 25..
+##   0:00:01  Checking assertions in step 25..
+##   0:00:01  Checking assumptions in step 26..
+##   0:00:01  Checking assertions in step 26..
+##   0:00:01  Checking assumptions in step 27..
+##   0:00:01  Checking assertions in step 27..
+##   0:00:01  Checking assumptions in step 28..
+##   0:00:01  Checking assertions in step 28..
+##   0:00:01  Checking assumptions in step 29..
+##   0:00:01  Checking assertions in step 29..
+##   0:00:01  Checking assumptions in step 30..
+##   0:00:01  Checking assertions in step 30..
+##   0:00:01  Checking assumptions in step 31..
+##   0:00:01  Checking assertions in step 31..
+##   0:00:02  Checking assumptions in step 32..
+##   0:00:02  Checking assertions in step 32..
+##   0:00:02  Checking assumptions in step 33..
+##   0:00:02  Checking assertions in step 33..
+##   0:00:02  Checking assumptions in step 34..
+##   0:00:02  Checking assertions in step 34..
+##   0:00:02  Checking assumptions in step 35..
+##   0:00:02  Checking assertions in step 35..
+##   0:00:02  Checking assumptions in step 36..
+##   0:00:02  Checking assertions in step 36..
+##   0:00:02  Checking assumptions in step 37..
+##   0:00:02  Checking assertions in step 37..
+##   0:00:02  Checking assumptions in step 38..
+##   0:00:02  Checking assertions in step 38..
+##   0:00:02  Checking assumptions in step 39..
+##   0:00:02  Checking assertions in step 39..
+##   0:00:02  Checking assumptions in step 40..
+##   0:00:02  Checking assertions in step 40..
+##   0:00:02  Checking assumptions in step 41..
+##   0:00:02  Checking assertions in step 41..
+##   0:00:02  Checking assumptions in step 42..
+##   0:00:02  Checking assertions in step 42..
+##   0:00:02  Checking assumptions in step 43..
+##   0:00:02  Checking assertions in step 43..
+##   0:00:03  Checking assumptions in step 44..
+##   0:00:03  Checking assertions in step 44..
+##   0:00:03  Checking assumptions in step 45..
+##   0:00:03  Checking assertions in step 45..
+##   0:00:03  Checking assumptions in step 46..
+##   0:00:03  Checking assertions in step 46..
+##   0:00:03  Checking assumptions in step 47..
+##   0:00:03  Checking assertions in step 47..
+##   0:00:03  Checking assumptions in step 48..
+##   0:00:03  Checking assertions in step 48..
+##   0:00:03  Checking assumptions in step 49..
+##   0:00:03  Checking assertions in step 49..
+##   0:00:03  Checking assumptions in step 50..
+##   0:00:03  Checking assertions in step 50..
+##   0:00:03  Checking assumptions in step 51..
+##   0:00:03  Checking assertions in step 51..
+##   0:00:03  Checking assumptions in step 52..
+##   0:00:03  Checking assertions in step 52..
+##   0:00:03  Checking assumptions in step 53..
+##   0:00:03  Checking assertions in step 53..
+##   0:00:04  Checking assumptions in step 54..
+##   0:00:04  Checking assertions in step 54..
+##   0:00:04  Checking assumptions in step 55..
+##   0:00:04  Checking assertions in step 55..
+##   0:00:04  Checking assumptions in step 56..
+##   0:00:04  Checking assertions in step 56..
+##   0:00:04  Checking assumptions in step 57..
+##   0:00:04  Checking assertions in step 57..
+##   0:00:04  Checking assumptions in step 58..
+##   0:00:04  Checking assertions in step 58..
+##   0:00:04  Checking assumptions in step 59..
+##   0:00:04  Checking assertions in step 59..
+##   0:00:04  Checking assumptions in step 60..
+##   0:00:04  Checking assertions in step 60..
+##   0:00:04  Checking assumptions in step 61..
+##   0:00:04  Checking assertions in step 61..
+##   0:00:04  Checking assumptions in step 62..
+##   0:00:04  Checking assertions in step 62..
+##   0:00:04  Checking assumptions in step 63..
+##   0:00:05  Checking assertions in step 63..
+##   0:00:05  Status: PASSED
++ set -- -i -t 12
++ yosys-smtbmc -s yices -i -t 12 --noprogress --presat --dump-vcd build/dma_window.induction%.vcd build/dma_window.smt2
+##   0:00:00  Solver: yices
+##   0:00:00  Trying induction in step 12..
+##   0:00:00  Trying induction in step 11..
+##   0:00:00  Temporal induction successful.
+##   0:00:00  Status: PASSED
++ [ dma_window = spi_words ]
++ set -- -c -t 128
++ yosys-smtbmc -s yices -c -t 128 --noprogress --presat --dump-vcd build/dma_window.cover%.vcd build/dma_window.smt2
+##   0:00:00  Solver: yices
+##   0:00:00  Checking cover reachability in step 0..
+##   0:00:00  Checking cover reachability in step 1..
+##   0:00:00  Checking cover reachability in step 2..
+##   0:00:00  Checking cover reachability in step 3..
+##   0:00:00  Reached cover statement in step 3 at dma_window: deep/dma_window.v:71.18-71.69 ($deep/dma_window.v:71$cover$299)
+##   0:00:00  Writing trace to VCD file: build/dma_window.cover0.vcd
+##   0:00:00  Checking cover reachability in step 3..
+##   0:00:00  Reached cover statement in step 3 at dma_window: deep/dma_window.v:71.18-71.69 ($deep/dma_window.v:71$cover$348)
+##   0:00:00  Writing trace to VCD file: build/dma_window.cover1.vcd
+##   0:00:00  Checking cover reachability in step 3..
+##   0:00:00  Checking cover reachability in step 4..
+##   0:00:00  Reached cover statement in step 4 at dma_window: deep/dma_window.v:72.7-72.78 ($deep/dma_window.v:72$cover$304)
+##   0:00:00  Writing trace to VCD file: build/dma_window.cover2.vcd
+##   0:00:00  Checking cover reachability in step 4..
+##   0:00:00  Reached cover statement in step 4 at dma_window: deep/dma_window.v:72.7-72.78 ($deep/dma_window.v:72$cover$397)
+##   0:00:00  Writing trace to VCD file: build/dma_window.cover3.vcd
+##   0:00:00  Checking cover reachability in step 4..
+##   0:00:00  Reached cover statement in step 4 at dma_window: deep/dma_window.v:72.7-72.78 ($deep/dma_window.v:72$cover$353)
+##   0:00:00  Writing trace to VCD file: build/dma_window.cover4.vcd
+##   0:00:00  Status: PASSED
++ set -- -t 64
++ yosys-smtbmc -s yices -t 64 --noprogress --presat --dump-vcd build/spi_words.bmc%.vcd build/spi_words.smt2
+##   0:00:00  Solver: yices
+##   0:00:00  Checking assumptions in step 0..
+##   0:00:00  Checking assertions in step 0..
+##   0:00:00  Checking assumptions in step 1..
+##   0:00:00  Checking assertions in step 1..
+##   0:00:00  Checking assumptions in step 2..
+##   0:00:00  Checking assertions in step 2..
+##   0:00:00  Checking assumptions in step 3..
+##   0:00:00  Checking assertions in step 3..
+##   0:00:00  Checking assumptions in step 4..
+##   0:00:00  Checking assertions in step 4..
+##   0:00:00  Checking assumptions in step 5..
+##   0:00:00  Checking assertions in step 5..
+##   0:00:00  Checking assumptions in step 6..
+##   0:00:00  Checking assertions in step 6..
+##   0:00:00  Checking assumptions in step 7..
+##   0:00:00  Checking assertions in step 7..
+##   0:00:00  Checking assumptions in step 8..
+##   0:00:00  Checking assertions in step 8..
+##   0:00:00  Checking assumptions in step 9..
+##   0:00:00  Checking assertions in step 9..
+##   0:00:00  Checking assumptions in step 10..
+##   0:00:00  Checking assertions in step 10..
+##   0:00:00  Checking assumptions in step 11..
+##   0:00:00  Checking assertions in step 11..
+##   0:00:00  Checking assumptions in step 12..
+##   0:00:00  Checking assertions in step 12..
+##   0:00:00  Checking assumptions in step 13..
+##   0:00:00  Checking assertions in step 13..
+##   0:00:00  Checking assumptions in step 14..
+##   0:00:00  Checking assertions in step 14..
+##   0:00:00  Checking assumptions in step 15..
+##   0:00:00  Checking assertions in step 15..
+##   0:00:00  Checking assumptions in step 16..
+##   0:00:00  Checking assertions in step 16..
+##   0:00:00  Checking assumptions in step 17..
+##   0:00:00  Checking assertions in step 17..
+##   0:00:00  Checking assumptions in step 18..
+##   0:00:00  Checking assertions in step 18..
+##   0:00:00  Checking assumptions in step 19..
+##   0:00:00  Checking assertions in step 19..
+##   0:00:00  Checking assumptions in step 20..
+##   0:00:00  Checking assertions in step 20..
+##   0:00:00  Checking assumptions in step 21..
+##   0:00:00  Checking assertions in step 21..
+##   0:00:00  Checking assumptions in step 22..
+##   0:00:00  Checking assertions in step 22..
+##   0:00:00  Checking assumptions in step 23..
+##   0:00:00  Checking assertions in step 23..
+##   0:00:00  Checking assumptions in step 24..
+##   0:00:00  Checking assertions in step 24..
+##   0:00:00  Checking assumptions in step 25..
+##   0:00:00  Checking assertions in step 25..
+##   0:00:00  Checking assumptions in step 26..
+##   0:00:00  Checking assertions in step 26..
+##   0:00:00  Checking assumptions in step 27..
+##   0:00:00  Checking assertions in step 27..
+##   0:00:00  Checking assumptions in step 28..
+##   0:00:00  Checking assertions in step 28..
+##   0:00:00  Checking assumptions in step 29..
+##   0:00:00  Checking assertions in step 29..
+##   0:00:00  Checking assumptions in step 30..
+##   0:00:00  Checking assertions in step 30..
+##   0:00:00  Checking assumptions in step 31..
+##   0:00:00  Checking assertions in step 31..
+##   0:00:00  Checking assumptions in step 32..
+##   0:00:00  Checking assertions in step 32..
+##   0:00:00  Checking assumptions in step 33..
+##   0:00:00  Checking assertions in step 33..
+##   0:00:00  Checking assumptions in step 34..
+##   0:00:00  Checking assertions in step 34..
+##   0:00:00  Checking assumptions in step 35..
+##   0:00:00  Checking assertions in step 35..
+##   0:00:00  Checking assumptions in step 36..
+##   0:00:00  Checking assertions in step 36..
+##   0:00:00  Checking assumptions in step 37..
+##   0:00:00  Checking assertions in step 37..
+##   0:00:00  Checking assumptions in step 38..
+##   0:00:00  Checking assertions in step 38..
+##   0:00:00  Checking assumptions in step 39..
+##   0:00:00  Checking assertions in step 39..
+##   0:00:00  Checking assumptions in step 40..
+##   0:00:00  Checking assertions in step 40..
+##   0:00:00  Checking assumptions in step 41..
+##   0:00:00  Checking assertions in step 41..
+##   0:00:00  Checking assumptions in step 42..
+##   0:00:00  Checking assertions in step 42..
+##   0:00:00  Checking assumptions in step 43..
+##   0:00:00  Checking assertions in step 43..
+##   0:00:00  Checking assumptions in step 44..
+##   0:00:00  Checking assertions in step 44..
+##   0:00:00  Checking assumptions in step 45..
+##   0:00:00  Checking assertions in step 45..
+##   0:00:00  Checking assumptions in step 46..
+##   0:00:00  Checking assertions in step 46..
+##   0:00:00  Checking assumptions in step 47..
+##   0:00:00  Checking assertions in step 47..
+##   0:00:00  Checking assumptions in step 48..
+##   0:00:00  Checking assertions in step 48..
+##   0:00:00  Checking assumptions in step 49..
+##   0:00:00  Checking assertions in step 49..
+##   0:00:00  Checking assumptions in step 50..
+##   0:00:00  Checking assertions in step 50..
+##   0:00:00  Checking assumptions in step 51..
+##   0:00:00  Checking assertions in step 51..
+##   0:00:00  Checking assumptions in step 52..
+##   0:00:00  Checking assertions in step 52..
+##   0:00:00  Checking assumptions in step 53..
+##   0:00:00  Checking assertions in step 53..
+##   0:00:00  Checking assumptions in step 54..
+##   0:00:00  Checking assertions in step 54..
+##   0:00:00  Checking assumptions in step 55..
+##   0:00:00  Checking assertions in step 55..
+##   0:00:00  Checking assumptions in step 56..
+##   0:00:00  Checking assertions in step 56..
+##   0:00:00  Checking assumptions in step 57..
+##   0:00:00  Checking assertions in step 57..
+##   0:00:00  Checking assumptions in step 58..
+##   0:00:00  Checking assertions in step 58..
+##   0:00:00  Checking assumptions in step 59..
+##   0:00:00  Checking assertions in step 59..
+##   0:00:00  Checking assumptions in step 60..
+##   0:00:00  Checking assertions in step 60..
+##   0:00:00  Checking assumptions in step 61..
+##   0:00:00  Checking assertions in step 61..
+##   0:00:00  Checking assumptions in step 62..
+##   0:00:00  Checking assertions in step 62..
+##   0:00:00  Checking assumptions in step 63..
+##   0:00:00  Checking assertions in step 63..
+##   0:00:00  Status: PASSED
++ set -- -i -t 12
++ yosys-smtbmc -s yices -i -t 12 --noprogress --presat --dump-vcd build/spi_words.induction%.vcd build/spi_words.smt2
+##   0:00:00  Solver: yices
+##   0:00:00  Trying induction in step 12..
+##   0:00:00  Trying induction in step 11..
+##   0:00:00  Temporal induction successful.
+##   0:00:00  Status: PASSED
++ [ spi_words = spi_words ]
++ [ 0 != 1 ]
++ continue
++ yosys -qp read_verilog ../src/pe_spi.v; hierarchy -top pe_spi; proc; expose pe_spi/cs_n pe_spi/sck_rise pe_spi/data_phase pe_spi/rw pe_spi/bitcnt; read_verilog -formal -DSPI_COVER deep/spi_words.v; prep -top spi_words -flatten; clk2fflogic; write_smt2 -wires build/spi_words_rated.smt2
++ yosys-smtbmc -s yices -c -t 375:420 --presat --noprogress --dump-vcd build/spi_words_rated%.vcd build/spi_words_rated.smt2
+##   0:00:00  Solver: yices
+##   0:00:00  Skipping step 0..
+##   0:00:00  Skipping step 1..
+##   0:00:00  Skipping step 2..
+##   0:00:00  Skipping step 3..
+##   0:00:00  Skipping step 4..
+##   0:00:00  Skipping step 5..
+##   0:00:00  Skipping step 6..
+##   0:00:00  Skipping step 7..
+##   0:00:00  Skipping step 8..
+##   0:00:00  Skipping step 9..
+##   0:00:00  Skipping step 10..
+##   0:00:00  Skipping step 11..
+##   0:00:00  Skipping step 12..
+##   0:00:00  Skipping step 13..
+##   0:00:00  Skipping step 14..
+##   0:00:00  Skipping step 15..
+##   0:00:00  Skipping step 16..
+##   0:00:00  Skipping step 17..
+##   0:00:00  Skipping step 18..
+##   0:00:00  Skipping step 19..
+##   0:00:00  Skipping step 20..
+##   0:00:00  Skipping step 21..
+##   0:00:00  Skipping step 22..
+##   0:00:00  Skipping step 23..
+##   0:00:00  Skipping step 24..
+##   0:00:00  Skipping step 25..
+##   0:00:00  Skipping step 26..
+##   0:00:00  Skipping step 27..
+##   0:00:00  Skipping step 28..
+##   0:00:00  Skipping step 29..
+##   0:00:00  Skipping step 30..
+##   0:00:00  Skipping step 31..
+##   0:00:00  Skipping step 32..
+##   0:00:00  Skipping step 33..
+##   0:00:00  Skipping step 34..
+##   0:00:00  Skipping step 35..
+##   0:00:00  Skipping step 36..
+##   0:00:00  Skipping step 37..
+##   0:00:00  Skipping step 38..
+##   0:00:00  Skipping step 39..
+##   0:00:00  Skipping step 40..
+##   0:00:00  Skipping step 41..
+##   0:00:00  Skipping step 42..
+##   0:00:00  Skipping step 43..
+##   0:00:00  Skipping step 44..
+##   0:00:00  Skipping step 45..
+##   0:00:00  Skipping step 46..
+##   0:00:00  Skipping step 47..
+##   0:00:00  Skipping step 48..
+##   0:00:00  Skipping step 49..
+##   0:00:00  Skipping step 50..
+##   0:00:00  Skipping step 51..
+##   0:00:00  Skipping step 52..
+##   0:00:00  Skipping step 53..
+##   0:00:00  Skipping step 54..
+##   0:00:00  Skipping step 55..
+##   0:00:00  Skipping step 56..
+##   0:00:00  Skipping step 57..
+##   0:00:00  Skipping step 58..
+##   0:00:00  Skipping step 59..
+##   0:00:00  Skipping step 60..
+##   0:00:00  Skipping step 61..
+##   0:00:00  Skipping step 62..
+##   0:00:00  Skipping step 63..
+##   0:00:00  Skipping step 64..
+##   0:00:00  Skipping step 65..
+##   0:00:00  Skipping step 66..
+##   0:00:00  Skipping step 67..
+##   0:00:00  Skipping step 68..
+##   0:00:00  Skipping step 69..
+##   0:00:00  Skipping step 70..
+##   0:00:00  Skipping step 71..
+##   0:00:00  Skipping step 72..
+##   0:00:00  Skipping step 73..
+##   0:00:00  Skipping step 74..
+##   0:00:00  Skipping step 75..
+##   0:00:00  Skipping step 76..
+##   0:00:00  Skipping step 77..
+##   0:00:00  Skipping step 78..
+##   0:00:00  Skipping step 79..
+##   0:00:00  Skipping step 80..
+##   0:00:00  Skipping step 81..
+##   0:00:00  Skipping step 82..
+##   0:00:00  Skipping step 83..
+##   0:00:00  Skipping step 84..
+##   0:00:00  Skipping step 85..
+##   0:00:00  Skipping step 86..
+##   0:00:00  Skipping step 87..
+##   0:00:00  Skipping step 88..
+##   0:00:00  Skipping step 89..
+##   0:00:00  Skipping step 90..
+##   0:00:00  Skipping step 91..
+##   0:00:00  Skipping step 92..
+##   0:00:00  Skipping step 93..
+##   0:00:00  Skipping step 94..
+##   0:00:00  Skipping step 95..
+##   0:00:00  Skipping step 96..
+##   0:00:00  Skipping step 97..
+##   0:00:00  Skipping step 98..
+##   0:00:00  Skipping step 99..
+##   0:00:00  Skipping step 100..
+##   0:00:00  Skipping step 101..
+##   0:00:00  Skipping step 102..
+##   0:00:00  Skipping step 103..
+##   0:00:00  Skipping step 104..
+##   0:00:00  Skipping step 105..
+##   0:00:00  Skipping step 106..
+##   0:00:00  Skipping step 107..
+##   0:00:00  Skipping step 108..
+##   0:00:00  Skipping step 109..
+##   0:00:00  Skipping step 110..
+##   0:00:00  Skipping step 111..
+##   0:00:00  Skipping step 112..
+##   0:00:00  Skipping step 113..
+##   0:00:00  Skipping step 114..
+##   0:00:00  Skipping step 115..
+##   0:00:00  Skipping step 116..
+##   0:00:00  Skipping step 117..
+##   0:00:00  Skipping step 118..
+##   0:00:00  Skipping step 119..
+##   0:00:00  Skipping step 120..
+##   0:00:00  Skipping step 121..
+##   0:00:00  Skipping step 122..
+##   0:00:00  Skipping step 123..
+##   0:00:00  Skipping step 124..
+##   0:00:00  Skipping step 125..
+##   0:00:00  Skipping step 126..
+##   0:00:00  Skipping step 127..
+##   0:00:00  Skipping step 128..
+##   0:00:00  Skipping step 129..
+##   0:00:00  Skipping step 130..
+##   0:00:00  Skipping step 131..
+##   0:00:00  Skipping step 132..
+##   0:00:00  Skipping step 133..
+##   0:00:00  Skipping step 134..
+##   0:00:00  Skipping step 135..
+##   0:00:00  Skipping step 136..
+##   0:00:00  Skipping step 137..
+##   0:00:00  Skipping step 138..
+##   0:00:00  Skipping step 139..
+##   0:00:00  Skipping step 140..
+##   0:00:00  Skipping step 141..
+##   0:00:00  Skipping step 142..
+##   0:00:00  Skipping step 143..
+##   0:00:00  Skipping step 144..
+##   0:00:00  Skipping step 145..
+##   0:00:00  Skipping step 146..
+##   0:00:00  Skipping step 147..
+##   0:00:00  Skipping step 148..
+##   0:00:00  Skipping step 149..
+##   0:00:00  Skipping step 150..
+##   0:00:00  Skipping step 151..
+##   0:00:00  Skipping step 152..
+##   0:00:00  Skipping step 153..
+##   0:00:00  Skipping step 154..
+##   0:00:00  Skipping step 155..
+##   0:00:00  Skipping step 156..
+##   0:00:00  Skipping step 157..
+##   0:00:00  Skipping step 158..
+##   0:00:00  Skipping step 159..
+##   0:00:00  Skipping step 160..
+##   0:00:00  Skipping step 161..
+##   0:00:00  Skipping step 162..
+##   0:00:00  Skipping step 163..
+##   0:00:00  Skipping step 164..
+##   0:00:00  Skipping step 165..
+##   0:00:00  Skipping step 166..
+##   0:00:00  Skipping step 167..
+##   0:00:00  Skipping step 168..
+##   0:00:00  Skipping step 169..
+##   0:00:00  Skipping step 170..
+##   0:00:00  Skipping step 171..
+##   0:00:00  Skipping step 172..
+##   0:00:00  Skipping step 173..
+##   0:00:00  Skipping step 174..
+##   0:00:00  Skipping step 175..
+##   0:00:00  Skipping step 176..
+##   0:00:00  Skipping step 177..
+##   0:00:00  Skipping step 178..
+##   0:00:00  Skipping step 179..
+##   0:00:00  Skipping step 180..
+##   0:00:00  Skipping step 181..
+##   0:00:00  Skipping step 182..
+##   0:00:00  Skipping step 183..
+##   0:00:00  Skipping step 184..
+##   0:00:00  Skipping step 185..
+##   0:00:00  Skipping step 186..
+##   0:00:00  Skipping step 187..
+##   0:00:00  Skipping step 188..
+##   0:00:00  Skipping step 189..
+##   0:00:00  Skipping step 190..
+##   0:00:00  Skipping step 191..
+##   0:00:00  Skipping step 192..
+##   0:00:00  Skipping step 193..
+##   0:00:00  Skipping step 194..
+##   0:00:00  Skipping step 195..
+##   0:00:00  Skipping step 196..
+##   0:00:00  Skipping step 197..
+##   0:00:00  Skipping step 198..
+##   0:00:00  Skipping step 199..
+##   0:00:00  Skipping step 200..
+##   0:00:00  Skipping step 201..
+##   0:00:00  Skipping step 202..
+##   0:00:00  Skipping step 203..
+##   0:00:00  Skipping step 204..
+##   0:00:00  Skipping step 205..
+##   0:00:00  Skipping step 206..
+##   0:00:00  Skipping step 207..
+##   0:00:00  Skipping step 208..
+##   0:00:00  Skipping step 209..
+##   0:00:00  Skipping step 210..
+##   0:00:00  Skipping step 211..
+##   0:00:00  Skipping step 212..
+##   0:00:00  Skipping step 213..
+##   0:00:00  Skipping step 214..
+##   0:00:00  Skipping step 215..
+##   0:00:00  Skipping step 216..
+##   0:00:00  Skipping step 217..
+##   0:00:00  Skipping step 218..
+##   0:00:00  Skipping step 219..
+##   0:00:00  Skipping step 220..
+##   0:00:00  Skipping step 221..
+##   0:00:00  Skipping step 222..
+##   0:00:00  Skipping step 223..
+##   0:00:00  Skipping step 224..
+##   0:00:00  Skipping step 225..
+##   0:00:00  Skipping step 226..
+##   0:00:00  Skipping step 227..
+##   0:00:00  Skipping step 228..
+##   0:00:00  Skipping step 229..
+##   0:00:00  Skipping step 230..
+##   0:00:00  Skipping step 231..
+##   0:00:00  Skipping step 232..
+##   0:00:00  Skipping step 233..
+##   0:00:00  Skipping step 234..
+##   0:00:00  Skipping step 235..
+##   0:00:00  Skipping step 236..
+##   0:00:00  Skipping step 237..
+##   0:00:00  Skipping step 238..
+##   0:00:00  Skipping step 239..
+##   0:00:00  Skipping step 240..
+##   0:00:00  Skipping step 241..
+##   0:00:00  Skipping step 242..
+##   0:00:00  Skipping step 243..
+##   0:00:00  Skipping step 244..
+##   0:00:00  Skipping step 245..
+##   0:00:00  Skipping step 246..
+##   0:00:00  Skipping step 247..
+##   0:00:00  Skipping step 248..
+##   0:00:00  Skipping step 249..
+##   0:00:00  Skipping step 250..
+##   0:00:00  Skipping step 251..
+##   0:00:00  Skipping step 252..
+##   0:00:00  Skipping step 253..
+##   0:00:00  Skipping step 254..
+##   0:00:00  Skipping step 255..
+##   0:00:00  Skipping step 256..
+##   0:00:00  Skipping step 257..
+##   0:00:00  Skipping step 258..
+##   0:00:00  Skipping step 259..
+##   0:00:00  Skipping step 260..
+##   0:00:00  Skipping step 261..
+##   0:00:00  Skipping step 262..
+##   0:00:00  Skipping step 263..
+##   0:00:00  Skipping step 264..
+##   0:00:00  Skipping step 265..
+##   0:00:00  Skipping step 266..
+##   0:00:00  Skipping step 267..
+##   0:00:00  Skipping step 268..
+##   0:00:00  Skipping step 269..
+##   0:00:00  Skipping step 270..
+##   0:00:00  Skipping step 271..
+##   0:00:00  Skipping step 272..
+##   0:00:00  Skipping step 273..
+##   0:00:00  Skipping step 274..
+##   0:00:00  Skipping step 275..
+##   0:00:00  Skipping step 276..
+##   0:00:00  Skipping step 277..
+##   0:00:00  Skipping step 278..
+##   0:00:00  Skipping step 279..
+##   0:00:00  Skipping step 280..
+##   0:00:00  Skipping step 281..
+##   0:00:00  Skipping step 282..
+##   0:00:00  Skipping step 283..
+##   0:00:00  Skipping step 284..
+##   0:00:00  Skipping step 285..
+##   0:00:00  Skipping step 286..
+##   0:00:00  Skipping step 287..
+##   0:00:00  Skipping step 288..
+##   0:00:00  Skipping step 289..
+##   0:00:00  Skipping step 290..
+##   0:00:00  Skipping step 291..
+##   0:00:00  Skipping step 292..
+##   0:00:00  Skipping step 293..
+##   0:00:00  Skipping step 294..
+##   0:00:00  Skipping step 295..
+##   0:00:00  Skipping step 296..
+##   0:00:00  Skipping step 297..
+##   0:00:00  Skipping step 298..
+##   0:00:00  Skipping step 299..
+##   0:00:00  Skipping step 300..
+##   0:00:00  Skipping step 301..
+##   0:00:00  Skipping step 302..
+##   0:00:00  Skipping step 303..
+##   0:00:00  Skipping step 304..
+##   0:00:00  Skipping step 305..
+##   0:00:00  Skipping step 306..
+##   0:00:00  Skipping step 307..
+##   0:00:00  Skipping step 308..
+##   0:00:00  Skipping step 309..
+##   0:00:00  Skipping step 310..
+##   0:00:00  Skipping step 311..
+##   0:00:00  Skipping step 312..
+##   0:00:00  Skipping step 313..
+##   0:00:00  Skipping step 314..
+##   0:00:00  Skipping step 315..
+##   0:00:00  Skipping step 316..
+##   0:00:00  Skipping step 317..
+##   0:00:00  Skipping step 318..
+##   0:00:00  Skipping step 319..
+##   0:00:00  Skipping step 320..
+##   0:00:00  Skipping step 321..
+##   0:00:00  Skipping step 322..
+##   0:00:00  Skipping step 323..
+##   0:00:00  Skipping step 324..
+##   0:00:00  Skipping step 325..
+##   0:00:00  Skipping step 326..
+##   0:00:00  Skipping step 327..
+##   0:00:00  Skipping step 328..
+##   0:00:00  Skipping step 329..
+##   0:00:00  Skipping step 330..
+##   0:00:00  Skipping step 331..
+##   0:00:00  Skipping step 332..
+##   0:00:00  Skipping step 333..
+##   0:00:00  Skipping step 334..
+##   0:00:00  Skipping step 335..
+##   0:00:00  Skipping step 336..
+##   0:00:00  Skipping step 337..
+##   0:00:00  Skipping step 338..
+##   0:00:00  Skipping step 339..
+##   0:00:00  Skipping step 340..
+##   0:00:00  Skipping step 341..
+##   0:00:00  Skipping step 342..
+##   0:00:00  Skipping step 343..
+##   0:00:00  Skipping step 344..
+##   0:00:00  Skipping step 345..
+##   0:00:00  Skipping step 346..
+##   0:00:00  Skipping step 347..
+##   0:00:00  Skipping step 348..
+##   0:00:00  Skipping step 349..
+##   0:00:00  Skipping step 350..
+##   0:00:00  Skipping step 351..
+##   0:00:00  Skipping step 352..
+##   0:00:00  Skipping step 353..
+##   0:00:00  Skipping step 354..
+##   0:00:00  Skipping step 355..
+##   0:00:00  Skipping step 356..
+##   0:00:00  Skipping step 357..
+##   0:00:00  Skipping step 358..
+##   0:00:00  Skipping step 359..
+##   0:00:00  Skipping step 360..
+##   0:00:00  Skipping step 361..
+##   0:00:00  Skipping step 362..
+##   0:00:00  Skipping step 363..
+##   0:00:00  Skipping step 364..
+##   0:00:00  Skipping step 365..
+##   0:00:00  Skipping step 366..
+##   0:00:00  Skipping step 367..
+##   0:00:00  Skipping step 368..
+##   0:00:00  Skipping step 369..
+##   0:00:00  Skipping step 370..
+##   0:00:00  Skipping step 371..
+##   0:00:00  Skipping step 372..
+##   0:00:00  Skipping step 373..
+##   0:00:00  Skipping step 374..
+##   0:00:00  Checking cover reachability in step 375..
+##   0:00:00  Checking cover reachability in step 376..
+##   0:00:00  Checking cover reachability in step 377..
+##   0:00:00  Checking cover reachability in step 378..
+##   0:00:00  Checking cover reachability in step 379..
+##   0:00:00  Checking cover reachability in step 380..
+##   0:00:00  Checking cover reachability in step 381..
+##   0:00:00  Checking cover reachability in step 382..
+##   0:00:00  Checking cover reachability in step 383..
+##   0:00:00  Checking cover reachability in step 384..
+##   0:00:00  Checking cover reachability in step 385..
+##   0:00:00  Checking cover reachability in step 386..
+##   0:00:00  Checking cover reachability in step 387..
+##   0:00:00  Checking cover reachability in step 388..
+##   0:00:00  Checking cover reachability in step 389..
+##   0:00:00  Reached cover statement in step 389 at spi_words: deep/spi_words.v:132.5-132.53 ($deep/spi_words.v:132$cover$256)
+##   0:00:00  Writing trace to VCD file: build/spi_words_rated0.vcd
+##   0:00:00  Checking cover reachability in step 389..
+##   0:00:00  Checking cover reachability in step 390..
+##   0:00:00  Checking cover reachability in step 391..
+##   0:00:00  Checking cover reachability in step 392..
+##   0:00:00  Checking cover reachability in step 393..
+##   0:00:00  Checking cover reachability in step 394..
+##   0:00:00  Checking cover reachability in step 395..
+##   0:00:00  Checking cover reachability in step 396..
+##   0:00:00  Checking cover reachability in step 397..
+##   0:00:00  Reached cover statement in step 397 at spi_words: deep/spi_words.v:131.5-131.19 ($deep/spi_words.v:131$cover$255)
+##   0:00:00  Writing trace to VCD file: build/spi_words_rated1.vcd
+##   0:00:01  Checking cover reachability in step 397..
+##   0:00:01  Checking cover reachability in step 398..
+##   0:00:01  Checking cover reachability in step 399..
+##   0:00:01  Reached cover statement in step 399 at spi_words: deep/spi_words.v:130.5-130.19 ($deep/spi_words.v:130$cover$254)
+##   0:00:01  Writing trace to VCD file: build/spi_words_rated2.vcd
+##   0:00:01  Status: PASSED
++ spi_payload_model spi_payload 
++ yosys -qp read_verilog ../src/pe_spi.v; hierarchy -top pe_spi; proc; expose pe_spi/cs_n pe_spi/sck_rise pe_spi/data_phase pe_spi/rw pe_spi/bitcnt pe_spi/mosi pe_spi/shift_in; read_verilog -formal -DSPI_PAYLOAD  deep/spi_words.v; prep -top spi_words -flatten; clk2fflogic; write_smt2 -wires build/spi_payload.smt2
++ yosys-smtbmc -s yices -t 64 --presat --noprogress build/spi_payload.smt2
+##   0:00:00  Solver: yices
+##   0:00:00  Checking assumptions in step 0..
+##   0:00:00  Checking assertions in step 0..
+##   0:00:00  Checking assumptions in step 1..
+##   0:00:00  Checking assertions in step 1..
+##   0:00:00  Checking assumptions in step 2..
+##   0:00:00  Checking assertions in step 2..
+##   0:00:00  Checking assumptions in step 3..
+##   0:00:00  Checking assertions in step 3..
+##   0:00:00  Checking assumptions in step 4..
+##   0:00:00  Checking assertions in step 4..
+##   0:00:00  Checking assumptions in step 5..
+##   0:00:00  Checking assertions in step 5..
+##   0:00:00  Checking assumptions in step 6..
+##   0:00:00  Checking assertions in step 6..
+##   0:00:00  Checking assumptions in step 7..
+##   0:00:00  Checking assertions in step 7..
+##   0:00:00  Checking assumptions in step 8..
+##   0:00:00  Checking assertions in step 8..
+##   0:00:00  Checking assumptions in step 9..
+##   0:00:00  Checking assertions in step 9..
+##   0:00:00  Checking assumptions in step 10..
+##   0:00:00  Checking assertions in step 10..
+##   0:00:00  Checking assumptions in step 11..
+##   0:00:00  Checking assertions in step 11..
+##   0:00:00  Checking assumptions in step 12..
+##   0:00:00  Checking assertions in step 12..
+##   0:00:00  Checking assumptions in step 13..
+##   0:00:00  Checking assertions in step 13..
+##   0:00:00  Checking assumptions in step 14..
+##   0:00:00  Checking assertions in step 14..
+##   0:00:00  Checking assumptions in step 15..
+##   0:00:00  Checking assertions in step 15..
+##   0:00:00  Checking assumptions in step 16..
+##   0:00:00  Checking assertions in step 16..
+##   0:00:00  Checking assumptions in step 17..
+##   0:00:00  Checking assertions in step 17..
+##   0:00:00  Checking assumptions in step 18..
+##   0:00:00  Checking assertions in step 18..
+##   0:00:00  Checking assumptions in step 19..
+##   0:00:00  Checking assertions in step 19..
+##   0:00:00  Checking assumptions in step 20..
+##   0:00:00  Checking assertions in step 20..
+##   0:00:00  Checking assumptions in step 21..
+##   0:00:00  Checking assertions in step 21..
+##   0:00:00  Checking assumptions in step 22..
+##   0:00:00  Checking assertions in step 22..
+##   0:00:00  Checking assumptions in step 23..
+##   0:00:00  Checking assertions in step 23..
+##   0:00:00  Checking assumptions in step 24..
+##   0:00:00  Checking assertions in step 24..
+##   0:00:00  Checking assumptions in step 25..
+##   0:00:00  Checking assertions in step 25..
+##   0:00:00  Checking assumptions in step 26..
+##   0:00:00  Checking assertions in step 26..
+##   0:00:00  Checking assumptions in step 27..
+##   0:00:00  Checking assertions in step 27..
+##   0:00:00  Checking assumptions in step 28..
+##   0:00:00  Checking assertions in step 28..
+##   0:00:00  Checking assumptions in step 29..
+##   0:00:00  Checking assertions in step 29..
+##   0:00:00  Checking assumptions in step 30..
+##   0:00:00  Checking assertions in step 30..
+##   0:00:00  Checking assumptions in step 31..
+##   0:00:00  Checking assertions in step 31..
+##   0:00:00  Checking assumptions in step 32..
+##   0:00:00  Checking assertions in step 32..
+##   0:00:00  Checking assumptions in step 33..
+##   0:00:00  Checking assertions in step 33..
+##   0:00:00  Checking assumptions in step 34..
+##   0:00:00  Checking assertions in step 34..
+##   0:00:00  Checking assumptions in step 35..
+##   0:00:00  Checking assertions in step 35..
+##   0:00:00  Checking assumptions in step 36..
+##   0:00:00  Checking assertions in step 36..
+##   0:00:00  Checking assumptions in step 37..
+##   0:00:00  Checking assertions in step 37..
+##   0:00:00  Checking assumptions in step 38..
+##   0:00:00  Checking assertions in step 38..
+##   0:00:00  Checking assumptions in step 39..
+##   0:00:00  Checking assertions in step 39..
+##   0:00:00  Checking assumptions in step 40..
+##   0:00:00  Checking assertions in step 40..
+##   0:00:00  Checking assumptions in step 41..
+##   0:00:00  Checking assertions in step 41..
+##   0:00:00  Checking assumptions in step 42..
+##   0:00:00  Checking assertions in step 42..
+##   0:00:00  Checking assumptions in step 43..
+##   0:00:00  Checking assertions in step 43..
+##   0:00:00  Checking assumptions in step 44..
+##   0:00:00  Checking assertions in step 44..
+##   0:00:00  Checking assumptions in step 45..
+##   0:00:00  Checking assertions in step 45..
+##   0:00:00  Checking assumptions in step 46..
+##   0:00:00  Checking assertions in step 46..
+##   0:00:00  Checking assumptions in step 47..
+##   0:00:00  Checking assertions in step 47..
+##   0:00:00  Checking assumptions in step 48..
+##   0:00:00  Checking assertions in step 48..
+##   0:00:00  Checking assumptions in step 49..
+##   0:00:00  Checking assertions in step 49..
+##   0:00:00  Checking assumptions in step 50..
+##   0:00:00  Checking assertions in step 50..
+##   0:00:00  Checking assumptions in step 51..
+##   0:00:00  Checking assertions in step 51..
+##   0:00:00  Checking assumptions in step 52..
+##   0:00:00  Checking assertions in step 52..
+##   0:00:00  Checking assumptions in step 53..
+##   0:00:00  Checking assertions in step 53..
+##   0:00:00  Checking assumptions in step 54..
+##   0:00:00  Checking assertions in step 54..
+##   0:00:00  Checking assumptions in step 55..
+##   0:00:00  Checking assertions in step 55..
+##   0:00:00  Checking assumptions in step 56..
+##   0:00:00  Checking assertions in step 56..
+##   0:00:00  Checking assumptions in step 57..
+##   0:00:00  Checking assertions in step 57..
+##   0:00:00  Checking assumptions in step 58..
+##   0:00:00  Checking assertions in step 58..
+##   0:00:00  Checking assumptions in step 59..
+##   0:00:00  Checking assertions in step 59..
+##   0:00:00  Checking assumptions in step 60..
+##   0:00:00  Checking assertions in step 60..
+##   0:00:00  Checking assumptions in step 61..
+##   0:00:00  Checking assertions in step 61..
+##   0:00:00  Checking assumptions in step 62..
+##   0:00:00  Checking assertions in step 62..
+##   0:00:00  Checking assumptions in step 63..
+##   0:00:00  Checking assertions in step 63..
+##   0:00:01  Status: PASSED
++ yosys-smtbmc -s yices -i -t 12 --presat --noprogress build/spi_payload.smt2
+##   0:00:00  Solver: yices
+##   0:00:00  Trying induction in step 12..
+##   0:00:00  Trying induction in step 11..
+##   0:00:00  Temporal induction successful.
+##   0:00:00  Status: PASSED
++ spi_payload_model spi_burst -DSPI_BURST
++ yosys -qp read_verilog ../src/pe_spi.v; hierarchy -top pe_spi; proc; expose pe_spi/cs_n pe_spi/sck_rise pe_spi/data_phase pe_spi/rw pe_spi/bitcnt pe_spi/mosi pe_spi/shift_in; read_verilog -formal -DSPI_PAYLOAD -DSPI_BURST deep/spi_words.v; prep -top spi_words -flatten; clk2fflogic; write_smt2 -wires build/spi_burst.smt2
++ yosys-smtbmc -s yices -c -t 630:670 --presat --noprogress --dump-vcd build/spi_burst%.vcd build/spi_burst.smt2
+##   0:00:00  Solver: yices
+##   0:00:00  Skipping step 0..
+##   0:00:00  Skipping step 1..
+##   0:00:00  Skipping step 2..
+##   0:00:00  Skipping step 3..
+##   0:00:00  Skipping step 4..
+##   0:00:00  Skipping step 5..
+##   0:00:00  Skipping step 6..
+##   0:00:00  Skipping step 7..
+##   0:00:00  Skipping step 8..
+##   0:00:00  Skipping step 9..
+##   0:00:00  Skipping step 10..
+##   0:00:00  Skipping step 11..
+##   0:00:00  Skipping step 12..
+##   0:00:00  Skipping step 13..
+##   0:00:00  Skipping step 14..
+##   0:00:00  Skipping step 15..
+##   0:00:00  Skipping step 16..
+##   0:00:00  Skipping step 17..
+##   0:00:00  Skipping step 18..
+##   0:00:00  Skipping step 19..
+##   0:00:00  Skipping step 20..
+##   0:00:00  Skipping step 21..
+##   0:00:00  Skipping step 22..
+##   0:00:00  Skipping step 23..
+##   0:00:00  Skipping step 24..
+##   0:00:00  Skipping step 25..
+##   0:00:00  Skipping step 26..
+##   0:00:00  Skipping step 27..
+##   0:00:00  Skipping step 28..
+##   0:00:00  Skipping step 29..
+##   0:00:00  Skipping step 30..
+##   0:00:00  Skipping step 31..
+##   0:00:00  Skipping step 32..
+##   0:00:00  Skipping step 33..
+##   0:00:00  Skipping step 34..
+##   0:00:00  Skipping step 35..
+##   0:00:00  Skipping step 36..
+##   0:00:00  Skipping step 37..
+##   0:00:00  Skipping step 38..
+##   0:00:00  Skipping step 39..
+##   0:00:00  Skipping step 40..
+##   0:00:00  Skipping step 41..
+##   0:00:00  Skipping step 42..
+##   0:00:00  Skipping step 43..
+##   0:00:00  Skipping step 44..
+##   0:00:00  Skipping step 45..
+##   0:00:00  Skipping step 46..
+##   0:00:00  Skipping step 47..
+##   0:00:00  Skipping step 48..
+##   0:00:00  Skipping step 49..
+##   0:00:00  Skipping step 50..
+##   0:00:00  Skipping step 51..
+##   0:00:00  Skipping step 52..
+##   0:00:00  Skipping step 53..
+##   0:00:00  Skipping step 54..
+##   0:00:00  Skipping step 55..
+##   0:00:00  Skipping step 56..
+##   0:00:00  Skipping step 57..
+##   0:00:00  Skipping step 58..
+##   0:00:00  Skipping step 59..
+##   0:00:00  Skipping step 60..
+##   0:00:00  Skipping step 61..
+##   0:00:00  Skipping step 62..
+##   0:00:00  Skipping step 63..
+##   0:00:00  Skipping step 64..
+##   0:00:00  Skipping step 65..
+##   0:00:00  Skipping step 66..
+##   0:00:00  Skipping step 67..
+##   0:00:00  Skipping step 68..
+##   0:00:00  Skipping step 69..
+##   0:00:00  Skipping step 70..
+##   0:00:00  Skipping step 71..
+##   0:00:00  Skipping step 72..
+##   0:00:00  Skipping step 73..
+##   0:00:00  Skipping step 74..
+##   0:00:00  Skipping step 75..
+##   0:00:00  Skipping step 76..
+##   0:00:00  Skipping step 77..
+##   0:00:00  Skipping step 78..
+##   0:00:00  Skipping step 79..
+##   0:00:00  Skipping step 80..
+##   0:00:00  Skipping step 81..
+##   0:00:00  Skipping step 82..
+##   0:00:00  Skipping step 83..
+##   0:00:00  Skipping step 84..
+##   0:00:00  Skipping step 85..
+##   0:00:00  Skipping step 86..
+##   0:00:00  Skipping step 87..
+##   0:00:00  Skipping step 88..
+##   0:00:00  Skipping step 89..
+##   0:00:00  Skipping step 90..
+##   0:00:00  Skipping step 91..
+##   0:00:00  Skipping step 92..
+##   0:00:00  Skipping step 93..
+##   0:00:00  Skipping step 94..
+##   0:00:00  Skipping step 95..
+##   0:00:00  Skipping step 96..
+##   0:00:00  Skipping step 97..
+##   0:00:00  Skipping step 98..
+##   0:00:00  Skipping step 99..
+##   0:00:00  Skipping step 100..
+##   0:00:00  Skipping step 101..
+##   0:00:00  Skipping step 102..
+##   0:00:00  Skipping step 103..
+##   0:00:00  Skipping step 104..
+##   0:00:00  Skipping step 105..
+##   0:00:00  Skipping step 106..
+##   0:00:00  Skipping step 107..
+##   0:00:00  Skipping step 108..
+##   0:00:00  Skipping step 109..
+##   0:00:00  Skipping step 110..
+##   0:00:00  Skipping step 111..
+##   0:00:00  Skipping step 112..
+##   0:00:00  Skipping step 113..
+##   0:00:00  Skipping step 114..
+##   0:00:00  Skipping step 115..
+##   0:00:00  Skipping step 116..
+##   0:00:00  Skipping step 117..
+##   0:00:00  Skipping step 118..
+##   0:00:00  Skipping step 119..
+##   0:00:00  Skipping step 120..
+##   0:00:00  Skipping step 121..
+##   0:00:00  Skipping step 122..
+##   0:00:00  Skipping step 123..
+##   0:00:00  Skipping step 124..
+##   0:00:00  Skipping step 125..
+##   0:00:00  Skipping step 126..
+##   0:00:00  Skipping step 127..
+##   0:00:00  Skipping step 128..
+##   0:00:00  Skipping step 129..
+##   0:00:00  Skipping step 130..
+##   0:00:00  Skipping step 131..
+##   0:00:00  Skipping step 132..
+##   0:00:00  Skipping step 133..
+##   0:00:00  Skipping step 134..
+##   0:00:00  Skipping step 135..
+##   0:00:00  Skipping step 136..
+##   0:00:00  Skipping step 137..
+##   0:00:00  Skipping step 138..
+##   0:00:00  Skipping step 139..
+##   0:00:00  Skipping step 140..
+##   0:00:00  Skipping step 141..
+##   0:00:00  Skipping step 142..
+##   0:00:00  Skipping step 143..
+##   0:00:00  Skipping step 144..
+##   0:00:00  Skipping step 145..
+##   0:00:00  Skipping step 146..
+##   0:00:00  Skipping step 147..
+##   0:00:00  Skipping step 148..
+##   0:00:00  Skipping step 149..
+##   0:00:00  Skipping step 150..
+##   0:00:00  Skipping step 151..
+##   0:00:00  Skipping step 152..
+##   0:00:00  Skipping step 153..
+##   0:00:00  Skipping step 154..
+##   0:00:00  Skipping step 155..
+##   0:00:00  Skipping step 156..
+##   0:00:00  Skipping step 157..
+##   0:00:00  Skipping step 158..
+##   0:00:00  Skipping step 159..
+##   0:00:00  Skipping step 160..
+##   0:00:00  Skipping step 161..
+##   0:00:00  Skipping step 162..
+##   0:00:00  Skipping step 163..
+##   0:00:00  Skipping step 164..
+##   0:00:00  Skipping step 165..
+##   0:00:00  Skipping step 166..
+##   0:00:00  Skipping step 167..
+##   0:00:00  Skipping step 168..
+##   0:00:00  Skipping step 169..
+##   0:00:00  Skipping step 170..
+##   0:00:00  Skipping step 171..
+##   0:00:00  Skipping step 172..
+##   0:00:00  Skipping step 173..
+##   0:00:00  Skipping step 174..
+##   0:00:00  Skipping step 175..
+##   0:00:00  Skipping step 176..
+##   0:00:00  Skipping step 177..
+##   0:00:00  Skipping step 178..
+##   0:00:00  Skipping step 179..
+##   0:00:00  Skipping step 180..
+##   0:00:00  Skipping step 181..
+##   0:00:00  Skipping step 182..
+##   0:00:00  Skipping step 183..
+##   0:00:00  Skipping step 184..
+##   0:00:00  Skipping step 185..
+##   0:00:00  Skipping step 186..
+##   0:00:00  Skipping step 187..
+##   0:00:00  Skipping step 188..
+##   0:00:00  Skipping step 189..
+##   0:00:00  Skipping step 190..
+##   0:00:00  Skipping step 191..
+##   0:00:00  Skipping step 192..
+##   0:00:00  Skipping step 193..
+##   0:00:00  Skipping step 194..
+##   0:00:00  Skipping step 195..
+##   0:00:00  Skipping step 196..
+##   0:00:00  Skipping step 197..
+##   0:00:00  Skipping step 198..
+##   0:00:00  Skipping step 199..
+##   0:00:00  Skipping step 200..
+##   0:00:00  Skipping step 201..
+##   0:00:00  Skipping step 202..
+##   0:00:00  Skipping step 203..
+##   0:00:00  Skipping step 204..
+##   0:00:00  Skipping step 205..
+##   0:00:00  Skipping step 206..
+##   0:00:00  Skipping step 207..
+##   0:00:00  Skipping step 208..
+##   0:00:00  Skipping step 209..
+##   0:00:00  Skipping step 210..
+##   0:00:00  Skipping step 211..
+##   0:00:00  Skipping step 212..
+##   0:00:00  Skipping step 213..
+##   0:00:00  Skipping step 214..
+##   0:00:00  Skipping step 215..
+##   0:00:00  Skipping step 216..
+##   0:00:00  Skipping step 217..
+##   0:00:00  Skipping step 218..
+##   0:00:00  Skipping step 219..
+##   0:00:00  Skipping step 220..
+##   0:00:00  Skipping step 221..
+##   0:00:00  Skipping step 222..
+##   0:00:00  Skipping step 223..
+##   0:00:00  Skipping step 224..
+##   0:00:00  Skipping step 225..
+##   0:00:00  Skipping step 226..
+##   0:00:00  Skipping step 227..
+##   0:00:00  Skipping step 228..
+##   0:00:00  Skipping step 229..
+##   0:00:00  Skipping step 230..
+##   0:00:00  Skipping step 231..
+##   0:00:00  Skipping step 232..
+##   0:00:00  Skipping step 233..
+##   0:00:00  Skipping step 234..
+##   0:00:00  Skipping step 235..
+##   0:00:00  Skipping step 236..
+##   0:00:00  Skipping step 237..
+##   0:00:00  Skipping step 238..
+##   0:00:00  Skipping step 239..
+##   0:00:00  Skipping step 240..
+##   0:00:00  Skipping step 241..
+##   0:00:00  Skipping step 242..
+##   0:00:00  Skipping step 243..
+##   0:00:00  Skipping step 244..
+##   0:00:00  Skipping step 245..
+##   0:00:00  Skipping step 246..
+##   0:00:00  Skipping step 247..
+##   0:00:00  Skipping step 248..
+##   0:00:00  Skipping step 249..
+##   0:00:00  Skipping step 250..
+##   0:00:00  Skipping step 251..
+##   0:00:00  Skipping step 252..
+##   0:00:00  Skipping step 253..
+##   0:00:00  Skipping step 254..
+##   0:00:00  Skipping step 255..
+##   0:00:00  Skipping step 256..
+##   0:00:00  Skipping step 257..
+##   0:00:00  Skipping step 258..
+##   0:00:00  Skipping step 259..
+##   0:00:00  Skipping step 260..
+##   0:00:00  Skipping step 261..
+##   0:00:00  Skipping step 262..
+##   0:00:00  Skipping step 263..
+##   0:00:00  Skipping step 264..
+##   0:00:00  Skipping step 265..
+##   0:00:00  Skipping step 266..
+##   0:00:00  Skipping step 267..
+##   0:00:00  Skipping step 268..
+##   0:00:00  Skipping step 269..
+##   0:00:00  Skipping step 270..
+##   0:00:00  Skipping step 271..
+##   0:00:00  Skipping step 272..
+##   0:00:00  Skipping step 273..
+##   0:00:00  Skipping step 274..
+##   0:00:00  Skipping step 275..
+##   0:00:00  Skipping step 276..
+##   0:00:00  Skipping step 277..
+##   0:00:00  Skipping step 278..
+##   0:00:00  Skipping step 279..
+##   0:00:00  Skipping step 280..
+##   0:00:00  Skipping step 281..
+##   0:00:00  Skipping step 282..
+##   0:00:00  Skipping step 283..
+##   0:00:00  Skipping step 284..
+##   0:00:00  Skipping step 285..
+##   0:00:00  Skipping step 286..
+##   0:00:00  Skipping step 287..
+##   0:00:00  Skipping step 288..
+##   0:00:00  Skipping step 289..
+##   0:00:00  Skipping step 290..
+##   0:00:00  Skipping step 291..
+##   0:00:00  Skipping step 292..
+##   0:00:00  Skipping step 293..
+##   0:00:00  Skipping step 294..
+##   0:00:00  Skipping step 295..
+##   0:00:00  Skipping step 296..
+##   0:00:00  Skipping step 297..
+##   0:00:00  Skipping step 298..
+##   0:00:00  Skipping step 299..
+##   0:00:00  Skipping step 300..
+##   0:00:00  Skipping step 301..
+##   0:00:00  Skipping step 302..
+##   0:00:00  Skipping step 303..
+##   0:00:00  Skipping step 304..
+##   0:00:00  Skipping step 305..
+##   0:00:00  Skipping step 306..
+##   0:00:00  Skipping step 307..
+##   0:00:00  Skipping step 308..
+##   0:00:00  Skipping step 309..
+##   0:00:00  Skipping step 310..
+##   0:00:00  Skipping step 311..
+##   0:00:00  Skipping step 312..
+##   0:00:00  Skipping step 313..
+##   0:00:00  Skipping step 314..
+##   0:00:00  Skipping step 315..
+##   0:00:00  Skipping step 316..
+##   0:00:00  Skipping step 317..
+##   0:00:00  Skipping step 318..
+##   0:00:00  Skipping step 319..
+##   0:00:00  Skipping step 320..
+##   0:00:00  Skipping step 321..
+##   0:00:00  Skipping step 322..
+##   0:00:00  Skipping step 323..
+##   0:00:00  Skipping step 324..
+##   0:00:00  Skipping step 325..
+##   0:00:00  Skipping step 326..
+##   0:00:00  Skipping step 327..
+##   0:00:00  Skipping step 328..
+##   0:00:00  Skipping step 329..
+##   0:00:00  Skipping step 330..
+##   0:00:00  Skipping step 331..
+##   0:00:00  Skipping step 332..
+##   0:00:00  Skipping step 333..
+##   0:00:00  Skipping step 334..
+##   0:00:00  Skipping step 335..
+##   0:00:00  Skipping step 336..
+##   0:00:00  Skipping step 337..
+##   0:00:00  Skipping step 338..
+##   0:00:00  Skipping step 339..
+##   0:00:00  Skipping step 340..
+##   0:00:00  Skipping step 341..
+##   0:00:00  Skipping step 342..
+##   0:00:00  Skipping step 343..
+##   0:00:00  Skipping step 344..
+##   0:00:00  Skipping step 345..
+##   0:00:00  Skipping step 346..
+##   0:00:00  Skipping step 347..
+##   0:00:00  Skipping step 348..
+##   0:00:00  Skipping step 349..
+##   0:00:00  Skipping step 350..
+##   0:00:00  Skipping step 351..
+##   0:00:00  Skipping step 352..
+##   0:00:00  Skipping step 353..
+##   0:00:00  Skipping step 354..
+##   0:00:00  Skipping step 355..
+##   0:00:00  Skipping step 356..
+##   0:00:00  Skipping step 357..
+##   0:00:00  Skipping step 358..
+##   0:00:00  Skipping step 359..
+##   0:00:00  Skipping step 360..
+##   0:00:00  Skipping step 361..
+##   0:00:00  Skipping step 362..
+##   0:00:00  Skipping step 363..
+##   0:00:00  Skipping step 364..
+##   0:00:00  Skipping step 365..
+##   0:00:00  Skipping step 366..
+##   0:00:00  Skipping step 367..
+##   0:00:00  Skipping step 368..
+##   0:00:00  Skipping step 369..
+##   0:00:00  Skipping step 370..
+##   0:00:00  Skipping step 371..
+##   0:00:00  Skipping step 372..
+##   0:00:00  Skipping step 373..
+##   0:00:00  Skipping step 374..
+##   0:00:00  Skipping step 375..
+##   0:00:00  Skipping step 376..
+##   0:00:00  Skipping step 377..
+##   0:00:00  Skipping step 378..
+##   0:00:00  Skipping step 379..
+##   0:00:00  Skipping step 380..
+##   0:00:00  Skipping step 381..
+##   0:00:00  Skipping step 382..
+##   0:00:00  Skipping step 383..
+##   0:00:00  Skipping step 384..
+##   0:00:00  Skipping step 385..
+##   0:00:00  Skipping step 386..
+##   0:00:00  Skipping step 387..
+##   0:00:00  Skipping step 388..
+##   0:00:00  Skipping step 389..
+##   0:00:00  Skipping step 390..
+##   0:00:00  Skipping step 391..
+##   0:00:00  Skipping step 392..
+##   0:00:00  Skipping step 393..
+##   0:00:00  Skipping step 394..
+##   0:00:00  Skipping step 395..
+##   0:00:00  Skipping step 396..
+##   0:00:00  Skipping step 397..
+##   0:00:00  Skipping step 398..
+##   0:00:00  Skipping step 399..
+##   0:00:00  Skipping step 400..
+##   0:00:00  Skipping step 401..
+##   0:00:00  Skipping step 402..
+##   0:00:00  Skipping step 403..
+##   0:00:00  Skipping step 404..
+##   0:00:00  Skipping step 405..
+##   0:00:00  Skipping step 406..
+##   0:00:00  Skipping step 407..
+##   0:00:00  Skipping step 408..
+##   0:00:00  Skipping step 409..
+##   0:00:00  Skipping step 410..
+##   0:00:00  Skipping step 411..
+##   0:00:00  Skipping step 412..
+##   0:00:00  Skipping step 413..
+##   0:00:00  Skipping step 414..
+##   0:00:00  Skipping step 415..
+##   0:00:00  Skipping step 416..
+##   0:00:00  Skipping step 417..
+##   0:00:00  Skipping step 418..
+##   0:00:00  Skipping step 419..
+##   0:00:00  Skipping step 420..
+##   0:00:00  Skipping step 421..
+##   0:00:00  Skipping step 422..
+##   0:00:00  Skipping step 423..
+##   0:00:00  Skipping step 424..
+##   0:00:00  Skipping step 425..
+##   0:00:00  Skipping step 426..
+##   0:00:00  Skipping step 427..
+##   0:00:00  Skipping step 428..
+##   0:00:00  Skipping step 429..
+##   0:00:00  Skipping step 430..
+##   0:00:00  Skipping step 431..
+##   0:00:00  Skipping step 432..
+##   0:00:00  Skipping step 433..
+##   0:00:00  Skipping step 434..
+##   0:00:00  Skipping step 435..
+##   0:00:00  Skipping step 436..
+##   0:00:00  Skipping step 437..
+##   0:00:00  Skipping step 438..
+##   0:00:00  Skipping step 439..
+##   0:00:00  Skipping step 440..
+##   0:00:00  Skipping step 441..
+##   0:00:00  Skipping step 442..
+##   0:00:00  Skipping step 443..
+##   0:00:00  Skipping step 444..
+##   0:00:00  Skipping step 445..
+##   0:00:00  Skipping step 446..
+##   0:00:00  Skipping step 447..
+##   0:00:00  Skipping step 448..
+##   0:00:00  Skipping step 449..
+##   0:00:00  Skipping step 450..
+##   0:00:00  Skipping step 451..
+##   0:00:00  Skipping step 452..
+##   0:00:00  Skipping step 453..
+##   0:00:00  Skipping step 454..
+##   0:00:00  Skipping step 455..
+##   0:00:00  Skipping step 456..
+##   0:00:00  Skipping step 457..
+##   0:00:00  Skipping step 458..
+##   0:00:00  Skipping step 459..
+##   0:00:00  Skipping step 460..
+##   0:00:00  Skipping step 461..
+##   0:00:00  Skipping step 462..
+##   0:00:00  Skipping step 463..
+##   0:00:00  Skipping step 464..
+##   0:00:00  Skipping step 465..
+##   0:00:00  Skipping step 466..
+##   0:00:00  Skipping step 467..
+##   0:00:00  Skipping step 468..
+##   0:00:00  Skipping step 469..
+##   0:00:00  Skipping step 470..
+##   0:00:00  Skipping step 471..
+##   0:00:00  Skipping step 472..
+##   0:00:00  Skipping step 473..
+##   0:00:00  Skipping step 474..
+##   0:00:00  Skipping step 475..
+##   0:00:00  Skipping step 476..
+##   0:00:00  Skipping step 477..
+##   0:00:00  Skipping step 478..
+##   0:00:00  Skipping step 479..
+##   0:00:00  Skipping step 480..
+##   0:00:00  Skipping step 481..
+##   0:00:00  Skipping step 482..
+##   0:00:00  Skipping step 483..
+##   0:00:00  Skipping step 484..
+##   0:00:00  Skipping step 485..
+##   0:00:00  Skipping step 486..
+##   0:00:00  Skipping step 487..
+##   0:00:00  Skipping step 488..
+##   0:00:00  Skipping step 489..
+##   0:00:00  Skipping step 490..
+##   0:00:00  Skipping step 491..
+##   0:00:00  Skipping step 492..
+##   0:00:00  Skipping step 493..
+##   0:00:00  Skipping step 494..
+##   0:00:00  Skipping step 495..
+##   0:00:00  Skipping step 496..
+##   0:00:00  Skipping step 497..
+##   0:00:00  Skipping step 498..
+##   0:00:00  Skipping step 499..
+##   0:00:00  Skipping step 500..
+##   0:00:00  Skipping step 501..
+##   0:00:00  Skipping step 502..
+##   0:00:00  Skipping step 503..
+##   0:00:00  Skipping step 504..
+##   0:00:00  Skipping step 505..
+##   0:00:00  Skipping step 506..
+##   0:00:00  Skipping step 507..
+##   0:00:00  Skipping step 508..
+##   0:00:00  Skipping step 509..
+##   0:00:00  Skipping step 510..
+##   0:00:00  Skipping step 511..
+##   0:00:00  Skipping step 512..
+##   0:00:00  Skipping step 513..
+##   0:00:00  Skipping step 514..
+##   0:00:00  Skipping step 515..
+##   0:00:00  Skipping step 516..
+##   0:00:00  Skipping step 517..
+##   0:00:00  Skipping step 518..
+##   0:00:00  Skipping step 519..
+##   0:00:00  Skipping step 520..
+##   0:00:00  Skipping step 521..
+##   0:00:00  Skipping step 522..
+##   0:00:00  Skipping step 523..
+##   0:00:00  Skipping step 524..
+##   0:00:00  Skipping step 525..
+##   0:00:00  Skipping step 526..
+##   0:00:00  Skipping step 527..
+##   0:00:00  Skipping step 528..
+##   0:00:00  Skipping step 529..
+##   0:00:00  Skipping step 530..
+##   0:00:00  Skipping step 531..
+##   0:00:00  Skipping step 532..
+##   0:00:00  Skipping step 533..
+##   0:00:00  Skipping step 534..
+##   0:00:00  Skipping step 535..
+##   0:00:00  Skipping step 536..
+##   0:00:00  Skipping step 537..
+##   0:00:00  Skipping step 538..
+##   0:00:00  Skipping step 539..
+##   0:00:00  Skipping step 540..
+##   0:00:00  Skipping step 541..
+##   0:00:00  Skipping step 542..
+##   0:00:00  Skipping step 543..
+##   0:00:00  Skipping step 544..
+##   0:00:00  Skipping step 545..
+##   0:00:00  Skipping step 546..
+##   0:00:00  Skipping step 547..
+##   0:00:00  Skipping step 548..
+##   0:00:00  Skipping step 549..
+##   0:00:00  Skipping step 550..
+##   0:00:00  Skipping step 551..
+##   0:00:00  Skipping step 552..
+##   0:00:00  Skipping step 553..
+##   0:00:00  Skipping step 554..
+##   0:00:00  Skipping step 555..
+##   0:00:00  Skipping step 556..
+##   0:00:00  Skipping step 557..
+##   0:00:00  Skipping step 558..
+##   0:00:00  Skipping step 559..
+##   0:00:00  Skipping step 560..
+##   0:00:00  Skipping step 561..
+##   0:00:00  Skipping step 562..
+##   0:00:00  Skipping step 563..
+##   0:00:00  Skipping step 564..
+##   0:00:00  Skipping step 565..
+##   0:00:00  Skipping step 566..
+##   0:00:00  Skipping step 567..
+##   0:00:00  Skipping step 568..
+##   0:00:00  Skipping step 569..
+##   0:00:00  Skipping step 570..
+##   0:00:00  Skipping step 571..
+##   0:00:00  Skipping step 572..
+##   0:00:00  Skipping step 573..
+##   0:00:00  Skipping step 574..
+##   0:00:00  Skipping step 575..
+##   0:00:00  Skipping step 576..
+##   0:00:00  Skipping step 577..
+##   0:00:00  Skipping step 578..
+##   0:00:00  Skipping step 579..
+##   0:00:00  Skipping step 580..
+##   0:00:00  Skipping step 581..
+##   0:00:00  Skipping step 582..
+##   0:00:00  Skipping step 583..
+##   0:00:00  Skipping step 584..
+##   0:00:00  Skipping step 585..
+##   0:00:00  Skipping step 586..
+##   0:00:00  Skipping step 587..
+##   0:00:00  Skipping step 588..
+##   0:00:00  Skipping step 589..
+##   0:00:00  Skipping step 590..
+##   0:00:00  Skipping step 591..
+##   0:00:00  Skipping step 592..
+##   0:00:00  Skipping step 593..
+##   0:00:00  Skipping step 594..
+##   0:00:00  Skipping step 595..
+##   0:00:00  Skipping step 596..
+##   0:00:00  Skipping step 597..
+##   0:00:00  Skipping step 598..
+##   0:00:00  Skipping step 599..
+##   0:00:00  Skipping step 600..
+##   0:00:00  Skipping step 601..
+##   0:00:00  Skipping step 602..
+##   0:00:00  Skipping step 603..
+##   0:00:00  Skipping step 604..
+##   0:00:00  Skipping step 605..
+##   0:00:00  Skipping step 606..
+##   0:00:00  Skipping step 607..
+##   0:00:00  Skipping step 608..
+##   0:00:00  Skipping step 609..
+##   0:00:00  Skipping step 610..
+##   0:00:00  Skipping step 611..
+##   0:00:00  Skipping step 612..
+##   0:00:00  Skipping step 613..
+##   0:00:00  Skipping step 614..
+##   0:00:00  Skipping step 615..
+##   0:00:00  Skipping step 616..
+##   0:00:00  Skipping step 617..
+##   0:00:00  Skipping step 618..
+##   0:00:00  Skipping step 619..
+##   0:00:00  Skipping step 620..
+##   0:00:00  Skipping step 621..
+##   0:00:00  Skipping step 622..
+##   0:00:00  Skipping step 623..
+##   0:00:00  Skipping step 624..
+##   0:00:00  Skipping step 625..
+##   0:00:00  Skipping step 626..
+##   0:00:00  Skipping step 627..
+##   0:00:00  Skipping step 628..
+##   0:00:00  Skipping step 629..
+##   0:00:00  Checking cover reachability in step 630..
+##   0:00:00  Checking cover reachability in step 631..
+##   0:00:00  Checking cover reachability in step 632..
+##   0:00:00  Checking cover reachability in step 633..
+##   0:00:00  Checking cover reachability in step 634..
+##   0:00:00  Checking cover reachability in step 635..
+##   0:00:01  Checking cover reachability in step 636..
+##   0:00:01  Checking cover reachability in step 637..
+##   0:00:01  Checking cover reachability in step 638..
+##   0:00:01  Checking cover reachability in step 639..
+##   0:00:01  Checking cover reachability in step 640..
+##   0:00:01  Checking cover reachability in step 641..
+##   0:00:02  Checking cover reachability in step 642..
+##   0:00:02  Checking cover reachability in step 643..
+##   0:00:02  Checking cover reachability in step 644..
+##   0:00:02  Checking cover reachability in step 645..
+##   0:00:02  Checking cover reachability in step 646..
+##   0:00:02  Checking cover reachability in step 647..
+##   0:00:03  Checking cover reachability in step 648..
+##   0:00:03  Checking cover reachability in step 649..
+##   0:00:03  Checking cover reachability in step 650..
+##   0:00:03  Checking cover reachability in step 651..
+##   0:00:03  Checking cover reachability in step 652..
+##   0:00:03  Checking cover reachability in step 653..
+##   0:00:04  Reached cover statement in step 653 at spi_words: deep/spi_words.v:109.7-109.54 ($deep/spi_words.v:109$cover$298)
+##   0:00:04  Writing trace to VCD file: build/spi_burst0.vcd
+##   0:00:04  Checking cover reachability in step 653..
+##   0:00:05  Reached cover statement in step 653 at spi_words: deep/spi_words.v:111.7-111.58 ($deep/spi_words.v:111$cover$310)
+##   0:00:05  Writing trace to VCD file: build/spi_burst1.vcd
+##   0:00:05  Checking cover reachability in step 653..
+##   0:00:06  Checking cover reachability in step 654..
+##   0:00:06  Checking cover reachability in step 655..
+##   0:00:06  Reached cover statement in step 655 at spi_words: deep/spi_words.v:110.7-110.86 ($deep/spi_words.v:110$cover$303)
+##   0:00:06  Writing trace to VCD file: build/spi_burst2.vcd
+##   0:00:07  Checking cover reachability in step 655..
+##   0:00:07  Reached cover statement in step 655 at spi_words: deep/spi_words.v:108.7-108.82 ($deep/spi_words.v:108$cover$291)
+##   0:00:07  Writing trace to VCD file: build/spi_burst3.vcd
+##   0:00:08  Status: PASSED
