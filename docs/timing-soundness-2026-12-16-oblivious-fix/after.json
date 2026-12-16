@@ -1,0 +1,1239 @@
+[
+ {
+  "prog": "autobaud",
+  "cfg": "PULL_THRESH 8",
+  "writes": false,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": [
+   "`jmp x--, half` (line 77): a jump on data",
+   "`jmp x--, dly` (line 81): a jump on data"
+  ]
+ },
+ {
+  "prog": "bert_rx",
+  "cfg": "CRC_IN",
+  "writes": false,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": [
+   "`skip !xneg` (line 45): a skip on data",
+   "`skip !xneg` (line 47): a skip on data"
+  ]
+ },
+ {
+  "prog": "can_rx",
+  "cfg": "PULL_THRESH 4, PUSH_THRESH 14, CRC_IN",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   44,
+   59,
+   62,
+   63,
+   74,
+   86,
+   103,
+   106,
+   110,
+   123,
+   125
+  ],
+  "oblivious": [
+   "`jmp pin, idle_ok` (line 44): a jump on data",
+   "`jmp y--, idle   [22]` (line 47): a jump on data",
+   "`jmp pin, p0_1   [1]` (line 59): a jump on data",
+   "`jmp !x, pe0` (line 62): a jump on data",
+   "`jmp x--, p0_s   [22]` (line 63): a jump on data",
+   "`jmp !y, crc_end` (line 69): a jump on data",
+   "`skip x<y` (line 74): a skip on data",
+   "`jmp pin, p0_1` (line 86): a jump on data",
+   "`jmp pin, error` (line 103): a jump on data",
+   "`jmp !x, pe1` (line 106): a jump on data",
+   "`jmp x--, p1_s   [22]` (line 107): a jump on data",
+   "`jmp pin, p1_1` (line 110): a jump on data",
+   "`skip pin` (line 123): a skip on data",
+   "`jmp !y, ack     [7]` (line 125): a jump on data"
+  ]
+ },
+ {
+  "prog": "can_rx_line",
+  "cfg": "autopush at 16, CRC_IN",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   31,
+   38,
+   44,
+   53,
+   55,
+   58
+  ],
+  "oblivious": [
+   "`jmp pin, idle` (line 31): a jump on data",
+   "`jmp x--, head` (line 33): a jump on data",
+   "`jmp pin, error` (line 38): a jump on data",
+   "`jmp x--, dlc` (line 40): a jump on data",
+   "`skip x<y` (line 44): a skip on data",
+   "`jmp pin, error` (line 53): a jump on data",
+   "`jmp x--, body` (line 55): a jump on data",
+   "`jmp !x, good` (line 58): a jump on data"
+  ]
+ },
+ {
+  "prog": "can_tx",
+  "cfg": "autopull at 16",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   32,
+   33,
+   39,
+   40,
+   44,
+   49,
+   56
+  ],
+  "oblivious": [
+   "`wait 0 pin 0 timeout` (line 32): a wait on pin 0, which line 36 writes with data (the pad reads it back)",
+   "`wait 1 pin 0` (line 33): a wait on pin 0, which line 36 writes with data (the pad reads it back)",
+   "`jmp pin, recessive` (line 39): a jump on data",
+   "`jmp !y, next` (line 40): a jump on data",
+   "`jmp x--, listen` (line 44): a jump on data",
+   "`jmp x--, bit    [2]` (line 49): a jump on data",
+   "`jmp x--, listen [4]` (line 56): a jump on data"
+  ]
+ },
+ {
+  "prog": "conductor",
+  "cfg": "defaults",
+  "writes": false,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": [
+   "`jmp y--, step` (line 18): a jump on data"
+  ]
+ },
+ {
+  "prog": "dac",
+  "cfg": "autopull at 16",
+  "writes": true,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": []
+ },
+ {
+  "prog": "dali",
+  "cfg": "defaults",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   50,
+   53,
+   57,
+   63
+  ],
+  "oblivious": [
+   "`wait 0 pin 0 timeout` (line 50): a wait on pin 0, which line 42 writes with data (the pad reads it back)",
+   "`wait any edge 0 timeout` (line 53): a wait on pin 0, which line 42 writes with data (the pad reads it back)",
+   "`jmp pin, report` (line 57): a jump on data",
+   "`jmp !x, quiet` (line 63): a jump on data"
+  ]
+ },
+ {
+  "prog": "dht22",
+  "cfg": "autopush at 8, Y = 48",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   33,
+   35
+  ],
+  "oblivious": [
+   "`jmp x--, start_low [31]` (line 23): a jump on data",
+   "`skip x>=y` (line 33): a skip on data",
+   "`skip x<y` (line 35): a skip on data"
+  ]
+ },
+ {
+  "prog": "dmx_bridge_rx",
+  "cfg": "defaults",
+  "writes": false,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": [
+   "`skip !xneg` (line 32): a skip on data",
+   "`jmp pin, stop_ok` (line 62): a jump on data",
+   "`skip x>=y` (line 66): a skip on data",
+   "`jmp x--, slot` (line 69): a jump on data",
+   "`skip x<y` (line 73): a skip on data",
+   "`jmp x--, fill` (line 78): a jump on data",
+   "`skip !xneg` (line 90): a skip on data"
+  ]
+ },
+ {
+  "prog": "dmx_rx",
+  "cfg": "defaults",
+  "writes": false,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": [
+   "`jmp pin, stop_ok` (line 37): a jump on data",
+   "`jmp !x, keep` (line 40): a jump on data",
+   "`jmp x--, skip_slot` (line 41): a jump on data"
+  ]
+ },
+ {
+  "prog": "drums",
+  "cfg": "CRC_IN",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   20,
+   24,
+   27,
+   30,
+   33,
+   113,
+   116,
+   122,
+   160,
+   168,
+   170,
+   179,
+   228,
+   235,
+   237,
+   246
+  ],
+  "oblivious": [
+   "`jmp !x, go` (line 20): a jump on data",
+   "`jmp y--, inner [31]` (line 23): a jump on data",
+   "`jmp x--, gap` (line 24): a jump on data",
+   "`jmp !y, top` (line 27): a jump on data",
+   "`jmp y--, n1` (line 28): a jump on data",
+   "`jmp !y, gk` (line 30): a jump on data",
+   "`jmp y--, n2` (line 31): a jump on data",
+   "`jmp !y, gs` (line 33): a jump on data",
+   "`jmp x--, k1` (line 113): a jump on data",
+   "`jmp x--, k2` (line 116): a jump on data",
+   "`skip x>=y` (line 122): a skip on data",
+   "`jmp x--, sw` (line 160): a jump on data",
+   "`jmp x--, sr` (line 168): a jump on data",
+   "`skip !xneg` (line 170): a skip on data",
+   "`skip !xneg` (line 179): a skip on data",
+   "`jmp x--, hw` (line 228): a jump on data",
+   "`jmp x--, hr` (line 235): a jump on data",
+   "`skip !xneg` (line 237): a skip on data",
+   "`skip !xneg` (line 246): a skip on data"
+  ]
+ },
+ {
+  "prog": "dshot",
+  "cfg": "defaults",
+  "writes": true,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": []
+ },
+ {
+  "prog": "edge_stamp",
+  "cfg": "autopush at 16",
+  "writes": false,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": []
+ },
+ {
+  "prog": "edge_stamp_any_min",
+  "cfg": "autopush at 16",
+  "writes": false,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": []
+ },
+ {
+  "prog": "edge_stamp_min",
+  "cfg": "autopush at 16",
+  "writes": false,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": []
+ },
+ {
+  "prog": "edges",
+  "cfg": "autopull at 16",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   15
+  ],
+  "oblivious": [
+   "`jmp x--, wait` (line 15): a jump on data"
+  ]
+ },
+ {
+  "prog": "eth_rx",
+  "cfg": "autopush at 16",
+  "writes": false,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": [
+   "`jmp pin, data           [1]` (line 27): a jump on data",
+   "`jmp pin, hunt1          [1]` (line 31): a jump on data"
+  ]
+ },
+ {
+  "prog": "eth_rx_fcs",
+  "cfg": "autopush at 16, CRC_IN",
+  "writes": false,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": [
+   "`jmp pin, data           [1]` (line 21): a jump on data",
+   "`jmp pin, hunt1          [1]` (line 25): a jump on data",
+   "`jmp x--, data` (line 30): a jump on data",
+   "`jmp x!=y, bad` (line 38): a jump on data",
+   "`jmp !x, report` (line 43): a jump on data"
+  ]
+ },
+ {
+  "prog": "eth_rx_line",
+  "cfg": "autopush at 16, CRC_IN",
+  "writes": false,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": [
+   "`jmp pin, hunt` (line 21): a jump on data",
+   "`jmp pin, hunt` (line 24): a jump on data",
+   "`jmp pin, frame_end` (line 29): a jump on data",
+   "`jmp x!=y, fcs_bad` (line 34): a jump on data",
+   "`jmp !x, fcs_ok` (line 39): a jump on data"
+  ]
+ },
+ {
+  "prog": "eth_trigger",
+  "cfg": "CRC_IN",
+  "writes": false,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": [
+   "`jmp pin, data           [1]` (line 28): a jump on data",
+   "`jmp pin, hunt1          [1]` (line 32): a jump on data",
+   "`jmp x--, data` (line 37): a jump on data",
+   "`skip x==y` (line 44): a skip on data",
+   "`jmp x--, gap            [14]` (line 48): a jump on data"
+  ]
+ },
+ {
+  "prog": "eth_tx",
+  "cfg": "autopull at 16",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   27
+  ],
+  "oblivious": [
+   "`jmp y--, bit            side 1` (line 27): a jump on data",
+   "`jmp y--, idle           side 0` (line 32): a jump on data"
+  ]
+ },
+ {
+  "prog": "eth_tx_fcs",
+  "cfg": "autopull at 16, CRC_OUT, CRC_FCS",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   41
+  ],
+  "oblivious": [
+   "`jmp y--, more           side 1` (line 41): a jump on data",
+   "`jmp y--, fcs            side 1` (line 49): a jump on data",
+   "`jmp y--, idle           side 0` (line 58): a jump on data"
+  ]
+ },
+ {
+  "prog": "hdlc_rx",
+  "cfg": "autopush at 16",
+  "writes": false,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": [
+   "`jmp pin, one` (line 28): a jump on data"
+  ]
+ },
+ {
+  "prog": "hdlc_tx",
+  "cfg": "CRC_OUT",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   52
+  ],
+  "oblivious": [
+   "`skip xodd           side 0` (line 52): a skip on data"
+  ]
+ },
+ {
+  "prog": "i2c_master",
+  "cfg": "defaults",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   21,
+   25,
+   32,
+   37,
+   39,
+   45
+  ],
+  "oblivious": [
+   "`jmp x--, start_cond  side 0` (line 21): a jump on data",
+   "`wait 1 pin 1 timeout side 0 [3]` (line 25): a wait on pin 0, which line 31 writes with data (the pad reads it back)",
+   "`wait 1 pin 1 timeout side 0 [1]` (line 32): a wait on pin 0, which line 31 writes with data (the pad reads it back)",
+   "`jmp !x, next         side 1` (line 37): a jump on data",
+   "`wait 1 pin 1 timeout side 0 [3]` (line 39): a wait on pin 0, which line 31 writes with data (the pad reads it back)",
+   "`jmp !x, byte         side 1` (line 45): a jump on data"
+  ]
+ },
+ {
+  "prog": "i2c_stream",
+  "cfg": "autopull at 15, PUSH_THRESH 5, pins: IN_BASE 4 OUT_BASE 4 OUT_COUNT 2 DIFF 0",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   42
+  ],
+  "oblivious": [
+   "`wait 1 pin 1 timeout [1]` (line 42): a wait on pin 5, which line 45 writes with data (the pad reads it back)"
+  ]
+ },
+ {
+  "prog": "i2s",
+  "cfg": "autopull at 16",
+  "writes": true,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": []
+ },
+ {
+  "prog": "irda_rx",
+  "cfg": "defaults",
+  "writes": false,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": []
+ },
+ {
+  "prog": "irda_tx",
+  "cfg": "Y = 0",
+  "writes": true,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": []
+ },
+ {
+  "prog": "irda_tx_min",
+  "cfg": "PULL_THRESH 9",
+  "writes": true,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": []
+ },
+ {
+  "prog": "jtag",
+  "cfg": "autopull at 16, autopush at 16",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   40
+  ],
+  "oblivious": [
+   "`jmp x--, cycle      side 0` (line 40): a jump on data"
+  ]
+ },
+ {
+  "prog": "lin",
+  "cfg": "defaults",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   43,
+   44,
+   47,
+   49,
+   54,
+   57,
+   62,
+   67,
+   79
+  ],
+  "oblivious": [
+   "`wait 0 pin 0` (line 43): a wait on pin 0, which line 75 writes with data (the pad reads it back)",
+   "`wait 1 pin 0 timeout` (line 44): a wait on pin 0, which line 75 writes with data (the pad reads it back)",
+   "`wait 1 pin 0` (line 47): a wait on pin 0, which line 75 writes with data (the pad reads it back)",
+   "`wait 0 pin 0` (line 49): a wait on pin 0, which line 75 writes with data (the pad reads it back)",
+   "`jmp x--, sync_bit [14]` (line 53): a jump on data",
+   "`jmp pin, pid` (line 54): a jump on data",
+   "`wait 0 pin 0` (line 57): a wait on pin 0, which line 75 writes with data (the pad reads it back)",
+   "`jmp x--, pid_bit [14]` (line 61): a jump on data",
+   "`jmp pin, header` (line 62): a jump on data",
+   "`jmp x!=y, idle` (line 67): a jump on data",
+   "`jmp x--, tx_bit` (line 76): a jump on data",
+   "`jmp !x, send` (line 79): a jump on data"
+  ]
+ },
+ {
+  "prog": "mdio",
+  "cfg": "autopull at 16",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   41
+  ],
+  "oblivious": [
+   "`jmp x--, preamble   side 1 [1]` (line 39): a jump on data",
+   "`skip x<y            side 0` (line 41): a skip on data",
+   "`jmp x--, write_bit  side 1 [1]` (line 46): a jump on data",
+   "`jmp x--, header_bit side 1 [1]` (line 53): a jump on data",
+   "`jmp x--, read_bit   side 0 [1]` (line 61): a jump on data"
+  ]
+ },
+ {
+  "prog": "nec_ir",
+  "cfg": "autopush at 16",
+  "writes": false,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": [
+   "`jmp pin, idle` (line 24): a jump on data",
+   "`jmp pin, quiet` (line 29): a jump on data",
+   "`jmp pin, one` (line 41): a jump on data"
+  ]
+ },
+ {
+  "prog": "onewire",
+  "cfg": "defaults",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   27
+  ],
+  "oblivious": [
+   "`jmp !x, byte` (line 27): a jump on data"
+  ]
+ },
+ {
+  "prog": "pdm_mic",
+  "cfg": "autopush at 16",
+  "writes": true,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": []
+ },
+ {
+  "prog": "prbs_tx",
+  "cfg": "CRC_IN",
+  "writes": true,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": []
+ },
+ {
+  "prog": "ps2_host",
+  "cfg": "defaults",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   28,
+   29,
+   33,
+   34,
+   37,
+   50,
+   52,
+   54,
+   56
+  ],
+  "oblivious": [
+   "`wait 0 pin 1` (line 28): a wait on pin 0, which line 51 writes with data (the pad reads it back)",
+   "`jmp pin, send` (line 29): a jump on data",
+   "`wait 1 pin 1 timeout` (line 33): a wait on pin 0, which line 51 writes with data (the pad reads it back)",
+   "`wait 0 pin 1 timeout` (line 34): a wait on pin 0, which line 51 writes with data (the pad reads it back)",
+   "`wait 1 pin 1 timeout` (line 37): a wait on pin 0, which line 51 writes with data (the pad reads it back)",
+   "`wait 0 pin 1 timeout` (line 50): a wait on pin 0, which line 51 writes with data (the pad reads it back)",
+   "`wait 1 pin 1 timeout` (line 52): a wait on pin 0, which line 51 writes with data (the pad reads it back)",
+   "`wait 0 pin 1 timeout` (line 54): a wait on pin 0, which line 51 writes with data (the pad reads it back)",
+   "`wait 1 pin 1 timeout` (line 56): a wait on pin 0, which line 51 writes with data (the pad reads it back)"
+  ]
+ },
+ {
+  "prog": "pulse_bits",
+  "cfg": "autopush at 16",
+  "writes": false,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": []
+ },
+ {
+  "prog": "pulse_bits",
+  "cfg": "autopush at 8",
+  "writes": false,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": []
+ },
+ {
+  "prog": "qspi_read",
+  "cfg": "autopull at 16, autopush at 16",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   29,
+   35,
+   38
+  ],
+  "oblivious": [
+   "`jmp x--, single     side 1` (line 29): a jump on data",
+   "`jmp x--, dummy      side 0` (line 35): a jump on data",
+   "`jmp y--, quad       side 0` (line 38): a jump on data"
+  ]
+ },
+ {
+  "prog": "quadrature",
+  "cfg": "defaults",
+  "writes": false,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": [
+   "`jmp !y, a_low` (line 17): a jump on data",
+   "`jmp pin, s11` (line 19): a jump on data",
+   "`jmp pin, s01` (line 23): a jump on data",
+   "`wake pin` (line 29): a wake on data",
+   "`jmp pin, s10_b` (line 31): a jump on data",
+   "`wake pin` (line 34): a wake on data",
+   "`jmp pin, s00_b` (line 36): a jump on data",
+   "`wake !pin` (line 44): a wake on data",
+   "`jmp pin, s11_a` (line 46): a jump on data",
+   "`wake !pin` (line 52): a wake on data",
+   "`jmp pin, s01_a` (line 54): a jump on data"
+  ]
+ },
+ {
+  "prog": "record",
+  "cfg": "autopush at 16",
+  "writes": false,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": []
+ },
+ {
+  "prog": "reflex",
+  "cfg": "defaults",
+  "writes": true,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": []
+ },
+ {
+  "prog": "replay",
+  "cfg": "defaults",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   22
+  ],
+  "oblivious": [
+   "`jmp x--, count` (line 22): a jump on data"
+  ]
+ },
+ {
+  "prog": "replay_ir",
+  "cfg": "defaults",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   23,
+   32
+  ],
+  "oblivious": [
+   "`jmp x--, space          side 0` (line 23): a jump on data",
+   "`jmp x--, burst          side 0` (line 32): a jump on data"
+  ]
+ },
+ {
+  "prog": "sbus_rx",
+  "cfg": "CRC_IN",
+  "writes": false,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": [
+   "`jmp x--, bits       [8]` (line 32): a jump on data"
+  ]
+ },
+ {
+  "prog": "sd_cmd",
+  "cfg": "CRC_OUT",
+  "writes": true,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": []
+ },
+ {
+  "prog": "sent_rx",
+  "cfg": "autopush at 16",
+  "writes": false,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": []
+ },
+ {
+  "prog": "smbus_pec",
+  "cfg": "CRC_IN",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   26,
+   33,
+   40,
+   44,
+   48,
+   50,
+   56
+  ],
+  "oblivious": [
+   "`jmp x--, fresh       side 0` (line 26): a jump on data",
+   "`wait 1 pin 1 timeout side 0 [3]` (line 33): a wait on pin 0, which line 39 writes with data (the pad reads it back)",
+   "`wait 1 pin 1 timeout side 0 [1]` (line 40): a wait on pin 0, which line 39 writes with data (the pad reads it back)",
+   "`wait 1 pin 1 timeout side 0 [1]` (line 44): a wait on pin 0, which line 39 writes with data (the pad reads it back)",
+   "`jmp !x, next         side 1` (line 48): a jump on data",
+   "`wait 1 pin 1 timeout side 0 [3]` (line 50): a wait on pin 0, which line 39 writes with data (the pad reads it back)",
+   "`jmp !x, byte         side 1` (line 56): a jump on data"
+  ]
+ },
+ {
+  "prog": "spi_device",
+  "cfg": "PUSH_THRESH 8",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   27,
+   34,
+   35,
+   43,
+   44
+  ],
+  "oblivious": [
+   "`wait 0 pin 2` (line 27): a wait on pin 0, which line 31 writes with data (the pad reads it back)",
+   "`wake pin` (line 33): a wake on data",
+   "`wait 1 pin 1` (line 34): a wait on pin 0, which line 31 writes with data (the pad reads it back)",
+   "`jmp pin, deselected` (line 35): a jump on data",
+   "`wake pin` (line 42): a wake on data",
+   "`wait 0 pin 1` (line 43): a wait on pin 0, which line 31 writes with data (the pad reads it back)",
+   "`jmp pin, deselected` (line 44): a jump on data"
+  ]
+ },
+ {
+  "prog": "spi_fast",
+  "cfg": "autopull at 16",
+  "writes": true,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": []
+ },
+ {
+  "prog": "spi_master",
+  "cfg": "autopull at 8, autopush at 8",
+  "writes": true,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": []
+ },
+ {
+  "prog": "swd",
+  "cfg": "autopull at 16, autopush at 16",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   33,
+   37,
+   44
+  ],
+  "oblivious": [
+   "`jmp !y, write       side 0` (line 33): a jump on data",
+   "`jmp x--, read_bit   side 0 [1]` (line 37): a jump on data",
+   "`jmp x--, write_bit  side 1 [1]` (line 44): a jump on data"
+  ]
+ },
+ {
+  "prog": "synth",
+  "cfg": "defaults",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   20,
+   27,
+   28,
+   33,
+   34
+  ],
+  "oblivious": [
+   "`jmp !x, next        side 0` (line 20): a jump on data",
+   "`jmp x--, lo         side 0` (line 27): a jump on data",
+   "`jmp y--, lo_rep     side 0` (line 28): a jump on data",
+   "`jmp x--, hi         side 1` (line 33): a jump on data",
+   "`jmp y--, hi_rep     side 1` (line 34): a jump on data"
+  ]
+ },
+ {
+  "prog": "tone",
+  "cfg": "defaults",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   23,
+   27,
+   30
+  ],
+  "oblivious": [
+   "`jmp y--, gap        side 0 [15]` (line 22): a jump on data",
+   "`jmp !x, next        side 0` (line 23): a jump on data",
+   "`jmp y--, low        side 0` (line 27): a jump on data",
+   "`jmp y--, high       side 1` (line 30): a jump on data"
+  ]
+ },
+ {
+  "prog": "uart_rx",
+  "cfg": "defaults",
+  "writes": false,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": [
+   "`jmp pin, good` (line 14): a jump on data"
+  ]
+ },
+ {
+  "prog": "uart_tx",
+  "cfg": "X = 7",
+  "writes": true,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": []
+ },
+ {
+  "prog": "uart_tx_min",
+  "cfg": "PULL_THRESH 8",
+  "writes": true,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": []
+ },
+ {
+  "prog": "usb_fs_rx",
+  "cfg": "autopush at 8, CRC_IN",
+  "writes": false,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": [
+   "`jmp !x, pid_a` (line 24): a jump on data",
+   "`jmp x--, pid_b` (line 31): a jump on data",
+   "`jmp x--, pid_a1` (line 41): a jump on data",
+   "`jmp pin, eop` (line 46): a jump on data",
+   "`jmp pin, eop` (line 50): a jump on data",
+   "`jmp x!=y, bad` (line 55): a jump on data"
+  ]
+ },
+ {
+  "prog": "usb_ls_dev",
+  "cfg": "autopull at 16, CRC_IN, CRC_OUT",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   45,
+   47,
+   48,
+   50,
+   51,
+   54,
+   55,
+   60,
+   62,
+   65,
+   76,
+   146,
+   147,
+   153,
+   196,
+   197,
+   208,
+   209,
+   216,
+   230,
+   231,
+   246,
+   247,
+   285,
+   299,
+   351,
+   359,
+   428
+  ],
+  "oblivious": [
+   "`mput mac.bias, x` (line 40): an `mput` whose value sets the MAC's busy time is data",
+   "`wake pin` (line 44): a wake on data",
+   "`wait 1 pin 0` (line 45): a wait on pin 0, which line 277 writes with data (the pad reads it back)",
+   "`wake pin` (line 46): a wake on data",
+   "`wait 0 pin 0` (line 47): a wait on pin 0, which line 277 writes with data (the pad reads it back)",
+   "`jmp pin, se0` (line 48): a jump on data",
+   "`wake pin` (line 49): a wake on data",
+   "`wait 1 pin 0` (line 50): a wait on pin 0, which line 277 writes with data (the pad reads it back)",
+   "`jmp pin, se0` (line 51): a jump on data",
+   "`wait any edge 1` (line 54): a wait on pin 0, which line 277 writes with data (the pad reads it back)",
+   "`jmp pin, se0` (line 55): a jump on data",
+   "`jmp x--, pid4` (line 57): a jump on data",
+   "`mov pc, x` (line 60): `mov pc` from data",
+   "`wait 1 gpio 6 timeout` (line 62): a wait on pin 6, which line 277 writes with data (the pad reads it back)",
+   "`wait 1 gpio 6` (line 65): a wait on pin 6, which line 277 writes with data (the pad reads it back)",
+   "`wait 1 gpio 6 timeout` (line 76): a wait on pin 6, which line 277 writes with data (the pad reads it back)",
+   "`jmp x--, tdly [7]` (line 79): a jump on data",
+   "`wait any edge 1` (line 146): a wait on pin 0, which line 277 writes with data (the pad reads it back)",
+   "`jmp pin, tk_bad` (line 147): a jump on data",
+   "`jmp x--, tk_pid` (line 149): a jump on data",
+   "`wait any edge 1` (line 153): a wait on pin 0, which line 277 writes with data (the pad reads it back)",
+   "`jmp pin, tk_eop` (line 154): a jump on data",
+   "`jmp x!=y, tk_bad` (line 159): a jump on data",
+   "`wait any edge 1` (line 196): a wait on pin 0, which line 277 writes with data (the pad reads it back)",
+   "`jmp pin, d_bad` (line 197): a jump on data",
+   "`jmp x--, dp_pid` (line 199): a jump on data",
+   "`wait any edge 1` (line 208): a wait on pin 0, which line 277 writes with data (the pad reads it back)",
+   "`jmp pin, d_eop` (line 209): a jump on data",
+   "`jmp x--, d_rxb` (line 211): a jump on data",
+   "`jmp x!=y, d_bad` (line 216): a jump on data",
+   "`wait any edge 1` (line 230): a wait on pin 0, which line 277 writes with data (the pad reads it back)",
+   "`jmp pin, a_eop` (line 231): a jump on data",
+   "`mput mac.bias, x` (line 241): an `mput` whose value sets the MAC's busy time is data",
+   "`wait any edge 1` (line 246): a wait on pin 0, which line 277 writes with data (the pad reads it back)",
+   "`jmp pin, d_bad` (line 247): a jump on data",
+   "`jmp x--, h_one` (line 274): a jump on data",
+   "`jmp y--, h_pad` (line 278): a jump on data",
+   "`jmp !y, h_zlp` (line 285): a jump on data",
+   "`jmp y--, h_go [2]` (line 286): a jump on data",
+   "`out pc, 1` (line 299): `out pc` jumps on data",
+   "`jmp x--, d_one` (line 347): a jump on data",
+   "`jmp y--, d_pad` (line 351): a jump on data",
+   "`out pc, 1` (line 359): `out pc` jumps on data",
+   "`jmp x--, c_one` (line 419): a jump on data",
+   "`jmp y--, c_pad` (line 423): a jump on data",
+   "`out pc, 1` (line 428): `out pc` jumps on data"
+  ]
+ },
+ {
+  "prog": "usb_ls_hid",
+  "cfg": "autopull at 16, CRC_IN, CRC_OUT",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   62,
+   64,
+   65,
+   67,
+   68,
+   71,
+   72,
+   77,
+   79,
+   82,
+   93,
+   167,
+   168,
+   174,
+   212,
+   213,
+   224,
+   225,
+   232,
+   246,
+   247,
+   262,
+   263,
+   301,
+   315,
+   367,
+   375,
+   444,
+   471
+  ],
+  "oblivious": [
+   "`mput mac.bias, x` (line 57): an `mput` whose value sets the MAC's busy time is data",
+   "`wake pin` (line 61): a wake on data",
+   "`wait 1 pin 0` (line 62): a wait on pin 0, which line 293 writes with data (the pad reads it back)",
+   "`wake pin` (line 63): a wake on data",
+   "`wait 0 pin 0` (line 64): a wait on pin 0, which line 293 writes with data (the pad reads it back)",
+   "`jmp pin, se0` (line 65): a jump on data",
+   "`wake pin` (line 66): a wake on data",
+   "`wait 1 pin 0` (line 67): a wait on pin 0, which line 293 writes with data (the pad reads it back)",
+   "`jmp pin, se0` (line 68): a jump on data",
+   "`wait any edge 1` (line 71): a wait on pin 0, which line 293 writes with data (the pad reads it back)",
+   "`jmp pin, se0` (line 72): a jump on data",
+   "`jmp x--, pid4` (line 74): a jump on data",
+   "`mov pc, x` (line 77): `mov pc` from data",
+   "`wait 1 gpio 6 timeout` (line 79): a wait on pin 6, which line 293 writes with data (the pad reads it back)",
+   "`wait 1 gpio 6` (line 82): a wait on pin 6, which line 293 writes with data (the pad reads it back)",
+   "`wait 1 gpio 6 timeout` (line 93): a wait on pin 6, which line 293 writes with data (the pad reads it back)",
+   "`jmp x--, tdly [7]` (line 96): a jump on data",
+   "`wait any edge 1` (line 167): a wait on pin 0, which line 293 writes with data (the pad reads it back)",
+   "`jmp pin, tk_bad` (line 168): a jump on data",
+   "`jmp x--, tk_pid` (line 170): a jump on data",
+   "`wait any edge 1` (line 174): a wait on pin 0, which line 293 writes with data (the pad reads it back)",
+   "`jmp pin, tk_eop` (line 175): a jump on data",
+   "`jmp x!=y, tk_e1` (line 180): a jump on data",
+   "`wait any edge 1` (line 212): a wait on pin 0, which line 293 writes with data (the pad reads it back)",
+   "`jmp pin, d_bad` (line 213): a jump on data",
+   "`jmp x--, dp_pid` (line 215): a jump on data",
+   "`wait any edge 1` (line 224): a wait on pin 0, which line 293 writes with data (the pad reads it back)",
+   "`jmp pin, d_eop` (line 225): a jump on data",
+   "`jmp x--, d_rxb` (line 227): a jump on data",
+   "`jmp x!=y, d_bad` (line 232): a jump on data",
+   "`wait any edge 1` (line 246): a wait on pin 0, which line 293 writes with data (the pad reads it back)",
+   "`jmp pin, a_eop` (line 247): a jump on data",
+   "`mput mac.bias, x` (line 257): an `mput` whose value sets the MAC's busy time is data",
+   "`wait any edge 1` (line 262): a wait on pin 0, which line 293 writes with data (the pad reads it back)",
+   "`jmp pin, d_bad` (line 263): a jump on data",
+   "`jmp x--, h_one` (line 290): a jump on data",
+   "`jmp y--, h_pad` (line 294): a jump on data",
+   "`jmp !y, h_zlp` (line 301): a jump on data",
+   "`jmp y--, h_go [2]` (line 302): a jump on data",
+   "`out pc, 1` (line 315): `out pc` jumps on data",
+   "`jmp x--, d_one` (line 363): a jump on data",
+   "`jmp y--, d_pad` (line 367): a jump on data",
+   "`out pc, 1` (line 375): `out pc` jumps on data",
+   "`jmp x--, c_one` (line 435): a jump on data",
+   "`jmp y--, c_pad` (line 439): a jump on data",
+   "`out pc, 1` (line 444): `out pc` jumps on data",
+   "`jmp x!=y, e1_no` (line 471): a jump on data"
+  ]
+ },
+ {
+  "prog": "usb_ls_rx",
+  "cfg": "autopush at 16",
+  "writes": false,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": []
+ },
+ {
+  "prog": "usb_ls_tx",
+  "cfg": "autopull at 16",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   17
+  ],
+  "oblivious": [
+   "`jmp x!=y, drive` (line 17): a jump on data"
+  ]
+ },
+ {
+  "prog": "vga_car",
+  "cfg": "PULL_THRESH 11",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   56,
+   72,
+   81,
+   92,
+   133,
+   160
+  ],
+  "oblivious": [
+   "`jmp !x, cw1       [2]` (line 34): a jump on data",
+   "`jmp !x, cw2       [1]` (line 40): a jump on data",
+   "`jmp x--, iw1      [2]` (line 45): a jump on data",
+   "`jmp !x, cw2       [1]` (line 51): a jump on data",
+   "`jmp !x, cw2       [2]` (line 56): a jump on data",
+   "`jmp !x, cw3         [4]` (line 67): a jump on data",
+   "`jmp x--, iw2      [2]` (line 72): a jump on data",
+   "`jmp !x, cw3       [2]` (line 81): a jump on data",
+   "`ljmp !x, cw4` (line 87): a jump on data",
+   "`jmp x--, iw3      [2]` (line 92): a jump on data",
+   "`ljmp !x, cw4` (line 98): a jump on data",
+   "`jmp !x, cw4       [2]` (line 107): a jump on data",
+   "`jmp x--, iw4      [2]` (line 114): a jump on data",
+   "`mput mac.cfg, x` (line 124): an `mput` whose value sets the MAC's busy time is data",
+   "`mput mac.bias, x` (line 129): an `mput` whose value sets the MAC's busy time is data",
+   "`jmp x--, skipl` (line 133): a jump on data",
+   "`mput mac.bias, x` (line 151): an `mput` whose value sets the MAC's busy time is data",
+   "`mput mac.bias, x` (line 154): an `mput` whose value sets the MAC's busy time is data",
+   "`mput mac.bias, x` (line 158): an `mput` whose value sets the MAC's busy time is data",
+   "`jmp !x, frame` (line 160): a jump on data",
+   "`jmp x--, dly        [15]` (line 164): a jump on data"
+  ]
+ },
+ {
+  "prog": "vga_pixels",
+  "cfg": "PULL_THRESH 15",
+  "writes": true,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": []
+ },
+ {
+  "prog": "vga_plasma",
+  "cfg": "defaults",
+  "writes": true,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": []
+ },
+ {
+  "prog": "vga_scene",
+  "cfg": "autopull at 16",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   59,
+   61,
+   64,
+   68,
+   74,
+   83,
+   98,
+   102,
+   141,
+   150,
+   157,
+   163,
+   169
+  ],
+  "oblivious": [
+   "`jmp !x, notg` (line 59): a jump on data",
+   "`ljmp !x, ground_0` (line 61): a jump on data",
+   "`jmp !x, se` (line 64): a jump on data",
+   "`jmp !x, sky` (line 68): a jump on data",
+   "`jmp x--, drop` (line 74): a jump on data",
+   "`jmp x--, skyl` (line 83): a jump on data",
+   "`jmp x--, base       [15]` (line 95): a jump on data",
+   "`jmp x--, left       [3]` (line 98): a jump on data",
+   "`jmp x--, right      [3]` (line 102): a jump on data",
+   "`jmp !x, low_0` (line 141): a jump on data",
+   "`jmp !x, gline_0       [5]` (line 150): a jump on data",
+   "`jmp x--, gl_0         [3]` (line 157): a jump on data",
+   "`jmp x--, gr_0         [3]` (line 163): a jump on data",
+   "`jmp x--, gr2_0        [3]` (line 169): a jump on data"
+  ]
+ },
+ {
+  "prog": "vga_sync",
+  "cfg": "autopull at 16, X = 14, Y = 136, CRC = 478",
+  "writes": true,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": []
+ },
+ {
+  "prog": "wiegand",
+  "cfg": "autopush at 15",
+  "writes": false,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": [
+   "`wake !pin` (line 35): a wake on data",
+   "`wake !pin` (line 43): a wake on data"
+  ]
+ },
+ {
+  "prog": "ws2812",
+  "cfg": "autopull at 8",
+  "writes": true,
+  "flagged": false,
+  "complete": true,
+  "flags": [],
+  "oblivious": []
+ },
+ {
+  "prog": "ws2812_bridge",
+  "cfg": "autopull at 8",
+  "writes": true,
+  "flagged": true,
+  "complete": true,
+  "flags": [
+   29
+  ],
+  "oblivious": [
+   "`jmp !x, even        side 0` (line 15): a jump on data",
+   "`jmp !x, zero        side 1 [2]` (line 29): a jump on data"
+  ]
+ }
+]

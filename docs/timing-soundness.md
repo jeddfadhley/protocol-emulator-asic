@@ -253,6 +253,8 @@ closing that hole in both dropped the count from 18 to 17. A hole the two
 checks share can still change it. The tool is still needed for programs
 outside the shipped set and for the per-tick table.
 
+On 16 Dec 2026 a review found that both checks read an `in` instruction's source from the wrong bits. The fix changed no shipped verdict ([dated note](timing-soundness-2026-12-16-oblivious-fix.md)).
+
 ## The tool and Theorem P
 
 Theorem P ([verification.md](verification.md), section 2) assumes that every
