@@ -50,11 +50,22 @@ VIBRATO = (5.5, 17.5, 160)    # melody notes: Hz, depth in cents, start delay in
 
 # ----- one voice: notes -> edges -----
 
+# Master volume for the tonal parts (chord, bass, melody, counter), 0 to 1.
+# 1 leaves the envelope as written. Below 1 each pulse is narrowed so its
+# fundamental drops by that factor: duty d becomes asin(VOLUME * sin(pi d)) / pi.
+# The drums are fixed programs on engine 2 and do not change.
+VOLUME = 1.0
+
+
 def duty_at(kind, t_ms):
     attack, d0, tau, d1 = ENVELOPES[kind]
     if t_ms < attack:
-        return 0.10 + (d0 - 0.10) * t_ms / attack
-    return d1 + (d0 - d1) * math.exp(-(t_ms - attack) / tau)
+        d = 0.10 + (d0 - 0.10) * t_ms / attack
+    else:
+        d = d1 + (d0 - d1) * math.exp(-(t_ms - attack) / tau)
+    if VOLUME >= 1:
+        return d
+    return math.asin(max(VOLUME, 0.0) * math.sin(math.pi * d)) / math.pi
 
 
 def voice_edges(notes, kind):
