@@ -18,7 +18,7 @@ To avoid picking easy protocols, the test covered every decoder for raw signals 
 In the blind test called [Round 5](../stranger/ROUND5-RESULTS.md), each agent received a protocol, the manual and programming tools, with no example programs or decoder code. A [public random draw](../stranger/ROUND5-PREREG.md#seed) set the test messages after the agents submitted their programs. Each program had to run unchanged on the simulated chip design, meet the timing limits and send a message the decoder could read.
 
 ![One blind test, left to right: a fresh AI agent with the manual and programming tools writes a transmitter program. The program runs on the Python model, 68 of 68 decoded in Round 5, on the RTL, 66 of 68 in Round 5, and on an FPGA board, 36 of 37 in Round 8. sigrok's decoder must recover the message. Notes below: 65 of 68 pass every judge in Round 5. In Round 8 packet RAM and DMA carried send(); over USB the same 37 gave 19 in Round 6, 21 in Round 7c and 27 in Round 7d](figures/wu-blind-flow-r5.svg)
-*Round 5’s programs ran on a Python simulation of the chip and on the chip design. Transmitters from earlier rounds also ran on an FPGA board. A sigrok decoder then checked the signal from every run.*
+*Round 5’s programs ran on a Python simulation of the chip and on the chip design. A sigrok decoder then checked the signal from every run.*
 
 Each result below sits beside the prediction I published before the test.
 
@@ -39,11 +39,11 @@ The [Maple Bus transmitter](../stranger/maple_bus-r5/handin.py) needed a checksu
 
 In simulation, programs for [64 real-world protocols](protocol-coverage.md) passed their tests on the chip design, some with help from the host. The project’s own programs cover 27 of them, and blind agents’ programs added the rest. A Basys 3 FPGA board ran all nine against real devices, and the [lab log](lab-2026-12-14.md) records failures alongside reruns.
 
-![Nine tiles, one per protocol in the brief, each with its peer device, a one-line result and one square per 14 December run of record. UART, XIAO RP2040 and CP2102: transmit passed at all 3 rates; receive passed at the 2 lower rates and FAILed at 1.56 MBd; runs: harness fault, harness fault, harness fault, pass (two host-link timeouts and one board unplugged from USB). SPI, Pico: controller FAIL, then passed on rerun 2; harness fault, FAIL, pass, pass. I²C, SGTL5000 and RP2040: both devices answered (10 Dec). USB, a Mac: typed into a Mac (10 Dec). Ethernet, XIAO: lwIP answered 10 of 10 pings (10 Dec). JTAG, ESP32: passed once scans were split; pass, FAIL, FAIL, FAIL, pass. SWD, RP2040: port IDs and a boot ROM word, first run; pass. PS/2, PIC24 bridge: FAIL (typo, LED errors), passed on rerun 2; harness fault, FAIL, pass. CAN, Teensy FlexCAN and TI C2000: transmit FAIL, then passed; receive passed from a Teensy and from a C2000; FAIL, FAIL, FAIL, pass, FAIL, FAIL, pass, pass, pass.](figures/wu-nine-real.svg)
+![Nine tiles, one per protocol in the brief, each with its peer device, a one-line result and one square per 14 December run of record. UART: transmit passed at all 3 rates; receive passed at the 2 lower rates and FAILed at 1.56 MBd. SPI: controller FAIL, then passed on rerun 2. I²C, USB and Ethernet: the devices answered on 10 Dec. JTAG: passed once scans were split. SWD: passed on the first run. PS/2: FAIL, then passed on rerun 2. CAN: transmit FAIL, then passed; receive passed.](figures/wu-nine-real.svg)
 *Each square is one counted run on 14 December. The I²C audio chip returned its ID and the values written to it.*
 
 ![A dark text-editor window holding the word Chronium in ASCII art, a drawing of a chip labelled CHRONIUM v5, IHP 130 nm, 0x5045, and two lines: Typed by Chronium, acting as a USB keyboard. Low speed USB, bit by bit, at 50 MHz. Hello, Mac!](media/board/usb-keyboard-mac-textedit.png) ![The bench: the Basys 3 FPGA board on a desk, wired through a breadboard to a USB-C plug with bare wires that goes into the Mac behind it](media/board/usb-keyboard-mac-poster.jpg)
-*Chronium [typed this into a Mac](media/board/usb-keyboard-mac.mp4) as a USB keyboard. The board drives the USB data wires at low speed, 1.5 Mbit/s.*
+*Chronium [typed this into a Mac](media/board/usb-keyboard-mac.mp4) as a USB keyboard.*
 
 The board also replayed transmitters from earlier blind tests. When the host fed them one word at a time, some ran out of data mid-message. In Round 7c, 21 of 37 decoded. In [Round 8](../stranger/ROUND6B-RESULTS.md), recorded as Round 6B, the chip’s own memory fed the data, and 36 of 37 decoded.
 
@@ -53,7 +53,7 @@ The board also replayed transmitters from earlier blind tests. When the host fed
 
 A mathematical proof [shows for the chip design](verification.md#2-the-timing-guarantee-step-by-step) that data cannot move a pin change in such programs. Separate proofs cover **all 17** programs, including the UART transmitter and SPI controller. The [timing table](timing-table.md) shows why the tool flags each of the others.
 
-**Three protocols at once.** On the board, one engine sent UART while another sent SPI. The third switched 20 times between I²C and WS2812, a protocol for LEDs. A separate board measured every UART byte and SPI clock period. Neither stream [shifted by one cycle of the chip’s clock](../test/board/2026-12-14-lab/swap3/verdict.json).
+**Three protocols at once.** On the board, one engine sent UART while another sent SPI. The third switched 20 times between I²C and WS2812, a protocol for LEDs. A separate board measured every UART byte and SPI clock period. Every interval [stayed within 10 ns of its mean](../test/board/2026-12-14-lab/swap3/verdict.json), the finest step the checker can see.
 
 <a id="4-how-it-was-built-and-verified"></a>
 
@@ -64,11 +64,11 @@ A mathematical proof [shows for the chip design](verification.md#2-the-timing-gu
 
 The AI agents that built Chronium wrote a Python simulation of the chip and compared it with the chip design on every clock cycle. They simulated signal delays in the [layout](v5-layout-notes.md#lock-layout-sign-off), which passed the Tiny Tapeout precheck. The project’s own timing checks pass at [50 MHz](signoff-extra.md).
 
-| Claim | Check | Record |
-|---|---|---|
-| Blind programs work | Decode the signals and check timing on the simulated design | [Procedure](../stranger/ROUND5-PREREG.md#procedure), [programming time](../stranger/ROUND5-EFFORT.md) |
-| Programs keep time | Prove the timing rule separately for each program | [First run](ni-all-results.md), [follow-up plan](../formal/niall2/PRENOTE.md), [follow-up results](ni-all2-results.md) |
-| Swapping programs preserves timing | Time every UART byte and SPI clock period on a separate board | [Amended plan](../test/board/declarations/2026-12-14-swap3.md), [measurements](../test/board/2026-12-14-lab/swap3/README.md) |
+| Claim | Record |
+|---|---|
+| Blind programs work | [Procedure](../stranger/ROUND5-PREREG.md#procedure), [programming time](../stranger/ROUND5-EFFORT.md) |
+| Programs keep time | [First run](ni-all-results.md), [follow-up plan](../formal/niall2/PRENOTE.md), [follow-up results](ni-all2-results.md) |
+| Swapping programs preserves timing | [Amended plan](../test/board/declarations/2026-12-14-swap3.md), [measurements](../test/board/2026-12-14-lab/swap3/README.md) |
 
 <a id="what-is-weak"></a>
 
@@ -76,7 +76,7 @@ The AI agents that built Chronium wrote a Python simulation of the chip and comp
 
 - **No silicon.** Every result comes from simulation or from the design on an FPGA, with FPGA memories in place of the chip’s.
 - **AI independence.** One AI family set the blind tasks, wrote the programs and judged its own work. A different family joined only in later rounds.
-- **Round 5 checks.** Judging ran three days late, and three passes needed a rerun after a fault in the test rig. The checks [rejected 514 of 607](../stranger/ROUND5-CONTROLS-RESULTS.md) deliberately altered copies. Most accepted copies stayed within the task’s limits or changed nothing that was judged. Six were wrong and still passed.
+- **Round 5 checks.** Judging ran three days late, and three passes needed a rerun after a fault in the test rig. The checks [rejected 514 of 607](../stranger/ROUND5-CONTROLS-RESULTS.md) deliberately altered copies. Of the 93 accepted, most stayed within the task’s limits or changed nothing that was judged. Six were wrong and still passed.
 - **Board tests.** CAN and Ethernet ran over logic wires, and USB missed electrical requirements. The host built CAN checksums, USB descriptors and Ethernet frames. Round 8 counts separately and reused programs whose authors could read the decoder code. The counted engine-swap run followed five trial runs and a fix to the checker.
 - **PS/2 remains a FAIL.** The first counted run failed and the passing rerun fixed only one of two faults.
 - **Timing proof.** Each proof covers one program in one configuration. The timing tool that selects those programs has been tested but remains unproved.

@@ -23,7 +23,7 @@ STORY_CONDITION = ("This holds for programs whose branches and waits do not depe
 # The owner's short form (10 Dec): a big line in the pixel font and one plain line under it. The precise claim is STORY_SENTENCE.
 STORY_SHORT = "Clock-correct."
 # Search and social previews show about 160 characters: the claim and its condition, whole.
-LANDING_DESC = ("A verified protocol emulator that keeps time: pins change on the clock ticks the program lists, "
+LANDING_DESC = ("A programmable protocol chip that keeps time: pins change on the clock ticks the program lists, "
                 "for programs whose timing ignores the data.")
 assert len(LANDING_DESC) <= 160, len(LANDING_DESC)
 # Panel round 3 (judges 1 and 5): the line carries the condition; it holds only for programs the tool does not flag.
@@ -33,7 +33,7 @@ STORY_SMALL = "For programs that don't branch or wait on data. A checker tells y
 # plainly what the chip is. Since judge round 7 the problem, the fix, three results and three limits follow it, and STORY_SHORT
 # and STORY_LINE close the block as the short brand line. tools/selfcheck.py checks the order.
 # Owner, 10 Dec (site review): the tagline leans on trust. The page under it says why drift matters and how the timing was checked.
-LANDING_WHAT = "A verified protocol emulator that keeps time."
+LANDING_WHAT = "A programmable protocol chip that keeps time."
 # Review fixes, 11 Dec (five harsh reviews and the live review): the claim was worded six ways and the same count carried
 # different numbers on different pages. From here on the site's own pages (landing, judges, verification, results) use
 # these sentences verbatim. STORY_CLAIM stays as the long form in info.yaml, docs/info.md and the playground.
@@ -557,6 +557,7 @@ _pred, _lo, _hi = _grab("stranger/ROUND5-CONTROLS.md", r"\| \*\*total\*\* \| \*\
 N["round5-controls-predicted"], N["round5-controls-range"] = _pred, f"{_lo} to {_hi}"
 _rej, _run = map(int, N["round5-controls"].split(" of "))
 assert _run - _rej == int(_weak) + int(_tol) + int(_ign), "round5-controls: accepted = weakness + tolerance + ignored"
+N["round5-controls-accepted"] = str(_run - _rej)   # 93 = weakness 6 + tolerance 79 + ignored 8
 # Cross-vendor round (stranger/XVENDOR-RESULTS.md): receivers written by OpenAI GPT agents from the manual.
 _xv = "stranger/XVENDOR-RESULTS.md"
 for _ph in ("a", "b"):
@@ -613,6 +614,10 @@ N["swap3-checks"] = f"{sum(c['ok'] for c in _sv['checks'])} of {len(_sv['checks'
 N["swap3-uart-frames"] = _c(next(c["value"] for c in _sv["checks"] if c["check"] == "UART: frames received"))
 N["swap3-spi-words"] = _c(next(c["value"] for c in _sv["checks"] if c["check"].startswith("SPI: every word")).split(" of ")[1])
 N["swap3-ws-bytes"] = _c(next(c["value"] for c in _sv["checks"] if c["check"].startswith("WS2812: every byte")).split(" of ")[1])
+# Every UART start-to-start interval and every SCK period stayed within one checker sample of its mean.
+_iv = {c["value"] for c in _sv["checks"] if c["check"].startswith(("UART: every start-to-start interval", "SCK: every period")) and c["ok"]}
+assert len(_iv) == 1, "swap3-interval: UART and SCK checks must both pass with one bound"
+N["swap3-interval"], = _iv
 # One clock at the guaranteed clock (the swap's "did not change by one clock (20 ns)").
 N["clock-ns"] = f"{1000 // int(N['run-clock'].split()[0])} ns"
 # CAN receive of chosen frames from a TI C2000 (test/board/2026-12-14-lab/can-chosen-c2000-rerun1; run A FAILed first).
@@ -809,6 +814,7 @@ WRITEUP_NUM_CONTEXT = {
     "round5-controls": r"broken|controls|rejected",
     "round5-controls-predicted": r"predict",
     "round5-controls-weak": r"weakness",
+    "round5-controls-accepted": r"accepted",
     "xvendor-a": r"GPT|OpenAI|other vendor|another vendor|receivers",
     "xvendor-b": r"GPT|OpenAI|other vendor|another vendor|receivers",
     "xvendor-a-predicted": r"predict",
@@ -835,6 +841,7 @@ WRITEUP_NUM_CONTEXT = {
     "spec-violate": r"break|violat",
     "spec-nospec": r"no checkable|no spec|no public",
     "swap3-reloads": r"reload|swap",
+    "swap3-interval": r"interval|mean",
     "can-chosen": r"frames|C2000|CAN",
     "brief-board": r"brief|nine|real devices",
     "board-record-runs": r"runs of record|counted runs",
@@ -1049,6 +1056,7 @@ SOURCES = {
     "round5-controls-predicted": (["stranger/ROUND5-CONTROLS.md"], "rejections predicted before the controls ran (total row)"),
     "round5-controls-range": (["stranger/ROUND5-CONTROLS.md"], "the predicted range of rejections"),
     "round5-controls-weak": (["stranger/ROUND5-CONTROLS-RESULTS.md"], "accepted controls read as real judge weaknesses"),
+    "round5-controls-accepted": (["stranger/ROUND5-CONTROLS-RESULTS.md"], "controls no judge rejected: weakness + tolerance + ignored"),
     "xvendor-a": (["stranger/XVENDOR-RESULTS.md", "run 49412510915", "run 49504565904"], "phase A: 8 receivers written by OpenAI GPT agents passing every judge"),
     "xvendor-b": (["stranger/XVENDOR-RESULTS.md", "run 49504565904"],
                   "phase B: 30 receivers written by OpenAI GPT agents passing every judge, under the reviewer's rulings pushed before the seed"),
@@ -1075,6 +1083,7 @@ SOURCES = {
     "spec-controls": (["docs/spec-judges.md"], "spec-judge negative controls that fail, as they must (rows of its table)"),
     "spec-audit-50": (["docs/spec-audit.md"], "timing parameters within spec at 50 MHz across the audited protocols"),
     "swap3-reloads": (["test/board/declarations/2026-12-14-swap3.md", "test/board/2026-12-14-lab/swap3"], "live reloads of engine 2 while engines 0 and 1 ran, run of record"),
+    "swap3-interval": (["test/board/2026-12-14-lab/swap3/verdict.json"], "bound on every UART start-to-start interval and SCK period around its mean, one checker sample, run of record"),
     "swap3-checks": (["test/board/2026-12-14-lab/swap3/verdict.json"], "checks of the swap3 GO rule that passed in the run of record"),
     "clock-ns": (["docs/signoff-extra.md"], "one clock period at the guaranteed clock run-clock"),
     "can-chosen": (["test/board/2026-12-14-lab/can-chosen-c2000-rerun1/README.md", "test/board/declarations/2026-12-14-can-chosen-c2000.md"],
@@ -1121,7 +1130,7 @@ SCORECARD = [
          basis=f"Files in sw/programs: {N['programs-gl']} full programs and 4 shortened variants. {N['timing-writers']} of them drive pins.",
          link="docs/new-protocols.md#every-program-with-its-size", slots=[]),
     dict(key="brief-board", head="Real devices",
-         say="On an FPGA board, not the chip, Chronium exchanged data with real devices in all nine brief protocols.",
+         say="On an FPGA board, not the chip, Chronium exchanged data with real devices in all nine competition protocols.",
          # Red team, 15 Dec (docs/lab-2026-12-14.md): PS/2 as BRIEF_PS2; JTAG's BYPASS check passed only as a new row with
          # the host tool changed to 8-cycle commands; the Ethernet peer was a XIAO running our eth_pico firmware (lwIP).
          basis=("PS/2's result of record is a FAIL; its pass came on a partly allowed rerun. JTAG passed after a host-tool change. "

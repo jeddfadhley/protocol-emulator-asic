@@ -6,7 +6,7 @@ readout; without it every item still shows its result and links its record, and 
     round5_grid()          the Round 5 grid: 68 decoders, each judge's verdict and host help (sitenums ROUND5_ROWS/DETAIL)
     tests_bars(rows)       the summary's blind tests: passed against the prediction made before each test
     replay_bars(rows)      the write-up's board replays: the same 37 transmitters, by how send() fed the engines
-    block_diagram(cap)     the summary's block diagram
+    block_diagram(cap)     the block diagram (summary and write-up)
     blind_flow(cap)        the summary's blind-test pipeline: agent, program, three runs, sigrok
 
 The bar figures draw the rows of the markdown tables they replace (the markdown stays the source the checks read),
@@ -167,7 +167,7 @@ def replay_bars(rows):
             '<figcaption>Board replays of 37 blind transmitters. Each bar is a separate result; none is added to another.</figcaption></figure>')
 
 
-# The block diagram, for the summary only (owner, 15 Dec: "do it in site", no border; 16 Dec: "a bit too crowded", then
+# The block diagram, for the summary and the write-up (owner, 15 Dec: "do it in site", no border; 16 Dec: "a bit too crowded", then
 # "it should look like a block diagram"). An inline SVG with real text: blocks joined by wires that show how data flows,
 # left to right (host, chip, pins); a second layout runs top to bottom on a phone. The blocks and their links are those of
 # docs/figures/v5-block-diagram.svg and docs/isa.md (Overview, 2.3, 2.6, 3a and 8). One engine slice is drawn, with two

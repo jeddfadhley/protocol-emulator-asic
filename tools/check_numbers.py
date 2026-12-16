@@ -17,7 +17,8 @@ check covers what a phrase list misses:
    stale count fails here until it is a sitenums value.
 4. Basis. A count that only means something with its basis must carry it in the same paragraph, table row or card:
    a board round's counts name their round (Round 6, 7c or 7d); 181 of 181 gate-level passes name both 60 and 66 MHz;
-   a count of engines is sitenums N["engines"].
+   a count of engines is sitenums N["engines"]; a count on the STATED list (accepted controls, the swap's interval
+   bound) equals its sitenums value.
 5. Protocol coverage. docs/protocol-coverage.md equals what tools/protocol_count.py derives from the verdict files.
 """
 import argparse
@@ -42,6 +43,9 @@ ROUND_LABELS = [(("round6", "round6-new", "round6-shipped"), r"Round 6|^\| 6 \|"
                 (("round7c", "round7c-new", "round7c-shipped"), r"7c"),
                 (("round7d", "round7d-new"), r"7d"),
                 (("round8",), r"Round 8")]
+# Stated counts that are not ratios: (key, pattern). Every page that states the phrase must state sitenums N[key].
+STATED = [("round5-controls-accepted", r"\bthe (\d+) accepted\b"),
+          ("swap3-interval", r"within (\d+ ns) of its mean")]
 NUMBER_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
 
 
@@ -106,6 +110,7 @@ def headline_keys():
         keys |= set(re.findall(r"""(?:\bt\(|\bN\[|\brun\()['"]([a-z0-9-]+)['"]""", body))
     for group, _ in ROUND_LABELS:
         keys |= set(group)
+    keys |= {key for key, _ in STATED}
     return keys | {"gl60-count", "gl-timed-66-count", "receive-pass", "receive-drawn", "engines"}
 
 
@@ -168,6 +173,10 @@ def check(bad):
                     bad.append(f"{page}: a board-round count ({', '.join(sorted(vals & set(stated)))}) without its round ({label}): {block[:110]}")
             if gl in stated and not (re.search(r"\b60\b", block) and "66 MHz" in block):
                 bad.append(f"{page}: {gl} gate-level passes without both 60 and 66 MHz: {block[:110]}")
+            for key, pat in STATED:
+                for v in re.findall(pat, block):
+                    if v != str(N[key]):
+                        bad.append(f"{page}: states {v!r} where sitenums {key} is {N[key]!r}: {block[:110]}")
             for word in re.findall(r"\b(\w+)\s+(?:small\s+|programmable\s+|identical\s+)?engines\b", block, flags=re.I):
                 if word.lower() in NUMBER_WORDS and word.lower() != N["engines"]:
                     bad.append(f"{page}: says {word} engines, sitenums engines is {N['engines']}: {block[:110]}")
