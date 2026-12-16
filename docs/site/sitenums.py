@@ -1148,7 +1148,7 @@ SCORECARD = [
          link="docs/lab-2026-12-14.md", slots=["board-all"]),
     dict(key="timing-fixed-of", head="Timing guarantee",
          say=(f"Of {N['timing-writers']} programs that drive pins, {N['timing-fixed']} carry the guarantee, each with its own proof. "
-              "Another proof covers every program that obeys the rule, on one engine."),
+              "One engine-level proof covers every rule-following program."),
          # 16 Dec: Theorem T (formal/oblivious-all/RESULTS-2026-12-16.md) and certify-every-pass (docs/certify-results.md).
          basis=(f"A solver proves the pad rule and {N['ni-proved-total']} programs, {N['ni-all-unknown']} in a declared follow-up. "
                 f"The every-program proof covers one engine; {N['taint-controls']} broken versions fail. "
