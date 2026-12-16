@@ -88,9 +88,11 @@ The assembler prints a [timing table](timing-table.md) for each program. Try cha
 
 Imagine two copies of Chronium running the same program with different data. At the same tick, one copy might keep a pin high while the other pulls it low. Can changing the data move the write itself to another tick?
 
-The assembler’s [timing tool](timing-soundness.md) looks for programs whose writes stay on schedule. It passed 17 of the 48 programs that drive pins. The tool itself is tested but unproved, so the timing guarantee for those 17 rests on a separate RTL proof of each. Each proof covers one configuration, every pair of data streams and runs of any length.
+The assembler’s [timing tool](timing-soundness.md) looks for programs whose writes stay on schedule. It passed 17 of the 48 programs that drive pins. The timing guarantee for those 17 rests on a separate RTL proof of each. Each proof covers every pair of data streams and runs of any length.
 
 The [first run](ni-all-results.md) proved the claim for nine programs and left eight undecided. A [second attempt](ni-all2-results.md) on those eight followed a [plan](../formal/niall2/PRENOTE.md) published before the run. The agents gave the proof software extra facts, which it also had to prove. This time all eight proofs succeeded.
+
+[One more proof](../formal/oblivious-all/RESULTS-2026-12-16.md) covers every program at once. If a program follows the rule behind the toolchain’s check, data cannot move its pin writes. The agents then broke that proof on purpose, and 40 of 40 broken versions failed. The tools also build a proof for each program the timing tool accepts. Across the repository, [67 of 77](certify-results.md) accepted programs are proved and none failed.
 
 The proofs cover UART transmit and, on the second attempt, the SPI controller. In the other competition protocols, the data or the host’s command can change the timing. For example, I²C can stretch a clock pulse, and PS/2 follows the device’s clock. Those programs get [timing tests](../sw/tests/TIMING-ALL72-RESULTS.md) and checks against [published specifications](spec-judges.md).
 
@@ -145,7 +147,7 @@ A separate proof showed that the layout read back from the final file [matches t
 
 ## Limits
 
-No chip has been made. Every result comes from simulation or from the same RTL on an FPGA. The timing guarantee covers 17 of the 48 programs that drive pins. A tool that is [tested but unproved](timing-soundness.md) picks them.
+No chip has been made. Every result comes from simulation or from the same RTL on an FPGA. The timing guarantee covers 17 of the 48 programs that drive pins. The proof for every program covers a single engine, not the whole chip. Each per-program proof uses a single pin map and clock divider 0. The tool’s own code is [tested but unproved](timing-soundness.md), and a [hand-written table](../formal/oblivious-all/CORRESPONDENCE.md) links the toolchain’s check to the proved rule.
 
 In the blind rounds, Claude Opus agents set the tasks, wrote the transmitters and reviewed the results. GPT joined only in [later rounds](../stranger/XVENDOR-RESULTS.md).
 

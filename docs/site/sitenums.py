@@ -873,6 +873,7 @@ WRITEUP_NUM_ALLOW = [
     r"^#+ \d+(?:\.\d+)*\b", r"\bsection \d+\b",                                       # section numbers
     r"\b\d+ × \d+ µm\b",                                                              # figure sizes
     r"\bRound \d+\b", r"\bBasys 3\b", r"\bPython 3\.\d+\b", r"\bIHP 130 nm\b",         # names
+    r"\bclock divider 0\b",                                                          # a register setting (docs/certify-results.md)
     r"\bx⁸ \+ 1\b",                                                                   # the Maple Bus CRC polynomial
     # The worked UART example in "How it works": numbers read off the listing printed above them.
     r"\ba [01] takes (?:longer|as long)[^.]*\ba [01]\b", r"\bholds 512 instructions\b", r"‹code› to 7\b",
@@ -1139,17 +1140,19 @@ SCORECARD = [
          basis=f"Files in sw/programs: {N['programs-gl']} full programs and 4 shortened variants. {N['timing-writers']} of them drive pins.",
          link="docs/new-protocols.md#every-program-with-its-size", slots=[]),
     dict(key="brief-board", head="Real devices",
-         say="On an FPGA board, not the chip, Chronium exchanged data with real devices in all nine competition protocols.",
+         say="On an FPGA, not the chip, Chronium exchanged data with real devices in all nine competition protocols. PS/2 remains a FAIL.",
          # Red team, 15 Dec (docs/lab-2026-12-14.md): PS/2 as BRIEF_PS2; JTAG's BYPASS check passed only as a new row with
          # the host tool changed to 8-cycle commands; the Ethernet peer was a XIAO running our eth_pico firmware (lwIP).
-         basis=("PS/2's result of record is a FAIL; its pass came on a partly allowed rerun. JTAG passed after a host-tool change. "
+         basis=("PS/2's first counted run failed; its pass came on a partly allowed rerun. JTAG passed after a host-tool change. "
                 "Ethernet's peer ran our firmware over logic wires. The host did CAN CRC, stuffing, USB descriptors and Ethernet framing."),
          link="docs/lab-2026-12-14.md", slots=["board-all"]),
     dict(key="timing-fixed-of", head="Timing guarantee",
-         say=f"In {N['timing-fixed']} of the {N['timing-writers']} programs that drive pins, an unproved tool finds data cannot move a pin change.",
-         basis=(f"A solver proves the pad rule and {N['ni-proved-total']} programs end to end, "
-                f"{N['ni-all-unknown']} in a declared follow-up with proved helpers. "
-                f"A declared model run checked each configuration's timing class and did not fully exercise {N['timing-unexercised-of']}."),
+         say=(f"Of {N['timing-writers']} programs that drive pins, {N['timing-fixed']} carry the guarantee, each with its own proof. "
+              "Another proof covers every program that obeys the rule."),
+         # 16 Dec: Theorem T (formal/oblivious-all/RESULTS-2026-12-16.md) and certify-every-pass (docs/certify-results.md).
+         basis=(f"A solver proves the pad rule and {N['ni-proved-total']} programs, {N['ni-all-unknown']} in a declared follow-up. "
+                f"The every-program proof covers one engine; {N['taint-controls']} broken versions fail. "
+                f"{N['certify-proved']} accepted programs are certified, all {N['certify-sw'].split()[0]} under sw/ included."),
          link="README.md#pin-timing-is-fixed-by-the-program", slots=[]),
 ]
 SCORECARD_SLOTS = {  # branch -> what it may change once merged (no result is stated until then)

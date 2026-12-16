@@ -40,9 +40,9 @@ MD_PAGES = ["README.md", "docs/writeup.md", "docs/judges.md"]
 
 # Basis rules: (keys, label regex). A block stating one of these keys' values must match the label.
 ROUND_LABELS = [(("round6", "round6-new", "round6-shipped"), r"Round 6|^\| 6 \|"),
-                (("round7c", "round7c-new", "round7c-shipped"), r"7c"),
+                (("round7c", "round7c-new", "round7c-shipped"), r"7c|one word at a time"),   # the summary names tests by what they were
                 (("round7d", "round7d-new"), r"7d"),
-                (("round8",), r"Round 8")]
+                (("round8",), r"Round 8|on-chip memory")]
 # Stated counts that are not ratios: (key, pattern). Every page that states the phrase must state sitenums N[key].
 STATED = [("round5-controls-accepted", r"\bthe (\d+) accepted\b"),
           ("swap3-interval", r"within (\d+ ns) of its mean")]

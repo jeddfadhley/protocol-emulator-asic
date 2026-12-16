@@ -15,23 +15,23 @@ Proofs show that data cannot shift the timing in 17 of the 48 programs that driv
 
 To avoid picking easy protocols, the test covered every decoder for raw signals in sigrok, an open-source toolkit. Each decoder reads signals and reports the message it sees.
 
-In the blind test called [Round 5](../stranger/ROUND5-RESULTS.md), each agent received a protocol, the manual and programming tools, with no example programs or decoder code. A [public random draw](../stranger/ROUND5-PREREG.md#seed) set the test messages after the agents submitted their programs. Each program had to run unchanged on the simulated chip design, meet the timing limits and send a message the decoder could read.
+In the main blind test, called [Round 5](../stranger/ROUND5-RESULTS.md), each agent received a protocol, the manual and programming tools, with no example programs or decoder code. A [public random draw](../stranger/ROUND5-PREREG.md#seed) set the test messages after the agents submitted their programs. Each program had to run unchanged on the simulated chip design, meet the timing limits and send a message the decoder could read.
 
 ![One blind test, left to right: a fresh AI agent with the manual and programming tools writes a transmitter program. The program runs on the Python model, 68 of 68 decoded in Round 5, on the RTL, 66 of 68 in Round 5, and on an FPGA board, 36 of 37 in Round 8. sigrok's decoder must recover the message. Notes below: 65 of 68 pass every judge in Round 5. In Round 8 packet RAM and DMA carried send(); over USB the same 37 gave 19 in Round 6, 21 in Round 7c and 27 in Round 7d](figures/wu-blind-flow-r5.svg)
-*Round 5’s programs ran on a Python simulation of the chip and on the chip design. A sigrok decoder then checked the signal from every run.*
+*All 68 programs decoded on the Python simulation and 66 on the chip design. One of those needed the host’s help, so 65 count, and the board’s 36 of 37 replays earlier tests’ transmitters from on-chip memory.*
 
 Each result below sits beside the prediction I published before the test.
 
 | Blind test | What the agents wrote | Passed | Predicted |
 |---|---|---|---|
-| [Round 5](../stranger/ROUND5-RESULTS.md) | Transmitters for all 68 sigrok decoders | 65 of 68 | 50 |
+| [Transmitter test](../stranger/ROUND5-RESULTS.md) | Transmitters for all 68 sigrok decoders | 65 of 68 | 50 |
 | [Receive test](../stranger/RECEIVE-RESULTS.md) | Receivers for 8 randomly chosen decoders | 8 of 8 | 3 |
 | [GPT, a different AI family](../stranger/XVENDOR-RESULTS.md) | Receivers for 30 decoders | 29 of 30 | 17 |
 | [Invented protocols](../stranger/INVENTED-RESULTS.md) | Programs for protocols invented for the test | Claude 27 of 30, GPT 23 of 30 | 21 and 19 |
 
 <!-- round5-grid -->
 
-*Round 5, one tile per decoder. Green tiles passed, pink tiles with a cross failed on the chip design, and the orange tile with a plus needed the host's help. The failing spi is a blind agent's program, not the shipped SPI program.*
+*The transmitter test, one tile per decoder. Green tiles passed, pink tiles with a cross failed on the chip design, and the orange tile with a plus needed the host's help. The failing spi is a blind agent's program, not the shipped SPI program.*
 
 The [transmitter](../stranger/maple_bus-r5/handin.py) for Maple Bus, the Sega Dreamcast’s controller link, needed a checksum built with an operation called XOR. Chronium lacks that instruction, so the agent programmed the engine’s checksum unit to perform it. The decoder accepted the result.
 
@@ -45,13 +45,17 @@ In simulation, programs for [64 real-world protocols](protocol-coverage.md) pass
 ![A dark text-editor window holding the word Chronium in ASCII art, a drawing of a chip labelled CHRONIUM v5, IHP 130 nm, 0x5045, and two lines: Typed by Chronium, acting as a USB keyboard. Low speed USB, bit by bit, at 50 MHz. Hello, Mac!](media/board/usb-keyboard-mac-textedit.png) ![The bench: the Basys 3 FPGA board on a desk, wired through a breadboard to a USB-C plug with bare wires that goes into the Mac behind it](media/board/usb-keyboard-mac-poster.jpg)
 *Chronium [typed this into a Mac](media/board/usb-keyboard-mac.mp4) as a USB keyboard.*
 
-The board also replayed transmitters from earlier blind tests. When the host fed them one word at a time, some ran out of data mid-message. In Round 7c, 21 of 37 decoded. In [Round 8](../stranger/ROUND6B-RESULTS.md), recorded as Round 6B, the chip’s own memory fed the data, and 36 of 37 decoded.
+The board also replayed transmitters from earlier blind tests. When the host fed them one word at a time, some ran out of data mid-message, and [21 of 37 decoded](lab-2026-12-14.md#round-7c). In [the board run fed from on-chip memory](../stranger/ROUND6B-RESULTS.md), 36 of 37 decoded.
 
 ## 3. What the architecture makes possible
 
 **It keeps time.** If a program takes a different path for each bit value, one path may take longer. A timing tool looks for programs where data cannot change which instructions run or how long they wait. Of the 48 programs that drive the chip’s pins, the tool found 17 with fixed timing.
 
 A mathematical proof [shows for the chip design](verification.md#2-the-timing-guarantee-step-by-step) that data cannot move a pin change in such programs. Separate proofs cover **all 17** programs, including the UART transmitter and SPI controller. The [timing table](timing-table.md) shows why the tool flags each of the others.
+
+[One more proof](../formal/oblivious-all/RESULTS-2026-12-16.md) covers every program at once. If a program follows the rule behind the toolchain’s check, data cannot move its pin writes. To test that proof, the agents broke it on purpose, and 40 of 40 broken versions failed.
+
+The tools also build a proof for each program the timing tool accepts, anywhere in the repository. So far [67 of 77](certify-results.md) are proved and none failed. They include all 23 in the project’s own software folder. Those are the 17 above and six test or proposed programs.
 
 **Three protocols at once.** On the board, one engine sent UART while another sent SPI. The third switched 20 times between I²C and WS2812, a protocol for LEDs. A separate board measured every UART byte and SPI clock period. Every interval [stayed within 10 ns of its mean](../test/board/2026-12-14-lab/swap3/verdict.json), one sample of the checker.
 
@@ -76,10 +80,10 @@ The AI agents that built Chronium wrote a Python simulation of the chip and comp
 
 - **No silicon.** Every result comes from simulation or from the design on an FPGA, with FPGA memories in place of the chip’s.
 - **AI independence.** One AI family set the blind tasks, wrote the programs and judged its own work. A different family joined only in later rounds.
-- **Round 5 checks.** Judging ran three days late, and three passes needed a rerun after a fault in the test rig. The checks [rejected 514 of 607](../stranger/ROUND5-CONTROLS-RESULTS.md) deliberately altered copies. Of the 93 accepted, most stayed within the task’s limits or changed nothing that was judged. Six were wrong and still passed.
-- **Board tests.** CAN and Ethernet ran over logic wires, and USB missed electrical requirements. The host built CAN checksums, USB descriptors and Ethernet frames. Round 8 counts separately and reused programs whose authors could read the decoder code. The counted engine-swap run followed five trial runs and a fix to the checker.
+- **Blind-test checks.** Judging of the transmitter test ran three days late, and three passes needed a rerun after a fault in the test rig. The checks [rejected 514 of 607](../stranger/ROUND5-CONTROLS-RESULTS.md) deliberately altered copies. Of the 93 accepted, most stayed within the task’s limits or changed nothing that was judged. Six were wrong and still passed.
+- **Board tests.** CAN and Ethernet ran over logic wires, and USB missed electrical requirements. The host built CAN checksums, USB descriptors and Ethernet frames. The board run fed from on-chip memory counts separately. It reused programs whose authors could read the decoder code. The counted engine-swap run followed five trial runs and a fix to the checker.
 - **PS/2 remains a FAIL.** The first counted run failed and the passing rerun fixed only one of two faults.
-- **Timing proof.** Each proof covers one program in one configuration. The timing tool that selects those programs has been tested but remains unproved.
+- **Timing proof.** The proof for every program covers a single engine, not the whole chip. Each per-program proof uses a single pin map and clock divider 0. Ten accepted programs got no certificate. The tool’s own code is unproved, and a hand-written table links the toolchain’s check to the proved rule.
 
 <a id="5-how-ai-was-used"></a>
 
