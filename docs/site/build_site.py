@@ -19,6 +19,7 @@ from manuals import manuals
 from front import chapter, demos_page, doc, judges_page, landing, results_page, stack_table, stat, verification_page, writeup_page
 from extras import ASSETS as EXTRA_ASSETS
 from tour import ASSETS as TOUR_ASSETS, tour_page
+from art import ASSETS as ART_ASSETS, art_page
 from components import DOCS, REPO, REV, ROOT, area, maple_figure, source_revision, sync_summary, uart_figure
 from sitenums import DESCRIPTION, LANDING_DESC, LANDING_WHAT, N, STORY_CONDITION, STORY_SENTENCE, TIMING_CLAIM, run, t
 from board import bridge_chart, reflex_chart
@@ -64,7 +65,7 @@ VT_JS = '<script>addEventListener("pagereveal",e=>{if(!e.viewTransition||matchMe
 def nav(up="", current=""):
     section = SECTION_OF.get(current, current)
     # Pages outside the top bar name themselves.
-    here = {"power.html": "Reference / Power"}.get(current, dict(SECTIONS).get(section, ""))
+    here = {"power.html": "Reference / Power", "art.html": "Art"}.get(current, dict(SECTIONS).get(section, ""))
     links = "".join(f'<a href="{up}{url}"' + (' aria-current="page"' if url == current else
                                              ' aria-current="true"' if url == section else '') + f'>{label}</a>'
                     for url, label in SECTIONS) + f'<a href="{REPO}">GitHub</a>'
@@ -79,7 +80,7 @@ def footer(up=""):
     links = "".join(f'<a href="{up}{url}">{label}</a>' for url, label in SECTIONS)
     return (f'<footer class="foot"><div class="inner"><a class="brandmark" href="{up}index.html">'
             f'<img src="{up}brand/mark.svg" width="40" height="40" alt=""><b>Chronium</b></a>{links}'
-            f'<a href="{REPO}">GitHub</a></div></footer>')
+            f'<a href="{REPO}">GitHub</a><a href="{up}art.html">Art</a></div></footer>')
 
 
 def page(title, body, path, scripts=(), description=DESC, styles=(), base=""):
@@ -382,7 +383,7 @@ def main(output, viewer_dir=None):
         (out / "viewer.html").write_text(redirect("Layout tour", "tour.html"))
     assets = ["figures/v5-area.svg", "figures/v5-area.json", "figures/measure_v5_area.py",
               "figures/v5-block-diagram.svg", "figures/v5-band.svg", "figures/wu-claim-dark.svg", "figures/wu-claim-hero.svg", "figures/wu-ladder.svg", "figures/v5-who-did-what.svg", "figures/v5-verification-layers.svg", "figures/wu-blind-flow-r5.svg", "figures/wu-round5-68.svg",
-              "media/clips/playground-uart.mp4", "media/print/lab-checklist.pdf", *EXTRA_ASSETS, *TOUR_ASSETS,
+              "media/clips/playground-uart.mp4", "media/print/lab-checklist.pdf", *EXTRA_ASSETS, *TOUR_ASSETS, *ART_ASSETS,
               "media/render/pemu-v5-pixel-exploded-hero-1280.png", "media/render/pemu-v5-pixel-exploded-hero-1920.png",
               "media/render/pemu-v5-pixel-loop-1280.webm", "media/render/pemu-v5-pixel-loop-1280.mp4",
               "media/render/pemu-v5-pixel-loop-1280-poster.png",
@@ -406,7 +407,7 @@ def main(output, viewer_dir=None):
     for f in sorted((DOCS / "media/chip3d").iterdir()):
         (out / "media/chip3d").mkdir(parents=True, exist_ok=True)
         shutil.copyfile(f, out / "media/chip3d" / f.name)
-    for name in ["chip3d.js", "vendor/three-chip.min.js", "vendor/three-LICENSE.txt", "vendor/SHA256SUMS", "report.js", "nav.js", "report.css", "transition.css", "extras.css", "tour.js", "tour.css", "scrolly.js", "scrolly.css", "results.js", "results.css", "sumfigs.js", "sumfigs.css", "bench.css", "margins.js", "scrolly_branchy.pasm", "maple-frame.json", "og-keepstime.jpg", "favicon.svg",
+    for name in ["chip3d.js", "vendor/three-chip.min.js", "vendor/three-LICENSE.txt", "vendor/SHA256SUMS", "report.js", "nav.js", "report.css", "transition.css", "extras.css", "art.css", "art.js", "tour.js", "tour.css", "scrolly.js", "scrolly.css", "results.js", "results.css", "sumfigs.js", "sumfigs.css", "bench.css", "margins.js", "scrolly_branchy.pasm", "maple-frame.json", "og-keepstime.jpg", "favicon.svg",
                  "vapor.css", "vapor.js", *vapor.ASSETS,
                  "favicon.ico", "favicon-32.png", "apple-touch-icon.png", "fonts/chronium-pixel.ttf",
                  "brand/mark.svg", "brand/favicon-16.png"]:
@@ -446,6 +447,9 @@ def main(output, viewer_dir=None):
         description="Hear Smooth Grooves and follow the ten simulated output pins in the piano roll.", styles=["extras.css"]))
     (out / "tour.html").write_text(page("Layout tour · Chronium", tour_page(viewer), "tour.html", ["report.js", "tour.js"],
         description="Scroll through Chronium’s signed-off layout: pins, engines, memories and helpers.", styles=["tour.css"]))
+    # Chip art, for fun: linked from the footer and the end of the Tour, not the top nav (art.py).
+    (out / "art.html").write_text(page("Chip art · Chronium", art_page(), "art.html", ["art.js"], styles=["art.css"],
+        description="Chronium on holiday: vaporwave renders of the chip layout, made in Blender."))
     # GitHub Pages serves 404.html at the missing URL, so its relative links resolve from the site root via <base>.
     (out / "404.html").write_text(page("Page not found · Chronium", '<div class="doc"><div class="doc-main"><header class="doc-head">'
         '<h1>Page not found</h1><p class="lead">No page at this address. <a href="index.html">Home</a> · '

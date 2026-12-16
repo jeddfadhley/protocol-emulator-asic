@@ -1,0 +1,47 @@
+/* Art page (art.py): a dark, centred gallery. Square corners, pixel-font headings, centred captions. Lightbox: art.js. */
+.art {max-width:1200px;margin:0 auto;padding:48px 20px 0;text-align:center}
+.art-head {margin-bottom:32px}
+.report .art h1 {font:400 56px/1.1 var(--pix);color:var(--title);letter-spacing:2px;-webkit-font-smoothing:none}
+.report .art .lead {margin:18px auto 0;font-size:22px;line-height:1.45;color:var(--text);max-width:34ch}
+.report .art-sub {margin:10px auto 0;font-size:16px;color:var(--muted);max-width:52ch}
+.art figure {margin:0;min-width:0}
+.art figure > a {display:block;border:2px solid var(--rule);background:var(--card);line-height:0;cursor:zoom-in}
+.art figure > a:hover {border-color:var(--link)}
+.art img {display:block;width:100%;height:auto}
+.report .art figcaption {margin:10px auto 0;font:15px/1.45 var(--sans);color:var(--muted);text-align:center;max-width:52ch}
+.report .art .art-hero figcaption {font-size:17px;color:var(--text)}
+.art-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 20px;margin-top:40px}
+.art-tiles {grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 14px;margin-top:28px}
+.report .art-note {margin:40px auto 0;font:400 14px/1.4 var(--pix);letter-spacing:1px;text-transform:uppercase;color:var(--muted);-webkit-font-smoothing:none}
+.art-flat {border-top:1px solid var(--rule);margin-top:64px;padding-top:40px}
+.report .art-flat h2 {font:400 24px/1.2 var(--pix);letter-spacing:1px;color:var(--text);-webkit-font-smoothing:none}
+.art-flat .art-hero {margin-top:28px}
+@media (max-width:700px) {
+  .art {padding:28px 14px 0}
+  .report .art h1 {font-size:38px}
+  .report .art .lead {font-size:19px}
+  .art-grid {grid-template-columns:1fr;gap:26px}
+  .art-tiles {grid-template-columns:1fr 1fr;gap:20px 12px}
+  .report .art figcaption {font-size:14px}
+}
+
+/* Lightbox: full-screen dark layer, picture fitted, square pixel buttons. Tap the backdrop or Close to leave; swipe or arrows to move. */
+.lb {position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:56px 64px 48px;touch-action:pan-y}
+.lb[hidden] {display:none}
+.lb figure {margin:0;max-width:100%;max-height:100%;display:flex;flex-direction:column;align-items:center}
+.lb img {display:block;max-width:100%;max-height:calc(100vh - 150px);width:auto;height:auto;border:2px solid var(--rule)}
+.report .lb figcaption {margin-top:12px;font:16px/1.4 var(--sans);color:var(--text);text-align:center}
+.lb-btn {position:absolute;background:var(--card);color:var(--text);border:2px solid var(--guide);border-radius:0;font-size:16px;
+  padding:8px 12px;cursor:pointer;-webkit-appearance:none;appearance:none;line-height:1}
+.lb-btn:hover {border-color:var(--link);color:var(--link)}
+.lb-x {top:12px;right:12px}
+.lb-prev,.lb-next {top:50%;transform:translateY(-50%);font-size:22px;padding:14px 12px}
+.lb-prev {left:10px}
+.lb-next {right:10px}
+.lb-n {position:absolute;top:20px;left:16px;font-size:14px;color:var(--muted)}
+body.lb-open {overflow:hidden}
+@media (max-width:700px) {
+  .lb {padding:56px 8px 72px}
+  .lb img {max-height:calc(100vh - 190px)}
+  .lb-prev,.lb-next {top:auto;bottom:12px;transform:none}
+}
