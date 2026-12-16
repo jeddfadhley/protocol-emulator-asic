@@ -1,0 +1,85 @@
+#!/bin/sh
+# Theorem T at chip level (formal/oblivious-chip/ni_chip.v): two checks of
+# the same harness, each BMC from reset, then k-induction, then the covers.
+#   clock  one solver step per clock (build/tt_c.v, no rewrite): everything
+#          but the pad claim ([S:CORE], [S:E0..2])
+#   half   one solver step per half clock (build/tt_ch.v, NI_HALF): all of
+#          the above plus the claim at the pads ([S:PINS], [S:PAD])
+# yosys-smtbmc and Yices, as formal/oblivious-all/run.sh.
+# Usage: formal/oblivious-chip/run.sh [solver]
+#   DEPTH_CLK   BMC and induction depth, clock check (default 6)
+#   DEPTH_HALF  BMC and induction depth in half clocks, half check (default 12)
+#   COVER_CLK, COVER_HALF  cover depths (default 10 and 16)
+#   OUT    directory for logs and result.json (default build/)
+set -e
+cd "$(dirname "$0")"
+SOLVER=${1:-yices}
+DEPTH_CLK=${DEPTH_CLK:-6}
+DEPTH_HALF=${DEPTH_HALF:-12}
+COVER_CLK=${COVER_CLK:-10}
+COVER_HALF=${COVER_HALF:-16}
+OUT=${OUT:-build}
+SRC=../../src
+mkdir -p build "$OUT"
+./build.sh
+
+smt() {  # name, netlist, defines
+  yosys -q -p "read_verilog -formal build/$2.v; read_verilog -formal -I../oblivious-all $3 ni_rule.v ni_chip.v; prep -top ni_chip; async2sync; dffunmap; write_smt2 -wires build/$1.smt2" 2>&1 | grep -v parallel_case || true
+  test -s build/$1.smt2
+}
+
+now() { python3 -c 'import time; print(f"{time.time():.3f}")'; }
+step() {  # label, smtbmc args, log
+  t0=$(now)
+  rc=0; yosys-smtbmc -s "$SOLVER" --presat --noprogress $2 > "$OUT/$3" 2>&1 || rc=$?
+  if [ $rc = 0 ]; then r=PASS; else r=FAIL; fi
+  t1=$(now)
+  secs=$(python3 -c "print(round($t1 - $t0, 1))")
+  echo "== $1: $r ($secs s) $(grep -a 'Status' "$OUT/$3" | tail -1)"
+  echo "{\"check\": \"$1\", \"verdict\": \"$r\", \"seconds\": $secs, \"log\": \"$3\"}," >> "$OUT/steps.jsonl"
+  [ $r = PASS ]
+}
+
+: > "$OUT/steps.jsonl"
+rm -f build/clock.smt2 build/half.smt2 build/clock_cov.smt2 build/half_cov.smt2
+smt clock tt_c ""
+smt half tt_ch "-DNI_HALF"
+smt clock_cov tt_c "-DCOVERS"
+smt half_cov tt_ch "-DNI_HALF -DCOVERS"
+ok=1
+step "clock: bmc_depth_$DEPTH_CLK" "-t $DEPTH_CLK build/clock.smt2" clock_bmc.log || ok=0
+step "clock: induction_k_$DEPTH_CLK" "-i -t $DEPTH_CLK build/clock.smt2" clock_ind.log || ok=0
+step "half: bmc_depth_$DEPTH_HALF" "-t $DEPTH_HALF build/half.smt2" half_bmc.log || ok=0
+step "half: induction_k_$DEPTH_HALF" "-i -t $DEPTH_HALF build/half.smt2" half_ind.log || ok=0
+for k in 1 2; do
+  step "clock: induction_k_$k (information)" "-i -t $k build/clock.smt2" clock_ind_k$k.log || true
+done
+step "clock: covers_depth_$COVER_CLK" "-c -t $COVER_CLK build/clock_cov.smt2" clock_cov.log || ok=0
+ncc=$(grep -ac 'Reached cover statement' "$OUT/clock_cov.log" || true)
+echo "== clock covers reached: $ncc of 5"
+[ "$ncc" = 5 ] || ok=0
+step "half: covers_depth_$COVER_HALF" "-c -t $COVER_HALF build/half_cov.smt2" half_cov.log || ok=0
+nch=$(grep -ac 'Reached cover statement' "$OUT/half_cov.log" || true)
+echo "== half covers reached: $nch of 7"
+[ "$nch" = 7 ] || ok=0
+
+sha() { python3 -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" "$1"; }
+{
+  echo "{"
+  echo "  \"theorem\": \"T (chip level)\","
+  echo "  \"verdict\": \"$([ $ok = 1 ] && echo PASS || echo FAIL)\","
+  echo "  \"covers_reached\": {\"clock\": $ncc, \"half\": $nch},"
+  echo "  \"yosys\": \"$(yosys -V)\","
+  printf '  "sha256": {'
+  first=1
+  for f in ni_chip.v ni_rule.v ../oblivious-all/rule.vh build.sh run.sh $SRC/project.v $SRC/pe_spi.v $SRC/pe_core.v $SRC/pe_engine.v $SRC/pe_fifo.v $SRC/pe_dma.v $SRC/pe_mac.v $SRC/pe_line.v $SRC/pe_sram.v; do
+    [ $first = 1 ] || printf ', '; first=0
+    printf '"%s": "%s"' "$f" "$(sha $f)"
+  done
+  echo "},"
+  echo "  \"steps\": ["
+  sed '$ s/,$//' "$OUT/steps.jsonl"
+  echo "  ]"
+  echo "}"
+} > "$OUT/result.json"
+[ $ok = 1 ] && echo "Theorem T (chip level): proved." || { echo "Theorem T (chip level): NOT proved."; exit 1; }
