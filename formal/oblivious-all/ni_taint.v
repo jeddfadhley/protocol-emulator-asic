@@ -76,7 +76,13 @@ module ni_taint (
     input wire        cop_ready_a,
     input wire        cop_ready_b,
     input wire [15:0] cop_q_a,
-    input wire [15:0] cop_q_b
+    input wire [15:0] cop_q_b,
+    // Amendment 1: what a loop-back pin shows, per pin and clock, the same in
+    // both copies (anything outside the engine that decides it: PIN_OE written
+    // by the host or another engine, LOOPBACK, an open-drain bus)
+    input wire [15:0] show_out,
+    input wire [15:0] show_oe,
+    input wire [15:0] show_inv
 );
   (* anyconst *) reg tx;
   (* anyconst *) reg ty;
@@ -130,8 +136,12 @@ module ni_taint (
   // ---- Pads with loop-back (the pin-feedback case). Each copy keeps the
   // value and direction it last wrote to each pin (late writes land half a
   // clock later, inside the same clock). On a pin in fbmask the engine reads
-  // its own pad while it drives it, and the outside level while it does not:
-  // LOOPBACK, a bus the chip also drives, or an open-drain line.
+  // its own pad. Amendment 1: what it reads is chosen per pin and clock by
+  // free inputs shared by both copies: the value it wrote (show_out: LOOPBACK
+  // on pins 8-15, or PIN_OE set by the host or another engine), its direction
+  // (show_oe: LOOPBACK on pins 0-7 and an open-drain bus read back the
+  // direction), or the outside level; show_inv inverts. The original model
+  // (value while the engine drives, outside level otherwise) is one choice.
   reg [15:0] pad_out_a, pad_out_b, pad_oe_a, pad_oe_b;
   always @(posedge clk) begin
     if (!rst_n) begin
@@ -144,8 +154,8 @@ module ni_taint (
       pad_oe_b  <= (pad_oe_b  & ~oem_b) | (oev_b & oem_b);
     end
   end
-  wire [15:0] lb_a = (pad_oe_a & pad_out_a) | (~pad_oe_a & pin_a);
-  wire [15:0] lb_b = (pad_oe_b & pad_out_b) | (~pad_oe_b & pin_b);
+  wire [15:0] lb_a = show_inv ^ ((show_out & pad_out_a) | (~show_out & show_oe & pad_oe_a) | (~show_out & ~show_oe & pin_a));
+  wire [15:0] lb_b = show_inv ^ ((show_out & pad_out_b) | (~show_out & show_oe & pad_oe_b) | (~show_out & ~show_oe & pin_b));
   assign pin_in_a = (fbmask & lb_a) | (~fbmask & pin_a);
   assign pin_in_b = (fbmask & lb_b) | (~fbmask & pin_b);
 
@@ -203,13 +213,13 @@ module ni_taint (
       // an armed WAKE never reads data (the rule allowed the word that armed it)
       if (wk_a[5]) assert (!tcc(wk_a[3:0]));
       // registers outside T hold the same value
-      if (!tx)   assert (x_a == x_b);                               // [C:X]
-      if (!ty)   assert (y_a == y_b);
-      if (!tcrc) assert (crc_a == crc_b && crcx_a == crcx_b);
-      if (!tisr) assert (isr_a == isr_b);
+      if (!tx)   assert (x_a == x_b);                               // [C:X] [H:REG]
+      if (!ty)   assert (y_a == y_b);                               // [H:REG]
+      if (!tcrc) assert (crc_a == crc_b && crcx_a == crcx_b);          // [H:REG]
+      if (!tisr) assert (isr_a == isr_b);                           // [H:REG]
       // loop-back environment pins carry the same pad state
-      assert (((pad_out_a ^ pad_out_b) & envmask & fbmask) == 16'h0000);
-      assert (((pad_oe_a  ^ pad_oe_b)  & envmask & fbmask) == 16'h0000);
+      assert (((pad_out_a ^ pad_out_b) & envmask & fbmask) == 16'h0000); // [H:PAD]
+      assert (((pad_oe_a  ^ pad_oe_b)  & envmask & fbmask) == 16'h0000); // [H:PAD]
       // THE CLAIM: the same pins written (value, direction, side-set and late
       // masks) and the same flag requests, on the same clocks
       assert (om_a == om_b && oem_a == oem_b && sm_a == sm_b && lv_a == lv_b);

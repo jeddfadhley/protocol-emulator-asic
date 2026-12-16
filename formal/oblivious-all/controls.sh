@@ -57,6 +57,8 @@ wait_pin_abs  |rule.vh|/\[R:WAIT-PIN\]/s/!r_env_in\[r_idx\]/!envmask[r_idx]/
 wait_edge_4b  |rule.vh|/\[R:WAIT-EDGE\]/s/r_env_in\[{1.b0, r_idx\[2:0\]}\]/r_env_in[r_idx]/
 mov_pins_n    |rule.vh|/^  wire \[15:0\] r_dmov/s/r_nmask(r_out_cnt)/r_nmask(r_out_n)/
 false_claim   |ni_taint.v|/\[C:X\]/s/if (!tx)   assert/assert/
+prog_fb       |ni_taint.v|/\[A:RULE\]/s/assume (rule_ok);/assume (instr == (pc_a == 9'"'"'d0 ? 16'"'"'h4001 : pc_a == 9'"'"'d1 ? 16'"'"'hA006 : pc_a == 9'"'"'d2 ? 16'"'"'h2080 : 16'"'"'h0000)); assume (envmask[0] \&\& fbmask[0]);/; /\[H:REG\]/d; /\[H:PAD\]/d
+prog_fb_old   |ni_taint.v+rule.vh|/\[A:RULE\]/s/assume (rule_ok);/assume (rule_ok \&\& instr == (pc_a == 9'"'"'d0 ? 16'"'"'h4001 : pc_a == 9'"'"'d1 ? 16'"'"'hA006 : pc_a == 9'"'"'d2 ? 16'"'"'h2080 : 16'"'"'h0000)); assume (envmask[0] \&\& fbmask[0]);/; /\[R:IN-/s/tsrc(r_f)/tsrc(r_s)/; /\[H:REG\]/d; /\[H:PAD\]/d
 '
 
 list() { echo "$CONTROLS" | sed '/^$/d' | awk -F'|' '{gsub(/ /,"",$1); print $1}'; }
@@ -68,10 +70,14 @@ one() {
   file=$(echo "$line" | cut -d'|' -f2); edit=$(echo "$line" | cut -d'|' -f3-)
   d=build/ctl/$name; mkdir -p $d
   cp ni_taint.v rule.vh $d/
-  sed "$edit" $file > $d/$file
+  changed=0
+  for f in $(echo "$file" | tr '+' ' '); do
+    sed "$edit" $f > $d/$f
+    cmp -s $f $d/$f || changed=1
+  done
   log=$OUT/ctl/$name.log
-  if cmp -s $file $d/$file; then echo "!! $name: edit did not apply"; echo "{\"control\": \"$name\", \"verdict\": \"ERROR\", \"why\": \"edit did not apply\"}" > $OUT/ctl/$name.json; return 1; fi
-  diff $file $d/$file > $OUT/ctl/$name.diff
+  if [ $changed = 0 ]; then echo "!! $name: edit did not apply"; echo "{\"control\": \"$name\", \"verdict\": \"ERROR\", \"why\": \"edit did not apply\"}" > $OUT/ctl/$name.json; return 1; fi
+  for f in $(echo "$file" | tr '+' ' '); do diff $f $d/$f; done > $OUT/ctl/$name.diff
   rm -f $d/c.smt2
   # build inside the copy, so that `include "rule.vh"` finds the edited rule, not the original
   ( cd $d && yosys -q -p "read_verilog ../../pe_engine_x.v; read_verilog -formal ni_taint.v; prep -top ni_taint; async2sync; dffunmap; write_smt2 -wires c.smt2" ) > $d/yosys.log 2>&1

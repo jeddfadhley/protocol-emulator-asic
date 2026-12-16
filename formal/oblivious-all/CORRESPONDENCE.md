@@ -2,7 +2,8 @@
 
 16 December 2026. This file says how the premise of Theorem T (`rule.vh`, assumed on every evaluated
 word in `ni_taint.v`) relates to the two software checkers, `sw/pemu/oblivious.py` and
-`sw/pemu/timing.py`, at `origin/main` 148c3758. Every difference is listed. The differences are the
+`sw/pemu/timing.py`, as fixed on `main` by 21ffbbb6 (the `in` source read from bits 7:5 in both;
+note 788cd1fc). Line numbers are at that commit. Every difference is listed. The differences are the
 gap that steps B2 to B5 are meant to close (`private/drafts/research/FORMAL-OPTIONS-2026-12-16.md`
 section 3.3). Nothing here is proved about the Python code: the proof is about the RTL under the
 rule, and this file is a hand comparison.
@@ -14,7 +15,7 @@ Theorem T has four free constants: the taint set T (`tx`, `ty`, `tcrc`, `tisr`),
 
 | Proof constant | Take it from the checker as |
 |---|---|
-| `tx`, `ty`, `tcrc`, `tisr` | `oblivious.taint(prog, cfg)` restricted to `x`, `y`, `crc`, `isr` (after the fix of its `in` source, section 2.1). Any closed set works; the least fixpoint is one |
+| `tx`, `ty`, `tcrc`, `tisr` | `oblivious.taint(prog, cfg)` restricted to `x`, `y`, `crc`, `isr`. Any closed set works; the least fixpoint is one |
 | `envmask` | the pins the program's waits read: `timing.wait_pins()` over the program's WAIT words (pin, gpio and edge waits) |
 | `fbmask` | every pin (the worst case: LOOPBACK on, or every pin on a bus the chip also drives) |
 | configuration (`SHIFT`, `PINMAP`, `PINCFG`) | the configuration the checker was given, `cfg`, which the host must actually write |
@@ -29,8 +30,8 @@ Then "every word of the program passes `rule_ok`" is, line by line, what section
 |---|---|---|
 | `t = {OSR, DATA}` at start | `tsrc`: PINS, TIME, OSR are always data | Same |
 | `MOV_SRC` table | `tsrc` | Same table: 0 data, 1 X, 2 Y, 3 none, 4 CRC, 5 data, 6 ISR, 7 OSR |
-| `IN`: `IN_SRC[src]` with `src = w & 7` | `[R:IN-ISR]`, `[R:IN-CRC]` with `tsrc(r_f)`, `r_f = instr[7:5]` | **Different. `oblivious.py` is wrong** (docs/isa.md: "Sources (IN [7:5] and MOV [2:0])"). Being fixed on branch `formal-step1`. Control `in_src_2_0` puts the checker's reading into the proof |
-| `IN` with `cfg.crc_in and n == 1` taints CRC | `[R:IN-CRC]` | Same, after the fix above |
+| `IN`: `IN_SRC[dst]`, `dst = (w >> 5) & 7` | `[R:IN-ISR]`, `[R:IN-CRC]` with `tsrc(r_f)`, `r_f = instr[7:5]` | Same since 21ffbbb6. Before it, `taint()` read `IN_SRC[src]` with `src = w & 7`, which docs/isa.md contradicts ("Sources (IN [7:5] and MOV [2:0])"). Controls `in_src_2_0` and `prog_fb_old` put that old reading into the proof: both give a counterexample |
+| `IN` with `cfg.crc_in and n == 1` taints CRC | `[R:IN-CRC]` | Same |
 | `OUT` to X, Y, ISR taints it | `[R:OUT-X]`, `[R:OUT-Y]`, `[R:OUT-ISR]` | Same |
 | `OUT` with `cfg.crc_out and n == 1` taints CRC | `[R:OUT-CRC]` (any destination) | Same |
 | `mget` taints its destination | `[R:MAC]` forbids every `mput`/`mget` | **The proof's class is narrower.** A program with `mput`/`mget` is outside it |
@@ -66,6 +67,7 @@ this in two:
 | Unknown `in_base`: the wait may read any pin | The proof uses the real `PINMAP` | The checker is more cautious, not less |
 | `fed_back()`: `out` pins/pindirs, n bits at OUT_BASE; `mov` pins/pindirs from a tainted source, OUT_COUNT bits; DIFF adds OUT_BASE + 1 | `r_dout`, `r_dmov`, `r_mirror`, and `[R:FB-OUT]`, `[R:FB-MOV]`, `[R:FB-DIFF]`: none may touch an `envmask` pin in `fbmask` | Same masks |
 | The environment drives the waited pins the same in both runs | `[A:ENV]` on the outside level; on `fbmask` pins the engine reads its own pad while it drives it (`ni_taint.v`, pad model) | The checker's rule 3 is an argument; here it is a proof at the engine's pins, with a pad model in the harness (not the chip's pad logic) |
+| What a loop-back pin shows: the value, the direction, or the outside level | `show_out`, `show_oe`, `show_inv`: free per pin and clock, shared by both copies (amendment 1) | The proof covers every such choice, including LOOPBACK (`pe_core`: pins 8 to 15 show `PIN_OUT`; 0 to 7 show `PIN_OUT & PIN_OE | ~PIN_OE`) and a pin driven by the host's `PIN_OE` |
 | Line decoder: with LINECFG.EN, waits on pins 12 to 14 read RX_PIN | not modelled: the line decoder is in `pe_core`, outside the engine | **Gap** (chip level, B2/B3) |
 
 ### 2.4 What `oblivious.py` checks that the proof does not need, and the reverse
@@ -88,7 +90,7 @@ programs (research note, section 1).
 
 | `timing.py` | `rule.vh` / `ni_taint.v` | Note |
 |---|---|---|
-| `_data_regs()` (fixpoint of data registers) | the closure lines | **Same `in` source bug**: line 869 reads `_REG_SRC[src]` with `src = w & 7`. Found while writing this file; see RESULTS. It feeds `data_pins()` and so `_feedback()` |
+| `_data_regs()` (fixpoint of data registers) | the closure lines | Same since 21ffbbb6 (line 869 now reads `_REG_SRC[dst]`). Before it, it had the same `in` source bug as `taint()`, so `data_pins()` and `_feedback()` missed `in pins, 1; mov pins, isr; wait 1 gpio 0` (control `prog_fb_old`) |
 | `data_pins()` | `r_dout`, `r_dmov`, `r_mirror` | Same masks |
 | `wait_pins()` | `[R:WAIT-*]`; a `wake pin` armed on a wait adds JMP_PIN | The proof forbids `wake pin` outright (`[R:WAKE]`) |
 | `_feedback()` | `[R:FB-*]` | Same rule |
@@ -97,7 +99,7 @@ programs (research note, section 1).
 
 ## 4. The gap to the chip, in one list
 
-1. The checker's `in` source bug (both files) must be fixed for the correspondence above to hold.
+1. The checkers' `in` source bug, fixed in both files by 21ffbbb6. The correspondence above is to the fixed code.
 2. MAC: `mput`/`mget` are outside the proved class.
 3. Words outside `prog.code` (unused memory, running past the end).
 4. The proof is the engine at its own pins. The chip adds: three engines sharing flags and pins
