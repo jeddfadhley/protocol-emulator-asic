@@ -139,13 +139,13 @@ def check_cert(model, witness, out, queries=None):
 
 
 def covers(job, out, tb):
-    """run.py's reachability covers on the AIGER model (one step per clock)."""
+    """run.py's reachability covers, on the half-clock model the certificate uses."""
     text, bdir = tb
     text = re.sub(r"\bassert \(", "if (1'b0) assert (", text)
     head, sep, tail = text.partition("`ifdef NI_COVER")
     tail, n = re.subn(r"\bcover \((.*?)\);", lambda m: f"assert (!({m.group(1)}));", tail, flags=re.S)
     d = os.path.join(out, "covers")
-    export(head + sep + tail, bdir, d, half=False, defines="-DNI_COVER")
+    export(head + sep + tail, bdir, d, half=True, defines="-DNI_COVER")
     nb = header(f"{d}/model.aag")[5]
     rows = []
     if nb != n:
