@@ -1017,54 +1017,97 @@ video[data-toggle]:focus-visible {outline-offset:-3px}
 .report .judges .sum-tests .big,.report .judges .nine-cards .big,.report .judges .rounds.nine .big {font-size:24px}
 .report .judges .rounds li > p:not(.rc-foot) {font-size:15px;color:var(--muted)}
 
-/* ---- Evidence tower (verification.html #evidence; owner, 15 Dec: in place of the four-column table). ----
-   Twelve checks stacked like the chip, the model at the base and the board on top, on a spine with a tick a layer.
-   Each layer is a card (white pixel label, big orange result, one line) and a button; it opens in place to what it
-   does not cover (orange, the odd-case colour), the full result and the records. Without script every layer is open.
-   Layers narrow a little towards the top (--lv is the level, 1 at the base). */
-.report .tower-note {color:var(--muted);font-size:15px;margin:0 0 18px}
-.report .tower,.report .tower .layers {list-style:none;margin:0;padding:0}
-.report .tower {position:relative;--step:7px;--gut:46px}
-.report .tower::before {content:"";position:absolute;left:14px;top:6px;bottom:6px;width:2px;background:var(--guide)}
-.report .tower .band {position:relative;padding-left:var(--gut);margin:0 0 18px}
-.report .tower .band:last-child {margin-bottom:0}
-.report .tower .band-lab {position:relative;margin:0 0 8px;font:400 var(--pix-small)/1.2 var(--pix);letter-spacing:1px;text-transform:uppercase;color:var(--muted);-webkit-font-smoothing:none}
-.report .tower .band-lab::before {content:"";position:absolute;left:calc(9px - var(--gut));top:2px;width:12px;height:12px;background:var(--bg);border:2px solid var(--muted);box-sizing:border-box}
-.report .tower .layers {display:flex;flex-direction:column;gap:6px}
-.report .tower .layer {position:relative;background:var(--card);border:2px solid var(--rule);margin-right:calc((var(--lv) - 1) * var(--step))}
-.report .tower .layer::before {content:"";position:absolute;left:calc(15px - var(--gut));top:26px;width:calc(var(--gut) - 17px);height:2px;background:var(--guide)}
-.report .tower .layer.open {border-color:var(--muted)}
-.report .tower .layer-head {display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"lvl lab tog" "lvl big tog" "lvl say tog";column-gap:14px;row-gap:6px;
+/* ---- Evidence line (verification.html #evidence; owner, 16 Dec: a subway map in place of the tower). ----
+   One line runs through the checks as stations, one row a band, and turns at each row's end; the turn blends from one
+   band's colour into the next (the SVG behind the stops). Arrowheads show the way; the last stop, Silicon, is dashed.
+   A station is a button: it opens its card (white pixel label, big orange result, one line), with what the check does
+   not cover (orange, the odd-case colour), the full result and the records. On a wide screen the card opens under the
+   map, on a phone under its station, where the line runs straight down. Without script every card shows. */
+.report .subway-note {color:var(--muted);font-size:15px;margin:0 0 18px}
+.subway .sw-wrap {position:relative;padding-top:6px}
+.subway .sw-line {position:absolute;left:0;top:6px;width:100%;z-index:1;pointer-events:none}
+.report .subway .sw-stops,.report .subway .sw-cards,.report .subway .sw-panel {list-style:none;margin:0;padding:0}
+.report .subway .layer {list-style:none}
+.report .subway .sw-stops {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:var(--H);position:relative}
+.report .doc .chapter .body .subway li {margin:0;max-width:none}
+.subway .sw-stop {position:relative;z-index:2}
+.report .subway .sw-st {position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;width:100%;height:100%;box-sizing:border-box;
+  margin:0;padding:calc(var(--dy) + 22px) 6px 0;background:none;border:0;border-radius:0;color:var(--text);font:inherit;text-align:center;cursor:pointer}
+.report .subway .sw-st:hover {background:none;color:var(--text)}
+.report .subway .sw-st:focus-visible {outline:2px solid var(--link);outline-offset:-2px}
+.report .subway .sw-end .sw-st,.report .subway:not(.js) .sw-st {cursor:default}
+.subway .sw-st::before {content:"";position:absolute;left:calc(50% - 12px);top:calc(var(--dy) - 12px);width:24px;height:24px;box-sizing:border-box;background:var(--bg);border:6px solid var(--c)}
+.subway.js .sw-st:hover::before,.subway .sw-st.sel::before {background:var(--c)}
+.subway .sw-st.sel::after {content:"";position:absolute;left:calc(50% - 19px);top:calc(var(--dy) - 19px);width:38px;height:38px;box-sizing:border-box;border:2px solid var(--text)}
+.subway .sw-end .sw-st::before,.subway.js .sw-end .sw-st:hover::before {border:3px dashed var(--c);background:var(--bg)}
+.subway .sw-n {font:400 13px/1 var(--pix);color:var(--muted);-webkit-font-smoothing:none}
+.subway .sw-name {font:500 14px/1.3 var(--sans);color:var(--text);max-width:170px}
+.subway.js button.sw-st:hover .sw-name,.subway .sw-st.sel .sw-name {text-decoration:underline;text-underline-offset:.2em}
+.subway .sw-big {font:400 14px/1.3 var(--pix);letter-spacing:1px;text-transform:uppercase;color:var(--stat);-webkit-font-smoothing:none}
+.subway .sw-end .sw-name,.subway .sw-end .sw-big {color:var(--muted)}
+.subway .sw-band {position:absolute;left:50%;transform:translateX(-50%);width:max-content;top:calc(var(--dy) - 52px);white-space:nowrap;
+  font:400 14px/1.2 var(--pix);letter-spacing:1px;text-transform:uppercase;-webkit-font-smoothing:none;color:var(--c)}
+.subway .sw-band.sw-tr {left:auto;right:24px;transform:none}
+.subway .sw-band.sw-tl {left:24px;transform:none}
+.subway .sw-band b {display:inline-block;font-weight:400;color:#100D12;background:var(--c);padding:3px 6px 2px;margin-right:8px}
+.subway .sw-r::after,.subway .sw-l::after {content:"";position:absolute;top:calc(var(--dy) - 10px);border:10px solid transparent}
+.subway .sw-r::after {left:-7px;border-left:14px solid var(--c);border-right:0}
+.subway .sw-l::after {right:-7px;border-right:14px solid var(--c);border-left:0}
+/* The cards. With script only the open one shows; it sits in the panel, or under its station on a phone. */
+.report .subway .sw-cards {display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.report .subway.js .sw-cards {margin:0}
+.report .subway.js .layer:not(.open) {display:none}
+.subway .sw-panel .layer {margin-top:14px}
+.report .subway .layer {position:relative;background:var(--card);border:2px solid var(--rule);border-left:4px solid var(--c)}
+.report .subway .layer.open {border-color:var(--muted);border-left-color:var(--c)}
+.report .subway .layer-head {display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"lvl lab tog" "lvl big tog" "lvl say tog" "lvl met tog";column-gap:14px;row-gap:6px;
   width:100%;margin:0;padding:14px 16px;background:none;border:0;border-radius:0;color:var(--text);font:inherit;text-align:left;cursor:pointer}
-.report .tower .layer-head:hover {background:rgba(255,255,255,.03)}
-.report .tower .layer-head:focus-visible {outline:2px solid var(--link);outline-offset:2px}
-.report .tower .lvl {grid-area:lvl;font:400 var(--pix-small)/1.2 var(--pix);color:var(--muted);-webkit-font-smoothing:none;padding-top:1px}
-.report .tower .layer-head .lab {grid-area:lab;color:var(--text)}
-.report .tower .layer-head .big {grid-area:big;font-size:24px;white-space:normal}
-.report .tower .layer-head .say {grid-area:say;font-size:15px;line-height:1.45;color:var(--text)}
-.report .tower .tog {grid-area:tog;align-self:start;font:400 16px/1 var(--sans);color:var(--muted)}
+.report .subway .layer-head:hover {background:rgba(255,255,255,.03)}
+.report .subway .layer-head:focus-visible {outline:2px solid var(--link);outline-offset:2px}
+.report .subway .lvl {grid-area:lvl;font:400 var(--pix-small)/1.2 var(--pix);color:var(--muted);-webkit-font-smoothing:none;padding-top:1px}
+.report .subway .layer-head .lab {grid-area:lab;color:var(--text)}
+.report .subway .layer-head .big {grid-area:big;font-size:24px;white-space:normal}
+.report .subway .layer-head .say {grid-area:say;font-size:15px;line-height:1.45;color:var(--text)}
+.report .subway .tog {grid-area:tog;align-self:start;font:400 16px/1 var(--sans);color:var(--muted)}
+/* How many cases the check covers: three pixel squares and a word, in the band's colour. */
+.report .subway .met {grid-area:met;display:flex;align-items:center;gap:8px;margin-top:2px}
+.report .subway .msq {display:flex;gap:3px;flex:none}
+.report .subway .msq i {display:block;flex:none;width:10px;height:10px;box-sizing:border-box;border:2px solid var(--guide)}
+.report .subway .msq i.on {background:var(--c);border-color:var(--c)}
+.report .subway .mw {font:400 12px/1 var(--pix);letter-spacing:1px;text-transform:uppercase;color:var(--muted);-webkit-font-smoothing:none}
 /* A chevron, not a plus: the plus is the odd-case mark (SITE-RULES 2.2; design review S3). */
-.report .tower .tog::before {content:"\25BE"}
-.report .tower .layer-head[aria-expanded="true"] .tog::before {content:"\25B4"}
-.report .tower:not(.js) .layer-head {cursor:default}
-.report .tower:not(.js) .layer-head:hover {background:none}
-.report .tower:not(.js) .tog {display:none}
-.report .tower .layer-more {padding:0 16px 16px 58px;font-size:15px;line-height:1.5}
-.report .tower .layer-more p {margin:0 0 8px;max-width:none}
-.report .tower .layer-more .lab {display:block;margin:14px 0 4px;color:var(--text)}
-.report .tower .gap {border-left:3px solid var(--stat);background:rgba(255,170,80,.07);padding:2px 12px 4px}
-.report .tower .gap .lab {color:var(--stat);margin-top:8px}
-.report .tower .rec {margin-top:12px}
-.report .tower .rec .lab {display:inline;margin:0 8px 0 0}
-@media(max-width:640px){
-  .report .tower {--step:2px;--gut:30px}
-  .report .tower::before {left:8px}
-  .report .tower .band-lab::before {left:calc(3px - var(--gut))}
-  .report .tower .layer::before {left:calc(9px - var(--gut));width:calc(var(--gut) - 11px)}
-  .report .tower .layer-head {padding:12px;column-gap:10px}
-  .report .tower .layer-more {padding:0 12px 14px}
+.report .subway .tog::before {content:"\25B4"}
+.report .subway:not(.js) .layer-head {cursor:default}
+.report .subway:not(.js) .layer-head:hover {background:none}
+.report .subway:not(.js) .tog {display:none}
+.report .subway .layer-more {padding:0 16px 16px 58px;font-size:15px;line-height:1.5}
+.report .doc .chapter .body .subway .layer-more p {margin:0 0 8px;max-width:none}
+.report .doc .chapter .body .subway .layer-more .lab {display:block;margin:14px 0 4px;color:var(--text)}
+.report .subway .gap {border-left:3px solid var(--stat);background:rgba(255,170,80,.07);padding:2px 12px 4px}
+.report .doc .chapter .body .subway .gap .lab {color:var(--stat);margin-top:8px}
+.report .doc .chapter .body .subway .rec {margin-top:12px}
+.report .doc .chapter .body .subway .rec .lab {display:inline;margin:0 8px 0 0}
+@media(max-width:700px){
+  .subway .sw-line,.subway .sw-panel,.subway .sw-r::after,.subway .sw-l::after {display:none}
+  .report .subway .sw-stops {display:block}
+  .subway .sw-stop {padding-left:40px}
+  .subway .sw-stop::before {content:"";position:absolute;left:11px;top:0;bottom:0;width:6px;background:var(--c)}
+  .subway .sw-stop:first-of-type::before {top:40px}
+  .subway .sw-stop.sw-zs::before {background:linear-gradient(to bottom,var(--p),var(--c) 56px)}
+  .subway .sw-stop:has(+ .sw-end)::before {background:linear-gradient(var(--c),var(--c)) top/100% 34px no-repeat,repeating-linear-gradient(to bottom,var(--c) 0 8px,transparent 8px 14px)}
+  .subway .sw-end::before {background:repeating-linear-gradient(to bottom,var(--c) 0 8px,transparent 8px 14px);bottom:calc(100% - 20px);opacity:.7}
+  .report .subway .sw-st {flex-direction:row;flex-wrap:wrap;align-items:flex-start;column-gap:8px;row-gap:4px;height:auto;padding:8px 0 18px;text-align:left}
+  .subway .sw-st::before {left:-39px;top:6px}
+  .subway .sw-st.sel::after {left:-46px;top:-1px}
+  .subway .sw-name {flex:1 1 60%;max-width:none;font-size:16px}
+  .subway .sw-big {flex-basis:100%}
+  .subway .sw-band,.subway .sw-band.sw-tr,.subway .sw-band.sw-tl {position:static;transform:none;width:auto;display:block;white-space:normal;padding:16px 0 6px;font-size:13px}
+  .subway .sw-stop:first-of-type .sw-band {padding-top:0}
+  .subway .sw-stop > .layer {margin:0 0 16px}
+  .report .subway .layer-head {padding:12px;column-gap:10px}
+  .report .subway .layer-more {padding:0 12px 14px}
 }
-@media print {.report .tower .layer-more[hidden] {display:block!important}.report .tower .tog {display:none}}
+@media print {.report .subway.js .layer:not(.open) {display:block}.report .subway .layer-more[hidden] {display:block!important}.report .subway .tog {display:none}}
 /* Box standard everywhere (SITE-RULES 2.3, owner 16 Dec "these don't follow standard"): every card on every page
    = small WHITE pixel label, the result BIG in orange at the scorecard size, then 15 px muted text. */
 .report .rounds .lab,.report .rounds.crit .lab {color:var(--text)}
