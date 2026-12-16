@@ -1,0 +1,24 @@
+{
+ "claim": "Pad theorem P has a certificate accepted by Certifaiger, every query's LRAT proof verified by cake_lpr",
+ "verdict": "PASS",
+ "hashes_of_record": "PASS",
+ "ric3": {"verdict": "UNSAT(p0)", "bound": "4", "seconds": 66.8},
+ "check": {"verdict": "CERTIFICATE VALID", "seconds": 689.6, "detail": {"model": "model.aig", "model_sha256": "7439883d00760fe85c43a8230ebb7c7826cc9f9c94e620179108edbff5fb2e43",
+ "witness": "witness.aig", "witness_sha256": "711f0967da12beb7a431be815b8e05db4136a3cfeac101bb7a1a61cc97c06864",
+ "verdict": "CERTIFICATE VALID",
+ "queries": [
+{"query": "Base", "cadical_exit": 20, "cake_lpr": "VERIFIED UNSAT", "lrat_trim_exit": 20, "lrat_isa_verified": 1, "verdict": "PASS", "cnf_sha256": "edc0c11c22534312e3a2841e8ffbc407e18d1be5541f7b19838f9d2696da1c47", "lrat_bytes": 2379281, "sat_seconds": 0.42, "cake_seconds": 1.39},
+{"query": "Closure", "cadical_exit": 20, "cake_lpr": "VERIFIED UNSAT", "lrat_trim_exit": 20, "lrat_isa_verified": 1, "verdict": "PASS", "cnf_sha256": "e55c84f94232179e4fe40caf9d5a9c58af34d39b732154739eebb844effcd1ab", "lrat_bytes": 105, "sat_seconds": 1.11, "cake_seconds": 3.37},
+{"query": "Decrease", "cadical_exit": 20, "cake_lpr": "VERIFIED UNSAT", "lrat_trim_exit": 20, "lrat_isa_verified": 1, "verdict": "PASS", "cnf_sha256": "cdbdebca42daa85ad439280890dca7f7daed9bb4ec74736d95ea74e5005713b3", "lrat_bytes": 92, "sat_seconds": 0.79, "cake_seconds": 2.47},
+{"query": "Inductive", "cadical_exit": 20, "cake_lpr": "VERIFIED UNSAT", "lrat_trim_exit": 20, "lrat_isa_verified": 1, "verdict": "PASS", "cnf_sha256": "20eb00307e0d4027c696149226990cee3f503b3d21e47138ac81aa4df7620d28", "lrat_bytes": 475974383, "sat_seconds": 584.92, "cake_seconds": 17.82},
+{"query": "Liveness", "cadical_exit": 20, "cake_lpr": "VERIFIED UNSAT", "lrat_trim_exit": 20, "lrat_isa_verified": 1, "verdict": "PASS", "cnf_sha256": "c95236ef34dff73fa63bee1ab20a2ba90fadbcb8c7fa2f325dd64d21a951d443", "lrat_bytes": 228, "sat_seconds": 0.6, "cake_seconds": 2.0},
+{"query": "Reset", "cadical_exit": 20, "cake_lpr": "VERIFIED UNSAT", "lrat_trim_exit": 20, "lrat_isa_verified": 1, "verdict": "PASS", "cnf_sha256": "49df3741fa061b3185f238def4d7585a2517d3b8b5d200b78d1b96f130dcef29", "lrat_bytes": 4762182, "sat_seconds": 0.63, "cake_seconds": 0.23},
+{"query": "Safety", "cadical_exit": 20, "cake_lpr": "VERIFIED UNSAT", "lrat_trim_exit": 20, "lrat_isa_verified": 1, "verdict": "PASS", "cnf_sha256": "c6000857a3955858d8b54693d6a5c4f931ba3bc1d058962a9518892acf5951db", "lrat_bytes": 42761713, "sat_seconds": 10.43, "cake_seconds": 2.37},
+{"query": "Stable", "cadical_exit": 20, "cake_lpr": "VERIFIED UNSAT", "lrat_trim_exit": 20, "lrat_isa_verified": 1, "verdict": "PASS", "cnf_sha256": "a467b9bc9455ff4ba73c0c25842e05450d66289bd2a011b1f18a731a67854bab", "lrat_bytes": 142, "sat_seconds": 0.92, "cake_seconds": 2.94},
+{"query": "Transition", "cadical_exit": 20, "cake_lpr": "VERIFIED UNSAT", "lrat_trim_exit": 20, "lrat_isa_verified": 1, "verdict": "PASS", "cnf_sha256": "6975c96ae0b97675a2e43db3fb3101f7d7ee0edb795fe8ebd07c64dc707ddccb", "lrat_bytes": 59909794, "sat_seconds": 34.77, "cake_seconds": 2.69}
+ ]}},
+ "covers_reached": 7, "covers_total": 7,
+ "controls": {"total": 29, "counterexample": 29},
+ "sha256": {"model.aig": "7439883d00760fe85c43a8230ebb7c7826cc9f9c94e620179108edbff5fb2e43", "model1.aig": "6a904a2689eba53b41337d0f7fe43e48592f4d3bbb15ef216b16ac045e464aaf", "witness.aig": "711f0967da12beb7a431be815b8e05db4136a3cfeac101bb7a1a61cc97c06864", "tt_xh.v": "ab4131a71cde7b0f1173cba07c6e6ee981f82e9e3198feac978a3c23efe6df69"},
+ "tools": {"yosys": "Yosys 0.69+post (git sha1 143eb14f9cc55d6f8927e68523b0c9d2166ed02c, Release, AppleClang clang++ 16.0.0.16000026)", "ric3": "rIC3 1.5.2", "ric3_sha256": "c6a6c2c19a1329ee8db2e63ce3516298684923bb4b4eba093598b810a3edd623", "certifaiger": "10.4.1 b540f0c595f07fc4e66c2f7e12de9ad97ce56888", "cadical": "3.1.0", "cake_lpr_sha256": "87ab0b72f21d02067e1c9f9a98446e3057f6f5fe36edb2f85691065b71296bb7", "lrat_isa_sha256": "d1386e953a1046806fedc9bedb90eef491be37e77b63522360dbf2df0c6e5699", "host": "Darwin arm64"}
+}

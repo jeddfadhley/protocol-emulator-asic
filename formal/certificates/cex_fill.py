@@ -31,6 +31,8 @@ out = t[:3]
 for ln in t[3:]:
     if ln in (".", ""):
         out.append(ln); continue
+    if len(ln) == I:  # already full width (rIC3 with ric3-full-trace.patch)
+        out.append(ln); continue
     assert len(ln) == len(keep), f"trace width {len(ln)} != used inputs {len(keep)}"
     row = ["0"] * I
     for k, ch in zip(keep, ln):
