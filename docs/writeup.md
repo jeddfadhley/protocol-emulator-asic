@@ -151,11 +151,9 @@ UART receive failed at its fastest tested rate when stray bytes appeared for [re
 
 ## How I used AI
 
-I edited the title, opening, problem and Key takeaways, and I wrote no code. The agents did everything else.
+I directed the project and reviewed and edited the whole write-up. I wrote no code: AI agents wrote it, and the tests and proofs checked their work.
 
 [`Claude Opus 5.5`](ai-usage.md) built most of the hardware, software, tests and proofs, while `Claude Fable 5.2` reviewed claims and proposed designs. OpenAI’s `gpt-6.3-astra` contributed to the RTL, timing, layout, proofs and much of this write-up.
-
-I paid for flat subscriptions, [about $2,000](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/ai-usage.md#costs) by my estimate.
 
 ## Key takeaways
 
