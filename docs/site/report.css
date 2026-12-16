@@ -1027,7 +1027,7 @@ video[data-toggle]:focus-visible {outline-offset:-3px}
 .subway .sw-wrap {position:relative;padding-top:6px}
 .subway .sw-line {position:absolute;left:0;top:6px;width:100%;z-index:1;pointer-events:none}
 .report .subway .sw-stops,.report .subway .sw-cards,.report .subway .sw-panel {list-style:none;margin:0;padding:0}
-.report .subway .layer {list-style:none}
+.report .subway .layer {list-style:none;scroll-margin:68px 0 16px}
 .report .subway .sw-stops {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:var(--H);position:relative}
 .report .doc .chapter .body .subway li {margin:0;max-width:none}
 .subway .sw-stop {position:relative;z-index:2}

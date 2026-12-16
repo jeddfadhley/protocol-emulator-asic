@@ -209,9 +209,25 @@ document.querySelectorAll("[data-subway]").forEach(map => {
     });
     stops.forEach(s => { const on = key(s) === k; s.classList.toggle("sel", on); s.setAttribute("aria-expanded", String(on)); });
   };
+  // Bring the opened card into view: it opens under the map, which is below the fold for the upper rows. Scroll only as
+  // far as needed, or to the card's top when it is taller than the window; no animation under reduced motion.
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const reveal = k => {
+    const layer = heads.find(head => key(head) === k)?.closest(".layer");
+    if (!layer) return;
+    const r = layer.getBoundingClientRect();
+    if (r.top >= 64 && r.bottom <= innerHeight - 12) return;
+    layer.scrollIntoView({behavior: calm.matches ? "auto" : "smooth", block: r.height > innerHeight - 90 ? "start" : "nearest"});
+  };
   map.classList.add("js");
   show(null);
-  stops.forEach(s => s.addEventListener("click", () => show(open === key(s) ? null : key(s))));
+  stops.forEach(s => s.addEventListener("click", () => {
+    // Keep the tapped station where it was: on a phone, closing a card above it would otherwise move it.
+    const y = s.getBoundingClientRect().top, k = open === key(s) ? null : key(s);
+    show(k);
+    scrollBy(0, s.getBoundingClientRect().top - y);
+    reveal(k);
+  }));
   // The open card's own head closes it and hands the focus back to its station.
   heads.forEach(head => head.addEventListener("click", () => { const s = stops.find(s => key(s) === key(head)); show(null); s.focus(); }));
   phone.addEventListener("change", () => show(open));

@@ -4066,7 +4066,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
       a.href = "?preset=" + encodeURIComponent(id); a.textContent = text;
       if (id === cur) a.setAttribute("aria-current", "true");
       if (PR.DARES.some((d) => d.id === id)) {
-        a.title = "Loads into the editor at the top. The two-run comparison also runs in “Try to make data move an edge”, further down.";
+        a.title = "Loads into the editor at the top, runs the two-run comparison in “Try to make data move an edge” and scrolls to its verdict.";
       }
       a.onclick = (e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;   // new tab or window: let the browser
@@ -5234,6 +5234,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
       seed = d.seeds[0];
       $("dare-setup").textContent = d.setup;
       $("dare-lead").textContent = d.lead;
+      dareState.reveal = true;     // a preset's run ends with its verdict in view (owner, 16 Dec: it sat 1.4 screens down)
       $("dare-run").click();
     };
     const esc = (x) => String(x).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
@@ -5258,13 +5259,20 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
       svg.setAttribute("aria-label", `Pin ${pin}, ticks ${t0} to ${t1}, run 1 above run 2`);
       svg.hidden = false;
     }
+    // After a preset's run: scroll the verdict to the middle of the window, without animation under reduced motion.
+    const reveal = () => {
+      if (!dareState.reveal) return;
+      dareState.reveal = false;
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      out.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+    };
     $("dare-run").onclick = () => {
       out.className = "verdict"; out.textContent = "Running…";
       setTimeout(() => {
         const r = D.dare(code.value, [seed, seed + 1], D.CLOCKS, dareState.opts);
         seed += 2;
         out.className = "verdict " + r.kind;
-        if (r.kind === "error") { out.innerHTML = `<b>The program does not assemble.</b>${esc(r.text)}`; svg.hidden = true; return; }
+        if (r.kind === "error") { out.innerHTML = `<b>The program does not assemble.</b>${esc(r.text)}`; svg.hidden = true; reveal(); return; }
         if (r.kind === "held") {
           out.innerHTML = `<b>No edge moved.</b>`
             + (r.writesMoved === null ? `Both runs write pins on the same ${r.writes} ticks out of ${r.clocks}. `
@@ -5283,6 +5291,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
           out.innerHTML += `<span class="why">${timingText(v)}</span>`;
         }
         draw(r);
+        reveal();
       }, 20);
     };
   }
