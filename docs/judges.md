@@ -39,8 +39,8 @@ The [transmitter](../stranger/maple_bus-r5/handin.py) for Maple Bus, the Sega Dr
 
 In simulation, programs for [64 real-world protocols](protocol-coverage.md) passed their tests on the chip design, some with help from the host. The project’s own programs cover 27 of them, and blind agents’ programs added the rest. A Basys 3 FPGA board ran all nine competition protocols against real devices, and the [lab log](lab-2026-12-14.md) records failures alongside reruns.
 
-![Nine tiles, one per competition protocol, each with its peer device, a one-line result and one square per 14 December run of record. UART: transmit passed at all 3 rates; receive passed at the 2 lower rates and FAILed at 1.56 MBd. SPI: controller FAIL, then passed on rerun 2. I²C, USB and Ethernet: the devices answered on 10 Dec. JTAG: passed once scans were split. SWD: passed on the first run. PS/2: FAIL, then passed on rerun 2. CAN: transmit FAIL, then passed; receive passed.](figures/wu-nine-real.svg)
-*Each square is one counted run on 14 December. The I²C audio chip returned its ID and the values written to it.*
+![Nine tiles, one per competition protocol, each with its peer device, a one-line result and one square per start in the 14 December test matrix. UART: transmit passed at all 3 rates; receive passed at the 2 lower rates and FAILed at 1.56 MBd. SPI: controller FAIL, then passed on rerun 2. I²C, USB and Ethernet: the devices answered on 10 Dec. JTAG: passed once scans were split. SWD: passed on the first run. PS/2: FAIL, then passed on rerun 2. CAN: transmit FAIL, then passed; receive passed.](figures/wu-nine-real.svg)
+*Each square is one start in the 14 December test matrix. The I²C audio chip returned its ID and the values written to it.*
 
 ![A dark text-editor window holding the word Chronium in ASCII art, a drawing of a chip labelled CHRONIUM v5, IHP 130 nm, 0x5045, and two lines: Typed by Chronium, acting as a USB keyboard. Low speed USB, bit by bit, at 50 MHz. Hello, Mac!](media/board/usb-keyboard-mac-textedit.png) ![The bench: the Basys 3 FPGA board on a desk, wired through a breadboard to a USB-C plug with bare wires that goes into the Mac behind it](media/board/usb-keyboard-mac-poster.jpg)
 *Chronium [typed this into a Mac](media/board/usb-keyboard-mac.mp4) as a USB keyboard.*
@@ -55,7 +55,7 @@ A mathematical proof [shows for the chip design](verification.md#2-the-timing-gu
 
 [One more proof](../formal/oblivious-all/RESULTS-2026-12-16.md) covers every program at once, for one engine. If a program follows the rule behind the toolchain’s check, data cannot move its pin writes. To test that proof, the agents broke it on purpose, and 40 of 40 broken versions failed.
 
-The tools also build a proof for each program the timing tool accepts, anywhere in the repository. So far [67 of 77](certify-results.md) are proved and none failed. They include all 23 in the project’s own software folder. Those are the 17 above and six test or proposed programs.
+The tools also build a proof for each program the timing tool accepts, anywhere in the repository. Of those, [67 of 77](certify-results.md) are proved, each on one engine. The rest are unresolved, and none is refuted. The proved ones include all 23 in the project’s own software folder. Those are the 17 above and six test or proposed programs.
 
 **Three protocols at once.** On the board, one engine sent UART while another sent SPI. The third switched 20 times between I²C and WS2812, a protocol for LEDs. A separate board measured every UART byte and SPI clock period. Every interval [stayed within 10 ns of its mean](../test/board/2026-12-14-lab/swap3/verdict.json), one sample of the checker.
 
@@ -79,11 +79,11 @@ The AI agents that built Chronium wrote a Python simulation of the chip and comp
 ## Limits
 
 - **No silicon.** Every result comes from simulation or from the design on an FPGA, with FPGA memories in place of the chip’s.
-- **AI independence.** One AI family set the blind tasks, wrote the programs and judged its own work. A different family joined only in later rounds.
+- **AI independence.** One AI family set the blind tasks, wrote the programs and judged its own work. A different family joined only in later rounds. GPT’s 29 of 30 follows a ruling made before the test messages were drawn. It lets the host turn a decoded number into a name. A [literal reading](../stranger/XVENDOR-RESULTS.md#the-reviewers-decisions-and-the-literal-reading) of the rule gives 24 of 30.
 - **Blind-test checks.** Judging of the transmitter test ran three days late, and three passes needed a rerun after a fault in the test rig. The checks [rejected 514 of 607](../stranger/ROUND5-CONTROLS-RESULTS.md) deliberately altered copies. Of the 93 accepted, most stayed within the task’s limits or changed nothing that was judged. Six were wrong and still passed.
 - **Board tests.** CAN and Ethernet ran over logic wires, and USB missed electrical requirements. The host built CAN checksums, USB descriptors and Ethernet frames. The board run fed from on-chip memory counts separately. It reused programs whose authors could read the decoder code. The counted engine-swap run followed five trial runs and a fix to the checker.
 - **PS/2 remains a FAIL.** The first counted run failed and the passing rerun fixed only one of two faults.
-- **Timing proof.** The proof for every program covers a single engine, not the whole chip. Each per-program proof uses a single pin map and clock divider 0. Ten accepted programs got no certificate. The tool’s own code is unproved, and a hand-written table links the toolchain’s check to the proved rule.
+- **Timing proof.** The proof for every program covers a single engine, not the whole chip. Each per-program proof uses a single pin map and clock divider 0. Ten programs the tool accepts are unresolved, with no proof and no counterexample. The tool’s own code is unproved, and a hand-written table links the toolchain’s check to the proved rule.
 
 <a id="5-how-ai-was-used"></a>
 

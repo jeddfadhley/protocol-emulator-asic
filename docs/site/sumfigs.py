@@ -116,10 +116,13 @@ def tests_bars(rows):
                      f'{_bar(n, total, tick=int(p), tick_label=f"predicted {p}")}</span>')
             assert n > int(p), (name, res, p)   # the readout's line: these four beat their predictions
             says.append(f'{who + " passed" if who else "Passed"} {res} ({round(100 * n / total)}%); I predicted {p} of {total} before the test.')
+        # GPT and Fable site reviews, 16 Dec: the record's literal reading travels with the 29 of 30 (stranger/XVENDOR-RESULTS.md,
+        # "The reviewer's decisions, and the literal reading"). The headline uses the review's decisions, fixed before the seed.
+        literal = f' A literal reading of the host-help rule gives {N["xvendor-b-literal"]}.' if name == "GPT, a different AI family" else ""
         go = f'<p class="fx-go"><a href="{href[1]}">Results →</a></p>' if href else ""
-        detail = f'<p class="fx-h"><b class="lab">{escape(name)}</b> {_plain(wrote)}.</p><p>{" ".join(says)}</p>{go}'
+        detail = f'<p class="fx-h"><b class="lab">{escape(name)}</b> {_plain(wrote)}.</p><p>{" ".join(says)}{literal}</p>{go}'
         inner = (f'<span class="lab fx-l">{escape(name)}</span><b class="big">{_plain(passed).replace(", ", ",<br>")}</b>'
-                 f'<span class="fx-bars">{bars}</span><span class="fx-w">{wrote}.{f""" <a href="{href[1]}">Results →</a>""" if href else ""}</span>')
+                 f'<span class="fx-bars">{bars}</span><span class="fx-w">{wrote}.{literal}{f""" <a href="{href[1]}">Results →</a>""" if href else ""}</span>')
         items.append(f'<li>{_item("fx-b", detail, inner, label=f"{name}: {_plain(passed)}, predicted {_plain(pred)}")}</li>')
     legend = ('<ul class="fx-legend"><li><i class="fx-sq"></i>Passed</li>'
               '<li><i class="fx-sq tick"></i>My prediction, published before the test</li></ul>')
@@ -164,7 +167,7 @@ def replay_bars(rows):
               '<li><i class="fx-sq"></i>Fed from packet RAM by DMA</li><li><i class="fx-sq tick"></i>Prediction</li></ul>')
     return (f'<figure class="fx fx-replay" data-fx><ol class="fx-list">{"".join(items)}</ol>{legend}'
             '<p class="fx-hint" hidden>Point to, tap or tab to a round for its details and record.</p><div class="fx-out" aria-live="polite" hidden></div>'
-            '<p class="fx-why"><b>Why it matters:</b> the same 37 transmitters each time; only how <code>send()</code> fed the engines changed.</p>'
+            '<p class="fx-why"><b>Why it matters:</b> the same 37 transmitters each time. Round 8 changed how <code>send()</code> fed the engines. The rounds also differ in host read time, input grounds and judges.</p>'
             '<figcaption>Board replays of 37 blind transmitters. Each bar is a separate result; none is added to another.</figcaption></figure>')
 
 
