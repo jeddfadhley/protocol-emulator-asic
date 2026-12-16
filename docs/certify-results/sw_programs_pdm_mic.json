@@ -1,0 +1,160 @@
+{
+ "program": "sw/programs/pdm_mic.pasm",
+ "name": "pdm_mic",
+ "job": "sw_programs_pdm_mic",
+ "words": 3,
+ "code_sha256": "c4cd0adbcb3542c576e14e3fd25722a83d6b2cd0b7c1a346f90da76dae1493e7",
+ "tool_cfg": "autopush at 16",
+ "tool": "accepted",
+ "concrete_cfg": "autopush at 16, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 8 JMP_PIN 8 DIFF 0 LINE_EN 0",
+ "engine_config": {
+  "out_base": 0,
+  "out_count": 8,
+  "set_base": 0,
+  "set_count": 0,
+  "side_base": 7,
+  "in_base": 8,
+  "jmp_pin": 8,
+  "diff": false,
+  "autopull": false,
+  "autopush": true,
+  "pull_thresh": 0,
+  "push_thresh": 0,
+  "crc_in": false,
+  "crc_out": false,
+  "crc_fcs": false,
+  "x": 0,
+  "y": 0,
+  "crc_init": 0
+ },
+ "env_pins": [],
+ "written_pins": [
+  7
+ ],
+ "per_chip": [],
+ "equal_free": [
+  "x",
+  "y",
+  "crc",
+  "crcpoly"
+ ],
+ "data_out": false,
+ "netlist_inputs_sha256": "0fd151b02715ecdd6b3b80f1bd0a6879a064d61b24bed193459ded74c04b61ee",
+ "verdict": "PASS",
+ "k": 6,
+ "why": "k-induction closed at depth 6 half clocks",
+ "engines": [
+  {
+   "engine": 0,
+   "program": "sw_programs_pdm_mic",
+   "config": {
+    "out_base": 0,
+    "out_count": 8,
+    "set_base": 0,
+    "set_count": 0,
+    "side_base": 7,
+    "in_base": 8,
+    "jmp_pin": 8,
+    "diff": false,
+    "autopull": false,
+    "autopush": true,
+    "pull_thresh": 0,
+    "push_thresh": 0,
+    "crc_in": false,
+    "crc_out": false,
+    "crc_fcs": false,
+    "x": 0,
+    "y": 0,
+    "crc_init": 0
+   },
+   "data_regs": [
+    "x",
+    "y",
+    "crc"
+   ],
+   "tool_cfg": "autopush at 16, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 8 JMP_PIN 8 DIFF 0 LINE_EN 0",
+   "tool_flagged": false,
+   "tool_flags": [],
+   "words": 3
+  }
+ ],
+ "script_writes": 13,
+ "env_mask": 0,
+ "harness_sha256": "1468dfa1a9b3467003378e6cf5d191b453460082745086e53a10c93e5d0f233a",
+ "harness": "sw_programs_pdm_mic/k6_d0.v",
+ "dropped_helpers": [],
+ "dropped_not_inductive": [],
+ "cover": "PASSED",
+ "solver_seconds": 18.5,
+ "steps": [
+  {
+   "tag": "k6_d0.bmc",
+   "mode": "bmc",
+   "depth": 6,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 0.9,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k6_d0.ind",
+   "mode": "ind",
+   "depth": 6,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 13.1,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "cover",
+   "mode": "cover",
+   "depth": 215,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 4.5,
+   "failed_lines": [],
+   "failed_files": []
+  }
+ ],
+ "added_helpers_kept": [
+  "h_n2_idle",
+  "h_n2_e0_idle_pc",
+  "h_n2_e0_pop_armed",
+  "h_n2_e0_cfg_clkdiv",
+  "h_n2_e0_cfg_prog",
+  "h_n2_e0_cfg_pinmap",
+  "h_n2_e0_cfg_pincfg",
+  "h_n2_e0_cfg_shiftcfg",
+  "h_n2_e0_cfg_timeout",
+  "h_n2_e0_cfg_trap",
+  "h_n2_e0_no_page",
+  "h_n2_e0_no_wake",
+  "h_n2_e0_no_wait",
+  "h_n2_e0_annul_pc",
+  "h_n2_e0_pc_reach"
+ ],
+ "equal_free_writes": [
+  8,
+  9,
+  10,
+  11
+ ],
+ "ladder": [
+  6,
+  12,
+  24,
+  48,
+  96
+ ],
+ "tools": {
+  "yosys": "Yosys 0.71+234 (git sha1 0cf34cb68, Release, Clang /usr/bin/clang++ 21.1.8)",
+  "yices": "Yices 2.8.0"
+ },
+ "certified": true,
+ "wall_seconds": 22.7,
+ "github_run_id": "49759697511",
+ "github_sha": "f0b608dbd3a5a29ec2ef0cc7f0e5033cf000f61a",
+ "github_repository": "jeddfadhley/pemu-builds"
+}

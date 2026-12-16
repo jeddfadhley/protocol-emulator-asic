@@ -1,0 +1,16 @@
+{
+ "program": "formal/certify/controls/in_feedback.pasm",
+ "name": "in_feedback",
+ "job": "formal_certify_controls_in_feedback",
+ "words": 4,
+ "code_sha256": "008206999e59d96db37795311ddc105b1dc7d7bb2b615779ee792a2754ee2c91",
+ "tool_cfg": "defaults",
+ "tool": "flagged",
+ "certified": false,
+ "verdict": "NOT ACCEPTED",
+ "why": "the timing tool does not accept it (flagged): nothing to certify",
+ "wall_seconds": 0.0,
+ "github_run_id": "49759697511",
+ "github_sha": "f0b608dbd3a5a29ec2ef0cc7f0e5033cf000f61a",
+ "github_repository": "jeddfadhley/pemu-builds"
+}
