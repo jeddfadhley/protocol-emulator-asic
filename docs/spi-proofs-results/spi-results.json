@@ -1,0 +1,164 @@
+{
+ "prereg": "formal/deep/SPI-PREREG-2026-12-16.md",
+ "commit": "49a46c5ab7d5b17b7acd697d76db131b14a06871",
+ "run_id": "49753545555",
+ "lock_commit": "05ab6850",
+ "pe_spi_blob": "21b8b364f2a1e9cab7e5ee75a15d8c5dce3cef72",
+ "tools": {
+  "yosys": "Yosys 0.72+2 (git sha1 3b0ab073e, Release, Clang /usr/bin/clang++ 21.1.8)",
+  "yices": "Yices 2.8.0"
+ },
+ "calls": [
+  {
+   "log": "spi-run.log",
+   "model": "build/dma_window.smt2",
+   "mode": "bmc",
+   "depth": "64",
+   "args": "-s yices -t 64 --noprogress --presat --dump-vcd build/dma_window.bmc%.vcd build/dma_window.smt2",
+   "status": "PASSED",
+   "seconds": 5,
+   "model_sha256": "9406f913dfaaf85cc3fc17c38f0cc24abcf3ab98a370cc4ff901e861e81cbcb8"
+  },
+  {
+   "log": "spi-run.log",
+   "model": "build/dma_window.smt2",
+   "mode": "induction",
+   "depth": "12",
+   "args": "-s yices -i -t 12 --noprogress --presat --dump-vcd build/dma_window.induction%.vcd build/dma_window.smt2",
+   "status": "PASSED",
+   "seconds": 0,
+   "model_sha256": "9406f913dfaaf85cc3fc17c38f0cc24abcf3ab98a370cc4ff901e861e81cbcb8"
+  },
+  {
+   "log": "spi-run.log",
+   "model": "build/dma_window.smt2",
+   "mode": "cover",
+   "depth": "128",
+   "args": "-s yices -c -t 128 --noprogress --presat --dump-vcd build/dma_window.cover%.vcd build/dma_window.smt2",
+   "status": "PASSED",
+   "seconds": 0,
+   "model_sha256": "9406f913dfaaf85cc3fc17c38f0cc24abcf3ab98a370cc4ff901e861e81cbcb8"
+  },
+  {
+   "log": "spi-run.log",
+   "model": "build/spi_words.smt2",
+   "mode": "bmc",
+   "depth": "64",
+   "args": "-s yices -t 64 --noprogress --presat --dump-vcd build/spi_words.bmc%.vcd build/spi_words.smt2",
+   "status": "PASSED",
+   "seconds": 0,
+   "model_sha256": "5f961f857367979b82a721c61d47f25b559c388c132542c8e1a9aad2d419d819"
+  },
+  {
+   "log": "spi-run.log",
+   "model": "build/spi_words.smt2",
+   "mode": "induction",
+   "depth": "12",
+   "args": "-s yices -i -t 12 --noprogress --presat --dump-vcd build/spi_words.induction%.vcd build/spi_words.smt2",
+   "status": "PASSED",
+   "seconds": 0,
+   "model_sha256": "5f961f857367979b82a721c61d47f25b559c388c132542c8e1a9aad2d419d819"
+  },
+  {
+   "log": "spi-run.log",
+   "model": "build/spi_words_rated.smt2",
+   "mode": "cover",
+   "depth": "375:420",
+   "args": "-s yices -c -t 375:420 --presat --noprogress --dump-vcd build/spi_words_rated%.vcd build/spi_words_rated.smt2",
+   "status": "PASSED",
+   "seconds": 1,
+   "model_sha256": "17648829f189fb48438fb4f2e541205fed36889846076c76f3e66c3c0043b4f3"
+  },
+  {
+   "log": "spi-run.log",
+   "model": "build/spi_payload.smt2",
+   "mode": "bmc",
+   "depth": "64",
+   "args": "-s yices -t 64 --presat --noprogress build/spi_payload.smt2",
+   "status": "PASSED",
+   "seconds": 1,
+   "model_sha256": "3b9f9587961b08f7ddf57a13cc587ad6752451f76ae7703a01bdc71233207551"
+  },
+  {
+   "log": "spi-run.log",
+   "model": "build/spi_payload.smt2",
+   "mode": "induction",
+   "depth": "12",
+   "args": "-s yices -i -t 12 --presat --noprogress build/spi_payload.smt2",
+   "status": "PASSED",
+   "seconds": 0,
+   "model_sha256": "3b9f9587961b08f7ddf57a13cc587ad6752451f76ae7703a01bdc71233207551"
+  },
+  {
+   "log": "spi-run.log",
+   "model": "build/spi_burst.smt2",
+   "mode": "cover",
+   "depth": "630:670",
+   "args": "-s yices -c -t 630:670 --presat --noprogress --dump-vcd build/spi_burst%.vcd build/spi_burst.smt2",
+   "status": "PASSED",
+   "seconds": 8,
+   "model_sha256": "a257261374602cc243af09e0fe02f22701e3f0e304e94110db7ee5a5e2e9b209"
+  },
+  {
+   "log": "spi-readback.log",
+   "model": "build/spi_readback.smt2",
+   "mode": "bmc",
+   "depth": "1024",
+   "args": "-s yices --presat --noprogress -t 1024 --dump-vcd build/spi_readback.base.vcd build/spi_readback.smt2",
+   "status": "PASSED",
+   "seconds": 13,
+   "model_sha256": "aff22523fd28109ec464db8c047cfbca474a6a5b059ea45147c0ae4494d6f96c"
+  },
+  {
+   "log": "spi-readback.log",
+   "model": "build/spi_readback.smt2",
+   "mode": "induction",
+   "depth": "192",
+   "args": "-s yices --presat --noprogress -i -t 192 --dump-vcd build/spi_readback.ind.vcd build/spi_readback.smt2",
+   "status": "PASSED",
+   "seconds": 3,
+   "model_sha256": "aff22523fd28109ec464db8c047cfbca474a6a5b059ea45147c0ae4494d6f96c"
+  },
+  {
+   "log": "spi-readback.log",
+   "model": "build/spi_readback_words.smt2",
+   "mode": "cover",
+   "depth": "900:930",
+   "args": "-s yices --presat --noprogress -c -t 900:930 --dump-vcd build/spi_readback.words.vcd build/spi_readback_words.smt2",
+   "status": "PASSED",
+   "seconds": 2,
+   "model_sha256": "b6ac01eba807fd67f88a58203fc01ded13ef20fcd538afc94337dd6a969afc24"
+  },
+  {
+   "log": "spi-readback.log",
+   "model": "build/spi_readback_variable.smt2",
+   "mode": "bmc",
+   "depth": "320",
+   "args": "-s yices --presat --noprogress -t 320 --dump-vcd build/spi_readback_variable.base.vcd build/spi_readback_variable.smt2",
+   "status": "PASSED",
+   "seconds": 121,
+   "model_sha256": "373be80acc07c01e77a563979cc6c15fbb67c5fdb53e66f42c3e0d48a12b5454"
+  },
+  {
+   "log": "spi-readback.log",
+   "model": "build/spi_readback_variable.smt2",
+   "mode": "induction",
+   "depth": "32",
+   "args": "-s yices --presat --noprogress -i -t 32 --dump-vcd build/spi_readback_variable.ind.vcd build/spi_readback_variable.smt2",
+   "status": "PASSED",
+   "seconds": 0,
+   "model_sha256": "373be80acc07c01e77a563979cc6c15fbb67c5fdb53e66f42c3e0d48a12b5454"
+  },
+  {
+   "log": "spi-readback.log",
+   "model": "build/spi_readback_words_variable.smt2",
+   "mode": "cover",
+   "depth": "913:930",
+   "args": "-s yices --presat --noprogress -c -t 913:930 --dump-vcd build/spi_readback.variable%.vcd build/spi_readback_words_variable.smt2",
+   "status": "PASSED",
+   "seconds": 25,
+   "model_sha256": "c2a94f9b5172353e5ef0b3361c222d086354b889e36b0d829bf5ee7f4ac281e6"
+  }
+ ],
+ "verdict": "PASS"
+}

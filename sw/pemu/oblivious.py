@@ -60,8 +60,8 @@ def taint(prog, cfg):
             op, dst, src = w >> 13, (w >> 5) & 7, w & 7
             n = (w & 15) or 16
             new = set()
-            if op == OP_IN:
-                if IN_SRC[src] in t:
+            if op == OP_IN:                      # IN's source is bits 7:5 (docs/isa.md)
+                if IN_SRC[dst] in t:
                     new.add(ISR)
                     if cfg.crc_in and n == 1:
                         new.add(CRC)
