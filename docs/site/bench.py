@@ -207,7 +207,7 @@ RERUN_CAUSE = {"2026-12-14-spi-controller.md": ("Pico reset after the bitstream 
 # 7x7 pixel-art marks for pass, FAIL and harness fault (write-up cards and figures/wu-nine-real.svg).
 PIXEL_MARKS = {"pass": [".......", "......#", ".....##", "#...##.", "##.##..", ".###...", "..#...."],
                "fail": ["#.....#", ".#...#.", "..#.#..", "...#...", "..#.#..", ".#...#.", "#.....#"],
-               "fault": ["..###..", "..###..", "..###..", "...#...", ".......", "..###..", "..###.."]}
+               "fault": ["...#...", "...#...", "...#...", "#######", "...#...", "...#...", "...#..."]}
 
 
 def pixel_mark(kind, px=2, x0=0, y0=0, fill=None):
