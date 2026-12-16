@@ -30,7 +30,7 @@ STEPS = [(("draw 1", "draw 2"), "Judged by someone else’s decoder",
          (("round 4", "follow-up"), "Round 4", "{c} more counted at a second attempt, and one dashed square: a labelled follow-up. "
                                    "<b>Why it matters:</b> a new protocol costs a new program, not a new chip.")]
 FIRST = ("Usually the protocols are built in",
-         '<span class="sc-usual"><i>Usually</i> a microcontroller speaks only the protocols it has hardware for.</span> '
+         '<span class="sc-usual"><i>Usually</i> a microcontroller has dedicated hardware for only a few protocols.</span> '
          '<span class="sc-here"><i>Here</i> every protocol is a program. Each square is one sigrok decoder.</span>')
 
 
@@ -136,8 +136,8 @@ def figure(live):
     base = (f'<div class="stat sg-base"{dim}><p class="lab">A typical microcontroller</p>'
             f'<ul class="sg-built" aria-label="Built-in serial peripherals">{chips}</ul>'
             '<p class="say">A handful of protocols, each a hardware block, fixed when the chip is made.</p></div>')
-    here = (f'<div class="stat sg-here"><p class="lab">Chronium</p><p class="big">{count} of {len(cells)}</p>{plus}'
-            '<p class="say">Transmitters accepted by sigrok on the Python model after retries. '
+    here = (f'<div class="stat sg-here"><p class="lab">Chronium, earlier open-book rounds</p><p class="big">{count} of {len(cells)}</p>{plus}'
+            '<p class="say">Transmitters accepted by sigrok on the Python model after retries. The agents could read the decoder source. '
             '<a href="#how-it-works">How they were counted</a></p></div>')
     fams = "".join(f'<li><i class="sq" style="background:{colour[g]}"></i>{escape(g)} <b class="lab">{tags[g]}</b></li>'
                    for g in ranked[:len(FAMILY) - 1])

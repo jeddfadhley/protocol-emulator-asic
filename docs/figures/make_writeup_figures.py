@@ -913,7 +913,7 @@ def nine_real(phone=False):
         s.text(kx + sq + 6, ky, word, 12, "m")
         kx += sq + 6 + 9 * len(word) + 22
     if not phone:
-        s.text(kx + 10, ky, "One square per 14 Dec run of record, in order.", 12, "m")
+        s.text(kx + 10, ky, "One square per 14 Dec matrix start, in order.", 12, "m")
     s.save("wu-nine-real-phone.svg" if phone else "wu-nine-real.svg")
 
 if __name__ == "__main__":

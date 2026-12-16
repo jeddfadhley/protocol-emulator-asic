@@ -92,7 +92,7 @@ The assembler’s [timing tool](timing-soundness.md) looks for programs whose wr
 
 The [first run](ni-all-results.md) proved the claim for nine programs and left eight undecided. A [second attempt](ni-all2-results.md) on those eight followed a [plan](../formal/niall2/PRENOTE.md) published before the run. The agents gave the proof software extra facts, which it also had to prove. This time all eight proofs succeeded.
 
-[One more proof](../formal/oblivious-all/RESULTS-2026-12-16.md) covers every program at once, for one engine. If a program follows the rule behind the toolchain’s check, data cannot move its pin writes. The agents then broke that proof on purpose, and 40 of 40 broken versions failed. The tools also build a proof for each program the timing tool accepts. Across the repository, [67 of 77](certify-results.md) accepted programs are proved and none failed.
+[One more proof](../formal/oblivious-all/RESULTS-2026-12-16.md) covers every program at once, for one engine. If a program follows the rule behind the toolchain’s check, data cannot move its pin writes. The agents then broke that proof on purpose, and 40 of 40 broken versions failed. The tools also build a proof for each program the timing tool accepts. Across the repository, [67 of 77](certify-results.md) accepted programs are proved, each on one engine. Ten are unresolved and none is refuted.
 
 The proofs cover UART transmit and, on the second attempt, the SPI controller. In the other competition protocols, the data or the host’s command can change the timing. For example, I²C can stretch a clock pulse, and PS/2 follows the device’s clock. Those programs get [timing tests](../sw/tests/TIMING-ALL72-RESULTS.md) and checks against [published specifications](spec-judges.md).
 
@@ -108,7 +108,7 @@ A Basys 3 FPGA board ran the same RTL, with the FPGA’s memories standing in fo
 
 *Chronium [typed this into a Mac](media/board/usb-keyboard-mac.mp4) by acting as a USB keyboard.*
 
-![Nine tiles, one per competition protocol, each with its peer device, a one-line result and one square per 14 December run of record. UART: transmit passed at all 3 rates; receive passed at the 2 lower rates and FAILed at 1.56 MBd. SPI: controller FAIL, then passed on rerun 2. I²C, USB and Ethernet: the devices answered on 10 Dec. JTAG: passed once scans were split. SWD: passed on the first run. PS/2: FAIL, then passed on rerun 2. CAN: transmit FAIL, then passed; receive passed.](figures/wu-nine-real.svg)
+![Nine tiles, one per competition protocol, each with its peer device, a one-line result and one square per start in the 14 December test matrix. UART: transmit passed at all 3 rates; receive passed at the 2 lower rates and FAILed at 1.56 MBd. SPI: controller FAIL, then passed on rerun 2. I²C, USB and Ethernet: the devices answered on 10 Dec. JTAG: passed once scans were split. SWD: passed on the first run. PS/2: FAIL, then passed on rerun 2. CAN: transmit FAIL, then passed; receive passed.](figures/wu-nine-real.svg)
 
 SPI, JTAG and CAN failed at first and passed on reruns. **PS/2 remains a FAIL under the project’s rerun rule.** Its first counted run failed, and the passing rerun fixed only one of two faults. I published every failure alongside its rerun in the [lab log](lab-2026-12-14.md).
 

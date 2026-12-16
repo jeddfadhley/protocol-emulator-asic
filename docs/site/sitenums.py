@@ -122,8 +122,11 @@ LIMITS = [
     # Program qualification comes from the assembler. The ni-all run tests the qualifying set separately.
     "The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (17 of the 48 programs that drive pins), and all 17 are proved end to end: 9 in the first counted run and 8 in a declared follow-up that added helper invariants, themselves proved.",
     # Numbers from N (round7c, round7d and their -new counts), filled in after N below.
-    "The blind transmitters were judged in simulation, apart from 37 rerun on an FPGA board. There both judges passed {round7c} in Round 7c, the result of record, and {round7d} in the partial rerun 7d, which ran {round7d-ran}. Of the 26 new targets among the 37, {round7c-new} passed in 7c and {round7d-new} in 7d. The agents could read the decoder source.",
-    "Through SPI a register write takes about 220 clocks, too slow to feed the blind FlexRay attempt and test 1's LFAST attempt as written. A later LFAST attempt that makes no host reads passes on the RTL.",
+    "The blind transmitters were judged in simulation, apart from 37 rerun on an FPGA board. There both judges passed {round7c} in Round 7c, the result of record, and {round7d} in the partial rerun 7d, which ran {round7d-ran}. Of the 26 new targets among the 37, {round7c-new} passed in 7c and {round7d-new} in 7d. Fed from packet RAM by DMA in Round 8, {round8} decoded. Those 37 came from earlier rounds, whose agents could read the decoder source. Round 5's agents could not.",
+    # Fable site review, 16 Dec: the two proofs of 16 Dec carry their limits here too (docs/certify-results.md,
+    # formal/oblivious-all/RESULTS-2026-12-16.md, formal/oblivious-all/CORRESPONDENCE.md).
+    "The proof for every program covers one engine, not the whole chip, and a hand-written table links the toolchain's check to the proved rule. Each per-program certificate uses one pin map, clock divider 0 and one engine. Of the 77 programs the timing tool accepts, {certify-unresolved} are unresolved: {certify-timeout} ran out of solver time and {certify-cover} proofs closed without completing their check that the program moves a pin, so they could be empty. None is refuted.",
+    "Through SPI a register write takes 204 clocks, too slow to feed the blind FlexRay attempt and test 1's LFAST attempt as written. A later LFAST attempt that makes no host reads passes on the RTL.",
     # Fix round 3 after judge round 8 (judge 2): 50 MHz is the guaranteed clock; what misses above it is said here, in Limits.
     "The guaranteed clock is 50 MHz. Under our own timing constraints, 60 MHz passes with 5 ns pads at a 50% duty cycle (+0.733 ns) and misses by 0.101 ns at the slow corner when the clock is high for 55% of the period (a local run, signoff/sta-60mhz-local.txt). 66 MHz passes with 4 ns pad delays and misses by up to 0.8 ns with 5 ns pads, on falling-edge-to-pad paths.",
 ]
@@ -342,6 +345,11 @@ N = {
     "taint-controls": "40 of 40",
     # Certify every pass, 16 Dec (docs/certify-results.md, formal/certify/RULES-2026-12-16.md): home-PC run 49759697511.
     "certify-proved": "67 of 77",
+    # The ten not certified (docs/certify-results.md, the NOT CERTIFIED table): 5 UNKNOWN (no proof in the 60-minute budget, no
+    # counterexample) and 5 whose proof closed but whose cover "the program moves a pad" was not reached (4) or timed out (1).
+    "certify-unresolved": "10",
+    "certify-timeout": "5",
+    "certify-cover": "5",
     "certify-sw": "23 of 23",
     # Units, stated once (docs/verification.md, "Counting programs"): a program is one .pasm file in sw/programs (72: 68
     # plus four shorter variants: two found by the superoptimiser, two by hand and checked by it); a configuration is a program with the engine settings the
@@ -415,7 +423,9 @@ N = {
     "timing-enum-variants": "1,984,944",
     # FlexRay drains a 16-bit FIFO word every 100 clocks, LFAST every 160 (docs/writeup.md, Protocol draw results).
     "flexray-clocks": "100",
-    "spi-write-clocks": "220",
+    # 204 = 24 SCK periods of 8 clocks plus CS_N set-up and release (stranger/RTL-SPI-ALL-RESULTS.md, "Per attempt";
+    # test/rtl_bench.py transfer; docs/programming.md). "About 220" was the estimate in the rerun's rules and the task sheets.
+    "spi-write-clocks": "204",
     "protocols": "27",
     # FPGA: basys3 run 48274166148 bitstream; check reads chip ID 0x5045 at 50.000 MHz, selftest PASSED (9 Dec).
     "fpga": "Runs on a Basys 3 FPGA board: self-tests pass, VGA runs, timing measured with a 5 ns probe and, on 10 Dec, a lab scope; ten one-pin protocol captures decode in sigrok-cli; an audio codec, an I²C target and an lwIP network stack have answered it, and a Mac took it as a USB keyboard.",
@@ -467,6 +477,8 @@ N = {
     # recaptured PASS in test/board/2026-12-09-capture-ws2812 (T0L 835 to 840 ns, T1L 470/475 to 480 ns).
     # That T1L is under the WS2812B V5 minimum (580 ns); the shipped program (equal-length 11-tick bits) has a 600 ns T1L and 960 ns T0L, timed on the board in the 14 Dec live-reload run (test/board/2026-12-14-lab/swap3), no LED attached.
     # XIAO hardware UART (board-witness 9f687732): test/board/2026-12-09-xiao-uart-hw-forward PASS, -reverse FAIL.
+    # These two keys are the FIRST firmware's measured low times in the 9 Dec capture, both a recorded FAIL
+    # (test/board/2026-12-09-capture/README.md rows T0L and T1L). They are not the shipped program's timing (T1L 600 ns).
     "ws2812-t0l": "955 to 960 ns",
     "ws2812-t1l": "355 to 360 ns",
     "ws2812-fix-rev": "d41a6622",
@@ -987,7 +999,7 @@ SOURCES = {
     "round8-predicted": (["stranger/ROUND6B-RESULTS.md", "stranger/ROUND6B-PREREG.md"], "Round 8 passes predicted before any board run (range 30 to 36)"),
     "round7c": (["docs/lab-2026-12-14.md", "run 49268770868"], "the same 37 on the Basys 3, Round 7c (first complete run, result of record), both judges"),
     "round7c-new": (["docs/lab-2026-12-14.md", "run 49268770868"], "round7c counted over the 26 new targets among the 37 (ir_irmp-r4 included)"),
-    "round7d": (["docs/lab-2026-12-14.md", "run 49287676525"], "partial rerun 7d with the inputs grounded, both judges; 35 run, i2c and wiegand carried from 7c"),
+    "round7d": (["docs/lab-2026-12-14.md", "run 49287676525"], "partial rerun 7d with the inputs grounded, both judges; 35 run; i2c and wiegand passed in 7c, did not run in 7d and are not counted in it"),
     "round7d-new": (["docs/lab-2026-12-14.md", "run 49287676525"], "round7d counted over the 26 new targets"),
     "receive-pass": (["stranger/RECEIVE-RESULTS.md", "run 48807536113"],
                      "first hand-ins of the 8 drawn receive decoders that decoded the hidden signal; judged in simulation, on the model and the RTL"),
@@ -1021,6 +1033,9 @@ SOURCES = {
     "taint-controls": (["formal/oblivious-all/RESULTS-2026-12-16.md"], "broken versions of Theorem T (rule lines, assumptions, semantics) that fail, as they must"),
     "certify-proved": (["docs/certify-results.md"], "accepted (program, configuration) pairs certified by a solver proof, of 77 real ones; 10 not certified, 0 failed"),
     "certify-sw": (["docs/certify-results.md"], "accepted programs under sw/ certified"),
+    "certify-unresolved": (["docs/certify-results.md"], "accepted programs not certified: no certificate and no counterexample"),
+    "certify-timeout": (["docs/certify-results.md"], "not certified with verdict UNKNOWN: the proof did not close in the 60-minute budget"),
+    "certify-cover": (["docs/certify-results.md"], "not certified although the proof closed: the cover check was not reached (4) or timed out (1), so the proof could be vacuous"),
     "enum-holes": (["docs/timing-soundness.md", "docs/media/overnight-2026-12-11/summary.json"], "tool-approved variants whose timing the data changed"),
     "enum-qualified": (["docs/timing-soundness.md", "docs/media/overnight-2026-12-11/summary.json"], "variants the tool approved, six instruction sets"),
     "enum-incomplete": (["docs/timing-soundness.md"], "variants the tool could not finish (counted as not qualified)"),
@@ -1116,7 +1131,7 @@ SOURCES = {
 # over what) and the link to the evidence. "slots" name unmerged branches whose results will update the entry once merged;
 # a slot is never shown on a page and states no result.
 SCORECARD = [
-    dict(key="round5", head="Blind round",
+    dict(key="round5", head="Round 5, closed book",
          say=f"Fresh AI agents, working from a one-page task sheet and the manual, wrote transmitters for all 68 sigrok logic decoders. "
              f"{N['round5'].split()[0]} passed every judge.",
          # Red team, 15 Dec: the caveats travel with the headline. stranger/ROUND5-RESULTS.md (judged three days after the
@@ -1126,14 +1141,14 @@ SCORECARD = [
                 f"rerun after a harness fault. Judging ran 3 days late. Every session was Claude Opus. "
                 f"Predicted {N['round5-predicted']} beforehand."),
          link="stranger/ROUND5-RESULTS.md", slots=[]),
-    dict(key="blind-counted", head="Catalogue coverage",
+    dict(key="blind-counted", head="Earlier rounds, open book",
          # Red team, 15 Dec: not one round and not a hidden test. Tests 1 and 2, the sweep and Rounds 3 and 4 summed, with
          # Round 4's second attempts, on the model, decoder source readable (stranger/README.md); 18 already had a program.
-         say=(f"Of sigrok's 68 logic-level decoders, {N['blind-counted'].split()[0]} accepted a transmitter written by a fresh AI agent. "
-              f"The chip already had programs for {N['blind-shipped']}."),
-         basis=(f"Five rounds summed, on the Python model, decoder source visible. {N['blind-first']} passed first time, "
+         say=(f"Across five earlier rounds, {N['blind-counted'].split()[0]} of sigrok's 68 logic-level decoders accepted a transmitter. "
+              f"Those agents could read the decoder source."),
+         basis=(f"Five rounds, on the Python model. {N['blind-shipped']} already had a program. {N['blind-first']} passed first time, "
                 f"{N['blind-second']} on a second attempt. New decoders: {N['blind-new-pass']}, {N['rtl-new-pass']} on the RTL. "
-                "The 68th needed a rig fix and is not counted."),
+                "The 68th needed a rig fix and is uncounted."),
          link="docs/verification.md#blind-tests-rounds-and-counts", slots=[]),
     dict(key="programs", head="Programs shipped", big=f"{N['programs']} programs",
          say=f"The firmware covers {N['protocols']} protocols. Each protocol is a program, not a circuit.",

@@ -245,10 +245,10 @@ def evidence_detail():
          "Two runs differing only in data write the same pins and flags on the same clocks.",
          "One engine, not the whole chip, and programs outside the rule.",
          f'<a href="{REPO}/blob/main/formal/oblivious-all/RESULTS-2026-12-16.md">Results</a>' + " · " + source("formal/oblivious-all/rule.vh", "The rule") + " · " + full),
-        ("Every accepted program certified",
-         "Every program the timing tool accepts gets its own solver proof, with no hand-written setup. "
-         "The other 10 got no proof in the time limit, so they are not accepted.",
-         "One pin map, clock divider 0, one engine at a time.",
+        ("Accepted programs, each proved",
+         f"The tools try to prove each program the timing tool accepts, with no hand-written setup. "
+         f"Of {N['certify-proved'].split()[-1]}, {N['certify-proved'].split()[0]} are proved, {t('certify-unresolved')} are unresolved and none is refuted.",
+         "The ten unresolved programs, and other pin maps, clock dividers and engines.",
          f'<a href="{REPO}/blob/main/docs/certify-results.md">Results</a>' + " · " + f'<a href="{REPO}/blob/main/formal/certify/RULES-2026-12-16.md">Rules</a>' + " · " + full),
         ("Firmware proofs (bounded)",
          f"{t('firmware-proofs')} shipped programs (UART transmit and receive, SPI, I²C, Ethernet, WS2812, IrDA, SENT) produce exactly the "
@@ -309,7 +309,8 @@ def evidence_plain():
          "Which programs qualify comes from the tested, unproved timing tool."),
         (f"Proved once for every program that follows the taint rule: data cannot move a pin write to another clock. {t('taint-controls')} broken versions fail.",
          "One engine, not the whole chip."),
-        (f"{t('certify-proved')} accepted programs have their own solver proof, including all {t('certify-sw', N['certify-sw'].split()[0])} under sw/. None failed.",
+        (f"{t('certify-proved')} programs the timing tool accepts are proved, each on one engine. {t('certify-unresolved')} are unresolved: "
+         f"{t('certify-timeout')} ran out of time and {t('certify-cover')} proofs may be empty. None is refuted.",
          "One pin map, clock divider 0, one engine at a time."),
         (f"{t('firmware-proofs')} shipped programs produce exactly the signal their protocol requires, for any data.",
          "Runs longer than two frames, and the other programs."),
@@ -354,8 +355,8 @@ LINE = [("Model and RTL", "Lockstep against the model", lambda: t("long-clocks")
         ("Proofs", "Firmware proofs (bounded)", lambda: t("firmware-proofs") + " programs", ""),
         ("Proofs", "Timing tool (exhaustive check)", lambda: t("enum-variants") + " variants", "tool-tests"),
         ("Proofs", "Pad-timing proof (induction)", lambda: t("pad-outputs") + " outputs", ""),
-        ("Proofs", "Every accepted program certified", lambda: t("certify-proved"), ""),
-        ("Proofs", "Taint rule, every program", lambda: "All programs", ""),
+        ("Proofs", "Accepted programs, each proved", lambda: t("certify-proved"), ""),
+        ("Proofs", "Taint rule, every program", lambda: "One engine", ""),
         ("Proofs", "Per-program proofs", lambda: t("ni-proved-total"), ""),
         ("Gates and layout", "Gates equal RTL; gate-level simulation", lambda: t("eq-points") + " of " + t("eq-points"), "timed-gates"),
         ("Gates and layout", "Layout read back from the GDS", lambda: t("layout-eq-nets") + " nets", ""),
@@ -367,7 +368,7 @@ LINE = [("Model and RTL", "Lockstep against the model", lambda: t("long-clocks")
 LINE_COVER = {"Lockstep against the model": (1, "A sample"), "Chip tests over SPI": (1, "A sample"),
               "Mutation testing": (1, "A sample"), "Firmware proofs (bounded)": (2, "Within a bound"),
               "Timing tool (exhaustive check)": (2, "Every short case"), "Pad-timing proof (induction)": (3, "All data"),
-              "Every accepted program certified": (3, "All data"), "Taint rule, every program": (3, "All data"),
+              "Accepted programs, each proved": (3, "All data"), "Taint rule, every program": (3, "All data"),
               "Per-program proofs": (3, "All data"), "Gates equal RTL; gate-level simulation": (2, "Every point"),
               "Layout read back from the GDS": (2, "Every net"), "Layout sign-off": (2, "Every path"),
               "New protocols (sigrok)": (1, "A sample"), "FPGA board (Basys 3)": (1, "A sample")}
@@ -608,7 +609,7 @@ BLIND_ICONS = ["M2 5h12v9h-12zM3 6v7h10v-7zM1 2h14v3h-14zM2 3v1h12v-1zM6 8h4v1h-
 
 def blind_steps():
     """How an attempt runs, as four cards: very short text; the rules are in the fold under them."""
-    cards = [("A sealed brief", "A fresh agent gets the manual, examples, tools, the judge and decoder source. No program for its protocol."),
+    cards = [("An open-book brief", "A fresh agent gets the manual, examples, tools, the judge and decoder source. No program for its protocol."),
              ("It writes a program", "One transmitter, for one sigrok decoder, in Chronium’s assembly."),
              ("sigrok judges", "sigrok’s own decoder reads the pins of the reference model."),
              (f"{t('blind-total')} pass", "A pass counts only if every judge passed and no rule was broken.")]
@@ -706,12 +707,12 @@ LAYER_KEY = ('<ul class="vf-key" aria-label="Layer colours, bottom to top">'
 
 
 def nine_cards():
-    """The write-up's nine-protocol tiles on the site, as cards like Every round: one pixel square per 14 Dec run of
-    record, in order, each opening its witness. The markdown (and PDF) keep figures/wu-nine-real.svg, drawn from the same data."""
+    """The write-up's nine-protocol tiles on the site, as cards like Every round: one pixel square per start in the 14 Dec
+    matrix, in order, each opening its witness (or the log, where none was written). The markdown (and PDF) keep figures/wu-nine-real.svg, drawn from the same data."""
     from bench import SHORT, build, nine_protocols, pixel_mark, run_link
     rows, runs, _ = build()
     tiles = nine_protocols(rows)
-    assert sum(len(r["runs"]) for t in tiles for r in t["rows"]) == len(runs), "every run of record belongs to one protocol"
+    assert sum(len(r["runs"]) for tl in tiles for r in tl["rows"]) == len(runs), "every matrix start belongs to one protocol"
     word = {"pass": "Pass", "fail": "FAIL", "fault": "Harness fault"}
     mark = lambda kind: f'<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" shape-rendering="crispEdges">{pixel_mark(kind)}</svg>'
     sq = lambda kind: f'<span class="psq {kind}">{mark(kind)}</span>'
@@ -728,9 +729,16 @@ def nine_cards():
                      f'<p>{escape(SHORT[tl["name"]].replace(" (10 Dec)", ""))}</p><p class="rc-foot">{foot}<a href="bench.html#p-{anchor}">Record</a></p></li>')
     key = " ".join(f'<span class="psk">{sq(k)}{w}</span>' for k, w in word.items())
     real = sum(tl["real"] for tl in tiles)
+    # GPT site review, 16 Dec: the squares are the matrix starts (23 runs of record and 3 with no witness), not the day's
+    # 26 runs of record, which include 3 evening runs outside the matrix. The key says so and gives the day's tally.
+    assert sum(1 for r in runs if r["folder"]) == int(N["lab14-record-matrix"]) and sum(1 for r in runs if not r["folder"]) == int(N["lab14-nowitness"])
+    lab_index = f"{REPO}/blob/{REV}/test/board/2026-12-14-lab/README.md#evening-runs-outside-the-matrix"
     return (f'<div class="nine-cards"><p class="nine-head pix">{real} of {len(tiles)} protocols met a real device</p><p class="grid-note">{escape(BRIEF_PS2)}</p>'
             f'<ol class="rounds nine">{"".join(cards)}</ol>'
-            f'<p class="rounds-sum nine-key">{key}<span>One square per 14 Dec run of record, in order.</span></p></div>')
+            f'<p class="rounds-sum nine-key">{key}<span>One square per start in the 14 Dec matrix, in order. '
+            f'{t("lab14-record-matrix")} are runs of record in the matrix. {t("lab14-nowitness")} more were harness faults that wrote no witness. '
+            f'With the {t("lab14-record-evening")} evening runs in the <a href="{lab_index}">lab index</a>, the day’s '
+            f'{t("lab14-record-runs")} runs of record split {t("lab14-record-pass")} PASS and {t("lab14-record-fail")} FAIL.</span></p></div>')
 
 
 def rounds():
@@ -795,7 +803,7 @@ def results_page():
 <p>The 26 new targets include ir_irmp, which the model score leaves out. It passed in both rounds. No pass from an earlier round counts towards a later one. <a href="{lab}#blind-transmitters">Lab record, attempt by attempt</a></p>
 '''
     fail = f'''<span id="verdicts"></span><span id="why-two-fail"></span><p>The counts above come from a Python model of the chip. All 68 attempts were then rerun on the RTL, the chip’s design in Verilog, with every host access sent over the SPI pins. {t("rtl-all68")} decode. That count covers the earlier rounds’ attempts and is a separate result from Round 5’s {t("round5")}. The RTL equals the model on every clock in all 68. {run("rtl-all68-run", "RTL run")} · {source("stranger/RTL-SPI-ALL.md", "Rules of the rerun")}</p>
-<p>Three do not decode on the RTL. The FlexRay attempt and test 1’s LFAST attempt need a host word every {t("flexray-clocks")} to 160 clocks, and an SPI write takes about {t("spi-write-clocks")}, so the FIFO empties mid-frame. A later LFAST attempt that makes no host reads passes on the RTL. dcf77 declares a 10 kHz chip clock, and at that clock the SPI host’s timing makes it miss the first minute marker. {source("docs/blind-controls.md", "Method")} · {source("test/stranger_slowhost.py", "Host-rate experiment")} · {source("stranger/README.md#grades", "Per-decoder grades")}</p>'''
+<p>Three do not decode on the RTL. The FlexRay attempt and test 1’s LFAST attempt need a host word every {t("flexray-clocks")} to 160 clocks, and an SPI write takes {t("spi-write-clocks")}, so the FIFO empties mid-frame. A later LFAST attempt that makes no host reads passes on the RTL. dcf77 declares a 10 kHz chip clock, and at that clock the SPI host’s timing makes it miss the first minute marker. {source("docs/blind-controls.md", "Method")} · {source("test/stranger_slowhost.py", "Host-rate experiment")} · {source("stranger/README.md#grades", "Per-decoder grades")}</p>'''
     maple_text = '''<p>Maple uses two wires: each in turn carries a bit while the other says when to read it. A frame ends with the exclusive-or (XOR) of its bytes. The chip has no XOR instruction, so the agent set the CRC polynomial to x⁸ + 1: shifting the bytes through the checksum unit then computes their XOR.</p>'''
     maple_after = f'''<p>The decoder recovered 24 of 24 payload bytes across six frames with no warnings. The functional gate-level trace matched the RTL for all {t("gl-clocks")} clocks. {source("stranger/results-rule8/test2/maple_bus.rtl.json", "RTL result")} · {source("stranger/maple_bus/NOTES.md", "The agent’s notes")}</p>'''
     under = (f'<p class="grid-note">The 68 are {t("blind-split")}. {t("blind-new")} were new to the chip; {t("blind-shipped")} are protocols it already ships, '
@@ -821,7 +829,9 @@ def results_page():
     return doc("Protocol results", lead, summary + signatures() + under,
                [("how-it-works", "How the tests work"), ("rounds", "Every round"),
                 ("draws-on-the-chip", "The same attempts on the RTL"), ("maple-bus", "Worked example: Maple Bus")],
-            chapter("how-it-works", "How the tests work", blind_steps()
+            chapter("how-it-works", "How the tests work",
+                    '<p class="grid-note">These four steps describe the earlier open-book rounds. Round 5 gave its agents no examples, judge or decoder source. '
+                    + source("stranger/ROUND5-PREREG.md", "Round 5 rules") + '</p>' + blind_steps()
                     + f'<details class="blind-rules"><summary>The rules, the counting and the exceptions</summary>{rules}</details>')
             + chapter("rounds", "Every round", rounds()
                       + '<details class="blind-rules"><summary>Rounds 3, 4, 6 and 7 in full</summary>'
