@@ -1065,3 +1065,11 @@ video[data-toggle]:focus-visible {outline-offset:-3px}
   .report .tower .layer-more {padding:0 12px 14px}
 }
 @media print {.report .tower .layer-more[hidden] {display:block!important}.report .tower .tog {display:none}}
+/* Box standard everywhere (SITE-RULES 2.3, owner 16 Dec "these don't follow standard"): every card on every page
+   = small WHITE pixel label, the result BIG in orange at the scorecard size, then 15 px muted text. */
+.report .rounds .lab,.report .rounds.crit .lab {color:var(--text)}
+.report .rounds .big,.report .rounds.nine .big,.report .rounds.crit .big {font-size:24px;color:var(--stat)}
+.report .doc .chapter .body .rounds p,.report .rounds p {font-size:15px}
+.report .rounds .rc-foot {font-size:14px}
+.report .sg-head .lab {color:var(--text)}
+.report .sg-head .big {font-size:24px;color:var(--stat)}
