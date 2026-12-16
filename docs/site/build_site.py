@@ -52,7 +52,7 @@ REFERENCE = {
 # Site sections in reading order. Each page belongs to one; the header names it and marks it current.
 SECTIONS = [("judges.html", "Summary"), ("writeup.html", "Write-up"), ("verification.html", "Verification"), ("results.html", "Results"),
             ("demos.html", "Demos"), ("tour.html", "Tour"), ("playground/index.html", "Playground"), ("reference.html", "Reference")]
-SECTION_OF = {"power.html": "reference.html", "bench.html": "results.html", "listen.html": "demos.html", "viewer.html": "tour.html",
+SECTION_OF = {"power.html": "reference.html", "art.html": "reference.html", "bench.html": "results.html", "listen.html": "demos.html", "viewer.html": "tour.html",
               **{f"{name}.html": "reference.html" for name in REFERENCE if name != "verification"}}
 LOCAL_PAGES = {f"{name}.md": f"{name}.html" for name in ("isa", "programming", "new-protocols", "info", "ai-usage", "listen", "power", "judges")}
 
@@ -250,6 +250,7 @@ def reference(viewer):
     cards.append(("power.html", "Power estimate", "About 13 mW at 50 MHz from gate-level simulation; an estimate, not a measurement."))
     if viewer:
         cards.append(("viewer.html", "Routed layout in 3D", "The routed tile in Tiny Tapeout’s 3D viewer, with GDS and OASIS."))
+    cards.append(("art.html", "Chip art", "Vaporwave and CRT scenes rendered in Blender from the real die layout. Just for fun."))
     tools = [("playground/index.html", "Assembly playground", "Edit and run engine programs in the browser model."),
              ("listen.html", "Audio", "The three engines play Smooth Grooves, with the piano roll and pin scope.")]
     def grid(items):
