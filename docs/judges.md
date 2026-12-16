@@ -53,7 +53,7 @@ The board also replayed transmitters from earlier blind tests. When the host fed
 
 A mathematical proof [shows for the chip design](verification.md#2-the-timing-guarantee-step-by-step) that data cannot move a pin change in such programs. Separate proofs cover **all 17** programs, including the UART transmitter and SPI controller. The [timing table](timing-table.md) shows why the tool flags each of the others.
 
-[One more proof](../formal/oblivious-all/RESULTS-2026-12-16.md) covers every program at once. If a program follows the rule behind the toolchain’s check, data cannot move its pin writes. To test that proof, the agents broke it on purpose, and 40 of 40 broken versions failed.
+[One more proof](../formal/oblivious-all/RESULTS-2026-12-16.md) covers every program at once, for one engine. If a program follows the rule behind the toolchain’s check, data cannot move its pin writes. To test that proof, the agents broke it on purpose, and 40 of 40 broken versions failed.
 
 The tools also build a proof for each program the timing tool accepts, anywhere in the repository. So far [67 of 77](certify-results.md) are proved and none failed. They include all 23 in the project’s own software folder. Those are the 17 above and six test or proposed programs.
 

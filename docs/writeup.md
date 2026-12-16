@@ -92,7 +92,7 @@ The assembler’s [timing tool](timing-soundness.md) looks for programs whose wr
 
 The [first run](ni-all-results.md) proved the claim for nine programs and left eight undecided. A [second attempt](ni-all2-results.md) on those eight followed a [plan](../formal/niall2/PRENOTE.md) published before the run. The agents gave the proof software extra facts, which it also had to prove. This time all eight proofs succeeded.
 
-[One more proof](../formal/oblivious-all/RESULTS-2026-12-16.md) covers every program at once. If a program follows the rule behind the toolchain’s check, data cannot move its pin writes. The agents then broke that proof on purpose, and 40 of 40 broken versions failed. The tools also build a proof for each program the timing tool accepts. Across the repository, [67 of 77](certify-results.md) accepted programs are proved and none failed.
+[One more proof](../formal/oblivious-all/RESULTS-2026-12-16.md) covers every program at once, for one engine. If a program follows the rule behind the toolchain’s check, data cannot move its pin writes. The agents then broke that proof on purpose, and 40 of 40 broken versions failed. The tools also build a proof for each program the timing tool accepts. Across the repository, [67 of 77](certify-results.md) accepted programs are proved and none failed.
 
 The proofs cover UART transmit and, on the second attempt, the SPI controller. In the other competition protocols, the data or the host’s command can change the timing. For example, I²C can stretch a clock pulse, and PS/2 follows the device’s clock. Those programs get [timing tests](../sw/tests/TIMING-ALL72-RESULTS.md) and checks against [published specifications](spec-judges.md).
 
