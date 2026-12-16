@@ -553,10 +553,22 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
   };
   function buildTryStrip() {
     const box = $("tryit"), cur = new URLSearchParams(location.search).get("preset");
+    // A click loads the preset into the editor and output at the top, in place: no page load, no jump
+    // (owner, 16 Dec). The address still changes, so the link can be shared; Back returns to the last one.
     const link = (id, text) => {
       const a = document.createElement("a");
       a.href = "?preset=" + encodeURIComponent(id); a.textContent = text;
       if (id === cur) a.setAttribute("aria-current", "true");
+      if (PR.DARES.some((d) => d.id === id)) {
+        a.title = "Loads into the editor at the top. The two-run comparison also runs in “Try to make data move an edge”, further down.";
+      }
+      a.onclick = (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;   // new tab or window: let the browser
+        e.preventDefault();
+        history.pushState(null, "", a.href);
+        window.dispatchEvent(new Event("pemu-preset"));
+        showPreset(id);
+      };
       return a;
     };
     const lbl = document.createElement("span");
@@ -571,6 +583,16 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
     det.appendChild(sum);
     more.forEach((id) => det.appendChild(link(id, presetTitle(id))));
     box.appendChild(det);
+  }
+  const markPreset = (id) => $("tryit").querySelectorAll("a").forEach((a) => {
+    if (id && new URLSearchParams(a.search).get("preset") === id) a.setAttribute("aria-current", "true");
+    else a.removeAttribute("aria-current");
+  });
+  function showPreset(id) {
+    markPreset(id);
+    if (!loadPreset(id)) selectExample("");
+    const top = $("tryit").getBoundingClientRect().top;
+    if (top < 0) $("tryit").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   // -> false for an unknown name
   function loadPreset(id) {
@@ -589,7 +611,6 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
         });
         syncScroll();
       }
-      $("dare").scrollIntoView();
     } else loadExample(p);
     return true;
   }
@@ -1969,15 +1990,25 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
     setupDare();
     setupVerify();
     buildTryStrip();
-    const preset = new URLSearchParams(location.search).get("preset");
     const route = () => {
       const h = (location.hash || "").slice(1);
+      const preset = new URLSearchParams(location.search).get("preset");
       if (!h && preset && loadPreset(preset)) return;
       const m = /^tour(?:-(\d+))?$/.exec(h);
       if (m) showTour(m[1] ? parseInt(m[1], 10) : 1); else selectExample(h);
       if (h === "dare") $("dare").scrollIntoView();
     };
-    window.addEventListener("hashchange", route);
+    // Back or Forward can fire both events for one move: route each address once.
+    let routed = location.search + location.hash;
+    const reroute = () => {
+      if (location.search + location.hash === routed) return;
+      routed = location.search + location.hash;
+      markPreset(new URLSearchParams(location.search).get("preset"));
+      route();
+    };
+    window.addEventListener("hashchange", reroute);
+    window.addEventListener("popstate", reroute);
+    window.addEventListener("pemu-preset", () => { routed = location.search + location.hash; });
     route();
     if (/[?&]selftest\b/.test(location.search)) selftest();
     if (/[?&]editortest\b/.test(location.search)) editortest();

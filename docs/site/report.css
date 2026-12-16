@@ -1074,3 +1074,20 @@ video[data-toggle]:focus-visible {outline-offset:-3px}
 .report .sg-head .lab {color:var(--text)}
 .report .sg-head .big {font-size:24px;color:var(--stat)}
 @media (prefers-reduced-motion: reduce) {.rounds li {transition:none}.rounds li:hover,.rounds li:focus-within {transform:none}}
+
+/* Owner edits, 16 Dec. A picture from the art page at the top of the write-up, beside the opening paragraphs. */
+.writeup .wu-art {margin:0 0 18px;background:var(--card);border:2px solid var(--guide);box-shadow:4px 4px 0 #3A2232;padding:8px 8px 10px}
+.writeup .wu-art img {display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.writeup .wu-art figcaption {margin-top:8px;font-size:14px;line-height:1.4;color:var(--muted);text-align:center}
+@media (min-width:900px){.wu-story .wu-art {float:right;width:300px;margin:4px 0 16px 28px}}
+.wu-story::after {content:"";display:block;clear:both}
+@media print {.writeup .wu-art {display:none}}
+/* Code listings in a terminal frame: a title bar with the file name and three pixel squares, the card below it. */
+.writeup figure.term {margin:20px 0;background:var(--card);border:2px solid var(--guide);box-shadow:4px 4px 0 #3A2232}
+.writeup figure.term .term-bar {margin:0;max-width:none;text-align:left;display:flex;align-items:center;gap:12px;padding:7px 12px;background:#26222B;border-bottom:2px solid var(--guide);color:var(--text);font-size:var(--pix-small);line-height:1}
+.writeup .term-dots {display:flex;gap:6px}
+.writeup .term-dots i {display:block;width:10px;height:10px;background:var(--link)}
+.writeup .term-dots i:nth-child(2) {background:var(--stat)}
+.writeup .term-dots i:nth-child(3) {background:var(--ok)}
+.writeup figure.term pre {margin:0;background:none}
+@media print {.writeup figure.term {box-shadow:none;border:1px solid var(--rule)}.writeup .term-bar {background:none}}

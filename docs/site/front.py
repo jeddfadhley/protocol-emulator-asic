@@ -983,6 +983,7 @@ def writeup_page(text, render, extra=None):
             '<figure class="wu-fig usbkbd" id="usb-keyboard"><div class="pair"><div class="media"><video controls muted playsinline preload="metadata" width="960" height="540" '
             f'poster="{clip}-poster.jpg" aria-label="clip of Chronium typing into the text editor" src="{clip}.mp4"></video></div>'
             f'{usb.group(1)}</div><figcaption>The recording shows Chronium typing into a Mac’s text editor. The screenshot shows the finished text.</figcaption></figure>', 1)
+    markup = terminal_listings(markup)
     markup = re.sub(r'<h3>(.+?)</h3>', lambda m: f'<h3 id="{re.sub(r"[^a-z0-9]+", "-", re.sub(r"<[^>]+>", "", m[1]).lower()).strip("-")}">{m[1]}</h3>', markup)
     # Drawings scale to the column width on phones (no sideways scrolling; judge panel round 2).
     # The first figure is the page's opening visual, shown under the title instead of inside the first section.
@@ -1025,10 +1026,32 @@ def writeup_page(text, render, extra=None):
     story = ""
     if len(statement) > 1:
         prose = render("\n\n".join(statement[1:])).replace("https://jeddfadhley.github.io/protocol-emulator-asic/", "")
-        story = f'<div class="writeup wu-story"><div class="body">{prose}</div></div>'
+        story = f'<div class="writeup wu-story"><div class="body">{art_teaser()}{prose}</div></div>'
     return doc(subtitle or "Write-up", lead, hook, contents,
                f'<article class="writeup">{markup}</article>',
                next_page("verification.html", "verification"), story=story)
+
+
+def art_teaser():
+    """One picture from the art page at the top of the write-up, so the page shows a picture without scrolling
+    (owner, 16 Dec). The art page's hero, at its small sizes; it links to the art page."""
+    from art import HERO, M
+    stem, alt, _tag, w, h = HERO
+    return (f'<figure class="wu-art"><a href="art.html"><img src="{M}{stem}-800.webp" '
+            f'srcset="{M}{stem}-800.webp 800w, {M}{stem}-1600.webp 1600w" sizes="(max-width: 899px) 100vw, 320px" '
+            f'width="{w}" height="{h}" alt="{escape(alt, quote=True)}" decoding="async"></a>'
+            '<figcaption>Chip art. More on the <a href="art.html">art page</a>.</figcaption></figure>')
+
+
+def terminal_listings(markup):
+    """Code listings get a terminal frame (owner, 16 Dec): a title bar with the file name, from the nearest program
+    link before the listing, and three pixel squares. The code stays plain, selectable text."""
+    def frame(m):
+        names = re.findall(r'href="[^"]*/([\w.-]+\.(?:pasm|py|v|sh))"', markup[:m.start()])
+        name = names[-1] if names else "listing"
+        return (f'<figure class="term"><figcaption class="term-bar"><span class="term-dots" aria-hidden="true">'
+                f'<i></i><i></i><i></i></span><span class="pix">{escape(name)}</span></figcaption>{m[0]}</figure>')
+    return re.sub(r"<pre><code\b.*?</code></pre>", frame, markup, flags=re.S)
 
 
 def stack_table(body):
