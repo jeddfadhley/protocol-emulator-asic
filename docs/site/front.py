@@ -231,20 +231,20 @@ def evidence_detail():
     full = source("docs/verification.md", "Full detail")
     return [
         ("Pad-timing proof (induction)",
-         f"Two whole chips compared at their output pads. On all {t('pad-outputs')} protocol outputs, "
-         f"the instants at which a pin can change are the same for all data.",
+         f"On all {t('pad-outputs')} protocol output pads of two whole chips, the instants a pin can change are the same for all data. "
+         "A formally verified checker confirmed the proof’s certificate.",
          f"The {t('timing-flagged')} programs flagged by the assembler, and it assumes matching branch and wait decisions.",
-         run("pad-run", "Pad proof") + " · " + full),
+         run("pad-run", "Pad proof") + " · " + f'<a href="{REPO}/blob/main/formal/certificates/RESULTS-P-2026-12-16.md">Certificate</a>' + " · " + full),
         ("Per-program proofs",
          f"The solver proved {t('ni-all-pass')} qualifying programs end to end without assuming their branch and wait decisions agree. "
          f"A declared follow-up with added helper facts proved {t('ni-all2-pass')}.",
          "Which programs qualify comes from the tested, unproved timing tool.",
          run("ni-all-run", "Program proofs") + " · " + run("ni-all2-run", "Follow-up proofs") + " · " + full),
         ("Taint rule, every program",
-         "One unbounded proof on the engine RTL covers every program passing the taint rule. "
-         "Two runs differing only in data write the same pins and flags on the same clocks.",
+         "One unbounded proof on the engine RTL covers every program passing the taint rule: data never changes which pins or flags move, or when. "
+         "A formally verified checker confirmed its certificate.",
          "One engine, not the whole chip, and programs outside the rule.",
-         f'<a href="{REPO}/blob/main/formal/oblivious-all/RESULTS-2026-12-16.md">Results</a>' + " · " + source("formal/oblivious-all/rule.vh", "The rule") + " · " + full),
+         f'<a href="{REPO}/blob/main/formal/oblivious-all/RESULTS-2026-12-16.md">Results</a>' + " · " + f'<a href="{REPO}/blob/main/formal/certificates/RESULTS-2026-12-16.md">Certificate</a>' + " · " + full),
         ("Accepted programs, each proved",
          f"The tools try to prove each program the timing tool accepts, with no hand-written setup. "
          f"Of {N['certify-proved'].split()[-1]}, {N['certify-proved'].split()[0]} are proved, {t('certify-unresolved')} are unresolved and none is refuted.",
