@@ -857,7 +857,10 @@ def demos_page():
     clip = "media/board/audio-shield-speaker"
     shield = (f'<div class="media shield-clip"><video controls playsinline preload="none" width="540" height="720" poster="{clip}-poster.jpg" '
               f'aria-label="recording of the FPGA board playing a melody through a codec and a small speaker" src="{clip}.mp4"></video></div>')
-    audio = ('<div class="listen-mini"><audio id="demo-band" controls preload="metadata" aria-label="Smooth Grooves" '
+    band_clip = "media/board/band-basys3-amp"
+    audio = (f'<div class="media band-clip"><video controls playsinline preload="none" width="1280" height="720" poster="{band_clip}-poster.jpg" '
+             f'aria-label="recording of the FPGA board playing the band through a guitar amp, the art page on a laptop behind it" src="{band_clip}.mp4"></video></div>'
+             '<div class="listen-mini"><audio id="demo-band" controls preload="metadata" aria-label="Smooth Grooves" '
              'src="media/audio/smooth-grooves-band.mp3"></audio><div data-band="smooth-grooves" data-audio="demo-band" data-compact></div></div>')
     grid = ('<div class="quads three">'
             + quadrant("video", "Video", "640 × 480 VGA from three engines. The chip has no video hardware; the same scene runs on a "
@@ -865,7 +868,8 @@ def demos_page():
                        video, "On the board", "media/board/basys3-vga-clip.mp4")
             + quadrant("audio-board", "Live on the FPGA", "The board plays the tune below through a speaker. Chronium configures the SGTL5000 audio codec over I²C.",
                        shield, "Codec test", "verification.html#lab-devices")
-            + quadrant("audio", "Audio", "Three engines play a band on ten pins, in simulation. Tap the roll to jump.", audio, "Full piano roll", "listen.html")
+            + quadrant("audio", "Audio", "Three engines play a band on the FPGA board, into a guitar amp. Below it, the simulation; tap the roll to jump. "
+                       f'<a href="{REPO}/blob/main/test/board/2026-12-16-band/README.md">Board record</a>', audio, "Full piano roll", "listen.html")
             + '</div>')
     lab = "test/board/2026-12-10-lab"
     def clip(name, w, h, label, sound):

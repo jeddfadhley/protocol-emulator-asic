@@ -417,7 +417,7 @@ def main(output, viewer_dir=None):
     for name in ["media/video/synthwave.mp4", "media/video/synthwave-poster.png", "media/video/title.mp4", "media/video/title-poster.png", "media/board/basys3-vga-clip.mp4",
                  "media/board/usb-keyboard-mac.mp4", "media/board/usb-keyboard-mac-poster.jpg", "media/board/midi-synth.mp4", "media/board/midi-synth-poster.jpg", "media/board/usb-keyboard-card.mp4", "media/board/usb-keyboard-card-poster.jpg",
                  "media/board/scope-grid-clip.mp4", "media/board/scope-grid-clip-poster.jpg",
-                 "media/board/audio-shield-speaker.mp4", "media/board/audio-shield-speaker-poster.jpg",
+                 "media/board/audio-shield-speaker.mp4", "media/board/audio-shield-speaker-poster.jpg", "media/board/band-basys3-amp.mp4", "media/board/band-basys3-amp-poster.jpg",
                  "media/board/basys3-vga-clip-poster.jpg", "media/board/basys3-vga-scene.jpg", "media/board/basys3-vga-text.jpg",
                  "media/board/basys3-vga-text.webp", "media/board/basys3-vga-text-640.webp",
                  "media/board/bench-jtag-esp32.mp4", "media/board/bench-jtag-esp32-poster.jpg", "media/board/bench-overview.jpg"]:
