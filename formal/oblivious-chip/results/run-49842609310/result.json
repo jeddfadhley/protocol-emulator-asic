@@ -1,0 +1,19 @@
+{
+  "theorem": "T (chip level)",
+  "verdict": "PASS",
+  "covers_reached": {"clock": 5, "half": 7},
+  "yosys": "Yosys 0.71+234 (git sha1 0cf34cb68, Release, Clang /usr/bin/clang++ 21.1.8)",
+  "sha256": {"ni_chip.v": "f2cb4558866a3b3a9e3ccb8010d90c62b16f4458bab6d61a712264c32a2db1b7", "ni_rule.v": "9b75fce959d66d9e575eb946219d7af8aebe25d1682b3b7c49154965fb88be29", "../oblivious-all/rule.vh": "1edba0a7eed243fca8b9792e63d4fd22bdcab7786c9f67fe086488920063c01f", "build.sh": "9cbd29ed87764b26e7d8eb17ca191f758cafcbb019842910b7e47a2877df0ff2", "run.sh": "f4212a7e889a56a9287b0746e31b31d624832cd714247bab5951e008652b34da", "../../src/project.v": "51faeffea2c0184778ca74080c1e95f1fc6105b1c3d3ccf1c5657ef548e5ac9b", "../../src/pe_spi.v": "2583d8d7d9e3c3e85ff1190cdceb8d6893d1eeb46e8afbb758c12d850b3aa9dc", "../../src/pe_core.v": "551d5e34a7056d8979d7524f80948c65bfa0f3f14ca1a008a3fb98c221032f3a", "../../src/pe_engine.v": "15094e3f5cd202b0317eb94e6cccb01870942b0739fa315a8c1ff0dde8da0aa7", "../../src/pe_fifo.v": "4f58537f57aa1d0e6ad59896e4f270e77494c76d606c65a5f25020a28bb6ee92", "../../src/pe_dma.v": "77b1ec1efa5bdd3c002c267339e73a5a63c435f48eddc08891f0fac8393f7d6f", "../../src/pe_mac.v": "098b72de5192b6f75dfb7094cf1d43375de8725c7e6acd8a812565396562a62e", "../../src/pe_line.v": "745bb79fd451d82f190a81c8c48f3f17ab3e8d6828558e453c4f2d11a1441d3c", "../../src/pe_sram.v": "110ca732429c973909c4f5bf00ff6e641171e848868e6e1c302ccfd79b97430f"},
+  "steps": [
+{"check": "clock: bmc_depth_4", "verdict": "PASS", "seconds": 25.7, "log": "clock_bmc.log"},
+{"check": "clock: induction_k_4", "verdict": "PASS", "seconds": 229.5, "log": "clock_ind.log"},
+{"check": "half: bmc_depth_8", "verdict": "PASS", "seconds": 1302.2, "log": "half_bmc.log"},
+{"check": "half: induction_k_8", "verdict": "PASS", "seconds": 826.0, "log": "half_ind.log"},
+{"check": "clock: induction_k_1 (information)", "verdict": "PASS", "seconds": 164.2, "log": "clock_ind_k1.log"},
+{"check": "clock: induction_k_2 (information)", "verdict": "PASS", "seconds": 161.2, "log": "clock_ind_k2.log"},
+{"check": "half: induction_k_4 (information)", "verdict": "PASS", "seconds": 829.0, "log": "half_ind_k4.log"},
+{"check": "clock: covers_depth_10", "verdict": "PASS", "seconds": 1.5, "log": "clock_cov.log"},
+{"check": "half: covers_depth_16", "verdict": "PASS", "seconds": 3.7, "log": "half_cov.log"},
+{"check": "clock: bmc_depth_6 (information)", "verdict": "PASS", "seconds": 2578.0, "log": "clock_bmc_extra.log"}
+  ]
+}
