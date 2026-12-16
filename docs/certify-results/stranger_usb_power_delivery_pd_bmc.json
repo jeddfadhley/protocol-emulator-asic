@@ -1,0 +1,404 @@
+{
+ "program": "stranger/usb_power_delivery/pd_bmc.pasm",
+ "name": "pd_bmc",
+ "job": "stranger_usb_power_delivery_pd_bmc",
+ "words": 21,
+ "code_sha256": "b957123075880b4a65ff5e8d27add0e176e406ff47c3deaa37481a44e7147d62",
+ "tool_cfg": "defaults",
+ "tool": "accepted",
+ "concrete_cfg": "pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 8 JMP_PIN 8 DIFF 0 LINE_EN 0",
+ "engine_config": {
+  "out_base": 0,
+  "out_count": 8,
+  "set_base": 0,
+  "set_count": 0,
+  "side_base": 8,
+  "in_base": 8,
+  "jmp_pin": 8,
+  "diff": false,
+  "autopull": false,
+  "autopush": false,
+  "pull_thresh": 0,
+  "push_thresh": 0,
+  "crc_in": false,
+  "crc_out": false,
+  "crc_fcs": false,
+  "x": 0,
+  "y": 0,
+  "crc_init": 0
+ },
+ "env_pins": [],
+ "written_pins": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "per_chip": [],
+ "equal_free": [
+  "x",
+  "y",
+  "crc",
+  "crcpoly"
+ ],
+ "data_out": true,
+ "netlist_inputs_sha256": "0fd151b02715ecdd6b3b80f1bd0a6879a064d61b24bed193459ded74c04b61ee",
+ "verdict": "UNKNOWN",
+ "k": null,
+ "why": "k-induction did not close within the ladder or the time limit; claim-only BMC found no counterexample (TIMEOUT, depth 79 clocks)",
+ "engines": [
+  {
+   "engine": 0,
+   "program": "stranger_usb_power_delivery_pd_bmc",
+   "config": {
+    "out_base": 0,
+    "out_count": 8,
+    "set_base": 0,
+    "set_count": 0,
+    "side_base": 8,
+    "in_base": 8,
+    "jmp_pin": 8,
+    "diff": false,
+    "autopull": false,
+    "autopush": false,
+    "pull_thresh": 0,
+    "push_thresh": 0,
+    "crc_in": false,
+    "crc_out": false,
+    "crc_fcs": false,
+    "x": 0,
+    "y": 0,
+    "crc_init": 0
+   },
+   "data_regs": [
+    "x",
+    "y",
+    "crc"
+   ],
+   "tool_cfg": "pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 8 JMP_PIN 8 DIFF 0 LINE_EN 0",
+   "tool_flagged": false,
+   "tool_flags": [],
+   "words": 21
+  }
+ ],
+ "script_writes": 13,
+ "env_mask": 0,
+ "harness_sha256": "04ac3b416d2eedfc1406fbbc8a856d156ce0031bd7229729a71850a8e857023d",
+ "harness": "stranger_usb_power_delivery_pd_bmc/k96_d12.v",
+ "dropped_helpers": [
+  "h_e0_annul",
+  "h_e0_out_mask",
+  "h_e0_fetch",
+  "h_e0_jump",
+  "h_e0_jump_addr",
+  "h_e0_done",
+  "h_e0_pc",
+  "h_e0_delay",
+  "h_ev0",
+  "h_e0_stalled",
+  "h_e0_to_cnt",
+  "h_flags"
+ ],
+ "dropped_not_inductive": [
+  "h_e0_annul",
+  "h_e0_out_mask",
+  "h_e0_fetch",
+  "h_e0_jump",
+  "h_e0_jump_addr",
+  "h_e0_done",
+  "h_e0_pc",
+  "h_e0_delay",
+  "h_ev0",
+  "h_e0_stalled",
+  "h_e0_to_cnt",
+  "h_flags"
+ ],
+ "cover": "PASSED",
+ "solver_seconds": 2387.2,
+ "steps": [
+  {
+   "tag": "k6_d0.bmc",
+   "mode": "bmc",
+   "depth": 6,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 1.0,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k6_d0.ind",
+   "mode": "ind",
+   "depth": 6,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 38.1,
+   "failed_lines": [
+    154,
+    160
+   ],
+   "failed_files": [
+    "k6_d0.v"
+   ]
+  },
+  {
+   "tag": "k12_d0.bmc",
+   "mode": "bmc",
+   "depth": 12,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 1.5,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k12_d0.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 42.9,
+   "failed_lines": [
+    154,
+    160
+   ],
+   "failed_files": [
+    "k12_d0.v"
+   ]
+  },
+  {
+   "tag": "k12_d2.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 41.5,
+   "failed_lines": [
+    144,
+    156,
+    163
+   ],
+   "failed_files": [
+    "k12_d2.v"
+   ]
+  },
+  {
+   "tag": "k12_d5.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 25.4,
+   "failed_lines": [
+    154
+   ],
+   "failed_files": [
+    "k12_d5.v"
+   ]
+  },
+  {
+   "tag": "k12_d6.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 60.6,
+   "failed_lines": [
+    144
+   ],
+   "failed_files": [
+    "k12_d6.v"
+   ]
+  },
+  {
+   "tag": "k12_d7.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 22.0,
+   "failed_lines": [
+    144,
+    159
+   ],
+   "failed_files": [
+    "k12_d7.v"
+   ]
+  },
+  {
+   "tag": "k12_d9.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 47.6,
+   "failed_lines": [
+    148,
+    149
+   ],
+   "failed_files": [
+    "k12_d9.v"
+   ]
+  },
+  {
+   "tag": "k12_d11.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 89.2,
+   "failed_lines": [
+    129,
+    136,
+    189
+   ],
+   "failed_files": [
+    "k12_d11.v"
+   ]
+  },
+  {
+   "tag": "k24_d11.bmc",
+   "mode": "bmc",
+   "depth": 24,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 3.5,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k24_d11.ind",
+   "mode": "ind",
+   "depth": 24,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 111.0,
+   "failed_lines": [
+    136
+   ],
+   "failed_files": [
+    "k24_d11.v"
+   ]
+  },
+  {
+   "tag": "k24_d12.ind",
+   "mode": "ind",
+   "depth": 24,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 146.6,
+   "failed_lines": [
+    129,
+    149
+   ],
+   "failed_files": [
+    "k24_d12.v"
+   ]
+  },
+  {
+   "tag": "k48_d12.bmc",
+   "mode": "bmc",
+   "depth": 48,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 27.0,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k48_d12.ind",
+   "mode": "ind",
+   "depth": 48,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 448.6,
+   "failed_lines": [
+    129
+   ],
+   "failed_files": [
+    "k48_d12.v"
+   ]
+  },
+  {
+   "tag": "k96_d12.bmc",
+   "mode": "bmc",
+   "depth": 96,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 543.1,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k96_d12.ind",
+   "mode": "ind",
+   "depth": 96,
+   "status": "TIMEOUT",
+   "rc": "TIMEOUT",
+   "seconds": 722.2,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "failsearch.bmc",
+   "mode": "bmc",
+   "depth": 79,
+   "status": "TIMEOUT",
+   "rc": "TIMEOUT",
+   "seconds": 1.0,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "cover",
+   "mode": "cover",
+   "depth": 215,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 14.4,
+   "failed_lines": [],
+   "failed_files": []
+  }
+ ],
+ "added_helpers_kept": [
+  "h_n2_idle",
+  "h_n2_e0_idle_pc",
+  "h_n2_e0_cfg_clkdiv",
+  "h_n2_e0_cfg_prog",
+  "h_n2_e0_cfg_pinmap",
+  "h_n2_e0_cfg_pincfg",
+  "h_n2_e0_cfg_shiftcfg",
+  "h_n2_e0_cfg_timeout",
+  "h_n2_e0_cfg_trap",
+  "h_n2_e0_no_page",
+  "h_n2_e0_no_wake",
+  "h_n2_e0_annul_pc",
+  "h_n2_e0_pc_reach"
+ ],
+ "equal_free_writes": [
+  8,
+  9,
+  10,
+  11
+ ],
+ "ladder": [
+  6,
+  12,
+  24,
+  48,
+  96
+ ],
+ "tools": {
+  "yosys": "Yosys 0.71+234 (git sha1 0cf34cb68, Release, Clang /usr/bin/clang++ 21.1.8)",
+  "yices": "Yices 2.8.0"
+ },
+ "certified": false,
+ "wall_seconds": 2418.9,
+ "github_run_id": "49759697511",
+ "github_sha": "f0b608dbd3a5a29ec2ef0cc7f0e5033cf000f61a",
+ "github_repository": "jeddfadhley/pemu-builds"
+}

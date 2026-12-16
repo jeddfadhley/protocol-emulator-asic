@@ -1,0 +1,298 @@
+{
+ "program": "sw/tests/timing_ce/not_holes/r10_x9.pasm",
+ "name": "r10_x9",
+ "job": "sw_tests_timing_ce_not_holes_r10_x9",
+ "words": 6,
+ "code_sha256": "49fd4b9a7072ff45a59129c62c67efa21eddc257874654a1da4b0ac181e31f24",
+ "tool_cfg": "defaults",
+ "tool": "accepted",
+ "concrete_cfg": "pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 8 JMP_PIN 8 DIFF 0 LINE_EN 0",
+ "engine_config": {
+  "out_base": 0,
+  "out_count": 8,
+  "set_base": 0,
+  "set_count": 5,
+  "side_base": 8,
+  "in_base": 8,
+  "jmp_pin": 8,
+  "diff": false,
+  "autopull": false,
+  "autopush": false,
+  "pull_thresh": 0,
+  "push_thresh": 0,
+  "crc_in": false,
+  "crc_out": false,
+  "crc_fcs": false,
+  "x": 0,
+  "y": 0,
+  "crc_init": 0
+ },
+ "env_pins": [
+  8
+ ],
+ "written_pins": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "per_chip": [],
+ "equal_free": [
+  "x",
+  "y",
+  "crc",
+  "crcpoly"
+ ],
+ "data_out": false,
+ "netlist_inputs_sha256": "0fd151b02715ecdd6b3b80f1bd0a6879a064d61b24bed193459ded74c04b61ee",
+ "verdict": "PASS",
+ "k": 96,
+ "why": "k-induction closed at depth 96 half clocks",
+ "engines": [
+  {
+   "engine": 0,
+   "program": "sw_tests_timing_ce_not_holes_r10_x9",
+   "config": {
+    "out_base": 0,
+    "out_count": 8,
+    "set_base": 0,
+    "set_count": 5,
+    "side_base": 8,
+    "in_base": 8,
+    "jmp_pin": 8,
+    "diff": false,
+    "autopull": false,
+    "autopush": false,
+    "pull_thresh": 0,
+    "push_thresh": 0,
+    "crc_in": false,
+    "crc_out": false,
+    "crc_fcs": false,
+    "x": 0,
+    "y": 0,
+    "crc_init": 0
+   },
+   "data_regs": [
+    "x",
+    "y",
+    "crc"
+   ],
+   "tool_cfg": "pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 8 JMP_PIN 8 DIFF 0 LINE_EN 0",
+   "tool_flagged": false,
+   "tool_flags": [],
+   "words": 6
+  }
+ ],
+ "script_writes": 13,
+ "env_mask": 256,
+ "harness_sha256": "f00a55ab66df2b1b655b576052fe7c2e36f9996afcd6ac6d9a5170411bce1de1",
+ "harness": "sw_tests_timing_ce_not_holes_r10_x9/k96_d2.v",
+ "dropped_helpers": [
+  "h_e0_done",
+  "h_e0_fetch"
+ ],
+ "dropped_not_inductive": [
+  "h_e0_done",
+  "h_e0_fetch"
+ ],
+ "cover": "PASSED",
+ "solver_seconds": 883.5,
+ "steps": [
+  {
+   "tag": "k6_d0.bmc",
+   "mode": "bmc",
+   "depth": 6,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 1.0,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k6_d0.ind",
+   "mode": "ind",
+   "depth": 6,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 31.5,
+   "failed_lines": [
+    129,
+    141
+   ],
+   "failed_files": [
+    "k6_d0.v"
+   ]
+  },
+  {
+   "tag": "k12_d0.bmc",
+   "mode": "bmc",
+   "depth": 12,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 1.5,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k12_d0.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 44.6,
+   "failed_lines": [
+    129,
+    141
+   ],
+   "failed_files": [
+    "k12_d0.v"
+   ]
+  },
+  {
+   "tag": "k12_d2.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 40.8,
+   "failed_lines": [
+    113,
+    129,
+    135,
+    136,
+    137,
+    143
+   ],
+   "failed_files": [
+    "k12_d2.v"
+   ]
+  },
+  {
+   "tag": "k24_d2.bmc",
+   "mode": "bmc",
+   "depth": 24,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 3.5,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k24_d2.ind",
+   "mode": "ind",
+   "depth": 24,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 55.7,
+   "failed_lines": [
+    113,
+    129,
+    135,
+    136,
+    137,
+    143
+   ],
+   "failed_files": [
+    "k24_d2.v"
+   ]
+  },
+  {
+   "tag": "k48_d2.bmc",
+   "mode": "bmc",
+   "depth": 48,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 15.7,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k48_d2.ind",
+   "mode": "ind",
+   "depth": 48,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 119.0,
+   "failed_lines": [
+    113,
+    129,
+    136,
+    137,
+    143
+   ],
+   "failed_files": [
+    "k48_d2.v"
+   ]
+  },
+  {
+   "tag": "k96_d2.bmc",
+   "mode": "bmc",
+   "depth": 96,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 386.5,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k96_d2.ind",
+   "mode": "ind",
+   "depth": 96,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 178.9,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "cover",
+   "mode": "cover",
+   "depth": 215,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 4.8,
+   "failed_lines": [],
+   "failed_files": []
+  }
+ ],
+ "added_helpers_kept": [
+  "h_n2_idle",
+  "h_n2_e0_idle_pc",
+  "h_n2_e0_cfg_clkdiv",
+  "h_n2_e0_cfg_prog",
+  "h_n2_e0_cfg_pinmap",
+  "h_n2_e0_cfg_pincfg",
+  "h_n2_e0_cfg_shiftcfg",
+  "h_n2_e0_cfg_timeout",
+  "h_n2_e0_cfg_trap",
+  "h_n2_e0_no_page",
+  "h_n2_e0_annul_pc",
+  "h_n2_e0_pc_reach"
+ ],
+ "equal_free_writes": [
+  8,
+  9,
+  10,
+  11
+ ],
+ "ladder": [
+  6,
+  12,
+  24,
+  48,
+  96
+ ],
+ "tools": {
+  "yosys": "Yosys 0.71+234 (git sha1 0cf34cb68, Release, Clang /usr/bin/clang++ 21.1.8)",
+  "yices": "Yices 2.8.0"
+ },
+ "certified": true,
+ "wall_seconds": 899.1,
+ "github_run_id": "49759697511",
+ "github_sha": "f0b608dbd3a5a29ec2ef0cc7f0e5033cf000f61a",
+ "github_repository": "jeddfadhley/pemu-builds"
+}

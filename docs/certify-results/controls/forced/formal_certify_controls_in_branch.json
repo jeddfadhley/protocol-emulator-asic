@@ -1,0 +1,322 @@
+{
+ "program": "formal/certify/controls/in_branch.pasm",
+ "name": "in_branch",
+ "job": "formal_certify_controls_in_branch",
+ "words": 5,
+ "code_sha256": "9998af120d04077d1b8b17da22e361744d2c3291fac7590e28af891badf8d001",
+ "tool_cfg": "defaults",
+ "tool": "flagged",
+ "concrete_cfg": "pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 8 JMP_PIN 8 DIFF 0 LINE_EN 0",
+ "engine_config": {
+  "out_base": 0,
+  "out_count": 8,
+  "set_base": 0,
+  "set_count": 5,
+  "side_base": 8,
+  "in_base": 8,
+  "jmp_pin": 8,
+  "diff": false,
+  "autopull": false,
+  "autopush": false,
+  "pull_thresh": 0,
+  "push_thresh": 0,
+  "crc_in": false,
+  "crc_out": false,
+  "crc_fcs": false,
+  "x": 0,
+  "y": 0,
+  "crc_init": 0
+ },
+ "env_pins": [],
+ "written_pins": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "per_chip": [],
+ "equal_free": [
+  "x",
+  "y",
+  "crc",
+  "crcpoly"
+ ],
+ "data_out": false,
+ "netlist_inputs_sha256": "0fd151b02715ecdd6b3b80f1bd0a6879a064d61b24bed193459ded74c04b61ee",
+ "verdict": "FAIL",
+ "k": null,
+ "why": "control (the tool does not accept it): counterexample from reset at depth 48: ['claim_opp_pos']",
+ "engines": [
+  {
+   "engine": 0,
+   "program": "formal_certify_controls_in_branch",
+   "config": {
+    "out_base": 0,
+    "out_count": 8,
+    "set_base": 0,
+    "set_count": 5,
+    "side_base": 8,
+    "in_base": 8,
+    "jmp_pin": 8,
+    "diff": false,
+    "autopull": false,
+    "autopush": false,
+    "pull_thresh": 0,
+    "push_thresh": 0,
+    "crc_in": false,
+    "crc_out": false,
+    "crc_fcs": false,
+    "x": 0,
+    "y": 0,
+    "crc_init": 0
+   },
+   "data_regs": [
+    "x",
+    "y",
+    "crc"
+   ],
+   "tool_cfg": "pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 8 JMP_PIN 8 DIFF 0 LINE_EN 0",
+   "tool_flagged": true,
+   "tool_flags": [
+    "X"
+   ],
+   "words": 5
+  }
+ ],
+ "script_writes": 13,
+ "env_mask": 0,
+ "cex_vcd": "formal_certify_controls_in_branch/k48_d7.bmc.vcd",
+ "dropped_helpers": [
+  "h_e0_fetch",
+  "h_e0_jump",
+  "h_e0_pc",
+  "h_e0_delay",
+  "h_ev0",
+  "h_e0_isr_cnt",
+  "h_e0_jump_addr"
+ ],
+ "dropped_not_inductive": [
+  "h_e0_fetch",
+  "h_e0_jump",
+  "h_e0_pc",
+  "h_e0_delay",
+  "h_ev0",
+  "h_e0_isr_cnt"
+ ],
+ "cover": "PASSED",
+ "solver_seconds": 274.0,
+ "steps": [
+  {
+   "tag": "k6_d0.bmc",
+   "mode": "bmc",
+   "depth": 6,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 1.0,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k6_d0.ind",
+   "mode": "ind",
+   "depth": 6,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 17.5,
+   "failed_lines": [
+    129,
+    142
+   ],
+   "failed_files": [
+    "k6_d0.v"
+   ]
+  },
+  {
+   "tag": "k12_d0.bmc",
+   "mode": "bmc",
+   "depth": 12,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 1.5,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k12_d0.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 16.0,
+   "failed_lines": [
+    129,
+    142
+   ],
+   "failed_files": [
+    "k12_d0.v"
+   ]
+  },
+  {
+   "tag": "k12_d2.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 39.0,
+   "failed_lines": [
+    129
+   ],
+   "failed_files": [
+    "k12_d2.v"
+   ]
+  },
+  {
+   "tag": "k12_d3.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 16.7,
+   "failed_lines": [
+    129,
+    147
+   ],
+   "failed_files": [
+    "k12_d3.v"
+   ]
+  },
+  {
+   "tag": "k12_d5.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 42.8,
+   "failed_lines": [
+    115,
+    141
+   ],
+   "failed_files": [
+    "k12_d5.v"
+   ]
+  },
+  {
+   "tag": "k24_d5.bmc",
+   "mode": "bmc",
+   "depth": 24,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 3.0,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k24_d5.ind",
+   "mode": "ind",
+   "depth": 24,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 56.4,
+   "failed_lines": [
+    144
+   ],
+   "failed_files": [
+    "k24_d5.v"
+   ]
+  },
+  {
+   "tag": "k24_d6.ind",
+   "mode": "ind",
+   "depth": 24,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 32.6,
+   "failed_lines": [
+    115,
+    141
+   ],
+   "failed_files": [
+    "k24_d6.v"
+   ]
+  },
+  {
+   "tag": "k48_d6.bmc",
+   "mode": "bmc",
+   "depth": 48,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 20.1,
+   "failed_lines": [
+    144
+   ],
+   "failed_files": [
+    "k48_d6.v"
+   ]
+  },
+  {
+   "tag": "k48_d7.bmc",
+   "mode": "bmc",
+   "depth": 48,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 21.6,
+   "failed_lines": [
+    115,
+    141
+   ],
+   "failed_files": [
+    "k48_d7.v"
+   ]
+  },
+  {
+   "tag": "cover",
+   "mode": "cover",
+   "depth": 215,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 5.8,
+   "failed_lines": [],
+   "failed_files": []
+  }
+ ],
+ "added_helpers_kept": [
+  "h_n2_idle",
+  "h_n2_e0_idle_pc",
+  "h_n2_e0_pop_armed",
+  "h_n2_e0_cfg_clkdiv",
+  "h_n2_e0_cfg_prog",
+  "h_n2_e0_cfg_pinmap",
+  "h_n2_e0_cfg_pincfg",
+  "h_n2_e0_cfg_shiftcfg",
+  "h_n2_e0_cfg_timeout",
+  "h_n2_e0_cfg_trap",
+  "h_n2_e0_no_page",
+  "h_n2_e0_no_wake",
+  "h_n2_e0_no_wait",
+  "h_n2_e0_annul_pc",
+  "h_n2_e0_pc_reach"
+ ],
+ "equal_free_writes": [
+  8,
+  9,
+  10,
+  11
+ ],
+ "ladder": [
+  6,
+  12,
+  24,
+  48,
+  96
+ ],
+ "tools": {
+  "yosys": "Yosys 0.71+234 (git sha1 0cf34cb68, Release, Clang /usr/bin/clang++ 21.1.8)",
+  "yices": "Yices 2.8.0"
+ },
+ "certified": false,
+ "wall_seconds": 295.2,
+ "github_run_id": "49759697511",
+ "github_sha": "f0b608dbd3a5a29ec2ef0cc7f0e5033cf000f61a",
+ "github_repository": "jeddfadhley/pemu-builds"
+}

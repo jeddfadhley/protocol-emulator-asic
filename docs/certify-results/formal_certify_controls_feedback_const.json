@@ -1,0 +1,16 @@
+{
+ "program": "formal/certify/controls/feedback_const.pasm",
+ "name": "feedback_const",
+ "job": "formal_certify_controls_feedback_const",
+ "words": 3,
+ "code_sha256": "4e28b9e789d3357cb4ad97ea186fba1f760d8dccc4fb2b81e93406a15b769d8c",
+ "tool_cfg": "defaults",
+ "tool": "accepted",
+ "certified": false,
+ "verdict": "REFUSED",
+ "why": "pin feedback: a wait reads pin(s) [0], which the chip can drive (the program writes [0, 1, 2, 3, 4]; pins 0-7 are outputs in the harness). The harness assumes waited pins are the same in both chips, so it would assume the feedback away",
+ "wall_seconds": 0.0,
+ "github_run_id": "49759697511",
+ "github_sha": "f0b608dbd3a5a29ec2ef0cc7f0e5033cf000f61a",
+ "github_repository": "jeddfadhley/pemu-builds"
+}

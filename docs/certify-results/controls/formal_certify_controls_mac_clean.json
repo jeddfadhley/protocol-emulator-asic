@@ -1,0 +1,16 @@
+{
+ "program": "formal/certify/controls/mac_clean.pasm",
+ "name": "mac_clean",
+ "job": "formal_certify_controls_mac_clean",
+ "words": 4,
+ "code_sha256": "47cc432231b6fad4645b80fc5feaf00fa0bf0bc8d3daeab3f7280d825fdd2818",
+ "tool_cfg": "defaults",
+ "tool": "accepted",
+ "certified": false,
+ "verdict": "REFUSED",
+ "why": "the program uses the MAC (mput/mget), which the harness cuts",
+ "wall_seconds": 0.0,
+ "github_run_id": "49759697511",
+ "github_sha": "f0b608dbd3a5a29ec2ef0cc7f0e5033cf000f61a",
+ "github_repository": "jeddfadhley/pemu-builds"
+}
