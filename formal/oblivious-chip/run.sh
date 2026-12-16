@@ -7,8 +7,10 @@
 #          the above plus the claim at the pads ([S:PINS], [S:PAD])
 # yosys-smtbmc and Yices, as formal/oblivious-all/run.sh.
 # Usage: formal/oblivious-chip/run.sh [solver]
-#   DEPTH_CLK   BMC and induction depth, clock check (default 6)
-#   DEPTH_HALF  BMC and induction depth in half clocks, half check (default 12)
+#   DEPTH_CLK   BMC and induction depth, clock check (default 4)
+#   DEPTH_HALF  BMC and induction depth in half clocks, half check (default 8)
+#   EXTRA_BMC   an extra, deeper clock BMC, information only (default none; the
+#          counted run uses 6), stopped after EXTRA_MIN minutes (default 120)
 #   COVER_CLK, COVER_HALF  cover depths (default 10 and 16)
 #   STEP_MIN  time limit per solver step in minutes (default 240; needs
 #          `timeout`); a step stopped at the limit is STOPPED, and the verdict is
@@ -17,8 +19,8 @@
 set -e
 cd "$(dirname "$0")"
 SOLVER=${1:-yices}
-DEPTH_CLK=${DEPTH_CLK:-6}
-DEPTH_HALF=${DEPTH_HALF:-12}
+DEPTH_CLK=${DEPTH_CLK:-4}
+DEPTH_HALF=${DEPTH_HALF:-8}
 COVER_CLK=${COVER_CLK:-10}
 COVER_HALF=${COVER_HALF:-16}
 OUT=${OUT:-build}
@@ -34,9 +36,9 @@ smt() {  # name, netlist, defines
 now() { python3 -c 'import time; print(f"{time.time():.3f}")'; }
 TO=""; command -v timeout > /dev/null && TO="timeout ${STEP_MIN:-240}m"
 stopped=0
-step() {  # label, smtbmc args, log
+step() {  # label, smtbmc args, log, optional time limit command
   t0=$(now)
-  rc=0; $TO yosys-smtbmc -s "$SOLVER" --presat --noprogress $2 > "$OUT/$3" 2>&1 || rc=$?
+  rc=0; ${4:-$TO} yosys-smtbmc -s "$SOLVER" --presat --noprogress $2 > "$OUT/$3" 2>&1 || rc=$?
   if [ $rc = 0 ]; then r=PASS; elif [ $rc = 124 ]; then r=STOPPED; stopped=1; else r=FAIL; fi
   t1=$(now)
   secs=$(python3 -c "print(round($t1 - $t0, 1))")
@@ -61,6 +63,7 @@ step "half: induction_k_$DEPTH_HALF" "-i -t $DEPTH_HALF build/half.smt2" half_in
 for k in 1 2; do
   step "clock: induction_k_$k (information)" "-i -t $k build/clock.smt2" clock_ind_k$k.log || true
 done
+step "half: induction_k_4 (information)" "-i -t 4 build/half.smt2" half_ind_k4.log || true
 step "clock: covers_depth_$COVER_CLK" "-c -t $COVER_CLK build/clock_cov.smt2" clock_cov.log || ok=0
 ncc=$(grep -ac 'Reached cover statement' "$OUT/clock_cov.log" || true)
 echo "== clock covers reached: $ncc of 5"
@@ -70,6 +73,10 @@ nch=$(grep -ac 'Reached cover statement' "$OUT/half_cov.log" || true)
 echo "== half covers reached: $nch of 7"
 [ "$nch" = 7 ] || ok=0
 
+if [ -n "$EXTRA_BMC" ]; then
+  XT=""; command -v timeout > /dev/null && XT="timeout ${EXTRA_MIN:-120}m"
+  step "clock: bmc_depth_$EXTRA_BMC (information)" "-t $EXTRA_BMC build/clock.smt2" clock_bmc_extra.log "$XT" || true
+fi
 if [ $ok = 1 ]; then verdict=PASS; elif [ $failed = 0 ] && [ $stopped = 1 ]; then verdict=UNKNOWN; else verdict=FAIL; fi
 sha() { python3 -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" "$1"; }
 {
