@@ -202,7 +202,9 @@ seven steps. Each step names its evidence and what it rests on.
 - Step 7 is simulation plus static timing, not a proof. The proof is on
   the RTL. Clock-to-pad delay differs from pin to pin.
 - Glitch freedom on the routed chip is not proven. Section 3 has a case
-  where the routed netlist glitches during reset.
+  where an earlier routed netlist glitched during reset. The fix is proved
+  on the RTL, and the lock layout passed the same test at gate level
+  ([gds run 48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016)).
 - Inputs pass a 2-flop synchronizer. A level that changes near a clock
   edge can land a clock early or late. That changes a decision value, so
   step 4's assumption is not met. The proof does not claim this case.
@@ -256,8 +258,10 @@ released pad does not change on its release edge, and the per-pin
 covers for a release with and without a same-clock data write. The
 `gl-synth` workflow's structural lint ([tools/gl_pad_lint.py](../tools/gl_pad_lint.py))
 checks a synthesised netlist for OE falling while pad data changes, and
-that pad outputs are reset-determined. The gate-level result for the
-routed layout is in the `gds` run on the submitted commit.
+that pad outputs are reset-determined. On the routed layout of the lock
+commit `05ab685`, which carries the fix, `test_a16_reset_drive_to_release`
+passed in the zero-delay gate-level run (`gds` run
+[48342849016](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016), job `gl_test`).
 
 ### The Ethernet test monitor stamped every event one clock early
 

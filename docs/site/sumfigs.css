@@ -42,7 +42,8 @@
 .report .fx-grid a.r5t.s-help {border-color:var(--stat);background:#2A2018}
 .fx-grid .fx-mk {position:absolute;top:3px;right:3px}
 .report .fx-grid a.r5t:hover {background:#26222C}
-.fx-r5 .fx-out {position:sticky;bottom:8px;z-index:2;box-shadow:4px 4px 0 #3A2232}
+/* Round 5 readout: a plain card below the tiles, never sticky (owner, 16 Dec: "keep at bottom"). */
+.fx-r5 .fx-out {position:static;box-shadow:none}
 /* Bars: passed against the prediction */
 .fx-list {list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .fx-list li {margin:0}
@@ -123,7 +124,7 @@
   .report .fx-b .big {font-size:20px}
   /* Every readout stays in view on a phone, as Round 5's does (design review M3). */
   .fx .fx-out {position:sticky;bottom:8px;z-index:2;box-shadow:4px 4px 0 #3A2232}
-  .fx-r5 .fx-out {min-height:190px}
+  .fx-r5 .fx-out {position:static;box-shadow:none}
 }
 @media(max-width:420px){
   .report .fl-run .big {font-size:18px}

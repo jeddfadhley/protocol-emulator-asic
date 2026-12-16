@@ -22,7 +22,7 @@ The [submission summary](judges.md) gives the evidence in five minutes, and the 
 
 ## Can it learn a new protocol?
 
-One blind agent was assigned a protocol called Maple Bus. Its [transmitter](../stranger/maple_bus-r5/handin.py) has to combine every byte of a message using an operation called XOR. The result is a checksum, a value the receiver uses to check the message.
+One blind agent was assigned Maple Bus, the Sega Dreamcast’s controller link. Its [transmitter](../stranger/maple_bus-r5/handin.py) has to combine every byte of a message using an operation called XOR. The result is a checksum, a value the receiver uses to check the message.
 
 Chronium has no XOR instruction. The agent programmed Chronium’s checksum unit to do the XOR instead. The decoder, which reads the signal back as data, [accepted the result](../stranger/results-round5/judge2-4/sigrok-source-judging-stranger-s4.txt).
 
@@ -58,7 +58,7 @@ The engines share packet RAM, a memory where whole messages can wait. Direct mem
 
 On the FPGA board, DMA fed one engine sending UART and another sending SPI. The third engine was reloaded 20 times, alternating between the WS2812 protocol for LEDs and I²C.
 
-A separate board timed every UART byte and every SPI period throughout the swaps. Neither stream [shifted by a clock cycle](../test/board/2026-12-14-lab/swap3/verdict.json).
+A separate board timed every UART byte and every SPI period throughout the swaps. Every interval [stayed within 10 ns of its mean](../test/board/2026-12-14-lab/swap3/verdict.json), the finest step the checker can see.
 
 ### Counting out a byte
 
@@ -104,7 +104,7 @@ A Basys 3 FPGA board ran the same RTL, with the FPGA’s memories standing in fo
 
 *Chronium [typed this into a Mac](media/board/usb-keyboard-mac.mp4) by acting as a USB keyboard.*
 
-![Nine tiles, one per protocol in the brief, each with its peer device, a one-line result and one square per 14 December run of record. UART, XIAO RP2040 and CP2102: transmit passed at all 3 rates; receive passed at the 2 lower rates and FAILed at 1.56 MBd; runs: harness fault, harness fault, harness fault, pass (two host-link timeouts and one board unplugged from USB). SPI, Pico: controller FAIL, then passed on rerun 2; harness fault, FAIL, pass, pass. I²C, SGTL5000 and RP2040: both devices answered (10 Dec). USB, a Mac: typed into a Mac (10 Dec). Ethernet, XIAO: lwIP answered 10 of 10 pings (10 Dec). JTAG, ESP32: passed once scans were split; pass, FAIL, FAIL, FAIL, pass. SWD, RP2040: port IDs and a boot ROM word, first run; pass. PS/2, PIC24 bridge: FAIL (typo, LED errors), passed on rerun 2; harness fault, FAIL, pass. CAN, Teensy FlexCAN and TI C2000: transmit FAIL, then passed; receive passed from a Teensy and from a C2000; FAIL, FAIL, FAIL, pass, FAIL, FAIL, pass, pass, pass.](figures/wu-nine-real.svg)
+![Nine tiles, one per protocol in the brief, each with its peer device, a one-line result and one square per 14 December run of record. UART: transmit passed at all 3 rates; receive passed at the 2 lower rates and FAILed at 1.56 MBd. SPI: controller FAIL, then passed on rerun 2. I²C, USB and Ethernet: the devices answered on 10 Dec. JTAG: passed once scans were split. SWD: passed on the first run. PS/2: FAIL, then passed on rerun 2. CAN: transmit FAIL, then passed; receive passed.](figures/wu-nine-real.svg)
 
 SPI, JTAG and CAN failed at first and passed on reruns. **PS/2 remains a FAIL under the project’s rerun rule.** Its first counted run failed, and the passing rerun fixed only one of two faults. I published every failure alongside its rerun in the [lab log](lab-2026-12-14.md).
 
@@ -133,7 +133,7 @@ The [layout](v5-layout-notes.md#lock-layout-sign-off) fills a block of eight til
 
 <a id="what-is-claimed-and-how-it-is-checked"></a>
 
-Simulating the individual logic gates caught a pin falling low as reset ended. With delays through both gates and wires included, [181 of 181 chip tests passed](gl-slow66.md) at that slower clock, under typical operating conditions. The only reported timing violations involved reset or circuits that synchronise incoming signals. With gate delays alone, the tests also passed at 60 MHz and 66 MHz.
+Simulating the individual logic gates [caught a pin falling low](verification.md#3-two-bugs-found-by-verification) during reset. After a fix, the signed-off layout passed the same test. With delays through both gates and wires included, [181 of 181 chip tests passed](gl-slow66.md) at that slower clock, under typical operating conditions. The only reported timing violations involved reset or circuits that synchronise incoming signals. With gate delays alone, the tests also passed at 60 MHz and 66 MHz.
 
 A separate proof showed that the layout read back from the final file [matches the RTL](layout-eq.md#evidence).
 
@@ -151,17 +151,13 @@ UART receive failed at its fastest tested rate when stray bytes appeared for [re
 
 ## How I used AI
 
-I edited the title, opening, problem and Key takeaways, and I wrote no code. The agents did everything else.
+I directed the project and reviewed and edited the whole write-up. I wrote no code: AI agents wrote it, and the tests and proofs checked their work.
 
 [`Claude Opus 5.5`](ai-usage.md) built most of the hardware, software, tests and proofs, while `Claude Fable 5.2` reviewed claims and proposed designs. OpenAI’s `gpt-6.3-astra` contributed to the RTL, timing, layout, proofs and much of this write-up.
 
-I paid for flat subscriptions, [about $2,000](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/ai-usage.md#costs) by my estimate.
-
 ## Key takeaways
 
-Passing a decoder doesn’t prove the timing is right. One decoder accepted LED pulses that broke the LED maker’s own limits, so the pulses were also measured on the wire. The [replacement program](../test/board/2026-12-14-lab/swap3/README.md) met those limits.
-
-A program can time every bit perfectly and still stall if the host computer sends data too slowly. That’s why Round 8 moved each message into the chip’s packet RAM before sending it.
+Passing a decoder doesn’t prove the timing is right. One decoder accepted LED pulses that broke the LED maker’s own limits, so a second board timed the pulses on the wire. The [retimed LED program](../test/board/2026-12-14-lab/swap3/README.md) met those limits.
 
 ## Check it yourself
 

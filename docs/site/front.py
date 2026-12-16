@@ -939,6 +939,11 @@ def writeup_page(text, render, extra=None):
     markup, n = re.subn(r'<figure class="wu-fig">\s*<img [^>]*src="figures/wu-nine-real\.svg"[^>]*>\s*(?:<figcaption>.*?</figcaption>)?</figure>',
                         lambda m: nine_cards(), markup, count=1, flags=re.S)
     assert n == 1, "the write-up's nine-protocol figure"
+    # The block diagram is the summary's in-page figure here too (owner, 16 Dec: "replace with updated fig from summary");
+    # the markdown and PDF keep figures/v5-block-diagram.svg.
+    markup, n = re.subn(r'<figure class="wu-fig">\s*<img [^>]*src="figures/v5-block-diagram\.svg"[^>]*>\s*(?:<figcaption>(.*?)</figcaption>)?</figure>',
+                        lambda m: block_diagram(m[1] or ""), markup, count=1, flags=re.S)
+    assert n == 1, "the write-up's block diagram"
     markup = phone_picture(markup)
     # Wide diagrams can be opened at their native resolution on a narrow screen.
     # On phones they keep a readable width and scroll sideways inside .wu-wide (report.css) instead of shrinking.
