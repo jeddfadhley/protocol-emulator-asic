@@ -167,10 +167,12 @@ def replay_bars(rows):
             '<figcaption>Board replays of 37 blind transmitters. Each bar is a separate result; none is added to another.</figcaption></figure>')
 
 
-# The block diagram, for the summary only (owner, 15 Dec: "do it in site", no border; 16 Dec: "a bit too crowded").
-# The content of docs/figures/v5-block-diagram.svg; each block's line is from docs/isa.md (Overview, 2.3, 2.6, 3a and 8).
-# One engine slice is drawn, with a "×3" badge and two cards behind it: the three slices are identical. Each block shows
-# its name only; the size and what it does are in the readout.
+# The block diagram, for the summary only (owner, 15 Dec: "do it in site", no border; 16 Dec: "a bit too crowded", then
+# "it should look like a block diagram"). An inline SVG with real text: blocks joined by wires that show how data flows,
+# left to right (host, chip, pins); a second layout runs top to bottom on a phone. The blocks and their links are those of
+# docs/figures/v5-block-diagram.svg and docs/isa.md (Overview, 2.3, 2.6, 3a and 8). One engine slice is drawn, with two
+# cards behind it and a "×3" badge: the three slices are identical. Each block shows its name only; the size and what it
+# does are in the readout, and pointing to a block lights the wires it joins.
 BLOCKS = {
     "host": ("Host", "PC or RP2040", "Loads programs and moves data over SPI."),
     "port": ("SPI host port", "", "The host’s way in: programs, data and registers, over an SPI slave interface."),
@@ -182,26 +184,102 @@ BLOCKS = {
     "ram": ("Packet RAM + DMA", "1,024 × 16, shared by all 3", "One DMA channel per engine feeds whole frames at wire speed, without waiting on the host."),
     "mac": ("Multiply-add", "16 × 16 multiply-accumulate", "One shared unit beside the engines, used by one engine at a time."),
 }
+ROLE = {"host": "ctl", "port": "ctl", "sram": "eng", "engine": "eng", "crc": "eng", "line": "eng", "ram": "sh", "mac": "sh", "pins": "pin"}
+# Each layout: the view box, the chip outline and its label, the engine slice (front card) and its "×3" title, each
+# block's box and label lines, each wire as (blocks it joins, points, arrow at the start, arrow at the end), and the bus
+# labels. Wires run at right angles; an arrow marks each end that data flows into.
+BD_WIDE = dict(
+    view=(812, 400), chip=(130, 8, 614, 384), chip_lab=(144, 28), slice=(282, 44, 376, 192), slice_lab=(298, 64),
+    blocks={"host": (4, 160, 88, 56, ["HOST"]), "port": (150, 160, 96, 56, ["SPI HOST", "PORT"]),
+            "sram": (298, 80, 104, 48, ["PROGRAM", "SRAM"]), "engine": (434, 80, 96, 136, ["ENGINE"]),
+            "crc": (298, 168, 104, 48, ["CRC"]), "line": (554, 80, 88, 48, ["LINE", "DECODER"]),
+            "ram": (344, 296, 144, 56, ["PACKET RAM", "+ DMA"]), "mac": (508, 296, 132, 56, ["MULTIPLY-", "ADD"]),
+            "pins": (744, 40, 48, 320, ["PINS"])},
+    wires=[("host port", [(92, 188), (150, 188)], 1, 1), ("port sram", [(198, 160), (198, 104), (298, 104)], 0, 1),
+           ("port ram", [(198, 216), (198, 324), (344, 324)], 1, 1), ("sram engine", [(402, 104), (434, 104)], 0, 1),
+           ("crc engine", [(402, 192), (434, 192)], 1, 1), ("line engine", [(554, 104), (530, 104)], 0, 1),
+           ("engine pins", [(530, 196), (744, 196)], 0, 1), ("pins line", [(744, 104), (642, 104)], 0, 1),
+           ("engine ram", [(452, 216), (452, 296)], 1, 1), ("engine mac", [(520, 216), (520, 296)], 1, 1)],
+    bus=[(111, 180, "SPI"), (778, 380, "16 PINS")], stubs="right")
+BD_TALL = dict(
+    view=(360, 484), chip=(4, 64, 352, 360), chip_lab=(14, 82), slice=(20, 236, 304, 140), slice_lab=(24, 226),
+    blocks={"host": (120, 4, 120, 44, ["HOST"]), "port": (120, 84, 120, 44, ["SPI HOST", "PORT"]),
+            "ram": (24, 156, 144, 44, ["PACKET RAM", "+ DMA"]), "mac": (192, 156, 144, 44, ["MULTIPLY-ADD"]),
+            "sram": (28, 252, 76, 48, ["PROGRAM", "SRAM"]), "engine": (124, 252, 96, 48, ["ENGINE"]),
+            "crc": (240, 252, 76, 48, ["CRC"]), "line": (124, 320, 72, 40, ["LINE", "DECODER"]),
+            "pins": (20, 424, 320, 24, ["PINS"])},
+    wires=[("host port", [(180, 48), (180, 84)], 1, 1), ("port ram", [(144, 128), (144, 156)], 1, 1),
+           ("port sram", [(120, 106), (12, 106), (12, 276), (28, 276)], 0, 1), ("sram engine", [(104, 276), (124, 276)], 0, 1),
+           ("crc engine", [(220, 276), (240, 276)], 1, 1), ("engine ram", [(164, 252), (164, 200)], 1, 1),
+           ("engine mac", [(200, 252), (200, 200)], 1, 1), ("line engine", [(160, 320), (160, 300)], 0, 1),
+           ("engine pins", [(208, 300), (208, 424)], 0, 1), ("pins line", [(160, 424), (160, 360)], 0, 1)],
+    bus=[(200, 61, "SPI"), (180, 476, "16 PINS")], stubs="below")
+
+
+def _arrow(tip, frm):
+    """A pixel arrowhead (three 2-px steps) at tip, pointing away from frm."""
+    (x, y), (fx, fy) = tip, frm
+    dx, dy = (x > fx) - (x < fx), (y > fy) - (y < fy)
+    out = []
+    for k in range(3):
+        h, a0, a1 = 1 + 2 * k, 2 * k, 2 * k + 2
+        if dx:
+            xs = sorted((x - dx * a0, x - dx * a1))
+            out.append(f'<rect x="{xs[0]}" y="{y - h}" width="2" height="{2 * h}"/>')
+        else:
+            ys = sorted((y - dy * a0, y - dy * a1))
+            out.append(f'<rect x="{x - h}" y="{ys[0]}" width="{2 * h}" height="2"/>')
+    return "".join(out)
+
+
+def _bd_svg(L, cls, block):
+    W, H = L["view"]
+    cx, cy, cw, ch = L["chip"]
+    sx, sy, sw, sh = L["slice"]
+    g = [f'<svg class="bd-svg {cls}" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="presentation">',
+         f'<rect class="bd-chip" x="{cx}" y="{cy}" width="{cw}" height="{ch}"/>',
+         f'<text class="bd-t bd-mut" x="{L["chip_lab"][0]}" y="{L["chip_lab"][1]}" aria-hidden="true">CHRONIUM</text>']
+    for o in (16, 8):   # the two slices behind the one drawn
+        g.append(f'<rect class="bd-slice" x="{sx + o}" y="{sy + o}" width="{sw}" height="{sh}"/>')
+    g.append(f'<rect class="bd-slice" x="{sx}" y="{sy}" width="{sw}" height="{sh}"/>')
+    g.append(f'<text class="bd-t bd-sl" x="{L["slice_lab"][0]}" y="{L["slice_lab"][1]}" aria-hidden="true">ENGINE SLICE'
+             f'<tspan class="bd-x3" dx="8">×3</tspan></text>')
+    for keys, pts, a0, a1 in L["wires"]:
+        path = " ".join(f"{x},{y}" for x, y in pts)
+        arr = (_arrow(pts[0], pts[1]) if a0 else "") + (_arrow(pts[-1], pts[-2]) if a1 else "")
+        g.append(f'<g class="bd-w" data-k="{keys}" aria-hidden="true"><polyline points="{path}"/>{arr}</g>')
+    px, py, pw, ph, _ = L["blocks"]["pins"]
+    if L["stubs"] == "right":
+        stubs = "".join(f'<rect x="{px + pw}" y="{py + 8 + i * (ph - 16) // 15 - 1}" width="8" height="2"/>' for i in range(16))
+    else:
+        stubs = "".join(f'<rect x="{px + 8 + i * (pw - 16) // 15 - 1}" y="{py + ph}" width="2" height="8"/>' for i in range(16))
+    g.append(f'<g class="bd-stubs" aria-hidden="true">{stubs}</g>')
+    for x, y, t in L["bus"]:
+        g.append(f'<text class="bd-t bd-mut bd-bus" x="{x}" y="{y}" text-anchor="middle" aria-hidden="true">{t}</text>')
+    for key, (x, y, w, h, lines) in L["blocks"].items():
+        g.append(block(key, x, y, w, h, lines))
+    return "".join(g) + "</svg>"
 
 
 def block_diagram(caption=""):
-    def block(key):
+    def block(key, x, y, w, h, lines):
         name, sub, say = BLOCKS[key]
         d = (f'<p class="fx-h"><b class="lab">{escape(name)}</b>{f""" <span class="fx-sub">{escape(sub)}</span>""" if sub else ""}</p>'
              f'<p>{escape(say)}</p>')
-        return (f'<div class="fx-i bd-b bd-{key}" tabindex="0" role="group" data-d="{escape(d, quote=True)}" '
-                f'aria-label="{escape(name)}{": " + escape(sub) if sub else ""}. {escape(say)}"><span class="lab">{escape(name)}</span></div>')
-    stack = ('<div class="bd-stack"><p class="lab bd-sl">Engine slice <b class="bd-x3" aria-label="times three">×3</b></p>'
-             f'<div class="bd-four">{"".join(block(k) for k in ("sram", "engine", "crc", "line"))}</div></div>')
-    body = (f'<div class="bd">{block("host")}<p class="bd-wire lab" aria-hidden="true">SPI</p>'
-            f'<div class="bd-chip"><p class="lab bd-title">Chronium</p>{block("port")}{stack}'
-            f'<div class="bd-shared">{block("ram")}{block("mac")}</div>{block("pins")}</div></div>')
+        t0 = y + h / 2 - (len(lines) - 1) * 8 + 4.5
+        text = "".join(f'<text class="bd-t" x="{x + w / 2:g}" y="{t0 + i * 16:g}" text-anchor="middle">{escape(t)}</text>'
+                       for i, t in enumerate(lines))
+        return (f'<g class="fx-i bd-b bd-{ROLE[key]}" data-k="{key}" tabindex="0" role="group" data-d="{escape(d, quote=True)}" '
+                f'aria-label="{escape(name)}{": " + escape(sub) if sub else ""}. {escape(say)}">'
+                f'<rect x="{x}" y="{y}" width="{w}" height="{h}"/>{text}</g>')
+    body = _bd_svg(BD_WIDE, "bd-wide", block) + _bd_svg(BD_TALL, "bd-tall", block)
     why = '<p class="fx-why"><b>Why it matters:</b> a new protocol is a new program loaded over SPI, not a new circuit.</p>'
     cap = f"<figcaption>{caption}</figcaption>" if caption else ""
-    return (f'<figure class="fx fx-bd" data-fx role="group" aria-label="Block diagram: a host talks SPI to the chip; one engine slice, '
-            'repeated three times, holds a program SRAM, an engine, a CRC unit and a line decoder; the slices share the pins, '
-            'a packet RAM with DMA and a multiply-accumulate unit">'
-            f'{body}<p class="fx-hint" hidden>Point to, tap or tab to a block for what it does.</p>'
+    return (f'<figure class="fx fx-bd" data-fx role="group" aria-label="Block diagram: a host talks SPI to the chip’s SPI host '
+            'port, which loads each engine slice’s program SRAM and reads and writes the packet RAM. One engine slice, repeated '
+            'three times, holds a program SRAM that feeds its engine, a CRC unit and a line decoder that feeds the engine from '
+            'the pins. The engines share the packet RAM with DMA and a multiply-accumulate unit, and drive and sample up to 16 pins">'
+            f'<div class="bd">{body}</div><p class="fx-hint" hidden>Point to, tap or tab to a block for what it does.</p>'
             f'<div class="fx-out" aria-live="polite" hidden></div>{why}{cap}</figure>')
 
 

@@ -5,7 +5,7 @@
 .sc-stage .sigs {padding:0;background:none}
 .sg-head {display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 28px;align-items:start;margin:0 0 14px}
 .report .sg-head .stat {gap:7px}
-.report .sg-head .lab {margin:0;color:var(--muted)}
+.report .sg-head .lab {margin:0;color:var(--text)}
 .report .sg-here .lab {color:var(--link)}
 .report .sg-head .say {font-size:15px;line-height:1.4;max-width:none}
 .sg-here {border-left:1px solid var(--rule);padding-left:28px}
