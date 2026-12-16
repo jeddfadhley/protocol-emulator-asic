@@ -65,7 +65,7 @@ VT_JS = '<script>addEventListener("pagereveal",e=>{if(!e.viewTransition||matchMe
 def nav(up="", current=""):
     section = SECTION_OF.get(current, current)
     # Pages outside the top bar name themselves.
-    here = {"power.html": "Reference / Power", "art.html": "Art"}.get(current, dict(SECTIONS).get(section, ""))
+    here = {"power.html": "Reference / Power", "art.html": "Reference / Art"}.get(current, dict(SECTIONS).get(section, ""))
     links = "".join(f'<a href="{up}{url}"' + (' aria-current="page"' if url == current else
                                              ' aria-current="true"' if url == section else '') + f'>{label}</a>'
                     for url, label in SECTIONS) + f'<a href="{REPO}">GitHub</a>'
