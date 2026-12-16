@@ -96,7 +96,7 @@ def _bar(n, total, cls="pass", tick=None, tick_label=""):
 def tests_bars(rows):
     """The summary's blind tests (rows: [test, what the agents wrote, passed, predicted], cells as rendered HTML).
     Each row: the test's label, its result, one bar of passes with the prediction marked, and what the agents wrote."""
-    known = {"Round 5": (N["round5"], N["round5-predicted"]),
+    known = {"Transmitter test": (N["round5"], N["round5-predicted"]),
              "Receive test": (f'{N["receive-pass"]} of {N["receive-drawn"]}', N["receive-predicted"]),
              "GPT, a different AI family": (N["xvendor-b"], N["xvendor-b-predicted"]),
              "Invented protocols": (f'Claude {N["invented-claude"]}, GPT {N["invented-gpt"]}',
@@ -114,7 +114,7 @@ def tests_bars(rows):
             n, total = _of(res)
             bars += (f'<span class="fx-row">{f"<span class=fx-who>{who}</span>" if who else ""}'
                      f'{_bar(n, total, tick=int(p), tick_label=f"predicted {p}")}</span>')
-            assert n > int(p), (name, res, p)   # the readout's line: every result beat its prediction
+            assert n > int(p), (name, res, p)   # the readout's line: these four beat their predictions
             says.append(f'{who + " passed" if who else "Passed"} {res} ({round(100 * n / total)}%); I predicted {p} of {total} before the test.')
         go = f'<p class="fx-go"><a href="{href[1]}">Results →</a></p>' if href else ""
         detail = f'<p class="fx-h"><b class="lab">{escape(name)}</b> {_plain(wrote)}.</p><p>{" ".join(says)}</p>{go}'
@@ -125,7 +125,8 @@ def tests_bars(rows):
               '<li><i class="fx-sq tick"></i>My prediction, published before the test</li></ul>')
     return (f'<figure class="fx fx-tests" data-fx><ol class="fx-list">{"".join(items)}</ol>{legend}'
             '<p class="fx-hint" hidden>Point to, tap or tab to a test for its numbers and record.</p><div class="fx-out" aria-live="polite" hidden></div>'
-            '<p class="fx-why"><b>Why it matters:</b> every result beat the prediction published before its test.</p>'
+            '<p class="fx-why"><b>Why it matters:</b> each prediction was published before its test, so the bar could not move. These four beat theirs. '
+            f'The <a href="results.html#round-6">first board replay</a> missed its own: I predicted {N["round6-predicted-pass"]} passes and {N["round6"].split()[0]} decoded.</p>'
             '<figcaption>Four blind tests. Each bar is the share that passed. The dashed mark is my prediction.</figcaption></figure>')
 
 

@@ -655,6 +655,10 @@ def rounds():
              ("Round 3", N["round3"], "The 18 shipped protocols and Z80, rewritten with the project’s programs withheld.", N["round3-drand"], rev_source("round3-rev", "stranger/ROUND3-RESULTS.md", "Record")),
              ("Round 4", N["round4"], "Second attempts, by fresh agents, at the 8 still without a counted pass.", N["round4-drand"], source("stranger/ROUND4-RESULTS.md", "Record"))]
     counted = [int(big.split()[0]) for _, big, *_ in cards]
+    # Round 5 leads (owner, 16 Dec): the headline blind test, a separate result that is never in the sum of the earlier
+    # rounds. Seed: stranger/ROUND5-RESULTS.md, "seed stored".
+    head = [("Round 5", N["round5"], "All 68 decoders, with no decoder source, judge or example programs.", "34729012",
+             source("stranger/ROUND5-RESULTS.md", "Record"))]
     # Rounds 6, 7c, 7d and 8 reran earlier attempts on a board: they add no decoder to the count. Round 6 had one judge of two;
     # 7c and 7d had both (docs/lab-2026-12-14.md, "Blind transmitters").
     lab = f"{REPO}/blob/{REV}/docs/lab-2026-12-14.md"
@@ -667,18 +671,18 @@ def rounds():
              ("Round 8", N["round8"], "The same 37 on the board, fed from packet RAM by DMA.", "both",
               f'<a href="{REPO}/blob/main/stranger/ROUND6B-RESULTS.md">Record</a>')]
     assert sum(counted) == int(N["blind-counted"].split()[0]), counted          # 9 + 10 + 22 + 19 + 7 = 67
-    for _, _, say, _, _ in cards + board:
+    for _, _, say, _, _ in head + cards + board:
         assert len(say.split()) <= 14, say
     badge = lambda drand: ('<span class="rc-badge" title="The stand-in and sigrok-cli 0.7.2 on GitHub">both judges</span>' if drand == "both"
                            else f'<span class="rc-badge" title="The public drand beacon round that seeded the judge">drand {drand}</span>' if drand
                            else '<span class="rc-badge" title="One judge of the two the rules require">stand-in judge only</span>')
     out = "".join(f'<li><span class="lab">{name}</span><b class="big">{big}</b><p>{say}</p>'
                   f'<p class="rc-foot">{badge(drand)}{link}</p></li>'
-                  for name, big, say, drand, link in cards + board)
+                  for name, big, say, drand, link in head + cards + board)
     total = " + ".join(str(n) for n in counted)
     return (f'<ol class="rounds">{out}</ol>'
             f'<p class="rounds-sum">{total} = {t("blind-counted")} counted. ir_irmp, the 68th target, passed in a follow-up and is not counted. Rounds 6, 7c, 7d and 8 reran earlier attempts on a board and add nothing to the count.</p>'
-            f'<p class="rounds-sum">Round 5 is a separate blind test, with no decoder source. {t("round5")} passed every judge. {source("stranger/ROUND5-RESULTS.md", "Round 5 results")}</p>')
+            f'<p class="rounds-sum">Round 5, the first card, is the headline blind test and is not in that sum. {t("round5")} passed every judge. {source("stranger/ROUND5-RESULTS.md", "Round 5 results")}</p>')
 
 
 def results_page():
@@ -703,7 +707,7 @@ def results_page():
 <p>Round 7d was a partial rerun with the inputs grounded. It ran {t("round7d-ran")} attempts; i2c and wiegand passed in 7c and were not rerun. Result: {t("round7d")}. New targets: {t("round7d-new")}. All seven that failed unexpectedly in 7c passed. The six FAILs matched the published prediction: the host could not write data fast enough. Harness faults: counter and stepper_motor. {run("round7d-run", "Judge run")}</p>
 <p>The 26 new targets include ir_irmp, which the model score leaves out. It passed in both rounds. No pass from an earlier round counts towards a later one. <a href="{lab}#blind-transmitters">Lab record, attempt by attempt</a></p>
 '''
-    fail = f'''<span id="verdicts"></span><span id="why-two-fail"></span><p>The counts above come from a Python model of the chip. All 68 attempts were then rerun on the RTL, the chip’s design in Verilog, with every host access sent over the SPI pins. {t("rtl-all68")} decode. The RTL equals the model on every clock in all 68. {run("rtl-all68-run", "RTL run")} · {source("stranger/RTL-SPI-ALL.md", "Rules of the rerun")}</p>
+    fail = f'''<span id="verdicts"></span><span id="why-two-fail"></span><p>The counts above come from a Python model of the chip. All 68 attempts were then rerun on the RTL, the chip’s design in Verilog, with every host access sent over the SPI pins. {t("rtl-all68")} decode. That count covers the earlier rounds’ attempts and is a separate result from Round 5’s {t("round5")}. The RTL equals the model on every clock in all 68. {run("rtl-all68-run", "RTL run")} · {source("stranger/RTL-SPI-ALL.md", "Rules of the rerun")}</p>
 <p>Three do not decode on the RTL. The FlexRay attempt and test 1’s LFAST attempt need a host word every {t("flexray-clocks")} to 160 clocks, and an SPI write takes about {t("spi-write-clocks")}, so the FIFO empties mid-frame. A later LFAST attempt that makes no host reads passes on the RTL. dcf77 declares a 10 kHz chip clock, and at that clock the SPI host’s timing makes it miss the first minute marker. {source("docs/blind-controls.md", "Method")} · {source("test/stranger_slowhost.py", "Host-rate experiment")} · {source("stranger/README.md#grades", "Per-decoder grades")}</p>'''
     maple_text = '''<p>Maple uses two wires: each in turn carries a bit while the other says when to read it. A frame ends with the exclusive-or (XOR) of its bytes. The chip has no XOR instruction, so the agent set the CRC polynomial to x⁸ + 1: shifting the bytes through the checksum unit then computes their XOR.</p>'''
     maple_after = f'''<p>The decoder recovered 24 of 24 payload bytes across six frames with no warnings. The functional gate-level trace matched the RTL for all {t("gl-clocks")} clocks. {source("stranger/results-rule8/test2/maple_bus.rtl.json", "RTL result")} · {source("stranger/maple_bus/NOTES.md", "The agent’s notes")}</p>'''
@@ -711,19 +715,23 @@ def results_page():
              f'rewritten in Round 3 with the chip’s own programs for them withheld. Each trace is a decoder’s pins in its judged run on the reference model. '
              f'Passing sigrok is not the timing guarantee. Of the {t("timing-writers")} shipped programs that drive pins, {t("timing-fixed")} carry it and the timing tool flags {t("timing-flagged")}. <a href="verification.html#guarantee">Which ones</a>. <a href="{REPO}/blob/main/docs/site/results_trace.py">How the traces were recorded</a></p>')
     summary = f"""<div class="tw decoder-summary"><table>
-<caption>Transmitters decoded by sigrok</caption>
+<caption>Earlier open-book rounds: transmitters decoded by sigrok</caption>
 <thead><tr><th scope="col">Test</th><th scope="col">New targets</th><th scope="col">All targets</th></tr></thead>
 <tbody>
 <tr><th scope="row"><a href="#how-it-works">Python model</a></th><td>{t("blind-new-pass")}</td><td>{t("blind-counted")}</td></tr>
-<tr><th scope="row"><a href="#draws-on-the-chip">RTL over SPI</a></th><td>{t("rtl-new-decoded")}</td><td>{t("rtl-all68")}</td></tr>
+<tr><th scope="row"><a href="#draws-on-the-chip">RTL over SPI, earlier rounds</a></th><td>{t("rtl-new-decoded")}</td><td>{t("rtl-all68")}</td></tr>
 <tr><th scope="row"><a href="#round-7">FPGA, Round 7c, both judges</a></th><td>{t("round7c-new")}</td><td>{t("round7c")}</td></tr>
 <tr><th scope="row"><a href="#round-7">FPGA, Round 7d rerun, {t("round7d-ran")} run</a></th><td>{t("round7d-new")}</td><td>{t("round7d")}</td></tr>
 <tr><th scope="row"><a href="#round-6">FPGA, Round 6, one judge</a></th><td>{t("round6-new")}</td><td>{t("round6")}</td></tr>
 </tbody></table></div>
-<p class="grid-note">These are the earlier rounds, where agents could read the decoder source. The headline blind test is Round 5, where they could not. In it, {t("round5")} transmitters passed every judge. That count is a separate result from the RTL row above. <a href="judges.html#1-flexibility-protocols-nobody-here-chose">Round 5 in the summary</a></p>
+<p class="grid-note">In these earlier rounds, agents wrote a transmitter for each of 50 new targets and rewrote 18 existing ones. They could read the sigrok decoder source and run the judge. The RTL row’s {t("rtl-all68")} counts those attempts. It is a separate result from Round 5’s {t("round5")}.</p>
 <p class="grid-note">Real devices on the Basys 3: <a href="bench.html">the 14 December test matrix</a>, with every run published.</p>
 <p class="grid-note">The model count includes retries. The host used SPI in the Verilog (RTL) rerun. The RTL count includes <code>ir_irmp</code>, a follow-up excluded from the model score. Of the new targets, {t('rtl-new-pass')} passed both. On the FPGA only the stand-in judged Round 6; both judges ran in Rounds 7c and 7d. The 26 new FPGA targets include <code>ir_irmp</code>.</p>"""
-    return doc("Protocol results", "Could Chronium transmit a protocol it had no program for? Fresh AI agents wrote a transmitter for each of 50 new targets and rewrote 18 existing ones. They could read the sigrok decoder source and run the judge.", summary + signatures() + under,
+    # Round 5 leads the page (owner, 16 Dec); the table, the figure and the rounds below it keep their format.
+    lead = ("Could Chronium transmit a protocol it had no program for? In Round 5, fresh AI agents wrote transmitters for all 68 sigrok "
+            f"logic decoders, with no decoder source, judge or example programs. {t('round5')} passed every judge with no host help. "
+            '<a href="judges.html#1-flexibility-protocols-nobody-here-chose">The 68, one by one</a>')
+    return doc("Protocol results", lead, summary + signatures() + under,
                [("how-it-works", "How the tests work"), ("rounds", "Every round"),
                 ("draws-on-the-chip", "The same attempts on the RTL"), ("maple-bus", "Worked example: Maple Bus")],
             chapter("how-it-works", "How the tests work", blind_steps()
