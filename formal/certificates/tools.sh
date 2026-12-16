@@ -1,8 +1,9 @@
 #!/bin/sh
 # Build the certificate tools at the pinned versions of PRENOTE-2026-12-16.md.
 # Usage: formal/certificates/tools.sh DIR      (then: . DIR/env.sh)
-# Needs: git, cmake, a C/C++ compiler, Rust (cargo), Bitwuzla with pkg-config
-# (rIC3 links it), Boost iostreams (lrat_isa). Builds with -j2.
+# Needs: git, cmake, a C/C++ compiler, clang (lrat_isa is LLVM IR), Rust (cargo),
+# Boost iostreams (lrat_isa). Bitwuzla is optional: without it rIC3 builds a stub
+# for its word-level engines, which these runs do not use. Builds with -j2.
 # On a conda shell, unset CC CXX CFLAGS CXXFLAGS CPPFLAGS LDFLAGS first.
 set -e
 here0=$(cd "$(dirname "$0")" && pwd)
@@ -31,7 +32,8 @@ pin cake_lpr https://github.com/tanyongkiam/cake_lpr 2f20b1486c7c22d9e78417c6e95
 # Second verified LRAT checker (information): lrat_isa, Isabelle-LLVM
 pin lrat_isa https://github.com/lammich/lrat_isa 99b832b501f473f7890f20b99755b5ace86eae48
 BOOST=$(brew --prefix boost 2>/dev/null || echo /usr)
-( cd lrat_isa/code && c++ -std=c++20 -O2 -w -I"$BOOST/include" main.cpp lrat_isa_export.ll lib_isabelle_llvm.cpp \
+LLCXX=$(command -v clang++ || echo c++)   # the checker is LLVM IR: needs clang
+( cd lrat_isa/code && "$LLCXX" -std=c++20 -O2 -w -I"$BOOST/include" main.cpp lrat_isa_export.ll lib_isabelle_llvm.cpp \
     -L"$BOOST/lib" -lboost_iostreams -o lrat_isa )
 cat > env.sh <<EOS
 export CERT_BIN=$D/certifaiger/bin CAKE_LPR=$D/cake_lpr/cake_lpr LRAT_ISA=$D/lrat_isa/code/lrat_isa RIC3=$D/rIC3/target/release/ric3

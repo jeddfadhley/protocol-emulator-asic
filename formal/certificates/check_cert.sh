@@ -24,7 +24,7 @@ mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
 B=${CERT_BIN:?set CERT_BIN to the Certifaiger bin directory}
 CAKE=${CAKE_LPR:?set CAKE_LPR to the cake_lpr binary}
 ISA=${LRAT_ISA:-}
-sha() { shasum -a 256 "$1" | cut -d' ' -f1; }
+sha() { if command -v sha256sum > /dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
 now() { python3 -c 'import time; print(f"{time.time():.2f}")'; }
 ok=1
 "$B/certifaiger" "$MODEL" "$WIT" "$OUT/check.aig" > "$OUT/certifaiger.log" 2>&1 || { echo "certifaiger refused the witness (see certifaiger.log)"; ok=0; }
