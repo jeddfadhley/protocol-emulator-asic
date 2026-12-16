@@ -15,6 +15,8 @@
       item.classList.add("sel");
       out.innerHTML = item.dataset.d;
       out.hidden = false;
+      // Block diagram: light the wires that join this block.
+      if (item.dataset.k) fig.querySelectorAll(".bd-w").forEach(w => w.classList.toggle("on", w.dataset.k.split(" ").includes(item.dataset.k)));
     };
     fig.querySelectorAll(".fx-i").forEach(item => {
       item.addEventListener("pointerdown", e => { touch = e.pointerType !== "mouse"; });
