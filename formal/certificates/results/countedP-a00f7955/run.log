@@ -1,0 +1,53 @@
+== hashes of record: PASS
+== AIGER: aag 97921 5191 3751 0 88979 67 5 (24.4 s)
+== rIC3 kind: UNSAT(p0) at bound 4 (66.8 s)
+== check: CERTIFICATE VALID (689.6 s)
+   Base: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+   Closure: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+   Decrease: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+   Inductive: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+   Liveness: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+   Reset: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+   Safety: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+   Stable: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+   Transition: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+   certificate valid
+   cover 0 reached, trace replayed
+   cover 1 reached, trace replayed
+   cover 2 reached, trace replayed
+   cover 3 reached, trace replayed
+   cover 4 reached, trace replayed
+   cover 5 reached, trace replayed
+   cover 6 reached, trace replayed
+== covers reached in the AIGER model: 7 of 7
+   p_no_cfg: COUNTEREXAMPLE 
+   p_no_jmp: COUNTEREXAMPLE 
+   p_no_cancel: COUNTEREXAMPLE 
+   p_no_wait: COUNTEREXAMPLE 
+   p_no_wake: COUNTEREXAMPLE 
+   p_wake_gate: COUNTEREXAMPLE 
+   p_no_txempty: COUNTEREXAMPLE 
+   p_no_target: COUNTEREXAMPLE 
+   p_bad_shadow: COUNTEREXAMPLE 
+   p_false: COUNTEREXAMPLE 
+   h_no_late: COUNTEREXAMPLE 
+   p_no_rxfull: COUNTEREXAMPLE 
+   p_rx_gate: COUNTEREXAMPLE 
+   h_no_diff: COUNTEREXAMPLE 
+   h_no_side: COUNTEREXAMPLE 
+   h_no_host: COUNTEREXAMPLE 
+   h_no_sidedir: COUNTEREXAMPLE 
+   h_never_late: COUNTEREXAMPLE 
+   h_b_pads: COUNTEREXAMPLE 
+   p_no_bank: COUNTEREXAMPLE 
+   p_no_imem_sel: COUNTEREXAMPLE 
+   p_no_ctrl2: COUNTEREXAMPLE 
+   p2_no_dec: COUNTEREXAMPLE 
+   h_diff_replaces: COUNTEREXAMPLE 
+   h2_no_e2: COUNTEREXAMPLE 
+   p_no_mac: COUNTEREXAMPLE 
+   p_line_view: COUNTEREXAMPLE 
+   p_no_page: COUNTEREXAMPLE 
+   p_crc_fcs: COUNTEREXAMPLE 
+== controls: 29 of 29 gave a replayed counterexample and rejected the P witness
+Pad theorem P: certificate checked.
