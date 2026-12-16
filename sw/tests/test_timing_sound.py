@@ -868,3 +868,98 @@ def test_judge3_not_holes(path):
     prog, cfg = assemble_file(path), _ce_cfg(path)
     if not analyse(prog, cfg).flagged:
         assert te.oracle(prog, cfg, wide=True, hosts=(None,) + te.HOSTS, ticks=128) is None
+
+
+# ----- 10. the IN source field (16 Dec 2026, docs/timing-soundness-2026-12-16-oblivious-fix.md) -----
+# Both taint fixpoints (oblivious.taint and timing._data_regs) read IN's source from bits 2:0,
+# the low bits of the bit count, instead of bits 7:5 (docs/isa.md, "Sources"). So `in pins, 1`
+# was read as `in x, 1` and left ISR clean.
+
+IN_JMP = """.wrap_target
+    in pins, 1
+    mov x, isr
+    jmp !x, short
+    set pins, 1 [7]
+short:
+    set pins, 0
+.wrap
+"""
+
+IN_FEEDBACK = """.wrap_target
+    in pins, 1
+    mov pins, isr
+    wait 1 gpio 0
+    set pins, 1
+    set pins, 0
+.wrap
+"""
+
+
+def _in_pin_edges(src, bit, loopback, ticks=60):
+    """Pin edge ticks on the model with IN_BASE 8, OUT_BASE 0: input pin 8 holds one data
+    bit; with loopback the outputs read back on pins 0-7."""
+    prog = assemble(src)
+    ec = EngineConfig(out_base=0, out_count=4, set_base=0, set_count=3, side_base=7, in_base=8, jmp_pin=8)
+    e = Engine()
+    e.prog, e.trap = prog.prog_reg(0), prog.trap_reg()
+    e.pinmap, e.pincfg, e.shift = ec.pinmap(), ec.pincfg(prog), ec.shift()
+    e.restart()
+    imem = list(prog.code) + [0] * (512 - len(prog.code))
+    out, edges = 0, []
+    for t in range(ticks):
+        fx = Effects()
+        e.execute((bit << 8) | (out & 0xFF if loopback else 0), 0, imem, fx, None)
+        new = (out & ~fx.out_mask) | (fx.out_val & fx.out_mask)
+        if new != out:
+            edges.append(t)
+        out = new
+    return edges
+
+
+@pytest.mark.parametrize("src,loopback,why", [(IN_JMP, False, "a jump on data"),
+                                              (IN_FEEDBACK, True, "writes with data")])
+def test_in_pins_one_bit_is_data(src, loopback, why):
+    assert _in_pin_edges(src, 0, loopback) != _in_pin_edges(src, 1, loopback)   # real on the model
+    from pemu.timing import parse_cfg
+    prog = assemble(src)
+    for cfg in (Cfg(), parse_cfg("in_base=8,out_base=0,out_count=4,diff=0")):
+        assert any(why in t for _, t in data_decisions(prog, cfg)), cfg.text()
+        assert analyse(prog, cfg).flagged, cfg.text()
+
+
+IN_TABLE = """.wrap_target
+    pull
+    out y, 1
+    in {src}, {n}
+    mov x, isr
+    jmp !x, short
+    set pins, 1 [7]
+short:
+    set pins, 0
+.wrap
+"""
+
+
+@pytest.mark.parametrize("src", ["pins", "x", "y", "null", "crc", "time", "isr", "osr"])
+def test_in_source_taint_every_encoding(src):
+    # every source and every bit count: ISR is data exactly when the source is (pins, TIME,
+    # OSR, and Y, which `out y` loads from data); the count field must not matter
+    data = src in ("pins", "time", "osr", "y")
+    for n in range(1, 17):
+        prog = assemble(IN_TABLE.format(src=src, n=n))
+        assert bool(data_decisions(prog, Cfg())) == data, (src, n)
+        if data:
+            assert analyse(prog, Cfg()).flagged, (src, n)
+
+
+def test_in_source_feeds_pin_feedback():
+    # timing._data_regs: `in time` / `in osr` then `mov pins, isr` makes the pins data
+    from pemu.timing import data_pins, parse_cfg
+    cfg = parse_cfg("in_base=8,out_base=0,out_count=4,diff=0")
+    for src, data in (("pins", True), ("time", True), ("osr", True), ("null", False), ("x", False)):
+        for n in (1, 2, 4, 8, 16):
+            prog = assemble(IN_FEEDBACK.replace("in pins, 1", f"in {src}, {n}"))
+            assert bool(data_pins(prog, cfg)) == data, (src, n)
+            assert any("writes with data" in t for _, t in data_decisions(prog, cfg)) == data, (src, n)
+            if data:
+                assert analyse(prog, cfg).flagged, (src, n)

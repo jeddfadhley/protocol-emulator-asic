@@ -866,7 +866,7 @@ def _data_regs(prog, cfg, extra=()):
         for w in prog.code:
             op, dst, src = w >> 13, (w >> 5) & 7, w & 7
             cnt = (w & 15) or 16
-            if op == OP_IN and _REG_SRC[src] in d:
+            if op == OP_IN and _REG_SRC[dst] in d:         # IN's source is bits 7:5 (docs/isa.md)
                 d.add("isr")
                 if cfg.crc_in and cnt == 1:
                     d.add("crc")
