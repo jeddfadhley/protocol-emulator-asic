@@ -190,33 +190,36 @@ openLinkedSection();
 addEventListener("hashchange", openLinkedSection);
 
 
-// ---- Evidence tower (verification.html #evidence). The page ships every layer open; this closes them and makes each
-// layer's head a toggle, one open at a time. A deep link (#blind-rules) or a find in page (until-found) opens its layer.
-document.querySelectorAll("[data-tower]").forEach(tower => {
-  const heads = [...tower.querySelectorAll(".layer-head")];
-  const more = head => document.getElementById(head.getAttribute("aria-controls"));
-  const set = (head, open) => {
-    head.setAttribute("aria-expanded", String(open));
-    if (open) more(head).removeAttribute("hidden"); else more(head).setAttribute("hidden", "until-found");
-    head.closest(".layer").classList.toggle("open", open);
-  };
-  const only = layer => heads.forEach(h => set(h, h.closest(".layer") === layer));
-  tower.classList.add("js");
-  heads.forEach(head => {
-    set(head, false);
-    // Keep the tapped layer where it was: closing a layer above it would otherwise throw it off screen (design review M2).
-    head.addEventListener("click", () => {
-      const y = head.getBoundingClientRect().top;
-      only(head.getAttribute("aria-expanded") === "true" ? null : head.closest(".layer"));
-      scrollBy(0, head.getBoundingClientRect().top - y);
+// ---- Evidence line (verification.html #evidence). The page ships every card open under the map; this closes them and
+// makes each station a toggle, one card open at a time. On a wide screen the card opens in the panel under the map; on
+// a phone it opens under its station. A deep link (#blind-rules) opens its card.
+document.querySelectorAll("[data-subway]").forEach(map => {
+  const heads = [...map.querySelectorAll(".layer-head")], stops = [...map.querySelectorAll("button.sw-st")];
+  const panel = map.querySelector(".sw-panel"), phone = matchMedia("(max-width:700px)");
+  const key = el => el.getAttribute("aria-controls");
+  let open = null;
+  const show = k => {
+    open = k;
+    heads.forEach(head => {
+      const on = key(head) === k, layer = head.closest(".layer"), more = document.getElementById(key(head));
+      head.setAttribute("aria-expanded", String(on));
+      more.hidden = !on;
+      layer.classList.toggle("open", on);
+      if (on) (phone.matches ? stops.find(s => key(s) === k).parentNode : panel).append(layer);
     });
-    more(head).addEventListener("beforematch", () => only(head.closest(".layer")));
-  });
+    stops.forEach(s => { const on = key(s) === k; s.classList.toggle("sel", on); s.setAttribute("aria-expanded", String(on)); });
+  };
+  map.classList.add("js");
+  show(null);
+  stops.forEach(s => s.addEventListener("click", () => show(open === key(s) ? null : key(s))));
+  // The open card's own head closes it and hands the focus back to its station.
+  heads.forEach(head => head.addEventListener("click", () => { const s = stops.find(s => key(s) === key(head)); show(null); s.focus(); }));
+  phone.addEventListener("change", () => show(open));
   const deep = () => {
     let id = location.hash.slice(1);
     try { id = decodeURIComponent(id); } catch { return; }
     const layer = id && document.getElementById(id)?.closest(".layer");
-    if (layer && tower.contains(layer)) { only(layer); layer.scrollIntoView(); }
+    if (layer && map.contains(layer)) { show(key(layer.querySelector(".layer-head"))); layer.scrollIntoView({block: "center"}); }
   };
   deep();
   addEventListener("hashchange", deep);

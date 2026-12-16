@@ -220,100 +220,82 @@ def scope_figure(name):
 
 # ---------------------------------------------------------------- verification
 
+# The cap on a station's card (owner, 16 Dec, with the Firmware proofs card as the longest allowed): "Shows" is at most
+# two sentences and about 30 words, "Doesn't cover" is one short sentence, and "Record" has at most three links. The
+# full detail is in docs/verification.md, which a card links as "Full detail". evidence_table() asserts the cap.
+CARD_SHOWS_WORDS, CARD_SHOWS_SENTENCES, CARD_GAP_WORDS, CARD_LINKS = 32, 2, 26, 3
+
+
 def evidence_detail():
-    """Every row in full: what the check shows and what it leaves out, with all the numbers. On the page this sits in each
-    cell's "More" fold, under the one plain sentence from EVIDENCE_PLAIN."""
+    """Every check, trimmed to the card cap: (method, what it shows, the one thing it does not cover, records)."""
+    full = source("docs/verification.md", "Full detail")
     return [
         ("Pad-timing proof (induction)",
          f"Two whole chips compared at their output pads. On all {t('pad-outputs')} protocol outputs, "
-         f"the instants at which a pin can change are the same for all data. The data only chooses whether it changes. "
-         f"This holds for runs of any length, whenever branches and waits decide the same way. Each of {t('pad-neg')} deliberately broken versions produced a counterexample.",
-         f"The {t('timing-flagged')} programs flagged by the assembler. Clock-to-pad delay, glitches, SPI MISO and the memories. The general proof assumes matching branch and wait decisions.",
-         run("pad-run", "Pad proof")),
+         f"the instants at which a pin can change are the same for all data.",
+         f"The {t('timing-flagged')} programs flagged by the assembler, and it assumes matching branch and wait decisions.",
+         run("pad-run", "Pad proof") + " · " + full),
         ("Per-program proofs",
-         f"The solver proved {t('ni-all-pass')} qualifying programs end to end without assuming their branch and wait decisions agree. The proofs cover dac, dshot, i2s, irda_tx, irda_tx_min, sd_cmd, uart_tx, uart_tx_min and ws2812. "
-         f"That run left the other {t('ni-all-unknown')} inconclusive. A declared follow-up proved {t('ni-all2-pass')}: pdm_mic, prbs_tx, reflex, spi_fast, spi_master, vga_pixels, vga_plasma and vga_sync. It added helper facts, and the solver proved those too.",
-         "Which programs qualify comes from the tested, unproved timing tool. The follow-up's helpers were chosen after reading why induction failed.",
-         run("ni-all-run", "Program proofs") + " · " + f'<a href="{REPO}/blob/main/docs/ni-all-results.md">Per-program results</a>' + " · " + f'<a href="{REPO}/blob/main/formal/niall/RULES.md">Rules</a>'
-         + " · " + run("ni-all2-run", "Follow-up proofs") + " · " + f'<a href="{REPO}/blob/main/docs/ni-all2-results.md">Follow-up results</a>'),
+         f"The solver proved {t('ni-all-pass')} qualifying programs end to end without assuming their branch and wait decisions agree. "
+         f"A declared follow-up with added helper facts proved {t('ni-all2-pass')}.",
+         "Which programs qualify comes from the tested, unproved timing tool.",
+         run("ni-all-run", "Program proofs") + " · " + run("ni-all2-run", "Follow-up proofs") + " · " + full),
         ("Taint rule, every program",
-         "One unbounded proof on the engine RTL covers every program at once. If every instruction the engine runs passes the taint rule, "
-         "two runs that differ only in data write the same pins and flags on the same clocks. "
-         f"{t('taint-controls')} deliberately broken versions (each breaks one rule line, assumption or instruction) produced a counterexample.",
-         "One engine, not the whole chip: three engines sharing flags, the pad path and the line decoder are the next step. Programs outside the rule.",
-         f'<a href="{REPO}/blob/main/formal/oblivious-all/RESULTS-2026-12-16.md">Results</a>' + " · " + source("formal/oblivious-all/rule.vh", "The rule")),
+         "One unbounded proof on the engine RTL covers every program passing the taint rule. "
+         "Two runs differing only in data write the same pins and flags on the same clocks.",
+         "One engine, not the whole chip, and programs outside the rule.",
+         f'<a href="{REPO}/blob/main/formal/oblivious-all/RESULTS-2026-12-16.md">Results</a>' + " · " + source("formal/oblivious-all/rule.vh", "The rule") + " · " + full),
         ("Every accepted program certified",
-         f"Every program the timing tool accepts gets its own solver proof, built with no hand-written setup. All {t('certify-sw', N['certify-sw'].split()[0])} accepted programs under sw/ are proved. "
-         f"Across the repository, including blind-test programs, {t('certify-proved')} are proved and none failed. The other 10 got no proof in the time limit, so they do not count as accepted.",
+         "Every program the timing tool accepts gets its own solver proof, with no hand-written setup. "
+         "The other 10 got no proof in the time limit, so they are not accepted.",
          "One pin map, clock divider 0, one engine at a time.",
-         f'<a href="{REPO}/blob/main/docs/certify-results.md">Results</a>' + " · " + f'<a href="{REPO}/blob/main/formal/certify/RULES-2026-12-16.md">Rules</a>'),
+         f'<a href="{REPO}/blob/main/docs/certify-results.md">Results</a>' + " · " + f'<a href="{REPO}/blob/main/formal/certify/RULES-2026-12-16.md">Rules</a>' + " · " + full),
         ("Firmware proofs (bounded)",
          f"{t('firmware-proofs')} shipped programs (UART transmit and receive, SPI, I²C, Ethernet, WS2812, IrDA, SENT) produce exactly the "
          "signal their protocol requires, for any data. Planted program bugs are caught.",
          "Runs longer than one or two frames, and the other programs.", source("formal/prog/run.sh", "Runner")),
         ("Timing tool (exhaustive check)",
-         escape(COUNT_ENUM) + f" The six sets hold {t('enum-programs')} short programs, each in several layouts and settings. "
-         f"The model ran {t('enum-runs')} times to compare them.",
-         f"Longer programs and other instruction sets. The tool is tested, not proved. The model runs in fixed test environments, not on a real bus. The tool could not finish {t('enum-incomplete')} variants, which count as not qualified.",
-         " · ".join(run(f"enum-run-{a}", a) for a in ("fb", "regs", "prov", "full", "reduced", "micro")) + " · " + source("docs/timing-soundness.md", "Method")),
+         f"A bounded exhaustive check ran {t('enum-variants')} program variants built from six instruction sets. "
+         f"The timing tool passed {N['enum-qualified']} of them, and the data changed the timing of none.",
+         f"Longer programs, and the tool is tested, not proved; it could not finish {t('enum-incomplete')} variants, which count as not qualified.",
+         source("docs/timing-soundness.md", "Method") + " · " + full),
         ("Lockstep against the model",
          f"RTL equals the Python model on every clock: {t('lockstep-ci')} in every CI run, and {t('long-clocks')} random clocks in the long run.",
-         "A mistake shared by the model and the RTL. The SPI interface.", run("long-run", "Long run")),
+         "A mistake shared by the model and the RTL, and the SPI interface.", run("long-run", "Long run")),
         ("Chip tests over SPI",
-         escape(COUNT_TESTS) + " They run real firmware on the whole chip through the SPI pins against our own device models, each written from its protocol's spec.",
-         "The device models are the project’s own.", run("test-run", "CI run")),
-        ("Mutation testing", escape(COUNT_MUTATION) + f" Of the {t('mutate-survivors')} survivors, "
-         f"{t('mutate-equivalent')} cannot change behaviour (12 proved, 3 argued) and {t('mutate-gaps')} were test gaps, now covered. "
-         f"The tests also caught {t('mutants')} hand-written planted bugs.",
-         "Hand-written bugs come from the same authors as the tests.", run("mutate-blind-run", "Declared run") + " · " + run("mutate-run", "Run after the 5 tests") + " · " + source("test/mutate.py", "Hand-written mutants")),
+         "Real firmware runs on the whole chip through the SPI pins against our own device models. "
+         "On the gates with cell delays, 178 of the tests run and all 178 pass.",
+         "The device models are the project’s own.", run("test-run", "CI run") + " · " + full),
+        ("Mutation testing",
+         f"Of the {t('mutate-survivors')} survivors, {t('mutate-equivalent')} cannot change behaviour (12 proved, 3 argued) and "
+         f"{t('mutate-gaps')} were test gaps, now covered. The tests also caught {t('mutants')} hand-written planted bugs.",
+         "Hand-written bugs come from the same authors as the tests.",
+         run("mutate-blind-run", "Declared run") + " · " + run("mutate-run", "Run after the 5 tests") + " · " + full),
         ("Layout read back from the GDS",
-         f"KLayout extracts the circuit from the signed-off GDS. {t('layout-eq-nets')} nets match the sign-off netlist. "
-         f"{t('layout-eq-instances')} instances match too. The read-back netlist is proved equal to the RTL in {t('layout-eq-checks')} checks. "
-         f"The check caught {t('layout-eq-faults')} planted layout faults. LibreLane's own LVS extracts from the DEF, not the GDS. "
-         "It also treats standard cells as black boxes. This check covers that gap.",
+         f"KLayout extracts the circuit from the signed-off GDS, and the read-back netlist is proved equal to the RTL in {t('layout-eq-checks')} checks. "
+         f"The check caught {t('layout-eq-faults')} planted layout faults.",
          "The SRAM blocks are black boxes.",
-         run("layout-eq-run", "Run") + " · " + source("docs/layout-eq.md", "Method")),
+         run("layout-eq-run", "Run") + " · " + source("docs/layout-eq.md", "Method") + " · " + full),
         ("Gates equal RTL; gate-level simulation",
-         f"The routed netlist is sequentially equivalent to the RTL at {t('eq-points')} comparison points. Cell delays come from the sign-off SDF. "
-         f"At {t('gl-timed-clock')}, the chip tests pass at the slow, typical and fast corners: {t('gl-timed-count')}. "
-         f"That count leaves out 3 long bit-error-rate tests, 2 RTL-only probes and the optional VGA frame test."
-         + f" At {t('signoff-clock')}, {t('gl-timed-66-count')} pass at all three corners, on a later test list."
-         + f" All {t('glp-programs')} full programs equal the model on every output pin but SPI MISO, on every clock. That ran at the typical corner."
-         + f" Reset was released at every 0.1 ns of the clock, and {t('reset-sweep')} come up correctly on the RTL and the timed gates."
-         + f" {escape(COUNT_GL60)} {escape(COUNT_GLWIRES)}"
-         + f" A separate <a href=\"{REPO}/blob/{REV}/docs/gl-claim.md\">three-corner timing experiment</a> varied data for all 17 qualifying programs.",
-         f"Clock speed, which rests on static timing analysis. In the three-corner chip suite, the SRAM macros are untimed, with no wire delays and no setup or hold checks. The full suite with wire delays ran at one corner at 50 MHz, with untimed memories. Three long bit-error-rate tests were left out. The reset sweep shows that flip-flops may leave reset on different clocks. It cannot show metastability, and the Tiny Tapeout multiplexer does not synchronise reset.", run("gl-timed-run", "Timed run") + " · " + run("glp-run", "Programs and reset run") + " · " + run("gl-timed-66-run", "66 MHz run") + " · " + run("gl60-run", "60 MHz run") + " · " + run("glw-run", "Wire-delay run") + " · " + run("eq-run", "Equivalence run")),
+         f"The routed netlist is sequentially equivalent to the RTL at {t('eq-points')} comparison points. "
+         f"With sign-off cell delays, the chip tests pass at all three corners at {t('gl-timed-clock')}: {t('gl-timed-count')}.",
+         "Clock speed, which rests on static timing analysis; the three-corner runs have untimed SRAM macros, no wire delays and no setup or hold checks.",
+         run("eq-run", "Equivalence run") + " · " + run("gl-timed-run", "Timed run") + " · " + full),
         ("New protocols (sigrok)",
          f"In Round 5, {t('round5')} transmitters passed every judge: the model, sigrok-cli and the RTL, with no host help. "
-         "The agents had no decoder source, no judge and no example programs. "
-         f"I predicted {N['round5-predicted']} before the test. "
-         "Earlier rounds were looser: their agents could read the decoder source and run the judge. "
-         f"Summed over those rounds, {t('blind-counted')} decoders accepted a transmitter on the Python model. That sum is the catalogue coverage. "
-         f"Of them, {t('blind-first')} passed at the first attempt. "
-         f"Fresh agents passed {t('blind-second')} more at a second attempt. "
-         "Rerun on the RTL over SPI, all but three of those earlier attempts decode."
-         + f" {run('rtl-all68-run', 'RTL run')}",
-         "Real devices. Three Round 5 programs passed the RTL judge only on a rerun after a fault in the test rig. Judging ran three days late. "
-         f"Every session was Claude Opus. Receivers were tested in a separate blind round, where {t('receive-pass')} of {t('receive-drawn')} drawn protocols passed in simulation. "
-         f"The checks rejected {t('round5-controls')} deliberately altered copies, and {t('round5-controls-weak')} wrong ones passed.",
-         '<a href="results.html">Results</a> · ' + source("stranger/ROUND5-RESULTS.md", "Round 5") + ' · ' + source("docs/verification.md#later-rounds", "Later rounds") + ' · '
-         + source("docs/protocol-coverage.md", "Protocol coverage") + ' · ' + source("docs/spec-judges.md", "Spec judges")),
+         "The agents had no decoder source, no judge and no example programs.",
+         f"Real devices; the checks rejected {t('round5-controls')} deliberately altered copies, and {t('round5-controls-weak')} wrong ones passed.",
+         '<a href="results.html">Results</a> · ' + source("stranger/ROUND5-RESULTS.md", "Round 5") + ' · ' + full),
         ("FPGA board (Basys 3)",
-         f"Self-tests pass, and VGA runs on a monitor. The design's reaction-time band is {t('reflex-band')} wide under every traffic case. "
-         "During program writes, 8 of 20,000 edges came one clock later. "
-         f"A DMX-to-WS2812 bridge program kept {t('bridge-board')} frames in a 120 ns band, after a one-clock position correction. "
-         f"In Round 8, {t('round8')} earlier blind transmitters decoded from the board's pins, by both judges. "
-         "Chronium exchanged data with real devices over all nine competition protocols. "
-         f"{escape(BRIEF_PS2)} While one engine was swapped 20 times, every UART and SPI interval stayed within 10 ns of its mean. "
-         + escape(COUNT_SOAK2),
-         "Data independence, which the proof covers. The probe samples every 5 ns. Scope pictures are single captures from one lab session, with no event counts. "
-         "One board, an FPGA. " + escape(SOAK2_LIMIT),
-         '<a href="#on-the-board">Below</a> · ' + source("stranger/ROUND6B-RESULTS.md", "Round 8") + ' · ' + source("test/board/2026-12-14-lab/swap3/README.md", "Engine swap") + ' · ' + source("docs/lab-2026-12-14.md", "Lab log") + ' · ' + source("docs/board-soak-2026-12-11.md", "Second soak")),
-        ("Layout sign-off", f"The routed layout, {t('tile')}, passes the template STA at {t('signoff-clock')} (generic I/O constraints, one RC corner). The slow-corner setup margin is "
-         f"{t('signoff-slack')}. {TIMING_CLAIM} Input hold is negative ({t('input-hold')} slow) if an input may change at the clock edge. Every input pin enters a "
-         f"two-flop synchroniser, so a change moves by at most one clock. About 30% of standard-cell area is repair buffers, mostly hold fixing against clock skew. "
-         f"Power is about {t('power-typ')} at 50 MHz, estimated from gate-level activity. The flow’s vectorless figure at 66 MHz assumes no workload. It is 17.9 mW typical and 22.3 mW at the fast corner. {IR_SUMMARY} Chronium is designed to run at {t('run-clock')}. The competition FAQ says "
-         '<a href="https://blog.janestreet.com/protocol-emulator-asic-competition/">“Tiny Tapeout has confirmed 60 MHz is OK”</a>.', TIMING_ABOVE + " Real pad loads and delays. The 60 MHz figures are from a local run of the same script. Static timing analysis is a model.", run("signoff-run", "gds run") + " · " + run("sdc-run", "Constraints and IR run") + " · " + source("docs/v5-layout-notes.md", "Sign-off table")),
+         f"In Round 8, {t('round8')} blind transmitters decoded from the board's pins, by both judges. "
+         "Real devices exchanged data over all nine competition protocols; PS/2's result of record is a FAIL.",
+         "Data independence, which the proof covers; this is one FPGA board, probed every 5 ns.",
+         '<a href="#on-the-board">Below</a> · ' + source("docs/lab-2026-12-14.md", "Lab log") + ' · ' + full),
+        ("Layout sign-off",
+         f"The layout, {t('tile')}, passes the template STA at {t('signoff-clock')}. Our constraints pass at {t('run-clock')}: "
+         f"worst setup slack {N['sdc-50-worst']} over every corner, pad delay and duty cycle.",
+         f"Clocks above {t('run-clock')}, where our own constraints can miss, and real pad loads and delays.",
+         run("signoff-run", "gds run") + " · " + source("docs/v5-layout-notes.md", "Sign-off table") + " · " + full),
     ]
 
 
@@ -361,48 +343,116 @@ def evidence_rows():
             for (m, shows, g, link), (p, _) in zip(evidence_detail(), evidence_plain(), strict=True)]
 
 
-# The evidence tower (owner, 15 Dec: in place of the four-column table). The checks stack like the chip, from the model
-# at the base to the board on top, in four bands. Each layer is a card (label, big result, one line); it opens in place
-# to what it does not cover (orange, the odd-case colour), the full result and its records. Without script every layer
-# shows open. Layer: (band, method as in evidence_detail, big result, anchor id).
-TOWER = [("Outside judges and board", "FPGA board (Basys 3)", lambda: t("reflex-band"), ""),
-         ("Outside judges and board", "New protocols (sigrok)", lambda: t("round5"), "blind-rules"),
-         ("Gates and layout", "Layout sign-off", lambda: t("run-clock"), ""),
-         ("Gates and layout", "Layout read back from the GDS", lambda: t("layout-eq-nets") + " nets", ""),
-         ("Gates and layout", "Gates equal RTL; gate-level simulation", lambda: t("eq-points") + " of " + t("eq-points"), "timed-gates"),
-         ("Proofs", "Per-program proofs", lambda: t("ni-proved-total"), ""),
-         ("Proofs", "Taint rule, every program", lambda: "All programs", ""),
-         ("Proofs", "Every accepted program certified", lambda: t("certify-proved"), ""),
-         ("Proofs", "Pad-timing proof (induction)", lambda: t("pad-outputs") + " outputs", ""),
-         ("Proofs", "Timing tool (exhaustive check)", lambda: t("enum-variants") + " variants", "tool-tests"),
-         ("Proofs", "Firmware proofs (bounded)", lambda: t("firmware-proofs") + " programs", ""),
-         ("Model and RTL", "Mutation testing", lambda: t("mutate-blind"), ""),
-         ("Model and RTL", "Chip tests over SPI", lambda: t("chip-tests-pass"), ""),
-         ("Model and RTL", "Lockstep against the model", lambda: t("long-clocks") + " clocks", "")]
+# The evidence line (owner, 16 Dec: a subway map in place of the tower). One line runs through the checks as stations,
+# from the model to the FPGA board, one row a band; it turns at each row's end and ends at a dashed Silicon terminus.
+# A station opens its card (label, big result, one line), and the card shows what the check does not cover (orange, the
+# odd-case colour), the full result and its records. Without script every card shows under the map.
+# Check: (band, method as in evidence_detail, big result, anchor id), in the direction of travel.
+LINE = [("Model and RTL", "Lockstep against the model", lambda: t("long-clocks") + " clocks", ""),
+        ("Model and RTL", "Chip tests over SPI", lambda: t("chip-tests-pass"), ""),
+        ("Model and RTL", "Mutation testing", lambda: t("mutate-blind"), ""),
+        ("Proofs", "Firmware proofs (bounded)", lambda: t("firmware-proofs") + " programs", ""),
+        ("Proofs", "Timing tool (exhaustive check)", lambda: t("enum-variants") + " variants", "tool-tests"),
+        ("Proofs", "Pad-timing proof (induction)", lambda: t("pad-outputs") + " outputs", ""),
+        ("Proofs", "Every accepted program certified", lambda: t("certify-proved"), ""),
+        ("Proofs", "Taint rule, every program", lambda: "All programs", ""),
+        ("Proofs", "Per-program proofs", lambda: t("ni-proved-total"), ""),
+        ("Gates and layout", "Gates equal RTL; gate-level simulation", lambda: t("eq-points") + " of " + t("eq-points"), "timed-gates"),
+        ("Gates and layout", "Layout read back from the GDS", lambda: t("layout-eq-nets") + " nets", ""),
+        ("Gates and layout", "Layout sign-off", lambda: t("run-clock"), ""),
+        ("Outside judges and board", "New protocols (sigrok)", lambda: t("round5"), "blind-rules"),
+        ("Outside judges and board", "FPGA board (Basys 3)", lambda: t("reflex-band"), "")]
+# How many cases each check covers, shown on its card as three squares and a word (owner's card, 16 Dec):
+# 1 = a sample of cases; 2 = every item of a finite list (nets, paths, points, short cases, a bounded run); 3 = all data.
+LINE_COVER = {"Lockstep against the model": (1, "A sample"), "Chip tests over SPI": (1, "A sample"),
+              "Mutation testing": (1, "A sample"), "Firmware proofs (bounded)": (2, "Within a bound"),
+              "Timing tool (exhaustive check)": (2, "Every short case"), "Pad-timing proof (induction)": (3, "All data"),
+              "Every accepted program certified": (3, "All data"), "Taint rule, every program": (3, "All data"),
+              "Per-program proofs": (3, "All data"), "Gates equal RTL; gate-level simulation": (2, "Every point"),
+              "Layout read back from the GDS": (2, "Every net"), "Layout sign-off": (2, "Every path"),
+              "New protocols (sigrok)": (1, "A sample"), "FPGA board (Basys 3)": (1, "A sample")}
+# Band colours, a sunset in the direction of travel: violet, magenta, coral, gold. None is a status colour.
+LINE_COLOURS = ["#9B6BFF", "#E23CF2", "#FF5C4D", "#FFE45C"]
+LINE_COLS, LINE_ROW, LINE_DOT, LINE_EDGE = 12, 206, 64, .16    # grid columns; row height, dot height in px; turn inset
 
 
 def evidence_table():
     rows = {m: r for m, *r in evidence_rows()}
-    assert sorted(rows) == sorted(m for _, m, _, _ in TOWER), "every check is one layer"
-    bands, level = [], len(TOWER)
-    for band, method, big, anchor in TOWER:
-        plain, shows, gap, link = rows[method]
-        key = re.sub(r"[^a-z0-9]+", "-", method.lower()).strip("-")
-        ident = f' id="{anchor}"' if anchor else ""
-        layer = (f'<li class="layer"{ident} style="--lv:{level}">'
-                 f'<button class="layer-head" type="button" aria-expanded="true" aria-controls="ev-{key}">'
-                 f'<span class="lvl" aria-hidden="true">{level:02d}</span><span class="lab">{method}</span>'
-                 f'<span class="big">{big()}</span><span class="say">{plain}</span><span class="tog" aria-hidden="true"></span></button>'
-                 f'<div class="layer-more" id="ev-{key}"><div class="gap"><p class="lab">Doesn’t cover</p>{gap}</div>'
-                 f'<p class="lab">Shows</p>{shows}<p class="rec"><span class="lab">Record</span> {link}</p></div></li>')
+    assert sorted(rows) == sorted(m for _, m, _, _ in LINE), "every check is one station"
+    bands = []
+    for band, *check in LINE:
         if not bands or bands[-1][0] != band:
             bands.append((band, []))
-        bands[-1][1].append(layer)
-        level -= 1
-    body = "".join(f'<li class="band"><h3 class="band-lab">{band}</h3><ol class="layers">{"".join(ls)}</ol></li>' for band, ls in bands)
-    return ('<p class="tower-note">The checks stack like the chip: the model at the base, the board on top. '
-            'Tap, click or press Enter on a layer for what it does not cover, the full result and its records.</p>'
-            f'<ol class="tower" data-tower>{body}</ol>')
+        bands[-1][1].append(check)
+    assert len(bands) == len(LINE_COLOURS)
+    # Places: each row is one band, its stops evenly spaced over the full width; rows run left, right, left, right.
+    # The Silicon terminus is one more stop in the last row.
+    places = []                                    # (band index, first column, row, columns spanned)
+    for r, (_, checks) in enumerate(bands):
+        n = len(checks) + (r == len(bands) - 1)
+        assert LINE_COLS % n == 0, "the stops of a row must divide the grid"
+        span = LINE_COLS // n
+        places += [(r, k * span if r % 2 == 0 else LINE_COLS - (k + 1) * span, r, span) for k in range(n)]
+    cx, y = (lambda q: q[1] + q[3] / 2), (lambda q: q[2] * LINE_ROW + LINE_DOT)
+    defs, paths = [], []
+    for i in range(1, len(places)):
+        a, b = places[i - 1], places[i]
+        ink = LINE_COLOURS[b[0]]
+        if a[2] == b[2]:
+            d = f"M{cx(a):g} {y(a)}H{cx(b):g}"
+        else:                                      # a turn into the next band: out to the edge, down and back, blending
+            edge = LINE_COLS - LINE_EDGE if cx(a) > LINE_COLS / 2 else LINE_EDGE
+            d = f"M{cx(a):g} {y(a)}H{edge:g}V{y(b)}H{cx(b):g}"
+            defs.append(f'<linearGradient id="sw-g{i}" gradientUnits="userSpaceOnUse" x1="0" y1="{y(a)}" x2="0" y2="{y(b)}">'
+                        f'<stop offset="0" stop-color="{LINE_COLOURS[a[0]]}"/><stop offset="1" stop-color="{ink}"/></linearGradient>')
+            ink = f"url(#sw-g{i})"
+        dash = ' stroke-dasharray="10 8" opacity=".7"' if i == len(places) - 1 else ""
+        paths.append(f'<path vector-effect="non-scaling-stroke" d="{d}" stroke="{ink}"{dash}/>')
+    height = len(bands) * LINE_ROW
+    svg = (f'<svg class="sw-line" viewBox="0 0 {LINE_COLS} {height}" preserveAspectRatio="none" aria-hidden="true" fill="none" '
+           f'stroke-width="6" shape-rendering="crispEdges" style="height:{height}px"><defs>{"".join(defs)}</defs>{"".join(paths)}</svg>')
+    stops, cards, last = [], [], None
+    words = lambda html: len(re.sub(r"<[^>]+>", "", html).split())
+    sentences = lambda html: len(re.findall(r"[.!?](?:\s|$)", re.sub(r"<[^>]+>", "", html)))
+    for n, ((band, method, big, anchor), (b, c, r, span)) in enumerate(zip(LINE, places), 1):
+        plain, shows, gap, link = rows[method]
+        assert words(shows) <= CARD_SHOWS_WORDS and sentences(shows) <= CARD_SHOWS_SENTENCES, f"{method}: Shows is over the card cap"
+        assert words(gap) <= CARD_GAP_WORDS and sentences(gap) == 1, f"{method}: Doesn't cover must be one short sentence"
+        assert link.count("<a ") <= CARD_LINKS, f"{method}: Record has more than {CARD_LINKS} links"
+        key = "ev-" + re.sub(r"[^a-z0-9]+", "-", method.lower()).strip("-")
+        ink, cls, style, tag = LINE_COLOURS[b], "sw-stop", f"--c:{LINE_COLOURS[b]}", ""
+        if b != last:                              # the band's name sits on the line where the band starts
+            side = " sw-tr" if c + span == LINE_COLS else " sw-tl" if c == 0 else ""
+            tag = f'<span class="sw-band{side}"><b>{b + 1}</b>{band}</span>'
+            if b:
+                cls, style = cls + " sw-zs", style + f";--p:{LINE_COLOURS[b - 1]}"
+        elif n > 1:                                # an arrowhead on the line, in the direction of travel
+            cls += " sw-r" if places[n - 2][1] < c else " sw-l"
+        last = b
+        stops.append(f'<li class="{cls}" style="{style};grid-column:{c + 1}/span {span};grid-row:{r + 1}">{tag}'
+                     f'<button class="sw-st" type="button" data-ev="{key}" aria-expanded="false" aria-controls="{key}">'
+                     f'<span class="sw-n" aria-hidden="true">{n:02d}</span><span class="sw-name">{method}</span>'
+                     f'<span class="sw-big">{big()}</span></button></li>')
+        ident = f' id="{anchor}"' if anchor else ""
+        level, word = LINE_COVER[method]
+        met = (f'<span class="met"><span class="msq" aria-hidden="true">{"".join("<i class=on></i>" if k < level else "<i></i>" for k in range(3))}</span>'
+               f'<span class="mw">{word}</span></span>')
+        cards.append(f'<li class="layer"{ident} style="--c:{ink}">'
+                     f'<button class="layer-head" type="button" aria-expanded="true" aria-controls="{key}">'
+                     f'<span class="lvl" aria-hidden="true">{n:02d}</span><span class="lab">{method}</span>'
+                     f'<span class="big">{big()}</span><span class="say">{plain}</span>{met}<span class="tog" aria-hidden="true"></span></button>'
+                     f'<div class="layer-more" id="{key}"><div class="gap"><p class="lab">Doesn’t cover</p>{gap}</div>'
+                     f'<p class="lab">Shows</p>{shows}<p class="rec"><span class="lab">Record</span> {link}</p></div></li>')
+    b, c, r, span = places[-1]
+    stops.append(f'<li class="sw-stop sw-end" style="--c:{LINE_COLOURS[b]};grid-column:{c + 1}/span {span};grid-row:{r + 1}">'
+                 f'<span class="sw-st"><span class="sw-n" aria-hidden="true">&nbsp;</span><span class="sw-name">Silicon</span>'
+                 f'<span class="sw-big">Not made yet</span></span></li>')
+    return ('<p class="subway-note">One line runs through the checks in four bands, from the model to the FPGA board. '
+            'Follow the arrows: each stop is closer to the real chip. The last stop, silicon, is not built. '
+            'Tap, click or press Enter on a station for what it shows, what it does not cover and its records.</p>'
+            f'<div class="subway" data-subway style="--H:{LINE_ROW}px;--dy:{LINE_DOT}px">'
+            f'<div class="sw-wrap">{svg}<ol class="sw-stops">{"".join(stops)}</ol></div>'
+            f'<ol class="sw-panel"></ol><ol class="sw-cards">{"".join(cards)}</ol></div>')
 
 
 REPRODUCE = """```sh
@@ -423,6 +473,43 @@ def verification_limits():
             + source("docs/verification.md", "Full verification records") + '</p>')
 
 
+def bridge_figure(width):
+    """The DMX-to-WS2812 bridge on the board (owner, 16 Dec: "a bridge diagram"; draft C chosen). A small pixel chip,
+    DMX512 in on pin 10 and WS2812 out on pin 13 (docs/bridge.md), beside three boxes in the box standard. The words
+    are the old sentence's; the six cells under the spread are the six 20 ns clocks of the 120 ns prediction."""
+    pf = 'font-family="Chronium Pixel, ui-monospace, Menlo, monospace" letter-spacing="1"'
+    pins = "".join(f'<rect x="62" y="{52 + 28 * i}" width="14" height="8"/><rect x="284" y="{52 + 28 * i}" width="14" height="8"/>'
+                   for i in range(8))
+    blocks = "".join(
+        f'<rect x="100" y="{y}" width="160" height="46" fill="{fill}" stroke="{ink}" stroke-width="2"/>'
+        f'<text x="180" y="{y + 28}" fill="{ink}" font-size="14" text-anchor="middle" {pf}>{name}</text>'
+        for y, name, fill, ink in ((74, "ENGINE 0", "#3A2232", "#FF7AC8"), (140, "PACKET RAM", "#2A2238", "#C9A0FF"),
+                                   (206, "ENGINE 1", "#3A2232", "#FF7AC8")))
+    chip = (f'<svg class="brc-svg" viewBox="-30 0 420 300" role="img" aria-label="A chip with DMX512 entering on pin 10 and '
+            f'WS2812 leaving on pin 13. Inside, engine 0 feeds the packet RAM and engine 1 reads it." shape-rendering="crispEdges">'
+            f'<rect x="-30" width="420" height="300" fill="#1C1920"/><g fill="#E9E7EC">{pins}</g>'
+            f'<rect x="76" y="34" width="208" height="232" fill="#100D12" stroke="#6E6878" stroke-width="2"/>'
+            f'<rect x="76" y="34" width="12" height="12" fill="#6E6878"/>'
+            f'<text x="180" y="60" fill="#FFAA55" font-size="14" text-anchor="middle" {pf}>CHRONIUM</text>{blocks}'
+            f'<g stroke="#E9E7EC" stroke-width="2" fill="none"><path d="M180 120v14M180 186v14"/><path d="M-22 98h116M266 230h116"/></g>'
+            f'<g fill="#E9E7EC"><path d="M174 130h12l-6 8zM174 196h12l-6 8zM92 92v12l8-6zM374 224v12l8-6z"/></g>'
+            f'<rect x="62" y="94" width="14" height="8" fill="#FFAA55"/><rect x="284" y="226" width="14" height="8" fill="#FFAA55"/>'
+            f'<text x="-24" y="86" fill="#E9E7EC" font-size="14" {pf}>DMX512</text><text x="-24" y="120" fill="#ABA6B2" font-size="13">pin 10</text>'
+            f'<text x="384" y="218" fill="#E9E7EC" font-size="14" text-anchor="end" {pf}>WS2812</text>'
+            f'<text x="384" y="252" fill="#ABA6B2" font-size="13" text-anchor="end">pin 13</text></svg>')
+    ok, odd = '<i class="brc-mk brc-ok" aria-hidden="true"></i>', '<i class="brc-mk brc-odd" aria-hidden="true"></i>'
+    six = '<span class="brc-six" aria-hidden="true">' + "<i></i>" * 6 + '</span>'
+    cards = (f'<li><span class="lab">{ok}Frames</span><span class="big">{t("bridge-board")}</span>'
+             f'<p class="say">DMX frames produced a WS2812 edge.</p></li>'
+             f'<li><span class="lab">{ok}Spread</span><span class="big">{width}</span>{six}'
+             f'<p class="say">The fitted spread, against a prediction of 120 ns.</p></li>'
+             f'<li><span class="lab">{odd}Predicted start</span><span class="big">1 clock late</span>'
+             f'<p class="say">The predicted start was one clock late.</p></li>')
+    return (f'<figure class="brc" id="bridge"><div class="brc-grid">{chip}<ol class="brc-cards">{cards}</ol></div>'
+            f'<figcaption><b>Bridge.</b> DMX512 in, WS2812 out, on the FPGA board. This probe measured timing only. '
+            f'<a href="figures/board-bridge.svg">Bridge chart</a></figcaption></figure>')
+
+
 def on_the_board():
     from board import numbers
     b = numbers()
@@ -438,7 +525,7 @@ def on_the_board():
 {scope_figure("zoom")}
 <p><b>Reflex.</b> Predicted: a band one clock (20 ns) wide whatever the host does. Measured: {t("reflex-none", w(b["none"]))} with no traffic, {t("reflex-hammer", w(b["hammer"]))} under heavy host traffic. Each width is fitted to 5,000 or more edges. While the host rewrote program memory, 8 of 20,000 edges came one clock later, as the proof allows. This test measures the delay from an input to its answer, not whether data moves an edge. On the lab scope the band was 20.8 ns wide in all three traffic cases, read from screenshots (about ±2 ns, no event count). <a href="writeup.html#measured-on-an-fpga-board">Charts and method</a></p>
 {scope_figure("reflex")}
-<p><b>Bridge.</b> {t("bridge-board")} DMX frames produced a WS2812 edge. The fitted spread was {t("bridge-width", w(b["bridge"]))} against a prediction of 120 ns. The predicted start was one clock late. This probe measured timing only. <a href="figures/board-bridge.svg">Bridge chart</a></p>
+{bridge_figure(t("bridge-width", w(b["bridge"])))}
 <div class="tw"><table class="stack"><thead><tr><th>Test on the board</th><th>Result</th></tr></thead><tbody>
 <tr><td data-label="Test">Bit-error test through the on-chip loopback, PRBS-7 and PRBS-15 at 142 kbit/s</td><td data-label="Result">{t("board-bert", "131 million bits, 0 errors")}</td></tr>
 <tr><td data-label="Test">Two overnight soaks, 9-10 and 11 December: three engines in lockstep with the model, and a bit-error test through the on-chip loopback</td><td data-label="Result">{t("soak-ticks")} and {t("soak2-ticks")} lockstep ticks, {t("soak2-mismatches")} mismatches. {t("soak-bert-bits")} and {t("soak2-bert-bits")} bits, {t("soak2-bert-errors")} errors. Lost USB replies: {t("soak-reruns")}, then {t("soak2-reruns")}. {source("docs/board-soak.md", "First")} · {source("docs/board-soak-2026-12-11.md", "Second")}</td></tr>
