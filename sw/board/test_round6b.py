@@ -10,14 +10,28 @@ import random
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import round6b as r6b                                     # noqa: E402
 import round6 as r6                                       # noqa: E402
 import round7 as r7                                       # noqa: E402
+
+# Importing round6b points Round 7's runner at Round 6b (module globals of
+# round6 and round7). In one pytest process that would also change what
+# test_round7.py tests (its rc_encode FAIL became a PASS under Round 6b's
+# send()). So the pointing is undone here and redone for each test below.
+POINTED = [(r6, "BoardBench")] + [(r7, n) for n in (
+    "link_measure", "gate", "R7B", "FROZEN", "Board", "write_manifest", "check_frozen", "board_one")]
+assert "round6b" not in sys.modules, "round6b imported before its test could record round7's own values"
+_OWN = [getattr(m, n) for m, n in POINTED]
+import round6b as r6b                                     # noqa: E402
+_R6B = [getattr(m, n) for m, n in POINTED]
+for (m, n), v in zip(POINTED, _OWN):
+    setattr(m, n, v)
 from pemu.fpga import BATCH_BYTES, SerialLink             # noqa: E402
 from pemu.model import A_DMA0_COUNT, A_PIN_OUT            # noqa: E402
+from quickserial import QuickSerial                       # noqa: E402
 
 np = r6.np
 
@@ -81,6 +95,11 @@ def model_verdict(name, bench, read_latency_s=0.001):
 
 
 class Round6b(unittest.TestCase):
+
+    def setUp(self):
+        for (m, n), v in zip(POINTED, _R6B):
+            setattr(m, n, v)
+        self.addCleanup(lambda: [setattr(m, n, v) for (m, n), v in zip(POINTED, _OWN)])
 
     def test_batch_same_bytes_in_fewer_usb_writes(self):
         streams = {}
@@ -170,7 +189,7 @@ class Round6b(unittest.TestCase):
         self.assertEqual((b.stats["sends_dma"], b.stats["sends_plain"]), (1, 0))
 
     def test_fake_run_end_to_end(self):
-        with tempfile.TemporaryDirectory() as out:
+        with tempfile.TemporaryDirectory() as out, mock.patch.object(r6, "ModelSerial", QuickSerial):
             self.assertEqual(r6b.main(["run", "--fake", "--yes", "--out", out, "rc_encode"]), 0)
             v = json.load(open(os.path.join(out, "rc_encode.board.json")))
             self.assertEqual(v["judge"]["verdict"], "PASS")

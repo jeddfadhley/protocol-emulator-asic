@@ -15,10 +15,12 @@ import sys
 import tempfile
 import unittest
 from types import SimpleNamespace
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import round7 as r7                                      # noqa: E402
+from quickserial import QuickSerial                      # noqa: E402
 r6 = r7.r6
 PLAN = json.load(open(os.path.join(r7.R7, "plan.json")))
 FAST = "stepper_motor"        # burst 30 MHz, predicted PASS, a few seconds on the model
@@ -36,8 +38,9 @@ class FtdiDev:
         return self.lat
 
 
-class PyftdiLike(r6.ModelSerial):
-    """A ModelSerial with the pyftdi serial object's udev."""
+class PyftdiLike(QuickSerial):
+    """A ModelSerial (idle clocks fast-forwarded, quickserial.py) with the
+    pyftdi serial object's udev."""
 
     def __init__(self, read_latency_s):
         super().__init__(read_latency_s)
@@ -314,7 +317,8 @@ class Round7(unittest.TestCase):
 
     def test_fake_run_command_end_to_end(self):
         a = SimpleNamespace(fake=True, out=self.out, group=[1], names=[FAST], yes=True)
-        self.assertEqual(r7.cmd_run(a), 0)
+        with mock.patch.object(r6, "ModelSerial", QuickSerial):
+            self.assertEqual(r7.cmd_run(a), 0)
         f = self.files()
         self.assertIn(f"{FAST}.try1", f)
         self.assertIn("wiring-group1", f)
@@ -390,6 +394,53 @@ class Round7(unittest.TestCase):
         self.assertEqual(st.resets, 1)
         ok, _ = r7.inputs_grounded(Stub(0, 0), Stub(1 << 15, 0))
         self.assertFalse(ok)
+
+
+class QuickSerialTest(unittest.TestCase):
+    """quickserial.QuickSerial gives the fake board's results exactly:
+    the same pin edges, cycle count and model state as ModelSerial."""
+
+    def run_both(self, script):
+        from pemu.fpga import SerialLink
+        out = []
+        for cls in (r6.ModelSerial, QuickSerial):
+            ser = cls(0.001)
+            link = SerialLink(ser=ser)
+            chip = r6.pemu_board.Pemu(link)
+            chip.check()
+            link.reset()
+            script(link, chip)
+            link._drain()
+            out.append((ser.b.cycles, list(ser.pins.edges), QuickSerial._snap(ser)))
+        return out
+
+    def test_same_edges_cycles_and_state(self):
+        from pemu.asm import assemble
+        from pemu.host import EngineConfig
+        from pemu.model import A_PIN_OE, A_PIN_OUT
+        prog = assemble(".program blink\n.wrap_target\n    set pins, 1 [31]\n    set pins, 0 [31]\n.wrap\n")
+
+        def script(link, chip):
+            chip.write(A_PIN_OE, 0xFF)
+            for p in range(3):                  # the wiring check's pattern, shorter
+                chip.write(A_PIN_OUT, 1 << p)
+                link.sleep(0.002)
+                chip.write(A_PIN_OUT, 0)
+                link.sleep(0.002)
+            chip.read(A_PIN_OUT)
+            b = r6.BoardBench(chip, link, 8.0)
+
+            async def go():
+                await b.setup(0, prog, 0, EngineConfig(clkdiv=0, set_base=0, set_count=1))
+                await b.start(1)
+            r6.asyncio.run(go())
+            link.sleep(0.001)                   # an engine running: never a fixed point
+        (c0, e0, s0), (c1, e1, s1) = self.run_both(script)
+        self.assertEqual(c0, c1)
+        self.assertEqual(e0, e1)
+        self.assertEqual(s0, s1)
+        self.assertGreater(len(e0), 20)
+
 
 if __name__ == "__main__":
     unittest.main()
