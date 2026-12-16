@@ -1,0 +1,47 @@
+/* Art page (art.py): one dark "art board". 6-column grid, the hero big in the centre, the rest in a ring around it.
+   Thin gaps, square corners, a small lift on hover; the style tag shows on hover. Phones: the hero, then 2 columns. Lightbox: art.js. */
+.art {max-width:1200px;margin:0 auto;padding:48px 20px 0;text-align:center}
+.art-head {margin-bottom:28px}
+.report .art h1 {font:400 56px/1.1 var(--pix);color:var(--title);letter-spacing:2px;-webkit-font-smoothing:none}
+.report .art .lead {margin:16px auto 0;font-size:19px;line-height:1.45;color:var(--text);max-width:40ch}
+.board-wrap {container-type:inline-size}
+.board {--g:8px;display:grid;gap:var(--g);grid-template-columns:repeat(6,minmax(0,1fr));
+  grid-auto-rows:calc((100cqi - 5 * var(--g)) / 6 * 9 / 16)}
+.board > figure {grid-area:var(--a);position:relative;margin:0;min-width:0;transition:transform .15s ease}
+.board > figure > a {display:block;height:100%;border:2px solid var(--rule);background:var(--card);line-height:0;cursor:zoom-in}
+.board img {display:block;width:100%;height:100%;object-fit:cover}
+.board > figure:hover, .board > figure:focus-within {transform:translateY(-3px);z-index:2}
+.board > figure:hover > a, .board > figure > a:focus-visible {border-color:var(--link);outline:none}
+.board > .art-hero > a {border-color:var(--guide)}
+.report .board figcaption {position:absolute;left:2px;bottom:2px;margin:0;padding:4px 6px 3px;background:var(--bg);color:var(--text);
+  font:400 11px/1 var(--pix);letter-spacing:1px;text-transform:uppercase;-webkit-font-smoothing:none;opacity:0;transition:opacity .15s;pointer-events:none}
+.board > figure:hover figcaption, .board > figure:focus-within figcaption {opacity:1}
+@media (max-width:899px) {
+  .art {padding:28px 14px 0}
+  .report .art h1 {font-size:38px}
+  .report .art .lead {font-size:17px}
+  .board {--g:6px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:calc((100cqi - var(--g)) / 2 * 9 / 16)}
+  .board > figure {grid-area:auto}
+  .board > .wide {grid-column:1 / -1;grid-row:span 2}
+}
+
+/* Lightbox: full-screen dark layer, picture fitted, square pixel buttons. Tap the backdrop or Close to leave; swipe or arrows to move. */
+.lb {position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:56px 64px 48px;touch-action:pan-y}
+.lb[hidden] {display:none}
+.lb figure {margin:0;max-width:100%;max-height:100%;display:flex;flex-direction:column;align-items:center}
+.lb img {display:block;max-width:100%;max-height:calc(100vh - 150px);width:auto;height:auto;border:2px solid var(--rule)}
+.report .lb figcaption {margin-top:12px;font:400 13px/1 var(--pix);letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-align:center;-webkit-font-smoothing:none}
+.lb-btn {position:absolute;background:var(--card);color:var(--text);border:2px solid var(--guide);border-radius:0;font-size:16px;
+  padding:8px 12px;cursor:pointer;-webkit-appearance:none;appearance:none;line-height:1}
+.lb-btn:hover {border-color:var(--link);color:var(--link)}
+.lb-x {top:12px;right:12px}
+.lb-prev,.lb-next {top:50%;transform:translateY(-50%);font-size:22px;padding:14px 12px}
+.lb-prev {left:10px}
+.lb-next {right:10px}
+.lb-n {position:absolute;top:20px;left:16px;font-size:14px;color:var(--muted)}
+body.lb-open {overflow:hidden}
+@media (max-width:700px) {
+  .lb {padding:56px 8px 72px}
+  .lb img {max-height:calc(100vh - 190px)}
+  .lb-prev,.lb-next {top:auto;bottom:12px;transform:none}
+}

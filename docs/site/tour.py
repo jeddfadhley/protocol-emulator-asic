@@ -129,4 +129,4 @@ def tour_page(viewer):
         '<div class="doc"><div class="doc-main tour-end"><p>Pixel-art renders of the signed-off GDS, with the layers pulled apart. '
         'SRAM and pin positions come from the routed DEF. Logic positions are approximate: synthesis flattened the design, '
         'so each cell is assigned to a block by tracing its signals, the same method as the area figures. '
-        f'Areas are cell footprints from the GDS.</p><p>{links}</p></div></div>')
+        f'Areas are cell footprints from the GDS.</p><p>{links}</p><p>Just for fun: <a href="art.html">the chip as vaporwave art</a>.</p></div></div>')
