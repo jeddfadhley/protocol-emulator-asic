@@ -185,7 +185,7 @@ SCOPE_ALT = {
 SCOPE_SAY = {
     "grid": "Redrawn from a Rohde & Schwarz RTB2004’s saved data and screenshots. Top: a tone whose edges follow the note. Bottom: a UART, every edge on its 8.64 µs grid.",
     "zoom": "Traced from a Rohde & Schwarz RTB2004 screenshot. One grid line at 5 ns per division: rising and falling edges cross as one thin line.",
-    "reflex": "Traced from Rohde & Schwarz RTB2004 screenshots. Chronium’s answer rises inside the same one-clock band in all three traffic cases.",
+    "reflex": "Traced from Rohde & Schwarz RTB2004 screenshots. Chronium’s answer rises inside the same one-clock band in all three traffic cases. The band marks where each answer starts; the slow climb after it is the wire charging, not timing.",
 }
 FIGS = Path(__file__).resolve().parent.parent / "figures"
 

@@ -188,7 +188,7 @@ def vis_tool(d, pw, f0):
             at = f0 + 0.15 + 0.5 * i / total
             s.append(rect((i % cols) * (cell + gap), (i // cols) * (cell + gap), cell, cell, colour, extra=K(o=[(at, 0.12), (at + 0.02, 1)])))
             i += 1
-    y, lx = 6 * (cell + gap) + 18, 0
+    y, lx = -(-total // cols) * (cell + gap) + 18, 0   # below the last grid row (7 rows for 73; was fixed at 6)
     for count, colour, what in groups:
         s.append(rect(lx, y - 10, 10, 10, colour) + text(lx + 16, y, f"{count} {what}", "px", DIM, size=11))
         lx += 16 + 6.6 * len(f"{count} {what}") + 16

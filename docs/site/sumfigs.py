@@ -324,8 +324,9 @@ def blind_flow(caption=""):
                     f"rerun after a harness fault. Across every judge, {N['round5']} passed with no host help."),
                   f"RTL, Round 5: {N['round5-rtl']}")
             + run("Board", N["round8"], "Round 8",
-                  h("FPGA board, Round 8", f"A different set: 37 transmitters from earlier rounds, whose agents could read the "
-                    f"decoder source. Packet RAM and DMA fed the engines, and {N['round8']} decoded. Fed word by word over USB, "
+                  h("FPGA board, Round 8", f"A different set, from earlier rounds whose agents could read the decoder source. Of those 68 "
+                    f"transmitters, 37 can be recorded with a four-channel analyser and no device answering; the other 31 "
+                    f"need more channels, a faster analyser or a device. Packet RAM and DMA fed the engines, and {N['round8']} decoded. Fed word by word over USB, "
                     f"the same 37 gave {N['round6'].split()[0]} in Round 6, {N['round7c'].split()[0]} in Round 7c and "
                     f"{N['round7d'].split()[0]} in Round 7d."),
                   f"FPGA board, Round 8, earlier rounds' transmitters: {N['round8']}")
