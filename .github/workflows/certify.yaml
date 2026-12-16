@@ -1,0 +1,86 @@
+# Certify every pass (formal/certify/RULES-2026-12-16.md): every (program, configuration) the timing tool
+# accepts among the repository's .pasm files gets its per-program solver proof (python3 -m pemu.certify).
+# The job fails unless every accepted program is CERTIFIED and the four negative controls end as they must.
+# Runs when a program, the tool, the prover or the RTL changes on main, and by hand on any branch.
+name: certify
+on:
+  push:
+    branches: [main]
+    paths: ['**/*.pasm', 'sw/pemu/timing.py', 'sw/pemu/certify.py', 'sw/pemu/asm.py', 'sw/pemu/host.py',
+            'formal/niall/**', 'formal/niall2/**', 'formal/certify/**', 'formal/ni_pad*', 'src/**',
+            '.github/workflows/certify.yaml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  list:
+    runs-on: ubuntu-24.04
+    outputs:
+      shards: ${{ steps.m.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: m
+        run: |
+          cd sw && python3 -m pemu.certify --list --json > ../list.json
+          python3 -c "import json; d=json.load(open('../list.json')); print(d['tally'])" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo 'shards=[0,1,2,3,4,5,6,7]' >> "$GITHUB_OUTPUT"
+  prove:
+    needs: list
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.list.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: YosysHQ/setup-oss-cad-suite@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Certify this shard (controls in shard 0)
+        shell: bash
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          yosys -V; yices --version | head -1
+          mkdir -p certify-out
+          cd sw
+          python3 -c "from pemu.certify import netlists; netlists()"
+          python3 -m pemu.certify --list --json > ../certify-out/list.json
+          python3 - <<'PY' > ../todo.txt
+          import json, os
+          d = json.load(open("../certify-out/list.json"))
+          k = int(os.environ["SHARD"])
+          for i, a in enumerate(d["accepted"]):
+              if i % 8 == k:
+                  print(f"{a['file']} {a['cfg_index']}")
+          PY
+          fail=0
+          while read -r f i; do
+            python3 -m pemu.certify "../$f" --cfg-index "$i" --out ../certify-out || fail=1
+          done < ../todo.txt
+          if [ "$SHARD" = 0 ]; then
+            python3 -m pemu.certify ../formal/leak/leak_tx.pasm --force --out ../certify-out/controls | tee ../c1.txt
+            grep -q "NOT CERTIFIED: FAIL" ../c1.txt || { echo "control leak_tx did not FAIL"; fail=1; }
+            for c in feedback_const mac_clean; do
+              python3 -m pemu.certify ../formal/certify/controls/$c.pasm --out ../certify-out/controls | tee ../c2.txt
+              grep -q "REFUSED" ../c2.txt || { echo "control $c not refused"; fail=1; }
+            done
+            python3 -m pemu.certify ../formal/certify/controls/feedback_data.pasm --force --out ../certify-out/controls | tee ../c3.txt
+            grep -q "REFUSED; pin feedback" ../c3.txt || { echo "control feedback_data not refused"; fail=1; }
+            for c in in_feedback in_branch; do
+              python3 -m pemu.certify ../formal/certify/controls/$c.pasm --out ../certify-out/controls | tee ../c4.txt
+              grep -q "NOT CERTIFIED: NOT ACCEPTED" ../c4.txt || { echo "control $c accepted"; fail=1; }
+            done
+            python3 -m pemu.certify ../formal/certify/controls/in_feedback.pasm --force --out ../certify-out/controls/forced | tee ../c5.txt
+            grep -q "REFUSED; pin feedback" ../c5.txt || { echo "control in_feedback --force not refused"; fail=1; }
+            python3 -m pemu.certify ../formal/certify/controls/in_branch.pasm --force --out ../certify-out/controls/forced | tee ../c6.txt
+            grep -q "NOT CERTIFIED: FAIL" ../c6.txt || { echo "control in_branch --force did not FAIL"; fail=1; }
+          fi
+          find ../certify-out -name '*.smt2' -delete
+          exit $fail
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: certify-${{ matrix.shard }}
+          path: certify-out

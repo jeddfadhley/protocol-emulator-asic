@@ -1665,6 +1665,10 @@ def main(argv=None):
                     "(default: the shipped program's config, else all off)")
     ap.add_argument("--check", type=int, default=0, metavar="N",
                     help="also run the model with random data for N seeds and compare")
+    ap.add_argument("--certify", action="store_true",
+                    help="accept a pass only with a solver proof for this program and configuration "
+                         "(pemu.certify, formal/certify/RULES-2026-12-16.md; needs Yosys and Yices); "
+                         "exit status 4 unless every pass is proved")
     args = ap.parse_args(argv)
     if args.doc:
         import glob
@@ -1696,6 +1700,13 @@ def main(argv=None):
         if not res.complete:
             print(f"{args.source}: {INCOMPLETE}", file=sys.stderr)
             rc |= 2
+        if args.certify and res.writes_pins and not res.flagged:
+            from .certify import certify, line
+            cr = certify(args.source, cfg)
+            print("; " + ("PROVED for this program and configuration (certificate "
+                          f"{cr.get('harness_sha256', '')[:12]}, k = {cr.get('k')})" if cr["certified"]
+                          else "not flagged, but NOT CERTIFIED: " + line(cr)))
+            rc |= 0 if cr["certified"] else 4
         for seed in range(args.check):
             st = cross_check(prog, cfg, res, seed=seed)
             print(f"; check seed {seed}: {st['writes']} writes, {st['edges']} edges, "
