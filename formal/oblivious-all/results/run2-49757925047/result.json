@@ -1,0 +1,15 @@
+{
+  "theorem": "T (engine level)",
+  "verdict": "PASS",
+  "covers_reached": 5,
+  "yosys": "Yosys 0.71+234 (git sha1 0cf34cb68, Release, Clang /usr/bin/clang++ 21.1.8)",
+  "sha256": {"ni_taint.v": "dcf11dd0535a3213b7d4c1fea1289182575eda0f69e355d5f71a4eb8caddd1d5", "rule.vh": "1edba0a7eed243fca8b9792e63d4fd22bdcab7786c9f67fe086488920063c01f", "src/pe_engine.v": "15094e3f5cd202b0317eb94e6cccb01870942b0739fa315a8c1ff0dde8da0aa7", "src/pe_fifo.v": "4f58537f57aa1d0e6ad59896e4f270e77494c76d606c65a5f25020a28bb6ee92"},
+  "steps": [
+{"check": "bmc_depth_6", "verdict": "PASS", "seconds": 193.7, "log": "bmc.log"},
+{"check": "induction_k_6", "verdict": "PASS", "seconds": 23.7, "log": "ind.log"},
+{"check": "induction_k_1 (information)", "verdict": "FAIL", "seconds": 1.1, "log": "ind_k1.log"},
+{"check": "induction_k_2 (information)", "verdict": "PASS", "seconds": 23.5, "log": "ind_k2.log"},
+{"check": "covers_depth_8", "verdict": "PASS", "seconds": 26.9, "log": "covers.log"},
+{"check": "bmc_depth_12 (information)", "verdict": "STOPPED", "seconds": 5400.1, "log": "bmc_extra.log"}
+  ]
+}

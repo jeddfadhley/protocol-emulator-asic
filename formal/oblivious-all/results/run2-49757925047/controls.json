@@ -1,0 +1,282 @@
+[
+ {
+  "control": "rule_off",
+  "file": "ni_taint.v",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 0.8,
+  "depth": 12
+ },
+ {
+  "control": "env_off",
+  "file": "ni_taint.v",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 0.9,
+  "depth": 12
+ },
+ {
+  "control": "host_cfg",
+  "file": "ni_taint.v",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 0.8,
+  "depth": 12
+ },
+ {
+  "control": "host_crc",
+  "file": "ni_taint.v",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 4.6,
+  "depth": 12
+ },
+ {
+  "control": "host_x",
+  "file": "ni_taint.v",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 4.3,
+  "depth": 12
+ },
+ {
+  "control": "host_y",
+  "file": "ni_taint.v",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 4.0,
+  "depth": 12
+ },
+ {
+  "control": "flags",
+  "file": "ni_taint.v",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 0.9,
+  "depth": 12
+ },
+ {
+  "control": "dma",
+  "file": "ni_taint.v",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 4.0,
+  "depth": 12
+ },
+ {
+  "control": "jmp_x",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 5.1,
+  "depth": 12
+ },
+ {
+  "control": "jmp_y",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 5.7,
+  "depth": 12
+ },
+ {
+  "control": "jmp_xy",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 4.5,
+  "depth": 12
+ },
+ {
+  "control": "jmp_pin",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 0.9,
+  "depth": 12
+ },
+ {
+  "control": "skip",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 4.2,
+  "depth": 12
+ },
+ {
+  "control": "wake",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 4.2,
+  "depth": 12
+ },
+ {
+  "control": "out_pc",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 4.2,
+  "depth": 12
+ },
+ {
+  "control": "mov_pc",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 1.0,
+  "depth": 12
+ },
+ {
+  "control": "wait_gpio",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 0.9,
+  "depth": 12
+ },
+ {
+  "control": "wait_pin",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 0.9,
+  "depth": 12
+ },
+ {
+  "control": "wait_edge",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 2.0,
+  "depth": 12
+ },
+ {
+  "control": "fb_out",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 11.9,
+  "depth": 12
+ },
+ {
+  "control": "fb_mov",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 4.2,
+  "depth": 12
+ },
+ {
+  "control": "fb_diff",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 11.3,
+  "depth": 12
+ },
+ {
+  "control": "mac",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 0.9,
+  "depth": 12
+ },
+ {
+  "control": "in_isr",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 4.2,
+  "depth": 12
+ },
+ {
+  "control": "in_crc",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 148.0,
+  "depth": 12
+ },
+ {
+  "control": "out_x",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 10.9,
+  "depth": 12
+ },
+ {
+  "control": "out_y",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 23.3,
+  "depth": 12
+ },
+ {
+  "control": "out_isr",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 14.2,
+  "depth": 12
+ },
+ {
+  "control": "out_crc",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 157.2,
+  "depth": 12
+ },
+ {
+  "control": "mov_x",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 4.8,
+  "depth": 12
+ },
+ {
+  "control": "mov_y",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 4.7,
+  "depth": 12
+ },
+ {
+  "control": "mov_crc",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 4.5,
+  "depth": 12
+ },
+ {
+  "control": "mov_isr",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 4.3,
+  "depth": 12
+ },
+ {
+  "control": "in_src_2_0",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 4.6,
+  "depth": 12
+ },
+ {
+  "control": "wait_pin_abs",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 5.2,
+  "depth": 12
+ },
+ {
+  "control": "wait_edge_4b",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 5.0,
+  "depth": 12
+ },
+ {
+  "control": "mov_pins_n",
+  "file": "rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 9.5,
+  "depth": 12
+ },
+ {
+  "control": "false_claim",
+  "file": "ni_taint.v",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 4.4,
+  "depth": 12
+ },
+ {
+  "control": "prog_fb",
+  "file": "ni_taint.v",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 12.9,
+  "depth": 12
+ },
+ {
+  "control": "prog_fb_old",
+  "file": "ni_taint.v+rule.vh",
+  "verdict": "COUNTEREXAMPLE",
+  "seconds": 13.1,
+  "depth": 12
+ }
+]
