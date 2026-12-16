@@ -531,3 +531,163 @@ def check(plan, log, t0):
     kick = [t - t0 for t, w in log.edges if w >> KICK_PIN & 1]
     rep.append(f"drums: {len(played)} hits planned, {len(plan['drums'][2])} dropped")
     return ok, rep
+
+
+# ----- live on a board, over the Basys 3's serial link (python3 -m pemu.fpga band) -----
+#
+# The same two rings as `play`, but the host is a real PC behind a USB
+# serial link: it wakes every `poll_s`, reads where both channels are (one
+# 3-word read: DMA0_ADDR, DMA0_COUNT, DMA1_ADDR), writes what both have
+# finished with as one RAM_ADDR write plus RAM_DATA bursts, and tops up the
+# drum FIFO (one STATUS read). Writes are posted (no waiting for the reply),
+# so a visit costs two USB round trips. The words are timed by the chip; the
+# host only has to come back within the refill deadline (refill_deadline_us,
+# 168 ms for Smooth Grooves' busiest moment).
+
+LINK_BURST = 256             # RAM_DATA words per SPI transaction (513 bytes, under fpga.MAX_CHUNK)
+
+
+def link_budget(plan, baud=1_000_000, window_us=50_000):
+    """What streaming the plan costs on the link: -> dict(avg, peak bytes a
+    second (payload: 2 bytes a word, both rings), share of the link at the
+    peak, the refill deadline in us)."""
+    w0, w1 = plan["chord"][0], plan["line"][0]
+    t0, end0 = _times(w0)
+    t1, _ = _times(w1)
+    times = sorted(t0 + t1)
+    peak, j = 0, 0
+    for i, t in enumerate(times):
+        while times[j] < t - window_us:
+            j += 1
+        peak = max(peak, i - j + 1)
+    avg = 2 * len(times) / (end0 / 1e6)
+    peak = 2 * peak / (window_us / 1e6)
+    line = baud / 10
+    return {"avg": avg, "peak": peak, "peak_share": peak / line,
+            "deadline_us": refill_deadline_us(plan)}
+
+
+def wiring_text():
+    return "\n".join([
+        "Wiring (Basys 3; every pin through its own resistor, 1-10 kOhm, never two pins joined directly):",
+        "  chord  : Chronium pins 0 1 2 3 -> Pmod JA1 JA2 JA3 JA4",
+        "  melody : pins 4 and 7          -> JA7 and JA10",
+        "  bass   : pin 5                 -> JA8",
+        "  counter: pin 6                 -> JA9",
+        "  kick   : pin 8                 -> JB1",
+        "  noise  : pin 9 (snare, hat)    -> JB2",
+        "  the ten resistors' far ends join; join -> aux tip (and ring); GND (JA5 or JA11) -> aux sleeve",
+        "  amp volume at zero to start; Ctrl-C stops (all pins low)",
+    ])
+
+
+def play_link(link, plan, clkdiv=49, poll_s=0.01, out=None, should_stop=None):
+    """Play the plan on a board through an fpga.SerialLink (reset first).
+    -> dict(min_words_left: [chord, line] fewest words a ring had left at a
+    visit, underruns, visits, longest_gap_us between visits, interrupted)."""
+    import sys
+    import time
+    from .host import setup_writes, start_writes
+    from .model import A_BANK, A_CTRL, A_CTRL2, A_DMA0_ADDR, A_PIN_CLR, R_FIFO, R_STATUS, engine_base
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "board"))
+    import pemu_board
+    out = out or sys.stdout
+    chip = pemu_board.Pemu(link)
+    sleep = getattr(link.ser, "sleep", None) or time.sleep
+    clock = link.clock
+    drum_fifo = engine_base(2) + R_FIFO
+    drum_status = engine_base(2) + R_STATUS
+
+    def stop_all():
+        chip.write(A_CTRL, 0)
+        chip.write(A_CTRL2, 0)
+        chip.write(A_BANK, 0)
+        for e in (0, 1):
+            chip.write(A_DMA0_COUNT + 2 * e, 0)
+        chip.write(A_PIN_CLR, (1 << 10) - 1)      # engines stopped: the pins hold PIN_OUT, now 0
+
+    low = [HALF_RING, HALF_RING]
+    st = {"underruns": 0, "visits": 0, "longest_gap_us": 0, "interrupted": False}
+    try:
+        chip.write(A_CTRL, 0)
+        chip.write(A_CTRL2, 0)
+        chip.write(A_PIN_CLR, (1 << 10) - 1)
+        chip.write(A_PIN_OE, 0xFF)
+        for e, name in enumerate(("edges", "edges", "drums")):
+            for a, v in setup_writes(e, program(name), 0, configs(clkdiv)[e]):
+                chip.write(a, v)
+        streams = (plan["chord"][0], plan["line"][0])
+        base = (0, HALF_RING)
+
+        def word(e, k):
+            return streams[e][k] if k < len(streams[e]) else SILENCE
+
+        def ram_put(e, k0, k1):
+            """Words k0..k1-1 of stream e into their slots (RAM_ADDR wraps at 1,024)."""
+            chip.write(A_RAM_ADDR, (base[e] + k0) % RING)
+            for i in range(k0, k1, LINK_BURST):
+                chip.write(A_RAM_DATA, *[word(e, k) for k in range(i, min(i + LINK_BURST, k1))])
+
+        written = [HALF_RING, HALF_RING]
+        for e in (0, 1):
+            ram_put(e, 0, HALF_RING)
+            chip.write(A_DMA0_ADDR + 2 * e, base[e])
+            chip.write(A_DMA0_COUNT + 2 * e, 0x7FF)
+        dw = plan["drums"][0]
+        sent = min(4, len(dw))
+        if sent:
+            chip.write(A_BANK, 1)
+            chip.write(drum_fifo, *dw[:sent])
+            chip.write(A_BANK, 0)
+        for a, v in start_writes(7):
+            chip.write(a, v)
+        start = clock()
+        done = [0, 0]
+        end_s = plan["end_us"] / 1e6
+        last = start
+        while True:
+            sleep(poll_s)
+            a0, _, a1 = chip.read(A_DMA0_ADDR, 3)
+            now = clock()
+            st["visits"] += 1
+            st["longest_gap_us"] = max(st["longest_gap_us"], round((now - last) * 1e6))
+            last = now
+            for e, a in ((0, a0), (1, a1)):
+                done[e] += ((a & (RING - 1)) - base[e] - done[e]) % RING
+                left = written[e] - done[e]
+                low[e] = min(low[e], left)
+                if left <= 4 and done[e] < len(streams[e]):
+                    st["underruns"] += 1
+            for e in (0, 1):
+                limit = done[1 - e] + HALF_RING
+                if written[e] < limit:
+                    ram_put(e, written[e], limit)
+                    written[e] = limit
+            if sent < len(dw):
+                chip.write(A_BANK, 1)
+                level = chip.read(drum_status) >> 5 & 7
+                if level < 4:
+                    chip.write(drum_fifo, *dw[sent:sent + 4 - level])
+                    sent = min(len(dw), sent + 4 - level)
+                chip.write(A_BANK, 0)
+            rings_done = min(done[e] - len(streams[e]) for e in (0, 1)) > 8
+            if (rings_done and sent >= len(dw) and now - start > end_s) or (should_stop and should_stop()):
+                break
+        stop_all()
+        link._drain()
+    except KeyboardInterrupt:
+        st["interrupted"] = True
+        # a write may have been cut off half way: get the bridge back, then
+        # silence everything (reset, then drive pins 0-7 low)
+        try:
+            sleep(0.1)                  # let the replies in flight arrive
+        except KeyboardInterrupt:
+            pass
+        link._pending, link._out = 0, bytearray()
+        link._sync()
+        link.reset()
+        chip.write(A_PIN_CLR, (1 << 10) - 1)
+        chip.write(A_PIN_OE, 0xFF)
+        link._drain()
+    st["min_words_left"] = low
+    return st

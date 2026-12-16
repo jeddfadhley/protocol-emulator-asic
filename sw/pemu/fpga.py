@@ -40,6 +40,8 @@ Command line (run from the sw/ directory):
     python3 -m pemu.fpga music --song gut-genug --voices 2   two voices (JA10 + JA9)
     python3 -m pemu.fpga dac --song smooth-grooves   the sound card: every note, mixed by the
                                             PC, streamed as 1-bit audio to JA10 (RC filter)
+    python3 -m pemu.fpga band               the three-engine band (Smooth Grooves) on ten pins,
+                                            mixed by resistors into an amplifier
     python3 -m pemu.fpga midi               a MIDI keyboard on Pmod JC3 plays the speaker (chords too)
     python3 -m pemu.fpga xray self          the timing X-ray (also calibrate, ws2812, uart)
     python3 -m pemu.fpga bert               bit-error-rate test, on-chip loopback (--external:
@@ -980,6 +982,52 @@ def cmd_dac(args, out):
     return 0
 
 
+def band_plan(song):
+    """The band's plan for `song`: smooth-grooves (the five part files in
+    sw/board/songs/smooth-grooves-band) or a .mid file (midi2pemu --band's
+    track roles). -> (plan, title)."""
+    import midi2pemu
+    if song.endswith((".mid", ".midi")):
+        plan, _ = midi2pemu.band_plan(midi2pemu.read_midi_band(song))
+        return plan, os.path.basename(song)
+    d = os.path.join(_BOARD, "songs", song + "-band")
+    f = lambda n: os.path.join(d, n)        # noqa: E731
+    plan, _ = midi2pemu.band_plan_parts(bass=f("bass.mid"), chords=f("chords.mid"), drums=f("drums.mid"),
+                                        melody=f("trumpet.mid"), counter=f("sax.mid"))
+    return plan, "Smooth Grooves (my own composition)"
+
+
+def cmd_band(args, out):
+    """The three-engine band live: chords on engine 0, bass/melody/counter-
+    melody on engine 1 (both `edges`, fed from the packet RAM by DMA, the PC
+    keeping the two rings topped up), drums on engine 2 (`drums`)."""
+    from . import band
+    plan, title = band_plan(args.song)
+    link = args.open_link()
+    link.reset()
+    chip = pemu_board.Pemu(link)
+    chip.check()
+    clk = link.clock_hz() or NOMINAL_HZ
+    clkdiv = max(0, round(clk / 1e6) - 1)          # 1 us ticks: the plan is in microseconds
+    baud = getattr(link.ser, "baudrate", None) or args.baud
+    bud = band.link_budget(plan, baud)
+    print(band.wiring_text(), file=out)
+    print(f"playing {title}, {plan['end_us'] / 1e6:.1f} s: {bud['avg'] / 1e3:.1f} kB/s on average, "
+          f"{bud['peak'] / 1e3:.1f} kB/s at the busiest 50 ms ({bud['peak_share']:.0%} of the "
+          f"{baud:,} baud link); the PC must come back every {bud['deadline_us'] / 1e3:.0f} ms "
+          f"at most (it polls every {args.poll_ms:g} ms)", file=out, flush=True)
+    st = band.play_link(link, plan, clkdiv, poll_s=args.poll_ms / 1000, out=out)
+    if st["interrupted"]:
+        print("stopped: engines off, all pins low", file=out)
+        return 0
+    low = min(st["min_words_left"])
+    print(f"done: {st['visits']} visits, longest gap {st['longest_gap_us'] / 1e3:.0f} ms, "
+          f"fewest words left in a ring {low} of {band.HALF_RING}"
+          + (f"; WARNING: {st['underruns']} underrun(s), the sound glitched" if st["underruns"] else
+             ", no underrun"), file=out)
+    return 1 if st["underruns"] else 0
+
+
 def cmd_midi(args, out):
     from . import music
     from .scenarios import program
@@ -1196,6 +1244,13 @@ def build_parser():
     da.add_argument("--clkdiv", type=int, default=None,
                     help="dac.pasm's CLKDIV (default 63: 781 kbit/s, 97.7%% of the link)")
     da.set_defaults(func=cmd_dac)
+    bd = sub.add_parser("band", help="the three-engine band live: chords, bass and melody, "
+                        "drums on ten pins (Pmod JA1-4, JA7-10, JB1-2), mixed by resistors")
+    bd.add_argument("--song", default="smooth-grooves",
+                    help="smooth-grooves (default) or a .mid file (midi2pemu --band's roles)")
+    bd.add_argument("--poll-ms", type=float, default=10,
+                    help="how often the PC tops up the rings (default 10 ms)")
+    bd.set_defaults(func=cmd_band)
     mi = sub.add_parser("midi", help="MIDI synth: MIDI in on PEMU pin 11, speaker on pin 7 "
                         "(Basys 3: Pmod JC3, JA10)")
     mi.add_argument("--polls", type=int, default=None, help="stop after this many polls")
