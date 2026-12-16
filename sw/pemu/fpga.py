@@ -1002,6 +1002,7 @@ def cmd_band(args, out):
     melody on engine 1 (both `edges`, fed from the packet RAM by DMA, the PC
     keeping the two rings topped up), drums on engine 2 (`drums`)."""
     from . import band
+    band.VOLUME = max(0.02, min(1.0, getattr(args, "volume", 1.0)))
     plan, title = band_plan(args.song)
     link = args.open_link()
     link.reset()
@@ -1250,6 +1251,8 @@ def build_parser():
                     help="smooth-grooves (default) or a .mid file (midi2pemu --band's roles)")
     bd.add_argument("--poll-ms", type=float, default=10,
                     help="how often the PC tops up the rings (default 10 ms)")
+    bd.add_argument("--volume", type=float, default=1.0,
+                    help="chords, bass and melody level, 0.02 to 1 (narrower pulses); drums unchanged")
     bd.set_defaults(func=cmd_band)
     mi = sub.add_parser("midi", help="MIDI synth: MIDI in on PEMU pin 11, speaker on pin 7 "
                         "(Basys 3: Pmod JC3, JA10)")
