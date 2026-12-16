@@ -1,0 +1,65 @@
+== hashes of record: PASS
+== AIGER: aag 28707 2010 1010 0 25687 21 12 (7.0 s)
+== rIC3 kind: UNSAT(p0) at bound 2 (6.8 s)
+== check: CERTIFICATE VALID (39.8 s)
+   Base: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+   Closure: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+   Decrease: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+   Inductive: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+   Liveness: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+   Reset: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+   Safety: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+   Stable: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+   Transition: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+   certificate valid
+   cover 0 reached, trace replayed
+   cover 1 reached, trace replayed
+   cover 2 reached, trace replayed
+   cover 3 reached, trace replayed
+   cover 4 reached, trace replayed
+== covers reached in the AIGER model: 5 of 5
+   rule_off: COUNTEREXAMPLE
+   env_off: COUNTEREXAMPLE
+   host_cfg: COUNTEREXAMPLE
+   host_crc: COUNTEREXAMPLE
+   host_x: COUNTEREXAMPLE
+   host_y: COUNTEREXAMPLE
+   flags: COUNTEREXAMPLE
+   dma: COUNTEREXAMPLE
+   jmp_x: COUNTEREXAMPLE
+   jmp_y: COUNTEREXAMPLE
+   jmp_xy: COUNTEREXAMPLE
+   jmp_pin: COUNTEREXAMPLE
+   skip: COUNTEREXAMPLE
+   wake: COUNTEREXAMPLE
+   out_pc: COUNTEREXAMPLE
+   mov_pc: COUNTEREXAMPLE
+   wait_gpio: COUNTEREXAMPLE
+   wait_pin: COUNTEREXAMPLE
+   wait_edge: COUNTEREXAMPLE
+   fb_out: COUNTEREXAMPLE
+   fb_mov: COUNTEREXAMPLE
+   mac: COUNTEREXAMPLE
+   in_isr: COUNTEREXAMPLE
+   fb_diff: COUNTEREXAMPLE
+   out_y: COUNTEREXAMPLE
+   out_x: COUNTEREXAMPLE
+   in_crc: COUNTEREXAMPLE
+   out_isr: COUNTEREXAMPLE
+   mov_x: COUNTEREXAMPLE
+   out_crc: COUNTEREXAMPLE
+   mov_y: COUNTEREXAMPLE
+   mov_crc: COUNTEREXAMPLE
+   mov_isr: COUNTEREXAMPLE
+   in_src_2_0: COUNTEREXAMPLE
+   wait_pin_abs: COUNTEREXAMPLE
+   wait_edge_4b: COUNTEREXAMPLE
+   mov_pins_n: COUNTEREXAMPLE
+   false_claim: COUNTEREXAMPLE
+   prog_fb: COUNTEREXAMPLE
+   prog_fb_old: COUNTEREXAMPLE
+== controls: 40 of 40 gave a replayed counterexample and rejected the T witness
+   bitwuzla -t 6: PASS (15.8 s)
+   bitwuzla -i -t 6: PASS (2.6 s)
+   bitwuzla -i -t 1: FAIL (1.0 s)
+Theorem T: certificate checked.

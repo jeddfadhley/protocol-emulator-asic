@@ -1,0 +1,13 @@
+[15:58:01 INFO] the model to be checked: certwork/counted-9ca2a1d1/model/model1.aig
+[15:58:01 INFO] origin ts has 16909 vars, 1529 inputs, 1010 latches, 12 constraints, 51772 clauses and 135882 lits in cnf
+[15:58:01 INFO] trivial simplified ts: 9095 vars, 1527 inputs, 1010 latches, 12 constraints, 41061 clauses and 148431 lits in cnf
+[15:58:02 INFO] scorr: eliminates 1 latchs out of 1010 in 0.80s
+[15:58:02 INFO] scorr: simplified ts: 8991 vars, 1527 inputs, 1009 latches, 12 constraints, 40926 clauses and 148708 lits in cnf
+[15:58:02 INFO] frts: eliminates 34 out of 8991 vars in 0.02s
+[15:58:02 INFO] frts: simplified ts: 8955 vars, 1527 inputs, 1009 latches, 12 constraints, 40673 clauses and 147923 lits in cnf
+[15:58:02 INFO] preprocessed ts has 8955 vars, 1527 inputs, 1009 latches, 12 constraints, 40673 clauses and 147923 lits in cnf
+[15:58:02 INFO] Kind checking prop 0 at bound 0
+[15:58:02 INFO] Kind checking prop 0 at bound 1
+[15:58:03 INFO] Kind checking prop 0 at bound 2
+[15:58:08 INFO] Kind proved prop 0
+UNSAT(p0)
