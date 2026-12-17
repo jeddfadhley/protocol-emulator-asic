@@ -1,0 +1,4 @@
+Reset: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+Safety: cadical=10 cake_lpr=NO lrat-trim=0 lrat_isa_verified=0 -> FAIL
+Transition: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+certificate NOT valid

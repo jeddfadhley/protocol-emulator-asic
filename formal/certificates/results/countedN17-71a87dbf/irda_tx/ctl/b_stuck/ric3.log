@@ -1,0 +1,40 @@
+[00:10:57 INFO] the model to be checked: /__w/pemu-builds/pemu-builds/n17-out/irda_tx/ctl/b_stuck/model1.aig
+[00:10:57 INFO] origin ts has 15945 vars, 2180 inputs, 1918 latches, 1 constraints, 42893 clauses and 114530 lits in cnf
+[00:10:57 INFO] trivial simplified ts: 9869 vars, 1793 inputs, 1682 latches, 0 constraints, 34355 clauses and 115205 lits in cnf
+[00:10:57 INFO] scorr: eliminates 0 latchs out of 1682 in 0.53s
+[00:10:57 INFO] scorr: simplified ts: 9829 vars, 1793 inputs, 1682 latches, 0 constraints, 34266 clauses and 115432 lits in cnf
+[00:10:57 INFO] frts: eliminates 18 out of 9829 vars in 0.02s
+[00:10:57 INFO] frts: simplified ts: 9808 vars, 1793 inputs, 1682 latches, 0 constraints, 34169 clauses and 115144 lits in cnf
+[00:10:57 INFO] preprocessed ts has 9808 vars, 1793 inputs, 1682 latches, 0 constraints, 34169 clauses and 115144 lits in cnf
+[00:10:58 INFO] Kind checking prop 0 at bound 0
+[00:10:58 INFO] Kind checking prop 0 at bound 1
+[00:10:58 INFO] Kind checking prop 0 at bound 2
+[00:10:58 INFO] Kind checking prop 0 at bound 3
+[00:10:59 INFO] Kind checking prop 0 at bound 4
+[00:10:59 INFO] Kind checking prop 0 at bound 5
+[00:11:00 INFO] Kind checking prop 0 at bound 6
+[00:11:00 INFO] Kind checking prop 0 at bound 7
+[00:11:00 INFO] Kind checking prop 0 at bound 8
+[00:11:01 INFO] Kind checking prop 0 at bound 9
+[00:11:02 INFO] Kind checking prop 0 at bound 10
+[00:11:03 INFO] Kind checking prop 0 at bound 11
+[00:11:04 INFO] Kind checking prop 0 at bound 12
+[00:11:04 INFO] Kind checking prop 0 at bound 13
+[00:11:05 INFO] Kind checking prop 0 at bound 14
+[00:11:05 INFO] Kind checking prop 0 at bound 15
+[00:11:07 INFO] Kind checking prop 0 at bound 16
+[00:11:08 INFO] Kind checking prop 0 at bound 17
+[00:11:09 INFO] Kind checking prop 0 at bound 18
+[00:11:09 INFO] Kind checking prop 0 at bound 19
+[00:11:10 INFO] Kind checking prop 0 at bound 20
+[00:11:10 INFO] Kind checking prop 0 at bound 21
+[00:11:10 INFO] Kind checking prop 0 at bound 22
+[00:11:11 INFO] Kind checking prop 0 at bound 23
+[00:11:16 INFO] Kind checking prop 0 at bound 24
+[00:11:16 INFO] Kind checking prop 0 at bound 25
+[00:11:17 INFO] Kind checking prop 0 at bound 26
+[00:11:18 INFO] Kind checking prop 0 at bound 27
+[00:11:20 INFO] Kind checking prop 0 at bound 28
+[00:11:20 INFO] Kind checking prop 0 at bound 29
+[00:11:21 INFO] Kind found a counterexample for prop 0 at depth 29
+SAT(p0)

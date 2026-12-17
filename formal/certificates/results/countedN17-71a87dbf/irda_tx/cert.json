@@ -1,0 +1,14 @@
+{"model": "model.aig", "model_sha256": "6dfb7d4deefb02508bdd3602af39e814ddf28eabd79d20d05da4de9bb94e03bf",
+ "witness": "witness.aig", "witness_sha256": "c77e6995b6404aefeee7a88809120c92fc9dd773225e46d94c04e738421dad06",
+ "verdict": "CERTIFICATE VALID",
+ "queries": [
+{"query": "Base", "cadical_exit": 20, "cake_lpr": "VERIFIED UNSAT", "lrat_trim_exit": 20, "lrat_isa_verified": 1, "verdict": "PASS", "cnf_sha256": "56be73fec8e9b28de170ab839d81b234e0d553453139f0276c1c6bfd95339709", "lrat_bytes": 880076, "sat_seconds": 0.17, "cake_seconds": 0.36},
+{"query": "Closure", "cadical_exit": 20, "cake_lpr": "VERIFIED UNSAT", "lrat_trim_exit": 20, "lrat_isa_verified": 1, "verdict": "PASS", "cnf_sha256": "c96c137728b0e4c039d7ceb971b3fa7f8c1ae80621c3e2cc0d59250495f8335c", "lrat_bytes": 91, "sat_seconds": 0.34, "cake_seconds": 0.88},
+{"query": "Decrease", "cadical_exit": 20, "cake_lpr": "VERIFIED UNSAT", "lrat_trim_exit": 20, "lrat_isa_verified": 1, "verdict": "PASS", "cnf_sha256": "d71dea939e446b717922a6abac7e9bc6401925d1eb16c49eac67df722716010a", "lrat_bytes": 79, "sat_seconds": 0.21, "cake_seconds": 0.46},
+{"query": "Inductive", "cadical_exit": 20, "cake_lpr": "VERIFIED UNSAT", "lrat_trim_exit": 20, "lrat_isa_verified": 1, "verdict": "PASS", "cnf_sha256": "2e2056a31f8129ba0917e5ccc7a032c7ef71459da0ebf12150658427dc357464", "lrat_bytes": 75108708, "sat_seconds": 30.92, "cake_seconds": 4.24},
+{"query": "Liveness", "cadical_exit": 20, "cake_lpr": "VERIFIED UNSAT", "lrat_trim_exit": 20, "lrat_isa_verified": 1, "verdict": "PASS", "cnf_sha256": "4f7de5e31c5c195171b241af2cb756afcf9b78af8f86146770a47239edbd06e2", "lrat_bytes": 83, "sat_seconds": 0.22, "cake_seconds": 0.48},
+{"query": "Reset", "cadical_exit": 20, "cake_lpr": "VERIFIED UNSAT", "lrat_trim_exit": 20, "lrat_isa_verified": 1, "verdict": "PASS", "cnf_sha256": "4e7818cefbfa8a03767925442df06d0b5577b66a5ff9224d01ac066cac04722f", "lrat_bytes": 260221, "sat_seconds": 0.02, "cake_seconds": 0.03},
+{"query": "Safety", "cadical_exit": 20, "cake_lpr": "VERIFIED UNSAT", "lrat_trim_exit": 20, "lrat_isa_verified": 1, "verdict": "PASS", "cnf_sha256": "d924e5c09555c2bc58ced47b793b8377c594f1eeae244ba2fd808fa97cb9e9f8", "lrat_bytes": 8875361, "sat_seconds": 2.26, "cake_seconds": 0.65},
+{"query": "Stable", "cadical_exit": 20, "cake_lpr": "VERIFIED UNSAT", "lrat_trim_exit": 20, "lrat_isa_verified": 1, "verdict": "PASS", "cnf_sha256": "89485061d25d6266d9227e1a243043658671b65be2ac7d5fe8a6574e26e92a0f", "lrat_bytes": 121, "sat_seconds": 0.33, "cake_seconds": 1.01},
+{"query": "Transition", "cadical_exit": 20, "cake_lpr": "VERIFIED UNSAT", "lrat_trim_exit": 20, "lrat_isa_verified": 1, "verdict": "PASS", "cnf_sha256": "23bd890e18ada58bad47e5cfe48c372a0336162af6c64f6878b68ad22b5281f3", "lrat_bytes": 10315823, "sat_seconds": 3.11, "cake_seconds": 0.59}
+ ]}

@@ -1,0 +1,14 @@
+[00:46:06 INFO] the model to be checked: /__w/pemu-builds/pemu-builds/n17-out/spi_master/model/model1.aig
+[00:46:06 INFO] origin ts has 16105 vars, 2103 inputs, 1846 latches, 1 constraints, 43780 clauses and 116180 lits in cnf
+[00:46:06 INFO] trivial simplified ts: 10254 vars, 1992 inputs, 1751 latches, 0 constraints, 35094 clauses and 117501 lits in cnf
+[00:46:07 INFO] scorr: eliminates 0 latchs out of 1751 in 0.44s
+[00:46:07 INFO] scorr: simplified ts: 10216 vars, 1992 inputs, 1751 latches, 0 constraints, 35024 clauses and 117719 lits in cnf
+[00:46:07 INFO] frts: eliminates 7 out of 10216 vars in 0.02s
+[00:46:07 INFO] frts: simplified ts: 10205 vars, 1992 inputs, 1751 latches, 0 constraints, 34977 clauses and 117599 lits in cnf
+[00:46:07 INFO] preprocessed ts has 10205 vars, 1992 inputs, 1751 latches, 0 constraints, 34977 clauses and 117599 lits in cnf
+[00:46:07 INFO] Kind checking prop 0 at bound 0
+[00:46:07 INFO] Kind checking prop 0 at bound 1
+[00:46:07 INFO] Kind checking prop 0 at bound 2
+[00:46:07 INFO] Kind checking prop 0 at bound 3
+[00:46:08 INFO] Kind proved prop 0
+UNSAT(p0)

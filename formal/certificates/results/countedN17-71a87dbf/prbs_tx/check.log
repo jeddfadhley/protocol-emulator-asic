@@ -1,0 +1,10 @@
+Base: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+Closure: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+Decrease: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+Inductive: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+Liveness: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+Reset: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+Safety: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+Stable: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+Transition: cadical=20 cake_lpr=VERIFIED lrat-trim=20 lrat_isa_verified=1 -> PASS
+certificate valid

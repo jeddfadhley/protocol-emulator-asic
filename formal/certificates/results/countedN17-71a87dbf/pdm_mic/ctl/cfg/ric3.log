@@ -1,0 +1,14 @@
+[00:23:28 INFO] the model to be checked: /__w/pemu-builds/pemu-builds/n17-out/pdm_mic/ctl/cfg/model1.aig
+[00:23:28 INFO] origin ts has 12959 vars, 1665 inputs, 1570 latches, 1 constraints, 34912 clauses and 92399 lits in cnf
+[00:23:28 INFO] trivial simplified ts: 8328 vars, 1506 inputs, 1449 latches, 0 constraints, 28176 clauses and 93005 lits in cnf
+[00:23:28 INFO] scorr: eliminates 0 latchs out of 1449 in 0.35s
+[00:23:28 INFO] scorr: simplified ts: 8299 vars, 1506 inputs, 1449 latches, 0 constraints, 28135 clauses and 93346 lits in cnf
+[00:23:28 INFO] frts: eliminates 13 out of 8299 vars in 0.02s
+[00:23:28 INFO] frts: simplified ts: 8280 vars, 1506 inputs, 1449 latches, 0 constraints, 28039 clauses and 93058 lits in cnf
+[00:23:28 INFO] preprocessed ts has 8280 vars, 1506 inputs, 1449 latches, 0 constraints, 28039 clauses and 93058 lits in cnf
+[00:23:29 INFO] Kind checking prop 0 at bound 0
+[00:23:29 INFO] Kind checking prop 0 at bound 1
+[00:23:29 INFO] Kind checking prop 0 at bound 2
+[00:23:29 INFO] Kind checking prop 0 at bound 3
+[00:23:29 INFO] Kind found a counterexample for prop 0 at depth 3
+SAT(p0)
