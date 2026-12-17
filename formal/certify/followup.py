@@ -46,6 +46,7 @@ PROVE_S = int(os.environ.get("FU_PROVE_S", str(4 * 3600)))       # rIC3 ic3 + ki
 KIND_MIN_S = 1800                                                # at least this much is left for kind
 COVER_S = int(os.environ.get("FU_COVER_S", str(2 * 3600)))       # rIC3 bmc, each cover
 UNREACH_S = int(os.environ.get("FU_UNREACH_S", "3600"))          # rIC3 ic3 on a cover not reached
+INFO_S = int(os.environ.get("FU_INFO_S", "1800"))                # the output-enable cover (information)
 PASSES = ("flatten; async2sync; chformal -assume -early; chformal -cover -remove; opt_clean; "
           "formalff -clk2ff -ff2anyinit; setundef -undriven -anyseq; memory_map; opt -fast; techmap; opt -fast; "
           "dffunmap; abc -g AND; opt_clean; aigmap; opt_clean; stat")
@@ -159,7 +160,11 @@ def main():
     ap.add_argument("job", nargs="?", choices=sorted(PROGRAMS))
     ap.add_argument("--out")
     ap.add_argument("--list", action="store_true", help="print the ten jobs")
+    ap.add_argument("--prepare", action="store_true", help="build pemu.certify's netlists once (before parallel jobs)")
     a = ap.parse_args()
+    if a.prepare:
+        print("netlist inputs", C.netlists())
+        return 0
     if a.list or not a.job or not a.out:
         print(" ".join(sorted(PROGRAMS)))
         return 0 if a.list else 2
@@ -189,61 +194,69 @@ def main():
     m1 = single(md)
     wit = os.path.join(out, "witness.aig")
     trace = os.path.join(out, "cex.txt")
-    # 4. prove
-    steps = []
-    v, s, b = ric3("ic3", m1, wit, os.path.join(out, "ric3_ic3.log"), PROVE_S - KIND_MIN_S)
-    steps.append({"engine": "ic3", "verdict": v, "seconds": s, "bound": b})
-    if v not in ("SAT", "UNSAT"):
-        left = max(KIND_MIN_S, PROVE_S - s)
-        v, s, b = ric3("kind", m1, wit, os.path.join(out, "ric3_kind.log"), left)
-        steps.append({"engine": "kind", "verdict": v, "seconds": s, "bound": b})
-    res["prove"] = steps
-    proof = "UNRESOLVED"
-    if v == "UNSAT" and os.path.exists(wit):
-        valid, s = check_cert(f"{md}/model.aig", wit, os.path.join(out, "check"))
-        cj = json.load(open(os.path.join(out, "check", "cert.json")))
-        res["check"] = {"valid": valid, "seconds": s, "detail": cj}
-        clean(os.path.join(out, "check"), (".lrat", ".cnf"))
-        res["sha256"] = {"model.aig": sha(f"{md}/model.aig"), "witness.aig": sha(wit)}
-        if valid and cj["queries"] and all(q["cake_lpr"] == "VERIFIED UNSAT" for q in cj["queries"]):
-            proof = "PROVED"
-        else:
-            proof = "CERTIFICATE NOT VALID"
-    elif v == "SAT":
-        shutil.move(wit, trace) if os.path.exists(wit) else None
-        rep = os.path.exists(trace) and replay(m1, trace)
-        res["counterexample"] = {"replayed": rep, "steps": trace_len(trace) if rep else None}
-        proof = "REFUTED" if rep else "SAT NOT REPLAYED"
-    res["proof"] = proof
-    # 5. covers (the counted run's cover harness), 6. output-enable cover
-    ctext, _ = ctx.build(job, sorted(meta0["assert_lines"].values()))
-    ctext = ctext.replace("  `NI_POSEDGE begin pq_a <= a_pad; st_q <= started; end",
-                          "  `NI_POSEDGE begin pq_a <= a_pad; st_q <= started; end\n"
-                          "  reg [7:0] oe_q_fu = 8'h0;\n  `NI_POSEDGE oe_q_fu <= a_uoe;\n"
-                          "  always @(*) cover (st_q && a_uoe != oe_q_fu);  // FU: output enable changes", 1)
-    assert "oe_q_fu <= a_uoe" in ctext and "FU: output enable" in ctext
-    head, sep, tail = ctext.partition("`ifdef NI_COVER")
-    tail, n = re.subn(r"\bcover \((.*?)\);", lambda m: f"assert (!({m.group(1)}));", tail, flags=re.S)
-    cd = os.path.join(out, "covers")
-    export(head + sep + tail, cd, "-DNI_COVER")
-    nb = header(f"{cd}/model.aag")[5]
-    names = ["output enable changes (information)", "the program moves a pad"] + \
-        (["data reaches a pad"] if info["data_out"] else [])
-    rows = []
-    if nb != n or n != len(names):
-        res["covers"] = {"error": f"{nb} bads, {n} covers, {len(names)} expected"}
-    else:
-        for i in range(n):
+    # 4. prove and 5./6. covers, side by side
+    def prove():
+        r = {}
+        steps = []
+        v, s, b = ric3("ic3", m1, wit, os.path.join(out, "ric3_ic3.log"), PROVE_S - KIND_MIN_S)
+        steps.append({"engine": "ic3", "verdict": v, "seconds": s, "bound": b})
+        if v not in ("SAT", "UNSAT"):
+            left = max(KIND_MIN_S, PROVE_S - s)
+            v, s, b = ric3("kind", m1, wit, os.path.join(out, "ric3_kind.log"), left)
+            steps.append({"engine": "kind", "verdict": v, "seconds": s, "bound": b})
+        r["prove"] = steps
+        proof = "UNRESOLVED"
+        if v == "UNSAT" and os.path.exists(wit):
+            valid, s = check_cert(f"{md}/model.aig", wit, os.path.join(out, "check"))
+            cj = json.load(open(os.path.join(out, "check", "cert.json")))
+            r["check"] = {"valid": valid, "seconds": s, "detail": cj}
+            clean(os.path.join(out, "check"), (".lrat", ".cnf"))
+            r["sha256"] = {"model.aig": sha(f"{md}/model.aig"), "witness.aig": sha(wit)}
+            if valid and cj["queries"] and all(q["cake_lpr"] == "VERIFIED UNSAT" for q in cj["queries"]):
+                proof = "PROVED"
+            else:
+                proof = "CERTIFICATE NOT VALID"
+        elif v == "SAT":
+            if os.path.exists(wit):
+                shutil.move(wit, trace)
+            rep = os.path.exists(trace) and replay(m1, trace)
+            r["counterexample"] = {"replayed": rep, "steps": trace_len(trace) if rep else None}
+            proof = "REFUTED" if rep else "SAT NOT REPLAYED"
+        r["proof"] = proof
+        return r
+
+    def covers():
+        r = {}
+        ctext, _ = ctx.build(job, sorted(meta0["assert_lines"].values()))
+        ctext = ctext.replace("  `NI_POSEDGE begin pq_a <= a_pad; st_q <= started; end",
+                              "  `NI_POSEDGE begin pq_a <= a_pad; st_q <= started; end\n"
+                              "  reg [7:0] oe_q_fu = 8'h0;\n  `NI_POSEDGE oe_q_fu <= a_uoe;\n"
+                              "  always @(*) cover (st_q && a_uoe != oe_q_fu);  // FU: output enable changes", 1)
+        assert "oe_q_fu <= a_uoe" in ctext and "FU: output enable" in ctext
+        head, sep, tail = ctext.partition("`ifdef NI_COVER")
+        tail, n = re.subn(r"\bcover \((.*?)\);", lambda m: f"assert (!({m.group(1)}));", tail, flags=re.S)
+        cd = os.path.join(out, "covers")
+        export(head + sep + tail, cd, "-DNI_COVER")
+        nb = header(f"{cd}/model.aag")[5]
+        names = ["output enable changes (information)", "the program moves a pad"] + \
+            (["data reaches a pad"] if info["data_out"] else [])
+        rows = []
+        if nb != n or n != len(names):
+            r["covers"] = {"error": f"{nb} bads, {n} covers, {len(names)} expected"}
+            return r, rows
+        order = list(range(1, n)) + [0]               # the criterion covers first, the information one last
+        for i in order:
             c = os.path.join(cd, f"c{i}")
             os.makedirs(c, exist_ok=True)
             shutil.copy(f"{cd}/model.aag", f"{c}/model.aag")
             m = single(c, only=i)
-            v2, s2, b2 = ric3("bmc", m, f"{c}/trace.txt", f"{c}/ric3.log", COVER_S)
+            info_only = names[i].endswith("(information)")
+            v2, s2, b2 = ric3("bmc", m, f"{c}/trace.txt", f"{c}/ric3.log", INFO_S if info_only else COVER_S)
             okc = v2 == "SAT" and replay(m, f"{c}/trace.txt")
             row = {"cover": names[i], "ric3_bmc": v2, "seconds": s2, "reached": okc,
                    "steps": trace_len(f"{c}/trace.txt") if okc else None, "bound": b2}
             if not okc:
-                v3, s3, b3 = ric3("ic3", m, f"{c}/unreach.aig", f"{c}/ric3_ic3.log", UNREACH_S)
+                v3, s3, b3 = ric3("ic3", m, f"{c}/unreach.aig", f"{c}/ric3_ic3.log", INFO_S if info_only else UNREACH_S)
                 row["unreachable_ic3"] = {"verdict": v3, "seconds": s3}
                 if v3 == "UNSAT" and os.path.exists(f"{c}/unreach.aig"):
                     valid, _ = check_cert(m, f"{c}/unreach.aig", os.path.join(c, "check"))
@@ -251,7 +264,19 @@ def main():
                     clean(os.path.join(c, "check"), (".lrat", ".cnf", ".aig"))
             clean(c, (".aag",))
             rows.append(row)
-        res["covers"] = {"rows": rows}
+        clean(cd, (".aag",))
+        r["covers"] = {"rows": rows}
+        return r, rows
+
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(2) as ex:
+        fp, fc = ex.submit(prove), ex.submit(covers)
+        rp = fp.result()
+        rc_, rows = fc.result()
+    res.update(rp)
+    res.update(rc_)
+    proof = rp["proof"]
+    steps = rp["prove"]
     crit = [r for r in rows if not r["cover"].endswith("(information)")]
     covers_ok = bool(crit) and all(r["reached"] for r in crit)
     res["covers_reached"] = covers_ok
@@ -263,7 +288,6 @@ def main():
     else:
         res["verdict"] = "UNRESOLVED"
     clean(md, (".aag",))
-    clean(cd, (".aag",))
     res["wall_seconds"] = round(time.monotonic() - t0, 1)
     for k in ("GITHUB_RUN_ID", "GITHUB_SHA", "GITHUB_JOB"):
         if os.environ.get(k):

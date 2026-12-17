@@ -175,10 +175,12 @@ def covers(model, out, jobs):
     src = harness_copy(os.path.join(d, "harness"), chip_text=head + sep + tail)
     export(src, net, defs + " -DCOVERS", d)
     nb = header(f"{d}/model.aag")[5]
-    res = {"model": model, "covers": n, "bads": nb, "expected": NCOVERS[model], "reached": 0, "rows": []}
-    if nb != n or n != NCOVERS[model]:
-        res["error"] = "bad count differs from cover count"
+    # the clock check compiles the 5 covers outside `ifdef NI_HALF; the half check all 7
+    res = {"model": model, "covers_in_text": n, "bads": nb, "expected": NCOVERS[model], "reached": 0, "rows": []}
+    if nb != NCOVERS[model]:
+        res["error"] = "bad count differs from the expected cover count"
         return res
+    n = nb
 
     def one(i):
         c = os.path.join(d, f"c{i}")
