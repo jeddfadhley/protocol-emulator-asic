@@ -1,0 +1,40 @@
+[00:40:50 INFO] the model to be checked: /__w/pemu-builds/pemu-builds/n17-out/reflex/covers/c0/model1.aig
+[00:40:50 INFO] origin ts has 5186 vars, 955 inputs, 787 latches, 1 constraints, 12704 clauses and 34535 lits in cnf
+[00:40:50 INFO] trivial simplified ts: 2850 vars, 583 inputs, 559 latches, 1 constraints, 9484 clauses and 31644 lits in cnf
+[00:40:51 INFO] scorr: eliminates 0 latchs out of 559 in 0.22s
+[00:40:51 INFO] scorr: simplified ts: 2843 vars, 583 inputs, 559 latches, 1 constraints, 9478 clauses and 31705 lits in cnf
+[00:40:51 INFO] frts: eliminates 1 out of 2843 vars in 0.00s
+[00:40:51 INFO] frts: simplified ts: 2842 vars, 583 inputs, 559 latches, 1 constraints, 9475 clauses and 31698 lits in cnf
+[00:40:51 INFO] preprocessed ts has 2842 vars, 583 inputs, 559 latches, 1 constraints, 9475 clauses and 31698 lits in cnf
+[00:40:51 INFO] BMC checking prop 0 at bound 0
+[00:40:51 INFO] BMC checking prop 0 at bound 1
+[00:40:51 INFO] BMC checking prop 0 at bound 2
+[00:40:51 INFO] BMC checking prop 0 at bound 3
+[00:40:51 INFO] BMC checking prop 0 at bound 4
+[00:40:51 INFO] BMC checking prop 0 at bound 5
+[00:40:51 INFO] BMC checking prop 0 at bound 6
+[00:40:51 INFO] BMC checking prop 0 at bound 7
+[00:40:51 INFO] BMC checking prop 0 at bound 8
+[00:40:51 INFO] BMC checking prop 0 at bound 9
+[00:40:51 INFO] BMC checking prop 0 at bound 10
+[00:40:51 INFO] BMC checking prop 0 at bound 11
+[00:40:51 INFO] BMC checking prop 0 at bound 12
+[00:40:51 INFO] BMC checking prop 0 at bound 13
+[00:40:51 INFO] BMC checking prop 0 at bound 14
+[00:40:51 INFO] BMC checking prop 0 at bound 15
+[00:40:51 INFO] BMC checking prop 0 at bound 16
+[00:40:51 INFO] BMC checking prop 0 at bound 17
+[00:40:51 INFO] BMC checking prop 0 at bound 18
+[00:40:51 INFO] BMC checking prop 0 at bound 19
+[00:40:51 INFO] BMC checking prop 0 at bound 20
+[00:40:51 INFO] BMC checking prop 0 at bound 21
+[00:40:51 INFO] BMC checking prop 0 at bound 22
+[00:40:51 INFO] BMC checking prop 0 at bound 23
+[00:40:51 INFO] BMC checking prop 0 at bound 24
+[00:40:51 INFO] BMC checking prop 0 at bound 25
+[00:40:51 INFO] BMC checking prop 0 at bound 26
+[00:40:51 INFO] BMC checking prop 0 at bound 27
+[00:40:51 INFO] BMC checking prop 0 at bound 28
+[00:40:51 INFO] BMC checking prop 0 at bound 29
+[00:40:51 INFO] BMC found a counterexample for prop 0 at depth 29
+SAT(p0)

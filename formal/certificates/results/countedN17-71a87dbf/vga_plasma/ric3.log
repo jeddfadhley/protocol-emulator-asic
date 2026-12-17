@@ -1,0 +1,14 @@
+[00:49:23 INFO] the model to be checked: /__w/pemu-builds/pemu-builds/n17-out/vga_plasma/model/model1.aig
+[00:49:24 INFO] origin ts has 28478 vars, 3238 inputs, 2721 latches, 1 constraints, 82238 clauses and 220392 lits in cnf
+[00:49:24 INFO] trivial simplified ts: 16062 vars, 2610 inputs, 2373 latches, 0 constraints, 65536 clauses and 227682 lits in cnf
+[00:49:25 INFO] scorr: eliminates 0 latchs out of 2373 in 1.17s
+[00:49:25 INFO] scorr: simplified ts: 15926 vars, 2610 inputs, 2373 latches, 0 constraints, 65234 clauses and 227814 lits in cnf
+[00:49:25 INFO] frts: eliminates 22 out of 15926 vars in 0.06s
+[00:49:25 INFO] frts: simplified ts: 15888 vars, 2610 inputs, 2373 latches, 0 constraints, 65118 clauses and 227632 lits in cnf
+[00:49:25 INFO] preprocessed ts has 15888 vars, 2610 inputs, 2373 latches, 0 constraints, 65118 clauses and 227632 lits in cnf
+[00:49:26 INFO] Kind checking prop 0 at bound 0
+[00:49:26 INFO] Kind checking prop 0 at bound 1
+[00:49:26 INFO] Kind checking prop 0 at bound 2
+[00:49:26 INFO] Kind checking prop 0 at bound 3
+[00:49:29 INFO] Kind proved prop 0
+UNSAT(p0)
