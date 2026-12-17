@@ -9,8 +9,6 @@
 
 ![Screen recording of the X-ray explorer painting both maps live; the counter of cells matching the prediction reaches 2,790 of 2,790](media/clips/xray-paint-live.gif)
 
-**Try it:** the [X-ray explorer](xray-explorer/index.html) paints the maps live in your browser.
-
 ## Overview
 
 Chronium was designed to *speak* protocols. Because its timing is exact to the
@@ -145,13 +143,6 @@ against those predictions cell by cell:
 loopback). The orange line is predicted from the program's instruction
 timing alone; the staircase is the receiver's own tick. 3,483 cells, none
 differ from the prediction.*
-
-The same maps can be computed live in a browser with the
-[X-ray explorer](xray-explorer/index.html): the real firmware on the
-playground's chip model, the prediction overlaid with a running count of
-matching cells, and simulated receivers whose hidden sample tick and clock
-error can be changed with sliders (checked against this Python by
-[`test_xray_explorer.py`](../sw/tests/test_xray_explorer.py)).
 
 ![The same three maps for sigrok's uart decoder at 115200 baud: the orange prediction follows the blue boundary, and a dashed line marks the source's sample point 217 clocks into the bit.](figures/xray-sigrok-uart.png)
 
