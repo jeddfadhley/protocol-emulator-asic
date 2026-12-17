@@ -236,10 +236,10 @@ def evidence_detail():
          f"The {t('timing-flagged')} programs flagged by the assembler, and it assumes matching branch and wait decisions.",
          run("pad-run", "Pad proof") + " · " + f'<a href="{REPO}/blob/main/formal/certificates/RESULTS-P-2026-12-16.md">Certificate</a>' + " · " + full),
         ("Per-program proofs",
-         f"The solver proved {t('ni-all-pass')} qualifying programs end to end without assuming their branch and wait decisions agree. "
-         f"A declared follow-up with added helper facts proved {t('ni-all2-pass')}.",
+         f"The solver proved {t('ni-all-pass')} qualifying programs end to end without assuming their branch and wait decisions agree; a declared follow-up proved the rest. "
+         "A formally verified checker confirmed every certificate.",
          "Which programs qualify comes from the tested, unproved timing tool.",
-         run("ni-all-run", "Program proofs") + " · " + run("ni-all2-run", "Follow-up proofs") + " · " + full),
+         run("ni-all-run", "Program proofs") + " · " + f'<a href="{REPO}/blob/main/formal/certificates/RESULTS-N17-2026-12-17.md">Certificates</a>' + " · " + full),
         ("Taint rule, every program",
          "One unbounded proof on the whole-chip RTL covers every program passing the taint rule. "
          "Data can change a pad’s value, never the clock or half clock it changes on.",
