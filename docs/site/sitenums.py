@@ -125,7 +125,7 @@ LIMITS = [
     "The blind transmitters were judged in simulation, apart from 37 rerun on an FPGA board. There both judges passed {round7c} in Round 7c, the result of record, and {round7d} in the partial rerun 7d, which ran {round7d-ran}. Of the 26 new targets among the 37, {round7c-new} passed in 7c and {round7d-new} in 7d. Fed from packet RAM by DMA in Round 8, {round8} decoded. Those 37 came from earlier rounds, whose agents could read the decoder source. Round 5's agents could not.",
     # Fable site review, 16 Dec: the two proofs of 16 Dec carry their limits here too (docs/certify-results.md,
     # formal/oblivious-all/RESULTS-2026-12-16.md, formal/oblivious-all/CORRESPONDENCE.md).
-    "The proof for every program covers one engine, not the whole chip, and a hand-written table links the toolchain's check to the proved rule. Each per-program certificate uses one pin map, clock divider 0 and one engine. Of the 77 programs the timing tool accepts, {certify-unresolved} are unresolved: {certify-timeout} ran out of solver time and {certify-cover} proofs closed without completing their check that the program moves a pin, so they could be empty. None is refuted.",
+    "The proof for every program leaves out pins that read back the chip's own outputs. A hand-written table links the toolchain's check to the proved rule. Each per-program certificate uses one pin map, clock divider 0 and one engine. Of the 77 programs the timing tool accepts, {certify-unresolved} are unresolved: {certify-timeout} ran out of solver time and {certify-cover} proofs closed without completing their check that the program moves a pin, so they could be empty. None is refuted.",
     "Through SPI a register write takes 204 clocks, too slow to feed the blind FlexRay attempt and test 1's LFAST attempt as written. A later LFAST attempt that makes no host reads passes on the RTL.",
     # Fix round 3 after judge round 8 (judge 2): 50 MHz is the guaranteed clock; what misses above it is said here, in Limits.
     "The guaranteed clock is 50 MHz. Under our own timing constraints, 60 MHz passes with 5 ns pads at a 50% duty cycle (+0.733 ns) and misses by 0.101 ns at the slow corner when the clock is high for 55% of the period (a local run, signoff/sta-60mhz-local.txt). 66 MHz passes with 4 ns pad delays and misses by up to 0.8 ns with 5 ns pads, on falling-edge-to-pad paths.",
@@ -343,6 +343,9 @@ N = {
     # Theorem T, 16 Dec (formal/oblivious-all/RESULTS-2026-12-16.md): the taint rule proved sound for every program at engine
     # level, unbounded; counted home-PC runs 49754911073 and 49757925047 (private runner, results JSON in the repo).
     "taint-controls": "40 of 40",
+    # Theorem T at chip level (B2), 16 Dec (formal/oblivious-chip/RESULTS-2026-12-16.md): the whole chip, src/ unchanged, unbounded;
+    # counted home-PC run 49842609310 (private runner, results JSON in the repo). Keep taint-controls for the engine proof.
+    "taint-chip-controls": "43 of 43",
     # Certify every pass, 16 Dec (docs/certify-results.md, formal/certify/RULES-2026-12-16.md): home-PC run 49759697511.
     "certify-proved": "67 of 77",
     # The ten not certified (docs/certify-results.md, the NOT CERTIFIED table): 5 UNKNOWN (no proof in the 60-minute budget, no
@@ -1031,6 +1034,7 @@ SOURCES = {
     "ni-all2-pass": (["run 49629359931", "docs/ni-all2-results.md"], "ni-all UNKNOWN programs proved in the declared follow-up with proved helper invariants (8 PASS at k = 6, 0 FAIL)"),
     "ni-proved-total": (["run 48915501079", "run 49629359931"], "qualifying programs proved end to end: ni-all-pass plus ni-all2-pass"),
     "taint-controls": (["formal/oblivious-all/RESULTS-2026-12-16.md"], "broken versions of Theorem T (rule lines, assumptions, semantics) that fail, as they must"),
+    "taint-chip-controls": (["formal/oblivious-chip/RESULTS-2026-12-16.md"], "broken versions of the whole-chip taint proof (assumptions, chip-level paths, a false claim, rule lines) that fail, as they must"),
     "certify-proved": (["docs/certify-results.md"], "accepted (program, configuration) pairs certified by a solver proof, of 77 real ones; 10 not certified, 0 failed"),
     "certify-sw": (["docs/certify-results.md"], "accepted programs under sw/ certified"),
     "certify-unresolved": (["docs/certify-results.md"], "accepted programs not certified: no certificate and no counterexample"),
@@ -1163,10 +1167,10 @@ SCORECARD = [
          link="docs/lab-2026-12-14.md", slots=["board-all"]),
     dict(key="timing-fixed-of", head="Timing guarantee",
          say=(f"Of {N['timing-writers']} programs that drive pins, {N['timing-fixed']} carry the guarantee, each with its own proof. "
-              "One engine-level proof covers every rule-following program."),
+              "One whole-chip proof covers every rule-following program."),
          # 16 Dec: Theorem T (formal/oblivious-all/RESULTS-2026-12-16.md) and certify-every-pass (docs/certify-results.md).
          basis=(f"A solver proves the pad rule and {N['ni-proved-total']} programs, {N['ni-all-unknown']} in a declared follow-up. "
-                f"The every-program proof covers one engine; {N['taint-controls']} broken versions fail. "
+                f"The whole-chip proof excludes pin loop-back; {N['taint-chip-controls']} broken versions fail. "
                 f"{N['certify-proved']} accepted programs are certified, all {N['certify-sw'].split()[0]} under sw/ included."),
          link="README.md#pin-timing-is-fixed-by-the-program", slots=[]),
 ]

@@ -53,7 +53,7 @@ The board also replayed transmitters from earlier blind tests. When the host fed
 
 A mathematical proof [shows for the chip design](verification.md#2-the-timing-guarantee-step-by-step) that data cannot move a pin change in such programs. Separate proofs cover **all 17** programs, including the UART transmitter and SPI controller. The [timing table](timing-table.md) shows why the tool flags each of the others.
 
-[One more proof](../formal/oblivious-all/RESULTS-2026-12-16.md) covers every program at once, for one engine. If a program follows the rule behind the toolchain’s check, data cannot move its pin writes. To test that proof, the agents broke it on purpose, and 40 of 40 broken versions failed.
+[One more proof](../formal/oblivious-chip/RESULTS-2026-12-16.md) covers every program at once, on the whole chip. If a program follows the rule behind the toolchain’s check, data cannot move its pin writes. To test that proof, the agents broke it on purpose, and 43 of 43 broken versions failed.
 
 The tools also build a proof for each program the timing tool accepts, anywhere in the repository. Of those, [67 of 77](certify-results.md) are proved, each on one engine. The rest are unresolved, and none is refuted. The proved ones include all 23 in the project’s own software folder. Those are the 17 above and six test or proposed programs.
 
@@ -83,7 +83,7 @@ The AI agents that built Chronium wrote a Python simulation of the chip and comp
 - **Blind-test checks.** Judging of the transmitter test ran three days late, and three passes needed a rerun after a fault in the test rig. The checks [rejected 514 of 607](../stranger/ROUND5-CONTROLS-RESULTS.md) deliberately altered copies. Of the 93 accepted, most stayed within the task’s limits or changed nothing that was judged. Six were wrong and still passed.
 - **Board tests.** CAN and Ethernet ran over logic wires, and USB missed electrical requirements. The host built CAN checksums, USB descriptors and Ethernet frames. The board run fed from on-chip memory counts separately. It reused programs whose authors could read the decoder code. The counted engine-swap run followed five trial runs and a fix to the checker.
 - **PS/2 remains a FAIL.** The first counted run failed and the passing rerun fixed only one of two faults.
-- **Timing proof.** The proof for every program covers a single engine, not the whole chip. Each per-program proof uses a single pin map and clock divider 0. Ten programs the tool accepts are unresolved, with no proof and no counterexample. The tool’s own code is unproved, and a hand-written table links the toolchain’s check to the proved rule.
+- **Timing proof.** The proof for every program leaves out pins that read back the chip’s own outputs. Each per-program proof uses a single pin map and clock divider 0. Ten programs the tool accepts are unresolved, with no proof and no counterexample. The tool’s own code is unproved, and a hand-written table links the toolchain’s check to the proved rule.
 
 <a id="5-how-ai-was-used"></a>
 

@@ -241,10 +241,10 @@ def evidence_detail():
          "Which programs qualify comes from the tested, unproved timing tool.",
          run("ni-all-run", "Program proofs") + " · " + run("ni-all2-run", "Follow-up proofs") + " · " + full),
         ("Taint rule, every program",
-         "One unbounded proof on the engine RTL covers every program passing the taint rule: data never changes which pins or flags move, or when. "
-         "A formally verified checker confirmed its certificate.",
-         "One engine, not the whole chip, and programs outside the rule.",
-         f'<a href="{REPO}/blob/main/formal/oblivious-all/RESULTS-2026-12-16.md">Results</a>' + " · " + f'<a href="{REPO}/blob/main/formal/certificates/RESULTS-2026-12-16.md">Certificate</a>' + " · " + full),
+         "One unbounded proof on the whole-chip RTL covers every program passing the taint rule. "
+         "Data can change a pad’s value, never the clock or half clock it changes on.",
+         "Pins that read back the chip’s own outputs, the line decoders, the SPI serial path, and programs outside the rule; it has no certificate.",
+         f'<a href="{REPO}/blob/main/formal/oblivious-chip/RESULTS-2026-12-16.md">Results</a>' + " · " + f'<a href="{REPO}/blob/main/formal/oblivious-all/RESULTS-2026-12-16.md">Engine proof</a>' + " · " + full),
         ("Accepted programs, each proved",
          f"The tools try to prove each program the timing tool accepts, with no hand-written setup. "
          f"Of {N['certify-proved'].split()[-1]}, {N['certify-proved'].split()[0]} are proved, {t('certify-unresolved')} are unresolved and none is refuted.",
@@ -307,8 +307,8 @@ def evidence_plain():
          f"The {t('timing-flagged')} programs flagged by the assembler, pad delay, glitches, SPI MISO and the memories."),
         (f"The solver proved all {t('ni-proved-total', N['ni-proved-total'].split()[0])} qualifying programs end to end, {t('ni-all-unknown')} of them in a declared follow-up.",
          "Which programs qualify comes from the tested, unproved timing tool."),
-        (f"Proved once for every program that follows the taint rule: data cannot move a pin write to another clock. {t('taint-controls')} broken versions fail.",
-         "One engine, not the whole chip."),
+        (f"Proved once on the whole chip for every program that follows the taint rule: data cannot move a pad change to another clock or half clock. {t('taint-chip-controls')} broken versions fail.",
+         "Pins that read back the chip’s own outputs, and the line decoders."),
         (f"{t('certify-proved')} programs the timing tool accepts are proved, each on one engine. {t('certify-unresolved')} are unresolved: "
          f"{t('certify-timeout')} ran out of time and {t('certify-cover')} proofs may be empty. None is refuted.",
          "One pin map, clock divider 0, one engine at a time."),
@@ -356,7 +356,7 @@ LINE = [("Model and RTL", "Lockstep against the model", lambda: t("long-clocks")
         ("Proofs", "Timing tool (exhaustive check)", lambda: t("enum-variants") + " variants", "tool-tests"),
         ("Proofs", "Pad-timing proof (induction)", lambda: t("pad-outputs") + " outputs", ""),
         ("Proofs", "Accepted programs, each proved", lambda: t("certify-proved"), ""),
-        ("Proofs", "Taint rule, every program", lambda: "One engine", ""),
+        ("Proofs", "Taint rule, every program", lambda: "Whole chip", ""),
         ("Proofs", "Per-program proofs", lambda: t("ni-proved-total"), ""),
         ("Gates and layout", "Gates equal RTL; gate-level simulation", lambda: t("eq-points") + " of " + t("eq-points"), "timed-gates"),
         ("Gates and layout", "Layout read back from the GDS", lambda: t("layout-eq-nets") + " nets", ""),
