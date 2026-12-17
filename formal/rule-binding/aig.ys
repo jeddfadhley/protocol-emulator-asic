@@ -1,0 +1,15 @@
+# yosys -s aig.ys, run from formal/rule-binding: obl_word.v and ni_rule (rule.vh)
+# as and-inverter graphs, for enumerate.py and progcheck.py to evaluate.
+read_verilog obl_word.v
+synth -flatten -top obl_word
+setundef -undriven -zero
+aigmap
+opt_clean
+write_aiger -ascii -map build/obl_word.map build/obl_word.aag
+design -reset
+read_verilog -I../oblivious-all ../oblivious-chip/ni_rule.v
+synth -flatten -top ni_rule
+setundef -undriven -zero
+aigmap
+opt_clean
+write_aiger -ascii -map build/ni_rule.map build/ni_rule.aag

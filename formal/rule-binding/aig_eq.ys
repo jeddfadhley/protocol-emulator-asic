@@ -1,0 +1,16 @@
+# yosys -s aig_eq.ys, run from formal/rule-binding after aig.ys and
+# `python3 aig.py --verilog`: the graphs enumerate.py and progcheck.py
+# evaluate (as aig.py reads them) equal the Verilog they came from, for every
+# input (SAT).
+read_verilog obl_word.v build/obl_word_aig.v
+prep
+miter -equiv -flatten -make_outputs obl_word obl_word_aig m1
+hierarchy -top m1
+sat -verify -prove trigger 0 m1
+design -reset
+read_verilog -I../oblivious-all ../oblivious-chip/ni_rule.v
+read_verilog build/ni_rule_aig.v
+prep
+miter -equiv -flatten -make_outputs ni_rule ni_rule_aig m2
+hierarchy -top m2
+sat -verify -prove trigger 0 m2
