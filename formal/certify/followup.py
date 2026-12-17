@@ -18,11 +18,16 @@ For the program:
      proof obligations); every claim_* assertion stays;
   3. Yosys exports it to AIGER in the half-clock model (proc -norom, the
      passes of formal/certificates/run_N.py);
-  4. rIC3 ic3 (IC3/PDR: it finds its own inductive invariant) on the OR of the
-     claims writes a witness; if ic3 ends without a verdict, rIC3 kind with the
-     rest of the time; rIC3 is not trusted:
-       UNSAT -> check_cert.sh (Certifaiger, CaDiCaL LRAT, cake_lpr);
-       SAT   -> the trace must replay in aigsim: a counterexample (a finding);
+  4. three rIC3 attempts side by side (each 4 hours at most; the first checked
+     result stops the others; rIC3 is not trusted):
+       ic3      (IC3/PDR: finds its own inductive invariant) on the claims;
+       kind     (k-induction, no depth limit) on the claims;
+       kind_rec k-induction on the counted run's own harness (its kept helpers
+                asserted as well: they are proved, not assumed);
+       UNSAT -> check_cert.sh (Certifaiger, CaDiCaL LRAT, cake_lpr): PROVED;
+       SAT   -> the trace must replay in aigsim; a replayed trace on the claims
+                alone is a counterexample (a finding); on kind_rec a SAT may
+                be a false helper and is not counted;
   5. covers: the counted run's cover harness (every assertion dropped,
      -DNI_COVER: "the program moves a pad", and "data reaches a pad" where the
      program writes data to pins), on the half-clock model, each reached by
@@ -31,7 +36,8 @@ For the program:
   6. an output-enable cover, "the program changes an output enable", is also
      run (information; not a criterion).
 """
-import argparse, hashlib, json, os, re, shutil, subprocess, sys, time
+import argparse, hashlib, json, os, re, shutil, subprocess, sys, threading, time
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FORMAL = os.path.dirname(HERE)
@@ -42,8 +48,7 @@ from pemu import certify as C, timing as T                       # noqa: E402
 
 B = os.environ.get("CERT_BIN", "")
 RIC3 = os.environ.get("RIC3", "")
-PROVE_S = int(os.environ.get("FU_PROVE_S", str(4 * 3600)))       # rIC3 ic3 + kind, in all
-KIND_MIN_S = 1800                                                # at least this much is left for kind
+PROVE_S = int(os.environ.get("FU_PROVE_S", str(4 * 3600)))       # rIC3, each of the three attempts
 COVER_S = int(os.environ.get("FU_COVER_S", str(2 * 3600)))       # rIC3 bmc, each cover
 UNREACH_S = int(os.environ.get("FU_UNREACH_S", "3600"))          # rIC3 ic3 on a cover not reached
 INFO_S = int(os.environ.get("FU_INFO_S", "1800"))                # the output-enable cover (information)
@@ -187,41 +192,79 @@ def main():
     res["helpers_dropped"] = len(helpers)
     res["claims"] = claims
     res["claim_harness_sha256"] = sha(text, text=True)
-    # 3. export
+    # 3. export: the claim harness, and the counted run's own harness (its helpers kept)
     md = os.path.join(out, "model")
     res["export_seconds"] = export(text, md)
     res["aiger_header"] = header(f"{md}/model.aag")
     m1 = single(md)
-    wit = os.path.join(out, "witness.aig")
-    trace = os.path.join(out, "cex.txt")
-    # 4. prove and 5./6. covers, side by side
+    mr = os.path.join(out, "model_rec")
+    export(text_rec, mr)
+    res["aiger_header_record_harness"] = header(f"{mr}/model.aag")
+    mr1 = single(mr)
+
+    # 4. prove (three attempts side by side; the first checked result stops the others)
+    attempts = [("ic3", "ic3", md, m1, True), ("kind", "kind", md, m1, True), ("kind_rec", "kind", mr, mr1, False)]
+    stop = threading.Event()
+    procs = {}
+    lock = threading.Lock()
+
+    def attempt(a):
+        name, engine, d, m, claims_only = a
+        wit_a = os.path.join(out, f"witness_{name}.aig")
+        log = os.path.join(out, f"ric3_{name}.log")
+        t0 = time.monotonic()
+        with open(log, "w") as f:
+            p = subprocess.Popen([RIC3, "check", "--ui", "false", "--cert", wit_a, m, engine,
+                                  "--time-limit", str(PROVE_S)], stdout=f, stderr=subprocess.STDOUT, cwd=FORMAL)
+            with lock:
+                procs[name] = p
+            while p.poll() is None:
+                if stop.wait(5):
+                    p.terminate()
+                    try:
+                        p.wait(30)
+                    except subprocess.TimeoutExpired:
+                        p.kill()
+                    break
+                if time.monotonic() - t0 > PROVE_S + 300:
+                    p.kill()
+        s = round(time.monotonic() - t0, 1)
+        txt = open(log, errors="replace").read()
+        mm = re.findall(r"^(SAT|UNSAT|UNKNOWN)\(p0\)", txt, re.M)
+        bd = re.findall(r"at bound (\d+)", txt)
+        v = mm[0] if mm else ("STOPPED (another attempt finished)" if stop.is_set() else f"no verdict (rc {p.returncode})")
+        row = {"attempt": name, "engine": engine, "model": os.path.basename(d),
+               "properties": "claims" if claims_only else "claims and the counted run's kept helpers",
+               "verdict": v, "seconds": s, "bound": int(bd[-1]) if bd else None}
+        if v == "UNSAT" and os.path.exists(wit_a):
+            valid, cs = check_cert(f"{d}/model.aig", wit_a, os.path.join(out, f"check_{name}"))
+            cj = json.load(open(os.path.join(out, f"check_{name}", "cert.json")))
+            clean(os.path.join(out, f"check_{name}"), (".lrat", ".cnf"))
+            ok = valid and bool(cj["queries"]) and all(q["cake_lpr"] == "VERIFIED UNSAT" for q in cj["queries"])
+            row.update(check={"valid": valid, "seconds": cs, "detail": cj}, certified=ok,
+                       sha256={"model.aig": sha(f"{d}/model.aig"), "witness.aig": sha(wit_a)})
+            if ok:
+                stop.set()
+        elif v == "SAT" and os.path.exists(wit_a):
+            tr = os.path.join(out, f"cex_{name}.txt")
+            shutil.move(wit_a, tr)
+            rep = replay(m, tr)
+            row["counterexample"] = {"replayed": rep, "steps": trace_len(tr) if rep else None,
+                                     "counts": claims_only}
+            if rep and claims_only:
+                stop.set()
+        return row
+
     def prove():
-        r = {}
-        steps = []
-        v, s, b = ric3("ic3", m1, wit, os.path.join(out, "ric3_ic3.log"), PROVE_S - KIND_MIN_S)
-        steps.append({"engine": "ic3", "verdict": v, "seconds": s, "bound": b})
-        if v not in ("SAT", "UNSAT"):
-            left = max(KIND_MIN_S, PROVE_S - s)
-            v, s, b = ric3("kind", m1, wit, os.path.join(out, "ric3_kind.log"), left)
-            steps.append({"engine": "kind", "verdict": v, "seconds": s, "bound": b})
-        r["prove"] = steps
-        proof = "UNRESOLVED"
-        if v == "UNSAT" and os.path.exists(wit):
-            valid, s = check_cert(f"{md}/model.aig", wit, os.path.join(out, "check"))
-            cj = json.load(open(os.path.join(out, "check", "cert.json")))
-            r["check"] = {"valid": valid, "seconds": s, "detail": cj}
-            clean(os.path.join(out, "check"), (".lrat", ".cnf"))
-            r["sha256"] = {"model.aig": sha(f"{md}/model.aig"), "witness.aig": sha(wit)}
-            if valid and cj["queries"] and all(q["cake_lpr"] == "VERIFIED UNSAT" for q in cj["queries"]):
-                proof = "PROVED"
-            else:
-                proof = "CERTIFICATE NOT VALID"
-        elif v == "SAT":
-            if os.path.exists(wit):
-                shutil.move(wit, trace)
-            rep = os.path.exists(trace) and replay(m1, trace)
-            r["counterexample"] = {"replayed": rep, "steps": trace_len(trace) if rep else None}
-            proof = "REFUTED" if rep else "SAT NOT REPLAYED"
+        with ThreadPoolExecutor(len(attempts)) as ex:
+            rows = list(ex.map(attempt, attempts))
+        r = {"prove": rows}
+        if any(x.get("certified") for x in rows):
+            proof = "PROVED"
+        elif any(x.get("counterexample", {}).get("replayed") and x["counterexample"]["counts"] for x in rows):
+            proof = "REFUTED"
+        else:
+            proof = "UNRESOLVED"
         r["proof"] = proof
         return r
 
@@ -268,7 +311,6 @@ def main():
         r["covers"] = {"rows": rows}
         return r, rows
 
-    from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(2) as ex:
         fp, fc = ex.submit(prove), ex.submit(covers)
         rp = fp.result()
@@ -288,12 +330,13 @@ def main():
     else:
         res["verdict"] = "UNRESOLVED"
     clean(md, (".aag",))
+    clean(mr, (".aag",))
     res["wall_seconds"] = round(time.monotonic() - t0, 1)
     for k in ("GITHUB_RUN_ID", "GITHUB_SHA", "GITHUB_JOB"):
         if os.environ.get(k):
             res[k.lower()] = os.environ[k]
     json.dump(res, open(os.path.join(out, "result.json"), "w"), indent=1)
-    st = "; ".join("%s %s %s s" % (x["engine"], x["verdict"], x["seconds"]) for x in steps)
+    st = "; ".join("%s %s %s s" % (x["attempt"], x["verdict"], x["seconds"]) for x in steps)
     print(f"== {job}: {res['verdict']}; proof {proof} ({st}); "
           f"covers {[(r['cover'], r['reached'], r['steps']) for r in rows]}; job of record "
           f"{res['checks']['job_of_record']}; {res['wall_seconds']} s", flush=True)
