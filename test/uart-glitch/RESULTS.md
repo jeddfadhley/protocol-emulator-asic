@@ -1,6 +1,6 @@
 # Results: uart_rx glitch check and a glitch-rejecting receiver
 
-Pre-registration: `PREREG.md` (commit 89a10b44), written and committed before
+Pre-registration: `PREREG.md` (commit 89a10b44 on branch `uart-glitch-check`; c8430f25 after the rebase onto main), written and committed before
 the counted runs. Simulation only (Python model and RTL, Icarus 12 via cocotb
 2.0.1). No RTL change. No board run. All runs 2026-12-18.
 

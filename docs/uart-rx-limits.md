@@ -42,6 +42,17 @@ is a FAIL. In one 1 MiB run, every byte arrived correctly. But 4 stray bytes and
 The likely cause is glitches on that pin. This is likely, not proven. Nobody
 captured the pin during the run.
 
+In simulation, a low of one clock (20 ns) or more on an idle receive line can
+become a 0xFF byte in the shipped UART receiver at 1.56 Mbaud. A 12-word
+variant that re-checks the start bit ignores lows shorter than half a bit, with
+the same baud tolerance. It is not shipped and has no formal proof, and the
+board's stray bytes are not proven to be glitches.
+
+| | Source |
+|---|---|
+| Variant | [`uart_rx_glitch.pasm`](../sw/programs/added/uart_rx_glitch.pasm), an added program, not one of the 72 |
+| Checks | [pre-registration](../test/uart-glitch/PREREG.md) and [results](../test/uart-glitch/RESULTS.md), on the Python model and the RTL |
+
 ## A firmware fix, not shipped
 
 [`uart_rx_stream`](../sw/programs/added/uart_rx_stream.md), 15 words, re-arms
