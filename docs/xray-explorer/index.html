@@ -4,74 +4,94 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Timing X-ray explorer</title>
-<meta name="description" content="PEMU's timing X-ray, live in the browser: the real firmware on the chip model maps where a UART receiver stops understanding a glitched frame.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;display=swap">
+<meta name="description" content="Chronium's timing X-ray, live in the browser: the real firmware on the chip model maps where a UART receiver stops understanding a glitched frame.">
 <style>
-:root { --paper:#F3F5F4; --ink:#17191C; --muted:#5B6367; --rule:#CFD5D6;
-  --pass:#2F5D8C; --fail:#E2E6E7; --hatch:#8E989C; --pred:#B4315C; --mark:#17191C;
-  --serif:"Source Serif 4", "Iowan Old Style", Georgia, serif;
-  --sans:"Archivo", -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono:"JetBrains Mono", SFMono-Regular, Menlo, Consolas, monospace; color-scheme:light; }
+/* Site palette and type (docs/site/report.css, SITE-RULES section 2). The maps read these tokens. */
+@font-face { font-family:"Chronium Pixel"; font-display:swap;
+  src:url("../fonts/chronium-pixel.ttf") format("truetype"), url("../site/fonts/chronium-pixel.ttf") format("truetype"); }
+:root { color-scheme:dark;
+  --bg:#100D12; --card:#1C1920; --rule:#34303A; --guide:#4A4452; --text:#E9E7EC; --muted:#ABA6B2;
+  --link:#FF7AC8; --stat:#FFAA55; --ok:#7FD99A; --s3:#C9A0FF; --track:#77707F;
+  /* the maps: pass green, broken pink (hatched), prediction white, sample marks violet */
+  --paper:#100D12; --ink:#E9E7EC; --pass:#7FD99A; --fail:#FF7AC8; --hatch:#77707F; --pred:#E9E7EC; --mark:#C9A0FF;
+  --pix:"Chronium Pixel", ui-monospace, Menlo, Consolas, monospace;
+  --sans:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --serif:var(--sans);
+  --mono:ui-monospace, Menlo, Consolas, monospace; }
 * { box-sizing:border-box; }
-html { font-size:17px; }
-body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--serif);
-  font-size:1.05rem; line-height:1.6; }
-a { color:inherit; text-underline-offset:2px; }
-nav { border-bottom:1px solid var(--rule); }
-nav div { max-width:1100px; margin:0 auto; padding:8px 16px; display:flex; flex-wrap:wrap; gap:0 16px;
-  font-family:var(--sans); font-size:15px; }
-nav a { text-decoration:none; padding:4px 0; }
-nav .brand { font-weight:700; }
-nav a.here { text-decoration:underline; text-underline-offset:5px; }
-nav div { overflow-x:auto; }
-main { max-width:1100px; margin:0 auto; padding:28px 16px 64px; }
-h1 { font-family:var(--sans); font-size:2.1rem; line-height:1.15; letter-spacing:-.02em; margin:0 0 12px; }
-h2 { font-family:var(--sans); font-size:1.25rem; margin:40px 0 12px; padding-top:20px;
-  border-top:1px solid var(--rule); }
-.lead { max-width:760px; margin:0 0 20px; }
-.lbl { font-family:var(--sans); font-size:12px; font-weight:600; text-transform:uppercase;
-  letter-spacing:.05em; color:var(--muted); }
+html { background:var(--bg); }
+body { margin:0; background:var(--bg); color:var(--text); font:17px/1.6 var(--sans); }
+a { color:var(--link); text-decoration-thickness:1px; text-underline-offset:.2em; }
+a:hover { text-decoration-thickness:2px; }
+:focus-visible { outline:3px solid var(--link); outline-offset:3px; }
+.pix { font-family:var(--pix); font-weight:400; text-transform:uppercase; letter-spacing:1px; -webkit-font-smoothing:none; }
+
+/* mast, as on the site */
+.mast { border-bottom:1px solid var(--rule); position:sticky; top:0; z-index:10; background:var(--bg);
+  box-shadow:0 2px 10px rgba(0,0,0,.45); font:500 15px/1.4 var(--sans); }
+.mast .inner { max-width:1104px; margin:auto; padding:0 32px; min-height:56px; display:flex; align-items:center;
+  gap:22px; white-space:nowrap; }
+.mast a { color:var(--text); text-decoration:none; }
+.mast a:hover { text-decoration:underline; }
+.mast .wordmark { display:flex; align-items:center; gap:10px; line-height:1; }
+.mast .wordmark img { width:28px; height:28px; image-rendering:pixelated; display:block; }
+.mast .wordmark .pix { font-size:20px; color:var(--stat); }
+.mast .here { font:600 15px/1 var(--sans); color:var(--muted); margin-left:-8px; }
+.mast .here span { margin-right:6px; color:var(--rule); }
+.mast .links { margin-left:auto; display:flex; gap:22px; align-items:center; overflow-x:auto; padding:6px 0; }
+.mast .links a[aria-current] { color:var(--link); text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:.45em; }
+
+main { max-width:1104px; margin:0 auto; padding:40px 32px 64px; overflow-wrap:break-word; }
+h1 { font:700 44px/1.15 var(--sans); letter-spacing:-.01em; margin:0 0 16px; text-wrap:balance; }
+h2 { font:700 30px/1.2 var(--sans); letter-spacing:-.01em; margin:56px 0 18px; }
+.lead { max-width:70ch; margin:0 0 20px; }
+.lead strong, .note strong { color:var(--text); }
+/* small white pixel labels, as on the front-page scorecard */
+.lbl { font-family:var(--pix); font-weight:400; font-size:14px; line-height:1.2; text-transform:uppercase;
+  letter-spacing:1px; -webkit-font-smoothing:none; color:var(--text); }
 code, .num { font-family:var(--mono); font-size:.85em; overflow-wrap:anywhere; }
-main { overflow-wrap:break-word; }
-@media (max-width:520px) { h1 { font-size:1.7rem; } .stat .v { font-size:1.15rem; } .slider { min-width:0; width:100%; } }
+@media (max-width:640px) { .mast .inner, main { padding-left:16px; padding-right:16px; }
+  .mast .here { display:none; } h1 { font-size:32px; } h2 { font-size:24px; }
+  .stat .v { font-size:20px; } .slider { min-width:0; width:100%; } }
 
-/* controls: one row of groups, wrapping on narrow screens */
-.controls { display:flex; flex-wrap:wrap; gap:16px 28px; align-items:flex-end; padding:16px 0;
-  border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); font-family:var(--sans);
-  font-size:15px; }
+/* controls: one card of groups, wrapping on narrow screens */
+.controls { display:flex; flex-wrap:wrap; gap:18px 32px; align-items:flex-end; padding:24px; margin:28px 0 0;
+  background:var(--card); font:15px/1.5 var(--sans); }
 .controls fieldset { border:0; margin:0; padding:0; min-width:0; }
-.controls legend { padding:0; margin-bottom:4px; }
+.controls legend { padding:0; margin-bottom:8px; }
 .controls label { display:block; cursor:pointer; }
+.controls input[type=radio], .controls input[type=checkbox] { accent-color:var(--link); }
 .slider { display:grid; grid-template-columns:auto 1fr; gap:2px 10px; align-items:center; min-width:220px; }
-.slider input { width:100%; accent-color:var(--pass); }
-.slider output { font-family:var(--mono); font-size:13px; }
+.slider input { width:100%; accent-color:var(--link); }
+.slider output { font-family:var(--mono); font-size:13px; color:var(--stat); }
 .slider[aria-disabled="true"] { opacity:.45; }
-select, button { font:inherit; color:var(--ink); background:var(--paper); border:1px solid var(--ink);
-  padding:5px 12px; border-radius:0; }
-button { cursor:pointer; font-weight:600; }
-button:focus-visible, select:focus-visible, input:focus-visible { outline:2px solid var(--pred); outline-offset:2px; }
+select, button { font:inherit; color:var(--text); background:var(--bg); border:1.5px solid var(--muted);
+  padding:6px 12px; border-radius:0; }
+button { cursor:pointer; font-weight:700; background:#FF66B8; color:#1A0A12; border-color:#FF66B8; padding:10px 16px; }
+button:hover { background:#FF85C8; border-color:#FF85C8; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid var(--link); outline-offset:2px; }
 
-/* the headline numbers */
-.stats { display:flex; flex-wrap:wrap; gap:8px 36px; margin:18px 0 6px; font-family:var(--sans); }
-.stat .v { display:block; font-family:var(--mono); font-size:1.5rem; font-weight:600; line-height:1.25; }
-.stat .v.good::before { content:"✓ "; }
-.stat .v.bad::before { content:"✗ "; }
-#statusline { font-family:var(--sans); font-size:14px; color:var(--muted); min-height:1.4em; }
+/* the headline numbers: small white label, then the result big in orange */
+.stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px; margin:16px 0 8px; }
+.stat { background:var(--card); padding:18px 20px; display:flex; flex-direction:column; gap:10px; }
+.stat .v { display:block; font-family:var(--pix); font-weight:400; font-size:22px; line-height:1.15; color:var(--stat);
+  letter-spacing:1px; word-spacing:-.25em; -webkit-font-smoothing:none; }
+.stat .v.good::before { content:"✓ "; color:var(--ok); }
+.stat .v.bad::before { content:"✗ "; color:var(--fail); }
+#statusline { font:14px/1.5 var(--sans); color:var(--muted); min-height:1.4em; }
 
 /* the maps */
-.maps { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin:14px 0 8px; }
+.maps { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:16px 0 8px; }
 @media (max-width:820px) { .maps { grid-template-columns:1fr; } }
-figure { margin:0; position:relative; }
-figcaption { font-family:var(--sans); font-weight:600; font-size:15px; margin-bottom:4px; }
+figure { margin:0; position:relative; background:var(--card); padding:16px; }
+figcaption { font:600 15px/1.4 var(--sans); margin-bottom:8px; text-align:center; }
 canvas { display:block; width:100%; height:auto; touch-action:none; }
-.tip { position:absolute; pointer-events:none; background:var(--paper); color:var(--ink);
-  border:1px solid var(--ink); padding:6px 9px; font-family:var(--sans); font-size:13px; line-height:1.4;
+.tip { position:absolute; pointer-events:none; background:var(--card); color:var(--text);
+  border:1.5px solid var(--muted); padding:6px 9px; font:13px/1.4 var(--sans);
   max-width:260px; z-index:2; display:none; }
 
 /* legend */
-.legend { display:flex; flex-wrap:wrap; gap:6px 24px; font-family:var(--sans); font-size:14px; margin:6px 0 0; padding:0; list-style:none; }
+.legend { display:flex; flex-wrap:wrap; justify-content:center; gap:6px 24px; font:14px/1.5 var(--sans); color:var(--muted); margin:8px 0 0; padding:0; list-style:none; }
 .legend li { display:flex; align-items:center; gap:7px; }
 .sw { width:18px; height:14px; border:1px solid var(--rule); display:inline-block; flex:none; }
 .sw.pass { background:var(--pass); border-color:var(--pass); }
@@ -82,31 +102,31 @@ canvas { display:block; width:100%; height:auto; touch-action:none; }
 .sw.samp { border:0; width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent;
   border-top:9px solid var(--mark); }
 
-.tells { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:4px 28px; margin:0; padding:0; list-style:none; }
-.tells li { border-top:2px solid var(--ink); padding-top:8px; margin-bottom:14px; }
-.tells strong { font-family:var(--sans); display:block; }
-.note { border:1px solid var(--rule); padding:12px 16px; font-size:.95rem; max-width:860px; }
-footer { max-width:1100px; margin:0 auto; padding:16px 16px 48px; border-top:1px solid var(--rule);
-  font-family:var(--sans); font-size:13px; color:var(--muted); }
+.tells { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:16px; margin:0; padding:0; list-style:none; }
+.tells li { background:var(--card); padding:20px; font-size:16px; line-height:1.5; color:var(--muted); }
+.tells strong { font:700 17px/1.35 var(--sans); color:var(--text); display:block; margin-bottom:8px; }
+.note { background:var(--card); padding:20px 24px; font-size:16px; line-height:1.55; max-width:860px; }
+.note p { margin:0 0 12px; }
+footer { border-top:1px solid var(--rule); margin-top:48px; font:15px/1.5 var(--sans); color:var(--muted); }
+footer .inner { max-width:1104px; margin:0 auto; padding:32px; }
+footer .pix { color:var(--text); font-size:16px; margin-right:6px; }
 </style>
 </head>
 <body>
-<nav aria-label="Site"><div>
-  <a class="brand" href="../index.html">PEMU</a>
-  <a href="../judges.html">For judges</a>
-  <a href="../index.html">Write-up</a>
-  <a href="../playground/index.html">Playground</a>
-  <a class="here" aria-current="page" href="index.html">X-ray explorer</a>
-  <a href="../instruments.html">Instruments</a>
-  <a href="https://github.com/jeddfadhley/protocol-emulator-asic">GitHub</a>
-</div></nav>
+<header class="mast"><div class="inner">
+  <a class="wordmark" href="../index.html" aria-label="Chronium home"><img src="../brand/mark.svg" width="28" height="28" alt="" onerror="this.remove()"><span class="pix">Chronium</span></a>
+  <span class="here"><span aria-hidden="true">/</span> X-ray explorer</span>
+  <nav class="links" aria-label="Site">
+    <a href="../judges.html">Summary</a><a href="../writeup.html">Write-up</a><a href="../verification.html">Verification</a><a href="../results.html">Results</a><a href="../demos.html">Demos</a><a href="../tour.html">Tour</a><a href="../playground/index.html">Playground</a><a href="../reference.html" aria-current="page">Reference</a><a href="https://github.com/jeddfadhley/protocol-emulator-asic">GitHub</a>
+  </nav>
+</div></header>
 <main>
 <h1>Timing X-ray explorer</h1>
-<p class="lead">PEMU sends a UART receiver a byte of all 1s (<code>0xFF</code>) with one short low
+<p class="lead">Chronium sends a UART receiver a byte of all 1s (<code>0xFF</code>) with one short low
 glitch in it, placed and sized to the clock, and checks whether the byte still arrives. It does this
 for every glitch position and width. The map of where the receiver stops understanding gives
 away how it samples each bit. This page computes the maps live in your browser.</p>
-<p class="lead">For PEMU's own receiver it runs the <strong>real firmware</strong> on the
+<p class="lead">For Chronium's own receiver it runs the <strong>real firmware</strong> on the
 <a href="../playground/index.html">playground's</a> clock-exact model of the chip: engine 1 plays
 the glitched frames with <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/sw/programs/replay.pasm"><code>replay</code></a>,
 engine 0 reads them back through the on-chip loopback with
@@ -117,7 +137,7 @@ from <code>uart_rx</code>'s instruction timing alone.</p>
 <div class="controls">
   <fieldset>
     <legend class="lbl">Receiver</legend>
-    <label><input type="radio" name="dev" value="uart_rx" checked> PEMU <code>uart_rx</code> (real firmware)</label>
+    <label><input type="radio" name="dev" value="uart_rx" checked> Chronium <code>uart_rx</code> (real firmware)</label>
     <label><input type="radio" name="dev" value="16x-3vote"> Simulated: 16 ticks a bit, 3-sample vote</label>
     <label><input type="radio" name="dev" value="16x-1sample"> Simulated: 16 ticks a bit, one sample</label>
     <label><input type="radio" name="dev" value="8x-1sample"> Simulated: 8 ticks a bit, one sample</label>
@@ -172,7 +192,7 @@ from <code>uart_rx</code>'s instruction timing alone.</p>
   <li><strong>The ramp's width is one tick: 1/N of a bit.</strong> A receiver with its own clock sees
     the start edge up to one tick late, so its samples wander over one tick from frame to frame. The
     soft edge is that wander; 16 ticks a bit gives a ramp half as wide as 8. <code>uart_rx</code>
-    starts on PEMU's own clock edge, so its edge is sharp, a staircase of 10-clock ticks.</li>
+    starts on Chronium's own clock edge, so its edge is sharp, a staircase of 10-clock ticks.</li>
   <li><strong>A flat floor is a majority vote.</strong> With three samples a glitch must cover two of
     them, so narrow glitches never break the byte: the wedge has a flat bottom two sample spacings
     wide instead of a point.</li>
@@ -183,7 +203,7 @@ from <code>uart_rx</code>'s instruction timing alone.</p>
 
 <h2>Measurement conditions</h2>
 <div class="note">
-<p><strong>Simulation only.</strong> No real chip is measured on this page. PEMU's
+<p><strong>Simulation only.</strong> No real chip is measured on this page. Chronium's
 <code>uart_rx</code> map is the real firmware on <code>pemu.js</code>, the playground's model of
 the chip, which the tests check clock by clock against the Python model; the page's maps for it
 are checked cell for cell and byte for byte against the Python X-ray
@@ -193,12 +213,12 @@ it were one clock off, whole rows would disagree.</p>
 <p style="margin-bottom:0">The simulated receivers are tick-level models from
 <code>sw/pemu/more/xray_devices.py</code>, with <strong>invented parameters</strong>: they are
 plausible designs, not models of particular products. They are driven straight from the same
-edge lists PEMU plays (bit time 80 clocks, 625 kbaud). How the X-ray infers a receiver's design
+edge lists Chronium plays (bit time 80 clocks, 625 kbaud). How the X-ray infers a receiver's design
 from maps like these, and where it fails, is in <a href="../instruments.html">Instruments</a>.</p>
 </div>
 </main>
-<footer>PEMU, a programmable protocol emulator chip for Tiny Tapeout, IHP 130 nm.
-<a href="https://github.com/jeddfadhley/protocol-emulator-asic">Source, tests and layout on GitHub</a></footer>
+<footer><div class="inner"><span class="pix">Chronium</span> A programmable protocol chip that keeps time, designed for fabrication on Tiny Tapeout.
+<a href="https://github.com/jeddfadhley/protocol-emulator-asic">Source, tests and layout on GitHub</a></div></footer>
 <script src="../playground/pemu.js"></script>
 <script src="../playground/data.js"></script>
 <script src="../playground/play.js"></script>
