@@ -141,7 +141,9 @@ def rename(markup):
 MISSING = []
 # Sections the short on-site manuals carry; other sections link to the full manual on GitHub.
 ON_SITE_ANCHORS = {"isa.md": {"overview", "2-engines", "3-instruction-encoding", "23-crc-unit", "4-host-interface"},
-                   "programming.md": {"assembler", "worked-example-uart-transmitter", "host-side"}}
+                   "programming.md": {"assembler", "worked-example-uart-transmitter", "host-side"},
+                   # 18 Dec write-up: these short pages carry no heading ids, so a section link goes to GitHub.
+                   "new-protocols.md": {"every-program-with-its-size"}, "info.md": set(), "ai-usage.md": set()}
 
 
 def strip_comments(markup):

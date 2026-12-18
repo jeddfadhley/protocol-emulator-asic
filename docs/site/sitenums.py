@@ -709,6 +709,23 @@ N["rtl-protocols"], N["rtl-protocols-tx"], N["rtl-protocols-rx"], N["rtl-protoco
     _pc, r"\| real-world protocols \| \*\*(\d+)\*\* \| (\d+) \| (\d+) \| (\d+) \|")
 N["invented-protocols"], N["invented-protocols-strict"] = _grab(_pc, r"\| invented protocols [^|]*\| \*\*(\d+)\*\* \((\d+) without host help\)")
 N["rtl-protocols-blind-only"], = _grab(_pc, r"(\d+) only from blind hand-ins")
+# Write-up rewrite, 18 Dec: the "At a glance" cards, the post-freeze programs, B4 and the area paragraph. Each is read from
+# the file its SOURCES entry names.
+_pins = _grab("docs/fpga.md", r"\| Chronium's pins \| (\d+) pins \| (\d+) bidirectional, (\d+) outputs, (\d+) inputs")
+N["pins-total"] = _pins[0]
+assert int(_pins[0]) == sum(map(int, _pins[1:])) and int(_pins[1]) + int(_pins[2]) == int(N["pad-outputs"]), "pins-total"
+N["imem-words"], = _grab("docs/isa.md", r"run their own program from a (\d+)-word memory")
+N["spi-fast-clock"], = _grab("docs/new-protocols.md", r"SPI controller at (\d+ MHz) SCK")
+_spi14 = (_ROOT / "docs/lab-2026-12-14.md").read_text().split("\n## SPI", 1)[1].split("\n### ", 1)[0]
+N["spi-board-clock-max"] = max(re.findall(r"^\| Controller \| `spi_slave` \| [^|]+\| ([\d.]+) MHz \|", _spi14, re.M), key=float) + " MHz"
+N["eth-rate"], = _grab("docs/figures/data/nine-protocols.md", r"^\| Ethernet \|[^|]*\|[^|]*\| (\d+ Mbit/s) \|", re.M)
+for _p in ("onewire", "nec_ir", "ps2_host", "swd", "can_tx"):   # instruction counts; selfcheck matches them to the assembler
+    N[f"size-{_p}"], = _grab("docs/new-protocols.md", rf"^\| \[`{_p}`\]\(\.\./sw/programs/{_p}\.pasm\) \| (\d+) \|", re.M)
+_b4 = "formal/rule-binding/RESULTS-2026-12-18.md"
+N["b4-words"], = _grab(_b4, r"PASS, ([\d,]+) of \1 words, 0 mismatches")
+N["b4-controls"], = _grab(_b4, r"\| (\d+ of \d+) caught, none in ERROR")
+N["area-macros-share"], = _grab("docs/verification.md", rf"^\| SRAM macros [^|]*\| 4 \| {N['area-macros']} \| ([\d.]+%) \|", re.M)
+N["area-repair-share"], = _grab("docs/v5-layout-notes.md", rf"^\| Repair buffers \| {N['area-repair']} cells, [\d,]+ µm², about (\d+%) of standard-cell area", re.M)
 # The canonical limits carry N's board counts: {key} in a limit is N[key] ("{round7c-new}" is the first number of "12 of 26").
 LIMITS = [re.sub(r"\{([a-z0-9-]+)\}", lambda m: N[m[1]].split(" of ")[0] if m[1].endswith("-new") else N[m[1]], lim) for lim in LIMITS]
 
@@ -882,11 +899,20 @@ WRITEUP_NUM_CONTEXT = {
     "mutate-argued": r"argu",
     "blind-shipped-of68": r"already|existing|shipped",
     "witness-count": r"witness|record|folders",
+    # Write-up rewrite, 18 Dec.
+    "pins-total": r"pins",
+    "imem-words": r"instructions|program memory",
+    "size-onewire": r"instructions",
+    "size-nec_ir": r"instructions",
+    "size-ps2_host": r"instructions",
+    "size-swd": r"instructions",
+    "size-can_tx": r"instructions",
 }
 WRITEUP_NUM_ALLOW = [
     r"\b\d{1,2}(?:–\d{1,2})? (?:December|Dec)\b", r"\b(?:December|Dec) 20\d\d\b",   # dates
     r"^#+ \d+(?:\.\d+)*\b", r"\bsection \d+\b",                                       # section numbers
     r"\b\d+ × \d+ µm\b",                                                              # figure sizes
+    r"\b1-Wire\b",                                                                     # protocol name
     r"\bRound \d+\b", r"\bBasys 3\b", r"\bPython 3\.\d+\b", r"\bIHP 130 nm\b",         # names
     r"\bclock divider 0\b",                                                          # a register setting (docs/certify-results.md)
     r"\bx⁸ \+ 1\b",                                                                   # the Maple Bus CRC polynomial
@@ -1126,6 +1152,21 @@ SOURCES = {
     "board-record-fail": (["docs/fpga.md", "test/board/README.md"], "of those runs, the ones that failed (all published)"),
     "rtl-protocols": (["docs/protocol-coverage.md", "tools/protocol_count.py"], "distinct real-world protocols a program passed its judge for on the RTL"),
     "invented-protocols": (["docs/protocol-coverage.md", "tools/protocol_count.py"], "invented protocols passing on the RTL, counted apart from real-world ones"),
+    # Write-up rewrite, 18 Dec.
+    "pins-total": (["docs/fpga.md", "info.yaml"], "Chronium's protocol pins: 8 bidirectional, 7 outputs, 5 inputs"),
+    "imem-words": (["docs/isa.md"], "instruction words in each engine's program memory"),
+    "spi-fast-clock": (["docs/new-protocols.md", "sw/programs/spi_fast.pasm"], "SCK of spi_fast at 50 MHz, CLKDIV 0, in simulation"),
+    "spi-board-clock-max": (["docs/lab-2026-12-14.md"], "highest controller clock set by divider on the Basys 3 against a Pico, 14 Dec; not measured at the pins"),
+    "eth-rate": (["docs/figures/data/nine-protocols.md", "test/board/2026-12-10-lab/README.md"], "Ethernet line rate on the Basys 3 against a XIAO running lwIP"),
+    "size-onewire": (["docs/new-protocols.md", "sw/programs/onewire.pasm"], "assembled instruction words of onewire, written after the first freeze"),
+    "size-nec_ir": (["docs/new-protocols.md", "sw/programs/nec_ir.pasm"], "assembled instruction words of nec_ir, written after the first freeze"),
+    "size-ps2_host": (["docs/new-protocols.md", "sw/programs/ps2_host.pasm"], "assembled instruction words of ps2_host, written after the first freeze"),
+    "size-swd": (["docs/new-protocols.md", "sw/programs/swd.pasm"], "assembled instruction words of swd, written after the first freeze"),
+    "size-can_tx": (["docs/new-protocols.md", "sw/programs/can_tx.pasm"], "assembled instruction words of can_tx, written after the first freeze"),
+    "b4-words": (["formal/rule-binding/RESULTS-2026-12-18.md"], "instruction words on which the timing tool's verdict was compared with the proved rule, 0 mismatches"),
+    "b4-controls": (["formal/rule-binding/RESULTS-2026-12-18.md"], "B4 negative controls caught in the counted run, none in ERROR"),
+    "area-macros-share": (["docs/verification.md", "run 48342849016"], "the 4 SRAM macros' area as a share of the core area, lock layout"),
+    "area-repair-share": (["docs/v5-layout-notes.md", "run 48342849016"], "timing-repair buffers' area as a share of standard-cell area (SRAMs excluded), lock layout"),
 }
 
 # ---------------------------------------------------------------------------------------------------------------------
