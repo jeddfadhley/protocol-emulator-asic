@@ -12,6 +12,26 @@ the hardware was frozen taught us. Each engine holds 512 instructions, and
 three programs can run at once, one per engine. Sizes are assembled
 instruction counts.
 
+## Required protocols
+
+| Protocol | Program (instructions) | What runs | Limit |
+|---|---|---|---|
+| UART | [`uart_tx`](../sw/programs/uart_tx.pasm) 6, [`uart_rx`](../sw/programs/uart_rx.pasm) 11 | transmit, receive (also MIDI) | |
+| SPI | [`spi_master`](../sw/programs/spi_master.pasm) 4, [`spi_device`](../sw/programs/spi_device.pasm) 19, [`spi_fast`](../sw/programs/spi_fast.pasm) 2 | controller and device; 25 MHz SCK from the RAM by DMA | |
+| I2C | [`i2c_master`](../sw/programs/i2c_master.pasm) 27, [`i2c_stream`](../sw/programs/i2c_stream.pasm) 10, [`smbus_pec`](../sw/programs/smbus_pec.pasm) 32 | controller with clock stretching and timeout; a fixed-rate stream mode; SMBus PEC on chip | |
+| USB | [`usb_ls_tx`](../sw/programs/usb_ls_tx.pasm) 8, [`usb_ls_rx`](../sw/programs/usb_ls_rx.pasm) 10, [`usb_fs_rx`](../sw/programs/usb_fs_rx.pasm) 36 | low speed transmit and sniff; full speed receive | USB device: enumerates as a vendor device and as a keyboard in simulation (model and RTL); from the FPGA board, the keyboard has typed text to a Mac ([`usb_ls_dev`](../sw/programs/usb_ls_dev.pasm) 346, [`usb_ls_hid`](../sw/programs/usb_ls_hid.pasm) 363) |
+| Ethernet 10BASE-T | [`eth_tx_fcs`](../sw/programs/eth_tx_fcs.pasm) 31, [`eth_rx_line`](../sw/programs/eth_rx_line.pasm) 31 | transmit and receive, CRC-32 frame check made and checked on chip | half duplex; frames limited by RAM and host link |
+| JTAG | [`jtag`](../sw/programs/jtag.pasm) 7 | probe; the host's command word sets each scan | |
+| SWD | [`swd`](../sw/programs/swd.pasm) 13 | host: line reset, IDCODE, memory read and write | |
+| PS/2 | [`ps2_host`](../sw/programs/ps2_host.pasm) 29 | keyboard host, both directions | |
+| CAN | [`can_tx`](../sw/programs/can_tx.pasm) 21, [`can_rx`](../sw/programs/can_rx.pasm) 64, [`can_rx_line`](../sw/programs/can_rx_line.pasm) 45 | CAN 2.0A transmit with arbitration; receive with acknowledge | |
+
+All nine have exchanged data with another device on the FPGA board, some after reruns and some with our own firmware on the peer. PS/2's result of record is a FAIL; it passed on a rerun that met the rerun rule only in part. From 9 to 14 December the board made 34 runs of record against real devices, 18 PASS and 16 FAIL; 26 of them were on 14 December (13 PASS, 13 FAIL), with 41 more off-record diagnostic runs that are not results ([definitions and index](../test/board/2026-12-14-lab/README.md)). The [bench page](https://jeddfadhley.github.io/protocol-emulator-asic/bench.html) gives each one's peer, rate and result, with FAILs and reruns.
+
+27 protocols in all, as 72 programs in 73 configurations, from 2 to 64 instructions. They include CAN, 1-Wire, SWD, JTAG, LIN, DMX512 and WS2812. Two larger programs are a USB low-speed device (346 instructions) and a USB HID keyboard (363). [Every program](#every-program-with-its-size)
+
+A program is one `.pasm` file. There are 68, plus four shorter variants found by a superoptimiser. A configuration is a program with its engine settings. The timing counts are in configurations, and 48 of the 73 write pins.
+
 ## Every program, with its size
 
 "Written" says when: *with the hardware* (designed alongside it), *after

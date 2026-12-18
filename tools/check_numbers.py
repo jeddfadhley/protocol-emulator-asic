@@ -2,14 +2,14 @@
 """One source for every public headline number: docs/site/sitenums.py. This check fails when a page disagrees with it.
 
     python3 tools/check_numbers.py           # exit 0 when every check passes; prints each problem otherwise
-    python3 tools/check_numbers.py --write   # regenerate the scorecard blocks in README.md and docs/judges.md first
+    python3 tools/check_numbers.py --write   # regenerate the scorecard blocks in README.md and docs/verification.md first
 
-Pages checked: README.md, docs/writeup.md, docs/judges.md, and the site's landing and judges pages (rendered from
-docs/site/front.py, as build_site.py does). tools/selfcheck.py checks named phrases on the README and write-up; this
+Pages checked: README.md and the sections that moved out of it (sitenums.README_MOVED), docs/writeup.md, docs/judges.md,
+and the site's landing and judges pages (rendered from docs/site/front.py, as build_site.py does). tools/selfcheck.py checks named phrases on the README and write-up; this
 check covers what a phrase list misses:
 
-1. Scorecard. The block between <!-- scorecard:start --> and <!-- scorecard:end --> in README.md equals
-   sitenums.scorecard_md() (regenerate with --write), and the landing page carries front.scorecard_html().
+1. Scorecard. The block between <!-- scorecard:start --> and <!-- scorecard:end --> in README.md (compact) and in
+   docs/verification.md (with each basis) equals sitenums.scorecard_md() (regenerate with --write), and the landing page carries front.scorecard_html().
 2. Sources. Every headline number (the scorecard, the openings, the README phrases selfcheck reads, and every key the
    landing and judges pages show) has a sitenums.SOURCES entry: the files or runs it comes from and its basis. Each
    source path exists, and each run is a value of sitenums.N (one run per claim).
@@ -35,7 +35,9 @@ import protocol_count  # noqa: E402
 from sitenums import N, SCORECARD, SOURCES, scorecard_md  # noqa: E402
 
 START, END = "<!-- scorecard:start -->", "<!-- scorecard:end -->"
-SCORECARD_PAGES = {"README.md": ""}   # docs/judges.md (the submission summary) carries no scorecard
+# page -> (link prefix, compact). The README carries the compact cards; docs/verification.md ("Headline results") carries
+# the same rows with each basis (the README's table until 18 Dec). docs/judges.md (the submission summary) carries none.
+SCORECARD_PAGES = {"README.md": ("", True), "docs/verification.md": ("../", False)}
 MD_PAGES = ["README.md", "docs/writeup.md", "docs/judges.md"]
 
 # Basis rules: (keys, label regex). A block stating one of these keys' values must match the label.
@@ -49,15 +51,15 @@ STATED = [("round5-controls-accepted", r"\bthe (\d+) accepted\b"),
 NUMBER_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
 
 
-def scorecard_block(prefix):
-    return f"{START}\n{scorecard_md(prefix)}\n{END}"
+def scorecard_block(prefix, compact=False):
+    return f"{START}\n{scorecard_md(prefix, compact)}\n{END}"
 
 
 def write_scorecards():
-    for rel, prefix in SCORECARD_PAGES.items():
+    for rel, (prefix, compact) in SCORECARD_PAGES.items():
         p = ROOT / rel
         text = p.read_text()
-        new = re.sub(re.escape(START) + r".*?" + re.escape(END), lambda _: scorecard_block(prefix), text, count=1, flags=re.S)
+        new = re.sub(re.escape(START) + r".*?" + re.escape(END), lambda _: scorecard_block(prefix, compact), text, count=1, flags=re.S)
         if new != text:
             p.write_text(new)
             print(f"check_numbers: wrote the scorecard in {rel}")
@@ -120,12 +122,14 @@ def check(bad):
     if problem:
         bad.append(problem)
     # 1. Scorecard.
-    for rel, prefix in SCORECARD_PAGES.items():
+    for rel, (prefix, compact) in SCORECARD_PAGES.items():
         text = (ROOT / rel).read_text()
         m = re.search(re.escape(START) + r".*?" + re.escape(END), text, flags=re.S)
         if not m:
             bad.append(f"{rel}: no scorecard block ({START} ... {END})")
-        elif m[0] != scorecard_block(prefix):
+        elif text.count(START) != 1:
+            bad.append(f"{rel}: more than one scorecard block")
+        elif m[0] != scorecard_block(prefix, compact):
             bad.append(f"{rel}: the scorecard differs from sitenums.SCORECARD; run tools/check_numbers.py --write")
     import front
     pages = site_pages()
@@ -158,6 +162,11 @@ def check(bad):
     for v in values:
         known |= {re.sub(r"\s+", " ", r) for r in ratios(v)}
     blocks = {rel: md_blocks((ROOT / rel).read_text()) for rel in MD_PAGES}
+    # The README's detail sections moved into other pages on 18 Dec (sitenums.README_MOVED); they are checked as before.
+    try:
+        blocks.update({f"README detail ({where})": md_blocks(text) for where, text in sitenums.readme_moved(ROOT).items()})
+    except KeyError as e:
+        bad.append(e.args[0])
     blocks.update({name: html_blocks(markup) for name, markup in pages.items()})
     gl = N["gl60-count"]
     assert gl == N["gl-timed-66-count"]

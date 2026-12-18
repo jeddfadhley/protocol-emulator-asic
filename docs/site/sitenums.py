@@ -114,8 +114,9 @@ BLIND_TOTAL, BLIND_HEADLINE, BLIND_SUBLINE = _HEADLINES[HEADLINE_MODE]
 BLIND_RTL = ("All 68 attempts were rerun on the frozen RTL with every host access over SPI: 65 decode, and the RTL "
              "equals the model on every clock of all 68. The FlexRay attempt and test 1's LFAST attempt fail because SPI cannot feed them fast enough as written; "
              "dcf77, at its declared 10 kHz clock, misses its first minute marker.")
-# The canonical limits, pasted verbatim on the Verification page and the README (tools/selfcheck.py checks);
-# the long list is on Verification (docs/verification.md section 4). The write-up words its own limits section
+# The canonical limits, pasted verbatim on the Verification page and at the top of docs/verification.md section 4
+# (tools/selfcheck.py checks; they were in the README until it became the judges' front door, 18 Dec). The long list
+# follows them there. The write-up words its own limits section
 # ("What it does not do", six bullets); selfcheck checks its numbers.
 LIMITS = [
     "No silicon. The same RTL runs on a Basys 3 FPGA board. A XIAO RP2040's hardware UART received 1 MiB from it byte-exact at 115,741, 231,481 and 1,562,500 Bd; the other way, 1 MiB arrived byte-exact at all three rates, but 4 stray bytes and 1 RX overflow event at 1,562,500 Bd (cause not found) leave that witness a FAIL. An SGTL5000 audio codec and an RP2040's I²C block have answered over I²C. A Raspberry Pi Pico's hardware SPI port exchanged data with it on 14 Dec: Chronium as device passed on its first run, and as controller it failed once and passed on the second rerun. A Mac enumerated the board as a low-speed USB keyboard and took the text it typed: two runs on one Mac, with the descriptors and key codes chosen by Python on that Mac. An lwIP network stack answered pings over two 3.3 V logic wires, with frames built by the host, not through an Ethernet transformer.",
@@ -792,7 +793,32 @@ COVERED_SENTENCE = (f"The guarantee holds today for {N['timing-fixed']} of the {
 # The flexibility number the opening must state. The E rewrite (15 Dec) switches it to "round5" (65 of 68).
 WRITEUP_LEAD_FLEX = "round5"
 WRITEUP_LEAD_NUMS = [WRITEUP_LEAD_FLEX, "timing-fixed", "timing-writers"]
-README_LEAD_NUMS = ["blind-new-pass", "blind-counted", "timing-fixed", "timing-writers"]
+# 18 Dec: the README became the judges' front door (about 600 words). Its opening is the compact scorecard, so it states
+# Round 5's count; the old opening, with the 49 of 50, moved to docs/verification.md ("Headline results") and is checked
+# there for the numbers the README's opening used to carry (README_DETAIL_LEAD_NUMS).
+README_LEAD_NUMS = ["round5", "blind-counted", "timing-fixed", "timing-writers"]
+README_DETAIL_LEAD_NUMS = ["blind-new-pass", "blind-counted", "timing-fixed", "timing-writers"]
+# Where the README's detail sections went, word for word (only link paths changed). tools/selfcheck.py and
+# tools/check_numbers.py read these sections with the README, so every phrase and ratio they checked in the README is
+# still checked where it now lives. A missing section is a failure.
+README_MOVED = [("docs/verification.md", ["Headline results", "Claims, evidence, rerun", "Pin timing is fixed by the program"]),
+                ("docs/new-protocols.md", ["Required protocols"]),
+                ("docs/signoff-extra.md", ["Clock"]),
+                ("test/README.md", ["First five minutes", "Reproduce"])]
+
+
+def readme_moved(root):
+    """{"file, section": text} for every README section that moved (README_MOVED). Raises if one is missing."""
+    import re as _re
+    out = {}
+    for rel, heads in README_MOVED:
+        text = (root / rel).read_text()
+        for head in heads:
+            m = _re.search(rf"^## {_re.escape(head)}\n(.*?)(?=^## |\Z)", text, flags=_re.S | _re.M)
+            if not m:
+                raise KeyError(f"{rel}: no '## {head}' section (a README section that moved here)")
+            out[f"{rel}, {head}"] = m[1]
+    return out
 # Every number in docs/writeup.md (prose, tables, headings and captions; not code, alt text, comments or the sections in
 # WRITEUP_NUM_SKIP) must be one of these, checked by tools/selfcheck.py (check_writeup_numbers):
 #   1. a sitenums value written out whole: "65 of 68" (also "65 of the 68", "65/68"), "50 MHz", "+1.399 ns", "3,738,048";
@@ -1190,8 +1216,9 @@ SOURCES = {
 }
 
 # ---------------------------------------------------------------------------------------------------------------------
-# The scorecard: five numbers at the top of the README, docs/judges.md, the landing page and the judges page.
-# tools/check_numbers.py --write regenerates the README and docs/judges.md blocks from this list; the site renders it
+# The scorecard: five numbers at the top of the README (compact: number, one line, link), in docs/verification.md
+# ("Headline results", with each basis) and on the landing page.
+# tools/check_numbers.py --write regenerates the README and docs/verification.md blocks from this list; the site renders it
 # (front.scorecard_html). Each entry: the big number (an N key), a short head, one sentence, its basis (what is counted,
 # over what) and the link to the evidence. "slots" name unmerged branches whose results will update the entry once merged;
 # a slot is never shown on a page and states no result.
@@ -1233,7 +1260,7 @@ SCORECARD = [
          basis=(f"A solver proves the pad rule and {N['ni-proved-total']} programs, {N['ni-all-unknown']} in a declared follow-up. "
                 f"The whole-chip proof excludes pin loop-back; {N['taint-chip-controls']} broken versions fail. "
                 f"{N['certify-proved']} accepted programs are certified, all {N['certify-sw'].split()[0]} under sw/ included."),
-         link="README.md#pin-timing-is-fixed-by-the-program", slots=[]),
+         link="docs/verification.md#pin-timing-is-fixed-by-the-program", slots=[]),
 ]
 SCORECARD_SLOTS = {  # branch -> what it may change once merged (no result is stated until then)
     "board-all": "every shipped program on the board",
@@ -1245,11 +1272,17 @@ for _e in SCORECARD:
     assert len(_e["say"].split()) <= 25 and len(_e["basis"].split()) <= 40, _e["key"]
 
 
-def scorecard_md(repo_root_rel=""):
-    """The scorecard as markdown, for README.md ("") and docs/judges.md ("../"). Generated: do not edit by hand."""
-    rows = ["| | Result | Basis |", "|---|---|---|"]
-    for e in SCORECARD:
-        rows.append(f"| **{e['big']}** | {e['head']}. {e['say']} | {e['basis']} [Evidence]({repo_root_rel}{e['link']}) |")
+def scorecard_md(repo_root_rel="", compact=False):
+    """The scorecard as markdown. Generated: do not edit by hand. compact (README.md, ""): the number, one line and the
+    link. Full (docs/verification.md, "../"): the same rows with each number's basis."""
+    if compact:
+        rows = ["| Result | What it counts |", "|---|---|"]
+        for e in SCORECARD:
+            rows.append(f"| **{e['big']}** | **{e['head']}.** {e['say']} [Evidence]({repo_root_rel}{e['link']}) |")
+    else:
+        rows = ["| | Result | Basis |", "|---|---|---|"]
+        for e in SCORECARD:
+            rows.append(f"| **{e['big']}** | {e['head']}. {e['say']} | {e['basis']} [Evidence]({repo_root_rel}{e['link']}) |")
     slots = sorted({s for e in SCORECARD for s in e["slots"]})
     return ("<!-- scorecard: generated from docs/site/sitenums.py SCORECARD by tools/check_numbers.py --write; do not edit -->\n"
             + "\n".join(rows) + "\n"

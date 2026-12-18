@@ -6,12 +6,13 @@
 
 1. No template or to-do text in the public pages: {{NAME}}, TODO, LOCK: comments, "pending",
    "still running", "had not finished when", or wording the release replaced.
-2. Every number README.md states for a sitenums key equals that key's value (README_NUMS phrases). In docs/writeup.md
+2. Every number README.md states for a sitenums key equals that key's value (README_NUMS phrases; read in the README
+   and in the sections that moved out of it on 18 Dec, sitenums.README_MOVED). In docs/writeup.md
    every number a reader sees (prose, tables, headings, captions) must be a sitenums value, whole or as a small count with
    its context word in the same sentence, or sit in an allowed phrase (sitenums WRITEUP_NUM_*; check_writeup_numbers).
    Wording is free. --legacy-writeup also runs the fixed phrase patterns of the 14 Dec text (WRITEUP_NUMS). The openings
    of both are checked for their numbers, not their wording (sitenums WRITEUP_LEAD_NUMS, README_LEAD_NUMS).
-3. Every workflow run README.md links is a value in sitenums.py (one run per claim).
+3. Every workflow run README.md or one of those sections links is a value in sitenums.py (one run per claim).
 4. Superseded numbers do not appear on any public page.
 5. No merge-conflict markers (<<<<<<<, =======, >>>>>>> at line start) in any tracked file.
 6. Every tracked .js file passes `node --check`.
@@ -29,9 +30,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs" / "site"))
-from sitenums import (BLIND_HEADLINE, BLIND_SUBLINE, INFO_DESCRIPTION, LIMITS, N, QUALIFYING, README_LEAD_NUMS, STORY_CONDITION,  # noqa: E402
-                      STORY_SENTENCE, WRITEUP_LEAD_NUMS, WRITEUP_LEAD_SENTENCE_MAX, WRITEUP_NUM_ALLOW, WRITEUP_NUM_ALLOW_LEGACY,
-                      WRITEUP_NUM_CONTEXT, WRITEUP_NUM_SKIP, WRITEUP_NUM_WINDOW, WRITEUP_PROSE_MAX, WRITEUP_READER_MAX)
+from sitenums import (BLIND_HEADLINE, BLIND_SUBLINE, INFO_DESCRIPTION, LIMITS, N, QUALIFYING, README_DETAIL_LEAD_NUMS, README_LEAD_NUMS,  # noqa: E402
+                      STORY_CONDITION, STORY_SENTENCE, WRITEUP_LEAD_NUMS, WRITEUP_LEAD_SENTENCE_MAX, WRITEUP_NUM_ALLOW, WRITEUP_NUM_ALLOW_LEGACY,
+                      WRITEUP_NUM_CONTEXT, WRITEUP_NUM_SKIP, WRITEUP_NUM_WINDOW, WRITEUP_PROSE_MAX, WRITEUP_READER_MAX, readme_moved)
 
 # Public pages: what the site, the README and a judge read.
 PUBLIC = ["README.md", "docs/power.md", "docs/writeup.md", "docs/verification.md", "docs/judges.md", "docs/info.md",
@@ -53,7 +54,8 @@ SUPERSEDED = [r"64 for a CAN receiver", r"`eth_tx` 16, `eth_rx` 15", r"4\.6 hour
               r"126/126 at three", r"No timed gate-level run of v5 is recorded", r"one engine can test the other",
               r"tells an observer nothing", r"That is the pre-declared score", r"0\.40 mV"]
 
-# README phrase -> sitenums key. Each regex captures the number README states.
+# README phrase -> sitenums key. Each regex captures the number the README states, or (from 18 Dec) that one of the
+# sections moved out of it states (sitenums.README_MOVED): the phrases are read in the README and those sections together.
 README_NUMS = [
     (r"setup (\+[\d.]+) ns slow", "signoff-slack", lambda v: v.replace(" ns", "")),
     (r"(\d+ of \d+) tests pass at the slow, typical and fast", "gl-timed-count", None),
@@ -99,7 +101,7 @@ STORY_VARIANTS = [r"but not when", r"\bsuppress(es)? an edge", r"can suppress", 
                   r"never when", r"(?i)data cannot move an? (pin )?edge", r"tells an observer nothing about the data",
                   r"real gate delays"]
 STORY_FIRST = ["docs/info.md"]   # must contain STORY_SENTENCE verbatim (README and write-up: numbers only, check_lead)
-LIMITS_PAGES = ["README.md"]     # must list the four LIMITS verbatim (the write-up words its own six bullets, "What it does not do")
+LIMITS_PAGES = ["docs/verification.md"]   # must list the LIMITS verbatim (section 4; they were in the README until 18 Dec; the write-up words its own six bullets)
 
 # docs/writeup.md phrase -> sitenums key, as for the README. Each pattern holds a number and the few words that say
 # which number it is; none pins a sentence. The opening is checked in check_lead.
@@ -588,10 +590,35 @@ def main(argv=None):
         bad.append(f"docs/timing-table.md qualifies {len(QUALIFYING)} configurations, sitenums timing-fixed is {N['timing-fixed']}")
     # The README's opening (everything above its first picture) states the headline numbers; its wording is free.
     check_lead(bad, "README", (ROOT / "README.md").read_text().split("\n![", 1)[0], README_LEAD_NUMS)
-    # The README carries the headline; the full sub-line is in docs/verification.md ("Blind tests: rounds and
-    # counts"), which the write-up links. The write-up states the same counts in its own words (WRITEUP_NUMS).
-    for rel, names in (("README.md", ("BLIND_HEADLINE",)), ("docs/verification.md", ("BLIND_SUBLINE",))):
-        text = (ROOT / rel).read_text()
+    # The sections that moved out of the README on 18 Dec, read where they now live. A missing one is a problem.
+    try:
+        moved = readme_moved(ROOT)
+    except KeyError as e:
+        bad.append(e.args[0])
+        moved = {}
+    # The README's old opening (its result bullets and scope paragraph) still states the numbers it had to.
+    check_lead(bad, "README detail (docs/verification.md, Headline results)", moved.get("docs/verification.md, Headline results", ""),
+               README_DETAIL_LEAD_NUMS)
+    readme_detail = "\n".join(moved.values())
+    # Those sections were README text, so they keep the README's public-page checks wherever they live (two of the
+    # pages they moved to are not on PUBLIC as a whole): no to-do text, no superseded number, no reworded claim, and
+    # commit links that resolve.
+    for where, text in moved.items():
+        for line in text.splitlines():
+            for pat in BANNED + SUPERSEDED:
+                if re.search(pat, line):
+                    bad.append(f"README detail ({where}): '{pat}' in: {line.strip()[:120]}")
+            for pat in STORY_VARIANTS:
+                if re.search(pat, line):
+                    bad.append(f"README detail ({where}): claim worded differently ('{pat}'): {line.strip()[:100]}")
+        for sha in set(re.findall(r"protocol-emulator-asic/(?:blob|tree|commit)/([0-9a-f]{7,40})", text)):
+            if subprocess.run(["git", "merge-base", "--is-ancestor", sha, "HEAD"], cwd=ROOT, capture_output=True).returncode:
+                bad.append(f"README detail ({where}): commit {sha} is not in this branch's history")
+    # The headline sentence was in the README's claims table, which moved to docs/verification.md; the full sub-line is
+    # in docs/verification.md ("Blind tests: rounds and counts"), which the write-up links. The write-up states the same
+    # counts in its own words (WRITEUP_NUMS).
+    for rel, names in (("README detail", ("BLIND_HEADLINE",)), ("docs/verification.md", ("BLIND_SUBLINE",))):
+        text = moved.get("docs/verification.md, Claims, evidence, rerun", "") if rel == "README detail" else (ROOT / rel).read_text()
         for name, value in (("BLIND_HEADLINE", BLIND_HEADLINE), ("BLIND_SUBLINE", BLIND_SUBLINE)):
             if name not in names:
                 continue
@@ -602,7 +629,7 @@ def main(argv=None):
         for lim in LIMITS:
             if f"- {lim}" not in text:
                 bad.append(f"{rel}: canonical limit missing: {lim[:60]}")
-    readme = (ROOT / "README.md").read_text()
+    readme = (ROOT / "README.md").read_text() + "\n" + readme_detail
     for pat, key, norm in README_NUMS:
         hits = re.findall(pat, readme)
         if not hits:

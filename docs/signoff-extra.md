@@ -5,6 +5,20 @@ These checks re-read the routed layout of gds run 48342849016 (lock commit
 ODB, sha256 in the run logs) come from that run's `GDS_logs` artifact. Liberty
 and cell models are from IHP-Open-PDK commit e73adb40, the one that run used.
 
+## Clock
+
+Run Chronium at **50 MHz**. That is the guaranteed clock, and firmware and docs assume it. Speed rests on static timing under our own constraints ([sign-off checks](#2-static-timing-under-our-own-constraints), [48443093657](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48443093657) (commit `e5325367`)).
+
+At 50 MHz every setup check passes under our own timing constraints. The worst slack is +1.399 ns over every corner, pad delay and duty cycle. [What misses above 50 MHz](verification.md#4-known-limits)
+
+The competition FAQ says "Tiny Tapeout has confirmed 60 MHz is OK" ([FAQ](https://blog.janestreet.com/protocol-emulator-asic-competition/)). The layout passes the template STA at 66 MHz (generic I/O constraints, one RC corner), setup +0.617 ns slow.
+
+- **Gate-level simulation** passes at 50, 60 and 66 MHz on all three corners. Those runs use cell delays from the sign-off SDF, with no wire delays and no setup or hold checks. One further run added wire delays and setup and hold checks, at 50 MHz and the typical corner only, and 181 of 181 tests passed. The SRAM macros are untimed in every run. So gate-level simulation shows the logic is right with those delays, not that the layout meets a clock speed.
+- **Inputs.** Hold slack is negative (-1.37 ns slow) if an input changes right at the clock edge. Every `ui_in` and `uio_in` pin enters a two-flop synchroniser, so this only moves a change by one clock ([what it means](#what-the-negative-input-hold-means)).
+- **Reset.** `rst_n` is not synchronised. A release near a clock edge can free some flip-flops one clock before others. Reading the RTL says that is harmless. A simulation released reset at every 0.1 ns step of the 20 ns clock, and 200 of 200 came up correctly on the RTL and on the timed gates ([`test/test_reset_release.py`](../test/test_reset_release.py), [record](verification.md)). Simulation cannot show metastability.
+- **Power.** About 13 mW at 50 MHz, estimated from gate-level activity ([power](power.md)). The flow's own estimate without activity, at 66 MHz, is 17.9 mW typical and 22.3 mW at the fast corner.
+- **IR drop.** The worst drop is 10.9 mV (1.01%) at 1.08 V with the Ethernet loopback workload, and 9.6 mV without it. The model has 26 voltage sources per net at the strap tops.
+
 ## 1. Timed gate-level simulation at 66 MHz (15.15 ns)
 
 Source: workflow `gl-timed.yaml`, run 48442610619, commit 2665e2e1. Inputs:

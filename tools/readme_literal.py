@@ -5,7 +5,8 @@ The commands and the expected output are read from the markdown, so the docs
 and this test cannot drift apart:
 
   "Native tools first" line             install commands for this OS (README.md, or test/README.md it links)
-  README.md "First five minutes"        numbered steps; inline `commands`
+  README.md "Try it in two minutes"     numbered steps; inline `commands`
+  test/README.md "First five minutes"   the same, in full (the README's section until 18 Dec)
   docs/writeup.md "Check it yourself"   the "Once" setup command, then the table:
                                         Run / You should see / "(N s|min)" in Check
 
@@ -82,8 +83,8 @@ def install_steps(readme):
     return steps
 
 
-def five_minutes(readme):
-    sec = section(readme, "First five minutes")
+def five_minutes(readme, heading="First five minutes"):
+    sec = section(readme, heading)
     steps = []
     for item in re.findall(r"^\d+\.\s+(.*)$", sec, re.M):
         url = re.search(r"\]\((https?://[^)]+)\)", item)
@@ -137,7 +138,8 @@ def judges(md):
 def plan(skip_install=False):
     readme, jmd = read("README.md"), read("docs/writeup.md")
     steps = [] if skip_install else install_steps(readme)
-    steps += five_minutes(readme)
+    steps += five_minutes(readme, "Try it in two minutes")
+    steps += five_minutes(read("test/README.md"))
     steps += judges(jmd)
     return steps
 
