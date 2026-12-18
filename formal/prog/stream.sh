@@ -23,6 +23,15 @@ depth=$(python3 -c "
 import math
 hi=lambda k: math.ceil(32*k*1000/(1000-$S))
 print(12 + 1 + 8 + ($NF-1)*(hi(10)+$G) + $DL + 2)")
+# the cover's pinned stream (uart_rx_stream_spec.v, COVER_STOP): frame f's
+# edge 10 is at the late end of its window for odd f, the early end for even
+# f; it reaches its deadline at step 13 + its last start + DL. The cover is
+# checked from 10 steps before that (fixed 18 Dec: it was depth - 40, which
+# is after that step for 4 frames; see RESULTS.md).
+cskip=$(python3 -c "
+import math
+lo=(32*10*1000)//(1000+$F); hi=math.ceil(32*10*1000/(1000-$S))
+print(13 + sum((hi if f % 2 else lo) + $G for f in range($NF-1)) + $DL - 10)")
 case "$job" in
     cover) prog=stream; stop=$X ;;
     *) prog=$X; stop= ;;
@@ -61,8 +70,8 @@ case "$job" in
     prove|control)
         yosys-smtbmc -s "$SOLVER" --noprogress -t "$depth" --presat --dump-vcd build/stream/$name.vcd build/stream/$name.smt2 > $log 2>&1 ;;
     cover)
-        # the concrete stream ends near the depth: skip the early steps
-        yosys-smtbmc -s "$SOLVER" --noprogress -c -t "$((depth - 40)):$depth" --presat build/stream/$name.smt2 > $log 2>&1 ;;
+        # the concrete stream ends at a known step: skip the early steps
+        yosys-smtbmc -s "$SOLVER" --noprogress -c -t "$cskip:$depth" --presat build/stream/$name.smt2 > $log 2>&1 ;;
 esac
 rc=$?
 set -e
