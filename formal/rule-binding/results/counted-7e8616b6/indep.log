@@ -1,0 +1,732 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.71+234 (git sha1 0cf34cb68, Release, Clang /usr/bin/clang++ 21.1.8)
+
+-- Executing script file `indep.ys' --
+
+1. Executing Verilog-2005 frontend: obl_word.v
+Parsing Verilog input from `obl_word.v' to AST representation.
+Generating RTLIL representation for module `\obl_word'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: indep.v
+Parsing Verilog input from `indep.v' to AST representation.
+Generating RTLIL representation for module `\indep'.
+Successfully finished Verilog frontend.
+
+3. Executing PREP pass.
+
+3.1. Executing HIERARCHY pass (managing design hierarchy).
+
+3.1.1. Analyzing design hierarchy..
+Top module:  \indep
+Used module:     \obl_word
+
+3.1.2. Analyzing design hierarchy..
+Top module:  \indep
+Used module:     \obl_word
+Removed 0 unused modules.
+
+3.2. Executing PROC pass (convert processes to netlists).
+
+3.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+3.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 21 switch rules as full_case in process $obl_word.v:172$proc$137 in module obl_word.
+Marked 1 switch rules as full_case in process $obl_word.v:159$proc$132 in module obl_word.
+Marked 10 switch rules as full_case in process $obl_word.v:119$proc$84 in module obl_word.
+Marked 17 switch rules as full_case in process $obl_word.v:77$proc$8 in module obl_word.
+Removed a total of 0 dead cases.
+
+3.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 31 assignments to connections.
+
+3.2.4. Executing PROC_INIT pass (extract init attributes).
+
+3.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+3.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~49 debug messages>
+
+3.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\obl_word.$obl_word.v:172$proc$137'.
+     1/26: $18\fed[15:0]
+     2/26: $17\fed[15:0]
+     3/26: $16\fed[15:0]
+     4/26: $15\fed[15:0]
+     5/26: $14\fed[15:0]
+     6/26: $13\fed[15:0]
+     7/26: $12\fed[15:0]
+     8/26: $11\fed[15:0]
+     9/26: $10\fed[15:0]
+    10/26: $9\fed[15:0]
+    11/26: $8\fed[15:0]
+    12/26: $7\fed[15:0]
+    13/26: $6\fed[15:0]
+    14/26: $5\fed[15:0]
+    15/26: $4\fed[15:0]
+    16/26: $3\fed[15:0]
+    17/26: $2\fed[15:0]
+    18/26: $1\fed[15:0]
+    19/26: $1\i[31:0]
+    20/26: $2\n[4:0]
+    21/26: $2\wr[0:0]
+    22/26: $2\in_t$func$obl_word.v:176$6.$result[0:0]$149
+    23/26: $1\n[4:0]
+    24/26: $1\wr[0:0]
+    25/26: $1\in_t$func$obl_word.v:176$6.s[2:0]$146
+    26/26: $1\in_t$func$obl_word.v:176$6.$result[0:0]$145
+Creating decoders for process `\obl_word.$obl_word.v:159$proc$132'.
+     1/1: $1\rp[3:0]
+Creating decoders for process `\obl_word.$obl_word.v:119$proc$84'.
+     1/20: $9\flag[0:0]
+     2/20: $8\flag[0:0]
+     3/20: $6\in_t$func$obl_word.v:142$5.$result[0:0]$114
+     4/20: $7\flag[0:0]
+     5/20: $5\in_t$func$obl_word.v:142$5.$result[0:0]$112
+     6/20: $5\in_t$func$obl_word.v:142$5.s[2:0]$113
+     7/20: $6\flag[0:0]
+     8/20: $4\in_t$func$obl_word.v:142$5.s[2:0]$108
+     9/20: $4\in_t$func$obl_word.v:142$5.$result[0:0]$107
+    10/20: $5\flag[0:0]
+    11/20: $3\in_t$func$obl_word.v:142$5.s[2:0]$103
+    12/20: $3\in_t$func$obl_word.v:142$5.$result[0:0]$102
+    13/20: $4\flag[0:0]
+    14/20: $3\flag[0:0]
+    15/20: $2\in_t$func$obl_word.v:142$5.s[2:0]$99
+    16/20: $2\in_t$func$obl_word.v:142$5.$result[0:0]$98
+    17/20: $2\flag[0:0]
+    18/20: $1\flag[0:0]
+    19/20: $1\in_t$func$obl_word.v:142$5.s[2:0]$91
+    20/20: $1\in_t$func$obl_word.v:142$5.$result[0:0]$90
+Creating decoders for process `\obl_word.$obl_word.v:77$proc$8'.
+     1/89: $8\nisr[0:0]
+     2/89: $8\ncrc[0:0]
+     3/89: $7\ny[0:0]
+     4/89: $7\nx[0:0]
+     5/89: $7\in_t$func$obl_word.v:108$4.$result[0:0]$70
+     6/89: $7\in_t$func$obl_word.v:106$3.$result[0:0]$67
+     7/89: $6\s_hit[0:0]
+     8/89: $6\in_t$func$obl_word.v:106$3.$result[0:0]$63
+     9/89: $6\in_t$func$obl_word.v:106$3.s[2:0]$64
+    10/89: $6\in_t$func$obl_word.v:108$4.s[2:0]$66
+    11/89: $6\in_t$func$obl_word.v:108$4.$result[0:0]$65
+    12/89: $5\s_hit[0:0]
+    13/89: $5\in_t$func$obl_word.v:108$4.s[2:0]$59
+    14/89: $5\in_t$func$obl_word.v:108$4.$result[0:0]$58
+    15/89: $5\in_t$func$obl_word.v:106$3.s[2:0]$57
+    16/89: $5\in_t$func$obl_word.v:106$3.$result[0:0]$56
+    17/89: $7\nisr[0:0]
+    18/89: $7\ncrc[0:0]
+    19/89: $6\ny[0:0]
+    20/89: $6\nx[0:0]
+    21/89: $4\in_t$func$obl_word.v:108$4.s[2:0]$44
+    22/89: $4\in_t$func$obl_word.v:108$4.$result[0:0]$43
+    23/89: $4\in_t$func$obl_word.v:106$3.s[2:0]$42
+    24/89: $4\in_t$func$obl_word.v:106$3.$result[0:0]$41
+    25/89: $4\s_hit[0:0]
+    26/89: $4\d_any[0:0]
+    27/89: $4\d_osr[0:0]
+    28/89: $4\d_isr[0:0]
+    29/89: $4\d_crc[0:0]
+    30/89: $4\d_y[0:0]
+    31/89: $4\d_x[0:0]
+    32/89: $5\nx[0:0]
+    33/89: $6\nisr[0:0]
+    34/89: $5\ny[0:0]
+    35/89: $5\nisr[0:0]
+    36/89: $4\ny[0:0]
+    37/89: $4\nx[0:0]
+    38/89: $3\in_t$func$obl_word.v:108$4.s[2:0]$39
+    39/89: $3\in_t$func$obl_word.v:108$4.$result[0:0]$38
+    40/89: $3\in_t$func$obl_word.v:106$3.s[2:0]$37
+    41/89: $3\in_t$func$obl_word.v:106$3.$result[0:0]$36
+    42/89: $3\s_hit[0:0]
+    43/89: $3\d_any[0:0]
+    44/89: $3\d_osr[0:0]
+    45/89: $3\d_isr[0:0]
+    46/89: $3\d_crc[0:0]
+    47/89: $3\d_y[0:0]
+    48/89: $3\d_x[0:0]
+    49/89: $6\ncrc[0:0]
+    50/89: $5\ncrc[0:0]
+    51/89: $4\nisr[0:0]
+    52/89: $3\ny[0:0]
+    53/89: $3\nx[0:0]
+    54/89: $4\ncrc[0:0]
+    55/89: $3\nisr[0:0]
+    56/89: $2\ny[0:0]
+    57/89: $2\nx[0:0]
+    58/89: $2\in_t$func$obl_word.v:108$4.s[2:0]$28
+    59/89: $2\in_t$func$obl_word.v:108$4.$result[0:0]$27
+    60/89: $2\in_t$func$obl_word.v:106$3.s[2:0]$26
+    61/89: $2\in_t$func$obl_word.v:106$3.$result[0:0]$25
+    62/89: $2\s_hit[0:0]
+    63/89: $2\d_any[0:0]
+    64/89: $2\d_osr[0:0]
+    65/89: $2\d_isr[0:0]
+    66/89: $2\d_crc[0:0]
+    67/89: $2\d_y[0:0]
+    68/89: $2\d_x[0:0]
+    69/89: $3\ncrc[0:0]
+    70/89: $2\ncrc[0:0]
+    71/89: $2\nisr[0:0]
+    72/89: $2\in_t$func$obl_word.v:82$2.$result[0:0]$22
+    73/89: $1\nisr[0:0]
+    74/89: $1\ncrc[0:0]
+    75/89: $1\in_t$func$obl_word.v:82$2.$result[0:0]$16
+    76/89: $1\in_t$func$obl_word.v:82$2.s[2:0]$17
+    77/89: $1\in_t$func$obl_word.v:108$4.s[2:0]$21
+    78/89: $1\in_t$func$obl_word.v:108$4.$result[0:0]$20
+    79/89: $1\in_t$func$obl_word.v:106$3.s[2:0]$19
+    80/89: $1\in_t$func$obl_word.v:106$3.$result[0:0]$18
+    81/89: $1\s_hit[0:0]
+    82/89: $1\d_any[0:0]
+    83/89: $1\d_osr[0:0]
+    84/89: $1\d_isr[0:0]
+    85/89: $1\d_crc[0:0]
+    86/89: $1\d_y[0:0]
+    87/89: $1\d_x[0:0]
+    88/89: $1\ny[0:0]
+    89/89: $1\nx[0:0]
+
+3.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\obl_word.\i' from process `\obl_word.$obl_word.v:172$proc$137'.
+No latch inferred for signal `\obl_word.\fed' from process `\obl_word.$obl_word.v:172$proc$137'.
+No latch inferred for signal `\obl_word.\n' from process `\obl_word.$obl_word.v:172$proc$137'.
+No latch inferred for signal `\obl_word.\wr' from process `\obl_word.$obl_word.v:172$proc$137'.
+No latch inferred for signal `\obl_word.\wreads' from process `\obl_word.$obl_word.v:159$proc$132'.
+No latch inferred for signal `\obl_word.\rp' from process `\obl_word.$obl_word.v:159$proc$132'.
+No latch inferred for signal `\obl_word.\flag' from process `\obl_word.$obl_word.v:119$proc$84'.
+No latch inferred for signal `\obl_word.\sel' from process `\obl_word.$obl_word.v:119$proc$84'.
+No latch inferred for signal `\obl_word.\closed' from process `\obl_word.$obl_word.v:77$proc$8'.
+No latch inferred for signal `\obl_word.\nx' from process `\obl_word.$obl_word.v:77$proc$8'.
+No latch inferred for signal `\obl_word.\ny' from process `\obl_word.$obl_word.v:77$proc$8'.
+No latch inferred for signal `\obl_word.\ncrc' from process `\obl_word.$obl_word.v:77$proc$8'.
+No latch inferred for signal `\obl_word.\nisr' from process `\obl_word.$obl_word.v:77$proc$8'.
+No latch inferred for signal `\obl_word.\mop' from process `\obl_word.$obl_word.v:77$proc$8'.
+No latch inferred for signal `\obl_word.\d_x' from process `\obl_word.$obl_word.v:77$proc$8'.
+No latch inferred for signal `\obl_word.\d_y' from process `\obl_word.$obl_word.v:77$proc$8'.
+No latch inferred for signal `\obl_word.\d_crc' from process `\obl_word.$obl_word.v:77$proc$8'.
+No latch inferred for signal `\obl_word.\d_isr' from process `\obl_word.$obl_word.v:77$proc$8'.
+No latch inferred for signal `\obl_word.\d_osr' from process `\obl_word.$obl_word.v:77$proc$8'.
+No latch inferred for signal `\obl_word.\d_any' from process `\obl_word.$obl_word.v:77$proc$8'.
+No latch inferred for signal `\obl_word.\s_hit' from process `\obl_word.$obl_word.v:77$proc$8'.
+
+3.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+3.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+3.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 21 empty switches in `\obl_word.$obl_word.v:172$proc$137'.
+Removing empty process `obl_word.$obl_word.v:172$proc$137'.
+Found and cleaned up 1 empty switch in `\obl_word.$obl_word.v:159$proc$132'.
+Removing empty process `obl_word.$obl_word.v:159$proc$132'.
+Found and cleaned up 10 empty switches in `\obl_word.$obl_word.v:119$proc$84'.
+Removing empty process `obl_word.$obl_word.v:119$proc$84'.
+Found and cleaned up 17 empty switches in `\obl_word.$obl_word.v:77$proc$8'.
+Removing empty process `obl_word.$obl_word.v:77$proc$8'.
+Cleaned up 49 empty switches.
+
+3.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module indep.
+Optimizing module obl_word.
+<suppressed ~27 debug messages>
+
+3.3. Executing FUTURE pass.
+
+3.4. Executing OPT_EXPR pass (perform const folding).
+Optimizing module indep.
+Optimizing module obl_word.
+
+3.5. Executing CHECK pass (checking for obvious problems).
+Checking module indep...
+Checking module obl_word...
+Found and reported 0 problems.
+
+3.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \indep..
+Finding unused cells or wires in module \obl_word..
+Removed 189 unused cells and 784 unused wires.
+<suppressed ~199 debug messages>
+
+3.7. Executing OPT pass (performing simple optimizations).
+
+3.7.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module indep.
+Optimizing module obl_word.
+
+3.7.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\indep'.
+Computing hashes of 33 cells of `\indep'.
+Finding duplicate cells in `\indep'.
+Finding identical cells in module `\obl_word'.
+Computing hashes of 409 cells of `\obl_word'.
+Finding duplicate cells in `\obl_word'.
+Computing hashes of 357 cells of `\obl_word'.
+Finding duplicate cells in `\obl_word'.
+Computing hashes of 353 cells of `\obl_word'.
+Finding duplicate cells in `\obl_word'.
+<suppressed ~168 debug messages>
+Removed a total of 56 cells.
+
+3.7.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \indep..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \obl_word..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+    dead port 2/2 on $mux $procmux$711.
+    dead port 1/2 on $mux $procmux$709.
+    dead port 1/2 on $mux $procmux$706.
+    dead port 1/2 on $mux $procmux$1104.
+    dead port 2/2 on $mux $procmux$1110.
+    dead port 1/2 on $mux $procmux$1113.
+    dead port 1/2 on $mux $procmux$695.
+    dead port 1/2 on $mux $procmux$692.
+    dead port 1/2 on $mux $procmux$689.
+    dead port 2/2 on $mux $procmux$686.
+    dead port 1/2 on $mux $procmux$680.
+    dead port 1/2 on $mux $procmux$677.
+    dead port 1/2 on $mux $procmux$674.
+    dead port 2/2 on $mux $procmux$671.
+    dead port 1/2 on $mux $procmux$665.
+    dead port 1/2 on $mux $procmux$662.
+    dead port 1/2 on $mux $procmux$659.
+    dead port 2/2 on $mux $procmux$656.
+    dead port 1/2 on $mux $procmux$650.
+    dead port 1/2 on $mux $procmux$647.
+    dead port 1/2 on $mux $procmux$644.
+    dead port 2/2 on $mux $procmux$641.
+    dead port 2/2 on $mux $procmux$1123.
+    dead port 2/2 on $mux $procmux$626.
+    dead port 1/2 on $mux $procmux$1126.
+    dead port 1/2 on $mux $procmux$958.
+    dead port 1/2 on $mux $procmux$955.
+    dead port 1/2 on $mux $procmux$952.
+    dead port 1/2 on $mux $procmux$605.
+    dead port 1/2 on $mux $procmux$599.
+    dead port 2/2 on $mux $procmux$596.
+    dead port 1/2 on $mux $procmux$946.
+    dead port 1/2 on $mux $procmux$943.
+    dead port 1/2 on $mux $procmux$940.
+    dead port 1/2 on $mux $procmux$934.
+    dead port 1/2 on $mux $procmux$570.
+    dead port 1/2 on $mux $procmux$567.
+    dead port 1/2 on $mux $procmux$931.
+    dead port 1/2 on $mux $procmux$928.
+    dead port 1/2 on $mux $procmux$922.
+    dead port 1/2 on $mux $procmux$919.
+    dead port 1/2 on $mux $procmux$916.
+    dead port 1/2 on $mux $procmux$1129.
+    dead port 1/2 on $mux $procmux$537.
+    dead port 1/2 on $mux $procmux$534.
+    dead port 1/2 on $mux $procmux$531.
+    dead port 2/2 on $mux $procmux$1397.
+    dead port 2/2 on $mux $procmux$1399.
+    dead port 2/2 on $mux $procmux$1405.
+    dead port 2/2 on $mux $procmux$1411.
+    dead port 1/2 on $mux $procmux$495.
+    dead port 1/2 on $mux $procmux$492.
+    dead port 1/2 on $mux $procmux$489.
+    dead port 1/2 on $mux $procmux$486.
+    dead port 1/2 on $mux $procmux$480.
+    dead port 1/2 on $mux $procmux$477.
+    dead port 1/2 on $mux $procmux$474.
+    dead port 1/2 on $mux $procmux$471.
+    dead port 2/2 on $mux $procmux$468.
+    dead port 1/2 on $mux $procmux$1261.
+    dead port 1/2 on $mux $procmux$458.
+    dead port 1/2 on $mux $procmux$455.
+    dead port 1/2 on $mux $procmux$452.
+    dead port 1/2 on $mux $procmux$449.
+    dead port 1/2 on $mux $procmux$446.
+    dead port 1/2 on $mux $procmux$440.
+    dead port 1/2 on $mux $procmux$437.
+    dead port 1/2 on $mux $procmux$434.
+    dead port 1/2 on $mux $procmux$431.
+    dead port 1/2 on $mux $procmux$428.
+    dead port 2/2 on $mux $procmux$425.
+    dead port 1/2 on $mux $procmux$1264.
+    dead port 2/2 on $mux $procmux$1270.
+    dead port 1/2 on $mux $procmux$1273.
+    dead port 2/2 on $mux $procmux$1279.
+    dead port 1/2 on $mux $procmux$1282.
+    dead port 2/2 on $mux $procmux$1288.
+    dead port 1/2 on $mux $procmux$1291.
+    dead port 1/2 on $mux $procmux$391.
+    dead port 1/2 on $mux $procmux$385.
+    dead port 2/2 on $mux $procmux$1297.
+    dead port 2/2 on $mux $procmux$277.
+    dead port 1/2 on $mux $procmux$1135.
+    dead port 1/2 on $mux $procmux$1138.
+    dead port 1/2 on $mux $procmux$1144.
+    dead port 1/2 on $mux $procmux$1147.
+    dead port 1/2 on $mux $procmux$1153.
+    dead port 1/2 on $mux $procmux$1156.
+    dead port 1/2 on $mux $procmux$1300.
+    dead port 2/2 on $mux $procmux$1098.
+    dead port 1/2 on $mux $procmux$1101.
+    dead port 1/2 on $mux $procmux$1306.
+    dead port 1/2 on $mux $procmux$720.
+    dead port 1/2 on $mux $procmux$1312.
+    dead port 1/2 on $mux $procmux$1318.
+    dead port 1/2 on $mux $procmux$717.
+    dead port 1/2 on $mux $procmux$1324.
+    dead port 1/2 on $mux $procmux$1116.
+    dead port 1/2 on $mux $procmux$763.
+    dead port 1/2 on $mux $procmux$760.
+    dead port 1/2 on $mux $procmux$757.
+    dead port 2/2 on $mux $procmux$754.
+    dead port 1/2 on $mux $procmux$752.
+    dead port 1/2 on $mux $procmux$714.
+Removed 104 multiplexer ports.
+<suppressed ~236 debug messages>
+
+3.7.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \indep.
+  Optimizing cells in module \obl_word.
+Performed a total of 0 changes.
+
+3.7.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\indep'.
+Computing hashes of 33 cells of `\indep'.
+Finding duplicate cells in `\indep'.
+Finding identical cells in module `\obl_word'.
+Computing hashes of 249 cells of `\obl_word'.
+Finding duplicate cells in `\obl_word'.
+Computing hashes of 246 cells of `\obl_word'.
+Finding duplicate cells in `\obl_word'.
+<suppressed ~9 debug messages>
+Removed a total of 3 cells.
+
+3.7.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \indep..
+Finding unused cells or wires in module \obl_word..
+Removed 0 unused cells and 159 unused wires.
+<suppressed ~1 debug messages>
+
+3.7.7. Executing OPT_EXPR pass (perform const folding).
+Optimizing module indep.
+Optimizing module obl_word.
+
+3.7.8. Rerunning OPT passes. (Maybe there is more to do..)
+
+3.7.9. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \indep..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \obl_word..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~134 debug messages>
+
+3.7.10. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \indep.
+  Optimizing cells in module \obl_word.
+Performed a total of 0 changes.
+
+3.7.11. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\indep'.
+Computing hashes of 33 cells of `\indep'.
+Finding duplicate cells in `\indep'.
+Finding identical cells in module `\obl_word'.
+Computing hashes of 246 cells of `\obl_word'.
+Finding duplicate cells in `\obl_word'.
+Removed a total of 0 cells.
+
+3.7.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \indep..
+Finding unused cells or wires in module \obl_word..
+
+3.7.13. Executing OPT_EXPR pass (perform const folding).
+Optimizing module indep.
+Optimizing module obl_word.
+
+3.7.14. Finished fast OPT passes. (There is nothing left to do.)
+
+3.8. Executing WREDUCE pass (reducing word size of cells).
+Removed top 1 bits (of 3) from port B of cell obl_word.$obl_word.v:81$eq$15 ($eq).
+Removed top 1 bits (of 4) from port B of cell obl_word.$obl_word.v:144$eq$120 ($eq).
+Removed top 1 bits (of 4) from port B of cell obl_word.$obl_word.v:144$eq$122 ($eq).
+Removed top 2 bits (of 3) from port B of cell obl_word.$obl_word.v:155$eq$129 ($eq).
+Removed top 1 bits (of 4) from port B of cell obl_word.$obl_word.v:163$add$134 ($add).
+Removed top 15 bits (of 16) from port A of cell obl_word.$obl_word.v:165$shl$135 ($shl).
+Removed top 1 bits (of 3) from port B of cell obl_word.$obl_word.v:174$eq$140 ($eq).
+Removed top 31 bits (of 32) from port A of cell obl_word.$obl_word.v:181$lt$158 ($lt).
+Removed top 31 bits (of 32) from port B of cell obl_word.$obl_word.v:181$add$159 ($add).
+Removed top 28 bits (of 32) from port Y of cell obl_word.$obl_word.v:181$add$159 ($add).
+Removed top 15 bits (of 16) from port A of cell obl_word.$obl_word.v:181$shl$161 ($shl).
+Removed top 28 bits (of 32) from port B of cell obl_word.$obl_word.v:181$shl$161 ($shl).
+Removed top 31 bits (of 32) from port A of cell obl_word.$obl_word.v:181$lt$163 ($lt).
+Removed top 30 bits (of 32) from port A of cell obl_word.$obl_word.v:181$lt$168 ($lt).
+Removed top 30 bits (of 32) from port B of cell obl_word.$obl_word.v:181$add$169 ($add).
+Removed top 28 bits (of 32) from port Y of cell obl_word.$obl_word.v:181$add$169 ($add).
+Removed top 15 bits (of 16) from port A of cell obl_word.$obl_word.v:181$shl$171 ($shl).
+Removed top 28 bits (of 32) from port B of cell obl_word.$obl_word.v:181$shl$171 ($shl).
+Removed top 30 bits (of 32) from port A of cell obl_word.$obl_word.v:181$lt$173 ($lt).
+Removed top 30 bits (of 32) from port B of cell obl_word.$obl_word.v:181$add$174 ($add).
+Removed top 28 bits (of 32) from port Y of cell obl_word.$obl_word.v:181$add$174 ($add).
+Removed top 15 bits (of 16) from port A of cell obl_word.$obl_word.v:181$shl$176 ($shl).
+Removed top 28 bits (of 32) from port B of cell obl_word.$obl_word.v:181$shl$176 ($shl).
+Removed top 29 bits (of 32) from port A of cell obl_word.$obl_word.v:181$lt$178 ($lt).
+Removed top 29 bits (of 32) from port B of cell obl_word.$obl_word.v:181$add$179 ($add).
+Removed top 28 bits (of 32) from port Y of cell obl_word.$obl_word.v:181$add$179 ($add).
+Removed top 15 bits (of 16) from port A of cell obl_word.$obl_word.v:181$shl$181 ($shl).
+Removed top 28 bits (of 32) from port B of cell obl_word.$obl_word.v:181$shl$181 ($shl).
+Removed top 29 bits (of 32) from port A of cell obl_word.$obl_word.v:181$lt$183 ($lt).
+Removed top 29 bits (of 32) from port B of cell obl_word.$obl_word.v:181$add$184 ($add).
+Removed top 28 bits (of 32) from port Y of cell obl_word.$obl_word.v:181$add$184 ($add).
+Removed top 15 bits (of 16) from port A of cell obl_word.$obl_word.v:181$shl$186 ($shl).
+Removed top 28 bits (of 32) from port B of cell obl_word.$obl_word.v:181$shl$186 ($shl).
+Removed top 29 bits (of 32) from port A of cell obl_word.$obl_word.v:181$lt$188 ($lt).
+Removed top 29 bits (of 32) from port B of cell obl_word.$obl_word.v:181$add$189 ($add).
+Removed top 28 bits (of 32) from port Y of cell obl_word.$obl_word.v:181$add$189 ($add).
+Removed top 15 bits (of 16) from port A of cell obl_word.$obl_word.v:181$shl$191 ($shl).
+Removed top 28 bits (of 32) from port B of cell obl_word.$obl_word.v:181$shl$191 ($shl).
+Removed top 29 bits (of 32) from port A of cell obl_word.$obl_word.v:181$lt$193 ($lt).
+Removed top 29 bits (of 32) from port B of cell obl_word.$obl_word.v:181$add$194 ($add).
+Removed top 28 bits (of 32) from port Y of cell obl_word.$obl_word.v:181$add$194 ($add).
+Removed top 15 bits (of 16) from port A of cell obl_word.$obl_word.v:181$shl$196 ($shl).
+Removed top 28 bits (of 32) from port B of cell obl_word.$obl_word.v:181$shl$196 ($shl).
+Removed top 28 bits (of 32) from port A of cell obl_word.$obl_word.v:181$lt$198 ($lt).
+Removed top 28 bits (of 32) from port B of cell obl_word.$obl_word.v:181$add$199 ($add).
+Removed top 28 bits (of 32) from port Y of cell obl_word.$obl_word.v:181$add$199 ($add).
+Removed top 15 bits (of 16) from port A of cell obl_word.$obl_word.v:181$shl$201 ($shl).
+Removed top 28 bits (of 32) from port B of cell obl_word.$obl_word.v:181$shl$201 ($shl).
+Removed top 28 bits (of 32) from port A of cell obl_word.$obl_word.v:181$lt$203 ($lt).
+Removed top 28 bits (of 32) from port B of cell obl_word.$obl_word.v:181$add$204 ($add).
+Removed top 28 bits (of 32) from port Y of cell obl_word.$obl_word.v:181$add$204 ($add).
+Removed top 15 bits (of 16) from port A of cell obl_word.$obl_word.v:181$shl$206 ($shl).
+Removed top 28 bits (of 32) from port B of cell obl_word.$obl_word.v:181$shl$206 ($shl).
+Removed top 28 bits (of 32) from port A of cell obl_word.$obl_word.v:181$lt$208 ($lt).
+Removed top 28 bits (of 32) from port B of cell obl_word.$obl_word.v:181$add$209 ($add).
+Removed top 28 bits (of 32) from port Y of cell obl_word.$obl_word.v:181$add$209 ($add).
+Removed top 15 bits (of 16) from port A of cell obl_word.$obl_word.v:181$shl$211 ($shl).
+Removed top 28 bits (of 32) from port B of cell obl_word.$obl_word.v:181$shl$211 ($shl).
+Removed top 28 bits (of 32) from port A of cell obl_word.$obl_word.v:181$lt$213 ($lt).
+Removed top 28 bits (of 32) from port B of cell obl_word.$obl_word.v:181$add$214 ($add).
+Removed top 28 bits (of 32) from port Y of cell obl_word.$obl_word.v:181$add$214 ($add).
+Removed top 15 bits (of 16) from port A of cell obl_word.$obl_word.v:181$shl$216 ($shl).
+Removed top 28 bits (of 32) from port B of cell obl_word.$obl_word.v:181$shl$216 ($shl).
+Removed top 28 bits (of 32) from port A of cell obl_word.$obl_word.v:181$lt$218 ($lt).
+Removed top 28 bits (of 32) from port B of cell obl_word.$obl_word.v:181$add$219 ($add).
+Removed top 28 bits (of 32) from port Y of cell obl_word.$obl_word.v:181$add$219 ($add).
+Removed top 15 bits (of 16) from port A of cell obl_word.$obl_word.v:181$shl$221 ($shl).
+Removed top 28 bits (of 32) from port B of cell obl_word.$obl_word.v:181$shl$221 ($shl).
+Removed top 28 bits (of 32) from port A of cell obl_word.$obl_word.v:181$lt$223 ($lt).
+Removed top 28 bits (of 32) from port B of cell obl_word.$obl_word.v:181$add$224 ($add).
+Removed top 28 bits (of 32) from port Y of cell obl_word.$obl_word.v:181$add$224 ($add).
+Removed top 15 bits (of 16) from port A of cell obl_word.$obl_word.v:181$shl$226 ($shl).
+Removed top 28 bits (of 32) from port B of cell obl_word.$obl_word.v:181$shl$226 ($shl).
+Removed top 28 bits (of 32) from port A of cell obl_word.$obl_word.v:181$lt$228 ($lt).
+Removed top 28 bits (of 32) from port B of cell obl_word.$obl_word.v:181$add$229 ($add).
+Removed top 28 bits (of 32) from port Y of cell obl_word.$obl_word.v:181$add$229 ($add).
+Removed top 15 bits (of 16) from port A of cell obl_word.$obl_word.v:181$shl$231 ($shl).
+Removed top 28 bits (of 32) from port B of cell obl_word.$obl_word.v:181$shl$231 ($shl).
+Removed top 28 bits (of 32) from port A of cell obl_word.$obl_word.v:181$lt$233 ($lt).
+Removed top 28 bits (of 32) from port B of cell obl_word.$obl_word.v:181$add$234 ($add).
+Removed top 28 bits (of 32) from port Y of cell obl_word.$obl_word.v:181$add$234 ($add).
+Removed top 15 bits (of 16) from port A of cell obl_word.$obl_word.v:181$shl$236 ($shl).
+Removed top 28 bits (of 32) from port B of cell obl_word.$obl_word.v:181$shl$236 ($shl).
+Removed top 31 bits (of 32) from port B of cell obl_word.$obl_word.v:182$add$238 ($add).
+Removed top 28 bits (of 32) from port Y of cell obl_word.$obl_word.v:182$add$238 ($add).
+Removed top 15 bits (of 16) from port A of cell obl_word.$obl_word.v:182$shl$240 ($shl).
+Removed top 28 bits (of 32) from port B of cell obl_word.$obl_word.v:182$shl$240 ($shl).
+Removed top 1 bits (of 4) from port B of cell obl_word.$procmux$593_CMP0 ($eq).
+Removed top 2 bits (of 4) from port B of cell obl_word.$procmux$594_CMP0 ($eq).
+Removed top 2 bits (of 4) from port B of cell obl_word.$procmux$594_CMP1 ($eq).
+Removed top 3 bits (of 4) from port B of cell obl_word.$procmux$595_CMP1 ($eq).
+Removed top 1 bits (of 3) from port B of cell obl_word.$procmux$624_CMP0 ($eq).
+Removed top 2 bits (of 3) from port B of cell obl_word.$procmux$625_CMP0 ($eq).
+Removed top 1 bits (of 3) from port B of cell obl_word.$procmux$625_CMP1 ($eq).
+Removed top 1 bits (of 3) from port B of cell obl_word.$procmux$728_CMP0 ($eq).
+Removed top 1 bits (of 3) from port B of cell obl_word.$procmux$729_CMP0 ($eq).
+Removed top 2 bits (of 3) from port B of cell obl_word.$procmux$730_CMP0 ($eq).
+Removed top 1 bits (of 2) from port B of cell obl_word.$procmux$1122_CMP0 ($eq).
+Removed top 28 bits (of 32) from wire obl_word.$obl_word.v:181$add$184_Y.
+Removed top 28 bits (of 32) from wire obl_word.$obl_word.v:181$add$164_Y.
+Removed top 28 bits (of 32) from wire obl_word.$obl_word.v:181$add$189_Y.
+Removed top 28 bits (of 32) from wire obl_word.$obl_word.v:181$add$194_Y.
+Removed top 28 bits (of 32) from wire obl_word.$obl_word.v:181$add$199_Y.
+Removed top 28 bits (of 32) from wire obl_word.$obl_word.v:181$add$204_Y.
+Removed top 28 bits (of 32) from wire obl_word.$obl_word.v:181$add$209_Y.
+Removed top 28 bits (of 32) from wire obl_word.$obl_word.v:181$add$214_Y.
+Removed top 28 bits (of 32) from wire obl_word.$obl_word.v:181$add$169_Y.
+Removed top 28 bits (of 32) from wire obl_word.$obl_word.v:181$add$219_Y.
+Removed top 28 bits (of 32) from wire obl_word.$obl_word.v:181$add$159_Y.
+Removed top 28 bits (of 32) from wire obl_word.$obl_word.v:181$add$224_Y.
+Removed top 28 bits (of 32) from wire obl_word.$obl_word.v:181$add$229_Y.
+Removed top 28 bits (of 32) from wire obl_word.$obl_word.v:181$add$234_Y.
+Removed top 28 bits (of 32) from wire obl_word.$obl_word.v:181$add$174_Y.
+Removed top 28 bits (of 32) from wire obl_word.$obl_word.v:181$add$179_Y.
+
+3.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \indep..
+Finding unused cells or wires in module \obl_word..
+Removed 0 unused cells and 16 unused wires.
+<suppressed ~1 debug messages>
+
+3.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+3.11. Executing OPT pass (performing simple optimizations).
+
+3.11.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module indep.
+Optimizing module obl_word.
+
+3.11.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\indep'.
+Computing hashes of 33 cells of `\indep'.
+Finding duplicate cells in `\indep'.
+Finding identical cells in module `\obl_word'.
+Computing hashes of 246 cells of `\obl_word'.
+Finding duplicate cells in `\obl_word'.
+Removed a total of 0 cells.
+
+3.11.3. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \indep..
+Finding unused cells or wires in module \obl_word..
+
+3.11.4. Finished fast OPT passes.
+
+3.12. Executing SORT pass.
+
+3.13. Printing statistics.
+
+=== indep ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       58 wires
+      157 wire bits
+       32 public wires
+      131 public wire bits
+       16 ports
+       55 port bits
+       31 cells
+       13   $eq
+       10   $logic_and
+        4   $logic_not
+        4   $logic_or
+        2 submodules
+        2   obl_word
+
+=== obl_word ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      267 wires
+     1853 wire bits
+       35 public wires
+      116 public wire bits
+       17 ports
+       71 port bits
+      246 cells
+       18   $add
+       29   $eq
+       20   $logic_and
+       11   $logic_not
+       12   $logic_or
+       16   $lt
+       92   $mux
+        1   $ne
+       20   $or
+        6   $pmux
+        4   $reduce_or
+       17   $shl
+
+=== design hierarchy ===
+
+        +----------Count including submodules.
+        | 
+      523 indep
+      246 obl_word
+
+        +----------Count including submodules.
+        | 
+      592 wires
+     3863 wire bits
+      102 public wires
+      363 public wire bits
+       50 ports
+      197 port bits
+        - memories
+        - memory bits
+        - processes
+      523 cells
+       36   $add
+       71   $eq
+       50   $logic_and
+       26   $logic_not
+       28   $logic_or
+       32   $lt
+      184   $mux
+        2   $ne
+       40   $or
+       12   $pmux
+        8   $reduce_or
+       34   $shl
+        2 submodules
+        2   obl_word
+
+3.14. Executing CHECK pass (checking for obvious problems).
+Checking module indep...
+Checking module obl_word...
+Found and reported 0 problems.
+
+4. Executing FLATTEN pass (flatten design).
+Deleting now unused module obl_word.
+<suppressed ~2 debug messages>
+
+5. Executing SAT pass (solving SAT problems in the circuit).
+Using SAT solver `minisat`.
+
+Setting up SAT problem:
+Final constraint equation: { } = { }
+Imported 525 cells to SAT database.
+Import proof-constraint: \ok = 1'1
+Final proof equation: \ok = 1'1
+Import show expression: \cia
+Import show expression: \cib
+Import show expression: \coa
+Import show expression: \cob
+Import show expression: \da
+Import show expression: \db
+Import show expression: \iba
+Import show expression: \ibb
+Import show expression: \oba
+Import show expression: \obb
+Import show expression: \oca
+Import show expression: \ocb
+Import show expression: \ta
+Import show expression: \tb
+Import show expression: \w
+
+Solving problem with 17898 variables and 48189 clauses..
+SAT proof finished - no model found: SUCCESS!
+
+                  /$$$$$$      /$$$$$$$$     /$$$$$$$    
+                 /$$__  $$    | $$_____/    | $$__  $$   
+                | $$  \ $$    | $$          | $$  \ $$   
+                | $$  | $$    | $$$$$       | $$  | $$   
+                | $$  | $$    | $$__/       | $$  | $$   
+                | $$/$$ $$    | $$          | $$  | $$   
+                |  $$$$$$/ /$$| $$$$$$$$ /$$| $$$$$$$//$$
+                 \____ $$$|__/|________/|__/|_______/|__/
+                       \__/                              
+
+End of script. Logfile hash: 6ccf1fe294, time: 0.17s, user: 0.17s, system: 0.01s, MEM: 36.18 MB peak
+Yosys 0.71+234 (git sha1 0cf34cb68, Release, Clang /usr/bin/clang++ 21.1.8)
+Time spent: 76% 1x sat (0 sec), 4% 3x read_verilog (0 sec), ...

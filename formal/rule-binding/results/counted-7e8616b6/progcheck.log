@@ -1,0 +1,25 @@
+{
+ "seed": 20261217,
+ "results": {
+  "shipped": {
+   "programs": 649,
+   "accepted": 238,
+   "mac": 27,
+   "sound_checked": 238,
+   "exact_checked": 552,
+   "with_wait_and_pin_write": 5,
+   "files": 72
+  },
+  "random": {
+   "programs": 200000,
+   "accepted": 133905,
+   "mac": 22099,
+   "sound_checked": 120888,
+   "exact_checked": 145181,
+   "with_wait_and_pin_write": 9480
+  }
+ },
+ "failures": 0,
+ "seconds": 1278.3,
+ "verdict": "PASS"
+}

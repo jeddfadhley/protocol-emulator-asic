@@ -1,0 +1,3 @@
+======== ABC command line "read_aiger build/abc_top.aig; print_stats; strash; dsat"
+[1;37mbuild/abc_top                 :[0m i/o =  100/    1  lat =    0  and =   3336  lev = 91
+UNSATISFIABLE  Time =     0.03 sec
