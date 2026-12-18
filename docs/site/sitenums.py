@@ -709,7 +709,7 @@ N["rtl-protocols"], N["rtl-protocols-tx"], N["rtl-protocols-rx"], N["rtl-protoco
     _pc, r"\| real-world protocols \| \*\*(\d+)\*\* \| (\d+) \| (\d+) \| (\d+) \|")
 N["invented-protocols"], N["invented-protocols-strict"] = _grab(_pc, r"\| invented protocols [^|]*\| \*\*(\d+)\*\* \((\d+) without host help\)")
 N["rtl-protocols-blind-only"], = _grab(_pc, r"(\d+) only from blind hand-ins")
-# Write-up rewrite, 18 Dec: the "At a glance" cards, the post-freeze programs, B4 and the area paragraph. Each is read from
+# Write-up rewrite, 18 Dec: the "At a glance" cards, the post-freeze programs, B3, B4 and the area paragraph. Each is read from
 # the file its SOURCES entry names.
 _pins = _grab("docs/fpga.md", r"\| Chronium's pins \| (\d+) pins \| (\d+) bidirectional, (\d+) outputs, (\d+) inputs")
 N["pins-total"] = _pins[0]
@@ -721,6 +721,8 @@ N["spi-board-clock-max"] = max(re.findall(r"^\| Controller \| `spi_slave` \| [^|
 N["eth-rate"], = _grab("docs/figures/data/nine-protocols.md", r"^\| Ethernet \|[^|]*\|[^|]*\| (\d+ Mbit/s) \|", re.M)
 for _p in ("onewire", "nec_ir", "ps2_host", "swd", "can_tx"):   # instruction counts; selfcheck matches them to the assembler
     N[f"size-{_p}"], = _grab("docs/new-protocols.md", rf"^\| \[`{_p}`\]\(\.\./sw/programs/{_p}\.pasm\) \| (\d+) \|", re.M)
+_b3 = "formal/oblivious-chip-loop/RESULTS-2026-12-18.md"
+N["b3-controls"], = _grab(_b3, r"controls each give a counterexample from reset \|[^\n|]*\| PASS, (\d+ of \d+) \|")
 _b4 = "formal/rule-binding/RESULTS-2026-12-18.md"
 N["b4-words"], = _grab(_b4, r"PASS, ([\d,]+) of \1 words, 0 mismatches")
 N["b4-controls"], = _grab(_b4, r"\| (\d+ of \d+) caught, none in ERROR")
@@ -907,6 +909,7 @@ WRITEUP_NUM_CONTEXT = {
     "size-ps2_host": r"instructions",
     "size-swd": r"instructions",
     "size-can_tx": r"instructions",
+    "b3-controls": r"\bcontrols\b",
 }
 WRITEUP_NUM_ALLOW = [
     r"\b\d{1,2}(?:–\d{1,2})? (?:December|Dec)\b", r"\b(?:December|Dec) 20\d\d\b",   # dates
@@ -1163,6 +1166,7 @@ SOURCES = {
     "size-ps2_host": (["docs/new-protocols.md", "sw/programs/ps2_host.pasm"], "assembled instruction words of ps2_host, written after the first freeze"),
     "size-swd": (["docs/new-protocols.md", "sw/programs/swd.pasm"], "assembled instruction words of swd, written after the first freeze"),
     "size-can_tx": (["docs/new-protocols.md", "sw/programs/can_tx.pasm"], "assembled instruction words of can_tx, written after the first freeze"),
+    "b3-controls": (["formal/oblivious-chip-loop/RESULTS-2026-12-18.md"], "B3 controls caught in the counted run, each with a counterexample from reset"),
     "b4-words": (["formal/rule-binding/RESULTS-2026-12-18.md"], "instruction words on which the timing tool's verdict was compared with the proved rule, 0 mismatches"),
     "b4-controls": (["formal/rule-binding/RESULTS-2026-12-18.md"], "B4 negative controls caught in the counted run, none in ERROR"),
     "area-macros-share": (["docs/verification.md", "run 48342849016"], "the 4 SRAM macros' area as a share of the core area, lock layout"),

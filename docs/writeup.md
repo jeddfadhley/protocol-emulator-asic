@@ -136,6 +136,10 @@ The assembler traces paths through a program. An [independent check](timing-soun
 A [further check binds the timing tool to the whole-chip proof](../formal/rule-binding/RESULTS-2026-12-18.md). **For all 65,536 instruction words, the tool’s verdict matches the proved rule.** <!-- src: formal/rule-binding/RESULTS-2026-12-18.md -->
 The counted run caught **55 of 55 controls**, each a deliberate fault. <!-- src: formal/rule-binding/RESULTS-2026-12-18.md -->
 
+The [whole-chip proof now includes](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md) the line decoders and the pad loop, where Chronium reads back its own outputs.
+Data still cannot move a pad or flag change to another clock or half clock.
+The counted run caught **53 of 53 controls**. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+
 The solver also [proved the result separately](ni-all2-results.md) for every qualifying shipped program, including UART transmit and the SPI controller. When it got stuck, the agents supplied extra facts about the engine. The solver had to prove those facts too.
 
 Consider the flagged [replay program](new-protocols.md#record-and-replay-protocols-nobody-wrote). The recording tells it how long to wait between edges. Change the recording and the edges should move.
@@ -201,7 +205,8 @@ At that clock, every test in the [run with gate and wire delays](gl-slow66.md) p
 ## Limits
 
 - **No silicon.** I tested the design in simulation and on an FPGA with its own memories. I haven’t run the loader on the Tiny Tapeout demo board.
-- **Timing proof.** The [whole-chip proof](../formal/oblivious-chip/RESULTS-2026-12-16.md) covers digital pin timing. It excludes pins that read back the chip’s own outputs. It assumes the host doesn’t adapt its commands to the data. Each per-program proof fixes the pin map and uses clock divider 0. <!-- src: docs/certify-results.md, docs/judges.md -->
+- **Timing proof.** The [whole-chip proof](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md) covers digital pin timing for programs that pass the instruction rule. That includes all 17 qualifying shipped programs. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+  The proof covers board wires only when they connect an output directly to its matching input. It assumes the host doesn’t adapt its commands to the data. Each per-program proof fixes the pin map and uses clock divider 0. <!-- src: docs/certify-results.md, docs/judges.md -->
 - **Tool limits.** I [tested the tool’s program-level code](../formal/rule-binding/RESULTS-2026-12-18.md). It remains unproved. The assembler can [accept programs outside the stricter instruction rule](verification.md#1-verification-matrix). Across the repository, separate single-engine proofs [succeeded for 67 of 77 accepted programs](certify-results.md). <!-- src: docs/certify-results.md -->
   The rest remain unresolved. The solver found no counterexample.
 - **Blind tests.** Claude Opus agents set tasks, wrote transmitters and judged their own work. GPT joined only in [later tests](verification.md#later-rounds). Judging [started late](../stranger/ROUND5-DEVIATIONS.md) with the inputs already public. Three passes needed reruns after a test rig fault. <!-- src: stranger/ROUND5-RESULTS.md -->
