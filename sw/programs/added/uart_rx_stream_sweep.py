@@ -2,7 +2,7 @@
 
     cd sw && python3 programs/added/uart_rx_stream_sweep.py PROG CLKDIV MODE LO HI [N]
 
-PROG uart_rx | uart_rx_stream; MODE single (frames 4 idle bits apart) or
+PROG uart_rx | uart_rx_stream | uart_rx_glitch; MODE single (frames 4 idle bits apart) or
 stream (no idle; GAP=<bits> env, may be fractional, sets an idle gap). The sender's bit time is (8*(CLKDIV+1)) / (1 + e) clocks,
 e = LO..HI percent in 0.1 % steps (positive = sender fast). Each rate runs
 PHASES (default 8) times with a random sub-bit phase of the first edge and
@@ -52,7 +52,8 @@ async def one(prog, div, e, mode, nbytes, seed):
     rnd.shuffle(data)
     cpb = 8 * (div + 1)
     b = ModelBench()
-    p = assemble_file(os.path.join(HERE if prog.endswith("stream") else os.path.join(HERE, ".."), prog + ".pasm"))
+    added = os.path.join(HERE, prog + ".pasm")   # uart_rx_stream, uart_rx_glitch
+    p = assemble_file(added if os.path.exists(added) else os.path.join(HERE, "..", prog + ".pasm"))
     cfg = EngineConfig(clkdiv=div, in_base=RX_PIN, jmp_pin=RX_PIN, in_right=True,
                        timeout=15 if prog.endswith("stream") else 0xFFFF)
     gap = 4 if mode == "single" else float(os.environ.get("GAP", 0))
