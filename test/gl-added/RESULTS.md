@@ -1,8 +1,8 @@
 # Results: the five added programs on the signed-off gate-level netlist
 
-Pre-registration: `PREREG.md` (commit 449d3c0d on branch `gl-added-programs`),
-committed before the counted runs; verdict script `check.py` (commit
-bd3d2bd9), also committed before them. All runs 2026-12-18, workflow
+Pre-registration: `PREREG.md` (commit 449d3c0d on branch `gl-added-programs`; 4f4bfdf5 after the rebase onto main),
+committed before the counted runs; verdict script `check.py` (commit bd3d2bd9; b5935b53 after the rebase
+onto main), also committed before them. All runs 2026-12-18, workflow
 `gl-programs.yaml` unchanged, GitHub-hosted. No RTL, harness or firmware
 change. No deviation from the pre-registration.
 
