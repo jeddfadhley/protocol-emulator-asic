@@ -1,0 +1,7 @@
+# Stranger hand-ins whose published verdict is FAIL. The sigrok workflow
+# (.github/workflows/sigrok.yaml) passes this file to
+#     python -m pemu.sigrok_cli compare --expected-fail ../stranger/sigrok-expected-fail.txt
+# Each name listed must be FAIL with both judges (stand-in and sigrok-cli); a
+# PASS fails the job, as does a FAIL of any hand-in not listed. One name per
+# line, then where the failure is published.
+aud-xv   stranger/XVENDOR-RESULTS.md, "Analysis of the aud failure" (10 of 12 messages)

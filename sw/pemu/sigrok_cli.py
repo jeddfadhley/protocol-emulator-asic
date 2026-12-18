@@ -331,7 +331,22 @@ def stacked_line(entries, same_by_name):
             (f"; failing: {', '.join(bad)}" if bad else ""))
 
 
-def compare(manifest_path, cli="sigrok-cli", strict=True, summary=None):
+def read_expected_fail(path):
+    """Names of stranger hand-ins whose published verdict is FAIL, one per
+    line (first word; '#' starts a comment). compare() then requires FAIL
+    from both judges for each of them, and PASS for every other one."""
+    names = set()
+    if path:
+        with open(path) as f:
+            for line in f:
+                w = line.split("#", 1)[0].split()
+                if w:
+                    names.add(w[0])
+    return names
+
+
+def compare(manifest_path, cli="sigrok-cli", strict=True, summary=None, expected_fail=()):
+    expected_fail = set(expected_fail)
     with open(manifest_path) as f:
         man = json.load(f)
     base = os.path.dirname(os.path.abspath(manifest_path))
@@ -386,13 +401,20 @@ def compare(manifest_path, cli="sigrok-cli", strict=True, summary=None):
         lines.append(stacked_line(man["entries"], same_by_name))
     if stranger:
         lines.append("Stranger verdicts (PASS needs both judges): " +
-                     ", ".join(f"{s}: {'PASS' if ok else 'FAIL'}" for s, ok in stranger))
+                     ", ".join(f"{s}: {'PASS' if ok else 'FAIL'}" +
+                               (" (published FAIL)" if s in expected_fail else "")
+                               for s, ok in stranger))
+    # a published FAIL must stay FAIL with both judges; every other hand-in must PASS
+    wrong = [s for s, ok in stranger if ok == (s in expected_fail)]
+    if wrong:
+        lines.append("Stranger verdicts not as published: " + ", ".join(
+            f"{s} ({'PASS, published FAIL' if s in expected_fail else 'FAIL'})" for s in wrong))
     text = "\n".join(lines)
     print(text)
     if summary:
         with open(summary, "a") as f:
             f.write(text + "\n")
-    bad = failures or any(not ok for _, ok in stranger)
+    bad = failures or wrong
     return 1 if (bad and strict) else 0
 
 
@@ -409,6 +431,9 @@ def main(argv=None):
     c.add_argument("manifest")
     c.add_argument("--cli", default="sigrok-cli")
     c.add_argument("--no-fail", action="store_true", help="report only; exit 0")
+    c.add_argument("--expected-fail", default=None,
+                   help="file of stranger hand-ins whose published verdict is FAIL "
+                        "(e.g. stranger/sigrok-expected-fail.txt): each must FAIL, not PASS")
     c.add_argument("--summary", default=os.environ.get("GITHUB_STEP_SUMMARY"))
     a = ap.parse_args(argv)
     if a.cmd == "export-independent":
@@ -416,7 +441,7 @@ def main(argv=None):
         bad = [x["check"] for x in m["entries"] if x["check_status"] != "PASS"]
         print(f"{len(m['entries'])} decoder runs written to {a.outdir}")
         return 1 if bad else 0
-    return compare(a.manifest, a.cli, not a.no_fail, a.summary)
+    return compare(a.manifest, a.cli, not a.no_fail, a.summary, read_expected_fail(a.expected_fail))
 
 
 if __name__ == "__main__":
