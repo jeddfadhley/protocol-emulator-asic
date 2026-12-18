@@ -76,9 +76,11 @@ The original CAN program could start sending while another device was still talk
 
 The host computer loads programs over SPI, a serial link, then starts the engines. The engines [borrow their basic instructions from PIO](isa.md#overview). They can read a pin, send a bit or jump to another instruction.
 
+I kept the host off the chip. A CPU on the chip would add delays at the pins as it handled interrupts or waited for a shared bus. I wanted the program alone to decide when a pin can change.
+
 ![The host loads each engine’s program over SPI. Each engine has a checksum unit and a line decoder. All share the pins, packet memory and a multiply unit.](figures/v5-block-diagram.svg)
 
-*Each engine fetches instructions from its own memory. With DMA, an engine can send an entire message without waiting for the host between bytes.*
+*With DMA, an engine can send an entire message without waiting for the host between bytes.*
 
 <a id="two-protocols-at-once"></a>
 
@@ -115,7 +117,19 @@ Each pass through the loop lasts as long as the start bit. The jump tests the co
 
 The stop bit includes the counter reset and the next `pull`. If the next byte arrives late, `pull` waits with the wire high. Try changing the byte in the [UART playground](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html). Which edges disappear?
 
+### Debugging a program
+
+The host sends [`STEP`](isa.md#21-ticks-and-timing) to advance a stopped engine exactly one tick. You can then read `X` and see which instruction comes next. <!-- src: docs/isa.md, sw/pemu/scenarios.py -->
+
+In your browser, the [X-ray explorer](https://jeddfadhley.github.io/protocol-emulator-asic/xray-explorer/index.html) maps which glitches make the UART receiver misread a byte. You can see when it samples each bit. <!-- src: docs/xray-explorer/index.html -->
+
+With [four instructions](../sw/programs/edge_stamp.pasm), a spare engine becomes a logic analyser, recording the tick of each edge. The host [exports the recording for PulseView](verification-details.md#opening-a-run-in-pulseview-swpemuexport_pulseviewpy), sigrok’s viewer. <!-- src: sw/programs/edge_stamp.pasm, docs/verification-details.md -->
+
 ## Does it keep time?
+
+Other designs could drive pins with configurable shifters and timers or a small FPGA fabric. A timed event table could schedule pin writes, while a small CPU could delay them by branching on data.
+
+With a small instruction set, Chronium fits the space on Tiny Tapeout and [runs protocols written after the hardware froze](new-protocols.md#five-protocols-after-the-first-freeze). You can count ticks in the code, and the assembler checks the timing rule.
 
 Imagine two copies of Chronium running the same program with different messages. <!-- src: formal/oblivious-chip/RESULTS-2026-12-16.md -->
 Keep the host commands and external signals the same. Can the message change *when* a program writes a pin?
@@ -140,9 +154,7 @@ The [whole-chip proof now includes](../formal/oblivious-chip-loop/RESULTS-2026-1
 Data still cannot move a pad or flag change to another clock or half clock.
 The counted run caught **53 of 53 controls**. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
-The solver also [proved the result separately](ni-all2-results.md) for every qualifying shipped program, including UART transmit and the SPI controller. When it got stuck, the agents supplied extra facts about the engine. The solver had to prove those facts too.
-
-Consider the flagged [replay program](new-protocols.md#record-and-replay-protocols-nobody-wrote). The recording tells it how long to wait between edges. Change the recording and the edges should move.
+The solver also [proved the result separately](ni-all2-results.md) for every qualifying shipped program, including UART transmit and the SPI controller.
 
 <a id="named-protocols"></a>
 <a id="the-nine-protocols-in-the-brief"></a>
@@ -186,7 +198,7 @@ The project’s decoder and sigrok [agreed on every result](../stranger/ROUND6B-
 
 The engines share the 8 × 4 tiles with the memories, host interface and multiply unit. <!-- src: info.yaml, docs/isa.md -->
 The four large blocks are static memories, or SRAMs. <!-- src: docs/verification.md -->
-Each engine has a program memory and all share the packet memory. Together the SRAMs [occupy 17.8% of the core](verification.md#records-behind-the-write-up). <!-- src: docs/verification.md, docs/site/sitenums.py -->
+Together the SRAMs [occupy 17.8% of the core](verification.md#records-behind-the-write-up). <!-- src: docs/verification.md, docs/site/sitenums.py -->
 
 With the SRAMs included, [utilisation reached 61.4%](v5-layout-notes.md#lock-layout-sign-off). <!-- src: docs/v5-layout-notes.md -->
 The layout tools inserted 13,079 timing repair buffers to adjust signal delays. <!-- src: docs/v5-layout-notes.md -->
