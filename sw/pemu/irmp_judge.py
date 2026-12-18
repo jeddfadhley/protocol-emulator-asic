@@ -201,11 +201,18 @@ def fmt(f):
 
 def judge(outdir, cli=None, summary=None):
     mans = {}
-    for kind in ("independent", "stranger"):
-        p = os.path.join(outdir, kind, "manifest.json")
-        if os.path.exists(p):
-            with open(p) as f:
-                mans[kind] = {e["name"]: e for e in json.load(f)["entries"]}
+    # stranger/ (one export job) or stranger-p0/ ... stranger-p9/ (the export
+    # split over jobs, sigrok.yaml): each entry keeps the directory of its trace
+    import glob
+    for kind, pattern in (("independent", "independent"), ("stranger", "stranger"),
+                          ("stranger", "stranger-p[0-9]*")):
+        for d in sorted(glob.glob(os.path.join(outdir, pattern))):
+            p = os.path.join(d, "manifest.json")
+            if os.path.exists(p):
+                with open(p) as f:
+                    for e in json.load(f)["entries"]:
+                        e["_dir"] = d
+                        mans.setdefault(kind, {})[e["name"]] = e
     lines = [f"## ir_irmp (IRMP library) on the IR traces, {'sigrok-cli' if cli else 'stand-in'}", "",
              "| trace | file | rate / 20 kHz | frames sent | frames IRMP decoded | verdict |",
              "|---|---|---|---|---|---|"]
@@ -225,7 +232,7 @@ def judge(outdir, cli=None, summary=None):
             continue
         want = expect()
         try:
-            rows = decode(os.path.join(outdir, kind, e["file"]), layer["channels"]["ir"],
+            rows = decode(os.path.join(e["_dir"], e["file"]), layer["channels"]["ir"],
                           layer["options"].get("polarity", "active-low"), cli)
             got = parse(rows)
             ok = got == want
