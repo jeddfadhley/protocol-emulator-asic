@@ -1,0 +1,19 @@
+hidden test: stranger/r5/sle44xx/hidden.py
+decoder sle44xx, channels {'rst': 8, 'clk': 9, 'io': 0}, wires judged [0, 8, 9]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 16 texts match, limits met
+selftest-1 flip: rejected: uio0 inverted on clocks 1951501-1952999 (around the uo1 edges at 1952000 and 1952500): limits: I/O changes 0.02 us after CLK fall at 39030.0 us (hold >= 1 us); I/O changes on the same clock as CLK at 39060.0 us
+selftest-1 shift: rejected: uio0 edge at clock 1541600 moved 901 clocks later (past the next two uo1 edges): limits: I/O changes 0.02 us after CLK fall at 30850.0 us (hold >= 1 us)
+selftest-1 cut: rejected: uo1 held at 0 from clock 1952500 to the end (3881 edges removed or merged): texts differ at #5: got [], want ['read main memory, addr ff', 'update security memory, addr 01, data 00'] (5 vs 16 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 13 texts match, limits met
+selftest-2 flip: rejected: uio0 inverted on clocks 1846001-1847499 (around the uo1 edges at 1846500 and 1847000): limits: I/O edge 0.02 us after CLK rise at 36920.0 us (start/stop needs >= 1 us); I/O changes on the same clock as CLK at 36950.0 us
+selftest-2 shift: rejected: uio0 edge at clock 2194600 moved 901 clocks later (past the next two uo1 edges): limits: I/O changes 0.02 us after CLK fall at 43910.0 us (hold >= 1 us)
+selftest-2 cut: rejected: uo1 held at 0 from clock 1846500 to the end (3645 edges removed or merged): texts differ at #11: got [], want ['update main memory, addr 00, data a8', 'read protection memory, addr f6'] (11 vs 13 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 11 texts match, limits met
+selftest-3 flip: rejected: uio0 inverted on clocks 1840001-1841499 (around the uo1 edges at 1840500 and 1841000): limits: I/O edge 0.02 us after CLK rise at 36800.0 us (start/stop needs >= 1 us); I/O changes on the same clock as CLK at 36830.0 us
+selftest-3 shift: rejected: uio0 edge at clock 2496600 moved 901 clocks later (past the next two uo1 edges): limits: I/O changes 0.02 us after CLK fall at 49950.0 us (hold >= 1 us)
+selftest-3 cut: ACCEPTED: uo1 held at 0 from clock 1840500 to the end (3633 edges removed or merged): 11 texts match, limits met
+selftest-3: 2 of 3 made breaks rejected: gate holds
+CONTROL OK

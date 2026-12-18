@@ -1,0 +1,19 @@
+hidden test: stranger/r5/tdm_audio/hidden.py
+decoder tdm_audio, channels {'clock': 8, 'frame': 9, 'data': 10}, wires judged [8, 9, 10]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 315 texts match, limits met
+selftest-1 flip: rejected: uo2 inverted on clocks 18098-18102 (around the uo0 edges at 18099 and 18101): texts differ at #154: got ['Channel 9: 88de', 'Channel 10: c2d7'], want ['Channel 9: 08de', 'Channel 10: c2d7'] (315 vs 315 texts)
+selftest-1 shift: rejected: uo2 edge at clock 20589 moved 5 clocks later (past the next two uo0 edges): texts differ at #178: got ['Channel 15: 0980', 'Channel 16: fffe'], want ['Channel 15: 0981', 'Channel 16: fffe'] (315 vs 315 texts)
+selftest-1 cut: rejected: uo0 held at 0 from clock 18099 to the end (8968 edges removed or merged): texts differ at #154: got [], want ['Channel 9: 08de', 'Channel 10: c2d7'] (154 vs 315 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 396 texts match, limits met
+selftest-2 flip: rejected: uo2 inverted on clocks 22741-22745 (around the uo0 edges at 22742 and 22744): texts differ at #197: got ['Channel 16: 6a49', 'Channel 8: 0001'], want ['Channel 16: 6a48', 'Channel 8: 0001'] (396 vs 396 texts)
+selftest-2 shift: rejected: uo2 edge at clock 23574 moved 5 clocks later (past the next two uo0 edges): texts differ at #203: got ['Channel 13: aaab', 'Channel 14: 5555'], want ['Channel 13: aaaa', 'Channel 14: 5555'] (396 vs 396 texts)
+selftest-2 cut: rejected: uo0 held at 0 from clock 22744 to the end (11272 edges removed or merged): texts differ at #197: got [], want ['Channel 16: 6a48', 'Channel 8: 0001'] (197 vs 396 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 450 texts match, limits met
+selftest-3 flip: rejected: uo2 inverted on clocks 25733-25774 (around the uo0 edges at 25734 and 25736): texts differ at #224: got ['Channel 16: aaab', 'Channel 8: 27a2'], want ['Channel 16: aaaa', 'Channel 8: 27a2'] (450 vs 450 texts)
+selftest-3 shift: rejected: uo2 edge at clock 25604 moved 5 clocks later (past the next two uo0 edges): texts differ at #222: got ['Channel 14: aaab', 'Channel 15: 5555'], want ['Channel 14: aaaa', 'Channel 15: 5555'] (450 vs 450 texts)
+selftest-3 cut: rejected: uo0 held at 0 from clock 25779 to the end (12808 edges removed or merged): texts differ at #225: got [], want ['Channel 8: 27a2', 'Channel 9: c189'] (225 vs 450 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

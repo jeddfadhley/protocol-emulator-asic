@@ -1,0 +1,19 @@
+hidden test: stranger/r5/ac97/hidden.py
+decoder ac97, channels {'clk': 0, 'sync': 8, 'out': 9}, wires judged [0, 8, 9]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 169 texts match, limits met
+selftest-1 flip: rejected: uo1 inverted on clocks 7924-7928 (around the uio0 edges at 7925 and 7927): texts differ at #95: got ['08001', 'aaaaa'], want ['00001', 'aaaaa'] (169 vs 169 texts)
+selftest-1 shift: rejected: uo1 edge at clock 7647 moved 4 clocks later (past the next two uio0 edges): texts differ at #91: got ['ee58', '02000'], want ['ee50', '02000'] (169 vs 169 texts)
+selftest-1 cut: rejected: uio0 held at 1 from clock 7927 to the end (3895 edges removed or merged): texts differ at #95: got [], want ['00001', 'aaaaa'] (95 vs 169 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 182 texts match, limits met
+selftest-2 flip: rejected: uo1 inverted on clocks 8445-8449 (around the uio0 edges at 8446 and 8448): texts differ at #101: got ['00080', '00000'], want ['00000', '00000'] (182 vs 182 texts)
+selftest-2 shift: rejected: uo1 edge at clock 6964 moved 4 clocks later (past the next two uio0 edges): texts differ at #83: got ['5a438', '00000'], want ['52438', '00000'] (182 vs 182 texts)
+selftest-2 cut: rejected: uio0 held at 1 from clock 8448 to the end (4151 edges removed or merged): texts differ at #101: got [], want ['00000', '00000'] (101 vs 182 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 156 texts match, limits met
+selftest-3 flip: rejected: uo1 inverted on clocks 7403-7407 (around the uio0 edges at 7404 and 7406): texts differ at #88: got ['00080', '3aa22'], want ['00000', '3aa22'] (156 vs 156 texts)
+selftest-3 shift: rejected: uo1 edge at clock 6634 moved 4 clocks later (past the next two uio0 edges): texts differ at #79: got ['f0000', '00000'], want ['e0000', '00000'] (156 vs 156 texts)
+selftest-3 cut: rejected: uio0 held at 1 from clock 7406 to the end (3639 edges removed or merged): texts differ at #88: got [], want ['00000', '3aa22'] (88 vs 156 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

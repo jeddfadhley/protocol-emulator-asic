@@ -1,0 +1,19 @@
+hidden test: stranger/r5/qi/hidden.py
+decoder qi, channels {'qi': 8}, wires judged [8]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 11 texts match, limits met
+selftest-1 flip: rejected: uo0 inverted for T = 12500 clocks at clock 14518750 (inside a 100000-clock run): limits: packet at clock 14518750: lone half-bit at clock 14518750; packet 4 (clock 14518750): only 43750 clocks without transitions before it (need >= 50000); packet 4 (clock 14518750): preamble of 0 ONE bits (need 11..25)
+selftest-1 shift: rejected: uo0 edge at clock 13337500 moved 7500 clocks later (0.6 T, T = 12500 clocks): 1 warning/error annotations (byte-error)
+selftest-1 cut: rejected: uo0 held at 0 from clock 13337500 to the end (815 edges removed or merged): texts differ at #3: got [], want ['Unknown', 'Proprietary'] (3 vs 11 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 11 texts match, limits met
+selftest-2 flip: rejected: uo0 inverted for T = 12500 clocks at clock 16168750 (inside a 100000-clock run): limits: packet at clock 16168750: lone half-bit at clock 16168750; packet 4 (clock 16168750): only 43750 clocks without transitions before it (need >= 50000); packet 4 (clock 16168750): preamble of 0 ONE bits (need 11..25)
+selftest-2 shift: rejected: uo0 edge at clock 14200000 moved 7500 clocks later (0.6 T, T = 12500 clocks): texts differ at #3: got ['End Power Transfer: Battery Failure', 'Charge Status: 0'], want ['Proprietary', 'End Power Transfer: Battery Failure'] (10 vs 11 texts)
+selftest-2 cut: rejected: uo0 held at 1 from clock 14200000 to the end (874 edges removed or merged): texts differ at #3: got [], want ['Proprietary', 'End Power Transfer: Battery Failure'] (3 vs 11 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 11 texts match, limits met
+selftest-3 flip: rejected: uo0 inverted for T = 12500 clocks at clock 15443750 (inside a 100000-clock run): limits: packet at clock 15443750: lone half-bit at clock 15443750; packet 6 (clock 15443750): only 43750 clocks without transitions before it (need >= 50000); packet 6 (clock 15443750): preamble of 0 ONE bits (need 11..25)
+selftest-3 shift: rejected: uo0 edge at clock 15375000 moved 7500 clocks later (0.6 T, T = 12500 clocks): texts differ at #5: got ['Configuration: Power Class = 1, Maximum Power = 6, Prop = 1,Count = 1, Window Size = 23, Window Offset = 3', 'End Power Transfer: No Response'], want ['Charge Status: 39', 'Configuration: Power Class = 1, Maximum P
+selftest-3 cut: rejected: uo0 held at 1 from clock 15375000 to the end (941 edges removed or merged): texts differ at #5: got [], want ['Charge Status: 39', 'Configuration: Power Class = 1, Maximum Power = 6, Prop = 1,Count = 1, Window Size = 23, Window Offset = 3'] (5 vs 11 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

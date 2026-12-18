@@ -1,0 +1,19 @@
+hidden test: stranger/r5/sae_j1850_vpw/hidden.py
+decoder sae_j1850_vpw, channels {'data': 8}, wires judged [8]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 111 texts match, limits met
+selftest-1 flip: rejected: uo0 inverted for T = 3200 clocks at clock 2320900 (inside a 15000-clock run): texts differ at #57: got ['8d', '0d'], want ['80', 'af'] (103 vs 111 texts)
+selftest-1 shift: rejected: uo0 edge at clock 2263800 moved 1920 clocks later (0.6 T, T = 3200 clocks): texts differ at #55: got ['6c', '91'], want ['68', '91'] (111 vs 111 texts)
+selftest-1 cut: rejected: uo0 held at 0 from clock 2263800 to the end (456 edges removed or merged): texts differ at #55: got [], want ['68', '91'] (55 vs 111 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 109 texts match, limits met
+selftest-2 flip: rejected: uo0 inverted for T = 3200 clocks at clock 2295300 (inside a 15000-clock run): texts differ at #56: got ['00', '8f'], want ['e3', 'c8'] (103 vs 109 texts)
+selftest-2 shift: rejected: uo0 edge at clock 2238200 moved 1920 clocks later (0.6 T, T = 3200 clocks): limits: at 44636.0 µs: passive symbol 166.40 µs is neither 62..66 nor 126..130 µs; at 44802.4 µs: active symbol 25.60 µs is neither 62..66 nor 126..130 µs
+selftest-2 cut: rejected: uo0 held at 0 from clock 2238200 to the end (448 edges removed or merged): texts differ at #54: got [], want ['6c', '0f'] (54 vs 109 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 103 texts match, limits met
+selftest-3 flip: rejected: uo0 inverted for T = 3200 clocks at clock 2349100 (inside a 15000-clock run): texts differ at #55: got ['00', '00'], want ['8d', 'ff'] (91 vs 103 texts)
+selftest-3 shift: rejected: uo0 edge at clock 2199200 moved 1920 clocks later (0.6 T, T = 3200 clocks): limits: at 43856.0 µs: passive symbol 166.40 µs is neither 62..66 nor 126..130 µs; at 44022.4 µs: active symbol 25.60 µs is neither 62..66 nor 126..130 µs
+selftest-3 cut: rejected: uo0 held at 0 from clock 2199200 to the end (424 edges removed or merged): texts differ at #51: got [], want ['f0', '3b'] (51 vs 103 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

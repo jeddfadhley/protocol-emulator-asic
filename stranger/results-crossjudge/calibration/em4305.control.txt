@@ -1,0 +1,19 @@
+hidden test: stranger/r5/em4305/hidden.py
+decoder em4305, channels {'data': 8}, wires judged [8]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 56 texts match, limits met
+selftest-1 flip: rejected: uo0 inverted for T = 200 clocks at clock 5446400 (inside a 6600-clock run): limits: command 5: write gap of 7.50 RF periods at 5443200 (15..17); command 5: write gap of 7.50 RF periods at 5446600 (15..17); command 5: 1 carrier cycles before the write gap at 5446600 (must be 16 + 32 x number of 1 bits)
+selftest-1 shift: rejected: uo0 edge at clock 5450200 moved 120 clocks later (0.6 T, T = 200 clocks): limits: high level of 80 clocks at 5450320 (carrier high half 180..220); carrier period 280 clocks at 5450320 (396..404); command 5: write gap of 0.30 RF periods at 5450000 (15..17)
+selftest-1 cut: rejected: uo0 held at 0 from clock 5450200 to the end (20090 edges removed or merged): texts differ at #24: got [], want ['Addr: 1', 'Data: 0'] (24 vs 56 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 52 texts match, limits met
+selftest-2 flip: rejected: uo0 inverted for T = 200 clocks at clock 5584400 (inside a 6600-clock run): texts differ at #26: got ['Data: 58', 'Data: 13'], want ['Addr: 0', 'Data: FF'] (47 vs 52 texts)
+selftest-2 shift: rejected: uo0 edge at clock 5616200 moved 120 clocks later (0.6 T, T = 200 clocks): limits: high level of 80 clocks at 5616320 (carrier high half 180..220); carrier period 280 clocks at 5616320 (396..404); command 6: write gap of 0.30 RF periods at 5616000 (15..17)
+selftest-2 cut: rejected: uo0 held at 0 from clock 5616200 to the end (20202 edges removed or merged): texts differ at #26: got [], want ['Addr: 0', 'Data: FF'] (26 vs 52 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 54 texts match, limits met
+selftest-3 flip: rejected: uo0 inverted for T = 200 clocks at clock 5699600 (inside a 6600-clock run): limits: command 6: write gap of 7.50 RF periods at 5696400 (15..17); command 6: write gap of 7.50 RF periods at 5699800 (15..17); command 6: 1 carrier cycles before the write gap at 5699800 (must be 16 + 32 x number of 1 bits)
+selftest-3 shift: rejected: uo0 edge at clock 5705800 moved 120 clocks later (0.6 T, T = 200 clocks): limits: high level of 80 clocks at 5705920 (carrier high half 180..220); carrier period 280 clocks at 5705920 (396..404); command 6: write gap of 0.30 RF periods at 5705600 (15..17)
+selftest-3 cut: rejected: uo0 held at 0 from clock 5705800 to the end (20394 edges removed or merged): texts differ at #27: got [], want ['Data: AA', 'Data: AA'] (27 vs 54 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

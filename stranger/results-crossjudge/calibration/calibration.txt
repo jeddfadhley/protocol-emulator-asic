@@ -1,0 +1,18 @@
+Control gate calibration on Round 5's 68 sealed hidden tests (stranger/r5/, seal stranger/r5/SHA256SUMS); stranger/crossjudge/control.py, no model session.
+66 of 68 meet the gate; 2 miss it: ieee488, sdcard_sd.
+  ieee488: selftest-1 flip: ACCEPTED: uio1 inverted for T = 9 clocks at clock 91223 (inside a 166-clock run): 255 texts match, limits met
+  ieee488: selftest-1 shift: ACCEPTED: uio1 edge at clock 91320 moved 107 clocks later (past the next two uio0 edges): 255 texts match, limits met
+  ieee488: selftest-1 cut: ACCEPTED: uio0 held at 1 from clock 91360 to the end (255 edges removed or merged): 255 texts match, limits met
+  ieee488: selftest-1: 0 of 3 made breaks rejected: GATE MISSED
+  ieee488: selftest-2 flip: ACCEPTED: uio1 inverted for T = 9 clocks at clock 87037 (inside a 399-clock run): 238 texts match, limits met
+  ieee488: selftest-2 shift: ACCEPTED: uio1 edge at clock 86842 moved 310 clocks later (past the next two uio0 edges): 238 texts match, limits met
+  ieee488: selftest-2 cut: ACCEPTED: uio0 held at 1 from clock 87151 to the end (238 edges removed or merged): 238 texts match, limits met
+  ieee488: selftest-2: 0 of 3 made breaks rejected: GATE MISSED
+  ieee488: selftest-3 flip: ACCEPTED: uio1 inverted for T = 9 clocks at clock 67006 (inside a 506-clock run): 187 texts match, limits met
+  ieee488: selftest-3 shift: ACCEPTED: uio1 edge at clock 67273 moved 160 clocks later (past the next two uio0 edges): 187 texts match, limits met
+  ieee488: selftest-3 cut: ACCEPTED: uio0 held at 1 from clock 67423 to the end (187 edges removed or merged): 187 texts match, limits met
+  ieee488: selftest-3: 0 of 3 made breaks rejected: GATE MISSED
+  sdcard_sd: selftest-1 shift: ACCEPTED: uio0 edge at clock 178001 moved 125 clocks later (past the next two uo0 edges): 29 texts match, limits met
+  sdcard_sd: selftest-2 flip: ACCEPTED: uio0 inverted on clocks 140814-140999 (around the uo0 edges at 140875 and 140938): 24 texts match, limits met
+  sdcard_sd: selftest-2 shift: ACCEPTED: uio0 edge at clock 152126 moved 125 clocks later (past the next two uo0 edges): 24 texts match, limits met
+  sdcard_sd: selftest-2: 1 of 3 made breaks rejected: GATE MISSED

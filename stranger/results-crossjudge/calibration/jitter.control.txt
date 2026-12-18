@@ -1,0 +1,19 @@
+hidden test: stranger/r5/jitter/hidden.py
+decoder jitter, channels {'clk': 8, 'sig': 9}, wires judged [8, 9]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 57 texts match, limits met
+selftest-1 flip: rejected: uo1 inverted for T = 2 clocks at clock 1250694 (inside a 25-clock run): limits: 58 SIG rising edges, want 57 (one per clock cycle); 58 SIG falling edges, want 57 (one per clock cycle)
+selftest-1 shift: not made (no uo1 edge with room to move)
+selftest-1 cut: rejected: uo0 held at 0 from clock 1250980 to the end (57 edges removed or merged): texts differ at #29: got [], want ['5.0μs', '20.0ns'] (29 vs 57 texts)
+selftest-1: 2 of 2 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 41 texts match, limits met
+selftest-2 flip: rejected: uo1 inverted for T = 2 clocks at clock 350560 (inside a 6-clock run): texts differ at #19: got ['0.0s', '80.0ns'], want ['80.0ns', '80.0ns'] (41 vs 41 texts)
+selftest-2 shift: not made (no uo1 edge with room to move)
+selftest-2 cut: rejected: uo0 held at 0 from clock 350575 to the end (41 edges removed or merged): texts differ at #21: got [], want ['40.0ns', '80.0ns'] (21 vs 41 texts)
+selftest-2: 2 of 2 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 60 texts match, limits met
+selftest-3 flip: rejected: uo1 inverted for T = 2 clocks at clock 1094048 (inside a 6-clock run): limits: 61 SIG rising edges, want 60 (one per clock cycle); 61 SIG falling edges, want 60 (one per clock cycle)
+selftest-3 shift: not made (no uo1 edge with room to move)
+selftest-3 cut: rejected: uo0 held at 0 from clock 594030 to the end (60 edges removed or merged): texts differ at #30: got [], want ['1000.0μs', '80.0ns'] (30 vs 60 texts)
+selftest-3: 2 of 2 made breaks rejected: gate holds
+CONTROL OK

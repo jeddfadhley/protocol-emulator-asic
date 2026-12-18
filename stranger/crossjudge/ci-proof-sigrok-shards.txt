@@ -1,0 +1,2 @@
+# CI plumbing proof before the round (RUNBOOK B6): two Round 5 hand-ins in s0, s1-s5 empty
+s0 ir_rc5-r5 uart-r5

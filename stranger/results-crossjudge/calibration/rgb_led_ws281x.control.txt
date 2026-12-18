@@ -1,0 +1,19 @@
+hidden test: stranger/r5/rgb_led_ws281x/hidden.py
+decoder rgb_led_ws281x, channels {'din': 8}, wires judged [8]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 403 texts match, limits met
+selftest-1 flip: rejected: uo0 inverted for T = 20 clocks at clock 359692 (inside a 3043-clock run): texts differ at #227: got ['#186039', '#d5007f'], want ['#30c072', '#aa01fe'] (403 vs 403 texts)
+selftest-1 shift: rejected: uo0 edge at clock 319668 moved 12 clocks later (0.6 T, T = 20 clocks): limits: frame #4 bit 923: T1L 700 ns, spec 300..600 ns ('Data transfer time'); frame #4 bit 924: T1H 560 ns, spec 650..950 ns ('Data transfer time')
+selftest-1 cut: rejected: uo0 held at 0 from clock 319668 to the end (9672 edges removed or merged): texts differ at #201: got [], want ['#98dd55', '#08b0d2'] (201 vs 403 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 392 texts match, limits met
+selftest-2 flip: rejected: uo0 inverted for T = 20 clocks at clock 314270 (inside a 3023-clock run): texts differ at #190: got ['#971874', '#a07c87'], want ['#971875', '#41f90e'] (392 vs 392 texts)
+selftest-2 shift: rejected: uo0 edge at clock 323352 moved 12 clocks later (0.6 T, T = 20 clocks): limits: low of 1.10 us inside a frame at clock 323309: longer than TL max 1.0 us, not a RESET (> 50 us) ('Data transfer time'); frame #8 bit 119: T0L 1100 ns, spec 700..1000 ns ('Data transfer time'); frame #8 bit 120: T0H 160 ns, spec 250.
+selftest-2 cut: rejected: uo0 held at 0 from clock 323352 to the end (9408 edges removed or merged): texts differ at #196: got [], want ['#800080', '#a7a9a1'] (196 vs 392 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 334 texts match, limits met
+selftest-3 flip: rejected: uo0 inverted for T = 20 clocks at clock 293116 (inside a 3043-clock run): texts differ at #179: got ['#1e10ac', '#1f61c7'], want ['#3d2058', '#3fc28e'] (334 vs 334 texts)
+selftest-3 shift: rejected: uo0 edge at clock 273504 moved 12 clocks later (0.6 T, T = 20 clocks): limits: low of 1.10 us inside a frame at clock 273461: longer than TL max 1.0 us, not a RESET (> 50 us) ('Data transfer time'); frame #6 bit 911: T0L 1100 ns, spec 700..1000 ns ('Data transfer time'); frame #6 bit 912: T1H 560 ns, spec 650.
+selftest-3 cut: rejected: uo0 held at 0 from clock 273504 to the end (8016 edges removed or merged): texts differ at #167: got [], want ['#80ffaa', '#6fb187'] (167 vs 334 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

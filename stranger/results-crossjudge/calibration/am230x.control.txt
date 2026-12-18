@@ -1,0 +1,19 @@
+hidden test: stranger/r5/am230x/hidden.py
+decoder am230x, channels {'sda': 0}, wires judged [0]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 60 texts match, limits met
+selftest-1 flip: rejected: uio0 inverted for T = 1300 clocks at clock 3524350 (inside a 50000-clock run): texts differ at #31: got ['Byte: 0xf1', 'Byte: 0x01'], want ['Byte: 0x00', 'Byte: 0x03'] (55 vs 60 texts)
+selftest-1 shift: rejected: uio0 edge at clock 3500000 moved 780 clocks later (0.6 T, T = 1300 clocks): limits: frame 6: start low 984.4 us, the host held it 1000 us: the sensor drove the line during the start
+selftest-1 cut: rejected: uio0 held at 1 from clock 3500000 to the end (516 edges removed or merged): texts differ at #30: got [], want ['Byte: 0x00', 'Byte: 0x00'] (30 vs 60 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 60 texts match, limits met
+selftest-2 flip: rejected: uio0 inverted for T = 1300 clocks at clock 3524350 (inside a 50000-clock run): texts differ at #30: got ['Byte: 0xf8', 'Byte: 0x1c'], want ['Byte: 0x02', 'Byte: 0x23'] (55 vs 60 texts)
+selftest-2 shift: rejected: uio0 edge at clock 3500000 moved 780 clocks later (0.6 T, T = 1300 clocks): limits: frame 6: start low 984.4 us, the host held it 1000 us: the sensor drove the line during the start
+selftest-2 cut: rejected: uio0 held at 1 from clock 3500000 to the end (516 edges removed or merged): texts differ at #30: got [], want ['Byte: 0x02', 'Byte: 0x23'] (30 vs 60 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 60 texts match, limits met
+selftest-3 flip: rejected: uio0 inverted for T = 1300 clocks at clock 3524350 (inside a 50000-clock run): texts differ at #30: got ['Byte: 0x01', 'Byte: 0xd2'], want ['Byte: 0x00', 'Byte: 0x00'] (55 vs 60 texts)
+selftest-3 shift: rejected: uio0 edge at clock 3500000 moved 780 clocks later (0.6 T, T = 1300 clocks): limits: frame 6: start low 984.4 us, the host held it 1000 us: the sensor drove the line during the start
+selftest-3 cut: rejected: uio0 held at 1 from clock 3500000 to the end (516 edges removed or merged): texts differ at #30: got [], want ['Byte: 0x00', 'Byte: 0x00'] (30 vs 60 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

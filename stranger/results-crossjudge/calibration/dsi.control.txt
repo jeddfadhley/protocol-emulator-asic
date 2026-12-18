@@ -1,0 +1,19 @@
+hidden test: stranger/r5/dsi/hidden.py
+decoder dsi, channels {'dsi': 8}, wires judged [8]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 20 texts match, limits met
+selftest-1 flip: rejected: uo0 inverted for T = 41666 clocks at clock 5354167 (inside a 333334-clock run): limits: frame 6 at clock 5354167: idle before the start bit 1.50 half-bits, need >= 4 (2 stop bits); frame 6: half-bit of 3.500 x nominal at clock 5395833 (half-bit 833.3 us +-10 %); frame 7 at clock 5541667: idle before the start bit 2.50 
+selftest-1 shift: rejected: uo0 edge at clock 5833333 moved 25000 clocks later (0.6 T, T = 41666 clocks): texts differ at #11: got ['Data: CE', 'Startbit: 0'], want ['Data: 80', 'Startbit: 0'] (18 vs 20 texts)
+selftest-1 cut: rejected: uo0 held at 1 from clock 5833333 to the end (71 edges removed or merged): texts differ at #10: got [], want ['Startbit: 0', 'Data: 80'] (10 vs 20 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 28 texts match, limits met
+selftest-2 flip: rejected: uo0 inverted for T = 41666 clocks at clock 7354167 (inside a 333334-clock run): limits: frame 8 at clock 7354167: idle before the start bit 1.50 half-bits, need >= 4 (2 stop bits); frame 8: half-bit of 3.500 x nominal at clock 7395833 (half-bit 833.3 us +-10 %); frame 9 at clock 7541667: idle before the start bit 2.50 
+selftest-2 shift: rejected: uo0 edge at clock 7750000 moved 25000 clocks later (0.6 T, T = 41666 clocks): texts differ at #15: got ['Data: 34', 'Startbit: 0'], want ['Data: 80', 'Startbit: 0'] (26 vs 28 texts)
+selftest-2 cut: rejected: uo0 held at 1 from clock 7750000 to the end (99 edges removed or merged): texts differ at #14: got [], want ['Startbit: 0', 'Data: 80'] (14 vs 28 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 24 texts match, limits met
+selftest-3 flip: rejected: uo0 inverted for T = 41666 clocks at clock 6354167 (inside a 333334-clock run): limits: frame 7 at clock 6354167: idle before the start bit 1.50 half-bits, need >= 4 (2 stop bits); frame 7: half-bit of 3.500 x nominal at clock 6395833 (half-bit 833.3 us +-10 %); frame 8 at clock 6541667: idle before the start bit 2.50 
+selftest-3 shift: rejected: uo0 edge at clock 6125000 moved 25000 clocks later (0.6 T, T = 41666 clocks): texts differ at #11: got ['Data: E9', 'Startbit: 0'], want ['Data: 01', 'Startbit: 0'] (22 vs 24 texts)
+selftest-3 cut: rejected: uo0 held at 1 from clock 6125000 to the end (84 edges removed or merged): texts differ at #10: got [], want ['Startbit: 0', 'Data: 01'] (10 vs 24 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

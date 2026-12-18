@@ -1,0 +1,19 @@
+hidden test: stranger/r5/ir_rc5/hidden.py
+decoder ir_rc5, channels {'ir': 8}, wires judged [8]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 16 texts match, limits met
+selftest-1 flip: rejected: uo0 inverted for T = 44444 clocks at clock 25023222 (inside a 4488889-clock run): limits: frame 4: edge interval 888.9 us at clock 25067666, want 1777.8 us +-5 %; frames 3 and 4 start 68.44 ms apart, want >= 108.09 ms; frame 5: edge interval 90666.7 us at clock 32978778, want 888.9 us +-5 %
+selftest-1 shift: rejected: uo0 edge at clock 22756556 moved 26667 clocks later (0.6 T, T = 44444 clocks): texts differ at #7: got ['Command: 116 (Unknown)', 'CMD[6]#: 1'], want ['Command: 103 (Unknown)', 'CMD[6]#: 0'] (14 vs 16 texts)
+selftest-1 cut: rejected: uo0 held at 1 from clock 22756556 to the end (90 edges removed or merged): texts differ at #6: got [], want ['CMD[6]#: 0', 'Command: 103 (Unknown)'] (6 vs 16 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 16 texts match, limits met
+selftest-2 flip: rejected: uo0 inverted for T = 44444 clocks at clock 25023222 (inside a 4488889-clock run): limits: frame 4: edge interval 888.9 us at clock 25067666, want 1777.8 us +-5 %; frames 3 and 4 start 68.44 ms apart, want >= 108.09 ms; frame 5: edge interval 90666.7 us at clock 32978778, want 888.9 us +-5 %
+selftest-2 shift: rejected: uo0 edge at clock 27289889 moved 26667 clocks later (0.6 T, T = 44444 clocks): texts differ at #9: got ['Command: 64 (Unknown)', 'CMD[6]#: 0'], want ['Command: 126 (Unknown)', 'CMD[6]#: 0'] (14 vs 16 texts)
+selftest-2 cut: rejected: uo0 held at 1 from clock 27289889 to the end (94 edges removed or merged): texts differ at #8: got [], want ['CMD[6]#: 0', 'Command: 126 (Unknown)'] (8 vs 16 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 16 texts match, limits met
+selftest-3 flip: rejected: uo0 inverted for T = 44444 clocks at clock 25023222 (inside a 4488889-clock run): limits: frame 4: edge interval 888.9 us at clock 25067666, want 1777.8 us +-5 %; frames 3 and 4 start 68.44 ms apart, want >= 108.09 ms; frame 5: edge interval 90666.7 us at clock 32978778, want 888.9 us +-5 %
+selftest-3 shift: rejected: uo0 edge at clock 22756556 moved 26667 clocks later (0.6 T, T = 44444 clocks): texts differ at #6: got ['CMD[6]#: 0', 'Command: 116 (Unknown)'], want ['CMD[6]#: 1', 'Command: 3 (3)'] (14 vs 16 texts)
+selftest-3 cut: rejected: uo0 held at 1 from clock 22756556 to the end (90 edges removed or merged): texts differ at #6: got [], want ['CMD[6]#: 1', 'Command: 3 (3)'] (6 vs 16 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

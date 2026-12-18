@@ -1,0 +1,19 @@
+hidden test: stranger/r5/wiegand/hidden.py
+decoder wiegand, channels {'d0': 8, 'd1': 9}, wires judged [8, 9]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 10 texts match, limits met
+selftest-1 flip: rejected: uo1 inverted on clocks 25860001-25962499 (around the uo0 edges at 25862500 and 25960000): texts differ at #4: got ['15 bits 010000000100000', 'invalid'], want ['26 bits 01000000010000000000000001', '34 bits 1010100101111101010110110101101000'] (12 vs 10 texts)
+selftest-1 shift: rejected: uo1 edge at clock 32765000 moved 100001 clocks later (past the next two uo0 edges): texts differ at #5: got ['29 bits 10101001011111010101101101011', 'invalid'], want ['34 bits 1010100101111101010110110101101000', '34 bits 0101000000011001101011001011001000'] (12 vs 10 texts)
+selftest-1 cut: rejected: uo0 held at 1 from clock 25960000 to the end (190 edges removed or merged): texts differ at #4: got ['16 bits 0100000001000001', '19 bits 1111111111111111111'], want ['26 bits 01000000010000000000000001', '34 bits 1010100101111101010110110101101000'] (10 vs 10 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 10 texts match, limits met
+selftest-2 flip: rejected: uo1 inverted on clocks 25860001-25962499 (around the uo0 edges at 25862500 and 25960000): texts differ at #4: got ['31 bits 0000000000000000000000000000000', 'invalid'], want ['34 bits 0000000000000000000000000000000001', '26 bits 01010101001010101010101011'] (12 vs 10 texts)
+selftest-2 shift: rejected: uo1 edge at clock 30365000 moved 100001 clocks later (past the next two uo0 edges): texts differ at #5: got ['13 bits 0101010100101', 'invalid'], want ['26 bits 01010101001010101010101011', '26 bits 01001000011111110010001000'] (12 vs 10 texts)
+selftest-2 cut: rejected: uo0 held at 1 from clock 25960000 to the end (182 edges removed or merged): texts differ at #4: got ['32 bits 00000000000000000000000000000001', '13 bits 1111111111111'], want ['34 bits 0000000000000000000000000000000001', '26 bits 01010101001010101010101011'] (12 vs 10 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 10 texts match, limits met
+selftest-3 flip: rejected: uo1 inverted on clocks 30162501-30264999 (around the uo0 edges at 30165000 and 30262500): texts differ at #5: got ['3 bits 110', 'invalid'], want ['34 bits 1100000000000000000000000000000010', '26 bits 10000000100000000000000010'] (12 vs 10 texts)
+selftest-3 shift: rejected: uo1 edge at clock 25762500 moved 100001 clocks later (past the next two uo0 edges): texts differ at #4: got ['22 bits 0000001101110010011101', 'invalid'], want ['34 bits 0000001101110010011101001010010011', '34 bits 1100000000000000000000000000000010'] (12 vs 10 texts)
+selftest-3 cut: rejected: uo0 held at 1 from clock 30262500 to the end (152 edges removed or merged): texts differ at #5: got ['3 bits 110', '1 bits 1'], want ['34 bits 1100000000000000000000000000000010', '26 bits 10000000100000000000000010'] (12 vs 10 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

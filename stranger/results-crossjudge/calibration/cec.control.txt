@@ -1,0 +1,19 @@
+hidden test: stranger/r5/cec/hidden.py
+decoder cec, channels {'cec': 0}, wires judged [0]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 10 texts match, limits met
+selftest-1 flip: rejected: uio0 inverted for T = 30000 clocks at clock 36945000 (inside a 90000-clock run): texts differ at #4: got ['HDR: Backup_2, Playback_2 | OPC: VENDOR_COMMAND_WITH_ID | OPS: 0x7d, 0x25, 0xff, 0x4e | R: ACK', 'HDR: Unregistered, Broadcast | OPC: REPORT_PHYSICAL_ADDRESS | OPS: 0x79, 0x76, 0x00 | R: ACK'], want ['HDR: Tuner3, 
+selftest-1 shift: rejected: uio0 edge at clock 36045000 moved 18000 clocks later (0.6 T, T = 30000 clocks): texts differ at #4: got ['HDR: Backup_2, Playback_2 | OPC: VENDOR_COMMAND_WITH_ID | OPS: 0x7d, 0x25, 0xff, 0x4e | R: ACK', 'HDR: Unregistered, Broadcast | OPC: REPORT_PHYSICAL_ADDRESS | OPS: 0x79, 0x76, 0x00 | R: ACK'], want ['HDR: Tuner3, 
+selftest-1 cut: rejected: uio0 held at 1 from clock 36045000 to the end (520 edges removed or merged): texts differ at #4: got [], want ['HDR: Tuner3, Backup_1 | OPC: VENDOR_REMOTE_BUTTON_DOWN | OPS: 0xff, 0x00, 0x41, 0xff, 0xb1, 0xb6, 0xb5, 0x5d, 0x10, 0xab, 0x00, 0x00, 0x2a, 0x00 | R: ACK', 'HDR: Backup_2, Playback_2 | OPC: VENDOR_COMMAND_
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 10 texts match, limits met
+selftest-2 flip: rejected: uio0 inverted for T = 30000 clocks at clock 31950000 (inside a 90000-clock run): texts differ at #5: got ['HDR: Tuner3, Playback_1 | OPC: PING | R: ACK', 'HDR: FreeUse, Backup_2 | OPC: FEATURE_ABORT | OPS: 0x3e, 0x05 | R: ACK'], want ['HDR: Playback_2, Recording_3 | OPC: SET_OSD_NAME | OPS: 0xff, 0x00, 0x00, 0xd8, 0x40,
+selftest-2 shift: rejected: uio0 edge at clock 32250000 moved 18000 clocks later (0.6 T, T = 30000 clocks): texts differ at #5: got ['HDR: Tuner3, Playback_1 | OPC: PING | R: ACK', 'HDR: FreeUse, Backup_2 | OPC: FEATURE_ABORT | OPS: 0x3e, 0x05 | R: ACK'], want ['HDR: Playback_2, Recording_3 | OPC: SET_OSD_NAME | OPS: 0xff, 0x00, 0x00, 0xd8, 0x40,
+selftest-2 cut: rejected: uio0 held at 1 from clock 32250000 to the end (440 edges removed or merged): texts differ at #5: got [], want ['HDR: Playback_2, Recording_3 | OPC: SET_OSD_NAME | OPS: 0xff, 0x00, 0x00, 0xd8, 0x40, 0xf6, 0x7c, 0x9c, 0x86, 0x0c, 0x2d, 0xfd, 0x05, 0x68 | R: ACK', 'HDR: Tuner3, Playback_1 | OPC: PING | R: ACK'] (5 vs 1
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 10 texts match, limits met
+selftest-3 flip: rejected: uio0 inverted for T = 30000 clocks at clock 28455000 (inside a 90000-clock run): texts differ at #2: got ['HDR: Recording_2, Playback_2 | OPC: USER_CONTROL_RELEASE | R: ACK', 'HDR: FreeUse, Recording_2 | OPC: PING | R: ACK'], want ['HDR: TV, Playback_2 | OPC: VENDOR_COMMAND | OPS: 0xff, 0x00, 0x00, 0x64, 0x2d, 0x00, 0x2
+selftest-3 shift: rejected: uio0 edge at clock 28635000 moved 18000 clocks later (0.6 T, T = 30000 clocks): texts differ at #2: got ['HDR: Recording_2, Playback_2 | OPC: USER_CONTROL_RELEASE | R: ACK', 'HDR: FreeUse, Recording_2 | OPC: PING | R: ACK'], want ['HDR: TV, Playback_2 | OPC: VENDOR_COMMAND | OPS: 0xff, 0x00, 0x00, 0x64, 0x2d, 0x00, 0x2
+selftest-3 cut: rejected: uio0 held at 1 from clock 28635000 to the end (430 edges removed or merged): texts differ at #2: got [], want ['HDR: TV, Playback_2 | OPC: VENDOR_COMMAND | OPS: 0xff, 0x00, 0x00, 0x64, 0x2d, 0x00, 0x2f, 0x00, 0x77, 0xac, 0xff, 0x44, 0xd0, 0xb3 | R: ACK', 'HDR: Recording_2, Playback_2 | OPC: USER_CONTROL_RELEASE | R:
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

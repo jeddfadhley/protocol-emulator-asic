@@ -1,0 +1,19 @@
+hidden test: stranger/r5/tlc5620/hidden.py
+decoder tlc5620, channels {'clk': 8, 'data': 9, 'load': 10, 'ldac': 11}, wires judged [8, 9, 10, 11]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 12 texts match, limits met
+selftest-1 flip: rejected: uo1 inverted on clocks 4226-4449 (around the uo0 edges at 4250 and 4425): texts differ at #5: got ['Setting DACB voltage to 6.55V', 'Setting DACD voltage to 1.65V'], want ['Setting DACB voltage to 6.57V', 'Setting DACD voltage to 1.65V'] (12 vs 12 texts)
+selftest-1 shift: rejected: uo1 edge at clock 4512 moved 39 clocks later (past the next two uo0 edges): texts differ at #6: got ['Setting DACD voltage to 3.30V', 'Setting DACC voltage to 0.00V'], want ['Setting DACD voltage to 1.65V', 'Setting DACC voltage to 0.00V'] (12 vs 12 texts)
+selftest-1 cut: rejected: uo0 held at 0 from clock 4425 to the end (132 edges removed or merged): texts differ at #6: got [], want ['Setting DACD voltage to 1.65V', 'Setting DACC voltage to 0.00V'] (6 vs 12 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 12 texts match, limits met
+selftest-2 flip: rejected: uo1 inverted on clocks 4176-4249 (around the uo0 edges at 4200 and 4225): texts differ at #5: got ['Setting DACD voltage to 1.68V', 'Setting DACC voltage to 0.03V'], want ['Setting DACD voltage to 1.65V', 'Setting DACC voltage to 0.03V'] (12 vs 12 texts)
+selftest-2 shift: rejected: uo1 edge at clock 4512 moved 39 clocks later (past the next two uo0 edges): texts differ at #6: got ['Setting DACC voltage to 0.01V', 'Setting DACB voltage to 1.64V'], want ['Setting DACC voltage to 0.03V', 'Setting DACB voltage to 1.64V'] (12 vs 12 texts)
+selftest-2 cut: rejected: uo0 held at 0 from clock 4425 to the end (132 edges removed or merged): texts differ at #6: got [], want ['Setting DACC voltage to 0.03V', 'Setting DACB voltage to 1.64V'] (6 vs 12 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 12 texts match, limits met
+selftest-3 flip: rejected: uo1 inverted on clocks 4226-4449 (around the uo0 edges at 4250 and 4425): texts differ at #5: got ['Setting DACD voltage to 2.17V', 'Setting DACC voltage to 0.00V'], want ['Setting DACD voltage to 2.19V', 'Setting DACC voltage to 0.00V'] (12 vs 12 texts)
+selftest-3 shift: rejected: uo1 edge at clock 5112 moved 39 clocks later (past the next two uo0 edges): texts differ at #7: got ['Setting DACA voltage to 0.03V', 'Setting DACA voltage to 2.91V'], want ['Setting DACC voltage to 0.03V', 'Setting DACA voltage to 2.91V'] (12 vs 12 texts)
+selftest-3 cut: rejected: uo0 held at 0 from clock 4425 to the end (132 edges removed or merged): texts differ at #6: got [], want ['Setting DACC voltage to 0.00V', 'Setting DACC voltage to 0.03V'] (6 vs 12 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

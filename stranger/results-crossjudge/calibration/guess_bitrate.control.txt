@@ -1,0 +1,19 @@
+hidden test: stranger/r5/guess_bitrate/hidden.py
+decoder guess_bitrate, channels {'data': 0}, wires judged [0]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 2 texts match, limits met
+selftest-1 flip: rejected: uio0 inverted for T = 1600 clocks at clock 776546 (inside a 8799-clock run): limits: character at 763347: edge 13199 clocks after the start bit is not k x bit time (1600 +/- 1 %) (MIDI 1.0 Hardware); character at 763347: edge 14799 clocks after the start bit is not k x bit time (1600 +/- 1 %) (MIDI 1.0 Hardware)
+selftest-1 shift: rejected: uio0 edge at clock 781746 moved 960 clocks later (0.6 T, T = 1600 clocks): texts differ at #1: got ['22321', '31250'], want ['31250'] (3 vs 2 texts)
+selftest-1 cut: rejected: uio0 held at 1 from clock 781746 to the end (130 edges removed or merged): texts differ at #1: got [], want ['31250'] (1 vs 2 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 3 texts match, limits met
+selftest-2 flip: ACCEPTED: uio0 inverted for T = 1600 clocks at clock 951212 (inside a 4800-clock run): 3 texts match, limits met
+selftest-2 shift: rejected: uio0 edge at clock 957612 moved 960 clocks later (0.6 T, T = 1600 clocks): limits: character at 958572: edge 3840 clocks after the start bit is not k x bit time (1600 +/- 1 %) (MIDI 1.0 Hardware); character at 958572: edge 15041 clocks after the start bit is not k x bit time (1600 +/- 1 %) (MIDI 1.0 Hardware); cha
+selftest-2 cut: rejected: uio0 held at 1 from clock 957612 to the end (118 edges removed or merged): texts differ at #2: got [], want ['31250'] (2 vs 3 texts)
+selftest-2: 2 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 2 texts match, limits met
+selftest-3 flip: ACCEPTED: uio0 inverted for T = 1600 clocks at clock 564163 (inside a 11201-clock run): 2 texts match, limits met
+selftest-3 shift: rejected: uio0 edge at clock 570564 moved 960 clocks later (0.6 T, T = 1600 clocks): limits: character at 571524: edge 5440 clocks after the start bit is not k x bit time (1600 +/- 1 %) (MIDI 1.0 Hardware); character at 571524: next start bit 15373 clocks after it, stop bit shorter than one bit (MIDI 1.0 Hardware)
+selftest-3 cut: rejected: uio0 held at 1 from clock 570564 to the end (62 edges removed or merged): texts differ at #1: got [], want ['31250'] (1 vs 2 texts)
+selftest-3: 2 of 3 made breaks rejected: gate holds
+CONTROL OK

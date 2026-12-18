@@ -1,0 +1,19 @@
+hidden test: stranger/r5/em4100/hidden.py
+decoder em4100, channels {'data': 8}, wires judged [8]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 12 texts match, limits met
+selftest-1 flip: rejected: uo0 inverted for T = 12800 clocks at clock 6693777 (inside a 51200-clock run): texts differ at #4: got ['Tag: FFFFFFFFFF', 'Tag: 796BC609A6'], want ['Tag: 78B305AFE7', 'Tag: FFFFFFFFFF'] (11 vs 12 texts)
+selftest-1 shift: rejected: uo0 edge at clock 10078922 moved 7680 clocks later (0.6 T, T = 12800 clocks): texts differ at #6: got ['Tag: 0180000001', 'Tag: B53B64C43C'], want ['Tag: 796BC609A6', 'Tag: 0180000001'] (11 vs 12 texts)
+selftest-1 cut: rejected: uo0 held at 0 from clock 10078922 to the end (650 edges removed or merged): texts differ at #6: got [], want ['Tag: 796BC609A6', 'Tag: 0180000001'] (6 vs 12 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 12 texts match, limits met
+selftest-2 flip: rejected: uo0 inverted for T = 12800 clocks at clock 6693777 (inside a 51200-clock run): texts differ at #4: got ['Tag: 7F7F7F7F7F', 'Tag: 8896B0A278'], want ['Tag: A55AA55AA5', 'Tag: 7F7F7F7F7F'] (11 vs 12 texts)
+selftest-2 shift: rejected: uo0 edge at clock 9708177 moved 7680 clocks later (0.6 T, T = 12800 clocks): texts differ at #5: got ['Tag: 8896B0A278', 'Tag: 7C6DEFCBE4'], want ['Tag: 7F7F7F7F7F', 'Tag: 8896B0A278'] (11 vs 12 texts)
+selftest-2 cut: rejected: uo0 held at 0 from clock 9708177 to the end (654 edges removed or merged): texts differ at #5: got [], want ['Tag: 7F7F7F7F7F', 'Tag: 8896B0A278'] (5 vs 12 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 12 texts match, limits met
+selftest-3 flip: rejected: uo0 inverted for T = 12800 clocks at clock 13310922 (inside a 102400-clock run): limits: frame 8: transition at 13368522 (to 0) should be at 13336522 +-200 (to 0): bit period not 64 carrier periods
+selftest-3 shift: rejected: uo0 edge at clock 10347722 moved 7680 clocks later (0.6 T, T = 12800 clocks): texts differ at #6: got ['Tag: 8000000000', 'Tag: 50D7C33EA0'], want ['Tag: 174F3F1C68', 'Tag: 8000000000'] (11 vs 12 texts)
+selftest-3 cut: rejected: uo0 held at 0 from clock 10347722 to the end (657 edges removed or merged): texts differ at #6: got [], want ['Tag: 174F3F1C68', 'Tag: 8000000000'] (6 vs 12 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

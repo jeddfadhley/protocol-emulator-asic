@@ -1,0 +1,19 @@
+hidden test: stranger/r5/seven_segment/hidden.py
+decoder seven_segment, channels {'a': 0, 'b': 1, 'c': 2, 'd': 3, 'e': 4, 'f': 5, 'g': 6, 'dp': 7}, wires judged [0, 1, 2, 3, 4, 5, 6, 7]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 26 texts match, limits met
+selftest-1 flip: rejected: uio7 inverted on clocks 555001-739999 (around the uio0 edges at 580000 and 635000): texts differ at #15: got [' .', '8.'], want ['8', ' '] (27 vs 26 texts)
+selftest-1 shift: rejected: uio7 edge at clock 395000 moved 80001 clocks later (past the next two uio0 edges): texts differ at #10: got [' .', '3.'], want [' ', '3'] (27 vs 26 texts)
+selftest-1 cut: rejected: uio0 held at 1 from clock 555000 to the end (7 edges removed or merged): texts differ at #15: got ['#', ' '], want ['8', ' '] (26 vs 26 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 26 texts match, limits met
+selftest-2 flip: rejected: uio6 inverted on clocks 740001-874999 (around the uio4 edges at 795000 and 820000): texts differ at #20: got ['r.', '-'], want [' ', '..'] (27 vs 26 texts)
+selftest-2 shift: rejected: uio6 edge at clock 715000 moved 80001 clocks later (past the next two uio4 edges): texts differ at #18: got ['-', 'r.'], want [' ', '..'] (27 vs 26 texts)
+selftest-2 cut: rejected: uio4 held at 1 from clock 500000 to the end (10 edges removed or merged): texts differ at #19: got [' .', ' '], want ['..', ' '] (26 vs 26 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 22 texts match, limits met
+selftest-3 flip: rejected: uio3 inverted on clocks 180001-314999 (around the uio6 edges at 235000 and 260000): texts differ at #6: got ['=', '_'], want [' ', '-'] (23 vs 22 texts)
+selftest-3 shift: rejected: uio3 edge at clock 555000 moved 80001 clocks later (past the next two uio6 edges): texts differ at #14: got ['_', '#'], want [' ', 'V'] (23 vs 22 texts)
+selftest-3 cut: rejected: uio6 held at 1 from clock 395000 to the end (9 edges removed or merged): texts differ at #13: got ['0.', ' '], want ['8.', ' '] (22 vs 22 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

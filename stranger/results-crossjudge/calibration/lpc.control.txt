@@ -1,0 +1,19 @@
+hidden test: stranger/r5/lpc/hidden.py
+decoder lpc, channels {'lframe': 8, 'lclk': 9, 'lad0': 0, 'lad1': 1, 'lad2': 2, 'lad3': 3}, wires judged [0, 1, 2, 3, 8, 9]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 14 texts match, limits met
+selftest-1 flip: rejected: uio2 inverted on clocks 467-471 (around the uo1 edges at 468 and 470): limits: LAD changes while LCLK is high at sample 472
+selftest-1 shift: rejected: uio2 edge at clock 530 moved 5 clocks later (past the next two uo1 edges): texts differ at #8: got ['Address: 0x5b5a', 'Address: 0x00000000'], want ['Address: 0x5b5a6666', 'Address: 0x00000000'] (14 vs 14 texts)
+selftest-1 cut: rejected: uo1 held at 0 from clock 470 to the end (233 edges removed or merged): texts differ at #7: got [], want ['Address: 0x0000', 'Address: 0x5b5a6666'] (7 vs 14 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 13 texts match, limits met
+selftest-2 flip: rejected: uio0 inverted on clocks 447-451 (around the uo1 edges at 448 and 450): 1 warning/error annotations (warning)
+selftest-2 shift: rejected: uio0 edge at clock 446 moved 5 clocks later (past the next two uo1 edges): 1 warning/error annotations (warning)
+selftest-2 cut: rejected: uo1 held at 0 from clock 448 to the end (222 edges removed or merged): texts differ at #7: got [], want ['Address: 0x0060', 'Address: 0x0f0f'] (7 vs 13 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 15 texts match, limits met
+selftest-3 flip: rejected: uio2 inverted on clocks 537-541 (around the uo1 edges at 538 and 540): texts differ at #7: got ['Address: 0xffffbbff', 'Address: 0x00000000'], want ['Address: 0xffffffff', 'Address: 0x00000000'] (15 vs 15 texts)
+selftest-3 shift: ACCEPTED: uio2 edge at clock 434 moved 5 clocks later (past the next two uo1 edges): 15 texts match, limits met
+selftest-3 cut: rejected: uo1 held at 0 from clock 540 to the end (268 edges removed or merged): texts differ at #7: got [], want ['Address: 0xffffffff', 'Address: 0x00000000'] (7 vs 15 texts)
+selftest-3: 2 of 3 made breaks rejected: gate holds
+CONTROL OK

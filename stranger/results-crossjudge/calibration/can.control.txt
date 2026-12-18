@@ -1,0 +1,19 @@
+hidden test: stranger/r5/can/hidden.py
+decoder can, channels {'can_rx': 0}, wires judged [0]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 43 texts match, limits met
+selftest-1 flip: rejected: uio0 inverted for T = 100 clocks at clock 55100 (inside a 1100-clock run): 1 warning/error annotations (warning)
+selftest-1 shift: rejected: uio0 edge at clock 54600 moved 60 clocks later (0.6 T, T = 100 clocks): limits: frame 5 (id 0x7ef): bit 66 of 74: rising edge at clock 54660, expected rising at 54600 +-2.6 (wrong bit or bit time)
+selftest-1 cut: rejected: uio0 held at 1 from clock 54600 to the end (231 edges removed or merged): texts differ at #25: got [], want ['Data byte 0: 0x0f', 'Data byte 1: 0xbc'] (25 vs 43 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 49 texts match, limits met
+selftest-2 flip: rejected: uio0 inverted for T = 100 clocks at clock 61400 (inside a 300-clock run): limits: frame 6 (id 0x0): bit 94 of 106: rising edge at clock 61400, expected rising at 61600 +-5.7 (wrong bit or bit time)
+selftest-2 shift: rejected: uio0 edge at clock 61200 moved 60 clocks later (0.6 T, T = 100 clocks): limits: frame 6 (id 0x0): bit 90 of 106: rising edge at clock 61260, expected rising at 61200 +-2.6 (wrong bit or bit time)
+selftest-2 cut: rejected: uio0 held at 1 from clock 61200 to the end (245 edges removed or merged): texts differ at #17: got [], want ['Data byte 0: 0x00', 'Data byte 1: 0x00'] (17 vs 49 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 38 texts match, limits met
+selftest-3 flip: rejected: uio0 inverted for T = 100 clocks at clock 53300 (inside a 500-clock run): texts differ at #13: got ['Data byte 4: 0xed', 'Data byte 5: 0xa9'], want ['Data byte 4: 0xef', 'Data byte 5: 0xd3'] (38 vs 38 texts)
+selftest-3 shift: rejected: uio0 edge at clock 54000 moved 60 clocks later (0.6 T, T = 100 clocks): texts differ at #14: got ['Data byte 5: 0xd6', 'Data byte 6: 0xfe'], want ['Data byte 5: 0xd3', 'Data byte 6: 0x7f'] (38 vs 38 texts)
+selftest-3 cut: rejected: uio0 held at 1 from clock 54000 to the end (218 edges removed or merged): texts differ at #14: got ['Data byte 5: 0xdf', 'Data byte 6: 0xff'], want ['Data byte 5: 0xd3', 'Data byte 6: 0x7f'] (17 vs 38 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

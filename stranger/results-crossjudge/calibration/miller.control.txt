@@ -1,0 +1,19 @@
+hidden test: stranger/r5/miller/hidden.py
+decoder miller, channels {'data': 8}, wires judged [8]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 12 texts match, limits met
+selftest-1 flip: rejected: uo0 inverted for T = 140 clocks at clock 763460 (inside a 804-clock run): texts differ at #1: got ['0111 0010 0110 0101 1100 0011 1101 0111 0011 0100 1111 1110 0000 1010 1110 0101 0010 1001 0000 0010 1110 0110 1011 0001 1011 0100 1010 0011 0110 1010 0110 1101 0000 1111 1010 1101 0101 1101 0001 1010 1100 0101 0001
+selftest-1 shift: rejected: uo0 edge at clock 763128 moved 84 clocks later (0.6 T, T = 140 clocks): limits: pause at clock 762988 is 224 clocks (4.48 us), t1 must be 28/fc..40.5/fc
+selftest-1 cut: rejected: uo0 held at 1 from clock 763128 to the end (2387 edges removed or merged): texts differ at #1: got ['0111 0010 0110 0101 1100 0011 1101 0111 0011 0100 1111 1110 0000 1010 1110 0101 0010 1001 0000 0010 1110 0110 1011 0001 1011 0100 1010 0011 0110 1010 0110 1101 0000 1111 1010 1101 0101 1101 0001 1010 1100 0101 0001
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 12 texts match, limits met
+selftest-2 flip: rejected: uo0 inverted for T = 140 clocks at clock 932436 (inside a 804-clock run): texts differ at #10: got ['0110 1101 1100 1011 0000 0111 1111 0100 0001 1011 0110 0111 1000 1010 0001 0011 0111 1111 0000 1101 1101 1101 0101 1100 1010 0000 0010 0011 0111 1100 0110 1110 0111 1100 0011 1001 1011 0000 1000 1000 1010 0110 000
+selftest-2 shift: rejected: uo0 edge at clock 931632 moved 84 clocks later (0.6 T, T = 140 clocks): limits: pause at clock 931492 is 224 clocks (4.48 us), t1 must be 28/fc..40.5/fc
+selftest-2 cut: rejected: uo0 held at 1 from clock 931632 to the end (2959 edges removed or merged): texts differ at #10: got ['0110 1101 1100 1011 0000 0111 1111 0100 0001 1011 0110 0111 1000 1010 0001 0011 0111 1111 0000 1101 1101 1101 0101 1100 1010 0000 0010 0011 0111 1100 0110 1110 0111 1100 0011 1001 1011 0000 1000 1000 1010 0110 000
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 12 texts match, limits met
+selftest-3 flip: rejected: uo0 inverted for T = 140 clocks at clock 810660 (inside a 804-clock run): texts differ at #6: got ['0011 0001 1101 1000 0011 0010 1110 1101 1101 1110 1010 0100 1001 1001 0110 1001 1111 1000 0000 0010 0011 1101 0000 0100 0101 1110 1110 1001 1010 1101 1110 1001 0100 0100 0110 1011 0001 0001 0100 1110 1100 0001 0110
+selftest-3 shift: rejected: uo0 edge at clock 811604 moved 84 clocks later (0.6 T, T = 140 clocks): limits: pause at clock 811688 is 56 clocks (1.12 us), t1 must be 28/fc..40.5/fc; frame 6: pause at clock 811688 is 713512 clocks after S, not 3024 x 64/fc for fc = 13.56 MHz +/- 7 kHz; frame 6: next start of communication only 1888 clocks a
+selftest-3 cut: rejected: uo0 held at 1 from clock 811604 to the end (2562 edges removed or merged): texts differ at #6: got ['0011 0001 1101 1000 0011 0010 1110 1101 1101 1110 1010 0100 1001 1001 0110 1001 1111 1000 0000 0010 0011 1101 0000 0100 0101 1110 1110 1001 1010 1101 1110 1001 0100 0100 0110 1011 0001 0001 0100 1110 1100 0001 0110
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

@@ -1,0 +1,19 @@
+hidden test: stranger/r5/aud/hidden.py
+decoder aud, channels {'audck': 8, 'naudsync': 9, 'audata0': 10, 'audata1': 11, 'audata2': 12, 'audata3': 13}, wires judged [8, 9, 10, 11, 12, 13]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 15 texts match, limits met
+selftest-1 flip: rejected: uo3 inverted on clocks 5272-5276 (around the uo0 edges at 5273 and 5275): limits: AUDATA/AUDSYNC change at clock 5277 while AUDCK is high; AUDATA 0001 with AUDSYNC high at clock 5273 (must be 0011 or a command)
+selftest-1 shift: rejected: uo3 edge at clock 327 moved 5 clocks later (past the next two uo0 edges): texts differ at #8: got ['0x99344FEA', '0x99344F1E'], want ['0xB9344FEA', '0xB9344F1E'] (15 vs 15 texts)
+selftest-1 cut: rejected: uo0 held at 1 from clock 5273 to the end (2633 edges removed or merged): limits: AUDCK stops at clock 5273, 5266 clocks before the end of the trace (free-running clock)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 15 texts match, limits met
+selftest-2 flip: rejected: uo5 inverted on clocks 5282-5286 (around the uo0 edges at 5283 and 5285): limits: AUDATA/AUDSYNC change at clock 5282 while AUDCK is high; command for 32 bits at clock 5285 followed by 0 nibbles; 16 address outputs for 15 messages
+selftest-2 shift: rejected: uo5 edge at clock 323 moved 5 clocks later (past the next two uo0 edges): texts differ at #8: got ['0x63D7088C', '0x63D7680A'], want ['0x22422DA8', '0x63D7088C'] (14 vs 15 texts)
+selftest-2 cut: rejected: uo0 held at 1 from clock 5283 to the end (2638 edges removed or merged): limits: AUDCK stops at clock 5281, 5278 clocks before the end of the trace (free-running clock)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 13 texts match, limits met
+selftest-3 flip: rejected: uo5 inverted on clocks 5232-5236 (around the uo0 edges at 5233 and 5235): limits: AUDATA/AUDSYNC change at clock 5237 while AUDCK is high; command for 32 bits at clock 5233 followed by 0 nibbles; 14 address outputs for 13 messages
+selftest-3 shift: rejected: uo5 edge at clock 239 moved 5 clocks later (past the next two uo0 edges): texts differ at #6: got ['0x10805E4D', '0x10805E44'], want ['0x10805E45', '0x10805E44'] (13 vs 13 texts)
+selftest-3 cut: rejected: uo0 held at 1 from clock 5233 to the end (2613 edges removed or merged): limits: AUDCK stops at clock 5233, 5226 clocks before the end of the trace (free-running clock)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

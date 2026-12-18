@@ -1,0 +1,19 @@
+hidden test: stranger/r5/sda2506/hidden.py
+decoder sda2506, channels {'clk': 8, 'd': 9, 'ce': 10}, wires judged [8, 9, 10]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 14 texts match, limits met
+selftest-1 flip: rejected: uo1 inverted on clocks 3114351-3115099 (around the uo0 edges at 3114600 and 3114850): texts differ at #6: got ['read', 'Write to 2C: B1'], want ['Write to 55: AA', 'Write to 2C: B1'] (14 vs 14 texts)
+selftest-1 shift: rejected: uo1 edge at clock 3110725 moved 376 clocks later (past the next two uo0 edges): texts differ at #6: got ['Write to 55: 2A', 'Write to 2C: B1'], want ['Write to 55: AA', 'Write to 2C: B1'] (14 vs 14 texts)
+selftest-1 cut: rejected: uo0 held at 0 from clock 3113350 to the end (184 edges removed or merged): texts differ at #6: got ['read', 'read'], want ['Write to 55: AA', 'Write to 2C: B1'] (14 vs 14 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 14 texts match, limits met
+selftest-2 flip: rejected: uo1 inverted on clocks 3627851-3628599 (around the uo0 edges at 3628100 and 3628350): texts differ at #7: got ['Erase: 2E', 'Write to 41: 36'], want ['Erase: 3E', 'Write to 41: 36'] (14 vs 14 texts)
+selftest-2 shift: rejected: uo1 edge at clock 3113225 moved 376 clocks later (past the next two uo0 edges): texts differ at #6: got ['Write to 5E: 86', 'Erase: 3E'], want ['Write to 4E: 86', 'Erase: 3E'] (14 vs 14 texts)
+selftest-2 cut: rejected: uo0 held at 0 from clock 3628350 to the end (200 edges removed or merged): texts differ at #7: got ['Erase: 6C', 'Write to 6C: E8'], want ['Erase: 3E', 'Write to 41: 36'] (14 vs 14 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 14 texts match, limits met
+selftest-3 flip: rejected: uo1 inverted on clocks 3622351-3623099 (around the uo0 edges at 3622600 and 3622850): texts differ at #7: got ['Erase: 7D', 'Erase: 32'], want ['Erase: 7F', 'Erase: 32'] (14 vs 14 texts)
+selftest-3 shift: rejected: uo1 edge at clock 4655225 moved 376 clocks later (past the next two uo0 edges): texts differ at #9: got ['Write to 2A: EA', 'Write to 5D: 2B'], want ['Write to 2A: AA', 'Write to 5D: 2B'] (14 vs 14 texts)
+selftest-3 cut: rejected: uo0 held at 0 from clock 3622350 to the end (176 edges removed or merged): texts differ at #7: got ['Erase: 3B', 'Erase: 3B'], want ['Erase: 7F', 'Erase: 32'] (14 vs 14 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

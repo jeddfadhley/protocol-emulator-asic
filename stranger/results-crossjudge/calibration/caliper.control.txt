@@ -1,0 +1,19 @@
+hidden test: stranger/r5/caliper/hidden.py
+decoder caliper, channels {'clk': 8, 'data': 9}, wires judged [8, 9]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 12 texts match, limits met
+selftest-1 flip: rejected: uo1 inverted on clocks 5025601-6010974 (around the uo0 edges at 6010325 and 6010650): texts differ at #6: got ['0.01mm', '0.0445in'], want ['0.0mm', '0.0445in'] (12 vs 12 texts)
+selftest-1 shift: ACCEPTED: uo1 edge at clock 8023650 moved 651 clocks later (past the next two uo0 edges): 12 texts match, limits met
+selftest-1 cut: rejected: uo0 held at 0 from clock 6010325 to the end (288 edges removed or merged): texts differ at #6: got [], want ['0.0mm', '0.0445in'] (6 vs 12 texts)
+selftest-1: 2 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 12 texts match, limits met
+selftest-2 flip: rejected: uo1 inverted on clocks 5024626-5025599 (around the uo0 edges at 5024950 and 5025275): texts differ at #5: got ['24.833in', '-0.01mm'], want ['496.66mm', '-0.01mm'] (12 vs 12 texts)
+selftest-2 shift: rejected: uo1 edge at clock 7014550 moved 651 clocks later (past the next two uo0 edges): texts differ at #7: got ['-16.0255in', '-32.7675in'], want ['-16.0895in', '-32.7675in'] (12 vs 12 texts)
+selftest-2 cut: rejected: uo0 held at 0 from clock 6010325 to the end (288 edges removed or merged): texts differ at #6: got [], want ['-0.01mm', '-16.0895in'] (6 vs 12 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 12 texts match, limits met
+selftest-3 flip: rejected: uo1 inverted on clocks 5023651-5024624 (around the uo0 edges at 5023975 and 5024300): limits: packet #5: DATA changes at sample 5024625, inside [rising edge 5024625 - 2 us, falling edge 5024950)
+selftest-3 shift: ACCEPTED: uo1 edge at clock 5020400 moved 651 clocks later (past the next two uo0 edges): 12 texts match, limits met
+selftest-3 cut: rejected: uo0 held at 0 from clock 6010325 to the end (288 edges removed or merged): texts differ at #6: got [], want ['21.845in', '-32.7675in'] (6 vs 12 texts)
+selftest-3: 2 of 3 made breaks rejected: gate holds
+CONTROL OK

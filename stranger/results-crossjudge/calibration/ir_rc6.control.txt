@@ -1,0 +1,19 @@
+hidden test: stranger/r5/ir_rc6/hidden.py
+decoder ir_rc6, channels {'ir': 8}, wires judged [8]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 220 texts match, limits met
+selftest-1 flip: rejected: uo0 inverted for T = 22222 clocks at clock 26772220 (inside a 133333-clock run): texts differ at #110: got ['0', '1'], want ['1', '1'] (220 vs 220 texts)
+selftest-1 shift: rejected: uo0 edge at clock 26849998 moved 13334 clocks later (0.6 T, T = 22222 clocks): texts differ at #110: got ['0', '0'], want ['1', '1'] (218 vs 220 texts)
+selftest-1 cut: rejected: uo0 held at 0 from clock 26849998 to the end (195 edges removed or merged): texts differ at #110: got [], want ['1', '1'] (110 vs 220 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 220 texts match, limits met
+selftest-2 flip: rejected: uo0 inverted for T = 22222 clocks at clock 26772220 (inside a 133333-clock run): texts differ at #110: got ['0', '1'], want ['1', '1'] (220 vs 220 texts)
+selftest-2 shift: rejected: uo0 edge at clock 26849998 moved 13334 clocks later (0.6 T, T = 22222 clocks): texts differ at #110: got ['0', '0'], want ['1', '1'] (218 vs 220 texts)
+selftest-2 cut: rejected: uo0 held at 0 from clock 26849998 to the end (195 edges removed or merged): texts differ at #110: got [], want ['1', '1'] (110 vs 220 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 220 texts match, limits met
+selftest-3 flip: rejected: uo0 inverted for T = 22222 clocks at clock 26772220 (inside a 133333-clock run): texts differ at #110: got ['0', '1'], want ['1', '1'] (218 vs 220 texts)
+selftest-3 shift: rejected: uo0 edge at clock 22427776 moved 13334 clocks later (0.6 T, T = 22222 clocks): texts differ at #111: got ['0', '0'], want ['1', '0'] (219 vs 220 texts)
+selftest-3 cut: rejected: uo0 held at 0 from clock 22427776 to the end (195 edges removed or merged): texts differ at #108: got [], want ['1', '1'] (108 vs 220 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

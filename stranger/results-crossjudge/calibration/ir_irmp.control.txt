@@ -1,0 +1,19 @@
+hidden test: stranger/r5/ir_irmp/hidden.py
+decoder ir_irmp, channels {'ir': 8}, wires judged [8]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 12 texts match, limits met
+selftest-1 flip: rejected: uo0 inverted for T = 28125 clocks at clock 35912500 (inside a 84375-clock run): texts differ at #6: got ['Protocol: NEC (2), Address 0x5d4f, Command: 0x00d6, Flags: -', 'Protocol: NEC (2), Address 0x54ab, Command: 0x0039, Flags: -'], want ['Protocol: NEC (2), Address 0x1ee1, Command: 0x00b5, Flags: -', 'Protocol: NEC (
+selftest-1 shift: rejected: uo0 edge at clock 35968750 moved 16875 clocks later (0.6 T, T = 28125 clocks): texts differ at #6: got ['Protocol: NEC (2), Address 0x5d4f, Command: 0x00d6, Flags: -', 'Protocol: NEC (2), Address 0x54ab, Command: 0x0039, Flags: -'], want ['Protocol: NEC (2), Address 0x1ee1, Command: 0x00b5, Flags: -', 'Protocol: NEC (
+selftest-1 cut: rejected: uo0 held at 1 from clock 35968750 to the end (280 edges removed or merged): texts differ at #6: got [], want ['Protocol: NEC (2), Address 0x1ee1, Command: 0x00b5, Flags: -', 'Protocol: NEC (2), Address 0x5d4f, Command: 0x00d6, Flags: -'] (6 vs 12 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 12 texts match, limits met
+selftest-2 flip: rejected: uo0 inverted for T = 28125 clocks at clock 41143750 (inside a 84375-clock run): texts differ at #7: got ['Protocol: NEC (2), Address 0x7cd2, Command: 0x009c, Flags: -', 'Protocol: NEC (2), Address 0x8618, Command: 0x0044, Flags: -'], want ['Protocol: NEC (2), Address 0xbf40, Command: 0x00f6, Flags: -', 'Protocol: NEC (
+selftest-2 shift: rejected: uo0 edge at clock 41256250 moved 16875 clocks later (0.6 T, T = 28125 clocks): texts differ at #7: got ['Protocol: NEC (2), Address 0x7cd2, Command: 0x009c, Flags: -', 'Protocol: NEC (2), Address 0x8618, Command: 0x0044, Flags: -'], want ['Protocol: NEC (2), Address 0xbf40, Command: 0x00f6, Flags: -', 'Protocol: NEC (
+selftest-2 cut: rejected: uo0 held at 1 from clock 41256250 to the end (280 edges removed or merged): texts differ at #7: got ['Protocol: LGAIR (40), Address 0x0002, Command: 0xfd6f, Flags: -'], want ['Protocol: NEC (2), Address 0xbf40, Command: 0x00f6, Flags: -', 'Protocol: NEC (2), Address 0x7cd2, Command: 0x009c, Flags: -'] (8 vs 12 text
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 12 texts match, limits met
+selftest-3 flip: rejected: uo0 inverted for T = 28125 clocks at clock 41087500 (inside a 84375-clock run): texts differ at #7: got ['Protocol: NEC (2), Address 0xd02f, Command: 0x0044, Flags: -', 'Protocol: NEC (2), Address 0x7734, Command: 0x00ac, Flags: -'], want ['Protocol: NEC (2), Address 0x9b64, Command: 0x002d, Flags: -', 'Protocol: NEC (
+selftest-3 shift: rejected: uo0 edge at clock 41143750 moved 16875 clocks later (0.6 T, T = 28125 clocks): texts differ at #7: got ['Protocol: NEC (2), Address 0xd02f, Command: 0x0044, Flags: -', 'Protocol: NEC (2), Address 0x7734, Command: 0x00ac, Flags: -'], want ['Protocol: NEC (2), Address 0x9b64, Command: 0x002d, Flags: -', 'Protocol: NEC (
+selftest-3 cut: rejected: uo0 held at 1 from clock 41143750 to the end (280 edges removed or merged): texts differ at #7: got ['Protocol: LGAIR (40), Address 0x0026, Command: 0xd9b4, Flags: -'], want ['Protocol: NEC (2), Address 0x9b64, Command: 0x002d, Flags: -', 'Protocol: NEC (2), Address 0xd02f, Command: 0x0044, Flags: -'] (8 vs 12 text
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

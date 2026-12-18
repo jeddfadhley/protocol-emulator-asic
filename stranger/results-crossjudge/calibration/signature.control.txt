@@ -1,0 +1,19 @@
+hidden test: stranger/r5/signature/hidden.py
+decoder signature, channels {'start': 8, 'stop': 9, 'clk': 10, 'data': 11}, wires judged [8, 9, 10, 11]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 12 texts match, limits met
+selftest-1 flip: rejected: uo3 inverted on clocks 39791-39804 (around the uo2 edges at 39795 and 39800): texts differ at #0: got ['94UF', '0000'], want ['934U', '0000'] (12 vs 12 texts)
+selftest-1 shift: rejected: uo3 edge at clock 38820 moved 11 clocks later (past the next two uo2 edges): texts differ at #0: got ['AAP4', '0000'], want ['934U', '0000'] (12 vs 12 texts)
+selftest-1 cut: rejected: uo2 held at 0 from clock 39800 to the end (7955 edges removed or merged): texts differ at #0: got [], want ['934U', '0000'] (0 vs 12 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 12 texts match, limits met
+selftest-2 flip: rejected: uo3 inverted on clocks 48161-48174 (around the uo2 edges at 48165 and 48170): texts differ at #5: got ['A89C', '0059'], want ['37FF', '0059'] (12 vs 12 texts)
+selftest-2 shift: rejected: uo3 edge at clock 45290 moved 11 clocks later (past the next two uo2 edges): texts differ at #5: got ['0759', '0059'], want ['37FF', '0059'] (12 vs 12 texts)
+selftest-2 cut: rejected: uo2 held at 0 from clock 48170 to the end (9629 edges removed or merged): texts differ at #5: got [], want ['37FF', '0059'] (5 vs 12 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 12 texts match, limits met
+selftest-3 flip: rejected: uo3 inverted on clocks 40771-40784 (around the uo2 edges at 40775 and 40780): texts differ at #5: got ['C7P4', 'UP73'], want ['7582', 'UP73'] (12 vs 12 texts)
+selftest-3 shift: rejected: uo3 edge at clock 42040 moved 11 clocks later (past the next two uo2 edges): texts differ at #5: got ['7393', 'UP73'], want ['7582', 'UP73'] (12 vs 12 texts)
+selftest-3 cut: rejected: uo2 held at 0 from clock 40795 to the end (8154 edges removed or merged): texts differ at #5: got [], want ['7582', 'UP73'] (5 vs 12 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

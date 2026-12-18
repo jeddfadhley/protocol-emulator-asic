@@ -1,0 +1,19 @@
+hidden test: stranger/r5/morse/hidden.py
+decoder morse, channels {'data': 8}, wires judged [8]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 33 texts match, limits met
+selftest-1 flip: rejected: uo0 inverted for T = 600 clocks at clock 645000 (inside a 1800-clock run): texts differ at #19: got ['én:t?“ ”2-...-.-', 'u'], want ['én:t?“ ”2)', 'u'] (33 vs 33 texts)
+selftest-1 shift: rejected: uo0 edge at clock 646800 moved 360 clocks later (0.6 T, T = 600 clocks): texts differ at #19: got ['én:t?“ ”2START', 'u'], want ['én:t?“ ”2)', 'u'] (33 vs 33 texts)
+selftest-1 cut: rejected: uo0 held at 0 from clock 646800 to the end (584 edges removed or merged): texts differ at #19: got ['én:t?“ ”2k'], want ['én:t?“ ”2)', 'u'] (20 vs 33 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 33 texts match, limits met
+selftest-2 flip: rejected: uo0 inverted for T = 600 clocks at clock 609000 (inside a 1800-clock run): texts differ at #14: got ['’:,-)--....’“ ”9?@9', 't'], want ['’:,-)8’“ ”9?@9', 't'] (33 vs 33 texts)
+selftest-2 shift: rejected: uo0 edge at clock 610200 moved 360 clocks later (0.6 T, T = 600 clocks): texts differ at #14: got ['’:,-)z’“ ”9?@9', 't'], want ['’:,-)8’“ ”9?@9', 't'] (33 vs 33 texts)
+selftest-2 cut: rejected: uo0 held at 0 from clock 610200 to the end (569 edges removed or merged): texts differ at #14: got ['’:,-)o'], want ['’:,-)8’“ ”9?@9', 't'] (15 vs 33 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 28 texts match, limits met
+selftest-3 flip: rejected: uo0 inverted for T = 600 clocks at clock 687000 (inside a 1800-clock run): texts differ at #14: got ['-101).--....’12', '4k++6.9w'], want ['-101)@’12', '4k++6.9w'] (28 vs 28 texts)
+selftest-3 shift: rejected: uo0 edge at clock 688200 moved 360 clocks later (0.6 T, T = 600 clocks): texts differ at #14: got ['-101).--..’12', '4k++6.9w'], want ['-101)@’12', '4k++6.9w'] (28 vs 28 texts)
+selftest-3 cut: rejected: uo0 held at 0 from clock 688200 to the end (631 edges removed or merged): texts differ at #14: got ['-101).--.-'], want ['-101)@’12', '4k++6.9w'] (15 vs 28 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

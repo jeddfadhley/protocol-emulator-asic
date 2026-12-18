@@ -1,0 +1,19 @@
+hidden test: stranger/r5/z80/hidden.py
+decoder z80, channels {'m1': 0, 'mreq': 1, 'iorq': 2, 'rd': 3, 'wr': 4, 'd0': 7, 'd1': 8, 'd2': 9, 'd3': 10, 'd4': 11, 'd5': 12, 'd6': 13, 'd7': 14}, wires judged [0, 1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 13 texts match, limits met
+selftest-1 flip: rejected: uio3 inverted on clocks 1703-1757 (around the uio1 edges at 1716 and 1744): limits: message 8 cycle 0 (M1): /RD falls at 1703; must follow the clock edge at 1855 by 0..95 ns
+selftest-1 shift: rejected: uio3 edge at clock 1408 moved 43 clocks later (past the next two uio1 edges): limits: message 6 cycle 4 (MR): /RD rises at 1451; must follow the clock edge at 1407 by 0..85 ns
+selftest-1 cut: rejected: uio1 held at 1 from clock 1548 to the end (65 edges removed or merged): texts differ at #7: got [], want ['LD (0A862h),IY', 'LD (IX+127),E'] (7 vs 13 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 13 texts match, limits met
+selftest-2 flip: rejected: uio3 inverted on clocks 1759-1827 (around the uio1 edges at 1786 and 1814): limits: message 8 cycle 0 (M1): /RD falls at 1759; must follow the clock edge at 1911 by 0..95 ns
+selftest-2 shift: rejected: uio3 edge at clock 1373 moved 22 clocks later (past the next two uio1 edges): texts differ at #6: got ['RES 0,(IY-53)', 'LD (0000h),HL'], want ['SLL (IY-122)', 'LD (0000h),HL'] (13 vs 13 texts)
+selftest-2 cut: rejected: uio1 held at 1 from clock 1436 to the end (61 edges removed or merged): texts differ at #6: got [], want ['SLL (IY-122)', 'LD (0000h),HL'] (6 vs 13 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 13 texts match, limits met
+selftest-3 flip: rejected: uio3 inverted on clocks 989-1057 (around the uio1 edges at 1016 and 1030): limits: message 6 cycle 0 (M1): /RD falls at 989; must follow the clock edge at 1141 by 0..95 ns
+selftest-3 shift: rejected: uio3 edge at clock 1499 moved 22 clocks later (past the next two uio1 edges): limits: message 8 cycle 0 (M1): /RD rises at 1521; must follow the clock edge at 1498 by 0..85 ns
+selftest-3 cut: rejected: uio1 held at 1 from clock 1499 to the end (63 edges removed or merged): texts differ at #9: got [], want ['LD (8000h),BC', 'RLC (IX+1)'] (9 vs 13 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

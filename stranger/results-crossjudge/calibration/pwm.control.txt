@@ -1,0 +1,19 @@
+hidden test: stranger/r5/pwm/hidden.py
+decoder pwm, channels {'data': 8}, wires judged [8]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 659 texts match, limits met
+selftest-1 flip: rejected: uo0 inverted for T = 20 clocks at clock 662890 (inside a 200-clock run): texts differ at #329: got ['95.238095%', '18.181818%'], want ['90.000000%', '90.000000%'] (660 vs 659 texts)
+selftest-1 shift: rejected: uo0 edge at clock 662800 moved 12 clocks later (0.6 T, T = 20 clocks): texts differ at #329: got ['90.600000%', '90.000000%'], want ['90.000000%', '90.000000%'] (659 vs 659 texts)
+selftest-1 cut: rejected: uo0 held at 1 from clock 662800 to the end (660 edges removed or merged): texts differ at #329: got [], want ['90.000000%', '90.000000%'] (329 vs 659 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 587 texts match, limits met
+selftest-2 flip: rejected: uo0 inverted for T = 20 clocks at clock 590630 (inside a 720-clock run): texts differ at #293: got ['78.527607%', '5.405405%'], want ['64.000000%', '64.000000%'] (588 vs 587 texts)
+selftest-2 shift: rejected: uo0 edge at clock 590280 moved 12 clocks later (0.6 T, T = 20 clocks): texts differ at #293: got ['64.600000%', '64.000000%'], want ['64.000000%', '64.000000%'] (587 vs 587 texts)
+selftest-2 cut: rejected: uo0 held at 1 from clock 590280 to the end (588 edges removed or merged): texts differ at #293: got [], want ['64.000000%', '64.000000%'] (293 vs 587 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 445 texts match, limits met
+selftest-3 flip: rejected: uo0 inverted for T = 20 clocks at clock 448390 (inside a 1200-clock run): texts differ at #222: got ['57.553957%', '3.278689%'], want ['40.000000%', '40.000000%'] (446 vs 445 texts)
+selftest-3 shift: rejected: uo0 edge at clock 447800 moved 12 clocks later (0.6 T, T = 20 clocks): texts differ at #222: got ['40.600000%', '40.000000%'], want ['40.000000%', '40.000000%'] (445 vs 445 texts)
+selftest-3 cut: rejected: uo0 held at 1 from clock 447800 to the end (446 edges removed or merged): texts differ at #222: got [], want ['40.000000%', '40.000000%'] (222 vs 445 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

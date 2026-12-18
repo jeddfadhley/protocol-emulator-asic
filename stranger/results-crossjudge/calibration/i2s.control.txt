@@ -1,0 +1,19 @@
+hidden test: stranger/r5/i2s/hidden.py
+decoder i2s, channels {'sck': 8, 'ws': 9, 'sd': 10}, wires judged [8, 9, 10]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 66 texts match, limits met
+selftest-1 flip: rejected: uo2 inverted on clocks 38114-38137 (around the uo0 edges at 38121 and 38129): limits: WS/SD change at clock 38138 together with SCK rising (hold thtr >= 0 needs the change after the edge); right-channel word #32: got e6fe0cda, want e6fe0cd8 (66 vs 66 words)
+selftest-1 shift: rejected: uo2 edge at clock 36046 moved 17 clocks later (past the next two uo0 edges): limits: right-channel word #30: got d9d1b5e3, want d9d1b5e2 (66 vs 66 words)
+selftest-1 cut: rejected: uo0 held at 0 from clock 38146 to the end (4225 edges removed or merged): texts differ at #33: got [], want ['Left channel: a48aadea', 'Left channel: 69e913ab'] (33 vs 66 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 63 texts match, limits met
+selftest-2 flip: rejected: uo2 inverted on clocks 37690-37713 (around the uo0 edges at 37697 and 37705): texts differ at #31: got ['Left channel: dc893601', 'Left channel: 7ffffffe'], want ['Left channel: dc893600', 'Left channel: 7ffffffe'] (63 vs 63 texts)
+selftest-2 shift: rejected: uo2 edge at clock 37982 moved 17 clocks later (past the next two uo0 edges): limits: right-channel word #31: got 5152d16c, want 5152916c (63 vs 63 words)
+selftest-2 cut: rejected: uo0 held at 0 from clock 37705 to the end (4033 edges removed or merged): texts differ at #32: got [], want ['Left channel: 7ffffffe', 'Left channel: 91244f3e'] (32 vs 63 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 58 texts match, limits met
+selftest-3 flip: rejected: uo2 inverted on clocks 33931-33954 (around the uo0 edges at 33939 and 33947): limits: WS/SD change at clock 33955 together with SCK rising (hold thtr >= 0 needs the change after the edge); right-channel word #28: got a381b645, want a381b641 (58 vs 58 words)
+selftest-3 shift: rejected: uo2 edge at clock 32758 moved 18 clocks later (past the next two uo0 edges): limits: right-channel word #27: got 29479d1a, want 2947991a (58 vs 58 words)
+selftest-3 cut: rejected: uo0 held at 0 from clock 33979 to the end (3713 edges removed or merged): texts differ at #29: got [], want ['Left channel: 55555555', 'Left channel: 64702891'] (29 vs 58 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

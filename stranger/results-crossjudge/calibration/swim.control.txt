@@ -1,0 +1,19 @@
+hidden test: stranger/r5/swim/hidden.py
+decoder swim, channels {'swim': 0}, wires judged [0]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 442 texts match, limits met
+selftest-1 flip: rejected: uio0 inverted for T = 12 clocks at clock 636074 (inside a 139-clock run): texts differ at #219: got ['0xff'], want ['0xd6', '0x80'] (220 vs 442 texts)
+selftest-1 shift: rejected: uio0 edge at clock 636011 moved 8 clocks later (0.6 T, T = 12 clocks): limits: message 2 frame 196: the target's acknowledge is 20 clocks low (ACK is 12): NACK or disturbed
+selftest-1 cut: rejected: uio0 held at 1 from clock 636011 to the end (4807 edges removed or merged): texts differ at #219: got [], want ['0xd6', '0x80'] (219 vs 442 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 462 texts match, limits met
+selftest-2 flip: rejected: uio0 inverted for T = 12 clocks at clock 651125 (inside a 125-clock run): texts differ at #228: got ['0x72', '0x8c'], want ['0x75', '0x6e'] (320 vs 462 texts)
+selftest-2 shift: rejected: uio0 edge at clock 651194 moved 8 clocks later (0.6 T, T = 12 clocks): limits: message 1 frame 222: data bit 4 bit low 133 clocks, want 20 SWIM clocks (125.00) +-5 %; message 1 frame 222: data bit 4 bit high 4 clocks, want 2 SWIM clocks (12.50) +-5 %
+selftest-2 cut: rejected: uio0 held at 1 from clock 651194 to the end (5027 edges removed or merged): texts differ at #228: got [], want ['0x75', '0x6e'] (228 vs 462 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 420 texts match, limits met
+selftest-3 flip: rejected: uio0 inverted for T = 12 clocks at clock 620585 (inside a 126-clock run): texts differ at #210: got ['0xbd', '0xe4'], want ['0x23', '0x1e'] (254 vs 420 texts)
+selftest-3 shift: rejected: uio0 edge at clock 620528 moved 8 clocks later (0.6 T, T = 12 clocks): limits: message 5 frame 139: data bit 7 bit low 20 clocks, want 2 SWIM clocks (12.50) +-5 %; message 5 frame 139: data bit 7 bit high 118 clocks, want 20 SWIM clocks (125.00) +-5 %
+selftest-3 cut: rejected: uio0 held at 1 from clock 620528 to the end (4575 edges removed or merged): texts differ at #209: got [], want ['0xd1', '0x23'] (209 vs 420 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

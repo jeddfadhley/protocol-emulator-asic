@@ -1,0 +1,19 @@
+hidden test: stranger/r5/pjdl/hidden.py
+decoder pjdl, channels {'data': 8}, wires judged [8]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 12 texts match, limits met
+selftest-1 flip: rejected: uo0 inverted for T = 2200 clocks at clock 8921200 (inside a 6600-clock run): texts differ at #7: got ['INIT 54 72 80 32 8d f2 0d ba 42 0b ef 73 b9 56 32 c4 23 ba b7 f3 fd 3a cc d5 a0 62 e9 03 08 d3 88 8d c0 c1 a0 cd 18 b9 7d 3d 18 7c d9 b9 69 c2 78 b3 f0 72 73 60 86 9f 4e 73 dc cd 81 7d 1e 49 f7 ad 17 20 7b ba 68 ba
+selftest-1 shift: rejected: uo0 edge at clock 8916800 moved 1320 clocks later (0.6 T, T = 2200 clocks): texts differ at #7: got ['INIT 54 72 80 32 8d f2 0d ba 42 0b ef 73 b9 56 32 c4 23 ba b7 f3 fd 3a cc d5 a0 62 e9 03 08 d3 88 8d c0 c1 a0 cd 18 b9 7d 3d 18 7c d9 b9 69 c2 78 b3 f0 72 73 60 86 9f 4e 73 dc cd 81 7d 1e 49 f7 ad 17 20 7b ba 68 ba
+selftest-1 cut: rejected: uo0 held at 0 from clock 8916800 to the end (1766 edges removed or merged): texts differ at #7: got ['INIT 54 72 80 32 8d f2 0d ba 42 0b ef 73 b9 56 32 c4 23 ba b7 f3 fd 3a cc d5 a0 62 e9 03 08 d3 88 8d c0 c1 a0 cd 18 b9 7d 3d 18 7c d9 b9 69 c2 78 b3 f0 72 73 60 86 9f 4e 73 dc cd 81 7d 1e 49 f7 ad 17 20 7b ba 68 ba
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 12 texts match, limits met
+selftest-2 flip: rejected: uo0 inverted for T = 2200 clocks at clock 10187200 (inside a 32200-clock run): limits: frame 6: line low only 256.0 us before the frame (medium access: at least one byte time, 512 us); frame 6: edge 1 at 44.00 us after its reference, want 116.00 us +-5%; frame 6: pad bit 44.00 us, want 116 us +-5%
+selftest-2 shift: rejected: uo0 edge at clock 10156800 moved 1320 clocks later (0.6 T, T = 2200 clocks): texts differ at #5: got ['INIT', 'INIT 55 7f ff aa ff ff 01 fe aa aa ff 01 55 fe 7f aa 7f 55 7f aa 0f fe aa fe aa 80 80 fe 7f fe 80 7f ff 0f f0 f0 0f f0 fe 80 80 01 f0 0f 55 fe 01 0f aa 0f 7f f0 01 aa 0f 55 0f 7f 00 00 80 7f'], want ['INIT 
+selftest-2 cut: rejected: uo0 held at 0 from clock 10156800 to the end (1724 edges removed or merged): texts differ at #5: got ['INIT 00'], want ['INIT 53', 'INIT 55 7f ff aa ff ff 01 fe aa aa ff 01 55 fe 7f aa 7f 55 7f aa 0f fe aa fe aa 80 80 fe 7f fe 80 7f ff 0f f0 f0 0f f0 fe 80 80 01 f0 0f 55 fe 01 0f aa 0f 7f f0 01 aa 0f 55 0f 7f 00 00 
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 12 texts match, limits met
+selftest-3 flip: rejected: uo0 inverted for T = 2200 clocks at clock 10223500 (inside a 8000-clock run): texts differ at #4: got ['INIT 46 e0 0d f7 17 d2 30 06 02 73 2e 35 d7 0c ed 7b 77 89 0e 56 2e 14 22 44 6d 58 0e b4 e0 23 b5 12 b2 f2 e3 37 00 46 39 19 a9 89 6b ee 0a 16 49 f6 12 e0 16 1c ee 40 dc 83', 'INIT 38 5e c2 10 60 15 56 32 50 a6 bb 
+selftest-3 shift: rejected: uo0 edge at clock 10228600 moved 1320 clocks later (0.6 T, T = 2200 clocks): texts differ at #4: got ['INIT 46 e0 0d f7 17 d2 30 06 02 73 2e 35 d7 0c ed 7b 77 89 0e 56 2e 14 22 44 6d 58 0e b4 e0 23 b5 12 b2 f2 e3 37 00 46 39 19 a9 89 6b ee 0a 16 49 f6 12 e0 16 1c ee 40 dc 83', 'INIT 38 5e c2 10 60 15 56 32 50 a6 bb 
+selftest-3 cut: rejected: uo0 held at 0 from clock 10228600 to the end (1637 edges removed or merged): texts differ at #4: got ['INIT 46 e0 0d f7 17 d2 30 06 02 73 2e 35 d7 0c ed 7b 77 89 0e 56 2e 14 22 44 6d 58 0e b4 e0 23 b5 12 b2 f2 e3 37 00 46 39 19 a9 89 6b ee 0a 16 49 f6 12 e0 16 1c ee 40 dc 83 00'], want ['INIT 46 e0 0d f7 17 d2 30 06
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

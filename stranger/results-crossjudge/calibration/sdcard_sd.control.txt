@@ -1,0 +1,19 @@
+hidden test: stranger/r5/sdcard_sd/hidden.py
+decoder sdcard_sd, channels {'cmd': 0, 'clk': 8}, wires judged [0, 8]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 29 texts match, limits met
+selftest-1 flip: rejected: uio0 inverted on clocks 159689-159874 (around the uo0 edges at 159750 and 159813): texts differ at #11: got ['Argument: 0x00014000', 'Argument'], want ['Argument: 0x00010000', 'Argument'] (29 vs 29 texts)
+selftest-1 shift: ACCEPTED: uio0 edge at clock 178001 moved 125 clocks later (past the next two uo0 edges): 29 texts match, limits met
+selftest-1 cut: rejected: uo0 held at 0 from clock 159813 to the end (2556 edges removed or merged): texts differ at #11: got [], want ['Argument: 0x00010000', 'Argument'] (11 vs 29 texts)
+selftest-1: 2 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 24 texts match, limits met
+selftest-2 flip: ACCEPTED: uio0 inverted on clocks 140814-140999 (around the uo0 edges at 140875 and 140938): 24 texts match, limits met
+selftest-2 shift: ACCEPTED: uio0 edge at clock 152126 moved 125 clocks later (past the next two uo0 edges): 24 texts match, limits met
+selftest-2 cut: rejected: uo0 held at 0 from clock 140938 to the end (2254 edges removed or merged): texts differ at #8: got [], want ['Argument', 'Argument: 0xffff0000'] (8 vs 24 texts)
+selftest-2: 1 of 3 made breaks rejected: GATE MISSED
+selftest-3 good (must PASS): PASS: 20 texts match, limits met
+selftest-3 flip: rejected: uio0 inverted on clocks 120439-120624 (around the uo0 edges at 120500 and 120563): texts differ at #7: got ['Argument: 0x00001000', 'Argument: 0xffff0500'], want ['Argument: 0x00000000', 'Argument: 0xffff0500'] (20 vs 20 texts)
+selftest-3 shift: rejected: uio0 edge at clock 145875 moved 126 clocks later (past the next two uo0 edges): texts differ at #12: got ['Argument: 0x400e0032', 'Argument: 0x0000edc7'], want ['Argument', 'Argument: 0x00010000'] (24 vs 20 texts)
+selftest-3 cut: rejected: uo0 held at 0 from clock 120563 to the end (1928 edges removed or merged): texts differ at #7: got [], want ['Argument: 0x00000000', 'Argument: 0xffff0500'] (7 vs 20 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL FAILED

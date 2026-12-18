@@ -1,0 +1,19 @@
+hidden test: stranger/r5/usb_power_delivery/hidden.py
+decoder usb_power_delivery, channels {'cc1': 8}, wires judged [8]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 55 texts match, limits met
+selftest-1 flip: rejected: uo0 inverted for T = 83 clocks at clock 358291 (inside a 3000-clock run): limits: frame 7: not 429 BMC bit cells ending in an edge (found 0)
+selftest-1 shift: rejected: uo0 edge at clock 371667 moved 50 clocks later (0.6 T, T = 83 clocks): texts differ at #24: got ['[0]bdad4262', '[1]8d6fdce7'], want ['[0]39247197', '[1]a8586058'] (48 vs 55 texts)
+selftest-1 cut: rejected: uo0 held at 0 from clock 371667 to the end (3281 edges removed or merged): texts differ at #24: got [], want ['[0]39247197', '[1]a8586058'] (24 vs 55 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 54 texts match, limits met
+selftest-2 flip: rejected: uo0 inverted for T = 83 clocks at clock 370458 (inside a 3000-clock run): limits: frame 6: not 189 BMC bit cells ending in an edge (found 0)
+selftest-2 shift: rejected: uo0 edge at clock 360917 moved 50 clocks later (0.6 T, T = 83 clocks): texts differ at #29: got ['[3]246ba33c', '[0]aaaaaaaa'], want ['[3]a46ba33c', '[0]aaaaaaaa'] (54 vs 54 texts)
+selftest-2 cut: rejected: uo0 held at 0 from clock 360917 to the end (3232 edges removed or merged): texts differ at #29: got ['[3]0bada33c'], want ['[3]a46ba33c', '[0]aaaaaaaa'] (30 vs 54 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 42 texts match, limits met
+selftest-3 flip: rejected: uo0 inverted for T = 83 clocks at clock 297208 (inside a 2834-clock run): limits: frame 6: not 389 BMC bit cells ending in an edge (found 0)
+selftest-3 shift: rejected: uo0 edge at clock 299500 moved 50 clocks later (0.6 T, T = 83 clocks): limits: frame 6: bit time 2.340..4.340 us, outside tUnitInterval 3.03..3.70 us
+selftest-3 cut: rejected: uo0 held at 0 from clock 299500 to the end (2625 edges removed or merged): texts differ at #19: got [], want ['[0]55555555', '[1]521a75d2'] (19 vs 42 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

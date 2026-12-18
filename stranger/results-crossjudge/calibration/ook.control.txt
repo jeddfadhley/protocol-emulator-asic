@@ -1,0 +1,19 @@
+hidden test: stranger/r5/ook/hidden.py
+decoder ook, channels {'data': 8}, wires judged [8]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 817 texts match, limits met
+selftest-1 flip: rejected: uo0 inverted for T = 24414 clocks at clock 21797168 (inside a 525000-clock run): limits: gap of 5.01 ms before the frame at 21797168 (at least 10 ms); gap of 4.52 ms before the frame at 22071875 (at least 10 ms)
+selftest-1 shift: rejected: uo0 edge at clock 22291602 moved 14649 clocks later (0.6 T, T = 24414 clocks): texts differ at #415: got ['E', 'E'], want ['1', '1'] (818 vs 817 texts)
+selftest-1 cut: rejected: uo0 held at 0 from clock 22291602 to the end (679 edges removed or merged): texts differ at #416: got [], want ['1', '1'] (416 vs 817 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 814 texts match, limits met
+selftest-2 flip: rejected: uo0 inverted for T = 24414 clocks at clock 20234668 (inside a 525000-clock run): limits: gap of 5.01 ms before the frame at 20234668 (at least 10 ms); gap of 4.52 ms before the frame at 20509375 (at least 10 ms)
+selftest-2 shift: rejected: uo0 edge at clock 21949805 moved 14649 clocks later (0.6 T, T = 24414 clocks): texts differ at #409: got ['E', '1'], want ['1', '0'] (814 vs 814 texts)
+selftest-2 cut: rejected: uo0 held at 0 from clock 21949805 to the end (674 edges removed or merged): texts differ at #408: got [], want ['0', '1'] (408 vs 814 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 790 texts match, limits met
+selftest-3 flip: rejected: uo0 inverted for T = 24414 clocks at clock 19648731 (inside a 525000-clock run): limits: gap of 5.01 ms before the frame at 19648731 (at least 10 ms); gap of 4.52 ms before the frame at 19923438 (at least 10 ms)
+selftest-3 shift: rejected: uo0 edge at clock 21070899 moved 14649 clocks later (0.6 T, T = 24414 clocks): texts differ at #391: got ['E', '0'], want ['1', '0'] (790 vs 790 texts)
+selftest-3 cut: rejected: uo0 held at 0 from clock 21070899 to the end (659 edges removed or merged): texts differ at #392: got [], want ['0', '1'] (392 vs 790 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

@@ -1,0 +1,19 @@
+hidden test: stranger/r5/ir_sirc/hidden.py
+decoder ir_sirc, channels {'ir': 8}, wires judged [8]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 10 texts match, limits met
+selftest-1 flip: rejected: uo0 inverted for T = 30000 clocks at clock 10745000 (inside a 1080000-clock run): limits: mark of 600.0 us at clock 10745000 where a 2400 us start burst (+-10%) must be
+selftest-1 shift: rejected: uo0 edge at clock 9890000 moved 18000 clocks later (0.6 T, T = 30000 clocks): texts differ at #4: got ['Command: 0x3B', 'Command: 0x7F'], want ['Command: 0x20', 'Command: 0x3B'] (9 vs 10 texts)
+selftest-1 cut: rejected: uo0 held at 1 from clock 9890000 to the end (164 edges removed or merged): texts differ at #4: got [], want ['Command: 0x20', 'Command: 0x3B'] (4 vs 10 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 10 texts match, limits met
+selftest-2 flip: rejected: uo0 inverted for T = 30000 clocks at clock 11345000 (inside a 120000-clock run): texts differ at #5: got ['Command: 0x40', 'Command: 0x01'], want ['Command: 0x44', 'Command: 0x40'] (9 vs 10 texts)
+selftest-2 shift: rejected: uo0 edge at clock 12080000 moved 18000 clocks later (0.6 T, T = 30000 clocks): texts differ at #5: got ['Command: 0x40', 'Command: 0x01'], want ['Command: 0x44', 'Command: 0x40'] (9 vs 10 texts)
+selftest-2 cut: rejected: uo0 held at 1 from clock 12080000 to the end (171 edges removed or merged): texts differ at #5: got [], want ['Command: 0x44', 'Command: 0x40'] (5 vs 10 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 9 texts match, limits met
+selftest-3 flip: rejected: uo0 inverted for T = 30000 clocks at clock 9095000 (inside a 120000-clock run): texts differ at #4: got ['Command: 0x40', 'Command: 0x70'], want ['Command: 0x32', 'Command: 0x40'] (8 vs 9 texts)
+selftest-3 shift: rejected: uo0 edge at clock 9620000 moved 18000 clocks later (0.6 T, T = 30000 clocks): texts differ at #4: got ['Command: 0x40', 'Command: 0x70'], want ['Command: 0x32', 'Command: 0x40'] (8 vs 9 texts)
+selftest-3 cut: rejected: uo0 held at 1 from clock 9620000 to the end (155 edges removed or merged): texts differ at #4: got [], want ['Command: 0x32', 'Command: 0x40'] (4 vs 9 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

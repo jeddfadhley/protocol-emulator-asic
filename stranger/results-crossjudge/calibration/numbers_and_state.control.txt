@@ -1,0 +1,19 @@
+hidden test: stranger/r5/numbers_and_state/hidden.py
+decoder numbers_and_state, channels {'clk': 8, 'bit0': 9, 'bit1': 10, 'bit2': 11, 'bit3': 12, 'bit4': 13, 'bit5': 14}, wires judged [8, 9, 10, 11, 12, 13, 14]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 82 texts match, limits met
+selftest-1 flip: rejected: uo3 inverted on clocks 583-588 (around the uo0 edges at 584 and 587): texts differ at #42: got ['-28', '-9'], want ['-32', '-9'] (82 vs 82 texts)
+selftest-1 shift: rejected: uo3 edge at clock 580 moved 5 clocks later (past the next two uo0 edges): texts differ at #41: got ['5', '-32'], want ['1', '-32'] (82 vs 82 texts)
+selftest-1 cut: rejected: uo0 held at 0 from clock 584 to the end (97 edges removed or merged): texts differ at #41: got [], want ['1', '-32'] (41 vs 82 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 88 texts match, limits met
+selftest-2 flip: rejected: uo2 inverted on clocks 543-548 (around the uo0 edges at 544 and 547): texts differ at #45: got ['-22', '-21'], want ['-24', '-21'] (88 vs 88 texts)
+selftest-2 shift: rejected: uo2 edge at clock 540 moved 5 clocks later (past the next two uo0 edges): texts differ at #44: got ['-30', '-24'], want ['-32', '-24'] (88 vs 88 texts)
+selftest-2 cut: rejected: uo0 held at 0 from clock 544 to the end (97 edges removed or merged): texts differ at #44: got [], want ['-32', '-24'] (44 vs 88 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 82 texts match, limits met
+selftest-3 flip: rejected: uo2 inverted on clocks 580-586 (around the uo0 edges at 582 and 584): texts differ at #44: got ['14', '-31'], want ['12', '-31'] (82 vs 82 texts)
+selftest-3 shift: rejected: uo2 edge at clock 515 moved 5 clocks later (past the next two uo0 edges): texts differ at #40: got ['26', '0'], want ['24', '0'] (82 vs 82 texts)
+selftest-3 cut: rejected: uo0 held at 0 from clock 584 to the end (97 edges removed or merged): texts differ at #44: got [], want ['12', '-31'] (44 vs 82 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

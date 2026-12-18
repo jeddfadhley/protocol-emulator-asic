@@ -1,0 +1,19 @@
+hidden test: stranger/r5/sdq/hidden.py
+decoder sdq, channels {'sdq': 0}, wires judged [0]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 107 texts match, limits met
+selftest-1 flip: rejected: uio0 inverted for T = 100 clocks at clock 229557 (inside a 350-clock run): texts differ at #53: got ['Byte: 0x74', 'Byte: 0x41'], want ['Byte: 0x94', 'Byte: 0xa0'] (107 vs 107 texts)
+selftest-1 shift: ACCEPTED: uio0 edge at clock 229782 moved 60 clocks later (0.6 T, T = 100 clocks): 107 texts match, limits met
+selftest-1 cut: rejected: uio0 held at 1 from clock 229782 to the end (869 edges removed or merged): texts differ at #53: got [], want ['Byte: 0x94', 'Byte: 0xa0'] (53 vs 107 texts)
+selftest-1: 2 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 150 texts match, limits met
+selftest-2 flip: rejected: uio0 inverted for T = 100 clocks at clock 318954 (inside a 408-clock run): texts differ at #75: got ['Byte: 0x07', 'Byte: 0xd3'], want ['Byte: 0x83', 'Byte: 0x69'] (150 vs 150 texts)
+selftest-2 shift: ACCEPTED: uio0 edge at clock 318800 moved 60 clocks later (0.6 T, T = 100 clocks): 150 texts match, limits met
+selftest-2 cut: rejected: uio0 held at 1 from clock 318800 to the end (1213 edges removed or merged): texts differ at #75: got [], want ['Byte: 0x83', 'Byte: 0x69'] (75 vs 150 texts)
+selftest-2: 2 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 104 texts match, limits met
+selftest-3 flip: rejected: uio0 inverted for T = 100 clocks at clock 224466 (inside a 408-clock run): texts differ at #52: got ['Byte: 0xfd', 'Byte: 0xab'], want ['Byte: 0xfe', 'Byte: 0x55'] (104 vs 104 texts)
+selftest-3 shift: ACCEPTED: uio0 edge at clock 224820 moved 60 clocks later (0.6 T, T = 100 clocks): 104 texts match, limits met
+selftest-3 cut: rejected: uio0 held at 1 from clock 224820 to the end (843 edges removed or merged): texts differ at #52: got [], want ['Byte: 0xfe', 'Byte: 0x55'] (52 vs 104 texts)
+selftest-3: 2 of 3 made breaks rejected: gate holds
+CONTROL OK

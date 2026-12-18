@@ -1,0 +1,19 @@
+hidden test: stranger/r5/ps2/hidden.py
+decoder ps2, channels {'clk': 0, 'data': 1}, wires judged [0, 1]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 50 texts match, limits met
+selftest-1 flip: rejected: uio1 inverted on clocks 1194001-1199999 (around the uio0 edges at 1196000 and 1198000): limits: @1194001 (23880.0 us): data changes while the clock is low ([AC] Device-to-Host: data is read while clock is low); @1200000 (24000.0 us): data changes on the rising clock edge (T2 >= 5 us, [AC] timing table); @1200000 (24000.0 us): 
+selftest-1 shift: rejected: uio1 edge at clock 1177000 moved 3001 clocks later (past the next two uio0 edges): texts differ at #24: got ['Data: a1', 'Data: 52'], want ['Data: b1', 'Data: 52'] (50 vs 50 texts)
+selftest-1 cut: rejected: uio0 held at 1 from clock 1206000 to the end (550 edges removed or merged): texts differ at #25: got [], want ['Data: 52', 'Data: b6'] (25 vs 50 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 56 texts match, limits met
+selftest-2 flip: rejected: uio1 inverted on clocks 1338001-1343999 (around the uio0 edges at 1340000 and 1342000): limits: @1338001 (26760.0 us): data changes while the clock is low ([AC] Device-to-Host: data is read while clock is low); @1344000 (26880.0 us): data changes on the rising clock edge (T2 >= 5 us, [AC] timing table); @1344000 (26880.0 us): 
+selftest-2 shift: rejected: uio1 edge at clock 1337000 moved 3001 clocks later (past the next two uio0 edges): limits: @1340001 (26800.0 us): rising-clock-to-data time T2 0.02 us (>= 5 us, [AC] timing table); @1342000 (26840.0 us): data-to-falling-clock time T1 39.98 us (5..25 us, [AC] timing table); @1344000 (26880.0 us): parity bit wrong: data + p
+selftest-2 cut: rejected: uio0 held at 1 from clock 1350000 to the end (616 edges removed or merged): texts differ at #28: got [], want ['Data: 82', 'Data: 36'] (28 vs 56 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 44 texts match, limits met
+selftest-3 flip: rejected: uio1 inverted on clocks 1046001-1051999 (around the uio0 edges at 1048000 and 1050000): limits: @1046001 (20920.0 us): data changes while the clock is low ([AC] Device-to-Host: data is read while clock is low); @1052000 (21040.0 us): data changes on the rising clock edge (T2 >= 5 us, [AC] timing table); @1056000 (21120.0 us): 
+selftest-3 shift: rejected: uio1 edge at clock 1141000 moved 3001 clocks later (past the next two uio0 edges): texts differ at #23: got ['Data: c4', 'Data: 01'], want ['Data: 44', 'Data: 01'] (44 vs 44 texts)
+selftest-3 cut: rejected: uio0 held at 1 from clock 1062000 to the end (484 edges removed or merged): texts differ at #22: got [], want ['Data: 2f', 'Data: 44'] (22 vs 44 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

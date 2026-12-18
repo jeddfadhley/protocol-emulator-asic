@@ -1,0 +1,19 @@
+hidden test: stranger/r5/graycode/hidden.py
+decoder graycode, channels {'d0': 8, 'd1': 9}, wires judged [8, 9]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 960 texts match, limits met
+selftest-1 flip: rejected: uo1 inverted on clocks 739001-756999 (around the uo0 edges at 745000 and 751000): texts differ at #690: got ['626', '627'], want ['624', '625'] (960 vs 960 texts)
+selftest-1 shift: rejected: uo1 edge at clock 648000 moved 7001 clocks later (past the next two uo0 edges): texts differ at #613: got ['601', '600'], want ['599', '598'] (960 vs 960 texts)
+selftest-1 cut: rejected: uo0 held at 0 from clock 513000 to the end (241 edges removed or merged): texts differ at #485: got ['471', '472'], want ['473', '474'] (720 vs 960 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 1263 texts match, limits met
+selftest-2 flip: rejected: uo1 inverted for T = 2000 clocks at clock 583000 (inside a 8000-clock run): texts differ at #557: got ['-159', '-158'], want ['-157', '-156'] (1265 vs 1263 texts)
+selftest-2 shift: rejected: uo1 edge at clock 580000 moved 7001 clocks later (past the next two uo0 edges): texts differ at #555: got ['-155', '-156'], want ['-157', '-158'] (1263 vs 1263 texts)
+selftest-2 cut: rejected: uo0 held at 0 from clock 663000 to the end (317 edges removed or merged): texts differ at #635: got ['-81', '-80'], want ['-79', '-78'] (947 vs 1263 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 971 texts match, limits met
+selftest-3 flip: rejected: uo1 inverted on clocks 948001-965999 (around the uo0 edges at 954000 and 960000): texts differ at #919: got ['-175', '-176'], want ['-173', '-174'] (971 vs 971 texts)
+selftest-3 shift: rejected: uo1 edge at clock 511000 moved 7001 clocks later (past the next two uo0 edges): texts differ at #501: got ['11', '10'], want ['9', '8'] (971 vs 971 texts)
+selftest-3 cut: rejected: uo0 held at 0 from clock 498000 to the end (244 edges removed or merged): texts differ at #488: got ['24', '23'], want ['22', '21'] (727 vs 971 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

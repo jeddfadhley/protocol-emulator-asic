@@ -1,0 +1,19 @@
+hidden test: stranger/r5/i2c/hidden.py
+decoder i2c, channels {'scl': 0, 'sda': 1}, wires judged [0, 1]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 166 texts match, limits met
+selftest-1 flip: rejected: uio1 inverted on clocks 412251-412999 (around the uio0 edges at 412500 and 412750): texts differ at #85: got ['Data write: DF', 'Data write: D5'], want ['Data write: FF', 'Data write: D5'] (166 vs 166 texts)
+selftest-1 shift: rejected: uio1 edge at clock 383550 moved 451 clocks later (past the next two uio0 edges): texts differ at #80: got ['Data write: 02', 'Data write: 80'], want ['Data write: 42', 'Data write: 80'] (166 vs 166 texts)
+selftest-1 cut: rejected: uio0 held at 1 from clock 412750 to the end (1634 edges removed or merged): texts differ at #85: got [], want ['Data write: FF', 'Data write: D5'] (85 vs 166 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 166 texts match, limits met
+selftest-2 flip: rejected: uio1 inverted on clocks 412251-412999 (around the uio0 edges at 412500 and 412750): texts differ at #85: got ['Data write: 20', 'Data write: 00'], want ['Data write: 00', 'Data write: 00'] (166 vs 166 texts)
+selftest-2 shift: rejected: uio1 edge at clock 478300 moved 451 clocks later (past the next two uio0 edges): texts differ at #97: got ['Data write: 43', 'Data write: FF'], want ['Data write: 53', 'Data write: FF'] (166 vs 166 texts)
+selftest-2 cut: rejected: uio0 held at 1 from clock 412750 to the end (1634 edges removed or merged): texts differ at #85: got [], want ['Data write: 00', 'Data write: 00'] (85 vs 166 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 155 texts match, limits met
+selftest-3 flip: rejected: uio1 inverted on clocks 387751-388499 (around the uio0 edges at 388000 and 388250): texts differ at #78: got ['Data write: 00', 'Data write: 28'], want ['Data write: 8D', 'Data write: 80'] (153 vs 155 texts)
+selftest-3 shift: rejected: uio1 edge at clock 364050 moved 451 clocks later (past the next two uio0 edges): texts differ at #73: got ['Data write: 08', 'Data write: 08'], want ['Data write: 28', 'Data write: 08'] (155 vs 155 texts)
+selftest-3 cut: rejected: uio0 held at 1 from clock 388750 to the end (1535 edges removed or merged): texts differ at #78: got [], want ['Data write: 8D', 'Data write: 80'] (78 vs 155 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

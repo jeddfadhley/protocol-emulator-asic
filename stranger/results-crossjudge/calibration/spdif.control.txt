@@ -1,0 +1,19 @@
+hidden test: stranger/r5/spdif/hidden.py
+decoder spdif, channels {'data': 8}, wires judged [8]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 505 texts match, limits met
+selftest-1 flip: rejected: uo0 inverted for T = 8 clocks at clock 133283 (inside a 24-clock run): texts differ at #251: got ['Audio 0xfffffd', 'Audio 0xffffff'], want ['Audio 0xfffffe', 'Audio 0xffffff'] (505 vs 505 texts)
+selftest-1 shift: rejected: uo0 edge at clock 133348 moved 5 clocks later (0.6 T, T = 8 clocks): texts differ at #251: got ['Audio 0xfffffa', 'Audio 0xffffff'], want ['Audio 0xfffffe', 'Audio 0xffffff'] (505 vs 505 texts)
+selftest-1 cut: rejected: uo0 held at 1 from clock 133348 to the end (11298 edges removed or merged): texts differ at #251: got [], want ['Audio 0xfffffe', 'Audio 0xffffff'] (251 vs 505 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 569 texts match, limits met
+selftest-2 flip: rejected: uo0 inverted for T = 8 clocks at clock 150991 (inside a 25-clock run): texts differ at #285: got ['Audio 0xfffdf3', 'Audio 0xaaaaaa'], want ['Audio 0xfffef9', 'Audio 0xaaaaaa'] (569 vs 569 texts)
+selftest-2 shift: rejected: uo0 edge at clock 151056 moved 5 clocks later (0.6 T, T = 8 clocks): decoder raised ValueError("invalid literal for int() with base 2: '120111110111111111111111'")
+selftest-2 cut: rejected: uo0 held at 1 from clock 151056 to the end (12726 edges removed or merged): texts differ at #285: got [], want ['Audio 0xfffef9', 'Audio 0xaaaaaa'] (285 vs 569 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 523 texts match, limits met
+selftest-3 flip: rejected: uo0 inverted for T = 8 clocks at clock 139533 (inside a 24-clock run): texts differ at #263: got ['Audio 0xbfd42b', 'Audio 0x1a1079'], want ['Audio 0xdfea15', 'Audio 0x1a1079'] (523 vs 523 texts)
+selftest-3 shift: rejected: uo0 edge at clock 139712 moved 5 clocks later (0.6 T, T = 8 clocks): decoder raised ValueError("invalid literal for int() with base 2: '101010002101011111111011'")
+selftest-3 cut: rejected: uo0 held at 1 from clock 139712 to the end (11685 edges removed or merged): texts differ at #263: got [], want ['Audio 0xdfea15', 'Audio 0x1a1079'] (263 vs 523 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

@@ -1,0 +1,19 @@
+hidden test: stranger/r5/dali/hidden.py
+decoder dali, channels {'dali': 8}, wires judged [8]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 36 texts match, limits met
+selftest-1 flip: rejected: uo0 inverted for T = 20833 clocks at clock 8473349 (inside a 750000-clock run): limits: frame 6: only 7291.7 us idle before its start bit (need >= 13500.0 us); frame 7: only 7291.7 us idle before its start bit (need >= 13500.0 us)
+selftest-1 shift: rejected: uo0 edge at clock 8879599 moved 12500 clocks later (0.6 T, T = 20833 clocks): texts differ at #19: got ['Raw data: 01', 'Raw data: FF'], want ['Raw data: FC', 'Raw data: 94'] (33 vs 36 texts)
+selftest-1 cut: rejected: uo0 held at 1 from clock 8879599 to the end (171 edges removed or merged): texts differ at #18: got [], want ['Startbit: 1', 'Raw data: FC'] (18 vs 36 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 36 texts match, limits met
+selftest-2 flip: rejected: uo0 inverted for T = 20833 clocks at clock 8473349 (inside a 750000-clock run): limits: frame 6: only 7291.7 us idle before its start bit (need >= 13500.0 us); frame 7: only 7291.7 us idle before its start bit (need >= 13500.0 us)
+selftest-2 shift: rejected: uo0 edge at clock 7942102 moved 12500 clocks later (0.6 T, T = 20833 clocks): texts differ at #16: got ['Raw data: FC', 'Raw data: 47'], want ['Raw data: 7F', 'Raw data: 18'] (33 vs 36 texts)
+selftest-2 cut: rejected: uo0 held at 1 from clock 7942102 to the end (176 edges removed or merged): texts differ at #15: got [], want ['Startbit: 1', 'Raw data: 7F'] (15 vs 36 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 36 texts match, limits met
+selftest-3 flip: rejected: uo0 inverted for T = 20833 clocks at clock 8452516 (inside a 750000-clock run): limits: frame 6: only 7291.7 us idle before its start bit (need >= 13500.0 us); frame 7: only 7291.7 us idle before its start bit (need >= 13500.0 us)
+selftest-3 shift: rejected: uo0 edge at clock 8087933 moved 12500 clocks later (0.6 T, T = 20833 clocks): texts differ at #16: got ['Raw data: 81', 'Raw data: 19'], want ['Raw data: 7F', 'Raw data: 16'] (33 vs 36 texts)
+selftest-3 cut: rejected: uo0 held at 1 from clock 8087933 to the end (171 edges removed or merged): texts differ at #18: got [], want ['Startbit: 1', 'Raw data: 81'] (18 vs 36 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

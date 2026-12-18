@@ -1,0 +1,19 @@
+hidden test: stranger/r5/ir_nec/hidden.py
+decoder ir_nec, channels {'ir': 8}, wires judged [8]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 8 texts match, limits met
+selftest-1 flip: rejected: uo0 inverted for T = 439 clocks at clock 30044410 (inside a 4810741-clock run): limits: burst at clock 30044410 has no 38 kHz carrier (one pulse of 439 clocks); 281 bursts on the wire, the messages need 280; repeat code #6 starts 59.89 ms after the previous start, want 108 ms +-5 %
+selftest-1 shift: ACCEPTED: uo0 edge at clock 32450000 moved 264 clocks later (0.6 T, T = 439 clocks): 8 texts match, limits met
+selftest-1 cut: rejected: uo0 held at 0 from clock 32450000 to the end (9732 edges removed or merged): texts differ at #4: got [], want ['Command: 0x00', 'Command: 0xCE'] (4 vs 8 texts)
+selftest-1: 2 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 8 texts match, limits met
+selftest-2 flip: rejected: uo0 inverted for T = 439 clocks at clock 30044410 (inside a 4810741-clock run): limits: burst at clock 30044410 has no 38 kHz carrier (one pulse of 439 clocks); 281 bursts on the wire, the messages need 280; repeat code #6 starts 59.89 ms after the previous start, want 108 ms +-5 %
+selftest-2 shift: ACCEPTED: uo0 edge at clock 32450000 moved 264 clocks later (0.6 T, T = 439 clocks): 8 texts match, limits met
+selftest-2 cut: rejected: uo0 held at 0 from clock 32450000 to the end (9732 edges removed or merged): texts differ at #4: got [], want ['Command: 0x34', 'Command: 0x80'] (4 vs 8 texts)
+selftest-2: 2 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 8 texts match, limits met
+selftest-3 flip: rejected: uo0 inverted for T = 439 clocks at clock 34460035 (inside a 29491-clock run): texts differ at #3: got ['Command: 0x83', 'Command: 0xE1'], want ['Command: 0x06', 'Command: 0xE1'] (8 vs 8 texts)
+selftest-3 shift: rejected: uo0 edge at clock 34438490 moved 264 clocks later (0.6 T, T = 439 clocks): limits: burst at clock 34418750: carrier period 1580 clocks, want 1316 +-5 % (38 kHz)
+selftest-3 cut: rejected: uo0 held at 0 from clock 34438490 to the end (9732 edges removed or merged): texts differ at #3: got [], want ['Command: 0x06', 'Command: 0xE1'] (3 vs 8 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

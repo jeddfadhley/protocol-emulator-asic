@@ -1,0 +1,19 @@
+hidden test: stranger/r5/microwire/hidden.py
+decoder microwire, channels {'cs': 8, 'sk': 9, 'si': 10, 'so': 0}, wires judged [0, 8, 9, 10]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 312 texts match, limits met
+selftest-1 flip: rejected: uo2 inverted on clocks 1505147-1505182 (around the uo1 edges at 1505158 and 1505171): texts differ at #153: got ['SI bit: 1', 'SI bit: 0'], want ['SI bit: 0', 'SI bit: 0'] (312 vs 312 texts)
+selftest-1 shift: rejected: uo2 edge at clock 903635 moved 26 clocks later (past the next two uo1 edges): texts differ at #111: got ['SI bit: 0', 'SI bit: 0'], want ['SI bit: 1', 'SI bit: 0'] (312 vs 312 texts)
+selftest-1 cut: rejected: uo1 held at 0 from clock 1505171 to the end (325 edges removed or merged): texts differ at #154: got [], want ['SI bit: 0', 'SI bit: 0'] (154 vs 312 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 288 texts match, limits met
+selftest-2 flip: rejected: uo2 inverted on clocks 604348-604384 (around the uo1 edges at 604360 and 604372): texts differ at #144: got ['SI bit: 0', 'SI bit: 1'], want ['SI bit: 1', 'SI bit: 1'] (288 vs 288 texts)
+selftest-2 shift: rejected: uo2 edge at clock 904947 moved 26 clocks later (past the next two uo1 edges): texts differ at #160: got ['SI bit: 1', 'SI bit: 0'], want ['SI bit: 0', 'SI bit: 0'] (288 vs 288 texts)
+selftest-2 cut: rejected: uo1 held at 0 from clock 604372 to the end (300 edges removed or merged): texts differ at #144: got [], want ['SI bit: 1', 'SI bit: 1'] (144 vs 288 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 208 texts match, limits met
+selftest-3 flip: rejected: uo2 inverted on clocks 1353547-1353583 (around the uo1 edges at 1353559 and 1353571): texts differ at #101: got ['SI bit: 0', 'SI bit: 1'], want ['SI bit: 1', 'SI bit: 1'] (208 vs 208 texts)
+selftest-3 shift: rejected: uo2 edge at clock 1052472 moved 26 clocks later (past the next two uo1 edges): texts differ at #65: got ['SI bit: 0', 'SI bit: 1'], want ['SI bit: 1', 'SI bit: 1'] (208 vs 208 texts)
+selftest-3 cut: rejected: uo1 held at 0 from clock 1353571 to the end (218 edges removed or merged): texts differ at #101: got [], want ['SI bit: 1', 'SI bit: 1'] (101 vs 208 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

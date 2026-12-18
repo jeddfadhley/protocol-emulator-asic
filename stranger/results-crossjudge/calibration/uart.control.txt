@@ -1,0 +1,19 @@
+hidden test: stranger/r5/uart/hidden.py
+decoder uart, channels {'tx': 8}, wires judged [8]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 219 texts match, limits met
+selftest-1 flip: rejected: uo0 inverted for T = 434 clocks at clock 466650 (inside a 1736-clock run): texts differ at #106: got ['49', 'AA'], want ['48', 'AA'] (219 vs 219 texts)
+selftest-1 shift: rejected: uo0 edge at clock 469905 moved 261 clocks later (0.6 T, T = 434 clocks): 1 warning/error annotations (tx-warning)
+selftest-1 cut: rejected: uo0 held at 1 from clock 469905 to the end (561 edges removed or merged): texts differ at #107: got [], want ['AA', '80'] (107 vs 219 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 231 texts match, limits met
+selftest-2 flip: rejected: uo0 inverted for T = 434 clocks at clock 497986 (inside a 2171-clock run): texts differ at #113: got ['F2', '75'], want ['F0', '75'] (231 vs 231 texts)
+selftest-2 shift: rejected: uo0 edge at clock 497118 moved 261 clocks later (0.6 T, T = 434 clocks): texts differ at #113: got ['F8', '5D'], want ['F0', '75'] (230 vs 231 texts)
+selftest-2 cut: rejected: uo0 held at 1 from clock 497118 to the end (586 edges removed or merged): texts differ at #113: got [], want ['F0', '75'] (113 vs 231 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 198 texts match, limits met
+selftest-3 flip: rejected: uo0 inverted for T = 434 clocks at clock 433099 (inside a 3906-clock run): texts differ at #97: got ['08', 'FE'], want ['00', 'FE'] (198 vs 198 texts)
+selftest-3 shift: rejected: uo0 edge at clock 431363 moved 261 clocks later (0.6 T, T = 434 clocks): texts differ at #97: got ['80', '99'], want ['00', 'FE'] (197 vs 198 texts)
+selftest-3 cut: rejected: uo0 held at 1 from clock 431363 to the end (484 edges removed or merged): texts differ at #97: got [], want ['00', 'FE'] (97 vs 198 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

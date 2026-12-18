@@ -1,0 +1,19 @@
+hidden test: stranger/r5/flexray/hidden.py
+decoder flexray, channels {'channel': 8}, wires judged [8]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 13 texts match, limits met
+selftest-1 flip: rejected: uo0 inverted for T = 5 clocks at clock 25025 (inside a 25-clock run): texts differ at #10: got ['Frame CRC: 0xB2EED6 (bad)', 'Frame CRC: 0xEAD4C5 (OK)'], want ['Frame CRC: 0xB2EED6 (OK)', 'Frame CRC: 0xEAD4C5 (OK)'] (13 vs 13 texts)
+selftest-1 shift: rejected: uo0 edge at clock 25045 moved 3 clocks later (0.6 T, T = 5 clocks): texts differ at #10: got ['Frame CRC: 0xB2EED6 (bad)', 'Frame CRC: 0xEAD4C5 (OK)'], want ['Frame CRC: 0xB2EED6 (OK)', 'Frame CRC: 0xEAD4C5 (OK)'] (13 vs 13 texts)
+selftest-1 cut: rejected: uo0 held at 1 from clock 25045 to the end (1493 edges removed or merged): texts differ at #10: got ['Frame CRC: 0xFFFFFF (bad)'], want ['Frame CRC: 0xB2EED6 (OK)', 'Frame CRC: 0xEAD4C5 (OK)'] (11 vs 13 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 13 texts match, limits met
+selftest-2 flip: rejected: uo0 inverted for T = 5 clocks at clock 67555 (inside a 15-clock run): texts differ at #7: got ['Frame CRC: 0xD5985F (bad)', 'Frame CRC: 0x8E03FA (OK)'], want ['Frame CRC: 0xD5985F (OK)', 'Frame CRC: 0x8E03FA (OK)'] (13 vs 13 texts)
+selftest-2 shift: ACCEPTED: uo0 edge at clock 67590 moved 3 clocks later (0.6 T, T = 5 clocks): 13 texts match, limits met
+selftest-2 cut: rejected: uo0 held at 1 from clock 67590 to the end (7123 edges removed or merged): texts differ at #7: got ['Frame CRC: 0xFFFFFF (bad)'], want ['Frame CRC: 0xD5985F (OK)', 'Frame CRC: 0x8E03FA (OK)'] (8 vs 13 texts)
+selftest-2: 2 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 11 texts match, limits met
+selftest-3 flip: rejected: uo0 inverted for T = 5 clocks at clock 44710 (inside a 15-clock run): texts differ at #5: got ['Frame CRC: 0x35286 (bad)', 'Frame CRC: 0x3ACE3F (OK)'], want ['Frame CRC: 0x35286 (OK)', 'Frame CRC: 0x3ACE3F (OK)'] (11 vs 11 texts)
+selftest-3 shift: rejected: uo0 edge at clock 44705 moved 3 clocks later (0.6 T, T = 5 clocks): texts differ at #5: got ['Frame CRC: 0x35286 (bad)', 'Frame CRC: 0x3ACE3F (OK)'], want ['Frame CRC: 0x35286 (OK)', 'Frame CRC: 0x3ACE3F (OK)'] (11 vs 11 texts)
+selftest-3 cut: rejected: uo0 held at 1 from clock 44705 to the end (3759 edges removed or merged): texts differ at #5: got ['Frame CRC: 0xFFFFFF (bad)'], want ['Frame CRC: 0x35286 (OK)', 'Frame CRC: 0x3ACE3F (OK)'] (6 vs 11 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

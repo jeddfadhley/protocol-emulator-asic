@@ -1,0 +1,19 @@
+hidden test: stranger/r5/onewire_link/hidden.py
+decoder onewire_link, channels {'owr': 0}, wires judged [0]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 992 texts match, limits met
+selftest-1 flip: rejected: uio0 inverted for T = 300 clocks at clock 2110250 (inside a 3200-clock run): texts differ at #497: got ['Bit: 0', 'Bit: 1'], want ['Bit: 1', 'Bit: 0'] (991 vs 992 texts)
+selftest-1 shift: ACCEPTED: uio0 edge at clock 2112000 moved 180 clocks later (0.6 T, T = 300 clocks): 992 texts match, limits met
+selftest-1 cut: rejected: uio0 held at 1 from clock 2112000 to the end (1016 edges removed or merged): texts differ at #494: got [], want ['Bit: 1', 'Bit: 1'] (494 vs 992 texts)
+selftest-1: 2 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 1016 texts match, limits met
+selftest-2 flip: rejected: uio0 inverted for T = 300 clocks at clock 2104850 (inside a 3000-clock run): texts differ at #509: got ['Bit: 1', 'Bit: 1'], want ['Bit: 0', 'Bit: 1'] (1015 vs 1016 texts)
+selftest-2 shift: rejected: uio0 edge at clock 2107000 moved 180 clocks later (0.6 T, T = 300 clocks): limits: low 56.40 us at 2107180: neither write-1 (< 15 us) nor write-0 (>= 60 us) [DS18B20 tLOW1, tLOW0]
+selftest-2 cut: rejected: uio0 held at 1 from clock 2107000 to the end (1040 edges removed or merged): texts differ at #508: got [], want ['Bit: 0', 'Bit: 0'] (508 vs 1016 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 1080 texts match, limits met
+selftest-3 flip: rejected: uio0 inverted for T = 300 clocks at clock 2170250 (inside a 3200-clock run): texts differ at #541: got ['Bit: 0', 'Bit: 0'], want ['Bit: 1', 'Bit: 0'] (1079 vs 1080 texts)
+selftest-3 shift: rejected: uio0 edge at clock 2172000 moved 180 clocks later (0.6 T, T = 300 clocks): limits: low 56.40 us at 2172180: neither write-1 (< 15 us) nor write-0 (>= 60 us) [DS18B20 tLOW1, tLOW0]
+selftest-3 cut: rejected: uio0 held at 1 from clock 2172000 to the end (1104 edges removed or merged): texts differ at #542: got [], want ['Bit: 0', 'Bit: 0'] (542 vs 1080 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

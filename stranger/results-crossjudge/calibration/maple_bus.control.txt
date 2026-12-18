@@ -1,0 +1,19 @@
+hidden test: stranger/r5/maple_bus/hidden.py
+decoder maple_bus, channels {'sdcka': 0, 'sdckb': 1}, wires judged [0, 1]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 2624 texts match, limits met
+selftest-1 flip: rejected: uio0 inverted on clocks 255207-255241 (around the uio1 edges at 255218 and 255230): texts differ at #1256: got ['Data: 8F', 'Data: 44'], want ['Data: CE', 'Data: CC'] (2412 vs 2624 texts)
+selftest-1 shift: rejected: uio0 edge at clock 269841 moved 26 clocks later (past the next two uio1 edges): texts differ at #1324: got ['Data: FE', 'Data: FF'], want ['Data: FF', 'Data: FF'] (2624 vs 2624 texts)
+selftest-1 cut: rejected: uio1 held at 1 from clock 270003 to the end (10794 edges removed or merged): texts differ at #1325: got [], want ['Data: FF', 'Data: FF'] (1325 vs 2624 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 3112 texts match, limits met
+selftest-2 flip: rejected: uio0 inverted on clocks 294889-294923 (around the uio1 edges at 294900 and 294912): texts differ at #1452: got ['Data: B4', 'Data: 0C'], want ['Data: 04', 'Data: FA'] (2856 vs 3112 texts)
+selftest-2 shift: rejected: uio0 edge at clock 318810 moved 26 clocks later (past the next two uio1 edges): texts differ at #1563: got ['Data: FF', 'Data: FF'], want ['Data: 00', 'Data: 00'] (2971 vs 3112 texts)
+selftest-2 cut: rejected: uio1 held at 1 from clock 318835 to the end (12746 edges removed or merged): texts differ at #1563: got [], want ['Data: 00', 'Data: 00'] (1563 vs 3112 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 2860 texts match, limits met
+selftest-3 flip: rejected: uio0 inverted on clocks 277617-277651 (around the uio1 edges at 277628 and 277640): texts differ at #1336: got ['Data: 94', 'Data: 74'], want ['Data: C6', 'Data: BE'] (2640 vs 2860 texts)
+selftest-3 shift: rejected: uio0 edge at clock 294101 moved 26 clocks later (past the next two uio1 edges): texts differ at #1414: got ['Data: 20', 'Data: AD'], want ['Data: 60', 'Data: AD'] (2860 vs 2860 texts)
+selftest-3 cut: rejected: uio1 held at 1 from clock 293763 to the end (11738 edges removed or merged): texts differ at #1412: got [], want ['Data: 7A', 'Data: C6'] (1412 vs 2860 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

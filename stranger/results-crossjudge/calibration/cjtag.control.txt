@@ -1,0 +1,19 @@
+hidden test: stranger/r5/cjtag/hidden.py
+decoder cjtag, channels {'tckc': 8, 'tmsc': 0}, wires judged [0, 8]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 14 texts match, limits met
+selftest-1 flip: rejected: uio0 inverted on clocks 4988-4993 (around the uo0 edges at 4989 and 4992): texts differ at #7: got ['DR TDI: 00000000000000000000000000000000000000000000000000010000000 (0x80), 59 bits', 'DR TDI: 10101010101010101010101010101010 (0xaaaaaaaa), 32 bits'], want ['DR TDI: 0000000000000000000000000000000000000000000000
+selftest-1 shift: rejected: uio0 edge at clock 5000 moved 5 clocks later (past the next two uo0 edges): limits: TMSC driven low in the TDO bit of OScan1 packet 305 (sample 5002)
+selftest-1 cut: rejected: uo0 held at 0 from clock 4987 to the end (1856 edges removed or merged): texts differ at #7: got [], want ['DR TDI: 00000000000000000000000000000000000000000000000000000000000 (0x0), 59 bits', 'DR TDI: 10101010101010101010101010101010 (0xaaaaaaaa), 32 bits'] (7 vs 14 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 14 texts match, limits met
+selftest-2 flip: rejected: uio0 inverted on clocks 4950-4955 (around the uo0 edges at 4951 and 4954): texts differ at #8: got ['DR TDI: 10010110101100001010001001111000010001000101001101000111110110111111110101010011011001110101010111101100010100001000000000011001 (0x96b0a278445347dbfd536755ec508019), 128 bits', 'DR TDI: 1111111111111111111
+selftest-2 shift: rejected: uio0 edge at clock 4997 moved 5 clocks later (past the next two uo0 edges): texts differ at #8: got ['DR TDI: 10010110101100001010001001111000010001000101001101000111110110111111010001010011011001110101010111101100010100001000000000011001 (0x96b0a278445347dbf4536755ec508019), 128 bits', 'DR TDI: 1111111111111111111
+selftest-2 cut: rejected: uo0 held at 0 from clock 4949 to the end (1826 edges removed or merged): texts differ at #8: got [], want ['DR TDI: 10010110101100001010001001111000010001000101001101000111110110111111110001010011011001110101010111101100010100001000000000011001 (0x96b0a278445347dbfc536755ec508019), 128 bits', 'DR TDI: 1111111111
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 14 texts match, limits met
+selftest-3 flip: rejected: uio0 inverted on clocks 4266-4271 (around the uo0 edges at 4267 and 4270): texts differ at #6: got ['DR TDI: 101101010010001010001000000010110101111101100110000010111111 (0xb522880b5f660bf), 60 bits', 'IR TDI: 0000000000000 (0x0), 13 bits'], want ['DR TDI: 1001111101000011110100101110110111011001000011010011110111
+selftest-3 shift: rejected: uio0 edge at clock 4198 moved 5 clocks later (past the next two uo0 edges): limits: TMSC driven low in the TDO bit of OScan1 packet 254 (sample 4200)
+selftest-3 cut: rejected: uo0 held at 0 from clock 4267 to the end (1583 edges removed or merged): texts differ at #6: got [], want ['DR TDI: 10011111010000111101001011101101110110010000110100111101110000010101101101010010001010001000000010110101111101100110000010111111 (0x9f43d2edd90d3dc15b522880b5f660bf), 128 bits', 'IR TDI: 0000000000
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

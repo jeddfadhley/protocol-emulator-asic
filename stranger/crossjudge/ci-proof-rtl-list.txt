@@ -1,0 +1,3 @@
+# CI plumbing proof before the round (RUNBOOK B6): two Round 5 hand-ins, judge 4
+ir_rc5-r5
+uart-r5

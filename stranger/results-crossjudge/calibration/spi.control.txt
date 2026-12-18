@@ -1,0 +1,19 @@
+hidden test: stranger/r5/spi/hidden.py
+decoder spi, channels {'clk': 8, 'mosi': 9, 'cs': 10}, wires judged [8, 9, 10]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 12 texts match, limits met
+selftest-1 flip: rejected: uo1 inverted on clocks 98101-98174 (around the uo0 edges at 98125 and 98150): texts differ at #6: got ['02 D7 79 D7 B5 76 27 E9 78 CE F9 41 4E 94 A0 59 B1 52 B6 D9 E1 B5 5D D6 14 10 AB 39 B3 33 B4 2A 1E 97 BC 82 B5 B1 1B 29 E9 F1 0B 2C 23 7A D3 60 7D 25 4F C4 46 8B DB 50 7D 16 1C 91 34 75 85 CC 3A 03 D6 67 BB 0E 54 A
+selftest-1 shift: rejected: uo1 edge at clock 97600 moved 51 clocks later (past the next two uo0 edges): texts differ at #6: got ['02 D7 79 D7 B5 76 27 E9 78 CE F9 41 4E 94 A0 59 B1 52 B6 D9 E1 B5 5D D6 14 10 AB 39 B3 33 B4 2A 1E 97 BC 82 B5 B1 1B 29 E9 F1 0B 2C 23 7A D3 60 7D 25 4F E4 4E 8B DB 50 7D 16 1C 91 34 75 85 CC 3A 03 D6 67 BB 0E 54 A
+selftest-1 cut: rejected: uo0 held at 0 from clock 98125 to the end (3880 edges removed or merged): texts differ at #6: got ['02 D7 79 D7 B5 76 27 E9 78 CE F9 41 4E 94 A0 59 B1 52 B6 D9 E1 B5 5D D6 14 10 AB 39 B3 33 B4 2A 1E 97 BC 82 B5 B1 1B 29 E9 F1 0B 2C 23 7A D3 60 7D 25 4F C4', ''], want ['02 D7 79 D7 B5 76 27 E9 78 CE F9 41 4E 94 A0
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 12 texts match, limits met
+selftest-2 flip: rejected: uo1 inverted on clocks 93201-93274 (around the uo0 edges at 93225 and 93250): texts differ at #3: got ['02 8B C2 9A 88 7C DB 34 FC 82 36 47 90 FE D8 AE A7 40 F6 D8 7C 9C 86 44 0C 2D 22 FD A8 C7 05 68 F7 6A C4 CA 40 3E 15 65 0C E7 CE EF 95 68 FA 2E 56 63 CA 15 39 CF 7B 52 BB 28 67 2E FC 82 0E A5 91 D2 1C 40 B5 11 74 7
+selftest-2 shift: rejected: uo1 edge at clock 94800 moved 51 clocks later (past the next two uo0 edges): texts differ at #3: got ['02 8B C2 9A 88 7C DB 34 FC 82 36 47 90 FE D8 AE A7 40 F6 D8 7C 9C 86 44 0C 2D 22 FD A8 C7 05 68 F7 6A C4 CA 40 3E 15 65 0C E7 CE EF 95 68 FA 2E 56 63 CA 15 39 CF 7B 52 BB 28 67 2E FC 82 0E A5 91 D2 1C 40 B5 11 74 7
+selftest-2 cut: rejected: uo0 held at 0 from clock 93275 to the end (3704 edges removed or merged): texts differ at #3: got ['02 8B C2 9A 88 7C DB 34 FC 82 36 47 90 FE D8 AE A7 40 F6 D8 7C 9C 86 44 0C 2D 22 FD A8 C7 05 68 F7 6A C4 CA 40 3E 15 65 0C E7 CE EF 95 68 FA 2E 56 63 CA 15 39 CF 7B 52 BB 28 67 2E FC 82 0E A5 91 D2 1C 40 B5 11 74 7
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 12 texts match, limits met
+selftest-3 flip: rejected: uo1 inverted on clocks 95101-95174 (around the uo0 edges at 95125 and 95150): texts differ at #7: got ['02 A4 B6 17 9E E1 C6 06 E9 BB 2B 64 2D 1F 20 2F 44 77 AC 5E 45 D6 44 DC D0 FE 55 B3 7A E9 31 52 67 3B F4 17 79 29 E1 78 77 79 EE DA C8 81 E5 EF D3 B3 94 0F E8 A9 41 47 C1 DF 22 0B 7B 08 8E 0F 57 4E 1F 69 29 A4 27 6
+selftest-3 shift: rejected: uo1 edge at clock 95800 moved 51 clocks later (past the next two uo0 edges): texts differ at #7: got ['02 A4 B6 17 9E E1 C6 06 E9 BB 2B 64 2D 1F 20 2F 44 77 AC 5E 45 D6 44 DC D0 FE 55 B3 7A E9 31 52 67 3B F4 17 79 29 E1 78 77 79 EE DA C8 81 E5 EF D3 B3 94 0F E8 A9 41 47 C1 DF 22 0B 7B 08 8E 0F 57 4E 1F 69 29 A4 27 6
+selftest-3 cut: rejected: uo0 held at 0 from clock 95275 to the end (3760 edges removed or merged): texts differ at #7: got ['02 A4 B6 17 9E E1 C6 06 E9 BB 2B 64 2D 1F 20 2F 44 77 AC 5E 45 D6 44 DC D0 FE 55 B3 7A E9 31 52 67 3B F4 17 79 29 E1 78 77 79 EE DA C8 81 E5 EF D3 B3 94 0F E8 A9 41 47 C1 DF 22 0B 7B 08 8E 0F 57 4E 1F 69 29 A4 27 6
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK

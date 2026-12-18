@@ -1,0 +1,19 @@
+hidden test: stranger/r5/dcf77/hidden.py
+decoder dcf77, channels {'data': 8}, wires judged [8]
+gate: at every seed, at least 2 of the breaks made are rejected
+selftest-1 good (must PASS): PASS: 708 texts match, limits met
+selftest-1 flip: rejected: uo0 inverted for T = 100 clocks at clock 362700 (inside a 900-clock run): texts differ at #354: got ['Bit 59: 0', 'Bit 0: 0'], want ['Bit 0: 0', 'Bit 1: 1'] (709 vs 708 texts)
+selftest-1 shift: rejected: uo0 edge at clock 363300 moved 60 clocks later (0.6 T, T = 100 clocks): limits: minute 5 second 58: mark 160 clocks, want 100 +-1
+selftest-1 cut: rejected: uo0 held at 0 from clock 363300 to the end (709 edges removed or merged): texts differ at #354: got [], want ['Bit 0: 0', 'Bit 1: 1'] (354 vs 708 texts)
+selftest-1: 3 of 3 made breaks rejected: gate holds
+selftest-2 good (must PASS): PASS: 708 texts match, limits met
+selftest-2 flip: rejected: uo0 inverted for T = 100 clocks at clock 362700 (inside a 900-clock run): texts differ at #354: got ['Bit 59: 0', 'Bit 0: 0'], want ['Bit 0: 0', 'Bit 1: 1'] (709 vs 708 texts)
+selftest-2 shift: rejected: uo0 edge at clock 363300 moved 60 clocks later (0.6 T, T = 100 clocks): limits: minute 5 second 58: mark 160 clocks, want 100 +-1
+selftest-2 cut: rejected: uo0 held at 0 from clock 363300 to the end (709 edges removed or merged): texts differ at #354: got [], want ['Bit 0: 0', 'Bit 1: 1'] (354 vs 708 texts)
+selftest-2: 3 of 3 made breaks rejected: gate holds
+selftest-3 good (must PASS): PASS: 708 texts match, limits met
+selftest-3 flip: rejected: uo0 inverted for T = 100 clocks at clock 362700 (inside a 900-clock run): texts differ at #354: got ['Bit 59: 0', 'Bit 0: 0'], want ['Bit 0: 0', 'Bit 1: 1'] (709 vs 708 texts)
+selftest-3 shift: rejected: uo0 edge at clock 363300 moved 60 clocks later (0.6 T, T = 100 clocks): limits: minute 5 second 58: mark 160 clocks, want 100 +-1
+selftest-3 cut: rejected: uo0 held at 0 from clock 363300 to the end (709 edges removed or merged): texts differ at #354: got [], want ['Bit 0: 0', 'Bit 1: 1'] (354 vs 708 texts)
+selftest-3: 3 of 3 made breaks rejected: gate holds
+CONTROL OK
