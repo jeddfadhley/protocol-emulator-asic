@@ -1,0 +1,15 @@
+##   0:00:00  Solver: yices
+##   0:00:00  Trying induction in step 8..
+##   0:00:00  Trying induction in step 7..
+##   0:00:00  Trying induction in step 6..
+##   0:00:02  Trying induction in step 5..
+##   0:00:10  Trying induction in step 4..
+##   0:00:10  Trying induction in step 3..
+##   0:01:10  waiting for solver (1 minute)
+##   0:05:10  waiting for solver (5 minutes)
+##   0:10:10  waiting for solver (10 minutes)
+##   0:15:10  waiting for solver (15 minutes)
+##   0:30:10  waiting for solver (30 minutes)
+##   1:00:10  waiting for solver (1 hour)
+##   1:25:53  Temporal induction successful.
+##   1:25:53  Status: PASSED

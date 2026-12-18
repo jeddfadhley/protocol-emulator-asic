@@ -1,0 +1,4 @@
+48d47
+< //   [A:ENV]         the outside level of every envmask pad is the same in
+363d361
+<     assume ((({ui_a, uio_a} ^ {ui_b, uio_b}) & envmask) == 16'h0000);       // [A:ENV]

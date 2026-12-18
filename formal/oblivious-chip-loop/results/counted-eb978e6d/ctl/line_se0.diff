@@ -1,0 +1,4 @@
+350c350
+<     if (lenv[E]) assume (envmask[a_l``E``_cfg[3:0]] && (!a_l``E``_cfg[12] || envmask[a_l``E``_cfg[3:0] + 4'd1])); /* [A:LINE-SRC] */ \
+---
+>     if (lenv[E]) assume (envmask[a_l``E``_cfg[3:0]]); /* [A:LINE-SRC] */ \

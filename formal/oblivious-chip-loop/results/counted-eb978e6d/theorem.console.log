@@ -1,0 +1,14 @@
+built build/tt_c.v and build/tt_ch.v (221 rising, 1 falling blocks)
+== clock: bmc_depth_4: PASS (67.9 s) ##   0:01:07  Status: PASSED
+== clock: induction_k_4: PASS (792.9 s) ##   0:13:12  Status: PASSED
+== half: bmc_depth_8: PASS (1705.2 s) ##   0:28:25  Status: PASSED
+== half: induction_k_8: PASS (5154.0 s) ##   1:25:53  Status: PASSED
+== clock: induction_k_1 (information): FAIL (41.8 s) ##   0:00:41  Status: FAILED
+== clock: induction_k_2 (information): PASS (743.4 s) ##   0:12:23  Status: PASSED
+== half: induction_k_6 (information): PASS (5143.1 s) ##   1:25:43  Status: PASSED
+== clock: covers_depth_10: PASS (3.7 s) ##   0:00:03  Status: PASSED
+== clock covers reached: 10 of 10
+== half: covers_depth_16: PASS (9.0 s) ##   0:00:08  Status: PASSED
+== half covers reached: 12 of 12
+== clock: bmc_depth_6 (information): PASS (2406.3 s) ##   0:40:06  Status: PASSED
+Theorem T (chip level, pad loop): PASS

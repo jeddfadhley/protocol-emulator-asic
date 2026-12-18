@@ -1,0 +1,4 @@
+516c516
+<         assert (((chg_a | chg_b) & ~late_q[14:0]) == 15'h0);                               // [S:PAD] [C:PAD-FALL]
+---
+>         assert (((chg_a | chg_b) & ~early_q[14:0]) == 15'h0);                               // [S:PAD] [C:PAD-FALL]

@@ -1,0 +1,4 @@
+309c309
+<   wire [15:0] env``E = lenv[E] ? envmask : (envmask & 16'h8FFF); \
+---
+>   wire [15:0] env``E = envmask; \

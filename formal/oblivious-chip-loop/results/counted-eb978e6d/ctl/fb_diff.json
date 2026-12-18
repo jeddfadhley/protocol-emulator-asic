@@ -1,0 +1,1 @@
+{"control": "fb_diff", "model": "clk", "defines": "-DNC_NOLOOPHELP", "file": "rule.vh", "verdict": "COUNTEREXAMPLE", "seconds": 222.8, "depth": 12}

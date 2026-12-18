@@ -1,0 +1,1 @@
+{"control": "in_isr", "model": "clk", "defines": "", "file": "rule.vh", "verdict": "COUNTEREXAMPLE", "seconds": 104.4, "depth": 12}

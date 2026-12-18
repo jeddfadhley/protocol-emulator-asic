@@ -1,0 +1,22 @@
+##   0:00:00  Solver: yices
+##   0:00:00  Checking assumptions in step 0..
+##   0:00:00  Checking assertions in step 0..
+##   0:00:00  Checking assumptions in step 1..
+##   0:00:00  Checking assertions in step 1..
+##   0:00:00  Checking assumptions in step 2..
+##   0:00:00  Checking assertions in step 2..
+##   0:00:00  Checking assumptions in step 3..
+##   0:00:00  Checking assertions in step 3..
+##   0:00:19  Checking assumptions in step 4..
+##   0:00:19  Checking assertions in step 4..
+##   0:00:21  BMC failed!
+##   0:00:21  Value for anyconst ni_chip.board (ni_chip.v:169.29-169.34): 0
+##   0:00:21  Value for anyconst ni_chip.envmask (ni_chip.v:167.29-167.36): 52237
+##   0:00:21  Value for anyconst ni_chip.lenv (ni_chip.v:170.29-170.33): 2
+##   0:00:21  Value for anyconst ni_chip.fbmask (ni_chip.v:168.29-168.35): 65535
+##   0:00:21  Value for anyconst ni_chip.tcrc (ni_chip.v:165.29-165.33): 3
+##   0:00:21  Value for anyconst ni_chip.tisr (ni_chip.v:166.29-166.33): 2
+##   0:00:21  Value for anyconst ni_chip.tx (ni_chip.v:163.29-163.31): 0
+##   0:00:21  Value for anyconst ni_chip.ty (ni_chip.v:164.29-164.31): 2
+##   0:00:21  Assert failed in ni_chip: ni_chip.v:425.696-425.753 ($ni_chip.v:425$assert$9258)
+##   0:00:21  Status: FAILED

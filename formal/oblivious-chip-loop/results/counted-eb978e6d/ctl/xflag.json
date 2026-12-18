@@ -1,0 +1,1 @@
+{"control": "xflag", "model": "clk", "defines": "-DNC_NODMA", "file": "ni_chip.v", "verdict": "COUNTEREXAMPLE", "seconds": 21.4, "depth": 12}

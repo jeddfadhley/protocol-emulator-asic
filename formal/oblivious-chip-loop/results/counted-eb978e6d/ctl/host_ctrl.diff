@@ -1,0 +1,4 @@
+60d59
+< //   [A:HOST-CTRL]   core registers 0x60-0x7F, except the pin registers
+372d370
+<     if (core_w && !a_pin && !a_ram && !a_flg && !a_dma && !seen) assume (wsame); // [A:HOST-CTRL]

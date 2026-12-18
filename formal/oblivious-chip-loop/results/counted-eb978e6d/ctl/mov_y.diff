@@ -1,0 +1,2 @@
+126d125
+<     if (r_op == 3'd5 && r_f == 3'd2 && tsrc(r_s) && !ty)         rule_ok = 1'b0; // [R:MOV-Y]    also y + src

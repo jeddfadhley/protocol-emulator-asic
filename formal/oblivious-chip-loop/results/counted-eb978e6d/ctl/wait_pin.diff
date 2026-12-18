@@ -1,0 +1,2 @@
+110d109
+<     if (r_op == 3'd1 && instr[6:5] == 2'd1 && !r_env_in[r_idx])  rule_ok = 1'b0; // [R:WAIT-PIN]  IN_BASE + index

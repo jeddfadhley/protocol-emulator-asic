@@ -1,0 +1,4 @@
+65d64
+< //   [A:HOST-CFG], [A:HOST-CRC], [A:HOST-X], [A:HOST-Y]  each engine's block,
+356d354
+<     if (hsel[E] && off == 4'hA && !ext && !ty[E]) assume (wsame);          /* [A:HOST-Y] */ \

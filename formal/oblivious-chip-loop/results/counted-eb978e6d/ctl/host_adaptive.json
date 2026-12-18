@@ -1,0 +1,1 @@
+{"control": "host_adaptive", "model": "clk", "defines": "-DNC_RDATA -DNC_ADAPT", "file": "ni_chip.v", "verdict": "COUNTEREXAMPLE", "seconds": 2.6, "depth": 12}

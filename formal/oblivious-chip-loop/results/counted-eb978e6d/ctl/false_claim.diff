@@ -1,0 +1,4 @@
+411c411
+<       if (!tx[E])   assert (a_e``E``_x == b_e``E``_x);                                         /* [H:REG] [C:X] */ \
+---
+>       assert (a_e``E``_x == b_e``E``_x);                                         /* [H:REG] [C:X] */ \

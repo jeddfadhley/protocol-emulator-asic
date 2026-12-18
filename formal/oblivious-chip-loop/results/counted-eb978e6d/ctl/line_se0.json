@@ -1,0 +1,1 @@
+{"control": "line_se0", "model": "clk", "defines": "-DNC_NOLOOPHELP", "file": "ni_chip.v", "verdict": "COUNTEREXAMPLE", "seconds": 3051.3, "depth": 12}

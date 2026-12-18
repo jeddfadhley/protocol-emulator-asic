@@ -1,0 +1,8 @@
+64d63
+< //   [A:HOST-DMA]    the DMA channel registers (DMA0, DMA1, DMAn_ADDR, DMAn_COUNT)
+374d372
+<     if (core_w && a_dma) assume (wsame);                                     // [A:HOST-DMA]
+431,433d428
+<       assert (a_dma_chs == b_dma_chs);                                                    // [S:CORE] [S:DMA]
+<       assert (a_dpush0 == b_dpush0 && a_dpush1 == b_dpush1 && a_dpush2 == b_dpush2);      // [S:CORE] [S:DMA]
+<       assert (a_dpop0 == b_dpop0 && a_dpop1 == b_dpop1 && a_dpop2 == b_dpop2);            // [S:CORE] [S:DMA]

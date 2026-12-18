@@ -1,0 +1,2 @@
+117d116
+<     if (r_op == 3'd4 && instr[4])                                rule_ok = 1'b0; // [R:MAC]

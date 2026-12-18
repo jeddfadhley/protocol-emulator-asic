@@ -1,0 +1,4 @@
+51d50
+< //   [A:FB-PAD]      fbmask holds pins 0-7 (their pads always read back)
+365d363
+<     assume (fbmask[7:0] == 8'hFF);                                           // [A:FB-PAD]

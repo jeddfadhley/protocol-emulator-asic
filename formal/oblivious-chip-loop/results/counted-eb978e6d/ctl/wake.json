@@ -1,0 +1,1 @@
+{"control": "wake", "model": "clk", "defines": "", "file": "rule.vh", "verdict": "COUNTEREXAMPLE", "seconds": 4.2, "depth": 12}

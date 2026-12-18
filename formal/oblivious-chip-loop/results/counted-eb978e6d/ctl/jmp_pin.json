@@ -1,0 +1,1 @@
+{"control": "jmp_pin", "model": "clk", "defines": "", "file": "rule.vh", "verdict": "COUNTEREXAMPLE", "seconds": 4.9, "depth": 12}

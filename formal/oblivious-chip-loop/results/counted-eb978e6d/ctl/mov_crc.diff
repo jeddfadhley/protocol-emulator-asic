@@ -1,0 +1,2 @@
+127d126
+<     if (r_op == 3'd5 && r_f == 3'd3 && instr[4:3] != 2'd3 && tsrc(r_s) && !tcrc) rule_ok = 1'b0; // [R:MOV-CRC] (op 3 = swap V, H)

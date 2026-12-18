@@ -1,0 +1,2 @@
+114d113
+<     if ((r_dmov & envmask & fbmask) != 16'h0000)                 rule_ok = 1'b0; // [R:FB-MOV]

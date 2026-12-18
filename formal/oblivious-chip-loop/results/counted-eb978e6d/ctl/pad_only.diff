@@ -1,0 +1,45 @@
+44d43
+< //   [A:RULE-E0..2]  every word engine e evaluates passes rule.vh for its own
+77d75
+< //   [S:CORE]  as B2 (CTRL, CTRL2, BANK, IMEM_SEL, IMEM_PAGE, control pulses,
+79,81d76
+< //             [S:SYNC] the synchroniser's two stages equal on envmask pins;
+< //             [S:LB] LOOPBACK on only with fbmask all 16 pins
+< //   [S:LOOP]  on envmask pins in fbmask: PIN_OUT, PIN_OE, the late mask, the
+84d78
+< //   [S:LINE]  each line decoder's configuration equal; with lenv[e], its
+360,362d353
+<     if (a_ev0) assume (rok0);                                                // [A:RULE-E0]
+<     if (a_ev1) assume (rok1);                                                // [A:RULE-E1]
+<     if (a_ev2) assume (rok2);                                                // [A:RULE-E2]
+425,433d415
+<       assert (a_ctrl == b_ctrl && a_ctrl2 == b_ctrl2 && a_bank == b_bank);                // [S:CORE]
+<       assert (a_imem_sel == b_imem_sel && a_imem_page == b_imem_page);                    // [S:CORE]
+<       assert (a_restart == b_restart && a_step == b_step && a_flush == b_flush);          // [S:CORE]
+<       assert (a_freeze == b_freeze);                                                      // [S:CORE]
+<       assert (a_fetch0 == b_fetch0 && a_fetch1 == b_fetch1 && a_fetch2 == b_fetch2);      // [S:CORE]
+<       assert (a_flags == b_flags);                                                        // [S:CORE] [S:FLAGS]
+<       assert (a_dma_chs == b_dma_chs);                                                    // [S:CORE] [S:DMA]
+<       assert (a_dpush0 == b_dpush0 && a_dpush1 == b_dpush1 && a_dpush2 == b_dpush2);      // [S:CORE] [S:DMA]
+<       assert (a_dpop0 == b_dpop0 && a_dpop1 == b_dpop1 && a_dpop2 == b_dpop2);            // [S:CORE] [S:DMA]
+437,442d418
+<       if (a_ctrl[2]) assert (fbmask == 16'hFFFF);                                         // [S:LB] LOOPBACK only with every pin in fbmask
+<       assert (((a_sync1 ^ b_sync1) & envmask) == 16'h0000);                               // [S:SYNC]
+<       assert (((a_sync2 ^ b_sync2) & envmask) == 16'h0000);                               // [S:SYNC]
+<       assert (((a_pin_out  ^ b_pin_out)  & envmask & fbmask) == 16'h0000);                // [S:LOOP]
+<       assert (((a_pin_oe   ^ b_pin_oe)   & envmask & fbmask) == 16'h0000);                // [S:LOOP]
+<       assert (((a_pin_late ^ b_pin_late) & envmask & fbmask) == 16'h0000);                // [S:LOOP]
+445,449d420
+<       assert (((a_pad_if_low  ^ b_pad_if_low)  & envmask & fbmask & {8'hFF, a_pin_oe[7:0]}) == 16'h0000); // [S:LOOP]
+<       assert (((a_pad_if_high ^ b_pad_if_high) & envmask & fbmask & {8'hFF, a_pin_oe[7:0]}) == 16'h0000); // [S:LOOP]
+<       `NC_LSAME(0)                                                                        // [S:LINE]
+<       `NC_LSAME(1)                                                                        // [S:LINE]
+<       `NC_LSAME(2)                                                                        // [S:LINE]
+451,453d421
+<       `NC_SAME(0)                                                                         // [S:E0]
+<       `NC_SAME(1)                                                                         // [S:E1]
+<       `NC_SAME(2)                                                                         // [S:E2]
+521d488
+<     if (f_half >= 2'd2 && rst_n && f_past) assert (((a_pin_neg ^ b_pin_neg) & envmask & fbmask) == 16'h0000); // [S:LOOP]
+525d491
+<       assert (a_w_early == b_w_early && a_w_late == b_w_late && a_w_oe == b_w_oe);        // [S:W]

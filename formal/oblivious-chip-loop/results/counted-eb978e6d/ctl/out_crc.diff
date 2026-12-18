@@ -1,0 +1,2 @@
+124d123
+<     if (r_op == 3'd3 && r_crc_out && r_n1 && !tcrc)              rule_ok = 1'b0; // [R:OUT-CRC]  any destination

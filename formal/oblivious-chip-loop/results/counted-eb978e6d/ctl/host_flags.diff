@@ -1,0 +1,6 @@
+63d62
+< //   [A:HOST-FLAGS]  FLAGS, FLAG_SET, FLAG_CLR
+373d371
+<     if (core_w && a_flg) assume (wsame);                                     // [A:HOST-FLAGS]
+430d427
+<       assert (a_flags == b_flags);                                                        // [S:CORE] [S:FLAGS]

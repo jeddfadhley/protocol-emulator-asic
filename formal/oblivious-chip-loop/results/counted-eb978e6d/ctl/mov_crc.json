@@ -1,0 +1,1 @@
+{"control": "mov_crc", "model": "clk", "defines": "", "file": "rule.vh", "verdict": "COUNTEREXAMPLE", "seconds": 100.0, "depth": 12}

@@ -1,0 +1,2 @@
+121d120
+<     if (r_op == 3'd3 && r_f == 3'd1 && !tx)                      rule_ok = 1'b0; // [R:OUT-X]

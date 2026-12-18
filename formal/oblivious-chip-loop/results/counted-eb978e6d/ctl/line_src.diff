@@ -1,0 +1,4 @@
+54d53
+< //   [A:LINE-SRC]    while lenv[e], line decoder e's RX_PIN (and RX_PIN + 1
+350d348
+<     if (lenv[E]) assume (envmask[a_l``E``_cfg[3:0]] && (!a_l``E``_cfg[12] || envmask[a_l``E``_cfg[3:0] + 4'd1])); /* [A:LINE-SRC] */ \

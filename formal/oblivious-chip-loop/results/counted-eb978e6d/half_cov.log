@@ -1,0 +1,35 @@
+##   0:00:00  Solver: yices
+##   0:00:00  Checking cover reachability in step 0..
+##   0:00:00  Checking cover reachability in step 1..
+##   0:00:00  Checking cover reachability in step 2..
+##   0:00:00  Checking cover reachability in step 3..
+##   0:00:00  Checking cover reachability in step 4..
+##   0:00:01  Checking cover reachability in step 5..
+##   0:00:01  Reached cover statement in step 5 at ni_chip: ni_chip.v:536.5-536.67 ($ni_chip.v:536$cover$9827)
+##   0:00:01  Checking cover reachability in step 5..
+##   0:00:02  Reached cover statement in step 5 at ni_chip: ni_chip.v:539.5-539.96 ($ni_chip.v:539$cover$9841)
+##   0:00:02  Checking cover reachability in step 5..
+##   0:00:02  Reached cover statement in step 5 at ni_chip: ni_chip.v:538.5-538.66 ($ni_chip.v:538$cover$9836)
+##   0:00:02  Checking cover reachability in step 5..
+##   0:00:02  Reached cover statement in step 5 at ni_chip: ni_chip.v:537.5-537.64 ($ni_chip.v:537$cover$9832)
+##   0:00:02  Checking cover reachability in step 5..
+##   0:00:03  Checking cover reachability in step 6..
+##   0:00:04  Reached cover statement in step 6 at ni_chip: ni_chip.v:553.15-553.47 ($ni_chip.v:553$cover$9906)
+##   0:00:04  Checking cover reachability in step 6..
+##   0:00:04  Checking cover reachability in step 7..
+##   0:00:04  Reached cover statement in step 7 at ni_chip: ni_chip.v:542.5-542.93 ($ni_chip.v:542$cover$9853)
+##   0:00:04  Checking cover reachability in step 7..
+##   0:00:05  Reached cover statement in step 7 at ni_chip: ni_chip.v:554.15-554.71 ($ni_chip.v:554$cover$9909)
+##   0:00:05  Checking cover reachability in step 7..
+##   0:00:05  Reached cover statement in step 7 at ni_chip: ni_chip.v:540.5-540.75 ($ni_chip.v:540$cover$9847)
+##   0:00:05  Checking cover reachability in step 7..
+##   0:00:06  Reached cover statement in step 7 at ni_chip: ni_chip.v:545.5-546.58 ($ni_chip.v:545$cover$9872)
+##   0:00:06  Checking cover reachability in step 7..
+##   0:00:06  Reached cover statement in step 7 at ni_chip: ni_chip.v:543.5-544.61 ($ni_chip.v:543$cover$9860)
+##   0:00:06  Checking cover reachability in step 7..
+##   0:00:07  Reached cover statement in step 7 at ni_chip: ni_chip.v:547.5-548.86 ($ni_chip.v:547$cover$9883)
+##   0:00:07  Checking cover reachability in step 7..
+##   0:00:07  Checking cover reachability in step 8..
+##   0:00:08  Checking cover reachability in step 9..
+##   0:00:08  Reached cover statement in step 9 at ni_chip: ni_chip.v:549.5-549.51 ($ni_chip.v:549$cover$9897)
+##   0:00:08  Status: PASSED

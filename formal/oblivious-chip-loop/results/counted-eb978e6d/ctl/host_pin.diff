@@ -1,0 +1,4 @@
+56d55
+< //   [A:HOST-PIN]    host writes to PIN_OUT, PIN_OE, PIN_SET, PIN_CLR carry the
+368d366
+<     if (core_w && a_pin) assume (((wdata_a ^ wdata_b) & envmask & fbmask) == 16'h0000); // [A:HOST-PIN]

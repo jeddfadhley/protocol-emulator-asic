@@ -1,0 +1,1 @@
+{"control": "host_flags", "model": "clk", "defines": "", "file": "ni_chip.v", "verdict": "COUNTEREXAMPLE", "seconds": 5.5, "depth": 12}
