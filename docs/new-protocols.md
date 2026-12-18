@@ -128,7 +128,7 @@ Each program runs on the Python model and on the RTL against a device or control
 
 The two flagged programs follow a clock from outside, so the bus decides when they act. `spi_device` and `i2c_master` are flagged too.
 
-The limits are in each program's header. A mode 1 or mode 3 controller reads a device that answers within 4 × (CLKDIV + 1) − 2 clocks, as `spi_master` does. The SPI device needs at least 8 clocks between clock edges. With CPHA 0 it drops the reply byte due after a frame's last byte, as `spi_device` does. None of the five ran in the gate-level runs or the end-to-end proof.
+The limits are in each program's header. A mode 1 or mode 3 controller reads a device that answers within 4 × (CLKDIV + 1) − 2 clocks, as `spi_master` does. The SPI device needs at least 8 clocks between clock edges. With CPHA 0 it drops the reply byte due after a frame's last byte, as `spi_device` does. All five passed [gate-level simulation](../test/gl-added/RESULTS.md) on the signed-off netlist at all three corners, clock for clock with the model. None is in the end-to-end proof.
 
 ### SpaceWire
 
