@@ -39,16 +39,194 @@ jobs:
       - name: Run Tiny Tapeout Precheck
         uses: TinyTapeout/tt-gds-action/precheck@ttihp27a
 
-  gl_test:
-    needs: gds
+  # Gate-level test. The same steps as TinyTapeout/tt-gds-action/gl_test@ttihp27a (netlist from tt_submission, the
+  # PDK through ciel-action, Python 3.11 with test/requirements.txt, TT's Icarus 13.0 package, `make clean` then
+  # `GATES=yes make` in test/), but split into shards by COCOTB_TEST_FILTER. In one job it took 5 h 03 m to 5 h 45 m
+  # (runs 49425596508, 49367702036), against GitHub's 6 h job cap; the hardening (gds job) and precheck are unchanged.
+  # The job named gl_test gathers the shards: every planned test reported exactly once, none failed
+  # (tools/evidence_table.py reads that job's result).
+  gl_plan:
     runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.split.outputs.matrix }}
+      count: ${{ steps.split.outputs.count }}
+      skipped: ${{ steps.split.outputs.skipped }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: test/requirements.txt
+      - run: pip install -r test/requirements.txt
+      - name: RTL test times (for balancing only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for branch in "$GITHUB_REF_NAME" main; do
+            id=$(gh run list -R "$GITHUB_REPOSITORY" --workflow test.yaml --branch "$branch" --status success -L 1 \
+                 --json databaseId -q '.[0].databaseId' || true)
+            if [ -n "$id" ] && timeout 120s gh run download "$id" -R "$GITHUB_REPOSITORY" -n test-results -D "rtl/$id"; then
+              cp "rtl/$id/results.xml" rtl-times.xml && break
+            fi
+          done
+          [ -f rtl-times.xml ] || echo "no RTL timings: shards are balanced by count"
+      - id: split
+        # Tests marked skip at gate level are left out of the filters (a filter that names a test runs it even if
+        # marked skip); the gl_test job lists them as skipped, as the single-job run did.
+        env:
+          GATES: 'yes'
+        run: python tools/gds_split.py gl-plan 8 --runnable-only --wall --rtl rtl-times.xml
+
+  gl_shard:
+    needs: [gds, gl_plan]
+    name: gl_test shard ${{ matrix.shard }} (${{ matrix.n }} tests)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.gl_plan.outputs.matrix) }}
+    env:
+      PDK_ROOT: /home/runner/pdk
+      FILTER: ${{ matrix.filter }}
+      EXPECTED: ${{ toJSON(matrix.tests) }}
     steps:
       - name: checkout repo
         uses: actions/checkout@v6
         with:
           submodules: recursive
 
-      - name: GL test
-        uses: TinyTapeout/tt-gds-action/gl_test@ttihp27a
+      - name: Download GDS artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: tt_submission
+
+      - name: Set up environment variables
+        working-directory: tt_submission
+        run: |
+          echo "PDK=$(jq -r '.PDK' pdk.json)" >> "$GITHUB_ENV"
+          echo "PDK_VERSION=$(jq -r '.PDK_VERSION' pdk.json)" >> "$GITHUB_ENV"
+
+      - name: Install PDK
+        uses: TinyTapeout/ciel-action@v1
+        with:
+          pdk_name: ${{ env.PDK }}
+          pdk_version: ${{ env.PDK_VERSION }}
+          pdk_root: ${{ env.PDK_ROOT }}
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install Python packages
+        run: pip install -r test/requirements.txt
+
+      - name: Install iverilog
+        run: |
+          wget -q https://github.com/TinyTapeout/iverilog/releases/download/v13.0/iverilog_13.0-1_amd64.deb
+          sudo apt-get update -y
+          sudo apt-get install -y ./iverilog_13.0-1_amd64.deb
+
+      - name: Run tests (shard ${{ matrix.shard }})
+        run: |
+          cp tt_submission/*.v test/gate_level_netlist.v
+          cd test
+          rm -f tb.vcd tb.fst results.xml
+          make clean
+          # cocotb's Makefile puts the filter on a shell line, hence the inner quotes
+          GATES=yes make COCOTB_TEST_FILTER="'$FILTER'" 2>&1 | tee ../gl.log
+
+      - name: Every assigned test reported exactly once, none failed
+        if: ${{ !cancelled() }}
+        run: |
+          python - <<'PY'
+          import json, os, xml.etree.ElementTree as ET
+          from collections import Counter
+          cases = [c for c in ET.parse("test/results.xml").iter("testcase") if c.find("skipped") is None]
+          expected = Counter(json.loads(os.environ["EXPECTED"]))
+          ran = Counter(c.get("name") for c in cases)
+          failed = [c.get("name") for c in cases if c.find("failure") is not None or c.find("error") is not None]
+          print(f"{len(cases)}/{sum(expected.values())} reported, failures {failed}")
+          if ran != expected or failed:
+              raise SystemExit(f"missing {list((expected-ran).elements())}, extra {list((ran-expected).elements())}, failed {failed}")
+          PY
+
+      - name: Upload waveform and test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gatelevel_test_results-${{ matrix.shard }}
+          path: |
+            test/tb.vcd
+            test/tb.fst
+            test/results.xml
+            test/output/*
+
+      - name: Upload test results (for the gl_test job)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gl_results-${{ matrix.shard }}
+          path: |
+            test/results.xml
+            gl.log
+
+  gl_test:
+    needs: [gl_plan, gl_shard]
+    if: ${{ !cancelled() && needs.gl_plan.result == 'success' && needs.gl_shard.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: test/requirements.txt
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install "$(grep -E '^cocotb==' test/requirements.txt)"
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: gl_results-*
+          path: shards
+      - name: Gather the shards into one results.xml
+        env:
+          MATRIX: ${{ needs.gl_plan.outputs.matrix }}
+          COUNT: ${{ needs.gl_plan.outputs.count }}
+          SKIPPED: ${{ needs.gl_plan.outputs.skipped }}
+          SHARDS: ${{ needs.gl_shard.result }}
+        run: |
+          python - <<'PY'
+          import glob, json, os, xml.etree.ElementTree as ET
+          from collections import Counter
+          plan = [t for e in json.loads(os.environ["MATRIX"])["include"] for t in e["tests"]]
+          assert len(plan) == int(os.environ["COUNT"]) == len(set(plan)), "plan"
+          suite = ET.Element("testsuite", name="all")
+          xmls = sorted(glob.glob("shards/gl_results-*/**/results.xml", recursive=True))
+          for p in xmls:
+              for c in ET.parse(p).iter("testcase"):
+                  if c.find("skipped") is None:
+                      suite.append(c)
+          for name in json.loads(os.environ["SKIPPED"]):
+              ET.SubElement(ET.SubElement(suite, "testcase", name=name, classname="test"), "skipped")
+          root = ET.Element("testsuites"); root.append(suite)
+          ET.ElementTree(root).write("results.xml")
+          cases = [c for c in suite.iter("testcase") if c.find("skipped") is None]
+          ran = Counter(c.get("name") for c in cases)
+          failed = [c.get("name") for c in cases if c.find("failure") is not None or c.find("error") is not None]
+          skipped = json.loads(os.environ["SKIPPED"])
+          line = (f"TESTS={len(cases) + len(skipped)} PASS={len(cases) - len(failed)} FAIL={len(failed)} SKIP={len(skipped)} "
+                  f"(from {len(xmls)} shard results; skipped at gate level: {', '.join(skipped) or 'none'})")
+          print(line)
+          open(os.environ["GITHUB_STEP_SUMMARY"], "a").write(f"gl_test: {line}\n")
+          missing, extra = Counter(plan) - ran, ran - Counter(plan)
+          if missing or extra or failed or os.environ["SHARDS"] != "success":
+              raise SystemExit(f"shards: {os.environ['SHARDS']}; missing {sorted(missing)}, extra {sorted(extra)}, failed {failed}")
+          PY
+          python -m cocotb_tools.check_results results.xml
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gatelevel_test_results
+          path: results.xml
 
   # The 3D viewer is deployed with the write-up by pages.yaml, after this workflow.
