@@ -1,0 +1,5 @@
+bitstream.file: pemu_basys3_rec.bit
+bitstream.sha256: 88718f5ff0d4ad14e70dea3e213732cc710a9c6dc786c138917a17c3b0f4a1b6
+board: Digilent Basys 3 (XC7A35T), pemu_basys3_rec, 50 MHz
+sessions: [{'started': '2026-12-15 22:39:41 GMT', 'note': 'HEAD 4709702e3d51b2f676359dbbc7bbc57594100cb9, amendment 1', 'port': 'cu.usbserial-210183BFCE3D1'}]
+tool_commit: 4709702e3d51b2f676359dbbc7bbc57594100cb9

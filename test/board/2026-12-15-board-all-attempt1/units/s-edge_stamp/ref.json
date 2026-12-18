@@ -1,0 +1,27 @@
+{
+ "status": "completed",
+ "seed": null,
+ "clocks": 5288,
+ "benches": 1,
+ "loaded": [
+  "edge_stamp"
+ ],
+ "ran": {
+  "edge_stamp": 1828
+ },
+ "wall_s": 0.1,
+ "unit": "s-edge_stamp",
+ "group": "shipped",
+ "author": "shipped",
+ "protocol": null,
+ "in_changes": 1212,
+ "out_changes": 23,
+ "prog_entries": 191,
+ "events": 23,
+ "windows": 1,
+ "crc_in": "83e64149",
+ "crc_out": "e3dac986",
+ "ref_sha256": "fb3f51b9e1a75622fcdae9a704c42cf0a996520b7a10950e990ed3aa8ba2564c",
+ "reset_in": "10ff",
+ "fits": true
+}

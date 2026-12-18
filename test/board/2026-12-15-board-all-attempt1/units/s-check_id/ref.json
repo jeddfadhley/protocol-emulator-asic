@@ -1,0 +1,23 @@
+{
+ "status": "completed",
+ "seed": null,
+ "clocks": 204,
+ "benches": 1,
+ "loaded": [],
+ "ran": {},
+ "wall_s": 0.0,
+ "unit": "s-check_id",
+ "group": "shipped",
+ "author": "shipped",
+ "protocol": null,
+ "in_changes": 51,
+ "out_changes": 11,
+ "prog_entries": 23,
+ "events": 11,
+ "windows": 1,
+ "crc_in": "bf09283d",
+ "crc_out": "73d93a1b",
+ "ref_sha256": "432c1c77ecdf67fe3e28c986eeacdf9c9e26fd03fb41ca8d40a63dcce70530f7",
+ "reset_in": "10ff",
+ "fits": true
+}

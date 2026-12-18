@@ -1,0 +1,15 @@
+{
+ "sessions": [
+  {
+   "started": "2026-12-15 21:22:36 GMT",
+   "note": "HEAD d57c87156ad0facd1b2084d33482263980f0462a",
+   "port": "cu.usbserial-210183BFCE3D1"
+  }
+ ],
+ "bitstream": {
+  "file": "pemu_basys3_rec.bit",
+  "sha256": "aeb96d8abcf26f71364e5f4201e9c38056c932a4c70a158cd3fe8e4a057a23fb"
+ },
+ "tool_commit": "d57c87156ad0facd1b2084d33482263980f0462a",
+ "board": "Digilent Basys 3 (XC7A35T), pemu_basys3_rec, 50 MHz"
+}

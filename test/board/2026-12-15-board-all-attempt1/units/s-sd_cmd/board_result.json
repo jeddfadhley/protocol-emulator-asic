@@ -1,0 +1,248 @@
+{
+ "verdict": "FAIL",
+ "problems": [
+  "window 0: player underrun (harness fault)",
+  "window 0: input CRC 7baa139d, played inputs should give 8a12056a",
+  "window 0: output CRC 8a165fd1, model 6a2f78e0",
+  "window 0: 1 changes, model 234",
+  "window 0: entries differ from change 0"
+ ],
+ "first_difference": "clock 0: uio_in fb (model ff) (change 0)",
+ "first_clock": 0,
+ "first_index": 0,
+ "changes_compared": 1,
+ "changes": 234,
+ "clocks": 10146,
+ "divergence": {
+  "clock": 0,
+  "what": "clock 0: uio_in fb (model ff) (change 0)",
+  "model_changes": [
+   [
+    0,
+    "00ff000000"
+   ],
+   [
+    7131,
+    "60ff000003"
+   ],
+   [
+    7446,
+    "00fc800003"
+   ],
+   [
+    7454,
+    "00fc000003"
+   ],
+   [
+    7526,
+    "00fc800003"
+   ]
+  ],
+  "board_changes": [
+   [
+    0,
+    "00fb000000"
+   ]
+  ],
+  "change_format": "t, in16 << 24 | uo_out << 16 | uio_out << 8 | uio_oe (hex)",
+  "model_engines": [
+   {
+    "clock": 0,
+    "in16": "00ff",
+    "out24": "000000",
+    "engines": [
+     {
+      "engine": 0,
+      "enabled": 0,
+      "pc": 0,
+      "word": "0000",
+      "instr": "jmp 0"
+     },
+     {
+      "engine": 1,
+      "enabled": 0,
+      "pc": 0,
+      "word": "0000",
+      "instr": "jmp 0"
+     },
+     {
+      "engine": 2,
+      "enabled": 0,
+      "pc": 0,
+      "word": "0000",
+      "instr": "jmp 0"
+     }
+    ]
+   },
+   {
+    "clock": 1,
+    "in16": "00ff",
+    "out24": "000000",
+    "engines": [
+     {
+      "engine": 0,
+      "enabled": 0,
+      "pc": 0,
+      "word": "0000",
+      "instr": "jmp 0"
+     },
+     {
+      "engine": 1,
+      "enabled": 0,
+      "pc": 0,
+      "word": "0000",
+      "instr": "jmp 0"
+     },
+     {
+      "engine": 2,
+      "enabled": 0,
+      "pc": 0,
+      "word": "0000",
+      "instr": "jmp 0"
+     }
+    ]
+   },
+   {
+    "clock": 2,
+    "in16": "00ff",
+    "out24": "000000",
+    "engines": [
+     {
+      "engine": 0,
+      "enabled": 0,
+      "pc": 0,
+      "word": "0000",
+      "instr": "jmp 0"
+     },
+     {
+      "engine": 1,
+      "enabled": 0,
+      "pc": 0,
+      "word": "0000",
+      "instr": "jmp 0"
+     },
+     {
+      "engine": 2,
+      "enabled": 0,
+      "pc": 0,
+      "word": "0000",
+      "instr": "jmp 0"
+     }
+    ]
+   },
+   {
+    "clock": 3,
+    "in16": "00ff",
+    "out24": "000000",
+    "engines": [
+     {
+      "engine": 0,
+      "enabled": 0,
+      "pc": 0,
+      "word": "0000",
+      "instr": "jmp 0"
+     },
+     {
+      "engine": 1,
+      "enabled": 0,
+      "pc": 0,
+      "word": "0000",
+      "instr": "jmp 0"
+     },
+     {
+      "engine": 2,
+      "enabled": 0,
+      "pc": 0,
+      "word": "0000",
+      "instr": "jmp 0"
+     }
+    ]
+   },
+   {
+    "clock": 4,
+    "in16": "00ff",
+    "out24": "000000",
+    "engines": [
+     {
+      "engine": 0,
+      "enabled": 0,
+      "pc": 0,
+      "word": "0000",
+      "instr": "jmp 0"
+     },
+     {
+      "engine": 1,
+      "enabled": 0,
+      "pc": 0,
+      "word": "0000",
+      "instr": "jmp 0"
+     },
+     {
+      "engine": 2,
+      "enabled": 0,
+      "pc": 0,
+      "word": "0000",
+      "instr": "jmp 0"
+     }
+    ]
+   },
+   {
+    "clock": 5,
+    "in16": "00ff",
+    "out24": "000000",
+    "engines": [
+     {
+      "engine": 0,
+      "enabled": 0,
+      "pc": 0,
+      "word": "0000",
+      "instr": "jmp 0"
+     },
+     {
+      "engine": 1,
+      "enabled": 0,
+      "pc": 0,
+      "word": "0000",
+      "instr": "jmp 0"
+     },
+     {
+      "engine": 2,
+      "enabled": 0,
+      "pc": 0,
+      "word": "0000",
+      "instr": "jmp 0"
+     }
+    ]
+   },
+   {
+    "clock": 6,
+    "in16": "00ff",
+    "out24": "000000",
+    "engines": [
+     {
+      "engine": 0,
+      "enabled": 0,
+      "pc": 0,
+      "word": "0000",
+      "instr": "jmp 0"
+     },
+     {
+      "engine": 1,
+      "enabled": 0,
+      "pc": 0,
+      "word": "0000",
+      "instr": "jmp 0"
+     },
+     {
+      "engine": 2,
+      "enabled": 0,
+      "pc": 0,
+      "word": "0000",
+      "instr": "jmp 0"
+     }
+    ]
+   }
+  ]
+ },
+ "wall_s": 0.5
+}

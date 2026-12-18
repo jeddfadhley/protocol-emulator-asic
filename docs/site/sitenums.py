@@ -507,9 +507,9 @@ N = {
     "round6-shown-of": "6 of 9",
     "witness-fail-of": "4 of 13",   # 9-10 Dec board records (docs/writeup.md, "What the checks caught")   # docs/board-probe.md: program-memory writes, one clock later
     # Board witness folders (test/board/README.md, branch final fa297072): python3 tools/check_witness.py reports
-    # "83 of 83 witnesses hold" (each recorded verdict, PASS or FAIL, recomputes from its raw data). CI's floor stays 73.
-    "witness-count": "83",
-    "witness-hold": "83 of 83",
+    # "84 of 84 witnesses hold" (each recorded verdict, PASS or FAIL, recomputes from its raw data; 84th = 2026-12-15-board-all). CI's floor stays 73.
+    "witness-count": "84",
+    "witness-hold": "84 of 84",
     # The nine protocols the brief names, each exchanging data with a real device on the Basys 3 (docs/lab-2026-12-14.md,
     # the bench page, docs/writeup.md "The nine protocols in the brief").
     # A count of protocols that exchanged data, not of passing results: PS/2's result of record is the FAIL of rerun 1
@@ -685,6 +685,17 @@ N["board-record-fail"] = str(_rec14.count("FAIL") + _early.count("FAIL"))
 N["board-record-early"] = str(len(_early))
 assert _grab("docs/fpga.md", r"(\d+) runs of record, (\d+) PASS and (\d+) FAIL") == (
     N["board-record-runs"], N["board-record-pass"], N["board-record-fail"]), "docs/fpga.md run counts"
+# board-all, 15 Dec (test/board/2026-12-15-board-all/witness.json; declaration test/board/declarations/2026-12-15-board-all.md,
+# Amendment 1): every included unit on main at 800398b5 (248 units, 1 left out before the run because its player program does
+# not fit) replayed on the Basys 3 and compared with the model's trace on every clock. Not a run against a real device, so it
+# is not in board-record-runs. Counted from the witness file: one limit per unit, each "differences from the model", 0 to 0.
+_ba = _json.loads((_ROOT / "test/board/2026-12-15-board-all/witness.json").read_text())
+_ba_units = [lim for lim in _ba["limits"] if lim["measure"]["kind"] == "boardall_diff"]
+assert _ba["verdict"] == "PASS" and len(_ba_units) == len(_ba["limits"])
+N["boardall-units"] = f"{sum(lim['verdict'] == 'PASS' for lim in _ba_units)} of {len(_ba_units)}"
+N["boardall-diffs"] = str(sum(lim["measured"]["max"] for lim in _ba_units))
+assert N["boardall-units"] == "247 of 247" and N["boardall-diffs"] == "0", (N["boardall-units"], N["boardall-diffs"])
+assert _grab("test/board/declarations/2026-12-15-board-all.md", r"\*\*all on `main`\*\* \| \*\*(\d+)\*\* \| \*\*(\d+)\*\*") == ("248", "247"), "board-all declaration units"
 # One sentence for every page that counts board runs.
 COUNT_BOARD_RUNS = (f"From 9 to 14 December the board made {N['board-record-runs']} runs of record against real devices: "
                     f"{N['board-record-pass']} PASS and {N['board-record-fail']} FAIL. {N['lab14-record-runs']} of them were on 14 December "
@@ -910,6 +921,8 @@ WRITEUP_NUM_CONTEXT = {
     "size-swd": r"instructions",
     "size-can_tx": r"instructions",
     "b3-controls": r"\bcontrols\b",
+    "boardall-units": r"board|FPGA|units|model",
+    "boardall-diffs": r"differ|model",
 }
 WRITEUP_NUM_ALLOW = [
     r"\b\d{1,2}(?:–\d{1,2})? (?:December|Dec)\b", r"\b(?:December|Dec) 20\d\d\b",   # dates
@@ -1093,6 +1106,9 @@ SOURCES = {
     "brief-board": (["docs/lab-2026-12-14.md", "test/board/README.md"],
                     "protocols the competition brief names that exchanged data with a real device from the Basys 3 FPGA board"),
     "witness-count": (["test/board/README.md", "tools/check_witness.py"], "board witness folders on main, PASS and FAIL both kept"),
+    "boardall-units": (["test/board/2026-12-15-board-all", "test/board/declarations/2026-12-15-board-all.md"],
+                       "units (one run of the model each) replayed on the Basys 3 FPGA board, amendment 1 bitstream 88718f5f, that matched the model's trace on every clock; all units on main at 800398b5 less 1 whose player program does not fit"),
+    "boardall-diffs": (["test/board/2026-12-15-board-all"], "differences from the model's trace, summed over the board-all units (output pins, output enables, MISO, every clock)"),
     "witness-hold": (["tools/check_witness.py"], "witness folders whose recorded verdict recomputes from the raw data"),
     "bridge-board": (["docs/bridge.md", "docs/board-probe.md"], "DMX-to-WS2812 frames timed by the probe on the board"),
     "soak2-bert-bits": (["docs/board-soak-2026-12-11.md", "docs/media/overnight-2026-12-11/summary.json"], "loopback bits in the second overnight soak"),

@@ -1,0 +1,28 @@
+{
+ "status": "completed",
+ "seed": null,
+ "clocks": 41956,
+ "benches": 1,
+ "loaded": [
+  "spi_master"
+ ],
+ "ran": {
+  "other:spi_master_v4": 19380,
+  "spi_master": 4828
+ },
+ "wall_s": 0.8,
+ "unit": "s-spi_master_v4_read",
+ "group": "shipped",
+ "author": "shipped",
+ "protocol": null,
+ "in_changes": 10954,
+ "out_changes": 877,
+ "prog_entries": 1422,
+ "events": 877,
+ "windows": 1,
+ "crc_in": "61908c6e",
+ "crc_out": "47584ff5",
+ "ref_sha256": "d7069e6bf9a19df59af13a31643b094355ec3f60cfdc2203f6cd48548a9fa37f",
+ "reset_in": "10ff",
+ "fits": true
+}

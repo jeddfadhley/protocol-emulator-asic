@@ -1,0 +1,29 @@
+{
+ "status": "completed",
+ "seed": null,
+ "clocks": 27684,
+ "benches": 1,
+ "loaded": [
+  "eth_rx",
+  "eth_tx"
+ ],
+ "ran": {
+  "eth_tx": 16064,
+  "eth_rx": 16064
+ },
+ "wall_s": 0.6,
+ "unit": "s-eth_loopback",
+ "group": "shipped",
+ "author": "shipped",
+ "protocol": null,
+ "in_changes": 7706,
+ "out_changes": 1386,
+ "prog_entries": 1553,
+ "events": 1386,
+ "windows": 1,
+ "crc_in": "022cfe95",
+ "crc_out": "5b1a8bb6",
+ "ref_sha256": "ccd4e6bd2e0a800e8536a9ea3a884ec4ca7333c90b47a402a5c6f2df4e624a95",
+ "reset_in": "10ff",
+ "fits": true
+}

@@ -1,0 +1,27 @@
+{
+ "status": "completed",
+ "seed": null,
+ "clocks": 21004,
+ "benches": 1,
+ "loaded": [
+  "other:program"
+ ],
+ "ran": {
+  "other:program": 3672
+ },
+ "wall_s": 0.3,
+ "unit": "s-program_memory",
+ "group": "shipped",
+ "author": "shipped",
+ "protocol": null,
+ "in_changes": 5072,
+ "out_changes": 33,
+ "prog_entries": 316,
+ "events": 33,
+ "windows": 1,
+ "crc_in": "5e40813c",
+ "crc_out": "7433b29a",
+ "ref_sha256": "1ef1669f7994793831f03e0661f4fdc388d62fc76b8f611aaf08cf564efa82d2",
+ "reset_in": "10ff",
+ "fits": true
+}
