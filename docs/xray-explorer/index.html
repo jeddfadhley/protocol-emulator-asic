@@ -113,14 +113,7 @@ footer .pix { color:var(--text); font-size:16px; margin-right:6px; }
 </style>
 </head>
 <body>
-<header class="mast"><div class="inner">
-  <a class="wordmark" href="../index.html" aria-label="Chronium home"><img src="../brand/mark.svg" width="28" height="28" alt="" onerror="this.remove()"><span class="pix">Chronium</span></a>
-  <span class="here"><span aria-hidden="true">/</span> X-ray explorer</span>
-  <nav class="links" aria-label="Site">
-    <a href="../judges.html">Summary</a><a href="../writeup.html">Write-up</a><a href="../verification.html">Verification</a><a href="../results.html">Results</a><a href="../demos.html">Demos</a><a href="../tour.html">Tour</a><a href="../playground/index.html">Playground</a><a href="../reference.html" aria-current="page">Reference</a><a href="https://github.com/jeddfadhley/protocol-emulator-asic">GitHub</a>
-  </nav>
-</div></header>
-<main>
+<main id="content">
 <h1>Timing X-ray explorer</h1>
 <p class="lead">Chronium sends a UART receiver a byte of all 1s (<code>0xFF</code>) with one short low
 glitch in it, placed and sized to the clock, and checks whether the byte still arrives. It does this
@@ -214,7 +207,7 @@ it were one clock off, whole rows would disagree.</p>
 <code>sw/pemu/more/xray_devices.py</code>, with <strong>invented parameters</strong>: they are
 plausible designs, not models of particular products. They are driven straight from the same
 edge lists Chronium plays (bit time 80 clocks, 625 kbaud). How the X-ray infers a receiver's design
-from maps like these, and where it fails, is in <a href="../instruments.html">Instruments</a>.</p>
+from maps like these, and where it fails, is in <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/instruments.md">Instruments</a>.</p>
 </div>
 </main>
 <footer><div class="inner"><span class="pix">Chronium</span> A programmable protocol chip that keeps time, designed for fabrication on Tiny Tapeout.

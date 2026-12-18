@@ -32,13 +32,13 @@ import verify_bundle  # noqa: E402  (docs/playground/verify_bundle.py)
 HERE = DOCS / "site"
 SITE = "https://jeddfadhley.github.io/protocol-emulator-asic/"
 DESC = LANDING_DESC   # the fallback is one sentence; every main page passes its own (review fixes, 11 Dec)
-TOOLS = ["playground"]
+TOOLS = ["playground", "xray-explorer"]   # X-ray explorer back (owner, 18 Dec)
 # Cut from the site (owner, 9 Dec): recogniser, instruments, separate MIDI page.
 # Their old URLs redirect so outside links keep working. The judges page now lives in the write-up.
 RETIRED = {
     "extras.html": ("Demos", "demos.html"),
     "band.html": ("Audio", "listen.html"), "instruments.html": ("Reference", "reference.html"),
-    "xray-explorer/index.html": ("Reference", "../reference.html"), "midi/index.html": ("Audio", "../listen.html"),
+    "midi/index.html": ("Audio", "../listen.html"),
     # Thin stubs that only linked to GitHub (cut list D, 9 Dec): the full manuals are on GitHub.
     "ethernet.html": ("Ethernet firmware", f"{REPO}/blob/main/docs/ethernet.md"),
     "fpga.html": ("FPGA setup", f"{REPO}/blob/main/docs/fpga.md"),
