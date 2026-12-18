@@ -397,13 +397,16 @@ def cmd_gl_plan(a):
         sys.exit("expected a nonempty suite with unique cocotb test names")
     if a.runnable_only:
         print("Skipped by the testbench:", ", ".join(v.name for v in discovered if v.skip))
+    # Weights: the RTL run's simulated time (default), or with --wall its wall-clock seconds, which track gate-level
+    # wall time better (the BERT tests cost about 3x more wall time per simulated ns than the rest).
+    attr, pad = ("time", 5.0) if a.wall else ("sim_time_ns", 50_000)
     ns = {}
     if a.rtl and os.path.exists(a.rtl):
         for c in ET.parse(a.rtl).getroot().iter("testcase"):
-            if c.get("sim_time_ns"):
-                ns[c.get("name")] = float(c.get("sim_time_ns"))
+            if c.get(attr):
+                ns[c.get("name")] = float(c.get(attr))
     med = sorted(ns.values())[len(ns) // 2] if ns else 1.0
-    w = {t: ns.get(t, med) + 50_000 for t in tests}
+    w = {t: ns.get(t, med) + pad for t in tests}
     n = max(1, min(a.n, len(tests)))
     bins = [[0.0, []] for _ in range(n)]
     for t in sorted(tests, key=lambda t: -w[t]):
@@ -415,8 +418,10 @@ def cmd_gl_plan(a):
     if a.runnable_only:
         for entry, (_, names) in zip(inc, bins):
             entry["tests"] = names
-    print(f"{len(tests)} tests in {n} shards; loads (RTL us): {[round(b[0] / 1000) for b in bins]}")
-    gh_out(matrix=json.dumps({"include": inc}), count=len(tests))
+    unit = "RTL s" if a.wall else "RTL us"
+    print(f"{len(tests)} tests in {n} shards; loads ({unit}): {[round(b[0] if a.wall else b[0] / 1000) for b in bins]}")
+    gh_out(matrix=json.dumps({"include": inc}), count=len(tests),
+           skipped=json.dumps([v.name for v in discovered if v.skip] if a.runnable_only else []))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -590,6 +595,7 @@ def main():
     s.add_argument("--rc", type=int, default=0); s.add_argument("--job-secs", type=float); s.add_argument("--out")
     s = sp.add_parser("gl-plan"); s.add_argument("n", type=int); s.add_argument("--rtl")
     s.add_argument("--runnable-only", action="store_true", help="plan only tests enabled in this environment")
+    s.add_argument("--wall", action="store_true", help="balance by the RTL run's wall-clock time, not its simulated time")
     s = sp.add_parser("verdict"); s.add_argument("dir"); s.add_argument("--started", type=float)
     s.add_argument("--reused"); s.add_argument("--reused-id", default="")
     s.add_argument("--action-ref", default=""); s.add_argument("--librelane", default=""); s.add_argument("--tools-sha", default="")
