@@ -395,13 +395,30 @@ def stage_programs(c):
     why = need("yosys", "yosys-smtbmc", "yices-smt2")
     if why:
         return "SKIP", why, claim, None
-    rc, out = c.run(["sh", "formal/prog/run.sh", "yices"], ".", "program-proofs.log")
+    # One formal/prog/run.sh per program on c.jobs workers: serially they take
+    # about 7.5 h on a GitHub runner (i2c_master alone 2 h 20 m), past the
+    # reproduce workflow's limit (run 50318138361). Each program writes its own
+    # build/<program>_* files, so they can run side by side; each has its own
+    # log, then they are joined into program-proofs.log in this order.
+    names = ["uart_tx", "eth_tx", "ws2812", "spi_master", "uart_rx", "i2c_master",
+             "irda_tx", "sent_rx"]
+    longest_first = ["i2c_master", "spi_master", "uart_rx", "uart_tx", "irda_tx",
+                     "ws2812", "eth_tx", "sent_rx"]
+    logs = {n: f"program-proofs-{n}.log" for n in names}
+    with cf.ThreadPoolExecutor(min(c.jobs, len(names))) as ex:
+        res = dict(zip(longest_first, ex.map(
+            lambda n: c.run(["sh", "formal/prog/run.sh", "yices", n], ".", logs[n]), longest_first)))
+    rc = max(r for r, _ in res.values())
+    out = "".join(res[n][1] for n in names)
+    with open(os.path.join(c.out, "program-proofs.log"), "w") as f:
+        for n in names:
+            f.write(f"== {n}: exit {res[n][0]}\n{res[n][1]}\n")
     passed = out.count("Status: PASSED")
     ok = rc == 0 and passed == 24  # 12 bounded checks and 12 reachability covers
     return ("PASS" if ok else "FAIL"), f"{passed}/24 bounded checks and covers passed", claim, ok
 
 
-BG_LOGS = {"python": "python.log", "programs": "program-proofs.log"}   # logs of the background stages
+BG_LOGS = {"python": "python.log", "programs": "program-proofs-*.log"}   # logs of the background stages
 STAGES = [
     # key, title, function, runs alongside the others (long, single-threaded)
     ("python", "Model, assembler and firmware tests (pytest)", stage_python, True),
