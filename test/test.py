@@ -322,9 +322,13 @@ async def test_bench_reset_strap_model_and_rtl(dut):
     harness's lockstep model is reset the same way: the RTL's pins equal the
     model's on every clock of the run."""
     from pemu.sigrok import Trace
+    from rtl_bench import meminit_mode
     from test_stranger_rtl import StrangerBench
     gates = os.environ.get("GATES") == "yes"
-    b = StrangerBench(dut, lockstep=not gates, cap=0)
+    # no lockstep model at gate level, nor with PEMU_MEMINIT=x (the model has
+    # no X memory words to start from); the pin checks below still run there
+    lockstep = not gates and meminit_mode()[0] != "x"
+    b = StrangerBench(dut, lockstep=lockstep, cap=0)
     tr = b.monitor(Trace(b))
     await b.start_clock()
     await _strap_scenario(b)
@@ -336,7 +340,7 @@ async def test_bench_reset_strap_model_and_rtl(dut):
     assert (rtl[0] >> 8) & 0x7F == 0x7F
     assert not (rtl[-1] >> 9) & 1 and not (model[-1] >> 9) & 1
     assert {(v >> 10) & 1 for v in rtl[-20:]} == {0, 1}
-    if not gates:
+    if lockstep:
         assert b.mismatch is None, b.mismatch
         assert b.compared == len(rtl)
     with_error = None
@@ -347,10 +351,11 @@ async def test_bench_reset_strap_model_and_rtl(dut):
     assert with_error is not None, "reset after clock 0 must be refused"
 
 
-@cocotb.test()
+@cocotb.test(skip=os.environ.get("PEMU_MEMINIT", "").strip().lower() == "x")
 async def test_bench_reset_strap_lockstep_control(dut):
     """Negative control for the test above: strap the RTL but not the
-    lockstep model, and the lockstep must catch it at clock 0."""
+    lockstep model, and the lockstep must catch it at clock 0. Skipped with
+    PEMU_MEMINIT=x: the lockstep model cannot start from X memory words."""
     if os.environ.get("GATES") == "yes":
         return  # no lockstep model at gate level
     from test_stranger_rtl import StrangerBench
