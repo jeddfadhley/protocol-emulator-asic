@@ -240,7 +240,7 @@ def judge(outdir, cli=None, summary=None):
             ref = None
             if not ok and ideal:
                 samples, irate, ipol = ideal()
-                ipath = os.path.join(outdir, kind, name + "_ideal.sr")
+                ipath = os.path.join(e["_dir"], name + "_ideal.sr")   # next to the trace
                 sigrok_cli.write_sr(ipath, samples, irate)
                 ref = parse(decode(ipath, sigrok_cli.CHANNELS[0], ipol, cli))
                 if ref == got:
