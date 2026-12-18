@@ -3,7 +3,7 @@
 """The reset strap on judge 4, end to end (ROUND5-DEVIATIONS.md section 8;
 CROSSJUDGE-PREREG.md, "The reset strap").
 
-    python3 test/r5_strap_check.py <work-dir> [--sim icarus|verilator]
+    python3 test/r5_strap_check.py <work-dir> [--sim verilator|icarus] [--case patched:spi ...]
 
 Round 5's spi and wiegand hand-ins asked for the reset strap through the
 model bench's internals (`bench.core.reset(strap=1)` before clock 0), which
@@ -23,6 +23,9 @@ on both the copy (must PASS on both judges) and the published hand-in
 (judge 4 must still FAIL, as published: attempts written before the call
 existed keep their result). Nothing under stranger/ is changed; the copies
 live in <work-dir> only. No RTL change (src/ is not touched).
+--case kind:decoder runs only those (CI runs each in its own job; the
+published wiegand-r5 takes 78 minutes on Verilator and its judge 4 FAIL is
+already published, run 49386267443, so CI reruns the published spi-r5 only).
 Prints one line per run and STRAP CHECK OK or STRAP CHECK FAILED.
 """
 import argparse
@@ -113,24 +116,27 @@ def judge4(sdir, proto, out, sim):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("work")
-    ap.add_argument("--sim", default="icarus")
+    ap.add_argument("--sim", default="verilator")
+    ap.add_argument("--case", action="append", default=[],
+                    help="kind:decoder, kind patched or published (default: all four)")
     a = ap.parse_args()
     work = os.path.abspath(a.work)
     if " " in work:
         sys.exit("the work dir must have no space in its path (the simulators refuse one)")
     ok = True
-    for kind in ("patched", "published"):
+    cases = [tuple(c.split(":")) for c in a.case] or [(k, d) for k in ("patched", "published") for d in PATCH]
+    for kind, d in cases:
+        assert kind in ("patched", "published") and d in PATCH, (kind, d)
         s = tree(work, kind)
-        for d in PATCH:
-            p = f"{d}-r5"
-            v1, w1 = judge1(s, p)
-            v4, w4 = judge4(s, p, os.path.join(work, kind, "out"), a.sim)
-            want4 = kind == "patched"
-            good = v1 and (v4 == want4)
-            ok &= good
-            print(f"{'ok ' if good else 'BAD'} {kind:9} {p:11} judge 1: {'PASS' if v1 else 'FAIL'} ({w1}); "
-                  f"judge 4: {'PASS' if v4 else 'FAIL'} ({w4}); want judge 4 {'PASS' if want4 else 'FAIL'}",
-                  flush=True)
+        p = f"{d}-r5"
+        v1, w1 = judge1(s, p)
+        v4, w4 = judge4(s, p, os.path.join(work, kind, "out"), a.sim)
+        want4 = kind == "patched"
+        good = v1 and (v4 == want4)
+        ok &= good
+        print(f"{'ok ' if good else 'BAD'} {kind:9} {p:11} judge 1: {'PASS' if v1 else 'FAIL'} ({w1}); "
+              f"judge 4: {'PASS' if v4 else 'FAIL'} ({w4}); want judge 4 {'PASS' if want4 else 'FAIL'}",
+              flush=True)
     print("STRAP CHECK OK" if ok else "STRAP CHECK FAILED")
     return 0 if ok else 1
 
