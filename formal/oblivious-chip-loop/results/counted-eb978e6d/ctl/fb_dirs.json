@@ -1,0 +1,1 @@
+{"control": "fb_dirs", "model": "clk", "defines": "-DNC_NOLOOPHELP", "file": "rule.vh", "verdict": "COUNTEREXAMPLE", "seconds": 2.6, "depth": 12}

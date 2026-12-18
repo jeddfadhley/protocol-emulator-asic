@@ -1,0 +1,1 @@
+{"control": "wait_edge", "model": "clk", "defines": "", "file": "rule.vh", "verdict": "COUNTEREXAMPLE", "seconds": 4.0, "depth": 12}

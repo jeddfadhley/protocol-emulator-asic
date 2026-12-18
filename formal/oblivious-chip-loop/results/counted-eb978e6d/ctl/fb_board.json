@@ -1,0 +1,1 @@
+{"control": "fb_board", "model": "clk", "defines": "-DNC_NOLOOPHELP", "file": "ni_chip.v", "verdict": "COUNTEREXAMPLE", "seconds": 85.5, "depth": 12}

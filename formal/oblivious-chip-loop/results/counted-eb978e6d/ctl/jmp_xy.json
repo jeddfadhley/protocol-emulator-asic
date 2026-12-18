@@ -1,0 +1,1 @@
+{"control": "jmp_xy", "model": "clk", "defines": "", "file": "rule.vh", "verdict": "COUNTEREXAMPLE", "seconds": 4.3, "depth": 12}

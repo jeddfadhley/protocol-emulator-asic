@@ -1,0 +1,1 @@
+{"control": "out_pc", "model": "clk", "defines": "", "file": "rule.vh", "verdict": "COUNTEREXAMPLE", "seconds": 96.4, "depth": 12}

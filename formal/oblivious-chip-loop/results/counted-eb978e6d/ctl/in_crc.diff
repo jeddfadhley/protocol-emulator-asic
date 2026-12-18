@@ -1,0 +1,2 @@
+120d119
+<     if (r_op == 3'd2 && tsrc(r_f) && r_crc_in && r_n1 && !tcrc)  rule_ok = 1'b0; // [R:IN-CRC]

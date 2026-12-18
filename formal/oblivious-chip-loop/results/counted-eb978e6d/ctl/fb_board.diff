@@ -1,0 +1,4 @@
+52d51
+< //   [A:FB-BOARD]    board wires only on fbmask pins
+366d364
+<     assume ((board & ~fbmask[14:8]) == 7'h00);                               // [A:FB-BOARD]

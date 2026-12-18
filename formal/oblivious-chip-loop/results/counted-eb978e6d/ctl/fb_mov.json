@@ -1,0 +1,1 @@
+{"control": "fb_mov", "model": "clk", "defines": "-DNC_NOLOOPHELP", "file": "rule.vh", "verdict": "COUNTEREXAMPLE", "seconds": 81.1, "depth": 12}

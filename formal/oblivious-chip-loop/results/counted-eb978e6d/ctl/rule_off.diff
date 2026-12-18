@@ -1,0 +1,6 @@
+44d43
+< //   [A:RULE-E0..2]  every word engine e evaluates passes rule.vh for its own
+360,362d358
+<     if (a_ev0) assume (rok0);                                                // [A:RULE-E0]
+<     if (a_ev1) assume (rok1);                                                // [A:RULE-E1]
+<     if (a_ev2) assume (rok2);                                                // [A:RULE-E2]

@@ -1,0 +1,4 @@
+50d49
+< //   [A:STRAP]       the strap pin ui_in[7] is the same during reset
+364d362
+<     if (!rst_n) assume (ui_a[7] == ui_b[7]);                                 // [A:STRAP]

@@ -1,0 +1,1 @@
+{"control": "wait_pin", "model": "clk", "defines": "", "file": "rule.vh", "verdict": "COUNTEREXAMPLE", "seconds": 3.7, "depth": 12}

@@ -1,0 +1,2 @@
+111d110
+<     if (r_op == 3'd1 && instr[6:5] == 2'd3 && !r_env_in[{1'b0, r_idx[2:0]}]) rule_ok = 1'b0; // [R:WAIT-EDGE]

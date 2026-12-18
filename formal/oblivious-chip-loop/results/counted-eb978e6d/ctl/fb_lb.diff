@@ -1,0 +1,4 @@
+53d52
+< //   [A:FB-LB]       a CTRL write sets LOOPBACK only if fbmask is all 16 pins
+367d365
+<     if (bus_we && bus_addr == 7'h60 && (wdata_a[2] || wdata_b[2])) assume (fbmask == 16'hFFFF); // [A:FB-LB]

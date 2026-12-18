@@ -1,0 +1,1 @@
+{"control": "rule_off_e1", "model": "clk", "defines": "", "file": "ni_chip.v", "verdict": "COUNTEREXAMPLE", "seconds": 1.6, "depth": 12}

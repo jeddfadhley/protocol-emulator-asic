@@ -1,0 +1,2 @@
+119d118
+<     if (r_op == 3'd2 && tsrc(r_f) && !tisr)                      rule_ok = 1'b0; // [R:IN-ISR]

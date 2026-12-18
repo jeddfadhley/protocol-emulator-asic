@@ -1,0 +1,2 @@
+107d106
+<     if (r_op == 3'd5 && r_f == 3'd5 && tsrc(r_s))                rule_ok = 1'b0; // [R:MOV-PC]

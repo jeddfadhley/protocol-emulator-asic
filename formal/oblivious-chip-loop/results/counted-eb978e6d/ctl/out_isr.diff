@@ -1,0 +1,2 @@
+123d122
+<     if (r_op == 3'd3 && r_f == 3'd6 && !tisr)                    rule_ok = 1'b0; // [R:OUT-ISR]

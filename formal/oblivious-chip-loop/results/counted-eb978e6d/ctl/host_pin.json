@@ -1,0 +1,1 @@
+{"control": "host_pin", "model": "clk", "defines": "-DNC_NOLOOPHELP", "file": "ni_chip.v", "verdict": "COUNTEREXAMPLE", "seconds": 3.8, "depth": 12}

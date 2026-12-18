@@ -1,0 +1,2 @@
+102d101
+<     if (r_jmp && r_f == 3'd5 && (tx || ty))                      rule_ok = 1'b0; // [R:JMP-XY]   x!=y

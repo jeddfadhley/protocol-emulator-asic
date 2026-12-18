@@ -1,0 +1,1 @@
+{"control": "pad_fall_early", "model": "half", "defines": " -DNI_HALF", "file": "ni_chip.v", "verdict": "COUNTEREXAMPLE", "seconds": 192.7, "depth": 24}
