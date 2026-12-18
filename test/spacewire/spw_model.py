@@ -69,7 +69,8 @@ async def loop_case(b, n, seed, div=stim.LOOP_DIV):
     bits = ref.char_bits(cs)
     words = ref.pack_tx(ref.ds_encode(bits))
     nw = len(bits) // 16 + 1
-    rx_at = 512
+    rx_at = len(words)          # after the TX words (run 1 put it at 512, inside them)
+    assert rx_at + nw <= 1024
     await b.setup(0, assemble_file(stim.TX_PATH), 0, EngineConfig(clkdiv=div, **TX_CFG))
     rxcfg = dict(RX_CFG, in_base=stim.TX_D, jmp_pin=stim.TX_D + 1)
     await b.setup(1, assemble_file(stim.RX_PATH), 0, EngineConfig(clkdiv=0, **rxcfg))

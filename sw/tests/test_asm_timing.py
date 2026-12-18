@@ -203,6 +203,8 @@ ADDED_FLAGGED = {
     "can_bridge_rx": True,     # as can_rx_line: received bits decide the frame
     "uart_tx_bridge": True,    # the status word (high byte not 0) ends the record and waits for the next flag
     "uart_rx_glitch": False,   # as uart_rx: writes no pins; the start-bit check only returns to the wait
+    "spw_tx": False,           # one `out pins, 2` a tick; the data chooses only the levels
+    "spw_rx": False,           # writes no pins; every decision is a wait or `jmp pin` on the inputs
 }
 
 
