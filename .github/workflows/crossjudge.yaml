@@ -1,0 +1,63 @@
+# Cross-vendor-judged round (stranger/CROSSJUDGE-PREREG.md): the harness's
+# own tests, on the round's branches. No Docker, Codex or model session.
+#   kit    sw/tests/test_crossjudge.py and test_xvendor.py (kit and prompts are
+#          Round 5's bytes, file lists, mounts, draw and seed rules, the control
+#          gate, the driver's stop rules)
+#   strap  test/r5_strap_check.py: Round 5's spi and wiegand hand-ins with
+#          `await bench.reset(strap=1)` in place of the model-bench internals
+#          pass judges 1 and 4; the published hand-ins still fail judge 4
+name: crossjudge
+
+on:
+  push:
+    branches: [xjudged, stranger-crossjudge]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  kit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+      - run: pip install -r test/requirements.txt
+      - name: Pinned sigrok decoders
+        run: cd sw && python -c "from pemu import sigrok; print(sigrok.decoders_dir())"
+      - name: Harness tests
+        run: cd sw && python -m pytest -q tests/test_crossjudge.py tests/test_xvendor.py
+
+  strap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - run: sudo apt-get update && sudo apt-get install -y iverilog
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+      - run: pip install -r test/requirements.txt
+      - name: Pinned sigrok decoders
+        run: cd sw && python -c "from pemu import sigrok; print(sigrok.decoders_dir())"
+      - name: Reset strap on judges 1 and 4
+        run: python3 test/r5_strap_check.py "$RUNNER_TEMP/strap" --sim icarus | tee strap.txt
+      - if: always()
+        run: |
+          { echo '### Reset strap, judges 1 and 4'; echo; echo '```'; cat strap.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: strap-check
+          path: ${{ runner.temp }}/strap/*/out/
