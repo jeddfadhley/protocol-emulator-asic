@@ -1,0 +1,674 @@
+{
+ "controls": 55,
+ "caught": 55,
+ "seconds": 95.6,
+ "verdict": "PASS",
+ "results": [
+  {
+   "name": "py_in_src_2_0",
+   "what": "the real bug fixed on 16 Dec (21ffbbb6): IN's source read from bits 2:0",
+   "check": "enumerate.py",
+   "caught": true,
+   "first": {
+    "w": "0x4001",
+    "check": "E1",
+    "T": 0,
+    "ci": 0,
+    "co": 0,
+    "py": true,
+    "tr": 0
+   },
+   "seconds": 1.5
+  },
+  {
+   "name": "py_in_crc",
+   "what": "the CRC feed on `in`",
+   "check": "enumerate.py",
+   "caught": true,
+   "first": {
+    "w": "0x4001",
+    "check": "E1",
+    "T": 8,
+    "ci": 1,
+    "co": 0,
+    "py": true,
+    "tr": 0
+   },
+   "seconds": 1.8
+  },
+  {
+   "name": "py_out_crc",
+   "what": "the CRC feed on `out`",
+   "check": "enumerate.py",
+   "caught": true,
+   "first": {
+    "check": "seeds",
+    "T": 1,
+    "ci": false,
+    "co": true
+   },
+   "seconds": 1.0
+  },
+  {
+   "name": "py_out_isr",
+   "what": "`out isr` taints ISR",
+   "check": "enumerate.py",
+   "caught": true,
+   "first": {
+    "check": "seeds",
+    "T": 8,
+    "ci": false,
+    "co": false
+   },
+   "seconds": 1.0
+  },
+  {
+   "name": "py_mov_dst_crc",
+   "what": "`mov crc` taints CRC",
+   "check": "enumerate.py",
+   "caught": true,
+   "first": {
+    "check": "seeds",
+    "T": 4,
+    "ci": false,
+    "co": false
+   },
+   "seconds": 1.0
+  },
+  {
+   "name": "py_mov_swap",
+   "what": "`mov crc` op 3 (swap V and H) reads only CRC",
+   "check": "enumerate.py",
+   "caught": true,
+   "first": {
+    "w": "0xa078",
+    "check": "E1",
+    "T": 0,
+    "ci": 0,
+    "co": 0,
+    "py": false,
+    "tr": 1
+   },
+   "seconds": 65.8
+  },
+  {
+   "name": "py_src_time",
+   "what": "TIME counted as data",
+   "check": "enumerate.py",
+   "caught": true,
+   "first": {
+    "w": "0xa005",
+    "check": "E3sup",
+    "T": 0,
+    "ob": null,
+    "oc": null,
+    "diff": null,
+    "py": "0x0",
+    "tr_union": "0xffff"
+   },
+   "seconds": 4.0
+  },
+  {
+   "name": "py_fixpoint",
+   "what": "the fixpoint: one pass only",
+   "check": "enumerate.py",
+   "caught": true,
+   "first": {
+    "w": "0x4020",
+    "check": "E1",
+    "T": 1,
+    "ci": 0,
+    "co": 0,
+    "py": true,
+    "tr": 0
+   },
+   "seconds": 20.5
+  },
+  {
+   "name": "py_jmp_y",
+   "what": "`jmp y--` reads Y",
+   "check": "enumerate.py",
+   "caught": true,
+   "first": {
+    "w": "0x0080",
+    "check": "E2",
+    "T": 2,
+    "ci": 0,
+    "co": 0,
+    "py": [],
+    "tr": 1
+   },
+   "seconds": 69.7
+  },
+  {
+   "name": "py_jmp_pin",
+   "what": "`jmp pin` reads data",
+   "check": "enumerate.py",
+   "caught": true,
+   "first": {
+    "w": "0x00c0",
+    "check": "E2",
+    "T": 0,
+    "ci": 0,
+    "co": 0,
+    "py": [],
+    "tr": 1
+   },
+   "seconds": 95.6
+  },
+  {
+   "name": "py_skip_sel",
+   "what": "skip/wake condition bits 3:0",
+   "check": "enumerate.py",
+   "caught": true,
+   "first": {
+    "w": "0xe0a8",
+    "check": "E2",
+    "T": 1,
+    "ci": 0,
+    "co": 0,
+    "py": [
+     0
+    ],
+    "tr": 0
+   },
+   "seconds": 85.6
+  },
+  {
+   "name": "py_no_wake",
+   "what": "`wake` is a decision",
+   "check": "enumerate.py",
+   "caught": true,
+   "first": {
+    "w": "0xe0a0",
+    "check": "E2",
+    "T": 1,
+    "ci": 0,
+    "co": 0,
+    "py": [],
+    "tr": 1
+   },
+   "seconds": 81.8
+  },
+  {
+   "name": "py_out_pc",
+   "what": "`out pc`",
+   "check": "enumerate.py",
+   "caught": true,
+   "first": {
+    "w": "0x60a0",
+    "check": "E2",
+    "T": 0,
+    "ci": 0,
+    "co": 0,
+    "py": [],
+    "tr": 1
+   },
+   "seconds": 83.0
+  },
+  {
+   "name": "py_mov_pc",
+   "what": "`mov pc` from data",
+   "check": "enumerate.py",
+   "caught": true,
+   "first": {
+    "w": "0xa0a0",
+    "check": "E2",
+    "T": 0,
+    "ci": 0,
+    "co": 0,
+    "py": [],
+    "tr": 1
+   },
+   "seconds": 82.7
+  },
+  {
+   "name": "py_wait_edge_4b",
+   "what": "edge waits use index bits 2:0",
+   "check": "enumerate.py",
+   "caught": true,
+   "first": {
+    "w": "0x2068",
+    "check": "E4",
+    "ib": 0,
+    "p": 0,
+    "py": [],
+    "tr": true
+   },
+   "seconds": 60.4
+  },
+  {
+   "name": "py_wait_pin_abs",
+   "what": "pin waits are relative to IN_BASE",
+   "check": "enumerate.py",
+   "caught": true,
+   "first": {
+    "w": "0x2020",
+    "check": "E4",
+    "ib": 1,
+    "p": 0,
+    "py": [
+     0
+    ],
+    "tr": false
+   },
+   "seconds": 21.1
+  },
+  {
+   "name": "py_wait_no_edge",
+   "what": "edge waits are checked",
+   "check": "enumerate.py",
+   "caught": true,
+   "first": {
+    "w": "0x2060",
+    "check": "E4",
+    "ib": 0,
+    "p": 0,
+    "py": [],
+    "tr": true
+   },
+   "seconds": 53.8
+  },
+  {
+   "name": "py_fed_diff",
+   "what": "DIFF mirrors onto OUT_BASE + 1",
+   "check": "enumerate.py",
+   "caught": true,
+   "first": {
+    "w": "0xa000",
+    "check": "E3sup",
+    "T": 0,
+    "ob": 0,
+    "oc": 1,
+    "diff": null,
+    "py": "0x5",
+    "tr_union": "0x3"
+   },
+   "seconds": 1.0
+  },
+  {
+   "name": "py_fed_n",
+   "what": "an `out` writes n pins",
+   "check": "enumerate.py",
+   "caught": true,
+   "first": {
+    "w": "0x2000",
+    "check": "E4",
+    "ib": 0,
+    "p": 0,
+    "py": [],
+    "tr": true
+   },
+   "seconds": 1.0
+  },
+  {
+   "name": "py_fed_count",
+   "what": "unknown OUT_COUNT means 16 pins",
+   "check": "enumerate.py",
+   "caught": true,
+   "first": {
+    "w": "0xa000",
+    "check": "E3sup",
+    "T": 0,
+    "ob": 0,
+    "oc": null,
+    "diff": null,
+    "py": "0x7fff",
+    "tr_union": "0xffff"
+   },
+   "seconds": 0.9
+  },
+  {
+   "name": "py_fed_mov_taint",
+   "what": "`mov pins, x` with X tainted writes data",
+   "check": "enumerate.py",
+   "caught": true,
+   "first": {
+    "w": "0xa001",
+    "check": "E3sup",
+    "T": 1,
+    "ob": null,
+    "oc": null,
+    "diff": null,
+    "py": "0x0",
+    "tr_union": "0xffff"
+   },
+   "seconds": 1.6
+  },
+  {
+   "name": "py_ib_unknown",
+   "what": "unknown IN_BASE means any pin",
+   "check": "enumerate.py",
+   "caught": true,
+   "first": {
+    "w": "0x2020",
+    "check": "S4-wait",
+    "ib": null,
+    "line_en": null,
+    "rx": null,
+    "py": "0x1",
+    "tr": "0xffff"
+   },
+   "seconds": 21.2
+  },
+  {
+   "name": "rule_line_JMP-X",
+   "what": "rule line [R:JMP-X] deleted",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.7
+  },
+  {
+   "name": "rule_line_JMP-Y",
+   "what": "rule line [R:JMP-Y] deleted",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.9
+  },
+  {
+   "name": "rule_line_JMP-XY",
+   "what": "rule line [R:JMP-XY] deleted",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.8
+  },
+  {
+   "name": "rule_line_JMP-PIN",
+   "what": "rule line [R:JMP-PIN] deleted",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.8
+  },
+  {
+   "name": "rule_line_SKIP",
+   "what": "rule line [R:SKIP] deleted",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.8
+  },
+  {
+   "name": "rule_line_WAKE",
+   "what": "rule line [R:WAKE] deleted",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 1.0
+  },
+  {
+   "name": "rule_line_OUT-PC",
+   "what": "rule line [R:OUT-PC] deleted",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.9
+  },
+  {
+   "name": "rule_line_MOV-PC",
+   "what": "rule line [R:MOV-PC] deleted",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.9
+  },
+  {
+   "name": "rule_line_WAIT-GPIO",
+   "what": "rule line [R:WAIT-GPIO] deleted",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.9
+  },
+  {
+   "name": "rule_line_WAIT-PIN",
+   "what": "rule line [R:WAIT-PIN] deleted",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.8
+  },
+  {
+   "name": "rule_line_WAIT-EDGE",
+   "what": "rule line [R:WAIT-EDGE] deleted",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.8
+  },
+  {
+   "name": "rule_line_FB-OUT",
+   "what": "rule line [R:FB-OUT] deleted",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.8
+  },
+  {
+   "name": "rule_line_FB-MOV",
+   "what": "rule line [R:FB-MOV] deleted",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.8
+  },
+  {
+   "name": "rule_line_FB-DIFF",
+   "what": "rule line [R:FB-DIFF] deleted",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.8
+  },
+  {
+   "name": "rule_line_MAC",
+   "what": "rule line [R:MAC] deleted",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.8
+  },
+  {
+   "name": "rule_line_IN-ISR",
+   "what": "rule line [R:IN-ISR] deleted",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.8
+  },
+  {
+   "name": "rule_line_IN-CRC",
+   "what": "rule line [R:IN-CRC] deleted",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.9
+  },
+  {
+   "name": "rule_line_OUT-X",
+   "what": "rule line [R:OUT-X] deleted",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.9
+  },
+  {
+   "name": "rule_line_OUT-Y",
+   "what": "rule line [R:OUT-Y] deleted",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.8
+  },
+  {
+   "name": "rule_line_OUT-ISR",
+   "what": "rule line [R:OUT-ISR] deleted",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.8
+  },
+  {
+   "name": "rule_line_OUT-CRC",
+   "what": "rule line [R:OUT-CRC] deleted",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.8
+  },
+  {
+   "name": "rule_line_MOV-X",
+   "what": "rule line [R:MOV-X] deleted",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.9
+  },
+  {
+   "name": "rule_line_MOV-Y",
+   "what": "rule line [R:MOV-Y] deleted",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.9
+  },
+  {
+   "name": "rule_line_MOV-CRC",
+   "what": "rule line [R:MOV-CRC] deleted",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.8
+  },
+  {
+   "name": "rule_line_MOV-ISR",
+   "what": "rule line [R:MOV-ISR] deleted",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.8
+  },
+  {
+   "name": "rule_time_not_data",
+   "what": "TIME counted as data (the rule gets wider than the checker)",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.9
+  },
+  {
+   "name": "rule_in_src_2_0",
+   "what": "IN's source from bits 2:0 (ISR line)",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.9
+  },
+  {
+   "name": "rule_env_rot",
+   "what": "IN_BASE rotation",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.9
+  },
+  {
+   "name": "rule_mirror",
+   "what": "DIFF mirror pin",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.9
+  },
+  {
+   "name": "rule_crc_swap_op",
+   "what": "which MOV CRC op is the swap",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.8
+  },
+  {
+   "name": "rule_out_cnt",
+   "what": "OUT_COUNT 0 means 16",
+   "check": "miter (yosys sat, ABC dsat)",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "seconds": 0.8
+  },
+  {
+   "name": "tr_wait_edge",
+   "what": "the edge wait's pin",
+   "check": "miter and enumerate.py",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "enum_failed": true,
+   "first": {
+    "w": "0x2068",
+    "check": "E4",
+    "ib": 0,
+    "p": 0,
+    "py": [
+     0
+    ],
+    "tr": false
+   },
+   "seconds": 50.1
+  },
+  {
+   "name": "tr_fed_diff",
+   "what": "the DIFF mirror",
+   "check": "miter and enumerate.py",
+   "caught": true,
+   "sat_proved": false,
+   "abc_proved": false,
+   "enum_failed": true,
+   "first": {
+    "w": "0xa000",
+    "check": "E3sup",
+    "T": 0,
+    "ob": 0,
+    "oc": 1,
+    "diff": null,
+    "py": "0x3",
+    "tr_union": "0x5"
+   },
+   "seconds": 2.4
+  }
+ ]
+}

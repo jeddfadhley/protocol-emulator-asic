@@ -1,0 +1,5 @@
+# yosys -s indep.ys, run from formal/rule-binding (see indep.v)
+read_verilog obl_word.v indep.v
+prep -top indep
+flatten
+sat -prove ok 1 -verify -show-inputs

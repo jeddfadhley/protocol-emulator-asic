@@ -1,0 +1,56 @@
+CAUGHT  py_in_src_2_0  1.5s  {'w': '0x4001', 'check': 'E1', 'T': 0, 'ci': 0, 'co': 0, 'py': True, 'tr': 0}
+CAUGHT  py_in_crc  1.8s  {'w': '0x4001', 'check': 'E1', 'T': 8, 'ci': 1, 'co': 0, 'py': True, 'tr': 0}
+CAUGHT  py_out_crc  1.0s  {'check': 'seeds', 'T': 1, 'ci': False, 'co': True}
+CAUGHT  py_out_isr  1.0s  {'check': 'seeds', 'T': 8, 'ci': False, 'co': False}
+CAUGHT  py_mov_dst_crc  1.0s  {'check': 'seeds', 'T': 4, 'ci': False, 'co': False}
+CAUGHT  py_mov_swap  65.8s  {'w': '0xa078', 'check': 'E1', 'T': 0, 'ci': 0, 'co': 0, 'py': False, 'tr': 1}
+CAUGHT  py_src_time  4.0s  {'w': '0xa005', 'check': 'E3sup', 'T': 0, 'ob': None, 'oc': None, 'diff': None, 'py': '0x0', 'tr_union': '0xffff'}
+CAUGHT  py_fixpoint  20.5s  {'w': '0x4020', 'check': 'E1', 'T': 1, 'ci': 0, 'co': 0, 'py': True, 'tr': 0}
+CAUGHT  py_jmp_y  69.7s  {'w': '0x0080', 'check': 'E2', 'T': 2, 'ci': 0, 'co': 0, 'py': [], 'tr': 1}
+CAUGHT  py_jmp_pin  95.6s  {'w': '0x00c0', 'check': 'E2', 'T': 0, 'ci': 0, 'co': 0, 'py': [], 'tr': 1}
+CAUGHT  py_skip_sel  85.6s  {'w': '0xe0a8', 'check': 'E2', 'T': 1, 'ci': 0, 'co': 0, 'py': [0], 'tr': 0}
+CAUGHT  py_no_wake  81.8s  {'w': '0xe0a0', 'check': 'E2', 'T': 1, 'ci': 0, 'co': 0, 'py': [], 'tr': 1}
+CAUGHT  py_out_pc  83.0s  {'w': '0x60a0', 'check': 'E2', 'T': 0, 'ci': 0, 'co': 0, 'py': [], 'tr': 1}
+CAUGHT  py_mov_pc  82.7s  {'w': '0xa0a0', 'check': 'E2', 'T': 0, 'ci': 0, 'co': 0, 'py': [], 'tr': 1}
+CAUGHT  py_wait_edge_4b  60.4s  {'w': '0x2068', 'check': 'E4', 'ib': 0, 'p': 0, 'py': [], 'tr': True}
+CAUGHT  py_wait_pin_abs  21.1s  {'w': '0x2020', 'check': 'E4', 'ib': 1, 'p': 0, 'py': [0], 'tr': False}
+CAUGHT  py_wait_no_edge  53.8s  {'w': '0x2060', 'check': 'E4', 'ib': 0, 'p': 0, 'py': [], 'tr': True}
+CAUGHT  py_fed_diff  1.0s  {'w': '0xa000', 'check': 'E3sup', 'T': 0, 'ob': 0, 'oc': 1, 'diff': None, 'py': '0x5', 'tr_union': '0x3'}
+CAUGHT  py_fed_n  1.0s  {'w': '0x2000', 'check': 'E4', 'ib': 0, 'p': 0, 'py': [], 'tr': True}
+CAUGHT  py_fed_count  0.9s  {'w': '0xa000', 'check': 'E3sup', 'T': 0, 'ob': 0, 'oc': None, 'diff': None, 'py': '0x7fff', 'tr_union': '0xffff'}
+CAUGHT  py_fed_mov_taint  1.6s  {'w': '0xa001', 'check': 'E3sup', 'T': 1, 'ob': None, 'oc': None, 'diff': None, 'py': '0x0', 'tr_union': '0xffff'}
+CAUGHT  py_ib_unknown  21.2s  {'w': '0x2020', 'check': 'S4-wait', 'ib': None, 'line_en': None, 'rx': None, 'py': '0x1', 'tr': '0xffff'}
+CAUGHT  rule_line_JMP-X  0.7s  
+CAUGHT  rule_line_JMP-Y  0.9s  
+CAUGHT  rule_line_JMP-XY  0.8s  
+CAUGHT  rule_line_JMP-PIN  0.8s  
+CAUGHT  rule_line_SKIP  0.8s  
+CAUGHT  rule_line_WAKE  1.0s  
+CAUGHT  rule_line_OUT-PC  0.9s  
+CAUGHT  rule_line_MOV-PC  0.9s  
+CAUGHT  rule_line_WAIT-GPIO  0.9s  
+CAUGHT  rule_line_WAIT-PIN  0.8s  
+CAUGHT  rule_line_WAIT-EDGE  0.8s  
+CAUGHT  rule_line_FB-OUT  0.8s  
+CAUGHT  rule_line_FB-MOV  0.8s  
+CAUGHT  rule_line_FB-DIFF  0.8s  
+CAUGHT  rule_line_MAC  0.8s  
+CAUGHT  rule_line_IN-ISR  0.8s  
+CAUGHT  rule_line_IN-CRC  0.9s  
+CAUGHT  rule_line_OUT-X  0.9s  
+CAUGHT  rule_line_OUT-Y  0.8s  
+CAUGHT  rule_line_OUT-ISR  0.8s  
+CAUGHT  rule_line_OUT-CRC  0.8s  
+CAUGHT  rule_line_MOV-X  0.9s  
+CAUGHT  rule_line_MOV-Y  0.9s  
+CAUGHT  rule_line_MOV-CRC  0.8s  
+CAUGHT  rule_line_MOV-ISR  0.8s  
+CAUGHT  rule_time_not_data  0.9s  
+CAUGHT  rule_in_src_2_0  0.9s  
+CAUGHT  rule_env_rot  0.9s  
+CAUGHT  rule_mirror  0.9s  
+CAUGHT  rule_crc_swap_op  0.8s  
+CAUGHT  rule_out_cnt  0.8s  
+CAUGHT  tr_wait_edge  50.1s  {'w': '0x2068', 'check': 'E4', 'ib': 0, 'p': 0, 'py': [0], 'tr': False}
+CAUGHT  tr_fed_diff  2.4s  {'w': '0xa000', 'check': 'E3sup', 'T': 0, 'ob': 0, 'oc': 1, 'diff': None, 'py': '0x3', 'tr_union': '0x5'}
+55 of 55 controls caught (95.6 s)

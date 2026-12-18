@@ -1,0 +1,13 @@
+# yosys -s abc.ys, run from formal/rule-binding: the miter as an AIGER file
+# whose one output is 1 exactly when rule.vh and the transcription disagree
+# (abc_top.v), mapped without optimisation, for ABC to prove constant 0:
+# a second SAT engine next to sat.ys.
+read_verilog -I../oblivious-all ../oblivious-chip/ni_rule.v
+read_verilog obl_word.v miter.v abc_top.v
+prep -top abc_top
+flatten
+techmap
+setundef -undriven -zero
+aigmap
+opt_clean -purge
+write_aiger -map build/abc_top.map build/abc_top.aig

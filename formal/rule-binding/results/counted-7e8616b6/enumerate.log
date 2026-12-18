@@ -1,0 +1,34 @@
+4096/65536 words, 0 mismatches, 25 s
+8192/65536 words, 0 mismatches, 47 s
+12288/65536 words, 0 mismatches, 69 s
+16384/65536 words, 0 mismatches, 92 s
+20480/65536 words, 0 mismatches, 114 s
+24576/65536 words, 0 mismatches, 136 s
+28672/65536 words, 0 mismatches, 159 s
+32768/65536 words, 0 mismatches, 183 s
+36864/65536 words, 0 mismatches, 207 s
+40960/65536 words, 0 mismatches, 232 s
+45056/65536 words, 0 mismatches, 256 s
+49152/65536 words, 0 mismatches, 280 s
+53248/65536 words, 0 mismatches, 304 s
+57344/65536 words, 0 mismatches, 328 s
+61440/65536 words, 0 mismatches, 352 s
+65536/65536 words, 0 mismatches, 375 s
+{
+ "oblivious": "../../sw/pemu/oblivious.py",
+ "oblivious_sha256": "10757f5b213440bfbd6e6f92bad581a4e6b8128c81d4a82a6e0d7e995333d10f",
+ "obl_word_aag_sha256": "2b94de743bd80e59467f4f65090a2a6f65bdba58e51fe7997f87ad3bb4731b6e",
+ "words": "0:65536",
+ "words_done": 65536,
+ "points": {
+  "E1": 4194304,
+  "E2": 3821056,
+  "E3": 536870912,
+  "E3sup": 372244480,
+  "E4": 17825792,
+  "S4": 38993920
+ },
+ "mismatches": 0,
+ "seconds": 375.3,
+ "verdict": "PASS"
+}
