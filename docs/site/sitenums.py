@@ -1252,7 +1252,15 @@ SCORECARD = [
          # the host tool changed to 8-cycle commands; the Ethernet peer was a XIAO running our eth_pico firmware (lwIP).
          basis=("PS/2's first counted run failed; its pass came on a partly allowed rerun. JTAG passed after a host-tool change. "
                 "Ethernet's peer ran our firmware over logic wires. The host did CAN CRC, stuffing, USB descriptors and Ethernet framing."),
-         link="docs/lab-2026-12-14.md", slots=["board-all"]),
+         link="docs/lab-2026-12-14.md", slots=[]),
+    dict(key="boardall-units", head="Every program on the board",
+         # Owner, 18 Dec: board-all merged (6a3dd08a); declaration test/board/declarations/2026-12-15-board-all.md.
+         say=("On an FPGA, every shipped program and 83 blind hand-ins replayed the model's inputs. "
+              "Every output matched the model on every clock."),
+         basis=("Basys 3 at 50 MHz, not the chip. One more unit was left out by a rule declared before the run. "
+                f"Output pins, enables and MISO compared on every clock: "
+                f"{N['boardall-diffs']} differences."),
+         link="test/board/2026-12-15-board-all/README.md", slots=[]),
     dict(key="timing-fixed-of", head="Timing guarantee",
          say=(f"Of {N['timing-writers']} programs that drive pins, {N['timing-fixed']} carry the guarantee, each with its own proof. "
               "One whole-chip proof covers every rule-following program."),
