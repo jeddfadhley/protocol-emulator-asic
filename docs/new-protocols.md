@@ -110,6 +110,10 @@ The two flagged programs follow a clock from outside, so the bus decides when th
 
 The limits are in each program's header. A mode 1 or mode 3 controller reads a device that answers within 4 × (CLKDIV + 1) − 2 clocks, as `spi_master` does. The SPI device needs at least 8 clocks between clock edges. With CPHA 0 it drops the reply byte due after a frame's last byte, as `spi_device` does. None of the five ran in the gate-level runs or the end-to-end proof.
 
+### SpaceWire
+
+Chronium sends SpaceWire Data-Strobe signalling at a set rate from 2 to 50 Mb/s ([1-word program](../sw/programs/added/spw_tx.pasm)), and receives it at 10 Mb/s ([24 words](../sw/programs/added/spw_rx.pasm)), from the packet RAM, [checked clock for clock against the RTL in simulation](../test/spacewire/RESULTS.md). The host builds and decodes the characters, and the link handshake and LVDS pads are not on chip.
+
 ## Five protocols after the first freeze
 
 The competition's main question is flexibility: can the chip be
