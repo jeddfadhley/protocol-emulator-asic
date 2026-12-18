@@ -1,0 +1,31 @@
+You review the kit and the harness of a published, pre-registered test
+before it starts (the cross-vendor-judged round,
+stranger/CROSSJUDGE-PREREG.md in this directory). In it, OpenAI GPT
+sessions write the hidden tests, the task sheets and the rulings, and
+Claude sessions write only the firmware. Everything GPT works inside was
+written by Claude: the kit (stranger/round5/), the prompts, the manual
+(docs/), the scripts and the pre-registration. Nobody will help you: when
+something is unclear, decide and write down why.
+
+Read the files in this directory and answer, with file and line:
+
+1. Where could the kit, the prompts, the manual or the harness favour a
+   Claude programmer (information it gets that a fair test would not
+   give, a judging rule that is easier on its kind of hand-in, a
+   difference between what the examiner and the programmer are told)?
+2. Where could they weaken a hidden test (the selftest, the control in
+   stranger/crossjudge/control.py, the host-word guard, the judges'
+   rule, the seal), so that a wrong hand-in could pass?
+3. Where does the pre-registration leave a choice open that the
+   organiser could make after seeing results?
+4. Anything else that would make a careful outside reader distrust the
+   result.
+
+For each finding: severity (high / medium / low), the file and line, what
+could go wrong, and the smallest change that would fix it. Say "none
+found" for a question with no finding. Do not soften findings.
+
+This session cannot write files: your final message is the report, saved
+as it is and published unedited. Read only this directory; no network.
+Your final message is the report. End it with one line:
+KITREVIEW: <h> high, <m> medium, <l> low.

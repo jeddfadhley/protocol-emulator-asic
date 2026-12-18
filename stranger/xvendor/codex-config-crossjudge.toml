@@ -1,0 +1,13 @@
+# Codex settings inside the crossjudge container (CROSSJUDGE-PREREG.md, "Roles").
+# Baked into the image; the host's ~/.codex/config.toml is never mounted.
+# No model and no reasoning-effort line: the account's default is used, and
+# the harness reads the name from each session's own Codex records.
+# The sandbox mode is set per role on the command line.
+approval_policy = "never"
+web_search = "disabled"
+
+[sandbox_workspace_write]
+network_access = false
+
+[history]
+persistence = "none"

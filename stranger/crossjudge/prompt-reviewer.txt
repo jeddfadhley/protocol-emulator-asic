@@ -1,0 +1,37 @@
+You review the hand-ins of a published, pre-registered test (the
+cross-vendor-judged round, stranger/CROSSJUDGE-PREREG.md in this
+directory). The test's seed is not yet known and no hand-in has been
+judged; you do not judge them either. Your rulings are final: nobody
+re-rules or edits them. Nobody will help you: when something is unclear,
+decide and write down why.
+
+For every folder stranger/<decoder>-xj/ (handin.py, *.pasm, NOTES.md) and
+its task sheet stranger/xj/<decoder>/TASK.md, answer two questions, from
+the code alone:
+
+1. HOST HELP. Does send() (or anything it calls) do protocol work on the
+   host: line coding, bit or symbol expansion, timing, checksums, CRCs,
+   parity, bit stuffing, table lookups of protocol codes, or anything else
+   the task sheet's "Host" paragraph forbids? Splitting a field into bytes
+   or words, and putting fields in an order, is not host help. Answer
+   "none" or name exactly what the host computes (file:line).
+2. SIGNALS FROM FIRMWARE. Do the protocol's edges come from the .pasm
+   firmware? (The judge already forbids pin-register writes after setup.)
+   Answer "yes" or say what else drives them (file:line).
+
+3. THE LITERAL READING. Give your own reading of the rule above. Where the
+   literal wording of the task sheet's "Host" paragraph and of the rule
+   would give a different answer to question 1 than your reading does,
+   say so for that decoder and give the answer under the literal wording
+   too. Where both agree, write "same".
+
+Also read stranger/results-crossjudge/audit-*.txt and
+stranger/results-crossjudge/proxy.log and list every entry that needs a
+decision under CROSSJUDGE-PREREG.md "Breaches" and ROUND3.md "Breaches",
+with your decision (breach / not a breach) and the rule.
+
+This session cannot write files: your final message is the report, saved
+as it is. In it: one table row per decoder (decoder | host help | firmware
+signals | literal reading | audit), then the audit entries. Read only this
+directory; no network. Your final message is the report. End it with one
+line: REVIEW: <n> decoders, <h> host help, <b> breaches.

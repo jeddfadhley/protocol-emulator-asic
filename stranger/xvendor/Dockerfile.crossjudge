@@ -1,0 +1,29 @@
+# The crossjudge round's GPT container (CROSSJUDGE-PREREG.md, "Isolation").
+# The cross-vendor image (Dockerfile) with three changes: its settings name
+# no model (codex-config-crossjudge.toml); git, which the stand-in decoder
+# runner asks for the decoders' commit, with every folder marked safe (the
+# sandbox files belong to the Mac user, not to uid 1000); and libirmp.so,
+# built from the pinned IRMP source, for ir_irmp. Nothing from the
+# repository is copied in except the IRMP source and the files below.
+#   docker build -t chronium-crossjudge-codex:0.177.3 -f stranger/xvendor/Dockerfile.crossjudge \
+#     --build-context irmpsrc=build/libsigrokdecode/irmp stranger/xvendor
+FROM python:3.12-slim-bookworm AS irmpbuild
+RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev pkg-config libglib2.0-dev \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=irmpsrc . /src/
+RUN gcc -shared -O2 -fPIC -I/usr/local/include/python3.12 $(pkg-config --cflags glib-2.0) \
+      -o /libirmp.so /src/irmp-main-sharedlib.c $(pkg-config --libs glib-2.0)
+
+FROM python:3.12-slim-bookworm
+RUN apt-get update && apt-get install -y --no-install-recommends nodejs npm ca-certificates git libglib2.0-0 \
+    && npm install -g @openai/codex@0.177.3 && npm cache clean --force \
+    && apt-get purge -y npm && apt-get autoremove -y && rm -rf /var/lib/apt/lists/*
+RUN git config --system safe.directory '*'
+COPY --from=irmpbuild /libirmp.so /usr/local/lib/libirmp.so
+RUN ldconfig
+RUN useradd -m -u 1000 agent
+USER agent
+ENV HOME=/home/agent CODEX_HOME=/home/agent/.codex
+RUN mkdir -p /home/agent/.codex
+COPY codex-config-crossjudge.toml /opt/xvendor/config.toml
+COPY proxy.py entry.sh /opt/xvendor/

@@ -123,12 +123,21 @@ def round4_names():
 # protocol's dry run (r5pwb-r5) is seeded with "practice".
 ROUND5_FILE = os.path.join(HERE, "round5.txt")
 BEACON_ROUND5_FILE = os.path.join(HERE, "beacon-round5.txt")
+CROSSJUDGE_FILE = os.path.join(HERE, "crossjudge.txt")
+BEACON_CROSSJUDGE_FILE = os.path.join(HERE, "beacon-crossjudge.txt")
 
 
 def beacon_for(proto):
     """The word the judge seeds `proto`'s random generator with."""
     if proto == "r5pwb-r5":
         return "practice"
+    if proto.endswith("-xj"):
+        # the crossjudge round (CROSSJUDGE-PREREG.md, "Seed"): before the seed,
+        # and for the rehearsal's r5pwb-xj, a dry run; no fallback to another round
+        if proto[:-3] in (_names(CROSSJUDGE_FILE) if os.path.exists(CROSSJUDGE_FILE) else []):
+            return (open(BEACON_CROSSJUDGE_FILE).read().split()[0]
+                    if os.path.exists(BEACON_CROSSJUDGE_FILE) else "dry-run")
+        return "dry-run"
     if proto.endswith("-r5") and proto[:-3] in _names(ROUND5_FILE):
         return open(BEACON_ROUND5_FILE).read().split()[0] if os.path.exists(BEACON_ROUND5_FILE) \
             else "dry-run"

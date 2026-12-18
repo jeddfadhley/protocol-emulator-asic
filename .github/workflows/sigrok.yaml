@@ -66,6 +66,14 @@ on:
         type: choice
         options: [all, round5]
         default: all
+      shards:
+        description: 'set=round5: the shard file (lines "s0 <hand-in> ..." for s0-s5; default stranger/results-round5/sigrok-shards.txt; the crossjudge round: stranger/results-crossjudge/sigrok-shards.txt)'
+        type: string
+        default: 'stranger/results-round5/sigrok-shards.txt'
+      irmp:
+        description: 'set=round5: the ir_irmp hand-in the irmp shard exports, if it exists (ir_irmp-r5; the crossjudge round: ir_irmp-xj)'
+        type: string
+        default: 'ir_irmp-r5'
   workflow_call:
     inputs:
       ref:
@@ -94,6 +102,8 @@ jobs:
     env:
       SHARD: ${{ matrix.shard }}
       SET: ${{ inputs.set || 'all' }}
+      SHARDS_FILE: ${{ inputs.shards || 'stranger/results-round5/sigrok-shards.txt' }}
+      IRMP_ID: ${{ inputs.irmp || 'ir_irmp-r5' }}
       PSHARDS: 10
     steps:
       - uses: actions/checkout@v6
@@ -131,9 +141,13 @@ jobs:
           python stranger/judge.py --export out/stranger-$SHARD $ids \
             || echo "::warning::some stranger attempts could not be loaded; they are FAIL and the rest are still judged"
           else
-          python stranger/judge.py --export out/stranger-$SHARD \
-            $(awk -v s="$SHARD" '$1 == s {$1 = ""; print}' stranger/results-round5/sigrok-shards.txt) \
+          ids=$(awk -v s="$SHARD" '$1 == s {$1 = ""; print}' "$SHARDS_FILE")
+          if [ -z "$(echo $ids)" ]; then
+            echo "shard $SHARD: no hand-ins in $SHARDS_FILE"
+          else
+          python stranger/judge.py --export out/stranger-$SHARD $ids \
             || echo "::warning::some stranger attempts could not be loaded; they are FAIL and the rest are still judged"
+          fi
           fi
       - name: Round 4's and round 5's ir_irmp hand-ins, with libirmp built from the pinned source
         # ir_irmp calls the IRMP C library through ctypes, so it is exported
@@ -143,7 +157,7 @@ jobs:
         # for both rounds, so neither overwrites the other's manifest.json:
         # shard irmp exports ir_irmp-r4 and ir_irmp-r5 (those present); with
         # set=round5 only ir_irmp-r5.
-        if: ${{ env.SHARD == 'irmp' && ((hashFiles('stranger/ir_irmp-r4/attempt.py') != '' && env.SET != 'round5') || hashFiles('stranger/ir_irmp-r5/attempt.py') != '') }}
+        if: ${{ env.SHARD == 'irmp' && ((hashFiles('stranger/ir_irmp-r4/attempt.py') != '' && env.SET != 'round5') || hashFiles('stranger/ir_irmp-r5/attempt.py') != '' || hashFiles(format('stranger/{0}/attempt.py', env.IRMP_ID)) != '') }}
         # as libsigrokdecode's Makefile.am builds libirmp: irmp-main-sharedlib.c
         # (which includes irmp.c), glib and the Python headers
         run: |
@@ -158,7 +172,9 @@ jobs:
           ldd -r $HOME/irmp/libirmp.so | grep -i undefined | grep -v -i py || true
           ids=""
           if [ "$SET" != round5 ] && [ -f stranger/ir_irmp-r4/attempt.py ]; then ids="$ids ir_irmp-r4"; fi
-          if [ -f stranger/ir_irmp-r5/attempt.py ]; then ids="$ids ir_irmp-r5"; fi
+          if [ "$SET" != round5 ] && [ -f stranger/ir_irmp-r5/attempt.py ]; then ids="$ids ir_irmp-r5"; fi
+          if [ "$SET" = round5 ] && [ -f "stranger/$IRMP_ID/attempt.py" ]; then ids="$ids $IRMP_ID"; fi
+          [ -n "$(echo $ids)" ] || { echo "no ir_irmp hand-in"; exit 0; }
           LD_LIBRARY_PATH=$HOME/irmp python stranger/judge.py --export out/stranger-irmp $ids \
             || echo "::warning::an ir_irmp hand-in could not be exported; it is FAIL"
       - name: Export the stacked device decoders (a separate count)

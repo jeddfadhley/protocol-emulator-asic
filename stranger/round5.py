@@ -13,6 +13,13 @@
     python3 stranger/round5.py leakscan               # -> stranger/r5/leakscan.txt (task-sheet review input)
     python3 stranger/round5.py practice-srd           # decoder dir for the practice protocol
 
+R5_ROUND=crossjudge (CROSSJUDGE-PREREG.md) runs the same sandboxes for the
+cross-vendor-judged round: hidden tests in stranger/xj/<decoder>/, hand-ins
+in stranger/<decoder>-xj/, the drawn list crossjudge.txt, records in
+results-crossjudge/, the seal xj/SHA256SUMS (adds control.txt and the
+task-sheet review), the review prompts from stranger/crossjudge/, and one
+more role, kitreview. Without it every path and file list is Round 5's.
+
 Two roles, each a fresh Claude Code session in its own sandbox (round3.py's
 isolation: own tree, own temp folder, access log, macOS sandbox profile from
 run_round5.sh):
@@ -54,7 +61,29 @@ import r5common                               # noqa: E402
 IGNORE = R.IGNORE
 PRACTICE = "r5pwb"
 PRACTICE_DIR = os.path.join(KIT, "practice")
-SUFFIX = "-r5"
+ROUND = os.environ.get("R5_ROUND", "round5")
+if ROUND not in ("round5", "crossjudge"):
+    sys.exit(f"R5_ROUND={ROUND!r}: round5 or crossjudge")
+XJ = ROUND == "crossjudge"
+TESTS = "xj" if XJ else "r5"                 # stranger/<TESTS>/<decoder>/: the hidden tests
+SUFFIX = "-xj" if XJ else "-r5"              # stranger/<decoder><SUFFIX>/: the hand-ins
+LIST = "crossjudge.txt" if XJ else "round5.txt"
+RESULTS = "results-crossjudge" if XJ else "results-round5"
+PREREG = "CROSSJUDGE-PREREG.md" if XJ else "ROUND5-PREREG.md"
+XJ_DIR = os.path.join(HERE, "crossjudge")    # the crossjudge review prompts
+KITREVIEW = {                                 # kitreview: what the kit reviewer reads
+    "stranger/round5": ["hidden_template.py", "task_template.md", "selftest.py", "r5common.py",
+                        "run_handin.py", "prompt-examiner.txt", "prompt-programmer.txt"],
+    "stranger/crossjudge": ["prompt-taskreview.txt", "prompt-reviewer.txt", "prompt-kitreview.txt",
+                            "control.py"],
+    "stranger": ["CROSSJUDGE-PREREG.md", "ROUND5-PREREG.md", "round5.py", "round3.py",
+                 "crossjudge.py", "crossjudge_driver.py", "crossjudge_draw.sh", "run_crossjudge.sh",
+                 "run_round5.sh", "continue_round5.sh",
+                 "controls.py", "judge.py", "draw.py", "xvendor.py", "fetch_crossjudge_beacon.py"],
+    "stranger/xvendor": ["Dockerfile.crossjudge", "codex-config-crossjudge.toml", "entry.sh",
+                         "proxy.py"],
+    "docs": ["isa.md", "programming.md"],
+}
 
 EXAMINER_PEMU = ["__init__.py", "asm.py", "host.py", "model.py", "sigrok.py"]
 PROGRAMMER_PEMU = ["__init__.py", "asm.py", "bench.py", "host.py", "hostapi.py", "model.py"]
@@ -134,7 +163,9 @@ def _walk(src, prefix):
 
 
 def _names():
-    return [ln.strip() for ln in open(os.path.join(HERE, "round5.txt"))
+    if XJ and not os.path.exists(os.path.join(HERE, LIST)):
+        return []                       # before the draw
+    return [ln.strip() for ln in open(os.path.join(HERE, LIST))
             if ln.strip() and not ln.startswith("#")]
 
 
@@ -157,14 +188,14 @@ def sources(role, decoder):
             out.update(_walk(irmp_src(), "decoder/irmp"))
             out["libirmp.dylib"] = os.path.join(ROOT, "build", "libirmp", "libirmp.dylib")
     elif role == "taskreview":          # decoder is "all": every task sheet and decoder
-        base = os.path.join(HERE, "r5")
-        for d in sorted(os.listdir(base)):
+        base = os.path.join(HERE, TESTS)
+        for d in sorted(os.listdir(base)) if os.path.isdir(base) else []:
             if os.path.isfile(os.path.join(base, d, "TASK.md")):
                 out[f"tasks/{d}/TASK.md"] = os.path.join(base, d, "TASK.md")
                 out.update(_walk(os.path.join(decoders_root(d), d), f"decoders/{d}"))
         out["tasks/leakscan.txt"] = os.path.join(base, "leakscan.txt")
         out["tasks/task_template.md"] = os.path.join(KIT, "task_template.md")
-        out["ROUND5-PREREG.md"] = os.path.join(HERE, "ROUND5-PREREG.md")
+        out[PREREG] = os.path.join(HERE, PREREG)
         del out["docs/isa.md"], out["docs/programming.md"]
     elif role == "reviewer":            # decoder is "all": the hand-in review (ROUND5-PREREG.md, "Roles")
         for d in _names():                  # the hand-ins (not the organiser's attempt.py shim)
@@ -172,29 +203,36 @@ def sources(role, decoder):
             if os.path.isdir(h):
                 out.update({k: v for k, v in _walk(h, f"stranger/{d}{SUFFIX}").items()
                             if not k.endswith("/attempt.py")})
-            t = os.path.join(HERE, "r5", d, "TASK.md")
+            t = os.path.join(HERE, TESTS, d, "TASK.md")
             if os.path.isfile(t):
-                out[f"stranger/r5/{d}/TASK.md"] = t
-        res = os.path.join(HERE, "results-round5")
-        for f in sorted(os.listdir(res)):
-            if f.startswith("audit-") and f.endswith(".txt"):
-                out[f"stranger/results-round5/{f}"] = os.path.join(res, f)
-        out["stranger/ROUND5-PREREG.md"] = os.path.join(HERE, "ROUND5-PREREG.md")
+                out[f"stranger/{TESTS}/{d}/TASK.md"] = t
+        res = os.path.join(HERE, RESULTS)
+        for f in sorted(os.listdir(res)) if os.path.isdir(res) else []:
+            if (f.startswith("audit-") and f.endswith(".txt")) or (XJ and f == "proxy.log"):
+                out[f"stranger/{RESULTS}/{f}"] = os.path.join(res, f)
+        out[f"stranger/{PREREG}"] = os.path.join(HERE, PREREG)
         out["stranger/ROUND3.md"] = os.path.join(HERE, "ROUND3.md")
         del out["docs/isa.md"], out["docs/programming.md"]
+    elif role == "kitreview":           # crossjudge only: the kit, the prompts, the prereg, the harness
+        if not XJ:
+            raise ValueError("kitreview is a crossjudge role (R5_ROUND=crossjudge)")
+        out = {}
+        for d, names in KITREVIEW.items():
+            for f in names:
+                out[f"{d}/{f}"] = os.path.join(ROOT, d, f)
     else:
         for f in PROGRAMMER_PEMU:
             out[f"sw/pemu/{f}"] = os.path.join(ROOT, "sw", "pemu", f)
         out["sw/pemu/periph.py"] = None
         for f in PROGRAMMER_KIT:
             out[f"stranger/kit/{f}"] = os.path.join(KIT, f)
-        out["TASK.md"] = os.path.join(HERE, "r5", decoder, "TASK.md")
+        out["TASK.md"] = os.path.join(HERE, TESTS, decoder, "TASK.md")
     return out
 
 
 def make(role, decoder, dest, dirty=False):
     st = _git("status", "--porcelain", "--", *COPIED,
-              *([f"stranger/r5/{decoder}/TASK.md"] if role == "programmer" else []))
+              *([f"stranger/{TESTS}/{decoder}/TASK.md"] if role == "programmer" else []))
     if st.strip() and not dirty:
         sys.exit("uncommitted changes in what the sandbox copies:\n" + st)
     head = _git("rev-parse", "HEAD").strip()
@@ -228,7 +266,8 @@ def make(role, decoder, dest, dirty=False):
         os.makedirs(os.path.join(dest, d))
     with open(os.path.join(dest, ".harness", "sitecustomize.py"), "w") as f:
         f.write(R.SITECUSTOMIZE)
-    prompt = open(os.path.join(KIT, f"prompt-{role}.txt")).read()
+    pdir = XJ_DIR if XJ and role in ("taskreview", "reviewer", "kitreview") else KIT
+    prompt = open(os.path.join(pdir, f"prompt-{role}.txt")).read()
     prompt = (prompt.replace("{spec_note}", SPEC_NOTE.get(decoder, SPEC_NOTE["default"]))
               .replace("{extra_read}", EXTRA_READ.get(decoder, ""))
               .replace("{proto}", decoder).replace("{decoder}", decoder))
@@ -245,7 +284,7 @@ def make(role, decoder, dest, dirty=False):
         os.chmod(os.path.join(dest, rel), 0o555 if rel.endswith(".dylib") else 0o444)
     os.chmod(os.path.join(dest, ".harness", "sitecustomize.py"), 0o444)
     with open(os.path.join(dest, "SOURCE.txt"), "w") as f:
-        f.write(f"round 5 {role}\ncommit {head}{' + uncommitted changes (dry run)' if st.strip() else ''}\n")
+        f.write(f"{'round 5' if not XJ else 'crossjudge'} {role}\ncommit {head}{' + uncommitted changes (dry run)' if st.strip() else ''}\n")
         if role == "examiner":
             from pemu import sigrok
             f.write(f"decoders {sigrok.COMMIT}{' (practice decoder: stranger/round5/practice)' if decoder == PRACTICE else ''}\n")
@@ -264,12 +303,14 @@ def check(role, decoder, dest, logdir):
             f.write(periph_reduced())
         src["sw/pemu/periph.py"] = ref
     R.sources = lambda proto: src
-    print(f"[round 5 {role}]")
+    print(f"[{'crossjudge' if XJ else 'round 5'} {role}]")
     R.check(decoder, dest, logdir)
 
 
 def back(role, decoder, dest):
     src = os.path.join(dest, "stranger", decoder)
+    if XJ and role in ("taskreview", "reviewer", "kitreview"):
+        sys.exit("crossjudge reviewers are read-only Codex sessions: crossjudge.py copies their report")
     if role == "taskreview":
         shutil.copy2(os.path.join(src, "review-tasks.md"), os.path.join(HERE, "r5", "review-tasks.md"))
         print("copied review-tasks.md -> stranger/r5/")
@@ -279,7 +320,7 @@ def back(role, decoder, dest):
                      os.path.join(HERE, "results-round5", "review.md"))
         print("copied review.md -> stranger/results-round5/")
         return
-    out = os.path.join(HERE, "r5", decoder) if role == "examiner" else \
+    out = os.path.join(HERE, TESTS, decoder) if role == "examiner" else \
         os.path.join(HERE, decoder + SUFFIX)
     need = ["hidden.py", "TASK.md"] if role == "examiner" else ["handin.py"]
     for n in need:
@@ -297,13 +338,19 @@ def build(decoder):
     out = os.path.join(HERE, decoder + SUFFIX, "attempt.py")
     if not os.path.isdir(os.path.dirname(out)):
         sys.exit(f"no hand-in folder {os.path.dirname(out)}")
+    text = r5common.shim(decoder)
+    if XJ:                  # r5common.py is the kit and stays Round 5's: point the shim at xj/
+        old = f'os.path.join(_STR, "r5", "{decoder}", "hidden.py")'
+        assert text.count(old) == 1 and text.count(f"stranger/r5/{decoder}/hidden.py") == 1
+        text = (text.replace(old, f'os.path.join(_STR, "xj", "{decoder}", "hidden.py")')
+                .replace(f"stranger/r5/{decoder}/hidden.py", f"stranger/xj/{decoder}/hidden.py"))
     with open(out, "w") as f:
-        f.write(r5common.shim(decoder))
+        f.write(text)
     print("wrote", out)
 
 
 def selftest(decoder):
-    hidden = os.path.join(HERE, "r5", decoder, "hidden.py")
+    hidden = os.path.join(HERE, TESTS, decoder, "hidden.py")
     env, cwd = dict(os.environ), ROOT
     if decoder == PRACTICE:
         env["PEMU_SIGROK_DIR"] = practice_srd()
@@ -321,16 +368,23 @@ def selftest(decoder):
 def seal():
     """SHA-256 of every hidden test and task sheet (the seal, pushed before
     any programmer runs)."""
-    base = os.path.join(HERE, "r5")
+    base = os.path.join(HERE, TESTS)
     lines = []
     for d in sorted(os.listdir(base)):
-        for f in ("hidden.py", "TASK.md", "NOTES.md", "selftest.txt"):
+        for f in ("hidden.py", "TASK.md", "NOTES.md", "selftest.txt") + (("control.txt",) if XJ else ()):
             p = os.path.join(base, d, f)
             if os.path.isfile(p):
                 lines.append(f"{hashlib.sha256(open(p, 'rb').read()).hexdigest()}  {d}/{f}")
-    with open(os.path.join(base, "SHA256SUMS"), "w") as f:
+    for f in (("review-tasks.md", "leakscan.txt") if XJ else ()):
+        p = os.path.join(base, f)
+        if os.path.isfile(p):
+            lines.append(f"{hashlib.sha256(open(p, 'rb').read()).hexdigest()}  {f}")
+    out = os.path.join(base, "SHA256SUMS")
+    if XJ and os.path.exists(out):
+        sys.exit(f"{out} exists; the seal is never rewritten")
+    with open(out, "w") as f:
         f.write("\n".join(lines) + "\n")
-    print(f"{len(lines)} files -> stranger/r5/SHA256SUMS")
+    print(f"{len(lines)} files -> stranger/{TESTS}/SHA256SUMS")
 
 
 def practice_srd():
@@ -359,7 +413,7 @@ def leakscan():
     its TASK.md, plus code-like lines. Findings go to the reviewer, who
     decides (ROUND5-PREREG.md, "Review of task sheets")."""
     import re
-    base = os.path.join(HERE, "r5")
+    base = os.path.join(HERE, TESTS)
     out = []
     for d in sorted(os.listdir(base)):
         task = os.path.join(base, d, "TASK.md")

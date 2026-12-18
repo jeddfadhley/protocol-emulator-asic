@@ -59,7 +59,7 @@ on:
         options: [rule8, round5, blind60, controls, r5controls]
         default: rule8
       list:
-        description: 'set=round5: the hand-in list (default stranger/results-round5/rtl-list.txt)'
+        description: 'set=round5: the hand-in list (default stranger/results-round5/rtl-list.txt; the crossjudge round: stranger/results-crossjudge/rtl-list.txt)'
         type: string
         default: 'stranger/results-round5/rtl-list.txt'
       lock_ref:
@@ -216,7 +216,7 @@ jobs:
             | tar -xz -C ~
 
       - name: libirmp for ir_irmp (set=round5; as sigrok.yaml's export job)
-        if: ${{ steps.which.outputs.proto == 'ir_irmp-r5' }}
+        if: ${{ steps.which.outputs.proto == 'ir_irmp-r5' || steps.which.outputs.proto == 'ir_irmp-xj' }}
         run: |
           sudo apt-get install -y libglib2.0-dev
           (cd sw && python -c "from pemu import sigrok; print(sigrok.decoders_dir())")
