@@ -1,0 +1,8 @@
+{"prereg": "test/uart-rx-stream-formal/PREREG.md",
+ "jobs": ["prove 4 30 40 0 stream", "prove 3 30 40 0 stream", "prove 2 30 40 0 stream",
+          "prove 2 30 40 32 stream", "prove 2 39 50 0 stream",
+          "cover 4 30 40 0 1", "cover 4 30 40 0 0",
+          "cover 3 30 40 0 1", "cover 3 30 40 0 0",
+          "cover 2 30 40 0 1", "cover 2 30 40 0 0",
+          "control 2 30 40 0 rearm79", "control 2 30 40 0 shipped",
+          "control 2 30 40 0 early", "control 2 50 40 0 stream"]}

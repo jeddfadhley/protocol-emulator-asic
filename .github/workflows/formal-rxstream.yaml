@@ -1,0 +1,58 @@
+# Bounded proof of the added program uart_rx_stream against the 8N1 receive
+# spec (formal/prog/stream.sh, formal/prog/uart_rx_stream_spec.v), its
+# reachability covers and its controls that must fail. The jobs are listed
+# in formal/prog/stream_jobs.json (one stream.sh argument line each).
+# Pre-registration and results: test/uart-rx-stream-formal/.
+name: formal-rxstream
+
+on:
+  push:
+    branches: [formal-rxstream]
+    paths: ['formal/prog/stream_jobs.json', '.github/workflows/formal-rxstream.yaml']
+
+defaults:
+  run:
+    shell: bash
+jobs:
+  list:
+    runs-on: ubuntu-24.04
+    outputs:
+      jobs: ${{ steps.l.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: l
+        run: echo "jobs=$(python3 -c 'import json; print(json.dumps(json.load(open("formal/prog/stream_jobs.json"))["jobs"]))')" >> "$GITHUB_OUTPUT"
+  run:
+    needs: list
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.list.outputs.jobs) }}
+    name: ${{ matrix.job }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tools and sources
+        run: |
+          yosys -V; yices-smt2 --version | head -1; nproc
+          git rev-parse HEAD; git hash-object src/pe_engine.v src/pe_fifo.v sw/programs/added/uart_rx_stream.pasm sw/programs/uart_rx.pasm
+      - name: stream.sh ${{ matrix.job }}
+        run: |
+          set -o pipefail
+          sh formal/prog/stream.sh ${{ matrix.job }} 2>&1 | tr '\r' '\n' | grep -av 'seconds --' | tee result.txt
+      - name: Summary
+        if: always()
+        run: grep -a '^PASS\|^FAIL\|^==' result.txt | tee -a "$GITHUB_STEP_SUMMARY" || true
+      - name: Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ strategy.job-index }}-log
+          path: |
+            result.txt
+            formal/build/stream/*.log
+            formal/build/stream/*.vcd
