@@ -1,9 +1,10 @@
 # Overnight jobs on GitHub (free for a public repository; no Claude usage).
 # Three batches a night, each on the newest commit of the branch at the time
-# it starts (v5 by default):
+# it starts (main by default; until 18 Dec 2026 the default was v5, a branch
+# last changed on 8 Dec, so the nightly full rerun tested stale code):
 #   01:00 UTC  layout sweep (gds-sweep, nosignoff) + full rerun of every check (reproduce --full)
 #   04:00 UTC  long lockstep co-simulation (lockstep-long) + neural-net settings search (nn-search, grid hp, VAL only)
-#   07:00 UTC  quick layout check (gds-quick) + full rerun on the newest v5; website rebuild (keeps it fresh)
+#   07:00 UTC  quick layout check (gds-quick) + full rerun on the newest main; website rebuild (keeps it fresh)
 # Sunday 02:00 UTC, on main: mutation testing (hand-mutant kill matrix + automated campaign;
 # mutation.yaml runs at most 12 shards at once, so other jobs still get runners).
 #
@@ -43,7 +44,7 @@ on:
       ref:
         description: 'branch to test'
         type: string
-        default: v5
+        default: main
       force:
         description: 'start every job even if its branch has not changed since its last success'
         type: boolean
@@ -68,7 +69,7 @@ jobs:
       - name: Start this batch
         env:
           GH_TOKEN: ${{ github.token }}
-          REF: ${{ inputs.ref || 'v5' }}
+          REF: ${{ inputs.ref || 'main' }}
           SCHED: ${{ github.event.schedule }}
           BATCH_IN: ${{ inputs.batch }}
           FORCE: ${{ inputs.force && 'true' || 'false' }}
