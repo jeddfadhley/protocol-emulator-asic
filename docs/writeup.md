@@ -37,7 +37,7 @@ No chip has been made, so device tests used an FPGA, a reprogrammable chip. [Sub
 <li role="row"><span class="lab" role="rowheader">Protocol pins</span> <b class="big" role="cell">20 pins</b><!-- src: docs/fpga.md, info.yaml --> <p role="cell"><a href="info.md#pins">Eight bidirectional · seven outputs · five inputs</a></p><!-- src: docs/fpga.md, info.yaml --></li>
 <li role="row"><span class="lab" role="rowheader">Program memory per engine</span> <b class="big" role="cell">512 instructions</b><!-- src: docs/isa.md, docs/new-protocols.md --> <p role="cell">Each engine <a href="isa.md#overview">fetches its own instructions</a>.</p></li>
 <li role="row"><span class="lab" role="rowheader">Chip clock</span> <b class="big" role="cell">50 MHz</b><!-- src: info.yaml, docs/signoff-extra.md --> <p role="cell">Every <a href="signoff-extra.md">setup check passes</a> at this speed.</p></li>
-<li role="row"><span class="lab" role="rowheader">SPI write · simulation</span> <b class="big" role="cell">25 MHz</b><!-- src: docs/new-protocols.md, sw/programs/spi_fast.pasm --> <p role="cell">The <a href="../sw/programs/spi_fast.pasm">fast transmitter</a> reads from packet memory. On the FPGA, the controller clock <a href="lab-2026-12-14.md#spi">reached 3.125 MHz</a>.</p><!-- src: docs/lab-2026-12-14.md --></li>
+<li role="row"><span class="lab" role="rowheader">SPI write · simulation</span> <b class="big" role="cell">25 MHz</b><!-- src: docs/new-protocols.md, sw/programs/spi_fast.pasm --> <p role="cell">The <a href="../sw/programs/spi_fast.pasm">fast transmitter</a> reads from packet memory. On the FPGA, the controller <a href="lab-2026-12-14.md#spi">passed at a 3.125 MHz setting</a>.</p><!-- src: docs/lab-2026-12-14.md --></li>
 <li role="row"><span class="lab" role="rowheader">Ethernet · FPGA</span> <b class="big" role="cell">10 Mbit/s</b><!-- src: docs/figures/data/nine-protocols.md --> <p role="cell">A network stack <a href="../test/board/2026-12-10-lab/README.md">answered pings</a> from the board.</p></li>
 <li role="row"><span class="lab" role="rowheader">UART transmit · FPGA</span> <b class="big" role="cell">1,562,500 Bd</b><!-- src: docs/figures/data/nine-protocols.md --> <p role="cell">An external receiver <a href="../test/board/2026-12-09-xiao-uart-hw-forward/README.md">got every byte intact</a>.</p></li>
 <li role="row"><span class="lab" role="rowheader">Beyond PIO</span> <b class="big" role="cell">Wait timeouts</b> <p role="cell">An engine can <a href="isa.md#22-wait-timeouts-trap">handle a missing reply</a> itself.</p></li>
@@ -116,7 +116,7 @@ The stop bit includes the counter reset and next `pull`. If the next byte is lat
 
 ### Debugging a program
 
-In your browser, the [X-ray explorer](https://jeddfadhley.github.io/protocol-emulator-asic/xray-explorer/index.html) shows when the UART receiver samples each bit and which glitches make it misread a byte. <!-- src: docs/xray-explorer/index.html -->
+The [X-ray explorer](https://jeddfadhley.github.io/protocol-emulator-asic/xray-explorer/index.html) shows when the UART receiver samples each bit and which glitches make it misread a byte. <!-- src: docs/xray-explorer/index.html -->
 
 With [four instructions](../sw/programs/edge_stamp.pasm), a spare engine becomes a logic analyser. It records the tick of each edge [for PulseView](verification-details.md#opening-a-run-in-pulseview-swpemuexport_pulseviewpy), sigrok’s viewer. <!-- src: sw/programs/edge_stamp.pasm, docs/verification-details.md -->
 
@@ -136,13 +136,13 @@ At each clock the solver gives both copies the same instruction. It can choose a
 The solver proves that both copies can write exactly the same pins on each half clock, even when the engines compete for packet memory. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 The data only decides whether a pin actually changes.
 
-A [separate check compares the timing tool with the whole-chip proof’s rule](../formal/rule-binding/RESULTS-2026-12-18.md). **For all 65,536 instruction words, the tool’s verdict matches the proved rule.** <!-- src: formal/rule-binding/RESULTS-2026-12-18.md -->
+A [separate check compares the toolchain’s instruction-by-instruction check with the whole-chip proof’s rule](../formal/rule-binding/RESULTS-2026-12-18.md). **For all 65,536 instruction words, its verdict matches the proved rule.** <!-- src: formal/rule-binding/RESULTS-2026-12-18.md -->
 The counted run caught **55 of 55 controls**, each a deliberate fault. <!-- src: formal/rule-binding/RESULTS-2026-12-18.md -->
 
-The [whole-chip proof covers](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md) the line decoders and the pad loop through which Chronium reads back its outputs.
+The [whole-chip proof covers](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md) the line decoders and the pad loop where Chronium reads back its outputs.
 Its counted run caught **53 of 53 controls**. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
-The solver also [proved the timing result separately](ni-all2-results.md) for each qualifying shipped program, including UART transmit and the SPI controller.
+The solver also [proved the timing result separately](ni-all2-results.md) for each qualifying shipped program, including [UART transmit](ni-all-results.md) and the SPI controller.
 
 <a id="named-protocols"></a>
 <a id="the-nine-protocols-in-the-brief"></a>
@@ -168,7 +168,8 @@ SPI, JTAG and CAN [passed after earlier failures](lab-2026-12-14.md).
 
 ### When the host fell behind
 
-I replayed transmitters from earlier tests on the board. Host reads took longer than in simulation, so some ran out of data mid-message. Loading whole messages into packet memory with `send()` let DMA feed the engines.
+I replayed transmitters from earlier tests on the board. Fed one word at a time, slower than in simulation, some ran out of data mid-message and [21 of 37 decoded](lab-2026-12-14.md#round-7c). <!-- src: docs/lab-2026-12-14.md, stranger/ROUND6B-RESULTS.md -->
+Loading whole messages into packet memory with `send()` let DMA feed the engines.
 
 | Board replay | How `send()` fed the engines | Decoded |
 |---|---|---|
@@ -191,14 +192,14 @@ and together they [occupy 17.8% of the core](verification.md#records-behind-the-
 <a id="what-is-claimed-and-how-it-is-checked"></a>
 
 The layout [passed Tiny Tapeout’s precheck](verification.md#records-behind-the-write-up) and the standard flow’s timing checks at 66 MHz. <!-- src: docs/v5-layout-notes.md, docs/verification.md -->
-Under my stricter constraints, it [passed every setup check](signoff-extra.md) at 50 MHz. <!-- src: docs/signoff-extra.md -->
+Under my stricter constraints, it [passed every setup check](signoff-extra.md) at 50 MHz but not at 66 MHz. <!-- src: docs/signoff-extra.md -->
 At that speed, every test in the [run with gate and wire delays](gl-slow66.md) passed under typical conditions. A separate check [proved the layout read back from the final file matches the RTL](layout-eq.md#evidence).
 
 <a id="key-takeaways"></a>
 
 ## What the checks caught
 
-**A review found a hole in the timing tool.** Comparing the tool with the proof’s rule revealed that it [read one instruction’s source from the wrong bits](timing-soundness-2026-12-16-oblivious-fix.md). The tool had passed a short program where an input bit decided whether the pins toggled at all. The fix left every shipped program’s verdict unchanged, and the binding check now [replays and catches that fault](../formal/rule-binding/RESULTS-2026-12-18.md). <!-- src: docs/timing-soundness-2026-12-16-oblivious-fix.md, formal/rule-binding/controls.py -->
+**A review found a hole in the timing tool.** Comparing the toolchain’s code with the proof’s rule revealed that it [read one instruction’s source from the wrong bits](timing-soundness-2026-12-16-oblivious-fix.md). The tool had passed a short program where an input bit decided whether the pins toggled at all. The fix left every shipped program’s verdict unchanged, and [new tests reject that program](timing-soundness-2026-12-16-oblivious-fix.md#the-fix). <!-- src: docs/timing-soundness-2026-12-16-oblivious-fix.md, sw/tests/test_timing_sound.py -->
 
 **Gate simulation caught a pin dip.** In a routed layout, a pin the chip was driving high [briefly went low](verification.md#3-two-bugs-found-by-verification) as reset released it. The RTL had passed the same test, and after the fix the final layout passed too. <!-- src: docs/verification.md -->
 
@@ -209,11 +210,11 @@ At that speed, every test in the [run with gate and wire delays](gl-slow66.md) p
 ## Limits
 
 - **No silicon.** I tested the design in simulation and on an FPGA with its own memories. I haven’t run the loader on the Tiny Tapeout demo board.
-- **Timing proof.** The [whole-chip proof](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md) covers digital pin timing for programs that pass the instruction rule. That includes all 17 qualifying shipped programs. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+- **Timing proof.** The [whole-chip proof](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md) covers digital pin timing for programs that pass the instruction rule. It excludes the multiply unit, host SPI timing and the memories. That includes all 17 qualifying shipped programs. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
   The proof covers board wires only when they connect an output directly to its matching input. It assumes the host doesn’t adapt its commands to the data. Each per-program proof fixes the pin map and uses clock divider 0. <!-- src: docs/certify-results.md, docs/judges.md -->
-- **Tool limits.** I [tested the tool’s program-level code](../formal/rule-binding/RESULTS-2026-12-18.md). It remains unproved. The assembler can [accept programs outside the stricter instruction rule](verification.md#1-verification-matrix). Across the repository, separate single-engine proofs [succeeded for 67 of 77 accepted programs](certify-results.md). <!-- src: docs/certify-results.md -->
-  The rest remain unresolved. The solver found no counterexample.
-- **Blind tests.** Claude Opus agents set tasks, wrote transmitters and judged their own work. GPT joined only in [later tests](verification.md#later-rounds), on protocols Claude had invented. Judging [started late](../stranger/ROUND5-DEVIATIONS.md) with the inputs already public. Three passes needed reruns after a test rig fault. <!-- src: stranger/ROUND5-RESULTS.md -->
+- **Tool limits.** The tool’s program-level code is [tested, not proved](../formal/rule-binding/RESULTS-2026-12-18.md). The assembler can [accept programs outside the stricter instruction rule](verification.md#1-verification-matrix). Across the repository, separate single-engine proofs [succeeded for 67 of 77 accepted programs](certify-results.md). <!-- src: docs/certify-results.md -->
+  The rest remain unresolved, with no counterexample found.
+- **Blind tests.** Claude Opus agents set tasks, wrote transmitters and judged their own work. GPT joined only in [later tests](verification.md#later-rounds), some on protocols Claude had invented. Judging [started late](../stranger/ROUND5-DEVIATIONS.md) with the inputs already public. Three passes needed reruns after a test rig fault. <!-- src: stranger/ROUND5-RESULTS.md -->
   Six deliberately wrong cases [got past the judges](../stranger/ROUND5-CONTROLS-RESULTS.md). <!-- src: stranger/ROUND5-CONTROLS-RESULTS.md -->
   Some programs in the [real-world protocol count](protocol-coverage.md#rules) needed help from the host computer.
 - **Board tests.** CAN ran without transceivers and Ethernet used logic wires. USB missed electrical requirements. The host built CAN checksums, USB descriptors and Ethernet frames. <!-- src: docs/judges.md -->
