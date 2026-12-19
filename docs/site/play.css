@@ -95,9 +95,9 @@
 /* the site's own pass and FAIL marks (bench.pixel_mark), as on the protocol cards (owner, 19 Dec) */
 .play#play .play-map .play-ok {background:var(--p-ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' shape-rendering='crispEdges' fill='%23100D12'%3E%3Crect x='12' y='2' width='2' height='2'/%3E%3Crect x='10' y='4' width='2' height='2'/%3E%3Crect x='12' y='4' width='2' height='2'/%3E%3Crect x='0' y='6' width='2' height='2'/%3E%3Crect x='8' y='6' width='2' height='2'/%3E%3Crect x='10' y='6' width='2' height='2'/%3E%3Crect x='0' y='8' width='2' height='2'/%3E%3Crect x='2' y='8' width='2' height='2'/%3E%3Crect x='6' y='8' width='2' height='2'/%3E%3Crect x='8' y='8' width='2' height='2'/%3E%3Crect x='2' y='10' width='2' height='2'/%3E%3Crect x='4' y='10' width='2' height='2'/%3E%3Crect x='6' y='10' width='2' height='2'/%3E%3Crect x='4' y='12' width='2' height='2'/%3E%3C/svg%3E") center/58% no-repeat;color:transparent}
 .play#play .play-map .play-no {background:var(--p-fail) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' shape-rendering='crispEdges' fill='%23100D12'%3E%3Crect x='0' y='0' width='2' height='2'/%3E%3Crect x='12' y='0' width='2' height='2'/%3E%3Crect x='2' y='2' width='2' height='2'/%3E%3Crect x='10' y='2' width='2' height='2'/%3E%3Crect x='4' y='4' width='2' height='2'/%3E%3Crect x='8' y='4' width='2' height='2'/%3E%3Crect x='6' y='6' width='2' height='2'/%3E%3Crect x='4' y='8' width='2' height='2'/%3E%3Crect x='8' y='8' width='2' height='2'/%3E%3Crect x='2' y='10' width='2' height='2'/%3E%3Crect x='10' y='10' width='2' height='2'/%3E%3Crect x='0' y='12' width='2' height='2'/%3E%3Crect x='12' y='12' width='2' height='2'/%3E%3C/svg%3E") center/58% no-repeat;color:transparent}
-/* a byte with a character shows it (owner, 19 Dec); a misread one keeps a small cross in its corner */
+/* a byte with a character shows it (owner, 19 Dec); pink alone marks a misread one */
 .play#play .play-map .play-ch.play-ok {background-image:none;color:#100D12}
-.play#play .play-map .play-ch.play-no {background:var(--p-fail) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' shape-rendering='crispEdges' fill='%23100D12'%3E%3Crect x='0' y='0' width='2' height='2'/%3E%3Crect x='12' y='0' width='2' height='2'/%3E%3Crect x='2' y='2' width='2' height='2'/%3E%3Crect x='10' y='2' width='2' height='2'/%3E%3Crect x='4' y='4' width='2' height='2'/%3E%3Crect x='8' y='4' width='2' height='2'/%3E%3Crect x='6' y='6' width='2' height='2'/%3E%3Crect x='4' y='8' width='2' height='2'/%3E%3Crect x='8' y='8' width='2' height='2'/%3E%3Crect x='2' y='10' width='2' height='2'/%3E%3Crect x='10' y='10' width='2' height='2'/%3E%3Crect x='0' y='12' width='2' height='2'/%3E%3Crect x='12' y='12' width='2' height='2'/%3E%3C/svg%3E") right 1px top 1px/8px no-repeat;color:#100D12}
+.play#play .play-map .play-ch.play-no {background:var(--p-fail);color:#100D12}
 .play#play .play-map .play-cur {outline:3px solid var(--p-text);outline-offset:1px;z-index:1}
 .play#play .play-map button:focus-visible {outline:3px solid var(--p-link);outline-offset:1px;z-index:2}
 .play#play .play-legend {display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;line-height:1.4;color:var(--p-muted);margin:0}
@@ -186,7 +186,6 @@
   .play#play .play-hunt {grid-template-columns:1fr}
   .play#play .play-map {grid-template-columns:repeat(16,1fr);gap:2px;width:100%}
   .play#play .play-map > * {width:auto;height:auto;aspect-ratio:1;font-size:11px;line-height:1;display:grid;place-items:center}
-  .play#play .play-map .play-ch.play-no {background-size:6px}
   .play#play .play-two {grid-template-columns:1fr}
   .play#play pre.play-listing {font-size:12px;padding:10px 8px}
   .play#play .play-listing .play-ln {padding-left:40px}
