@@ -155,20 +155,19 @@ The manual lists only standard checksums, so it [worked out the setting](../stra
 The unit shifts its register left. It XORs the bit that falls off the top with the incoming bit, and a setting called the polynomial says where the result goes back in. <!-- src: docs/isa.md 2.3 -->
 With x⁸ + 1 it goes back only at the bottom. After eight shifts, every old bit has been XORed with its partner in the new byte.
 
-An [earlier agent](../stranger/maple_bus/maple_tx.pasm) used the same trick. Its message starts from `00` in hex. `01` gives `01`, then `3F` gives `3E`. The rest give the checksum `EF`. <!-- src: docs/site/maple-frame.json (bytes 01 3F 2C 51 23 7B F1 05, checksum EF); the running values are my arithmetic -->
+An [earlier agent](../stranger/maple_bus/maple_tx.pasm) used the same trick. Feed its message in below. <!-- src: docs/site/maple-frame.json -->
 
 <!-- maple-sum -->
 
 sigrok [read back the message with the correct checksum](../stranger/results-round5/judge2-4/sigrok-source-judging-stranger-s4.txt).
 
 The [Maple Bus preset](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=maple) runs that earlier transmitter. <!-- src: docs/playground/presets.js, stranger/maple_bus/maple_tx.pasm -->
-Change the last byte from `05` to `04`. Press Run and `EF` becomes `EE`.
 
 ### What the agents could see
 
 I used all 68 raw signal decoders in sigrok to avoid picking easy ones. In Round 5 each agent got the manual and a [one-page task sheet](../stranger/ROUND5-PREREG.md#procedure) describing its signal. It could test on the Python model. I withheld project history, example programs and decoder source code. <!-- src: stranger/ROUND5-PREREG.md, stranger/ROUND5-EFFORT.md -->
 
-Once all 68 submissions were in, a public draw [set the messages](../stranger/ROUND5-PREREG.md#seed). Each transmitter had to meet timing limits and run unchanged on the simulated hardware design (RTL) without host help. <!-- src: stranger/ROUND5-RESULTS.md -->
+Once all 68 submissions were in, a public draw [set the messages](../stranger/ROUND5-PREREG.md#seed). Each transmitter had to meet timing limits and run unchanged on the simulated hardware design (RTL). <!-- src: stranger/ROUND5-RESULTS.md -->
 Only [first submissions](../stranger/ROUND5-RESULTS.md) counted. <!-- src: stranger/ROUND5-RESULTS.md, docs/judges.md -->
 
 **65 of 68** passed. [See all 68](judges.md#that-was-one-program-here-are-68-more). <!-- src: stranger/ROUND5-RESULTS.md -->
@@ -192,11 +191,22 @@ I published each prediction before the test.
 <li role="row"><span class="lab" role="rowheader">My programs that drive pins</span> <b class="big" role="cell">48</b> <p role="cell">17 of 48 have <a href="ni-all2-results.md">proved timing</a>.</p><!-- src: docs/timing-table.md --></li>
 </ul>
 
+### What’s the chip’s job?
+
+A host always loads the program and picks the message. **Host help** means it also did protocol work, such as a checksum. Here’s the split for my own programs. <!-- src: stranger/ROUND5-PREREG.md, stranger/INVENTED-PREREG.md -->
+
+<!-- split -->
+
 ### What it couldn’t do
 
+On sigrok’s decoders:
+
 - **The SPI and Wiegand programs failed.** They needed pins that start high. The agents [switched that on](../stranger/ROUND5-DEVIATIONS.md) in a way only the Python model allowed. <!-- src: stranger/ROUND5-DEVIATIONS.md, 8 -->
-- **One needed host help.** For AVR PDI, the host turned each command’s name into its code. <!-- src: stranger/results-round5/review.md, avr_pdi -->
-- **Ten attempts at invented protocols did too.** Their hosts built lookup tables, such as one for a check digit. <!-- src: stranger/INVENTED-RESULTS.md, Shared misses -->
+- **AVR PDI needed host help.** The host turned each command’s name into its code. <!-- src: stranger/results-round5/review.md, avr_pdi -->
+
+On the invented protocols, a separate test:
+
+- **Ten attempts needed host help.** Their hosts built lookup tables, such as one for a check digit. <!-- src: stranger/INVENTED-RESULTS.md, Shared misses -->
 
 ### Protocols written after the hardware froze
 
@@ -408,7 +418,7 @@ At 50 MHz under typical conditions, every test I ran [with gate and wire delays]
 
 - The 37 earlier transmitters came from agents who could read sigrok’s code.
 - CAN ran without transceivers. Ethernet used logic wires and USB missed electrical requirements.
-- The host built CAN checksums, USB descriptors and Ethernet frames. <!-- src: docs/judges.md -->
+- The host [built some checksums and parity bits](#whats-the-chips-job). <!-- src: docs/judges.md -->
 - **UART receive failed** at the highest tested rate. The message arrived, plus four stray bytes. [Glitches on the pin](uart-rx-limits.md) are the likely cause, not proven.
 - **I still count PS/2 as a FAIL.** The likely cause was only worked out after the rerun, and nobody recorded the wires. <!-- src: docs/lab-2026-12-14.md, docs/judges.md -->
 - Reloading the third engine took [five practice runs](../test/board/declarations/2026-12-14-swap3.md), with fixes to the checker and the plan. <!-- src: docs/writeup.md, test/board/declarations/2026-12-14-swap3.md -->

@@ -1,0 +1,19 @@
+<!-- src: sw/programs/*.pasm headers (uart_tx, uart_rx, spi_master, spi_device, i2c_master, usb_ls_hid, eth_tx, eth_rx, jtag, swd, ps2_host, can_tx, can_rx); sw/pemu/eth_pico.py, swdhost.py, ps2_peer.py, can.py, can_peer.py; the programs the board runs loaded (docs/lab-2026-12-14.md, test/board/2026-12-10-lab) -->
+<section class="how pf" id="pf-split">
+<div class="pf-fig">
+<div class="pf-sp" role="table" aria-label="What the chip does and what the host does for each competition protocol">
+<div class="pf-sr pf-sh" role="row"><span role="columnheader">Protocol</span><span role="columnheader">On the chip</span><span role="columnheader">On the host</span></div>
+<div class="pf-sr" role="row"><b role="rowheader">UART</b><span role="cell" class="c">Finds each byte and times every bit</span><span role="cell" class="h">Picks the bytes</span></div>
+<div class="pf-sr" role="row"><b role="rowheader">SPI</b><span role="cell" class="c">The clock and both data wires</span><span role="cell" class="h">Picks the bytes and the device</span></div>
+<div class="pf-sr" role="row"><b role="rowheader">I²C</b><span role="cell" class="c">The clock, the data, and waiting for slow devices</span><span role="cell" class="h">Picks the bytes, and when to start and stop</span></div>
+<div class="pf-sr" role="row"><b role="rowheader">USB keyboard</b><span role="cell" class="c">Every bit, checksum and timed reply</span><span role="cell" class="h">Picks the keys and describes the keyboard</span></div>
+<div class="pf-sr" role="row"><b role="rowheader">Ethernet</b><span role="cell" class="c">Encodes and decodes the signal</span><span role="cell" class="h x">Builds and checks each frame, with its checksum</span></div>
+<div class="pf-sr" role="row"><b role="rowheader">JTAG</b><span role="cell" class="c">The clock and the data wires</span><span role="cell" class="h">Builds each command</span></div>
+<div class="pf-sr" role="row"><b role="rowheader">SWD</b><span role="cell" class="c">The clock, and the data both ways</span><span role="cell" class="h x">Builds each request, with its parity bit</span></div>
+<div class="pf-sr" role="row"><b role="rowheader">PS/2</b><span role="cell" class="c">Follows the keyboard’s clock both ways</span><span role="cell" class="h x">Adds and checks the parity bit</span></div>
+<div class="pf-sr" role="row"><b role="rowheader">CAN, sending</b><span role="cell" class="c">Times each bit and gives way to other senders</span><span role="cell" class="h x">Adds the checksum and the stuffing bits</span></div>
+<div class="pf-sr" role="row"><b role="rowheader">CAN, receiving</b><span role="cell" class="c">Removes stuffing, checks the sum and acknowledges</span><span role="cell" class="h">Reads the message</span></div>
+</div>
+<p class="pf-cap">Orange: the host works out a checksum, parity or stuffing bits. These are the programs I ran on the board.</p>
+</div>
+</section>

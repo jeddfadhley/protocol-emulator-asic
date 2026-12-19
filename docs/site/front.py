@@ -953,7 +953,7 @@ def summary_cards(markup):
     return re.sub(r'(?:<div class="tw">\s*)?<table>.*?</table>(?:\s*</div>)?', one, markup, flags=re.S)
 
 
-HOW_FIGURES = ["engine-model", "tick-stepper", "two-copies", "proof-break", "tool-hunt", "pin-dip", "maple-sum", "dial"]
+HOW_FIGURES = ["engine-model", "tick-stepper", "two-copies", "proof-break", "tool-hunt", "pin-dip", "maple-sum", "dial", "split"]
 
 
 def how_figures(markup):
@@ -1033,7 +1033,7 @@ def writeup_page(text, render, extra=None):
     # The dial figure runs the five lines, so the site drops the plain listing that the markdown keeps under its marker.
     text, n = re.subn(r"(<!-- dial -->)\s*```.*?```", r"\1", text, flags=re.S)
     assert n <= 1, "docs/writeup.md: one dial"
-    text = re.sub(r"<!--(?!\s*(?:playground|maple|draws|area|engine-model|tick-stepper|two-copies|proof-break|tool-hunt|pin-dip|maple-sum|dial|round5-grid)\s*-->).*?-->", "", text, flags=re.S)
+    text = re.sub(r"<!--(?!\s*(?:playground|maple|draws|area|engine-model|tick-stepper|two-copies|proof-break|tool-hunt|pin-dip|maple-sum|dial|split|round5-grid)\s*-->).*?-->", "", text, flags=re.S)
     inline = lambda md: re.sub(r"^<p>|</p>$", "", render(md.strip()))
     m = re.match(r"\s*# (.+)\n", text)
     subtitle = inline(m[1]) if m else ""
