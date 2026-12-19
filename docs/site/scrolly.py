@@ -59,7 +59,7 @@ def wave(levels, x, hi, lo, first, last, colour, extra="", width=3):
         if v != level:
             d += f"H{num(x(n))}V{hi if v else lo}"
             level = v
-    return f'<path d="{d}H{num(last)}" fill="none" stroke="{colour}" stroke-width="{width}"{extra}/>'
+    return f'<path d="{d}H{num(last)}" fill="none" stroke="{colour}" stroke-width="{width}" shape-rendering="geometricPrecision"{extra}/>'
 
 
 def note(x, y, s, pw, size=12):
@@ -125,7 +125,7 @@ def scene_claim(d, narrow):
     for (top, _), slow, right in zip(rows, base, (a, b)):
         for t0, t1 in wrong_spans(slow["level"], right["level"], T1):
             at = passes(t1)
-            s.append(rect(x(t0), top - 1.5, x(t1) - x(t0), 43, RED, extra=' fill-opacity=".34"' + K(o=[(at, 0), (at + 0.03, 1)] + leave)))
+            s.append(rect(x(t0), top - 1.5, x(t1) - x(t0), 43, RED, extra=' fill-opacity=".34" shape-rendering="geometricPrecision"' + K(o=[(at, 0), (at + 0.03, 1)] + leave)))
     # Chronium: a hollow square where copy B has no edge and copy A has one, on the same line
     kept = set(b["edges"])
     for tick in a["edges"]:

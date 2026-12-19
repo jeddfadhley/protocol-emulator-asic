@@ -144,7 +144,7 @@ function wave(o) {
     const per = P[r.prog].ticks_per_bit, want = t => t < 1 ? 1 : t < 1 + per ? 0 : t < 1 + per * 9 ? r.byte >> (Math.floor((t - 1) / per) - 1) & 1 : 1;
     for (let t = 1; t < T1; t++) if (level(r.edges, t) !== want(t)) {
       let e = t + 1; while (e < T1 && level(r.edges, e) !== want(e)) e++;
-      s.push(rect(x(t), r.hi - 1.5, x(e) - x(t), r.lo - r.hi + 3, C.red, null, ` fill-opacity=".34"${o.anim ? ` clip-path="url(#${cid})"` : ""}`)); t = e;
+      s.push(rect(x(t), r.hi - 1.5, x(e) - x(t), r.lo - r.hi + 3, C.red, null, ` fill-opacity=".34" shape-rendering="geometricPrecision"${o.anim ? ` clip-path="url(#${cid})"` : ""}`)); t = e;
     }
   }
   // dashed grid, one stretch per trace so it never runs through a label
@@ -156,7 +156,7 @@ function wave(o) {
     }
     let d = `M${x(T0)} ${r.hi}`, lv = 1;
     for (const e of r.edges) { lv ^= 1; d += `H${x(e)}V${lv ? r.hi : r.lo}`; }
-    s.push(`<path d="${d}H${RR}" fill="none" stroke="${r.col}" stroke-width="3"${o.anim ? ` clip-path="url(#${cid})"` : ""}/>`);
+    s.push(`<path d="${d}H${RR}" fill="none" stroke="${r.col}" stroke-width="3" shape-rendering="geometricPrecision"${o.anim ? ` clip-path="url(#${cid})"` : ""}/>`);
     if (r.left) s.push(text(lab, r.hi + 26, r.left, "play-px", C.dim, "end"));
     if (r.tag) s.push(text(x(T0), r.tagY, n && r.tagN ? r.tagN : r.tag, "play-px", r.col, null, n ? 12 : 13));
     if (r.hollow) { const has = new Set(r.edges); for (const g of o.grid) if (!has.has(g)) s.push(rect(x(g) - 5, (level(r.edges, g) ? r.hi : r.lo) - 5, 10, 10, C.bg, r.col)); }

@@ -70,3 +70,5 @@
   .sc-js .scrolly > .sc-static {display:block!important}
   .sc-js .scrolly > .sc-pin,.sc-js .scrolly > .sc-track {display:none!important}
 }
+/* Natural size: stretched by half a percent, the wires went soft (owner note, 19 Dec). */
+@media (min-width:700px) {.sc-stage svg[viewBox^="0 0 760"] {max-width:760px;margin-inline:auto}}
