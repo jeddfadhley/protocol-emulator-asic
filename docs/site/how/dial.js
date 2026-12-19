@@ -35,7 +35,7 @@ function draw() {
   $("pf-dnext").textContent = !done ? "Next line" : i < N - 1 ? "Next bit" : "Start again";
 }
 $("pf-dnext").addEventListener("click", () => { if (k < 5) k++; else { i = (i + 1) % N; k = 0; } draw(); });
-$("pf-dall").addEventListener("click", () => { k = 5; draw(); });
+$("pf-dall").addEventListener("click", () => { if (k === 5) i = (i + 1) % N; k = 5; draw(); });
 $("pf-dbits").addEventListener("click", e => { const x = e.target.closest("button"); if (x) { i = +x.dataset.n; k = 0; draw(); $("pf-dbits").children[i].focus(); } });
 draw();
 })();
