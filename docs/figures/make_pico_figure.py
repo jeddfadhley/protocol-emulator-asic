@@ -1,60 +1,37 @@
-"""wu-pico.svg and its phone twin: where each part of a message is handled, on a Raspberry Pi Pico and on Chronium.
+"""wu-pico.svg and its phone twin: who does each job in a message, on a Raspberry Pi Pico and on Chronium.
 
 Run from anywhere: python3 docs/figures/make_pico_figure.py
 The facts are the comparison in docs/programming.md (Appendix: Chronium compared with RP2040 PIO and TI PRU).
+One row per job, one colour for "the pin program does it" (owner, 19 Dec: the two filled cards were hard on the eyes).
 """
 from make_v5_figures import Svg
 
-PINK, AMBER, LILAC, YELLOW, GREEN, DARK, TEXT = "#FF7AC8", "#FFAA55", "#C9A0FF", "#FFE45C", "#7FD99A", "#100D12", "#E9E7EC"
+AMBER, DARK, TEXT, DIM, RULE = "#FFAA55", "#100D12", "#E9E7EC", "#B9B2CA", "#5B5470"
+JOBS = [(("Send the bits",), True), (("Work out", "the checksum"), False), (("Give up on a", "missing reply"), False)]
 
 
 def figure(phone=False):
-    wd, cw, ch = (360, 328, 330) if phone else (800, 374, 330)
-    gap = 18 if phone else 20
-    height = 16 + (2 * ch + gap if phone else ch) + 16
-    s = Svg(height, "Who handles the hard parts of a message",
-            "Two cards. On a Raspberry Pi Pico the pin program sends the bits, and the processor often handles a checksum or a device "
-            "that does not reply. On Chronium the pin program can handle all three, and its timing can be proved.", W=wd)
+    wd, x0, cols, cw, rh, gap, size = (360, 8, (128, 248), 104, 58, 10, 15) if phone else (800, 24, (304, 548), 228, 54, 12, 18)
+    top = 50
+    s = Svg(top + 3 * (rh + gap) + 6, "Who does each job in a message",
+            "Three jobs. Sending the bits: the pin program does it on both chips. Working out the checksum and giving up on a missing "
+            "reply: often the processor on a Raspberry Pi Pico, the pin program on Chronium.", W=wd)
 
-    def r(x, y, w, h, fill, stroke="none", op=1):
-        s.o.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}" fill-opacity="{op}" stroke="{stroke}" stroke-width="2"/>')
+    def lines(x, mid, words, fill, bold=False, px=size):
+        step = px * 1.25
+        for i, w in enumerate(words):
+            y = mid + (i - (len(words) - 1) / 2) * step + px * 0.35
+            s.o.append(f'<text x="{x}" y="{y:.1f}" font-size="{px}" style="fill:{fill}"{" font-weight=\'700\'" if bold else ""}>{w}</text>')
 
-    def words(x, y, text, size, fill, bold=False):
-        s.o.append(f'<text x="{x}" y="{y}" font-size="{size}" style="fill:{fill}"{" font-weight=\'700\'" if bold else ""}>{text}</text>')
-
-    def pixel(x, y, text, size, fill):
-        s.o.append(f'<text x="{x}" y="{y}" font-family="\'Chronium Pixel\',monospace" font-size="{size}" style="fill:{fill}" letter-spacing="1">{text}</text>')
-
-    def card(x, y, name, colour):
-        r(x, y, cw, ch, DARK, colour)
-        r(x, y, cw, 40, colour, colour)
-        pixel(x + 14, y + 27, name, 18, DARK)
-
-    def zone(x, y, h, name, colour):
-        r(x, y, cw - 32, h, colour, colour, 0.14)
-        words(x + 12, y + 22, name, 14, TEXT)
-
-    def job(x, y, name, colour):
-        r(x, y, cw - 56, 32, colour)
-        words(x + 12, y + 21, name, 15, DARK, True)
-
-    x, y = 16, 16
-    card(x, y, "RASPBERRY PI PICO", PINK)
-    zone(x + 16, y + 56, 78, "pin program", LILAC)
-    job(x + 28, y + 90, "send the bits", LILAC)
-    zone(x + 16, y + 158, 120, "processor often steps in", PINK)
-    job(x + 28, y + 192, "checksum", YELLOW)
-    job(x + 28, y + 234, "no reply", AMBER)
-    if phone:
-        y += ch + gap
-    else:
-        x += cw + gap
-    card(x, y, "CHRONIUM", AMBER)
-    zone(x + 16, y + 56, 222, "pin program", LILAC)
-    job(x + 28, y + 90, "send the bits", LILAC)
-    job(x + 28, y + 141, "checksum", YELLOW)
-    job(x + 28, y + 192, "no reply", AMBER)
-    pixel(x + 16, y + 309, "TIMING YOU CAN PROVE", 17, AMBER)
+    for x, name in zip(cols, ("PICO", "CHRONIUM")):
+        s.o.append(f'<text x="{x}" y="32" font-family="\'Chronium Pixel\',monospace" font-size="{16 if phone else 19}" style="fill:{TEXT}" letter-spacing="1">{name}</text>')
+    for n, (job, pico) in enumerate(JOBS):
+        y = top + n * (rh + gap)
+        lines(x0, y + rh / 2, job if phone else (" ".join(job),), TEXT)
+        for x, own in zip(cols, (pico, True)):
+            s.o.append(f'<rect x="{x}" y="{y}" width="{cw}" height="{rh}" ' + (f'fill="{AMBER}"/>' if own else f'fill="none" stroke="{RULE}" stroke-width="2"/>'))
+            words = ("Pin", "program") if own else ("Often the", "processor")
+            lines(x + (10 if phone else 18), y + rh / 2, words if phone else (" ".join(words),), DARK if own else DIM, own)
     s.save("wu-pico-phone.svg" if phone else "wu-pico.svg")
 
 

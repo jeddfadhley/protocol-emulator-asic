@@ -24,9 +24,9 @@ The Raspberry Pi Pico’s programmable I/O (PIO) runs small programs to drive pi
 
 What if a device never replies? PIO can wait indefinitely. The Pico’s main processor often handles missing replies and calculates checksums, values used to check messages. I wanted the pin program to handle both. Could I prove its timing too? <!-- src: docs/programming.md appendix, "PIO waits forever" -->
 
-![On the Pico the processor often helps the pin program. On Chronium the pin program can handle missing replies and checksums itself.](figures/wu-pico.svg)
+![On both chips the pin program sends the bits. On the Pico the processor often handles checksums and missing replies. On Chronium the pin program can do both.](figures/wu-pico.svg)
 
-*Both send the same message. Each Chronium processor can calculate the checksum and stop waiting after a set time.*
+*Who does each job. Both can send the same message.*
 
 You can buy a Pico today. I’m comparing only pin programs and how you check their timing.
 
@@ -90,8 +90,6 @@ The sender on the Why page kept two checklists, one for a 0 and one for a 1. Thi
 
 - Write the next bit to the pin. That takes one tick.
 - Count it and wait before repeating. That takes seven ticks.
-
-<!-- one-list -->
 
 Find those two lines after `bitloop` in the shipped [UART transmitter](../sw/programs/uart_tx.pasm). A start bit comes before the data and a stop bit after it. Each lasts eight ticks. <!-- src: sw/programs/uart_tx.pasm -->
 
