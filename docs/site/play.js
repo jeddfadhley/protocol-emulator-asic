@@ -356,12 +356,12 @@ function renderPad() {
   $("say7").textContent = S.pad ? `A 1 takes ${PAD.t1} ticks again. You have to find it and recount.` : `Both lists take ${F.balTpb} ticks.`;
 }
 function renderTest() {
-  const t = S.test, wrong = t.filter(b => isBad("branching", b)).length, f = v => v === 32 ? "&nbsp;" : printable(v) ? chr(v) : hex(v).slice(2);
+  const t = S.test, wrong = t.filter(b => isBad("branching", b)).length, f = v => v === 32 ? "&nbsp;" : printable(v) ? chr(v) : "×";
   if (wrong) S.failed = true;
   $("tiles5").innerHTML = t.map(b => `<span class="${isBad("branching", b) ? "play-no" : ""}"><b>${f(b)}</b><em>${f(R.branching[b].got)}</em></span>`).join("");
   $("verdict").innerHTML = `<span class="play-lab">Test result</span>` + (!t.length ? `<span class="play-big">No bytes</span><p class="play-say">Type a message to send.</p>`
-    : wrong ? `<span class="play-big play-bad">Failed</span><p class="play-say">${wrong} of ${t.length} bytes arrive wrong. This message happens to hold one the sender breaks.</p>`
-      : `<span class="play-big play-good">Passed</span><p class="play-say">Every byte arrived right. The sender still gets ${F.bad} bytes wrong.${S.failed ? "" : " Now send Hello."}</p>`);
+    : wrong ? `<span class="play-big play-bad">Failed</span><p class="play-say">${wrong} of ${t.length} bytes arrive wrong. This message happens to hold one the sender breaks.${t.some(b => b !== 32 && !printable(R.branching[b].got)) ? " An × means the byte has no letter." : ""}</p>`
+      : `<span class="play-big play-good">Passed</span><p class="play-say">Every byte arrived right. The sender still gets ${F.bad} bytes wrong.${S.failed ? "" : " Now send Gate 17."}</p>`);
   $("hello").classList.toggle("play-nudge", !S.failed && !!t.length && !wrong);
 }
 
@@ -480,8 +480,7 @@ $("pad").addEventListener("click", () => { S.pad = !S.pad; renderPad(); });
 $("tst").addEventListener("input", e => { S.test = [...e.target.value].map(c => c.codePointAt(0)).filter(c => c < 256); renderTest(); });
 for (const el of $$(".play-chip[data-t]")) el.addEventListener("click", () => {
   const t = el.dataset.t;
-  if (t === "hex") { S.test = [0x00, 0xFF, 0x55, 0xAA]; $("tst").value = ""; }
-  else { S.test = [...t].map(c => c.charCodeAt(0)); $("tst").value = t; }
+  S.test = [...t].map(c => c.charCodeAt(0)); $("tst").value = t;
   renderTest();
 });
 calm.addEventListener && calm.addEventListener("change", () => { stopRun(); renderEdges(); if (S.anim) landHook(false); });
