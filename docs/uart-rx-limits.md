@@ -55,12 +55,14 @@ board's stray bytes are not proven to be glitches.
 
 ## A firmware fix, not shipped
 
-[`uart_rx_stream`](../sw/programs/added/uart_rx_stream.md), 15 words, re-arms
+[`uart_rx_stream`](../sw/programs/added/uart_rx_stream.md), 16 words, re-arms
 the start-bit wait at tick 77 and pushes the byte during the next frame's start
-delay. On the model it takes back-to-back frames up to 3.9% fast. On the RTL
+delay. On the model it takes back-to-back frames up to about 3.8% fast. On the RTL
 ([`test/test_uart_stream_rtl.py`](../test/test_uart_stream_rtl.py)) it passed
 back to back at 3.0% fast and 4.0% slow, two stop bits at 2.5% fast, and lone
 bytes, with every clock equal to the model; the shipped `uart_rx` failed at
-3.0% fast there, as the model predicts. It has no formal proof yet; the shipped `uart_rx` proof covers single frames
-only. It is an added program, not one of the 72.
+3.0% fast there, as the model predicts. A
+[bounded formal proof](../test/uart-rx-stream-formal/RESULTS.md) covers two
+back-to-back frames, from 3.0% fast to 4.0% slow; longer streams are tested,
+not proved. It is an added program, not one of the 72.
 

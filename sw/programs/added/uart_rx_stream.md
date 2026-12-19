@@ -30,7 +30,7 @@ of 0.4 bits or more removes the problem.
 - If no edge comes, the wait traps (TIMEOUT 15, so at tick 92) to `flush`,
   which pushes the byte. A lone byte reaches the FIFO about 1.5 bits after
   its stop bit.
-- 15 words instead of 11. Needs `.trap` and TIMEOUT = 15.
+- 16 words instead of 11. Needs `.trap` and TIMEOUT = 15.
 - Framing errors behave the same as in `uart_rx` (flag 0, no byte).
 
 Cost: an edge that becomes visible on the one tick `flush` runs (tick 93) is
@@ -52,6 +52,11 @@ no rate outside that range passes.
 | 3 | uart_rx_stream | -5.3 .. +4.3 % | -5.2 .. **+3.9 %** |
 | 53 (432 clocks a bit, 115741 baud at 50 MHz) | uart_rx | -5.3 .. +4.4 % | -5.2 .. **+1.4 %** |
 | 53 | uart_rx_stream | -5.3 .. +4.3 % | -5.2 .. **+3.9 %** |
+
+The sweep tries only a few random start phases a rate. At exactly +3.9 %, an
+RTL simulation lost a byte at one rare start phase
+([results](../../../test/uart-rx-stream-formal/RESULTS.md)), so take about
++3.8 % as the back-to-back limit.
 
 Idle-gap sweep, uart_rx_stream at CLKDIV 3 (4 phases a rate):
 
@@ -83,7 +88,9 @@ cd sw && python3 programs/added/uart_rx_stream_sweep.py PROG CLKDIV single|strea
   CLKDIV 53.
 - A rate passes only if every run gets exactly the bytes sent and leaves flag 0 clear.
 
-Not done: RTL or cosim, a formal proof of the variant, or a hardware run.
+Not done in this sweep: RTL or cosim (see the RTL check below), a formal proof
+(since done for two frames:
+[results](../../../test/uart-rx-stream-formal/RESULTS.md)), or a hardware run.
 
 ## RTL check, 15 Dec
 
@@ -129,7 +136,8 @@ The bench note: with the RX DMA writing the packet RAM, the RAM data port
 -1. It is still compared only on host reads, and on those it never
 matches the model.
 
-Not done: a formal proof. `formal/prog/uart_rx_spec.v` (one frame, every
+Not done on 15 Dec: a formal proof (18 Dec: done for two back-to-back frames,
+[results](../../../test/uart-rx-stream-formal/RESULTS.md)). `formal/prog/uart_rx_spec.v` (one frame, every
 edge within +-12 clocks) would carry over with small changes:
 `formal/prog/gen.py` already takes a `.pasm` path and `timeout=15`, and the
 byte's deadline must move from clock 330 to after the trap at tick 92 (about
