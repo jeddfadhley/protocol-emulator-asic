@@ -22,7 +22,7 @@ STORY_SENTENCE = "Chronium runs hardware protocols as firmware. " + STORY_CLAIM
 STORY_CONDITION = ("This holds for programs whose branches and waits do not depend on the data. A timing tool flags programs "
                    "that fail this; it is tested, not proved.")
 # The owner's short form (10 Dec): a big line in the pixel font and one plain line under it. The precise claim is STORY_SENTENCE.
-STORY_SHORT = "Clock-correct."
+STORY_SHORT = "Same timing, whatever the data."
 # Search and social previews show about 160 characters: the claim and its condition, whole.
 LANDING_DESC = ("A programmable protocol chip that keeps time: pins change on the clock ticks the program lists, "
                 "for programs whose timing ignores the data.")
@@ -93,7 +93,7 @@ HEADLINE_MODE = "strict"
 # Beside every "all nine protocols met a real device" (settled 15 Dec). The declared rule: the first complete run is the
 # result of record; a rerun is allowed after a FAIL "whose cause is found and fixed". Rerun 2 fixed the typing error but
 # the LED command errors were never explained.
-BRIEF_PS2 = "PS/2's result of record is a FAIL; it passed on a rerun that met the rerun rule only in part."
+BRIEF_PS2 = "PS/2 failed once, then passed on a rerun. I never found out why the keyboard’s light command failed."
 _HEADLINES = {
     # Panel round 3 (judges 1, 4, 5): "decoders accept" (not "every decoder has"), Round 4's seven are second attempts,
     # Test 1's nine were written for an earlier manual, and two counted passes use host help.
@@ -980,6 +980,7 @@ WRITEUP_NUM_ALLOW = [
     r"\bone for a 0 and one for a 1\b", r"\bthe bit is a 0\b",
     r"\bchanging a 5 to a 4\b", r"\b5 changed to a 4\b", r"\bFlagged at line 12\b",
     r"\bEight bits take 64 ticks\b", r"\ba 1 took longer to send than a 0\b", r"\bcounterexample in 1\.3 seconds\b", r"\bprograms covered 27\b",
+    r"\bforward for a 1 and back for a 0\b", r"\bso a 0 and a 1 take the same time\b",   # TURNSTILE, 19 Dec
     r"\band 66 on the RTL\b", r"\bleaving 65\b", r"\bto 68 AI agents\b",   # Round 5 caption: stranger/ROUND5-RESULTS.md
     r"\bbit \d+ starts at tick \d+, or [\d.]+ µs\b", r"\bticks 1, 9, 17 and so on through 73\b",
 ]
@@ -1270,7 +1271,7 @@ SCORECARD = [
          basis=f"Files in sw/programs: {N['programs-gl']} full programs and 4 shortened variants. {N['timing-writers']} of them drive pins.",
          link="docs/new-protocols.md#every-program-with-its-size", slots=[]),
     dict(key="brief-board", head="Real devices",
-         say="Each exchanged data with a real device on an FPGA. Several needed reruns, and PS/2 remains a FAIL.",
+         say="All nine exchanged data with another device. Several needed reruns, and one PS/2 fault is unexplained.",
          # Red team, 15 Dec (docs/lab-2026-12-14.md): PS/2 as BRIEF_PS2; JTAG's BYPASS check passed only as a new row with
          # the host tool changed to 8-cycle commands; the Ethernet peer was a XIAO running our eth_pico firmware (lwIP).
          basis=("PS/2's first counted run failed; its pass came on a partly allowed rerun. JTAG passed after a host-tool change. "

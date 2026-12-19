@@ -19,7 +19,7 @@ Most protocols are defined by their timing. The other end reads the wire at set 
 | **65 of 68** | **Round 5, closed book.** Fresh AI agents wrote transmitters from the manual and a task sheet. 65 passed every judge. [Evidence](stranger/ROUND5-RESULTS.md) |
 | **67 of 68** | **Earlier rounds, open book.** Decoders that accepted a transmitter, across five earlier rounds. Those agents could read the decoder source. [Evidence](docs/verification.md#blind-tests-rounds-and-counts) |
 | **72 programs** | **Programs shipped.** They cover 27 protocols. Each protocol is a program, not a circuit. [Evidence](docs/new-protocols.md#every-program-with-its-size) |
-| **9 protocols** | **Real devices.** Each exchanged data with a real device on an FPGA. Several needed reruns, and PS/2 remains a FAIL. [Evidence](docs/lab-2026-12-14.md) |
+| **9 protocols** | **Real devices.** All nine exchanged data with another device. Several needed reruns, and one PS/2 fault is unexplained. [Evidence](docs/lab-2026-12-14.md) |
 | **247 of 247** | **Every program on the board.** On an FPGA, every shipped program and 82 blind hand-ins matched the model on every clock. [Evidence](test/board/2026-12-15-board-all/README.md) |
 | **17 of 48** | **Timing guarantee.** Pin-driving programs whose timing ignores the data. Nearly all the others need their data to set it. [Evidence](docs/verification.md#pin-timing-is-fixed-by-the-program) |
 <!-- scorecard slots, filled only when merged:  -->

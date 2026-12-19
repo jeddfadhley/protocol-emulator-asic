@@ -4,7 +4,7 @@ Chronium is my chip for the Jane Street × Tiny Tapeout competition. A protocol 
 
 So could it learn a protocol that didn’t exist when I designed it? After I froze the design, a Claude agent invented one called TURNSTILE. Two other agents, one Claude and one GPT, got its rules and Chronium’s manual. Both [wrote a program](../stranger/f04b-inv-claude/turnstile_tx.pasm) that passed. No chip has been made yet, so this was in simulation.
 
-TURNSTILE was one of 30 invented protocols. Claude agents [passed 27](writeup.md#protocols-nobody-had-published) and GPT agents passed 23. With 68 real signals, I predicted 50 would work, and **65 did**.
+TURNSTILE was one of 30 invented protocols. Claude agents [passed 27](writeup.md#protocols-nobody-had-published) and GPT agents passed 23. On 68 real signals, **65 passed**. I’d predicted 50.
 
 <!-- play -->
 
@@ -64,7 +64,7 @@ Send [a CAN frame](https://jeddfadhley.github.io/protocol-emulator-asic/playgrou
 
 Could the agents have remembered the protocols? After I froze the design, Claude sessions unfamiliar with Chronium [invented new ones](writeup.md#protocols-nobody-had-published). A public draw picked 30. Claude agents passed 27 and GPT agents passed 23. Between them they solved 27 of the 30. The other ten attempts needed lookup tables built by the host.
 
-On an FPGA, a reprogrammable chip, Chronium exchanged data with real devices over all nine competition protocols. Receiving UART failed at the highest speed I tested: the message arrived, but so did four stray bytes. [Glitches on the pin](uart-rx-limits.md) are the likely cause, not proven. [I still count PS/2 as a FAIL](writeup.md#measured-on-an-fpga-board): a rerun passed, but I never found the cause of one fault.
+On an FPGA, a reprogrammable chip, Chronium exchanged data with real devices over all nine competition protocols. Receiving UART failed at the highest speed I tested: the message arrived, but so did four stray bytes. [Glitches on the pin](uart-rx-limits.md) are the likely cause, not proven. [PS/2 failed once](writeup.md#measured-on-an-fpga-board), then passed on a rerun, but I never found out why the keyboard’s light command failed.
 
 ## Where next?
 

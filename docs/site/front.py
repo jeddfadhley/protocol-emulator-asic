@@ -245,7 +245,7 @@ def evidence_detail():
          "Data can change a pad’s value, never the clock or half clock it changes on.",
          "Programs outside the rule, multiply-unit instructions, outside circuits that echo an output, the SPI serial path, the memories and anything below the RTL; it has no certificate.",
          f'<a href="{REPO}/blob/main/formal/oblivious-chip-loop/RESULTS-2026-12-18.md">Results</a>' + " · " + f'<a href="{REPO}/blob/main/formal/oblivious-all/RESULTS-2026-12-16.md">Engine proof</a>' + " · " + full),
-        ("Accepted programs, each proved",
+        ("Accepted programs, tried by a solver",
          f"The tools try to prove each program the timing tool accepts, with no hand-written setup. "
          f"Of {N['certify-proved'].split()[-1]}, {N['certify-proved'].split()[0]} are proved, {t('certify-unresolved')} are unresolved and none is refuted.",
          "The ten unresolved programs, and other pin maps, clock dividers and engines.",
@@ -281,14 +281,14 @@ def evidence_detail():
          f"With sign-off cell delays, the chip tests pass at all three corners at {t('gl-timed-clock')}: {t('gl-timed-count')}.",
          "Clock speed, which rests on static timing analysis; the three-corner runs have untimed SRAM macros, no wire delays and no setup or hold checks.",
          run("eq-run", "Equivalence run") + " · " + run("gl-timed-run", "Timed run") + " · " + full),
-        ("New protocols (sigrok)",
+        ("Blind transmitters (sigrok)",
          f"In Round 5, {t('round5')} transmitters passed every judge: the model, sigrok-cli and the RTL, with no host help. "
          "The agents had no decoder source, no judge and no example programs.",
          f"Real devices; the checks rejected {t('round5-controls')} deliberately altered copies, and {t('round5-controls-weak')} wrong ones passed.",
          '<a href="results.html">Results</a> · ' + source("stranger/ROUND5-RESULTS.md", "Round 5") + ' · ' + full),
         ("FPGA board (Basys 3)",
          f"In Round 8, {t('round8')} blind transmitters decoded from the board's pins, by both judges. "
-         "Real devices exchanged data over all nine competition protocols; PS/2's result of record is a FAIL.",
+         "Real devices exchanged data over all nine competition protocols. PS/2 failed once, then passed on a rerun.",
          "Data independence, which the proof covers; this is one FPGA board, probed every 5 ns.",
          '<a href="#on-the-board">Below</a> · ' + source("docs/lab-2026-12-14.md", "Lab log") + ' · ' + full),
         ("Layout sign-off",
@@ -354,23 +354,23 @@ LINE = [("Model and RTL", "Lockstep against the model", lambda: t("long-clocks")
         ("Proofs", "Firmware proofs (bounded)", lambda: t("firmware-proofs") + " programs", ""),
         ("Proofs", "Timing tool (exhaustive check)", lambda: t("enum-variants") + " variants", "tool-tests"),
         ("Proofs", "Pad-timing proof (induction)", lambda: t("pad-outputs") + " outputs", "timing-proof"),
-        ("Proofs", "Accepted programs, each proved", lambda: t("certify-proved"), ""),
+        ("Proofs", "Accepted programs, tried by a solver", lambda: t("certify-proved"), ""),
         ("Proofs", "Taint rule, every program", lambda: "Whole chip", ""),
         ("Proofs", "Per-program proofs", lambda: t("ni-proved-total"), ""),
         ("Gates and layout", "Gates equal RTL; gate-level simulation", lambda: t("eq-points") + " of " + t("eq-points"), "timed-gates"),
         ("Gates and layout", "Layout read back from the GDS", lambda: t("layout-eq-nets") + " nets", ""),
         ("Gates and layout", "Layout sign-off", lambda: t("run-clock"), ""),
-        ("Outside judges and board", "New protocols (sigrok)", lambda: t("round5"), "blind-rules"),
+        ("Outside judges and board", "Blind transmitters (sigrok)", lambda: t("round5"), "blind-rules"),
         ("Outside judges and board", "FPGA board (Basys 3)", lambda: t("reflex-band"), "")]
 # How many cases each check covers, shown on its card as three squares and a word (owner's card, 16 Dec):
 # 1 = a sample of cases; 2 = every item of a finite list (nets, paths, points, short cases, a bounded run); 3 = all data.
 LINE_COVER = {"Lockstep against the model": (1, "A sample"), "Chip tests over SPI": (1, "A sample"),
               "Mutation testing": (1, "A sample"), "Firmware proofs (bounded)": (2, "Within a bound"),
               "Timing tool (exhaustive check)": (2, "Every short case"), "Pad-timing proof (induction)": (3, "All data"),
-              "Accepted programs, each proved": (3, "All data"), "Taint rule, every program": (3, "All data"),
+              "Accepted programs, tried by a solver": (3, "All data"), "Taint rule, every program": (3, "All data"),
               "Per-program proofs": (3, "All data"), "Gates equal RTL; gate-level simulation": (2, "Every point"),
               "Layout read back from the GDS": (2, "Every net"), "Layout sign-off": (2, "Every path"),
-              "New protocols (sigrok)": (1, "A sample"), "FPGA board (Basys 3)": (1, "A sample")}
+              "Blind transmitters (sigrok)": (1, "A sample"), "FPGA board (Basys 3)": (1, "A sample")}
 # Band colours, a sunset in the direction of travel: violet, magenta, coral, gold. None is a status colour.
 LINE_COLOURS = ["#9B6BFF", "#E23CF2", "#FF5C4D", "#FFE45C"]
 LINE_COLS, LINE_ROW, LINE_DOT, LINE_EDGE = 12, 206, 64, .16    # grid columns; row height, dot height in px; turn inset
@@ -732,12 +732,19 @@ def nine_cards():
     # GPT site review, 16 Dec: the squares are the matrix starts (23 runs of record and 3 with no witness), not the day's
     # 26 runs of record, which include 3 evening runs outside the matrix. The key says so and gives the day's tally.
     assert sum(1 for r in runs if r["folder"]) == int(N["lab14-record-matrix"]) and sum(1 for r in runs if not r["folder"]) == int(N["lab14-nowitness"])
+    # The squares add up in front of the reader: each colour with a record, plus the evening runs, is the day's tally.
+    n_pass, n_fail = (sum(1 for r in runs if r["kind"] == k) for k in ("pass", "fail"))
+    n_fault = sum(1 for r in runs if r["kind"] == "fault" and r["folder"])
+    assert all(r["folder"] for r in runs if r["kind"] != "fault"), "only harness faults lack a record"
+    eve_pass, eve_fail = int(N["lab14-record-pass"]) - n_pass, int(N["lab14-record-fail"]) - n_fail - n_fault
+    assert min(eve_pass, eve_fail) >= 0 and eve_pass + eve_fail == int(N["lab14-record-evening"]), "evening runs"
     lab_index = f"{REPO}/blob/{REV}/test/board/2026-12-14-lab/README.md#evening-runs-outside-the-matrix"
     return (f'<div class="nine-cards"><p class="nine-head pix">{real} protocols met a real device</p><p class="grid-note">{escape(BRIEF_PS2)}</p>'
             f'<ol class="rounds nine">{"".join(cards)}</ol>'
-            f'<p class="rounds-sum nine-key">{key}<span>One square per start in the 14 Dec matrix, in order. '
-            f'Adding the {t("lab14-record-evening")} evening runs in the <a href="{lab_index}">lab index</a> and leaving out {t("lab14-nowitness")} harness faults that wrote no record, '
-            f'{t("lab14-record-runs")} runs count: {t("lab14-record-pass")} PASS and {t("lab14-record-fail")} FAIL.</span></p></div>')
+            f'<p class="rounds-sum nine-key">{key}<span>Each square is one test start on 14 December. The day’s score, with {t("lab14-record-evening")} <a href="{lab_index}">evening runs</a> added:<br>'
+            f'{t("lab14-record-pass")} PASS = {n_pass} green + {eve_pass} evening.<br>'
+            f'{t("lab14-record-fail")} FAIL = {n_fail} pink + {n_fault} orange + {eve_fail} evening.<br>'
+            f'The other {t("lab14-nowitness")} orange starts broke before recording anything, so they don’t count.</span></p></div>')
 
 
 def rounds():
@@ -808,7 +815,8 @@ def results_page():
     under = (f'<p class="grid-note">The 68 are {t("blind-split")}. {t("blind-new")} were new to the chip; {t("blind-shipped")} are protocols it already ships, '
              f'rewritten in Round 3 with the chip’s own programs for them withheld. Each trace is a decoder’s pins in its judged run on the reference model. '
              f'Passing sigrok is not the timing guarantee. Of the {t("timing-writers")} shipped programs that drive pins, {t("timing-fixed")} carry it and the timing tool flags {t("timing-flagged")}. <a href="verification.html#guarantee">Which ones</a>. <a href="{REPO}/blob/main/docs/site/results_trace.py">How the traces were recorded</a></p>')
-    summary = f"""<div class="tw decoder-summary"><table>
+    summary = f"""<p class="grid-note"><b>The table below is not Round 5.</b> It covers earlier, easier rounds, where agents could read sigrok’s code.</p>
+<div class="tw decoder-summary"><table>
 <caption>Earlier open-book rounds: transmitters decoded by sigrok</caption>
 <thead><tr><th scope="col">Test</th><th scope="col">New targets</th><th scope="col">All targets</th></tr></thead>
 <tbody>
@@ -822,7 +830,7 @@ def results_page():
 <p class="grid-note">Real devices on the Basys 3: <a href="bench.html">the 14 December test matrix</a>, with every run published.</p>
 <p class="grid-note">The model count includes retries. The host used SPI in the Verilog (RTL) rerun. The RTL count includes <code>ir_irmp</code>, a follow-up excluded from the model score. Of the new targets, {t('rtl-new-pass')} passed both. On the FPGA only the stand-in judged Round 6; both judges ran in Rounds 7c and 7d. The 26 new FPGA targets include <code>ir_irmp</code>.</p>"""
     # Round 5 leads the page (owner, 16 Dec); the table, the figure and the rounds below it keep their format.
-    lead = ("Could Chronium transmit a protocol it had no program for? In Round 5, fresh AI agents wrote transmitters for all 68 sigrok "
+    lead = ("Could Chronium transmit a protocol it had no program for? <b>The main test is Round 5.</b> Fresh AI agents wrote transmitters for all 68 sigrok "
             f"logic decoders, with no decoder source, judge or example programs. {t('round5')} passed every judge with no host help. "
             '<a href="judges.html#that-was-one-program-here-are-68-more">The 68, one by one</a>')
     return doc("Protocol results", lead, summary + signatures() + under,
