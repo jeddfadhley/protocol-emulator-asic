@@ -1252,7 +1252,7 @@ SCORECARD = [
          link="docs/lab-2026-12-14.md", slots=[]),
     dict(key="boardall-units", head="Every program on the board",
          # Owner, 18 Dec: board-all merged (6a3dd08a); declaration test/board/declarations/2026-12-15-board-all.md.
-         say="On an FPGA, every shipped program and 83 blind hand-ins matched the model on every clock.",
+         say="On an FPGA, every shipped program and 82 blind hand-ins matched the model on every clock.",
          basis=("Basys 3 at 50 MHz, not the chip. One more unit was left out by a rule declared before the run. "
                 f"Output pins, enables and MISO compared on every clock: "
                 f"{N['boardall-diffs']} differences."),
