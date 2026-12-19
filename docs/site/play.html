@@ -94,7 +94,7 @@
 </div>
 <div class="play-take">
   <span class="play-lab">The idea to keep</span>
-  <span class="play-big">When a 1 and a 0 take different paths, they can take different times.</span>
+  <span class="play-big">If the data picks the path, it can pick the time too.</span>
   <p class="play-say">Try changing that <span data-n="hold">5</span> to a 4 in step 4.</p>
 </div>
 </div>
@@ -149,7 +149,7 @@
   <p class="play-cap">Bars show bytes misread from the faulty sender. Both senders were recorded in simulation, and the other device&rsquo;s clock is calculated.</p>
 </div>
 <p>With its clock 2% fast, the reader looks a little earlier at each bit and misreads <span data-n="room2">36</span> bytes. Your <span class="play-k">7</span> comes out as a <span class="play-k">w</span> again, with no warning.</p>
-<p><b>The delay builds up along a row.</b> A UART reader starts afresh on every byte. Here the screen gets one start signal for all 64 pixels in a row, so each bright pixel pushes the rest of its row one tick later. Draw on the orange picture, to the left of the posts, and watch the pink posts bend.</p>
+<p><b>Now send a picture to a screen.</b> A UART reader starts afresh on every byte. A screen gets one start signal for a whole row, here 64 pixels, so each bright pixel pushes the rest of its row one tick later. Draw on the orange picture, to the left of the posts, and watch the pink posts bend.</p>
 <div class="play-fig play-live">
   <div class="play-ctl">
     <button type="button" class="play-chip play-t" data-pic="hello">Hello</button><button type="button" class="play-chip play-t" data-pic="ball">Ball</button><button type="button" class="play-chip play-t" data-pic="clear">Clear</button>

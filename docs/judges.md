@@ -18,7 +18,7 @@ This UART sender puts a byte on one wire, sending its eight bits in turn. The re
 
 Send an `A` and an `A` arrives. Send a `7` and you get a `w`, with no error reported. In simulation, 37 of the 256 possible bytes arrive wrong.
 
-Why? The reader expects 8 steps per bit. **When a 1 and a 0 take different paths, they can take different times.** The delays add up until the reader sees the previous bit. [Try it on the site](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html).
+Why? The reader expects 8 steps per bit. **If the data picks the path, it can pick the time too.** The delays add up until the reader sees the previous bit. [Try it on the site](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html).
 
 Chronium’s UART program takes the same path for a 1 or a 0. One instruction copies each bit to the pin where the wire connects. The bit decides whether the pin changes. The program decides when it can.
 

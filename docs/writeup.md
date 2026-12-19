@@ -6,7 +6,7 @@ Chronium is designed for fabrication on Tiny Tapeout. To teach it a new protocol
 
 On the [Why page](judges.md), the reader misread 37 of 256 bytes because a 1 took longer to send than a 0. Here I’ll write a sender that can’t do that, check it with a tool, then explain the proof. <!-- src: docs/site/uart-all-bytes.json -->
 
-**If a program never branches or waits on its data, the data can’t change when it writes a pin.** The proof holds under [these conditions](#limits). **17 of 48** shipped programs that drive pins qualify.
+**If a program never branches or waits on its data, the data can’t change when it writes a pin.** A solver proved that, under [a few conditions](#limits). **17 of 48** shipped programs that drive pins qualify.
 
 I gave the manual and tools to 68 AI agents who’d never seen Chronium. Each wrote a transmitter for a different decoder in sigrok, a toolkit for reading recorded signals. In simulation, **65 of 68** passed the blind test.
 
@@ -237,7 +237,7 @@ The verdict is “not flagged”. For the faulty sender, the tool points to the 
 
 Why that jump? `Y` holds the bit. The tool compares two copies sending different bits, tick by tick. Here only one copy writes the pin.
 
-On the Why page I shortened one step from five ticks to four (`[4]` becomes `[3]`). Then one more line broke it again. What does the tool say?
+On the Why page you shortened a step from five ticks to four, then one more line broke it again. What does the tool say?
 
 | The sender | What the tool says | Bytes misread |
 |---|---|---|
@@ -246,7 +246,7 @@ On the Why page I shortened one step from five ticks to four (`[4]` becomes `[3]
 | With one more line added | Flagged at line 12 | 37 of 256 |
 <!-- src: the timing tool on scrolly_branchy.pasm, on it with [4] -> [3] on the 1 path, and on that plus `mov x, x`; docs/site/uart-all-bytes.json, docs/site/how/uart-extra.json -->
 
-In the middle row the paths balance. The jump still depends on the bit, so this sender falls outside the proof.
+So you can balance two paths by hand, and the tool will check your counting. The jump still depends on the bit, so the proof doesn’t cover it.
 
 **The timing tool is tested, not proved.** The hardware proof requires both branches and waits to be independent of the data.
 
@@ -276,7 +276,7 @@ Could the copies ever fall out of step? I used a solver, a maths tool that check
 One matching clock didn’t give the solver enough to go on. It checked the first four clocks and proved that [four clocks in step](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md) guarantee the next one matches. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, criterion 2 (k = 4) and the k = 1 FAIL row; k = 2 also passed -->
 Slide forward one clock. You have four matches again, so the argument repeats indefinitely.
 
-How can one proof cover every qualifying program? At each clock the solver can choose any instruction that obeys the rule. It found no timing mismatch, even when engines competed for packet memory. So the result holds for every program that obeys the rule. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+How can one proof cover every qualifying program? The solver doesn’t run a program from a file. At each clock it can pick any instruction that obeys the rule. It found no timing mismatch, even when engines competed for packet memory. So the result covers every such program. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
 What about the memories themselves? The proof excludes them and the multiply unit.
 
@@ -294,7 +294,7 @@ The solver also [proved timing separately](ni-all2-results.md) for each qualifyi
 <ul class="rounds" role="table" aria-label="Timing questions: PIO-style timing compared with Chronium">
 <li role="row"><span class="lab" role="rowheader">What can a tool check?</span> <b class="big" role="cell">Pin write times</b> <p role="cell">With PIO, <a href="programming.md#appendix-chronium-compared-with-rp2040-pio-and-ti-pru">add up delays</a> along one path. Chronium’s assembler <a href="timing-table.md">lists each write tick</a> and flags what could shift it.</p></li>
 <li role="row"><span class="lab" role="rowheader">What is proved on the RTL?</span> <b class="big" role="cell">Same write ticks</b> <p role="cell">For qualifying programs, a solver <a href="ni-all2-results.md">proves that changing only the data never moves a pin write</a>, however long they run.</p></li>
-<li role="row"><span class="lab" role="rowheader">What holds for all programs?</span> <b class="big" role="cell">One proof</b> <p role="cell">Each PIO path needs its own count. <a href="../formal/oblivious-chip-loop/RESULTS-2026-12-18.md">One proof</a> covers every Chronium program whose branches and waits ignore the data.</p></li>
+<li role="row"><span class="lab" role="rowheader">What holds for all programs?</span> <b class="big" role="cell">One proof</b> <p role="cell"><a href="../formal/oblivious-chip-loop/RESULTS-2026-12-18.md">One proof</a> covers every Chronium program whose branches and waits ignore the data.</p></li>
 </ul>
 
 <a id="named-protocols"></a>
