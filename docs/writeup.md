@@ -20,7 +20,7 @@ Will the bits arrive on time? If a sender on a UART serial link branches on each
 
 **A solver proved that changing the data cannot move a pin write to another clock tick.** This holds with the same host commands and outside signals when the program’s branches and waits ignore the data.
 
-[One proof](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md) covers all such programs, and the assembler’s timing tool checks whether yours is one. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, docs/timing-soundness.md -->
+[One proof](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md) covers all such programs, and the assembler’s timing tool checks whether yours qualifies. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, docs/timing-soundness.md -->
 Of the shipped programs that drive pins, [17 of 48](ni-all2-results.md) qualify. <!-- src: docs/timing-table.md, docs/ni-all2-results.md, docs/site/sitenums.py -->
 The tool [flags the rest](timing-table.md) because data or the bus can shift their timing, but they can still work. <!-- src: docs/timing-table.md -->
 
@@ -133,7 +133,7 @@ With the same host commands and outside signals, can the messages change *when* 
 
 At each clock both copies get the same instruction. The solver can choose any instruction that passes the proof’s rule, so it covers programs nobody’s written.
 
-For them, the answer is no. The solver proves both copies can write the same pins on each half clock, even when engines compete for packet memory. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+Can a message move a write? No. The solver proves both copies can write the same pins on each half clock, even when engines compete for packet memory. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 Data only decides whether a pin changes.
 
 Does the toolchain’s instruction-by-instruction check match the proof’s rule? A [separate test compares them](../formal/rule-binding/RESULTS-2026-12-18.md). **For all 65,536 instruction words, its verdict matches the proved rule.** <!-- src: formal/rule-binding/RESULTS-2026-12-18.md -->
