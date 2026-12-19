@@ -512,20 +512,20 @@ root.playTest = { S, F, setByte, problems, MBAD,
       s += `<text class="play-px" x="${phone ? 2 : 8}" y="${y0 - 12}" fill="#E9E7EC" font-size="12">${phone ? name : "WIRE " + name}</text>`;
     });
     gaps.forEach((g, i) => { const a = now[i] + 40, w = SIZE[g] * K; s += `<rect x="${x(a)}" y="76" width="${w.toFixed(2)}" height="18" fill="${COL[g]}"/>` + (w > 20 ? `<text x="${(L + a * K + w / 2).toFixed(2)}" y="89.5" text-anchor="middle" font-size="13" font-weight="700" fill="#1C1920">${BITS[g]}</text>` : ""); });
-    return `<svg class="${phone ? "play-n" : "play-w"}" viewBox="0 0 ${W} 160" width="${W}" height="160" role="img" aria-label="Two wires taking turns to pulse. The four gaps carry ${gaps.map(g => BITS[g]).join(" ")}.${wrong ? " Later pulses are in the wrong place." : ""}">${s}</svg>`;
+    return `<svg class="${phone ? "play-n" : "play-w"}" viewBox="0 0 ${W} 160" width="${W}" height="160" role="img" aria-label="Two wires taking turns to pulse. The four waits mean ${gaps.map(g => BITS[g]).join(" ")}.${wrong ? " Later pulses are in the wrong place." : ""}">${s}</svg>`;
   }
   function draw() {
     const got = gaps.reduce((a, g) => a * 4 + g, 0), sent = sym(byte);
     $("play-see-w").innerHTML = wave(760) + wave(330, true);
-    $("play-see-g").innerHTML = gaps.map((g, i) => `<button type="button" data-g="${i}" style="background:${COL[g]}" aria-label="Gap ${i + 1} carries ${BITS[g]}. Stretch it.">` +
-      `<b>${BITS[g]}</b><span>Gap ${i + 1}</span><i style="width:${(SIZE[g] / 285 * 100).toFixed(0)}%"></i></button>`).join("");
+    $("play-see-g").innerHTML = gaps.map((g, i) => `<button type="button" data-g="${i}" style="background:${COL[g]}" aria-label="Wait ${i + 1} means ${BITS[g]}. Stretch it.">` +
+      `<b>${BITS[g]}</b><span>Wait ${i + 1}</span><i style="width:${(SIZE[g] / 285 * 100).toFixed(0)}%"></i></button>`).join("");
+    $("play-see-s").innerHTML = "is" + sent.map(g => `<b style="background:${COL[g]}">${BITS[g]}</b>`).join("");
     $("play-see-big").textContent = got === byte ? "Reader gets " + show(byte) : show(byte) + " turned into " + show(got);
     $("play-see-big").className = "play-big" + (got === byte ? " play-good" : " play-bad");
-    $("play-see-say").innerHTML = got === byte ? `<span class="play-k">${esc(show(byte))}</span> is ${sent.map(g => BITS[g]).join(" ")}, two bits a gap.` : "The check number no longer matches, so the reader throws the message away.";
+    $("play-see-say").innerHTML = got === byte ? "The reader measures each wait and writes down two bits." : "The reader measured a longer wait and wrote down the wrong bits.";
   }
   const set = b => { byte = b; gaps = sym(b); draw(); };
   $("play-see-in").addEventListener("input", e => { const v = [...e.target.value].pop(); if (v && v.charCodeAt(0) < 256) { e.target.value = v; set(v.charCodeAt(0)); } });
-  document.querySelectorAll("[data-see]").forEach(b => b.addEventListener("click", () => { $("play-see-in").value = b.textContent; set(+b.dataset.see); }));
   $("play-see-g").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (!b) return; const i = +b.dataset.g; gaps[i] = (gaps[i] + 1) % 4; draw(); $("play-see-g").children[i].focus(); });
   set(55);
 })();

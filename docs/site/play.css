@@ -216,3 +216,10 @@
 .play#play .play-step#play-1 {padding-top:56px}
 @media (max-width:640px) {.play#play .play-see-g {gap:6px}.play#play .play-see-g button {padding:8px}}
 .play#play input.play-see-b {width:52px;height:44px;background:var(--p-bg);border:2px solid var(--p-stat);color:var(--p-text);font:700 24px/1 var(--p-mono);text-align:center;border-radius:0;padding:0}
+.play#play .play-see-k {list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 16px;padding:0}
+.play#play .play-see-k li {display:grid;gap:8px;padding:10px 12px;margin:0;color:#1C1920}
+.play#play .play-see-k b {font:700 20px/1 var(--p-mono);color:inherit}
+.play#play .play-see-k i {display:block;height:8px;background:#1C1920}
+.play#play .play-see-s {display:inline-flex;align-items:center;gap:4px;color:var(--p-text)}
+.play#play .play-see-s b {font:700 18px/1 var(--p-mono);color:#1C1920;padding:8px;margin-left:4px}
+@media (max-width:640px) {.play#play .play-see-k {gap:6px}.play#play .play-see-k li {padding:8px}.play#play .play-see-s b {font-size:16px;padding:6px;margin-left:2px}}

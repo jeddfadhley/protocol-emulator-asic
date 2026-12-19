@@ -2,15 +2,17 @@
 
 Chronium is my chip for the Jane Street × Tiny Tapeout competition. A protocol is the set of rules two devices use to talk. Load a short program, and Chronium speaks a new one.
 
-So could it learn a protocol that didn’t exist when I designed it? Here’s one. No chip has been made yet, so this ran in simulation.
+So could it learn a protocol that didn’t exist when I designed it? After I froze the design, a Claude agent invented one called Seesaw. Two other agents, one Claude and one GPT, got its rules and Chronium’s manual. Both [wrote a program](../stranger/f14b-inv-claude/seesaw_tx.pasm) that passed. No chip has been made yet, so this was in simulation.
+
+Seesaw was one of 30 invented protocols. Claude agents [passed 27](writeup.md#protocols-nobody-had-published) and GPT agents passed 23. With 68 real signals, I predicted 50 would work, and **65 did**.
 
 <!-- play -->
 
-Seesaw has two wires that take turns to pulse. The gap between pulses comes in one of four sizes, and each size stands for two bits. A check number follows the message.
+A computer’s code for a `7` is eight bits, `00 11 01 11`. Seesaw sends them two at a time, as the wait between two pulses. The shortest wait means `00` and the longest means `11`. Two wires take turns to pulse, like a seesaw.
 
-A Claude agent invented it after I froze the chip’s design. Two more agents, one Claude and one GPT, got its rules and Chronium’s manual. Both wrote a program that passed. Claude’s [took 53 instructions](../stranger/f14b-inv-claude/seesaw_tx.pasm). It was one of 30 invented protocols. I ran the same kind of test with 68 real signals. I predicted 50 would work, and **65 did**.
+Make the first wait one size longer and the reader gets `01` instead of `00`. Your `7` is now a `w`. Seesaw ends with a check number, so the reader would notice.
 
-Stretch the first gap and a `7` turns into a `w`. Seesaw’s check number catches that. Ordinary firmware can stretch a signal by accident, and the link below has no check number.
+Ordinary firmware can stretch a wait by accident. Here’s a signal with one wire and no check number to catch a mistake.
 
 I’ll start with ordinary firmware, the code a device runs. Chronium’s program comes later.
 
