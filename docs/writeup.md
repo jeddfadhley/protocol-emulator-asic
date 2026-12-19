@@ -291,7 +291,7 @@ A Mac recognised Chronium as a USB keyboard.
 *Chronium [typed this drawing into a Mac](media/board/usb-keyboard-mac.mp4). The engine timed each USB reply.*
 
 All nine competition protocols exchanged data with another device. <!-- src: docs/judges.md, docs/figures/data/nine-protocols.md -->
-SPI, JTAG and CAN [passed after failures](lab-2026-12-14.md). PS/2 failed once, then passed on a rerun, but I never found out why the keyboard’s light command failed. <!-- src: docs/judges.md, docs/lab-2026-12-14.md -->
+SPI, JTAG and CAN [passed after failures](lab-2026-12-14.md). PS/2 failed once, then passed on a rerun. I made a typo, and the board’s keyboard chip [most likely lost a command](lab-2026-12-14.md#ps2). <!-- src: docs/judges.md, docs/lab-2026-12-14.md -->
 
 ![UART transmit passed, but receive failed at the highest rate. SPI, JTAG and CAN passed after failures. I²C, USB, Ethernet and SWD got replies. PS/2 failed its counted run, then passed on a rerun.](figures/wu-nine-real.svg)
 <!-- src: docs/figures/data/nine-protocols.md, docs/judges.md -->
@@ -401,7 +401,7 @@ At 50 MHz under typical conditions, every test I ran [with gate and wire delays]
 - CAN ran without transceivers. Ethernet used logic wires and USB missed electrical requirements.
 - The host built CAN checksums, USB descriptors and Ethernet frames. <!-- src: docs/judges.md -->
 - **UART receive failed** at the highest tested rate. The message arrived, plus four stray bytes. [Glitches on the pin](uart-rx-limits.md) are the likely cause, not proven.
-- **I still count PS/2 as a FAIL.** My rule accepts a rerun only once the cause is fixed, and the light fault was never explained. <!-- src: docs/lab-2026-12-14.md, docs/judges.md -->
+- **I still count PS/2 as a FAIL.** The likely cause was only worked out after the rerun, and nobody recorded the wires. <!-- src: docs/lab-2026-12-14.md, docs/judges.md -->
 - The 37 earlier transmitters came from agents who could read sigrok’s code.
 - Reloading the third engine took [five practice runs](../test/board/declarations/2026-12-14-swap3.md) before the counted one. Agents fixed the checker and I revised the plan. <!-- src: docs/writeup.md, test/board/declarations/2026-12-14-swap3.md -->
 

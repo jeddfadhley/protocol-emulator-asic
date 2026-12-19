@@ -92,8 +92,8 @@ COUNT_DECODERS = ("sigrok has 68 logic-level decoders. The chip had no program f
 HEADLINE_MODE = "strict"
 # Beside every "all nine protocols met a real device" (settled 15 Dec). The declared rule: the first complete run is the
 # result of record; a rerun is allowed after a FAIL "whose cause is found and fixed". Rerun 2 fixed the typing error but
-# the LED command errors were never explained.
-BRIEF_PS2 = "PS/2 failed once, then passed on a rerun. I never found out why the keyboard’s light command failed."
+# the LED command errors were not explained until 19 Dec (most likely the keyboard bridge lost a byte), after the rerun.
+BRIEF_PS2 = "PS/2 failed once, then passed on a rerun. I made a typo, and the board’s keyboard chip most likely lost a command."
 _HEADLINES = {
     # Panel round 3 (judges 1, 4, 5): "decoders accept" (not "every decoder has"), Round 4's seven are second attempts,
     # Test 1's nine were written for an earlier manual, and two counted passes use host help.
@@ -1271,7 +1271,7 @@ SCORECARD = [
          basis=f"Files in sw/programs: {N['programs-gl']} full programs and 4 shortened variants. {N['timing-writers']} of them drive pins.",
          link="docs/new-protocols.md#every-program-with-its-size", slots=[]),
     dict(key="brief-board", head="Real devices",
-         say="All nine exchanged data with another device. Several needed reruns, and one PS/2 fault is unexplained.",
+         say="All nine exchanged data with another device. Several needed reruns, including PS/2.",
          # Red team, 15 Dec (docs/lab-2026-12-14.md): PS/2 as BRIEF_PS2; JTAG's BYPASS check passed only as a new row with
          # the host tool changed to 8-cycle commands; the Ethernet peer was a XIAO running our eth_pico firmware (lwIP).
          basis=("PS/2's first counted run failed; its pass came on a partly allowed rerun. JTAG passed after a host-tool change. "

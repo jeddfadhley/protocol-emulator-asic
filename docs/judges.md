@@ -64,7 +64,7 @@ Send [a CAN frame](https://jeddfadhley.github.io/protocol-emulator-asic/playgrou
 
 Could the agents have remembered the protocols? After I froze the design, Claude sessions unfamiliar with Chronium [invented new ones](writeup.md#protocols-nobody-had-published). A public draw picked 30. Claude agents passed 27 and GPT agents passed 23. Between them they solved 27 of the 30. The other ten attempts needed lookup tables built by the host.
 
-On an FPGA, a reprogrammable chip, Chronium exchanged data with real devices over all nine competition protocols. Receiving UART failed at the highest speed I tested: the message arrived, but so did four stray bytes. [Glitches on the pin](uart-rx-limits.md) are the likely cause, not proven. [PS/2 failed once](writeup.md#measured-on-an-fpga-board), then passed on a rerun, but I never found out why the keyboard’s light command failed.
+On an FPGA, a reprogrammable chip, Chronium exchanged data with real devices over all nine competition protocols. Receiving UART failed at the highest speed I tested: the message arrived, but so did four stray bytes. [Glitches on the pin](uart-rx-limits.md) are the likely cause, not proven. [PS/2 failed once](writeup.md#measured-on-an-fpga-board), then passed on a rerun. I made a typo, and the board’s keyboard chip most likely lost a command.
 
 ## Where next?
 

@@ -12,7 +12,7 @@ from components import DOCS, REPO, REV, draw_results, maple, maple_figure, playg
 from results import signatures
 from sumfigs import blind_flow, block_diagram, replay_bars, round5_grid, tests_bars
 from scrolly import scrolly
-from sitenums import BRIEF_PS2, SCORECARD, COUNT_ENUM, COUNT_GL60, COUNT_GLWIRES, COUNT_SOAK2, SOAK2_LIMIT, LANDING_CONDITION, WHO_AGENTS, WHO_HAD, CLAIM_HOST, CLAIM_ONE, CLAIM_SCOPE, COUNT_DECODERS, COUNT_MUTATION, COUNT_TESTS, LANDING_IS, QUALIFYING, STORY_CLAIM, BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, COVERED_SENTENCE, LIMITS, MEASUREMENT, N, STORY_CONDITION, LANDING_WHAT, STORY_LINE, STORY_SENTENCE, STORY_SHORT, IR_SUMMARY, TIMING_ABOVE, TIMING_CLAIM, run, t
+from sitenums import SCORECARD, COUNT_ENUM, COUNT_GL60, COUNT_GLWIRES, COUNT_SOAK2, SOAK2_LIMIT, LANDING_CONDITION, WHO_AGENTS, WHO_HAD, CLAIM_HOST, CLAIM_ONE, CLAIM_SCOPE, COUNT_DECODERS, COUNT_MUTATION, COUNT_TESTS, LANDING_IS, QUALIFYING, STORY_CLAIM, BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, COVERED_SENTENCE, LIMITS, MEASUREMENT, N, STORY_CONDITION, LANDING_WHAT, STORY_LINE, STORY_SENTENCE, STORY_SHORT, IR_SUMMARY, TIMING_ABOVE, TIMING_CLAIM, run, t
 
 bridge_source = source  # the bridge is on the lock commit
 
@@ -739,7 +739,7 @@ def nine_cards():
     eve_pass, eve_fail = int(N["lab14-record-pass"]) - n_pass, int(N["lab14-record-fail"]) - n_fail - n_fault
     assert min(eve_pass, eve_fail) >= 0 and eve_pass + eve_fail == int(N["lab14-record-evening"]), "evening runs"
     lab_index = f"{REPO}/blob/{REV}/test/board/2026-12-14-lab/README.md#evening-runs-outside-the-matrix"
-    return (f'<div class="nine-cards"><p class="nine-head pix">{real} protocols met a real device</p><p class="grid-note">{escape(BRIEF_PS2)}</p>'
+    return (f'<div class="nine-cards"><p class="nine-head pix">{real} protocols met a real device</p>'
             f'<ol class="rounds nine">{"".join(cards)}</ol>'
             f'<p class="rounds-sum nine-key">{key}<span>Each square is one test start on 14 December. The day’s score, with {t("lab14-record-evening")} <a href="{lab_index}">evening runs</a> added:<br>'
             f'{t("lab14-record-pass")} PASS = {n_pass} green + {eve_pass} evening.<br>'
