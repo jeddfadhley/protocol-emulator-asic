@@ -122,6 +122,8 @@ them with `!` in front. See isa.md section 2.5.
 
 ## Worked example: UART transmitter
 
+The format on the wire is asynchronous serial, usually just called UART.
+
 ```
 .wrap_target
     pull                    ; wait for a byte (line idles high)
