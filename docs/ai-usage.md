@@ -72,8 +72,8 @@ one model family even where the programmer was not.
 sigrok's decoders and the public drand beacon are the outside parts.
 
 **The project owner** does not write code. Of the files, they edited only
-the write-up: its title, opening, problem paragraph and key takeaways
-(`d6058e23`). Their part was direction and the things a person has to do:
+the write-up: its title, opening, problem paragraph and a key takeaways
+section that has since been cut (`d6058e23`). Their part was direction and the things a person has to do:
 
 - choosing to enter and setting the goal (a complete, verified entry);
 - the decisions that shape the project: accepting the 8x4-tile allocation,

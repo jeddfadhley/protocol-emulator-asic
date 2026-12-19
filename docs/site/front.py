@@ -733,7 +733,7 @@ def nine_cards():
     # 26 runs of record, which include 3 evening runs outside the matrix. The key says so and gives the day's tally.
     assert sum(1 for r in runs if r["folder"]) == int(N["lab14-record-matrix"]) and sum(1 for r in runs if not r["folder"]) == int(N["lab14-nowitness"])
     lab_index = f"{REPO}/blob/{REV}/test/board/2026-12-14-lab/README.md#evening-runs-outside-the-matrix"
-    return (f'<div class="nine-cards"><p class="nine-head pix">{real} of {len(tiles)} protocols met a real device</p><p class="grid-note">{escape(BRIEF_PS2)}</p>'
+    return (f'<div class="nine-cards"><p class="nine-head pix">{real} protocols met a real device</p><p class="grid-note">{escape(BRIEF_PS2)}</p>'
             f'<ol class="rounds nine">{"".join(cards)}</ol>'
             f'<p class="rounds-sum nine-key">{key}<span>One square per start in the 14 Dec matrix, in order. '
             f'{t("lab14-record-matrix")} are runs of record in the matrix. {t("lab14-nowitness")} more were harness faults that wrote no witness. '

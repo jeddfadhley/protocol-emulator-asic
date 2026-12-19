@@ -410,7 +410,7 @@ def bench_page(doc, chapter, stat):
     assert real == len(nine) == int(N["brief-board"].split()[0]), "nine protocols"
     index = blob(f"{LAB}/README.md") + "#evening-runs-outside-the-matrix"
     stats = ('<div class="stats bench-stats">'
-             + stat(f"{real} of {len(nine)}", "protocols in the brief exchanged data with real devices on the Basys 3, an FPGA board, not silicon. " + BRIEF_PS2)
+             + stat(f"{real} protocols", "from the brief exchanged data with real devices on the Basys 3, an FPGA board, not silicon. " + BRIEF_PS2)
              + stat(f"{len(rows)} rows", f"declared and committed before they ran. {len(ran)} ran and {len(rows) - len(ran)} had no peer at the lab.")
              + stat(f"{N['lab14-record-runs']} runs", f"of record on 14 December, each with a witness folder: {N['lab14-record-pass']} PASS and {N['lab14-record-fail']} FAIL. "
                     f"{N['lab14-record-matrix']} are in the matrix below and {N['lab14-record-evening']} ran that evening. "
