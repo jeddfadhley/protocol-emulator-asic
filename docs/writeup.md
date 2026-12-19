@@ -372,7 +372,7 @@ At 50 MHz under typical conditions, every test [with gate and wire delays](gl-sl
 
 - CAN ran without transceivers. Ethernet used logic wires and USB missed electrical requirements.
 - The host built CAN checksums, USB descriptors and Ethernet frames. <!-- src: docs/judges.md -->
-- **UART receive failed** at the highest tested rate with [unexplained stray bytes](uart-rx-limits.md).
+- **UART receive failed** at the highest tested rate. The message arrived, plus four stray bytes. [Glitches on the pin](uart-rx-limits.md) are the likely cause, not proven.
 - The **PS/2 rerun** fixed the typing error. LED command failures remain unexplained. <!-- src: docs/lab-2026-12-14.md, docs/judges.md -->
 - The replayed programs’ authors could read decoder code.
 - I [ran five trials](../test/board/declarations/2026-12-14-swap3.md) before the counted engine swap. Agents fixed the checker and I revised the plan. <!-- src: docs/writeup.md, test/board/declarations/2026-12-14-swap3.md -->
