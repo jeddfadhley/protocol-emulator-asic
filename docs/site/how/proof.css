@@ -74,6 +74,7 @@
 .how.pf .pf-sr .c {background:#3A3150}
 .how.pf .pf-sr .h {background:#100D12;color:#B4AFBB}
 .how.pf .pf-sr .x {color:#FFAA55;box-shadow:inset 4px 0 0 #FFAA55}
+.how.pf .pf-sr .x a {display:block;margin-top:4px;font-size:15px}
 .how.pf .pf-sh > * {padding:0 12px 6px;font:400 14px/1.2 "Chronium Pixel",monospace;text-transform:uppercase;letter-spacing:1px;-webkit-font-smoothing:none}
 @media(max-width:700px){
   .how.pf .pf-sr {grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-bottom:8px}
