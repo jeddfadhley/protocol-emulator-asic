@@ -37,8 +37,7 @@ LANDING_WHAT = "A programmable protocol chip that keeps time."
 # Review fixes, 11 Dec (five harsh reviews and the live review): the claim was worded six ways and the same count carried
 # different numbers on different pages. From here on the site's own pages (landing, judges, verification, results) use
 # these sentences verbatim. STORY_CLAIM stays as the long form in info.yaml, docs/info.md and the playground.
-LANDING_IS = ("Load a short program over SPI to change the protocol. Three engines can run at once, "
-              "so one can receive DMX lighting data while another drives an LED strip.")
+LANDING_IS = "Load a short program over SPI to change the protocol. Three engines can run at once."
 CLAIM_ONE = "Data cannot move a pin change to another clock tick."
 # Owner decision, 11 Dec: the tagline stays, with one line under it that states the condition. The judges page uses the
 # same sentence.
@@ -1224,8 +1223,7 @@ SOURCES = {
 # a slot is never shown on a page and states no result.
 SCORECARD = [
     dict(key="round5", head="Round 5, closed book",
-         say=f"Fresh AI agents, working from a one-page task sheet and the manual, wrote transmitters for all 68 sigrok logic decoders. "
-             f"{N['round5'].split()[0]} passed every judge.",
+         say=f"Fresh AI agents wrote transmitters from the manual and a task sheet. {N['round5'].split()[0]} passed every judge.",
          # Red team, 15 Dec: the caveats travel with the headline. stranger/ROUND5-RESULTS.md (judged three days after the
          # schedule; ac97, microwire and swd passed judge 4 in the labelled rerun 49498730089 after a harness fault) and
          # stranger/ROUND5-PREREG.md ("Every session is a fresh Claude Code session ... Claude Opus 5.5").
@@ -1236,18 +1234,17 @@ SCORECARD = [
     dict(key="blind-counted", head="Earlier rounds, open book",
          # Red team, 15 Dec: not one round and not a hidden test. Tests 1 and 2, the sweep and Rounds 3 and 4 summed, with
          # Round 4's second attempts, on the model, decoder source readable (stranger/README.md); 18 already had a program.
-         say=(f"Across five earlier rounds, {N['blind-counted'].split()[0]} of sigrok's 68 logic-level decoders accepted a transmitter. "
-              f"Those agents could read the decoder source."),
+         say="Decoders that accepted a transmitter, across five earlier rounds. Those agents could read the decoder source.",
          basis=(f"Five rounds, on the Python model. {N['blind-shipped']} already had a program. {N['blind-first']} passed first time, "
                 f"{N['blind-second']} on a second attempt. New decoders: {N['blind-new-pass']}, {N['rtl-new-pass']} on the RTL. "
                 "The 68th needed a rig fix and is uncounted."),
          link="docs/verification.md#blind-tests-rounds-and-counts", slots=[]),
     dict(key="programs", head="Programs shipped", big=f"{N['programs']} programs",
-         say=f"The firmware covers {N['protocols']} protocols. Each protocol is a program, not a circuit.",
+         say=f"They cover {N['protocols']} protocols. Each protocol is a program, not a circuit.",
          basis=f"Files in sw/programs: {N['programs-gl']} full programs and 4 shortened variants. {N['timing-writers']} of them drive pins.",
          link="docs/new-protocols.md#every-program-with-its-size", slots=[]),
     dict(key="brief-board", head="Real devices",
-         say="On an FPGA, not the chip, Chronium exchanged data with real devices in all nine competition protocols. PS/2 remains a FAIL.",
+         say="On an FPGA, it exchanged data with real devices in all nine competition protocols. PS/2 remains a FAIL.",
          # Red team, 15 Dec (docs/lab-2026-12-14.md): PS/2 as BRIEF_PS2; JTAG's BYPASS check passed only as a new row with
          # the host tool changed to 8-cycle commands; the Ethernet peer was a XIAO running our eth_pico firmware (lwIP).
          basis=("PS/2's first counted run failed; its pass came on a partly allowed rerun. JTAG passed after a host-tool change. "
@@ -1255,15 +1252,13 @@ SCORECARD = [
          link="docs/lab-2026-12-14.md", slots=[]),
     dict(key="boardall-units", head="Every program on the board",
          # Owner, 18 Dec: board-all merged (6a3dd08a); declaration test/board/declarations/2026-12-15-board-all.md.
-         say=("On an FPGA, every shipped program and 83 blind hand-ins replayed the model's inputs. "
-              "Every output matched the model on every clock."),
+         say="On an FPGA, every shipped program and 83 blind hand-ins matched the model on every clock.",
          basis=("Basys 3 at 50 MHz, not the chip. One more unit was left out by a rule declared before the run. "
                 f"Output pins, enables and MISO compared on every clock: "
                 f"{N['boardall-diffs']} differences."),
          link="test/board/2026-12-15-board-all/README.md", slots=[]),
     dict(key="timing-fixed-of", head="Timing guarantee",
-         say=(f"Of {N['timing-writers']} programs that drive pins, {N['timing-fixed']} carry the guarantee, each with its own proof. "
-              "One whole-chip proof covers every rule-following program."),
+         say=f"{N['timing-fixed']} of {N['timing-writers']} programs that drive pins carry this guarantee. One whole-chip proof covers every rule-following program.",
          # 16 Dec: Theorem T (formal/oblivious-all/RESULTS-2026-12-16.md) and certify-every-pass (docs/certify-results.md).
          basis=(f"A solver proves the pad rule and {N['ni-proved-total']} programs, {N['ni-all-unknown']} in a declared follow-up. "
                 f"The whole-chip proof excludes pin loop-back; {N['taint-chip-controls']} broken versions fail. "
@@ -1277,7 +1272,9 @@ for _e in SCORECARD:
     _e.setdefault("big", N[_e["key"]])
     assert _e["key"] in SOURCES, _e["key"]
     assert all(s in SCORECARD_SLOTS for s in _e["slots"]), _e["slots"]
-    assert len(_e["say"].split()) <= 25 and len(_e["basis"].split()) <= 40, _e["key"]
+    # Owner, 19 Dec: a box holds one or two short sentences, so it reads at a glance.
+    assert len(_e["say"].split()) <= 18 and len([x for x in _e["say"].split(". ") if x]) <= 2, _e["key"]
+    assert len(_e["basis"].split()) <= 40, _e["key"]
 
 
 def scorecard_md(repo_root_rel="", compact=False):
