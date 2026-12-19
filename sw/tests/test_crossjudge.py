@@ -335,3 +335,24 @@ def test_prompts_say_the_final_message_is_the_report():
         assert "Your final message is the report" in t and "cannot write files" in t
     r = open(os.path.join(STRANGER, "crossjudge", "prompt-reviewer.txt")).read()
     assert "LITERAL READING" in r and "-xj/" in r and "results-crossjudge" in r
+
+
+def test_judges_2_and_4_read_round5s_real_reports(tmp_path, monkeypatch):
+    """Round 5's published reports, renamed -r5 -> -xj, must give its published
+    results: judge 2 68 of 68; judge 4 fails spi and wiegand. Ubuntu's older
+    decoders are report only and must not count."""
+    src = os.path.join(ROOT, "stranger", "results-round5", "judge2-4")
+    dst = tmp_path / "judge2-4"
+    dst.mkdir()
+    for n in os.listdir(src):
+        (dst / n.replace("-r5", "-xj")).write_text(open(os.path.join(src, n)).read().replace("-r5", "-xj"))
+    monkeypatch.setattr(CJ, "RESULTS", str(tmp_path))
+    names = sorted(d for d in os.listdir(os.path.join(ROOT, "stranger", "r5"))
+                   if os.path.exists(os.path.join(ROOT, "stranger", d + "-r5", "attempt.py"))
+                   and d != "r5pwb")
+    assert len(names) == 68
+    assert [d for d in names if CJ.judge2(d) != "PASS"] == []
+    four = {d: CJ.judge4(d) for d in names}
+    print({d: v for d, v in four.items() if v != "PASS"})
+    assert four["spi"] == four["wiegand"] == "FAIL"
+    assert CJ.judge2("nosuch") == CJ.judge4("nosuch") == "-"

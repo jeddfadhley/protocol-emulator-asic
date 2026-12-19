@@ -756,9 +756,13 @@ def judge2(d):
     """sigrok-cli (judge 2) from the sigrok workflow's judging reports in
     results-crossjudge/judge2-4/: PASS only if every report that names the
     hand-in says sigrok-cli PASS, and both the apt and the source build do
-    (ir_irmp: the source build only, as in Round 5)."""
+    (ir_irmp: the source build only, as in Round 5). The sigrok-apt-judging-
+    ubuntu-* reports use Ubuntu's older decoders and are report only, as in
+    Round 5 (uart-r5, qi-r5 and others fail there): not a verdict."""
     seen = {}
     for f in glob.glob(os.path.join(RESULTS, "judge2-4", "sigrok-*-judging-*.txt")):
+        if "-judging-ubuntu-" in os.path.basename(f):
+            continue
         kind = "apt" if "sigrok-apt-" in f else "source"
         for m in re.finditer(rf"\*\*{re.escape(d)}-xj\*\* \(stranger verdict\): stand-in (\w+), sigrok-cli (\w+)",
                              open(f).read()):
