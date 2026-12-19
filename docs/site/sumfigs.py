@@ -52,39 +52,73 @@ def _item(cls, detail, inner, href=None, label=""):
     return f'<div class="fx-i {cls}" tabindex="0" role="group" data-d="{d}" aria-label="{escape(label, quote=True)}">{inner}</div>'
 
 
-def _r5_detail(name):
-    model, sigrok, rtl, helped = ROUND5_DETAIL[name]
-    cls, word, say = STATUS[ROUND5_ROWS[name][2]]
-    row = lambda k, v: f'<span class="fx-k">{k}</span><span>{escape(v)}</span>'
-    return (f'<p class="fx-h"><b class="lab">{escape(name)}</b> <span class="fx-st {cls}">{word}</span> {say}</p>'
-            f'<p class="fx-kv">{row("Model", model)}{row("sigrok", sigrok)}{row("RTL", rtl)}'
-            f'{row("Host help", "yes" if helped == "host help" else "none")}</p>'
-            f'<p class="fx-go"><a href="{REPO}/tree/{REV}/stranger/{escape(name)}-r5">The agent’s program and notes →</a></p>')
+R5_GROUPS = [
+    # (what they are for, pixel icon, {decoder: plain name}); names checked against stranger/*-r5/NOTES.md (19 Dec)
+    ("Remotes and radio", "remote", {"ir_nec": "NEC TV remote", "ir_irmp": "NEC remote (IRMP)", "ir_rc5": "Philips RC-5", "ir_rc6": "Philips RC-6", "ir_sirc": "Sony remote", "timing": "Raw remote pulses", "rc_encode": "Key fob", "ook": "Weather sensor", "dcf77": "Radio clock", "morse": "Morse code"}),
+    ("Computers and games", "pad", {"maple_bus": "Dreamcast (Maple)", "usb_signalling": "USB", "usb_power_delivery": "USB-C power", "ps2": "PS/2 keyboard", "parallel": "Printer port", "ieee488": "IEEE-488", "lpc": "LPC", "z80": "Z80", "mcs48": "MCS-48", "mdio": "Ethernet MDIO"}),
+    ("Cars and machines", "car", {"can": "CAN", "flexray": "FlexRay", "sae_j1850_vpw": "SAE J1850", "lfast": "LFAST", "stepper_motor": "Stepper motor", "xy2-100": "Laser scanner", "graycode": "Rotary encoder", "pwm": "Fan control"}),
+    ("Cards, tags and charging", "card", {"sdcard_sd": "SD card", "sle44xx": "Smart card", "miller": "Contactless card", "wiegand": "Door reader", "em4100": "EM4100 tag", "em4305": "EM4305 tag", "t55xx": "T55xx tag", "qi": "Wireless charging"}),
+    ("Lights and screens", "bulb", {"rgb_led_ws281x": "LED strip", "dali": "DALI lights", "dsi": "DSI lights", "st7735": "Colour screen", "seven_segment": "7-segment digits", "cec": "HDMI control"}),
+    ("Sound", "note", {"i2s": "I2S", "spdif": "S/PDIF", "ac97": "AC ’97", "tdm_audio": "TDM audio", "guess_bitrate": "MIDI-rate serial"}),
+    ("Chip to chip", "chip", {"uart": "UART", "i2c": "I2C", "spi": "SPI", "microwire": "Microwire", "onewire_link": "1-Wire", "sdq": "SDQ", "sda2506": "SDA2506 memory", "tlc5620": "Voltage output", "am230x": "Humidity sensor", "pjdl": "PJDL", "numbers_and_state": "Parallel bus", "caliper": "Digital caliper"}),
+    ("Programming and test", "tool", {"jtag": "JTAG", "cjtag": "cJTAG", "swd": "SWD", "swim": "SWIM", "avr_pdi": "AVR PDI", "aud": "AUD trace", "counter": "Pulse counter", "jitter": "Jitter", "signature": "Signature analysis"}),
+]
+R5_ICONS = {   # 12 x 12 pixel art, one colour
+    "remote": (["....aaaa....", "...aaaaaa...", "...aa..aa...", "...aaaaaa...", "...a.aa.a...", "...aaaaaa...", "...a.aa.a...", "...aaaaaa...", "...aaaaaa...", "...aaaaaa...", "....aaaa....", "............"], "#FF7AC8"),
+    "pad": (["............", "............", "..aaa..aaa..", ".aaaaaaaaaa.", "aa.aaaaaa.aa", "a...aaaa.a.a", "aa.aaaaaa.aa", "aaaaaaaaaaaa", "aaaa....aaaa", "aaa......aaa", ".a........a.", "............"], "#FFAA55"),
+    "car": (["............", "............", "...aaaaaa...", "..a..aa..a..", ".aa..aa..aa.", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "a.aa.aa.aa.a", "..aa....aa..", "............", "............"], "#7FB6FF"),
+    "card": (["............", "............", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "a..aaaaaaaaa", "a..aaaaaaaaa", "aaaaaaaaaaaa", "aaaaaa.a.a.a", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "............", "............"], "#C9A0FF"),
+    "bulb": (["....aaaa....", "...aaaaaa...", "..aa.aaaaa..", "..a.aaaaaa..", "..aaaaaaaa..", "...aaaaaa...", "....aaaa....", "....aaaa....", "............", "....aaaa....", ".....aa.....", "............"], "#FFE45C"),
+    "note": ([".....aaaaaa.", ".....aaaaaa.", ".....a....a.", ".....a....a.", ".....a....a.", ".....a....a.", "...aaa..aaa.", "..aaaa.aaaa.", "..aaaa.aaaa.", "...aa...aa..", "............", "............"], "#FF7AC8"),
+    "chip": (["...a.aa.a...", "...a.aa.a...", "..aaaaaaaa..", "aaa......aaa", "..a......a..", "aaa......aaa", "aaa......aaa", "..a......a..", "aaa......aaa", "..aaaaaaaa..", "...a.aa.a...", "...a.aa.a..."], "#FFAA55"),
+    "tool": ([".......aaa..", "......aa....", "......aa...a", "......aaa.aa", "......aaaaaa", ".....aaaaaa.", "....aaa.....", "...aaa......", "..aaa.......", ".aaa........", ".aa.........", "............"], "#7FB6FF"),
+}
+assert sorted(n for _, _, g in R5_GROUPS for n in g) == sorted(ROUND5_ROWS)
+_LOW = "One of its wires started low instead of high. The model’s test setup had hidden that."
+R5_WHY = {"spi": _LOW, "wiegand": _LOW, "avr_pdi": "It sent the right signal, but the host computer had to help, so I don’t count it."}
+assert set(R5_WHY) == {k for k, r in ROUND5_ROWS.items() if r[2] != "pass"}
+
+
+def _icon(name):
+    rows, col = R5_ICONS[name]
+    assert all(len(r) == 12 for r in rows) and len(rows) == 12, name
+    px = "".join(f'<rect x="{x}" y="{y}" width="1" height="1"/>' for y, r in enumerate(rows) for x, c in enumerate(r) if c == "a")
+    return f'<svg class="r5-ic" viewBox="0 0 12 12" width="24" height="24" shape-rendering="crispEdges" fill="{col}" aria-hidden="true">{px}</svg>'
+
+
+def _r5_detail(name, plain):
+    cls, word, _ = STATUS[ROUND5_ROWS[name][2]]
+    say = R5_WHY.get(name, "The simulated chip sent it, and sigrok read it back.")
+    alias = "" if plain.lower() == name else f' <span class="r5-id">sigrok calls it {escape(name)}</span>'
+    return (f'<p class="fx-h"><b>{escape(plain)}</b> <span class="fx-st {cls}">{word}</span>{alias}</p>'
+            f'<p>{say} <a href="{REPO}/tree/{REV}/stranger/{escape(name)}-r5">See the program →</a></p>')
 
 
 def round5_grid(caption=""):
-    """The Round 5 grid. 68 tiles in alphabetical order (the results file's order); each links its hand-in folder."""
+    """The Round 5 tiles, grouped by what each protocol is for, under plain names (owner, 19 Dec: prettier, less text).
+    Each tile links its hand-in folder; the judges' raw verdicts stay in stranger/ROUND5-RESULTS.md."""
     rows = ROUND5_ROWS
     assert len(rows) == 68 and all((ROOT / f"stranger/{n}-r5").is_dir() for n in rows)
     counts = {g: sum(r[2] == g for r in rows.values()) for g in STATUS}
     assert f'{counts["pass"]} of 68' == N["round5"]
-    tiles = []
-    for name, (_, _, grade) in rows.items():
-        cls, word, say = STATUS[grade]
-        inner = f'<span class="fx-n">{escape(name).replace("_", "_<wbr>")}</span><i class="fx-mk" aria-hidden="true"></i>'
-        tiles.append(f'<li>{_item("r5t " + cls, _r5_detail(name), inner, f"{REPO}/tree/{REV}/stranger/{name}-r5", f"{name}: {word} ({MARK[cls]}), {say}")}</li>')
-    first = "spi"   # the readout's worked item without the script: one of the two FAILs
-    head = (f'<div class="fx-head"><div class="fx-stat"><p class="lab">Predicted before the test</p><p class="big fx-base">{N["round5-predicted"]} of 68</p></div>'
-            f'<div class="fx-stat"><p class="lab">Passed every judge</p><p class="big">{N["round5"]}</p></div></div>')
-    legend = (f'<ul class="fx-legend"><li><i class="fx-key s-pass"><i class="fx-mk"></i></i>Pass <b class="lab">{counts["pass"]}</b></li>'
-              f'<li><i class="fx-key s-fail"><i class="fx-mk"></i></i>FAIL on the RTL <b class="lab">{counts["fail"]}</b></li>'
-              f'<li><i class="fx-key s-help"><i class="fx-mk"></i></i>Host help, not counted <b class="lab">{counts["pass with host help"]}</b></li></ul>')
-    out = (f'<div class="fx-out" aria-live="polite">{_r5_detail(first)}</div>'
-           '<p class="fx-hint" hidden>Point to, tap or tab to a decoder for each judge’s verdict. Tap again to open its program.</p>')
+    groups = []
+    for title, icon, items in R5_GROUPS:
+        tiles = []
+        for name, plain in items.items():
+            cls, word, say = STATUS[rows[name][2]]
+            mk = "" if cls == "s-pass" else '<i class="fx-mk" aria-hidden="true"></i>'
+            tiles.append(f'<li>{_item("r5t " + cls, _r5_detail(name, plain), escape(plain) + mk, f"{REPO}/tree/{REV}/stranger/{name}-r5", f"{plain} ({name}): {word} ({MARK[cls]}), {say}")}</li>')
+        groups.append(f'<section class="r5-g"><p class="r5-t">{_icon(icon)}{title}</p><ol class="r5-c">{"".join(tiles)}</ol></section>')
+    n, total = _of(N["round5"])
+    pred = int(N["round5-predicted"])
+    head = (f'<div class="r5-head"><p class="big">{N["round5"]} passed</p>'
+            f'<div class="r5-bar">{_bar(n, total, tick=pred, tick_label=f"I predicted {pred}")}</div></div>')
+    out = ('<div class="fx-out" aria-live="polite" hidden></div>'
+           '<p class="fx-hint" hidden>Pick a tile to see how it went.</p>')
     why = '<p class="fx-why"><b>Why it matters:</b> a new protocol costs a new program, not a new chip.</p>'
     cap = f"<figcaption>{caption}</figcaption>" if caption else ""
-    return (f'<figure class="fx fx-r5" data-fx>{head}<a class="sr-only fx-skip" href="#r5-after">Skip the 68 decoders</a><ol class="fx-grid" aria-label="Round 5: sigrok’s 68 logic decoders and their grades">'
-            f'{"".join(tiles)}</ol>{legend}{out}{why}{cap}</figure><span id="r5-after"></span>')
+    return (f'<figure class="fx fx-r5" data-fx>{head}<a class="sr-only fx-skip" href="#r5-after">Skip the 68 decoders</a>'
+            f'<div class="r5-groups">{"".join(groups)}</div>{out}{why}{cap}</figure><span id="r5-after"></span>')
 
 
 def _bar(n, total, cls="pass", tick=None, tick_label=""):

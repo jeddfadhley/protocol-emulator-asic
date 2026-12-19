@@ -116,25 +116,20 @@
 .play#play .play-two {display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
 
 /* step 3: the two checklists, block height = ticks (owner, 19 Dec: the code did not explain it) */
-.play#play .play-lists {--u:34px;position:relative;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
-.play#play .play-list {display:grid;gap:0}
+/* Time runs left to right, as on the wire below (owner, 19 Dec: "still looks ugly"); phones keep the upright lists. */
+.play#play .play-lists {--u:34px;--end:124px;position:relative;display:grid;gap:18px}
+.play#play .play-list {display:grid;grid-template-columns:repeat(9,minmax(0,1fr)) var(--end);gap:0;align-items:center}
+.play#play .play-list > .play-lab {grid-column:1/-1}
 .play#play .play-list > .play-lab {height:28px}
-.play#play .play-job {box-sizing:border-box;height:calc(var(--n)*var(--u));border-top:3px solid var(--p-card);display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 12px;color:var(--p-ink);font:600 16px/1.2 var(--p-sans)}
+.play#play .play-job {box-sizing:border-box;grid-column:span var(--n);height:84px;border-right:3px solid var(--p-card);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:4px;padding:8px 8px 9px;color:var(--p-ink);font:600 14px/1.2 var(--p-sans)}
 .play#play .play-job b {font:400 18px/1 var(--p-pix);-webkit-font-smoothing:none}
-.play#play .play-sum {padding-top:12px}
-.play#play .play-lists::after {content:"";position:absolute;left:-8px;right:-8px;top:calc(28px + 8*var(--u));border-top:2px dashed var(--p-text);pointer-events:none}
-.play#play .play-lists.play-small {--u:30px}
-.play#play .play-small .play-job {font-size:15px}
+.play#play .play-sum {grid-column:10;padding-left:14px;white-space:nowrap}
+.play#play .play-sum .play-big {font-size:22px}
+.play#play .play-lists::after {content:"";position:absolute;left:calc((100% - var(--end))*8/9 - 2px);top:22px;bottom:-8px;border-left:2px dashed var(--p-text);pointer-events:none}
+.play#play .play-res {display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin:22px 0 18px;padding:12px 16px;background:var(--p-bg)}
+.play#play .play-res .play-say {margin:0}
 .play#play .play-i-new {background:var(--p-text)}
 .play#play .play-job.play-hot {box-shadow:inset 0 0 0 3px var(--p-ink)}
-.play#play .play-sendrow {display:grid;grid-template-rows:auto auto;grid-template-columns:auto repeat(8,minmax(0,1fr));grid-auto-flow:column;gap:6px;align-items:center;margin:16px 0 0}
-.play#play .play-sendrow .play-lab {padding-right:8px}
-.play#play .play-sb {grid-row:1 / span 2;display:grid;gap:6px}
-.play#play .play-sb b {display:grid;place-items:center;height:48px;background:var(--p-stat);color:var(--p-ink);font:700 24px/1 var(--p-mono)}
-.play#play .play-sb i {display:grid;place-items:center;height:30px;font:400 18px/1 var(--p-pix);font-style:normal;color:var(--p-red);-webkit-font-smoothing:none}
-.play#play .play-sb.play-off b {background:var(--p-deep)}
-.play#play .play-sb.play-now b {outline:3px solid var(--p-text);outline-offset:1px}
-.play#play .play-sb.play-wrong b {background:var(--p-fail)}
 
 /* step 4 */
 .play#play .play-bars {display:flex;align-items:flex-end;gap:3px;height:84px;margin:10px 0 4px}
@@ -194,11 +189,12 @@
   .play#play .play-map {grid-template-columns:repeat(16,1fr);gap:2px;width:100%}
   .play#play .play-map > * {width:auto;height:auto;aspect-ratio:1;font-size:11px;line-height:1;display:grid;place-items:center}
   .play#play .play-two,.play#play .play-pics {grid-template-columns:1fr}
-  .play#play .play-lists {gap:8px;--u:40px}
-  .play#play .play-job {font-size:14px;padding:0 8px}
-  .play#play .play-sendrow {gap:4px}
-  .play#play .play-sb b {height:40px;font-size:19px}
-  .play#play .play-sb i {font-size:15px}
+  .play#play .play-lists {grid-template-columns:1fr 1fr;gap:8px;--u:34px;align-items:start}
+  .play#play .play-list {display:block}
+  .play#play .play-list > .play-lab {display:block;height:28px}
+  .play#play .play-job {height:calc(var(--n)*var(--u));border-right:0;border-top:3px solid var(--p-card);flex-direction:row;align-items:center;font-size:14px;padding:0 8px}
+  .play#play .play-sum {padding:12px 0 0}
+  .play#play .play-lists::after {left:-8px;right:-8px;top:calc(28px + 8*var(--u));bottom:auto;border-left:0;border-top:2px dashed var(--p-text)}
   .play#play pre.play-listing {font-size:12px;padding:10px 8px}
   .play#play .play-listing .play-ln {padding-left:40px}
   .play#play .play-listing.play-plain .play-ln {padding-left:0}

@@ -67,16 +67,7 @@
   </div>
   <p class="play-cap">The numbers count ticks. The dashed line marks the 8 ticks one bit should take.</p>
 </div>
-<p>The lists sit one after the other in the program. After sending a 1, the sender has to jump over the code for a 0. That jump costs one tick.</p>
-<p>How far behind can the sender get? Send a <span class="play-k">7</span> one bit at a time and watch the delay grow.</p>
-<div class="play-fig play-live">
-  <div class="play-ctl">
-    <button type="button" class="play-btn" id="play-stepBtn">Send the next bit</button>
-    <button type="button" class="play-btn play-alt" id="play-stepReset">Start again</button>
-  </div>
-  <div class="play-sendrow" id="play-sendrow"></div>
-  <p class="play-cap play-on" id="play-say7a" aria-live="polite"></p>
-</div>
+<p>The lists sit one after the other in the program. After sending a 1, the sender has to jump over the code for a 0. That jump costs one tick, so every 1 makes the rest of the byte a little later.</p>
 <p>The reader keeps looking every <span data-n="tpb">8</span> ticks, <span data-n="look">4</span> ticks after each bit should start. If the next bit hasn’t started yet, the reader sees the previous bit again.</p>
 <div class="play-fig play-live">
   <p class="play-q" id="play-q3">The reader will misread one of these three. Which one?</p>
@@ -105,13 +96,13 @@
 <div class="play-fig play-live">
   <div class="play-ctl">
     <button type="button" class="play-sw" id="play-fix" aria-pressed="false"><i></i><span>Change the 5 to a 4</span></button>
-    <label for="play-in5" style="margin-left:6px">Byte</label>
+  </div>
+  <div class="play-lists" id="play-list5" style="margin-top:18px"></div>
+  <div class="play-res" aria-live="polite"><span class="play-big" id="play-big5"></span><p class="play-say" id="play-say5"></p></div>
+  <div class="play-ctl">
+    <label for="play-in5">Send</label>
     <input class="play-byte" id="play-in5" type="text" maxlength="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
     <button type="button" class="play-chip" data-b="55">7</button><button type="button" class="play-chip" data-b="111">o</button>
-  </div>
-  <div class="play-two">
-    <div class="play-lists play-small" id="play-list5"></div>
-    <div class="play-box"><span class="play-lab">Bytes misread</span><span class="play-big" id="play-big5"></span><p class="play-say" id="play-say5"></p></div>
   </div>
   <div id="play-w5" style="margin-top:16px"></div>
   <p class="play-cap">Red shows where the wire is wrong. After the fix, only the stop bit starts 2 ticks early and the reader still gets it right.</p>
@@ -149,7 +140,7 @@
   <div class="play-bars-x"><span>3% slow</span><span>same</span><span>3% fast</span></div>
   <p class="play-cap">Bars show bytes misread from the faulty sender. Both senders were recorded in simulation, and the other device&rsquo;s clock is calculated.</p>
 </div>
-<p>At 2% fast it looks a little earlier at each bit and misreads <span data-n="room2">36</span> bytes. Your <span class="play-k">7</span> comes out as a <span class="play-k">w</span> again, with no warning.</p>
+<p><b>So is it about clocks?</b> No. Real clocks always differ a little, and the sender with one list copes with every setting here. The faulty one had already used up its spare time, so at 2% fast <span data-n="room2">36</span> bytes go wrong. Your <span class="play-k">7</span> is a <span class="play-k">w</span> again.</p>
 <p><b>Now send a picture to a screen.</b> A screen gets one start signal for a whole row of 64 pixels. Here each bright pixel takes one tick too many and pushes the rest of its row along. Draw across the orange sky and watch the pink towers move.</p>
 <div class="play-fig play-live">
   <div class="play-ctl">
@@ -162,6 +153,7 @@
   <p class="play-cap play-on" id="play-sayP" aria-live="polite"></p>
   <p class="play-cap">Calculated from 10 ticks for a dark pixel and 11 for a bright one. That matched all <span data-n="lines">40</span> lines I recorded in simulation.</p>
 </div>
+<p><b>Did this ever happen for real?</b> Yes. The Atari 2600 drew its picture while the game was running, with 76 processor cycles for each line of the TV. A branch cost one cycle more when it was taken, so programmers <a href="https://retroisle.com/atari/vcs/Technical/Firmware/cyclecountingon6502.php">counted both paths and added waits by hand</a>.</p>
 <p>You can fix this one by hand too, once you&rsquo;ve seen it. But you can&rsquo;t test every picture, or every device somebody might plug in.</p>
 </div>
 

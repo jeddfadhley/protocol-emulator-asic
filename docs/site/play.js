@@ -198,7 +198,7 @@ function waveLabel(prog, b) {
 }
 
 // ---------------------------------------------------------------- state
-const S = { byte: 0x41, tried: new Set([0x41]), revealed: false, look: 1, t: 0, n: TPB, c: 1, off: 6, pic: null, fix: false, guessed: false, b6: 0x37, failed: false,
+const S = { byte: 0x41, tried: new Set([0x41]), revealed: false, look: 1, n: TPB, c: 1, off: 6, pic: null, fix: false, guessed: false, b6: 0x37, failed: false,
   test: [..."ABC 123"].map(c => c.charCodeAt(0)), anim: null, run: null };
 
 // ---------------------------------------------------------------- step 1
@@ -297,27 +297,6 @@ function renderLooks() {
 
 // ---------------------------------------------------------------- step 3
 function listing(el, lines) { el.innerHTML = lines.map(l => `<span class="play-ln${l.cls ? " " + l.cls : ""}">${l.mk ? `<span class="play-mk">${l.mk}</span>` : ""}${esc(l.code.padEnd(l.pad || 21))}${l.cm && l.code.length >= (l.pad || 21) ? " " : ""}${l.cm ? `<span class="play-cm">; ${esc(l.cm)}</span>` : ""}</span>`).join(""); }
-// The bits of a 7, one at a time: each starts late by the number of 1s before it (checked against the recording above).
-const SEVEN = 0x37;
-function renderSteps() {
-  const t = S.t, cells = [], ones = k => bitsOf(SEVEN).slice(0, k).split("1").length - 1;
-  for (let k = 0; k < 8; k++) {
-    const late = ones(k), bit = SEVEN >> k & 1, on = k < t, prev = k ? SEVEN >> (k - 1) & 1 : 0, wrong = late > F.look && prev !== bit;
-    cells.push(`<div class="play-sb${on ? "" : " play-off"}${on && wrong ? " play-wrong" : ""}${k === t - 1 ? " play-now" : ""}"><b>${on ? bit : ""}</b><i>${on ? (late ? "+" + late : "0") : ""}</i></div>`);
-  }
-  $("sendrow").innerHTML = `<span class="play-lab">Bit</span><span class="play-lab">Late by</span>` + cells.join("");
-  let say = "The first bit will start on time.";
-  if (t) {
-    const k = t - 1, bit = SEVEN >> k & 1, late = ones(k), prev = k ? SEVEN >> (k - 1) & 1 : 0, wrong = late > F.look && prev !== bit;
-    say = `Bit ${k + 1} is a ${bit}. ` + (late ? `It starts ${late} tick${late === 1 ? "" : "s"} late. ` : "It starts on time. ");
-    if (wrong) say += `<span class="play-bad">The reader looks ${F.look} ticks in, so it still sees the ${prev} before it.</span> That is the bit that turns 7 into w.`;
-    else if (late > F.look) say += `The reader sees the ${prev} before it, which happens to be the same.`;
-    else if (bit) say += "Being a 1, it makes everything after it one tick later.";
-    else say += "A 0 adds nothing.";
-  }
-  $("say7a").innerHTML = say;
-  $("stepBtn").disabled = t >= 8;
-}
 function renderLate() {
   const b = S.byte, mx = maxLate(b), bad = isBad("branching", b), g = S.guessed;
   $("guess").innerHTML = OPTS.map(v => `<button type="button" class="play-opt${g ? (isBad("branching", v) ? " play-miss" : " play-ok") + (v === b ? " play-sel" : "") : ""}" data-g="${v}" aria-label="${chr(v)}, bits in the order sent: ${bitsOf(v).split("").join(" ")}${g ? (isBad("branching", v) ? ", arrives wrong" : ", arrives fine") : ""}"><b>${chr(v)}</b><small>${bitsOf(v)}</small></button>`).join("");
@@ -343,7 +322,7 @@ function renderFix() {
   const prog = S.fix ? "balanced" : "branching", b = S.byte, n = BAD[prog].length;
   $("fix").setAttribute("aria-pressed", S.fix);
   lists($("list5"), S.fix ? 4 : 5, false);
-  $("big5").textContent = `${n} of 256`; $("big5").className = "play-big " + (n ? "play-bad" : "play-good");
+  $("big5").textContent = `${n} of 256 misread`; $("big5").className = "play-big " + (n ? "play-bad" : "play-good");
   $("say5").innerHTML = `${name(b)} arrives as ${name(R[prog][b].got)}. ${S.fix ? `A 0 and a 1 both take ${F.balTpb} ticks.` : `A bit lasts ${F.t0} or ${F.t1} ticks.`}`;
   $("w5").innerHTML = both({ rows: [{ prog, byte: b, left: "LINE" }], looks: { prog, byte: b }, top: "sent",
     grid: Array.from({ length: 10 }, (_, i) => 1 + TPB * i), label: waveLabel(prog, b) });
@@ -463,8 +442,6 @@ for (const el of $$(".play-chip[data-b]")) el.addEventListener("click", () => {
 $("reveal").addEventListener("click", () => { S.revealed = !S.revealed; hookTiles(); });
 $("lookPrev").addEventListener("click", () => { S.look = Math.max(1, S.look - 1); renderLooks(); });
 $("lookNext").addEventListener("click", () => { S.look = Math.min(9, S.look + 1); renderLooks(); });
-$("stepBtn").addEventListener("click", () => { S.t = Math.min(8, S.t + 1); renderSteps(); if (S.t >= 8) $("stepReset").focus(); });
-$("stepReset").addEventListener("click", () => { S.t = 0; renderSteps(); $("stepBtn").focus(); });
 $("guess").addEventListener("click", e => { const t = e.target.closest("button"); if (!t) return; const b = +t.dataset.g; S.guessed = true; setByte(b); const again = $("guess").querySelector(`[data-g="${b}"]`); if (again) again.focus(); });
 $("noguess").addEventListener("click", () => { S.guessed = true; setByte(OPTS.find(b => isBad("branching", b))); $("guess").querySelector(".play-sel").focus(); });
 $("rD").addEventListener("input", e => { S.off = +e.target.value; renderClock(); });
@@ -496,7 +473,7 @@ if (nav.length && "IntersectionObserver" in window) {
 }
 
 root.classList.add("play-js");
-renderRest(); renderSteps(); S.pic = picture("city"); renderClock(); drawPics(); renderTest(); renderEdges();
+renderRest(); S.pic = picture("city"); renderClock(); drawPics(); renderTest(); renderEdges();
 const r0 = root.getBoundingClientRect();
 renderHook(r0.top < innerHeight && r0.bottom > 0 && !location.hash);       // the first byte travels once, if the toy is on screen
 openFor(location.hash, true);

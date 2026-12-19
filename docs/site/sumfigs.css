@@ -32,16 +32,7 @@
 .fx-head {display:flex;justify-content:center;gap:12px 48px;flex-wrap:wrap;text-align:center;margin-bottom:14px}
 .report .fx-head .big {margin-top:6px}
 .report .fx-head .fx-base {color:var(--muted)}
-.fx-grid {list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-.fx-grid li {margin:0;min-width:0;display:flex}
-.report .fx-grid a.r5t {flex:1}
 .report .fx-skip:focus {position:static;width:auto;height:auto;clip:auto;display:block;margin:0 0 8px;text-align:center}
-.report .fx-grid a.r5t {position:relative;display:block;padding:5px 22px 5px 8px;background:var(--card);border:2px solid var(--ok);color:var(--text);
-  font:12.5px/1.3 var(--mono);text-decoration:none;overflow-wrap:break-word}
-.report .fx-grid a.r5t.s-fail {border-color:#FF7AC8;background:#2A1A26}
-.report .fx-grid a.r5t.s-help {border-color:var(--stat);background:#2A2018}
-.fx-grid .fx-mk {position:absolute;top:3px;right:3px}
-.report .fx-grid a.r5t:hover {background:#26222C}
 /* Round 5 readout: a plain card below the tiles, never sticky (owner, 16 Dec: "keep at bottom"). */
 .fx-r5 .fx-out {position:static;box-shadow:none}
 /* Bars: passed against the prediction */
@@ -117,9 +108,6 @@
   .fl-arr::after {left:1px;right:auto;top:auto;bottom:2px;border:6px solid transparent;border-top:6px solid var(--muted);border-bottom:0}
 }
 @media(max-width:700px){
-  .fx-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
-  .report .fx-grid a.r5t {font-size:11.5px;padding:4px 18px 4px 6px}
-  .fx-grid .fx-mk {width:12px;height:12px;background-size:12px 12px;top:2px;right:2px}
   .fx-b {grid-template-columns:1fr;grid-template-areas:"l" "big" "bars" "w"}
   .report .fx-b .big {font-size:20px}
   /* Every readout stays in view on a phone, as Round 5's does (design review M3). */
@@ -133,16 +121,39 @@
 @media (prefers-reduced-motion: no-preference){.fx-b,.fl-b {transition:border-color .12s}}
 .report .doc .chapter .body .fx p,.report .doc .chapter .body .fx li,.report .judges .fx p,.report .judges .fx li {max-width:none}
 .report .doc .chapter .body .fx li {margin:0}
-.report .doc .chapter .body ol.fx-list,.report .doc .chapter .body ol.fx-grid,.report .judges ol.fx-list,.report .judges ol.fx-grid {padding:0;margin-left:0;margin-right:0}
+.report .doc .chapter .body ol.fx-list,.report .judges ol.fx-list {padding:0;margin-left:0;margin-right:0}
 /* Blind-test boxes: smaller headline, equal boxes, one border weight everywhere. */
 .report .fx-b .big {font-size:20px}
 .fx-b {grid-template-columns:minmax(0,18em) minmax(0,1fr);min-height:92px}
 /* Round 5 grid (owner 16 Dec: "a bit smaller", "some boxes thicker"): one line per tile so every tile is the same
    height; long names are cut with an ellipsis (full name in the readout); smaller headline numbers. */
-.report .fx-grid a.r5t {font-size:11.5px;padding:3px 20px 3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
-.fx-grid {gap:3px}
-.report .fx-r5 .fx-head .big {font-size:24px}
 
 /* The playable opening sits in the Summary column, clear of the lead (19 Dec). */
 article.judges .play#play {max-width:none;margin-top:36px}
 @media (min-width:701px) {article.judges .play#play pre.play-listing {font-size:13px;padding-right:8px}}
+
+/* Round 5: 68 tiles in groups, solid tiles, plain names (owner, 19 Dec: "can we make this look prettier", "too much ugly text"). */
+.report .r5-head {display:flex;align-items:center;gap:12px 28px;margin:0 0 26px;padding-top:18px}
+.report .r5-head .big {font-size:26px;white-space:nowrap;margin:0;color:var(--ok)}
+.r5-bar {flex:1;display:flex}
+.r5-groups {columns:2;column-gap:28px}
+.r5-g {break-inside:avoid;padding:0 0 22px}
+.report .fx .r5-t {display:flex;align-items:center;gap:10px;margin:0 0 10px;font-weight:700;font-size:17px;color:var(--text)}
+.report .fx svg.r5-ic {flex:none;width:24px;height:24px;max-width:none;min-width:0}
+.report .fx ol.r5-c {list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.report .fx ol.r5-c li {margin:0}
+.report .r5-c a.r5t {display:inline-flex;align-items:center;gap:7px;padding:5px 10px;background:var(--ok);color:#10160F;font:600 14px/1.3 var(--sans,inherit);text-decoration:none}
+.report .r5-c a.r5t.s-fail {background:#FF7AC8;color:#2A0A1C}
+.report .r5-c a.r5t.s-help {background:var(--stat);color:#2A1804}
+.report .r5-c a.r5t:hover,.report .r5-c a.r5t.sel {outline:3px solid var(--text);outline-offset:0}
+.r5-c .fx-mk {filter:brightness(0)}
+.report .fx-r5 .fx-out {border:0;padding:14px 16px;font-size:16px;min-height:78px;margin-top:0}
+.report .fx-r5 .fx-out .fx-h b {font-size:18px;margin-right:10px}
+.report .r5-id {color:var(--muted);font-size:14px;margin-left:6px}
+@media(max-width:700px){
+  .r5-groups {columns:1}
+  .report .r5-head {display:block}
+  .report .r5-head .big {margin-bottom:34px}
+  .report .r5-id {display:block;margin:2px 0 0}
+}
+.report .fx-r5 .fx-why {margin-top:18px}
