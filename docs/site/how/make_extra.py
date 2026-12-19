@@ -1,5 +1,5 @@
 """Extra recordings for the Why page: the hand-balanced sender with one line added to its 1 path, the same faulty sender
-with more room (14 ticks per bit, for a reader whose clock is off), and a 64-pixel picture line sent the faulty way.
+with more room (14 ticks per bit, for a reader whose clock is off), and a 128-pixel picture line sent the faulty way.
 
     python3 make_extra.py [--check]     # writes or checks uart-extra.json next to this file
 
@@ -71,7 +71,7 @@ OFFS = [x / 2 for x in range(-6, 7)]
 roomy, onepath = edges14(room_src, "room"), edges14(one_src, "one")
 room = {"ticks_per_bit": ROOM, "offs": OFFS, "edges": roomy, "misread": [misread(roomy, o) for o in OFFS], "one_path": [misread(onepath, o) for o in OFFS]}
 
-# ---- a picture line of 64 pixels with one sync at its start, 10 ticks a pixel, 11 for a bright one
+# ---- a picture line of 128 pixels with one sync at its start, 10 ticks a pixel, 11 for a bright one
 import random
 from pemu.model import Core, A_CTRL, R_FIFO, engine_base
 from pemu.host import ModelHost, EngineConfig, setup_writes, ctrl
@@ -80,13 +80,18 @@ line_prog = assemble_file(str(HERE.parent / "play_line.pasm"))
 
 def line_run(bits, pin=9):
     core = Core(); host = ModelHost(core)
-    host.apply(setup_writes(0, line_prog, 0, EngineConfig(clkdiv=1, out_base=pin, set_base=pin, set_count=1, autopull=True, pull_thresh=16, x=63)))
-    for k in range(4):
-        host.write(engine_base(0) + R_FIFO, int("".join(map(str, bits[16 * k:16 * k + 16])), 2))
+    host.apply(setup_writes(0, line_prog, 0, EngineConfig(clkdiv=1, out_base=pin, set_base=pin, set_count=1, autopull=True, pull_thresh=16, x=127)))
+    words = [int("".join(map(str, bits[k:k + 16])), 2) for k in range(0, 128, 16)]
+    for w in words[:4]:
+        host.write(engine_base(0) + R_FIFO, w)
     host.write(A_CTRL, ctrl(enable=1, restart=1))
     lv = []
-    for _ in range(2 * 760):
-        core.clock(); lv.append(core.outputs()[2] >> (pin - 8) & 1)
+    for c in range(2 * 1440):
+        if len(words) > 4 and c and c % 340 == 0:      # refill: 16 pixels last at least 320 clocks, and the first four words are in
+            host.write(engine_base(0) + R_FIFO, words.pop(4))      # the write is this clock
+        else:
+            core.clock()
+        lv.append(core.outputs()[2] >> (pin - 8) & 1)
     return lv[::2]
 
 
@@ -99,7 +104,7 @@ def line_rule(bits):
 
 rng, rows = random.Random(1219), []
 for n in range(40):
-    bits = [1] + [int(rng.random() < (n % 9 + 1) / 10) for _ in range(63)]
+    bits = [1] + [int(rng.random() < (n % 9 + 1) / 10) for _ in range(127)]
     got = line_run(bits); s = got.index(1)
     want = line_rule(bits)
     want = want[:-2]        # the line ends with `set pins, 0`, two ticks before a further pixel would start

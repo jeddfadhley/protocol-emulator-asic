@@ -141,13 +141,13 @@
   <p class="play-cap">Bars show bytes misread from the faulty sender. Both senders were recorded in simulation, and the other device&rsquo;s clock is calculated.</p>
 </div>
 <p><b>So is it about clocks?</b> No. Real clocks always differ a little, and the sender with one list copes with every setting here. The faulty one had already used up its spare time, so at 2% fast <span data-n="room2">36</span> bytes go wrong. Your <span class="play-k">7</span> is a <span class="play-k">w</span> again.</p>
-<p><b>Now send a picture to a screen.</b> A screen gets one start signal for a whole row of 64 pixels. Here each bright pixel takes one tick too many and pushes the rest of its row along. Draw across the orange sky and watch the pink towers move.</p>
+<p><b>Now send a picture to a screen.</b> A screen gets one start signal for a whole row of 128 pixels. Here each bright pixel takes one tick too many and pushes the rest of its row along. Draw across the orange sky and watch the pink towers move.</p>
 <div class="play-fig play-live">
   <div class="play-ctl">
-    <button type="button" class="play-chip play-t" data-pic="city">City</button><button type="button" class="play-chip play-t" data-pic="ship">Ship</button><button type="button" class="play-chip play-t" data-pic="clear">Clear</button>
+    <button type="button" class="play-chip play-t" data-pic="city">City</button><button type="button" class="play-chip play-t" data-pic="ship">Ship</button><button type="button" class="play-chip play-t" data-pic="chronium">Chronium</button><button type="button" class="play-chip play-t" data-pic="clear">Clear</button>
   </div>
   <div class="play-pics">
-    <div><span class="play-lab">One list for every pixel</span><canvas class="play-pic" id="play-picGood" role="img" aria-label="The picture as it should look, 64 by 48 pixels. You can draw on it."></canvas></div>
+    <div><span class="play-lab">One list for every pixel</span><canvas class="play-pic" id="play-picGood" role="img" aria-label="The picture as it should look, 128 by 96 pixels. You can draw on it."></canvas></div>
     <div><span class="play-lab">A bright pixel takes one tick more</span><canvas class="play-pic" id="play-picBad" role="img" aria-label="The same picture from the faulty sender. Each row slides right by one tick for every bright pixel in it."></canvas></div>
   </div>
   <p class="play-cap play-on" id="play-sayP" aria-live="polite"></p>

@@ -184,7 +184,13 @@ What keeps the UART sender on time? **No branch or wait depends on the data.** T
 
 Doesn’t `pull` wait for data? It waits for a byte to arrive. The byte’s value makes no difference.
 
-The assembler turns the program into machine code. Its timing tool lists when each pin write can happen. Can you find the stop bit?
+In six lines, you can check that by eye. Longer programs need a tool, so the assembler, which turns a program into machine code, has one. Here are four senders. Can you beat it?
+
+<!-- tool-hunt -->
+
+How does the tool know? It compares two copies sending different bits, tick by tick. When only one of them writes the pin, it names the line that split them. Atari 2600 programmers [counted both paths by hand](https://retroisle.com/atari/vcs/Technical/Firmware/cyclecountingon6502.php). This tool counts them for you. <!-- src: docs/site/how/make_tool.py runs the timing tool on all four -->
+
+It also lists when each pin write can happen. Here’s the list for Chronium’s sender. Can you find the stop bit?
 
 ```
 ; timing: uart_tx (6 words; config: X = 7)
@@ -198,18 +204,6 @@ The assembler turns the program into machine code. Its timing tool lists when ea
 ; not flagged (X = 7): data cannot move a pin write to another tick; it chooses only the values written and, through a `skip`, whether a listed write happens. Tested, not proved: docs/timing-soundness.md
 ```
 <!-- src: output of (cd sw && python3 -m pemu.asm --timing programs/uart_tx.pasm), run in the worktree 19 Dec -->
-
-The verdict is “not flagged”. For the faulty sender, the tool points to the line that asks whether the bit is a 0.
-
-```
-; DATA CAN MOVE A PIN WRITE OR AN EVENT:
-;   line 12 `jmp !y, zero` decides on Y: one copy writes nothing, the other SET pins (value) on the same tick
-```
-<!-- src: output of (cd sw && python3 -m pemu.asm --timing ../docs/site/scrolly_branchy.pasm), last two lines, 19 Dec -->
-
-Why that jump? `Y` holds the bit. The tool compares two copies sending different bits, tick by tick. Here only one copy writes the pin.
-
-On the Why page you fixed that sender by changing a 5 to a 4. The tool passes your fix, then flags the same jump again if you add one more line to one path. Atari 2600 programmers [counted both paths by hand](https://retroisle.com/atari/vcs/Technical/Firmware/cyclecountingon6502.php). This tool counts them for you. <!-- src: the timing tool on scrolly_branchy.pasm, on it with [4] -> [3] on the 1 path, and on that plus `mov x, x`; docs/site/uart-all-bytes.json, docs/site/how/uart-extra.json -->
 
 Your balanced sender still jumps on the bit, so the proof doesn’t cover it.
 
@@ -232,8 +226,6 @@ Why does the tool [flag some competition protocols](timing-table.md)? <!-- src: 
 Tests aren’t proof. You’ve seen a few bytes keep time, but what about every byte, in every program?
 
 Picture two copies of the chip running the same program, with the same host commands and outside signals. Only the message is different. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
-
-<!-- two-copies -->
 
 Say the copies are in step now. Can you choose an instruction that makes one of them late?
 
@@ -334,9 +326,21 @@ At 50 MHz under typical conditions, every test [with gate and wire delays](gl-sl
 
 ## What broke, and how it was found
 
-**The timing tool passed a program it should have flagged.** An input bit decided whether pins toggled. A review against the proof’s rule found the tool [read one instruction’s source from the wrong bits](timing-soundness-2026-12-16-oblivious-fix.md). The fix left every shipped program’s verdict unchanged. The [new tests reject that program](timing-soundness-2026-12-16-oblivious-fix.md#the-fix). <!-- src: docs/timing-soundness-2026-12-16-oblivious-fix.md, sw/tests/test_timing_sound.py -->
+### The pin that dipped
 
-**A pin dipped when reset ended.** In a simulation of the layout’s gates, a pin driven high [briefly went low](verification.md#3-two-bugs-found-by-verification). The RTL had passed the same test. The final layout passed after the fix. <!-- src: docs/verification.md -->
+I told the chip to hold a pin high, then reset it. At a reset the chip lets go of its pins, and a pull-up resistor keeps this one high. So it should never go low.
+
+In the design, it didn’t. In a simulation of the layout’s gates, [it did](verification.md#3-two-bugs-found-by-verification). It was the same test, so what changed? <!-- src: docs/verification.md, section 3 -->
+
+Two things happen at a reset: the chip stops driving the pin, and the pin’s data is cleared. Which comes first?
+
+<!-- pin-dip -->
+
+The final layout passed after the fix. The simulation can’t say how long the dip would last on a real chip. <!-- src: docs/verification.md, section 3 -->
+
+### Two more
+
+**The timing tool passed a program it should have flagged.** An input bit decided whether pins toggled. A review against the proof’s rule found the tool [read one instruction’s source from the wrong bits](timing-soundness-2026-12-16-oblivious-fix.md). The fix left every shipped program’s verdict unchanged. The [new tests reject that program](timing-soundness-2026-12-16-oblivious-fix.md#the-fix). <!-- src: docs/timing-soundness-2026-12-16-oblivious-fix.md, sw/tests/test_timing_sound.py -->
 
 **An LED pulse was too short.** sigrok [decoded the board’s LED signal](../test/board/2026-12-09-capture-ws2812/README.md). The datasheet showed the pulse stayed low for [less than the maker’s current minimum](spec-audit.md#ws2812b-led-data). A separate board [confirmed the corrected timings met those limits](../test/board/2026-12-14-lab/swap3/README.md) without an LED attached. <!-- src: docs/verification.md, docs/spec-audit.md, test/board/2026-12-14-lab/swap3/README.md -->
 

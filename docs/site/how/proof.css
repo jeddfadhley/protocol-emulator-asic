@@ -20,7 +20,24 @@
 .how.pf .pf-big.pf-no {color:#FF7AC8}
 .how.pf .pf-say {font-size:17px;line-height:1.45;min-height:2.9em}
 .how.pf .pf-cap {font-size:15px;line-height:1.4;color:#B4AFBB;margin-top:8px}
+.how.pf .pf-two {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.how.pf .pf-two .pf-big {margin-top:4px}
+.how.pf .pf-two .pf-say {min-height:6em}
+.how.pf .pf-big.pf-ask {color:#FFAA55}
+.how.pf button.pf-ln {display:grid;grid-template-columns:34px 1fr;gap:10px;width:100%;min-height:36px;padding:6px 10px;margin:0 0 3px;background:#100D12;color:#E9E7EC;text-align:left;align-items:center}
+.how.pf button.pf-ln span {color:#B4AFBB;font:400 14px/1 ui-monospace,Menlo,monospace}
+.how.pf button.pf-ln code {font:500 16px/1.2 ui-monospace,Menlo,monospace;background:none;padding:0;color:inherit}
+.how.pf button.pf-ln:hover {background:#3A3150}
+.how.pf button.pf-lab {opacity:1;background:none;color:#C9A0FF}
+.how.pf button.pf-pick {outline:2px solid #FFAA55;outline-offset:-2px}
+.how.pf button.pf-hit {background:#FF7AC8;color:#1A0A12}
+.how.pf button.pf-hit span {color:#1A0A12}
+.how.pf #pf-dip svg {display:block;width:100%;height:auto;max-width:720px;margin:6px 0}
+.how.pf #pf-dip text {font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 @media(max-width:700px){
+  .how.pf .pf-two {grid-template-columns:minmax(0,1fr);gap:14px}
+  .how.pf button.pf-ln {min-height:40px}
+  .how.pf #pf-dip text {font-size:30px}
   .how.pf .pf-fig {padding:14px 10px;margin-inline:-6px}
   .how.pf .pf-lane {grid-template-columns:repeat(24,minmax(0,1fr));gap:1px}
   .how.pf .pf-lane > span {grid-column:1/-1;margin-bottom:2px}

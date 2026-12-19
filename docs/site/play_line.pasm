@@ -1,7 +1,7 @@
 .program line_branchy
-; NOT a shipped program. One line of 64 picture pixels, sent the way uart_tx_branchy sends bits: test each one, then branch.
+; NOT a shipped program. One line of 128 picture pixels, sent the way uart_tx_branchy sends bits: test each one, then branch.
 ; Used only by docs/site/how/make_extra.py for the bending picture on the Why page. 10 ticks for a dark pixel, 11 for a bright one.
-; Config: set_base = the pixel pin, set_count = 1, autopull at 16, most significant bit first; X = 63. One sync: the start.
+; Config: set_base = the pixel pin, set_count = 1, autopull at 16, most significant bit first; X = 127. One sync: the start.
 pixel:
     out y, 1                ; take the next pixel
     jmp !y, dark            ; branch on the data
