@@ -364,7 +364,7 @@ At 50 MHz under typical conditions, every test [with gate and wire delays](gl-sl
 
 - Claude Opus agents set tasks and **judged their own transmitters**. GPT joined [later tests](verification.md#later-rounds), some on protocols Claude invented.
 - Judging [started late](../stranger/ROUND5-DEVIATIONS.md), after the inputs became public. **Three passes needed reruns** after a test rig fault. <!-- src: stranger/ROUND5-RESULTS.md -->
-- The checks [rejected 514 of 607](../stranger/ROUND5-CONTROLS-RESULTS.md) deliberately altered copies. Most of the 93 accepted stayed within limits or left judged behaviour unchanged. **Six were wrong and still passed.** <!-- src: stranger/ROUND5-CONTROLS-RESULTS.md -->
+- The checks [rejected 514 of 607](../stranger/ROUND5-CONTROLS-RESULTS.md) deliberately altered copies. Most of the 93 accepted stayed within limits or left judged behaviour unchanged. **Six were wrong and still passed.** In one, the start code was wrong, but the decoder never prints that code, so nothing compared it. <!-- src: stranger/ROUND5-CONTROLS-RESULTS.md -->
 - **GPT’s 29 of 30** follows a ruling made before the draw. It lets the host turn a decoded number into a name. A [literal reading](../stranger/XVENDOR-RESULTS.md#the-reviewers-decisions-and-the-literal-reading) gives 24 of 30. <!-- src: stranger/XVENDOR-RESULTS.md, docs/judges.md -->
 - Some programs in the [real-world protocol count](protocol-coverage.md#rules) needed **host help**.
 
