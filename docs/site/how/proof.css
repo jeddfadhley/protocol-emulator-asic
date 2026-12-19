@@ -47,7 +47,7 @@
 /* the dial figure */
 .how.pf .pf-dgrid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;margin:4px 0 14px}
 .how.pf .pf-dlab {font:400 14px/1.2 "Chronium Pixel",monospace;text-transform:uppercase;letter-spacing:1px;-webkit-font-smoothing:none;margin:0 0 8px}
-.how.pf .pf-dl {display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:center;min-height:38px;padding:6px 10px;margin-bottom:3px;background:#100D12}
+.how.pf .pf-dl {display:grid;grid-template-columns:24px max-content 1fr;gap:8px;align-items:center;min-height:38px;padding:6px 10px;margin-bottom:3px;background:#100D12}
 .how.pf .pf-dl span {color:#B4AFBB;font:400 14px/1 ui-monospace,Menlo,monospace}
 .how.pf .pf-dl code {font:500 16px/1.2 ui-monospace,Menlo,monospace;background:none;padding:0;color:inherit}
 .how.pf .pf-dl.on {background:#FFAA55;color:#1A0A12}
@@ -83,3 +83,6 @@
   .how.pf .pf-sh > :first-child {display:none}
   .how.pf .pf-sh > * {padding:0 10px 2px;font-size:14px}
 }
+.how.pf .pf-dl em {font:400 14px/1.3 inherit;font-style:normal;font-size:14px;color:#B4AFBB;text-align:right}
+.how.pf .pf-dl.on em {color:#1A0A12}
+.how.pf .pf-dl.off em {text-decoration:line-through;opacity:.75}

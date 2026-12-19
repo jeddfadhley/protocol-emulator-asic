@@ -6,6 +6,7 @@ if (!root) return;
 const DATA = {"byte":"7","lines":["out x, 1","in isr, 1","skip !xodd","in isr, 2","mov pins, isr"],"bits":[[1,3,3,9,9,6,6],[1,6,6,3,3,12,12],[1,12,12,6,6,9,9],[0,9,9,12,12,12,12],[1,12,12,6,6,9,9],[1,9,9,12,12,3,3],[0,3,3,9,9,9,9],[0,9,9,12,12,12,12]]};
 const $ = id => document.getElementById(id), N = DATA.bits.length;
 const POS = [3, 2, 0, 1];     // the dial, clockwise from the top: wires B,A = 11, 10, 00, 01. Drawn like the Why page’s dial in play.js.
+const SHORT = ["take the next bit", "one step back", "a 0? skip the next line", "two more: forward", "write both wires"];
 const SAY = [
   b => `Take the next bit of the message. It’s a <b>${b}</b>.`,
   () => "Rotate the pattern right by one place. That’s one step back.",
@@ -28,7 +29,7 @@ function dial(w, f) {
 function draw() {
   const b = DATA.bits[i], bit = b[0], reg = b[1 + k], done = k === 5, wires = (done ? b[6] : b[1]) & 3;
   $("pf-dbits").innerHTML = DATA.bits.map((d, n) => `<button type="button" data-n="${n}" aria-pressed="${n === i}" class="${n === i ? "" : "pf-alt"}">${d[0]}</button>`).join("");
-  $("pf-dlines").innerHTML = DATA.lines.map((t, n) => `<div class="pf-dl${n === k - 1 ? " on" : ""}${!bit && n === 3 && k > 3 ? " off" : ""}"><span>${n + 1}</span><code>${t}</code></div>`).join("");
+  $("pf-dlines").innerHTML = DATA.lines.map((t, n) => `<div class="pf-dl${n === k - 1 ? " on" : ""}${!bit && n === 3 && k > 3 ? " off" : ""}"><span>${n + 1}</span><code>${t}</code><em>${SHORT[n]}</em></div>`).join("");
   $("pf-dreg").innerHTML = [...bits(reg)].map((v, n) => `<i class="${["", "pf-wb", "pf-wa"][Math.max(0, n - 5)]}">${v}${n > 5 ? `<small>${"BA"[n - 6]}</small>` : ""}</i>`).join("");
   $("pf-dreg").setAttribute("aria-label", `The pattern is ${bits(reg)}`);
   $("pf-dsvg").innerHTML = dial(wires, done ? bit : null);

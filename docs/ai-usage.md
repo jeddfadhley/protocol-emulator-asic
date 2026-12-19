@@ -2,7 +2,7 @@
 
 ## At a glance
 
-- **AI wrote all of it.** Anthropic's Claude wrote nearly all of the RTL, model, assembler, firmware, tests, proofs and documents. OpenAI's GPT models wrote five RTL fixes, the timing restructure of the core and the engine, one layout settings change and part of the proof and evidence work, listed with their commits below. GPT (gpt-6.3-astra, through Codex) wrote much of the write-up's text from 12 December, with Claude checking its numbers; the owner edited the title, opening, problem and key takeaways. GPT agents also wrote hand-ins in two blind rounds (below).
+- **AI wrote all of it.** Anthropic's Claude wrote nearly all of the RTL, model, assembler, firmware, tests, proofs and documents. OpenAI's GPT models wrote five RTL fixes, the timing restructure of the core and the engine, one layout settings change and part of the proof and evidence work, listed with their commits below. GPT (gpt-6.3-astra, through Codex) wrote much of the write-up's text from 12 December, with Claude checking its numbers; the owner edited its title, opening and problem paragraph. GPT agents also wrote hand-ins in two blind rounds (below).
 - **The owner** does not write code: they set the goal, made the decisions, ran the hardware and handled the submission.
 - **The rule:** trust nothing without a check, preferably one the AI did not design (sigrok's decoders, the sign-off tools, the board). Separate agents reviewed the claims.
 - Examples of AI mistakes and the checks that caught them appear in the table [Where the AI was wrong](#where-the-ai-was-wrong-and-what-caught-it).

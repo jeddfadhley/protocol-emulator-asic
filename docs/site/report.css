@@ -252,6 +252,11 @@ ul.limits li + li {margin-top:10px}
 .report .scorecard .big {font-size:24px}
 .report .scorecard .say {font-size:15px;line-height:1.45}
 .report .scorecard .basis {margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
+/* Front page, 20 Dec: three results lead (the two blind tests and the real devices), four follow. */
+@media(min-width:1001px){.scorecard {grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(12,minmax(0,1fr))}
+ .scorecard .stat,.scorecard .stat:last-child {grid-column:span 3;border-bottom:1px solid var(--rule)}.scorecard .stat:nth-child(-n+3) {grid-column:span 4;padding:24px 20px}
+ .report .scorecard .stat:nth-child(-n+3) .big {font-size:34px}}
+.report .hero-learn {margin:14px 0 0}
 @media(max-width:1000px){.scorecard {grid-auto-flow:row}.scorecard .stat {border-right:0;border-bottom:1px solid var(--rule)}}
 .listen {max-width:none;margin:20px 0;background:var(--card);padding:16px}
 .chapter .body img {max-width:100%;height:auto}

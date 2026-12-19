@@ -157,3 +157,25 @@ article.judges .play#play {max-width:none;margin-top:36px}
   .report .r5-id {display:block;margin:2px 0 0}
 }
 .report .fx-r5 .fx-why {margin-top:18px}
+
+/* The 30 invented protocols (Results, 20 Dec): dark tiles; only the result is coloured. */
+.iv-head {display:grid;gap:26px;padding:20px 0 28px}
+.iv-head .fx-row {display:flex;align-items:center;gap:14px}
+.report .iv-head .fx-who {flex:none;width:4.2em}
+.report .iv-head .iv-b {flex:none;font:400 20px/1 var(--pix);color:var(--ok);letter-spacing:1px;text-transform:uppercase}
+.iv-g {padding:0 0 24px}
+.report .iv-n {margin-left:auto;font-weight:400;font-size:14px;color:var(--muted)}
+.report .fx ol.iv-c {list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.report .fx ol.iv-c li {margin:0;display:flex}
+.iv-t {flex:1;display:flex;flex-direction:column;gap:4px;padding:12px 14px;background:#100D12;border:2px solid #3A3150;cursor:pointer;min-width:0}
+.iv-t b {font:400 15px/1.2 var(--pix);letter-spacing:1px;color:var(--text);overflow-wrap:anywhere}
+.iv-i {font-size:14px;line-height:1.35;color:var(--muted)}
+.iv-m {display:flex;gap:16px;margin-top:auto;padding-top:6px}
+.iv-r {display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ok)}
+.iv-r.s-help {color:var(--stat)}
+.iv-t:hover,.iv-t.sel,.iv-t:focus-visible {background:#3A3150;border-color:#9B6BFF;outline:0}
+@media(max-width:820px){.report .fx ol.iv-c {grid-template-columns:repeat(2,minmax(0,1fr))}.report .fx .iv-g .r5-t {flex-wrap:wrap}.report .iv-n {margin-left:0;width:100%}}
+/* Verification: which of the nine competition protocols have the timing guarantee. */
+.gs .iv-t {cursor:default}.gs .iv-t:hover {background:#100D12;border-color:#3A3150}
+.report .gs .iv-t code {font-size:13px;background:none;padding:0}
+.gs-f {font-size:13px;color:var(--muted);padding-top:2px}.gs .iv-r + .iv-i {color:var(--text)}

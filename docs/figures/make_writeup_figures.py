@@ -193,12 +193,12 @@ def ladder():
              ("RTL", "Verilog design", "matches the model every clock"),
              ("Gates", "synthesised netlist", "2,813 of 2,813 points equal"),
              ("Layout", "routed chip", "read back from the GDS and proved equal to the RTL"),
-             ("Board", "Basys 3 FPGA", "self-tests and timing pass")]
+             ("Board", "Basys 3 FPGA", "14 Dec: 13 passes, 13 failures")]
     s = Svg(200, "Verification ladder",
             "Each step is checked against the one before it: the Python model from the manual, the RTL against "
             "the model on every clock, the gate netlist against the RTL by equivalence checking (2,813 of 2,813 "
             "comparison points), the routed layout by sign-off checks and timed gate-level tests, and the same "
-            "RTL on a Basys 3 FPGA board, where self-tests and the timing measurements pass.")
+            "RTL on a Basys 3 FPGA board, where the 14 December session recorded 13 passes and 13 failures, all published.")
     s.title(16, 30, "Each step checked against the one before")
     bw, gap, y = 142, 14, 60
     for i, (head, sub, check) in enumerate(steps):

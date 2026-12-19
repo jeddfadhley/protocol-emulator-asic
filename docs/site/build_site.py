@@ -457,10 +457,10 @@ def main(output, viewer_dir=None):
     (out / "writeup.html").write_text(page("Write-up · Chronium", writeup_page((DOCS / "writeup.md").read_text(),
         lambda md: render_md(md, LOCAL_PAGES), {"area": lambda: area(viewer)}), "writeup.html", scripts + ["scrolly.js", "margins.js", "sumfigs.js", "how/how.js", "how/proof.js", "how/tool.js", "how/dial.js"], styles=["how/proof.css", "scrolly.css", "sumfigs.css", "how/how.css"],
         description="How Chronium works, how its timing claim was proved and measured, what the new-protocol tests showed, and its limits."))
-    (out / "verification.html").write_text(page("Verification · Chronium", verification_page(render_md), "verification.html", ["report.js", "scrolly.js", "margins.js"], styles=["scrolly.css"],
+    (out / "verification.html").write_text(page("Verification · Chronium", verification_page(render_md), "verification.html", ["report.js", "scrolly.js", "margins.js"], styles=["scrolly.css", "sumfigs.css"],
         description="How Chronium was checked, from model to layout to an FPGA board: what each check shows and what it does not cover."))
-    (out / "results.html").write_text(page("Protocol results · Chronium", results_page(), "results.html", ["report.js", "scrolly.js", "results.js", "margins.js"], styles=["scrolly.css", "results.css"],
-        description="sigrok's 68 logic-level decoders, each given a transmitter by a fresh AI agent: 67 accepted on the model, 65 on the RTL over SPI."))
+    (out / "results.html").write_text(page("Protocol results · Chronium", results_page(), "results.html", ["report.js", "scrolly.js", "results.js", "margins.js", "sumfigs.js"], styles=["scrolly.css", "results.css", "sumfigs.css"],
+        description="Fresh AI agents wrote Chronium programs for 68 published signals and 30 invented protocols. Every result, with its record."))
     (out / "bench.html").write_text(page("Real devices, 14 December · Chronium", bench_page(doc, chapter, stat), "bench.html", ["report.js", "margins.js"],
         styles=["bench.css"], description="The 14 December test matrix on the Basys 3: every row declared before it ran, every run published, FAILs included."))
     (out / "demos.html").write_text(page("Demos · Chronium", demos_page(), "demos.html",

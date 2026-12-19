@@ -199,7 +199,7 @@ SHORT = {"UART": "TX 3 rates; RX 2 rates, FAIL at 1.56 MBd", "SPI": "Controller 
 # line (checked at build time by the words in the second field).
 RERUN_CAUSE = {"2026-12-14-spi-controller.md": ("Pico reset after the bitstream load", "Pico reset"),
                "2026-12-14-can-tx-teensy.md": ("breadboard rows rewired", "breadboard rows shifted"),
-               "2026-12-14-ps2-basys-hid.md": ("typo fixed; the LED command errors were not explained, so the rerun "
+               "2026-12-14-ps2-basys-hid.md": ("typo fixed; the LED command errors were not explained until after the rerun, so the rerun "
                                                "rule was only partly met", "LED glitch cause not found"),
                "2026-12-14-jtag-esp32-chunked.md": ("ESP32 wired up", "not wired")}
 

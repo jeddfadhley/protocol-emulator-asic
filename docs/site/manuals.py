@@ -102,6 +102,9 @@ def ai_usage(render):
     glance = excerpt((DOCS / "ai-usage.md").read_text(), "## At a glance")
     glance = "\n".join(line for line in glance.splitlines() if not line.startswith("!["))
     # The excerpt's in-page links point at sections of the full document, which this page does not carry.
+    for a, b in (("listed with their commits below", "listed with their commits in the full account"), ("in two blind rounds (below)", "in two blind rounds")):
+        assert a in glance, a
+        glance = glance.replace(a, b)
     glance = re.sub(r"\]\((#[a-z0-9-]+)\)", lambda m: f"]({REPO}/blob/{REV}/docs/ai-usage.md{m[1]})", glance)
     checked = """The AI's claims are not accepted on its word. They rest on checks that anyone can rerun from the repository:
 

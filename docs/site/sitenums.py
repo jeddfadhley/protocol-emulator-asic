@@ -1249,8 +1249,8 @@ SOURCES = {
 # over what) and the link to the evidence. "slots" name unmerged branches whose results will update the entry once merged;
 # a slot is never shown on a page and states no result.
 SCORECARD = [
-    dict(key="round5", head="Round 5, closed book",
-         say=f"Fresh AI agents wrote transmitters from the manual and a task sheet. {N['round5'].split()[0]} passed every judge.",
+    dict(key="round5", head="Blind test (Round 5)",
+         say=f"Fresh AI agents wrote transmitters for all 68 sigrok decoders, from the manual and a task sheet.",
          # Red team, 15 Dec: the caveats travel with the headline. stranger/ROUND5-RESULTS.md (judged three days after the
          # schedule; ac97, microwire and swd passed judge 4 in the labelled rerun 49498730089 after a harness fault) and
          # stranger/ROUND5-PREREG.md ("Every session is a fresh Claude Code session ... Claude Opus 5.5").
@@ -1258,18 +1258,12 @@ SCORECARD = [
                 f"rerun after a harness fault. Judging ran 3 days late. Every session was Claude Opus. "
                 f"Predicted {N['round5-predicted']} beforehand."),
          link="stranger/ROUND5-RESULTS.md", slots=[]),
-    dict(key="blind-counted", head="Earlier rounds, open book",
-         # Red team, 15 Dec: not one round and not a hidden test. Tests 1 and 2, the sweep and Rounds 3 and 4 summed, with
-         # Round 4's second attempts, on the model, decoder source readable (stranger/README.md); 18 already had a program.
-         say="Decoders that accepted a transmitter, across five earlier rounds. Those agents could read the decoder source.",
-         basis=(f"Five rounds, on the Python model. {N['blind-shipped']} already had a program. {N['blind-first']} passed first time, "
-                f"{N['blind-second']} on a second attempt. New decoders: {N['blind-new-pass']}, {N['rtl-new-pass']} on the RTL. "
-                "The 68th needed a rig fix and is uncounted."),
-         link="docs/verification.md#blind-tests-rounds-and-counts", slots=[]),
-    dict(key="programs", head="Programs shipped", big=f"{N['programs']} programs",
-         say=f"They cover {N['protocols']} protocols. Each protocol is a program, not a circuit.",
-         basis=f"Files in sw/programs: {N['programs-gl']} full programs and 4 shortened variants. {N['timing-writers']} of them drive pins.",
-         link="docs/new-protocols.md#every-program-with-its-size", slots=[]),
+    # Owner OK, 20 Dec: the invented protocols lead with Round 5 (stranger/INVENTED-RESULTS.md).
+    dict(key="invented-claude", head="Invented protocols",
+         say=f"Claude agents passed {N['invented-claude'].split()[0]} of 30 protocols invented after the design froze. GPT agents passed {N['invented-gpt'].split()[0]}.",
+         basis=(f"In simulation, on the model and the RTL. The other ten attempts passed with host help. Predicted {N['invented-claude-predicted']} "
+                f"and {N['invented-gpt-predicted']}. Claude agents invented the protocols and reviewed the hand-ins."),
+         link="stranger/INVENTED-RESULTS.md", slots=[]),
     dict(key="brief-board", head="Real devices",
          say="All nine exchanged data with another device. Several needed reruns, including PS/2.",
          # Red team, 15 Dec (docs/lab-2026-12-14.md): PS/2 as BRIEF_PS2; JTAG's BYPASS check passed only as a new row with
@@ -1277,13 +1271,6 @@ SCORECARD = [
          basis=("PS/2's first counted run failed; its pass came on a partly allowed rerun. JTAG passed after a host-tool change. "
                 "Ethernet's peer ran our firmware over logic wires. The host did CAN CRC, stuffing, USB descriptors and Ethernet framing."),
          link="docs/lab-2026-12-14.md", slots=[]),
-    dict(key="boardall-units", head="Every program on the board",
-         # Owner, 18 Dec: board-all merged (6a3dd08a); declaration test/board/declarations/2026-12-15-board-all.md.
-         say="On an FPGA, every shipped program and 82 blind hand-ins matched the model on every clock.",
-         basis=("Basys 3 at 50 MHz, not the chip. One more unit was left out by a rule declared before the run. "
-                f"Output pins, enables and MISO compared on every clock: "
-                f"{N['boardall-diffs']} differences."),
-         link="test/board/2026-12-15-board-all/README.md", slots=[]),
     dict(key="timing-fixed-of", head="Timing guarantee",
          say="Pin-driving programs whose timing ignores the data. Nearly all the others need their data to set it.",
          # Theorem T on the whole chip with the pad loop, 18 Dec (formal/oblivious-chip-loop/RESULTS-2026-12-18.md), and
@@ -1292,6 +1279,25 @@ SCORECARD = [
                 f"The whole-chip proof models pin loop-back; {N['b3-controls']} broken versions fail. "
                 f"{N['certify-proved']} accepted programs are certified, all {N['certify-sw'].split()[0]} under sw/ included."),
          link="docs/verification.md#pin-timing-is-fixed-by-the-program", slots=[]),
+    dict(key="boardall-units", head="Board against model",
+         # Owner, 18 Dec: board-all merged (6a3dd08a); declaration test/board/declarations/2026-12-15-board-all.md.
+         say="Test runs of shipped programs and earlier blind hand-ins matched the model on every FPGA clock.",
+         basis=("Basys 3 at 50 MHz, not the chip. One more unit was left out by a rule declared before the run. "
+                f"Output pins, enables and MISO compared on every clock: "
+                f"{N['boardall-diffs']} differences."),
+         link="test/board/2026-12-15-board-all/README.md", slots=[]),
+    dict(key="programs", head="Programs shipped", big=f"{N['programs']} programs",
+         say=f"They cover {N['protocols']} protocols. Each protocol is a program, not a circuit.",
+         basis=f"Files in sw/programs: {N['programs-gl']} full programs and 4 shortened variants. {N['timing-writers']} of them drive pins.",
+         link="docs/new-protocols.md#every-program-with-its-size", slots=[]),
+    dict(key="blind-counted", head="Earlier rounds, open book",
+         # Red team, 15 Dec: not one round and not a hidden test. Tests 1 and 2, the sweep and Rounds 3 and 4 summed, with
+         # Round 4's second attempts, on the model, decoder source readable (stranger/README.md); 18 already had a program.
+         say="Decoders that accepted a transmitter, across five earlier rounds. Those agents could read the decoder source.",
+         basis=(f"Five rounds, on the Python model. {N['blind-shipped']} already had a program. {N['blind-first']} passed first time, "
+                f"{N['blind-second']} on a second attempt. New decoders: {N['blind-new-pass']}, {N['rtl-new-pass']} on the RTL. "
+                "The 68th needed a rig fix and is uncounted."),
+         link="docs/verification.md#blind-tests-rounds-and-counts", slots=[]),
 ]
 SCORECARD_SLOTS = {  # branch -> what it may change once merged (no result is stated until then)
     "board-all": "every shipped program on the board",

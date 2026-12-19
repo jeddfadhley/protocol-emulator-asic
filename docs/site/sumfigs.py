@@ -4,6 +4,7 @@ bars you hover, tap or tab to, and a readout that says what the item is and link
 readout; without it every item still shows its result and links its record, and the readout shows one worked item.
 
     round5_grid()          the Round 5 grid: 68 decoders, each judge's verdict and host help (sitenums ROUND5_ROWS/DETAIL)
+    invented_grid(cap)     the Results page's 30 invented protocols, Claude and GPT (stranger/results-invented/TABLE.md)
     tests_bars(rows)       the summary's blind tests: passed against the prediction made before each test
     replay_bars(rows)      the write-up's board replays: the same 37 transmitters, by how send() fed the engines
     block_diagram(cap)     the block diagram (summary and write-up)
@@ -125,6 +126,61 @@ def _bar(n, total, cls="pass", tick=None, tick_label=""):
     """One pixel bar: n of total filled; tick: a dashed marker at the prediction."""
     t = (f'<i class="fx-tick{" r" if tick is not None and tick / total > 0.8 else ""}" style="left:{100 * tick / total:.2f}%"><span>{escape(tick_label)}</span></i>' if tick is not None else "")
     return f'<span class="fx-track"><i class="fx-fill {cls}" style="width:{100 * n / total:.2f}%"></i>{t}</span>'
+
+
+# The invented protocols (owner, 20 Dec): {id: (name, the idea in a few words)}, worded from each stranger/inv/<id>/SPEC.md title.
+INVENTED = {
+    "f02b": ("RATIOSTROBE", "where a pulse sits in its slot"), "f04b": ("TURNSTILE", "two wires turn a dial"), "f05a": ("GAPQUAD-251", "the length of each gap"),
+    "f07a": ("TRITOGGLE", "one wire, the other, or both"), "f08b": ("SWL-4", "pulse width hides a fourth bit"), "f09a": ("NINEPAIR", "pairs of run lengths"),
+    "f09b": ("TRIWALK", "the step between run lengths"), "f10b": ("ORDINAL-4", "the order four wires toggle"), "f11b": ("SKEW-PAIR", "which wire leads, and by how much"),
+    "f12a": ("ABACUS", "channels share digit slots"), "f12b": ("PLAID", "channels woven bit by bit"), "f14b": ("SEESAW", "the gap between two wires’ pulses"),
+    "f15b": ("STAIRWALK", "two wires climb a staircase"), "f16a": ("TESSERA-1", "codes of different lengths"), "f17b": ("NOTCH", "one edge’s place in a slot"),
+    "f01b": ("TWO-OF-FOUR", "two long runs in every four"), "f02a": ("HEXPAIR", "a pulse in one of six slots"), "f03a": ("RUNTRIT", "every run is one of three widths"),
+    "f03b": ("TESSERA", "four pulse widths"), "f04a": ("QUARUN", "four run lengths"), "f05b": ("RAILFLIP-T2", "which wire toggles is the bit"),
+    "f06a": ("TALLY", "count the clock pulses"), "f07b": ("SEESAW", "count the toggles in each turn"), "f08a": ("OTQ-4", "odd-sized sets of wires toggle"),
+    "f11a": ("STAIRCASE-RUNS", "a staircase sets the speed"), "f13a": ("QUINTRUN", "repairs its own errors"), "f13b": ("WEAVE-8", "woven codes that repair errors"),
+    "f15a": ("TURNSTILE", "edge direction plus time"), "f17a": ("SEESAW", "the ratio of high to low"), "f18b": ("SEESAW", "pulse bursts on alternate wires")}
+INVENTED_ROWS = {m[0]: (m[1], m[2], m[3]) for m in re.findall(r"^\| (f\d\d[ab]) \| [^|]* \| (rx|tx) \| ([^|]*?) \| ([^|]*?) \|$",
+                                                            (ROOT / "stranger/results-invented/TABLE.md").read_text(), flags=re.M)}
+assert INVENTED_ROWS.keys() == INVENTED.keys() and len(INVENTED) == 30
+assert all(f"# {n}" .upper() in (ROOT / f"stranger/inv/{k}/SPEC.md").read_text().splitlines()[0].upper() for k, (n, _) in INVENTED.items())
+assert {v for r in INVENTED_ROWS.values() for v in r[1:]} == {"PASS", "pass with host help"}
+assert all(sum(r[i] == "PASS" for r in INVENTED_ROWS.values()) == int(N[k].split()[0]) for i, k in ((1, "invented-claude"), (2, "invented-gpt")))
+
+
+def invented_grid(caption=""):
+    """The 30 invented protocols (results.html): one tile each, with Claude's and GPT's result. Green tick: pass; orange plus: host help."""
+    icons = {"tx": "M1 10h3v-6h4v6h3v-6h4v1h-3v6h-5v-6h-2v6h-5zM1 13h14v1h-14z", "rx": "M3 2h7v7h-7zM4 3v5h5v-5zM9 9h2v1h1v1h1v1h1v2h-2v-1h-1v-1h-1v-1h-1z"}
+    groups = []
+    for way, title, colour in (("tx", "Send it", "#FF66B8"), ("rx", "Read it", "#9B6BFF")):
+        tiles = []
+        for k, (name, idea) in INVENTED.items():
+            d, *res = INVENTED_ROWS[k]
+            if d != way:
+                continue
+            marks, says, links, label = "", [], [], []
+            for who, v in zip(("Claude", "GPT"), res):
+                cls = "s-pass" if v == "PASS" else "s-help"
+                marks += f'<span class="iv-r {cls}">{who}<i class="fx-mk" aria-hidden="true"></i></span>'
+                says.append(f'<span class="fx-st {cls}">{who}: {"Pass" if v == "PASS" else "Host help"}</span>')
+                label.append(f'{who} {"passed" if v == "PASS" else "needed host help"}')
+                links.append(f'<a href="{REPO}/tree/{REV}/stranger/{k}-inv-{who.lower()}">{who}’s program</a>')
+                assert (ROOT / f"stranger/{k}-inv-{who.lower()}").is_dir()
+            idea_s = idea[0].upper() + idea[1:]
+            helped = "" if res == ["PASS", "PASS"] else " The host built a lookup table, so I don’t count that as a pass."
+            detail = (f'<p class="fx-h"><b>{escape(name)}</b> {"".join(says)}</p><p>{escape(idea_s)}.{helped} '
+                      f'<a href="{REPO}/blob/{REV}/stranger/inv/{k}/SPEC.md">The rules →</a> {" · ".join(links)}</p>')
+            tiles.append(f'<li>{_item("iv-t", detail, f"<b>{escape(name)}</b><span class=iv-i>{escape(idea_s)}</span><span class=iv-m>{marks}</span>", label=f"{name}: {idea}. " + ", ".join(label))}</li>')
+        assert len(tiles) == 15
+        full = [sum(INVENTED_ROWS[k][i] == "PASS" for k in INVENTED if INVENTED_ROWS[k][0] == way) for i in (1, 2)]
+        groups.append(f'<section class="iv-g"><p class="r5-t"><svg class="r5-ic" viewBox="0 0 16 16" width="24" height="24" shape-rendering="crispEdges" fill="{colour}" aria-hidden="true"><path fill-rule="evenodd" d="{icons[way]}"/></svg>'
+                      f'{title}<span class="iv-n">Claude {full[0]} of 15 · GPT {full[1]} of 15</span></p><ol class="iv-c">{"".join(tiles)}</ol></section>')
+    bars = "".join(f'<span class="fx-row"><span class="fx-who">{who}</span>{_bar(*_of(N[f"invented-{v}"]), tick=int(N[f"invented-{v}-predicted"]), tick_label="I predicted " + N[f"invented-{v}-predicted"])}<b class="iv-b">{N[f"invented-{v}"]}</b></span>'
+                   for who, v in (("Claude", "claude"), ("GPT", "gpt")))
+    cap = f"<figcaption>{caption}</figcaption>" if caption else ""
+    return (f'<figure class="fx fx-r5 fx-iv" data-fx><div class="iv-head">{bars}</div>{"".join(groups)}'
+            '<div class="fx-out" aria-live="polite" hidden></div><p class="fx-hint" hidden>Pick a protocol to see its idea and both programs.</p>'
+            f'<p class="fx-why"><b>Why it matters:</b> the agents couldn’t have remembered these, and the chip’s design was already frozen.</p>{cap}</figure>')
 
 
 def tests_bars(rows):

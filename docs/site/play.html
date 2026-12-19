@@ -12,7 +12,7 @@
 <p>The reader never sees the dial, only the two wires. But it knows where they were before, so it can tell which way they just moved.</p>
 <h3 class="play-h play-ts-h2">Sending a whole character</h3>
 <p>A computer stores the character <span class="play-k">7</span> as eight bits, each a 0 or a 1: <code>00110111</code>. TURNSTILE sends them from the right, one step each.</p>
-<p>The reader also needs to know where a message starts and stops. <b>The first full turn after a pause means start, so it can’t be mixed up with four 1s. A full turn back means end.</b></p>
+<p>The reader also needs to know where a message starts and stops. <b>A full turn forward starts the message and a full turn back ends it.</b> The reader only looks for that first turn after a pause, so four 1s later on don’t confuse it.</p>
 <p>Two small parts go either side of your character. A label says who the message is for, and a check number helps the reader spot mistakes.</p>
 <div class="play-fig play-live">
   <div class="play-ctl"><label for="play-ts-in">Send a character</label><input class="play-ts-c" id="play-ts-in" type="text" maxlength="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="7"><button type="button" class="play-btn" id="play-ts-play">Play the message</button></div>
@@ -24,6 +24,7 @@
   <div class="play-res" aria-live="polite"><span class="play-big" id="play-ts-big"></span><p class="play-say" id="play-ts-say"></p></div>
   <p class="play-cap">The steps and wires show only your character. They match the Claude agent’s program, recorded in simulation for all 256 bytes.</p>
 </div>
+<p><b>So Chronium can learn. Now the second question: does each new program keep time?</b></p>
 <p>TURNSTILE’s steps come at an even pace, so a late one stands out. An ordinary serial reader just looks at the wire at set times, so a late change can give it the wrong letter. And ordinary firmware, the code a device runs, can be late by accident.</p>
 <p>So let’s send a character that way. This signal has one wire and no check number to catch a mistake.</p>
 </div>
@@ -211,7 +212,7 @@ bitloop:
 <p>Your hand fix gets down to 10 too, as long as its two lists stay in step. Chronium’s program has only one list. The bit decides whether the pin changes and the program decides when it can.</p>
 <p><b>So what does Chronium add?</b> You could use a Raspberry Pi Pico for this sender, with the same kind of one-list loop. But every four of its pin programs <a href="https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf">share 32 instructions</a>. Each of Chronium’s three engines holds 512. That leaves room for bigger jobs, like working out a checksum or giving up on a missing reply.</p>
 <p><b>And you can check the timing before you send anything.</b> A tool reads your new program and points to any line where the data could move a pin write. It flags both faulty senders in step 5 and passes Chronium’s own <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/sw/programs/vga_pixels.pasm">video program</a>. The tool itself is tested, not proved. So for each of the 17 shipped programs it passes, a separate solver <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/certify-results.md">proved the answer right</a>.</p>
-<p><b>Underneath is a proof about the chip itself.</b> If no branch or wait depends on the data, the data can’t move a pin write. 17 of the 48 shipped programs that drive pins follow that rule. Nearly all the others can’t, because their job needs the data to set the timing. The <a href="writeup.html#how-the-proof-works">write-up</a> shows how the proof works.</p>
+<p><b>Underneath is a proof about the chip itself.</b> If no branch or wait depends on the data, the data can’t move a pin write. 17 of the 48 shipped programs that drive pins follow that rule. Nearly all the others can’t, because their job needs the data to set the timing. The tool flags TURNSTILE’s program too, so the proof doesn’t cover it. The <a href="writeup.html#how-the-proof-works">write-up</a> shows how the proof works.</p>
 </div>
 
 </section>

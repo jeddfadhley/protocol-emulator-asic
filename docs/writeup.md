@@ -125,11 +125,11 @@ If the time runs out, the [engine jumps back to `start`](isa.md#22-wait-timeouts
 
 ### Protocols nobody had published
 
-Claude sessions that had never seen Chronium [invented new protocols](../stranger/INVENTED-PREREG.md) after the design froze. A public draw picked 30. Claude and GPT agents each tried all 30 from the manual. <!-- src: stranger/INVENTED-PREREG.md, stranger/INVENTED-RESULTS.md -->
+Claude sessions that had never seen Chronium [invented new protocols](../stranger/INVENTED-PREREG.md) after the design froze. A public draw picked 30. Claude and GPT agents tried all 30. <!-- src: stranger/INVENTED-PREREG.md, stranger/INVENTED-RESULTS.md -->
 
-One was [TURNSTILE](../stranger/inv/f04b/SPEC.md), the dial on the Why page. Two wires step the dial forward for a 1 and back for a 0. After three 0s in a row, it adds a step forward. Chronium has no instruction for a dial. What would you do?
+One was [TURNSTILE](../stranger/inv/f04b/SPEC.md), the dial on the Why page. Two wires step the dial forward for a 1 and back for a 0. Three 0s in a row add a step forward. Chronium has no dial instruction. What would you do?
 
-[Claude’s program](../stranger/f04b-inv-claude/turnstile_tx.pasm) keeps the pattern `0011` repeated in `isr`, the input shift register. Its last two bits are the two wires. `in isr, 1` rotates the pattern by one place. `skip` cancels the next line if its test passes, and `!xodd` asks whether the bit is a 0. <!-- src: stranger/f04b-inv-claude/turnstile_tx.pasm, NOTES.md; docs/isa.md 2.5 -->
+[Claude’s program](../stranger/f04b-inv-claude/turnstile_tx.pasm) keeps `0011`, repeated, in a register called `isr`. Its last two bits are the wires. Slide it one place and the dial steps back. Slide it three and the dial steps forward. <!-- src: stranger/f04b-inv-claude/turnstile_tx.pasm, NOTES.md; docs/isa.md 2.5 -->
 
 <!-- dial -->
 
@@ -141,7 +141,7 @@ in isr, 2      ; a 1: two more, so forward
 mov pins, isr  ; write both wires
 ```
 
-A skipped line [still takes its tick](isa.md#25-conditions-skip-wake-and-add). So these lines take five ticks for either bit. <!-- src: docs/isa.md 2.5; docs/site/how/make_dial.py -->
+`skip` cancels the next line if its test passes. Here `!xodd` tests whether the bit is a 0. A skipped line [still takes its tick](isa.md#25-conditions-skip-wake-and-add), so either bit takes five. <!-- src: docs/isa.md 2.5; docs/site/how/make_dial.py -->
 
 ### A checksum it has no instruction for
 
@@ -165,7 +165,7 @@ The [Maple Bus preset](https://jeddfadhley.github.io/protocol-emulator-asic/play
 
 ### What the agents could see
 
-I used all 68 raw signal decoders in sigrok, not just easy ones. In Round 5 each agent got the manual and a [one-page task sheet](../stranger/ROUND5-PREREG.md#procedure) describing its signal. It could test on the Python model. I withheld project history, example programs and decoder source code. <!-- src: stranger/ROUND5-PREREG.md, stranger/ROUND5-EFFORT.md -->
+I used all 68 raw signal decoders in sigrok, not just easy ones. In this test (Round 5), each agent got the manual and a [one-page task sheet](../stranger/ROUND5-PREREG.md#procedure) describing its signal. It could test on the Python model. I withheld project history, example programs and decoder source code. <!-- src: stranger/ROUND5-PREREG.md, stranger/ROUND5-EFFORT.md -->
 
 Once all 68 submissions were in, a public draw [set the messages](../stranger/ROUND5-PREREG.md#seed). Each transmitter had to meet timing limits and run unchanged on the simulated hardware design (RTL). <!-- src: stranger/ROUND5-RESULTS.md -->
 Only [first submissions](../stranger/ROUND5-RESULTS.md) counted. <!-- src: stranger/ROUND5-RESULTS.md, docs/judges.md -->
@@ -188,8 +188,10 @@ I published each prediction before the test.
 <ul class="rounds nine" role="table" aria-label="Which number is which">
 <li role="row"><span class="lab" role="rowheader">sigrok’s decoders</span> <b class="big" role="cell">68</b> <p role="cell">Each got one blind transmitter. 65 of 68 passed.</p></li>
 <li role="row"><span class="lab" role="rowheader">Real-world protocols</span> <b class="big" role="cell">64</b> <p role="cell">At least one program for each <a href="protocol-coverage.md#rules">passed on the simulated hardware</a>.</p><!-- src: docs/protocol-coverage.md --></li>
-<li role="row"><span class="lab" role="rowheader">My programs that drive pins</span> <b class="big" role="cell">48</b> <p role="cell">17 of 48 have <a href="ni-all2-results.md">proved timing</a>.</p><!-- src: docs/timing-table.md --></li>
+<li role="row"><span class="lab" role="rowheader">My programs that drive pins</span> <b class="big" role="cell">48</b> <p role="cell">Of 72 programs covering 27 protocols. 17 have <a href="ni-all2-results.md">proved timing</a>.</p><!-- src: docs/timing-table.md --></li>
 </ul>
+
+<a id="the-chips-job"></a>
 
 ### What’s the chip’s job?
 
@@ -330,7 +332,7 @@ Another board timed every UART byte and SPI clock period. Each interval [stayed 
 
 I fed earlier transmitters one word at a time, and only [21 of 37 decoded](lab-2026-12-14.md#round-7c). A wiring error caused seven failures. Others ran out of data. <!-- src: docs/lab-2026-12-14.md, stranger/ROUND6B-RESULTS.md -->
 
-In Round 8, whole messages waited in on-chip memory, and sigrok [decoded **36 of 37**](../stranger/ROUND6B-RESULTS.md). <!-- src: stranger/ROUND6B-RESULTS.md, docs/verification.md -->
+In a rerun (Round 8), whole messages waited on the chip, and sigrok [decoded **36 of 37**](../stranger/ROUND6B-RESULTS.md). <!-- src: stranger/ROUND6B-RESULTS.md, docs/verification.md -->
 
 <a id="key-takeaways"></a>
 <a id="what-the-checks-caught"></a>
@@ -418,7 +420,7 @@ At 50 MHz under typical conditions, every test I ran [with gate and wire delays]
 
 - The 37 earlier transmitters came from agents who could read sigrok’s code.
 - CAN ran without transceivers. Ethernet used logic wires and USB missed electrical requirements.
-- The host [built some checksums and parity bits](#whats-the-chips-job). <!-- src: docs/judges.md -->
+- The host [built some checksums and parity bits](#the-chips-job). <!-- src: docs/judges.md -->
 - **UART receive failed** at the highest tested rate. The message arrived, plus four stray bytes. [Glitches on the pin](uart-rx-limits.md) are the likely cause, not proven.
 - **I still count PS/2 as a FAIL.** The likely cause was only worked out after the rerun, and nobody recorded the wires. <!-- src: docs/lab-2026-12-14.md, docs/judges.md -->
 - Reloading the third engine took [five practice runs](../test/board/declarations/2026-12-14-swap3.md), with fixes to the checker and the plan. <!-- src: docs/writeup.md, test/board/declarations/2026-12-14-swap3.md -->
