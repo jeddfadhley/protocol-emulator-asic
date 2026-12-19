@@ -752,6 +752,38 @@ def transcripts():
     return out
 
 
+def judge2(d):
+    """sigrok-cli (judge 2) from the sigrok workflow's judging reports in
+    results-crossjudge/judge2-4/: PASS only if every report that names the
+    hand-in says sigrok-cli PASS, and both the apt and the source build do
+    (ir_irmp: the source build only, as in Round 5)."""
+    seen = {}
+    for f in glob.glob(os.path.join(RESULTS, "judge2-4", "sigrok-*-judging-*.txt")):
+        kind = "apt" if "sigrok-apt-" in f else "source"
+        for m in re.finditer(rf"\*\*{re.escape(d)}-xj\*\* \(stranger verdict\): stand-in (\w+), sigrok-cli (\w+)",
+                             open(f).read()):
+            seen.setdefault(kind, []).append(m.group(2))
+    if any(v != "PASS" for vs in seen.values() for v in vs):
+        return "FAIL"
+    need = {"source"} if d == "ir_irmp" else {"apt", "source"}
+    return "PASS" if need <= set(seen) else "-"
+
+
+def judge4(d):
+    """The RTL (judge 4): results-crossjudge/judge2-4/<d>-xj.rtl.json, or its
+    labelled rerun <d>-xj.rerun.rtl.json if there is one."""
+    for name in (f"{d}-xj.rerun.rtl.json", f"{d}-xj.rtl.json"):
+        p = os.path.join(RESULTS, "judge2-4", name)
+        if os.path.exists(p):
+            try:
+                j = json.load(open(p))
+            except ValueError:
+                return "FAIL"
+            ok = j.get("verdict") == "PASS" and (j.get("lockstep") or {}).get("match", False)
+            return "PASS" if ok else "FAIL"
+    return "-"
+
+
 def collect():
     """The verdict table, by script, from the records in the repository:
     valid test (gate + task review), judge 1 (results-crossjudge/judge1/
@@ -782,15 +814,7 @@ def collect():
             txt = open(j1p).read()
             j1 = "PASS" if re.search(rf"\b{re.escape(d)}-xj\b.*\bPASS\b", txt) or txt.rstrip().endswith("PASS") \
                 else "FAIL"
-        j24 = {}
-        for f in glob.glob(os.path.join(RESULTS, "judge2-4", f"{d}-xj*.json")):
-            try:
-                j = json.load(open(f))
-            except ValueError:
-                continue
-            j24["4" if ".rtl." in f else "2"] = j.get("verdict", "-")
-        j2 = j24.get("2", "-")
-        j4 = j24.get("4", "-")
+        j2, j4 = judge2(d), judge4(d)
         cells = review_rows.get(d, [])
         help_ = cells[1] if len(cells) > 1 else "-"
         no_help = help_.lower().startswith("none")
@@ -800,6 +824,10 @@ def collect():
             grade = "no valid test"
         elif j1 == "-":
             grade = "not run"
+        elif "FAIL" in (j1, j2, j4):
+            grade = "fail"
+        elif "-" in (j2, j4):
+            grade = "pending (judge " + " and ".join(n for n, j in (("2", j2), ("4", j4)) if j == "-") + ")"
         elif j1 == j2 == j4 == "PASS" and no_help and no_breach:
             grade = "pass"
         elif j1 == j2 == j4 == "PASS" and not no_help:

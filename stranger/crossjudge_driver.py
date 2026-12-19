@@ -326,9 +326,10 @@ def x5():
         f.write("# Crossjudge judge 1 (model) passes: the hand-ins stranger-rtl.yaml set=round5 runs on the RTL\n"
                 + "".join(f"{d}-xj\n" for d in passes))
     with open(os.path.join(CJ.RESULTS, "sigrok-shards.txt"), "w") as f:
-        f.write("# Crossjudge judge 2: every hand-in in export shards of at most 3\n"
-                + "".join(f"s{k} " + " ".join(f"{d}-xj" for d in v[3 * k:3 * k + 3] if d != "ir_irmp") + "\n"
-                          for k in range((len(v) + 2) // 3)))
+        rest = [d for d in v if d != "ir_irmp"]           # ir_irmp: the workflow's irmp shard
+        f.write("# Crossjudge judge 2: the hand-ins in the sigrok workflow's six export shards, "
+                "round robin in run order (ir_irmp-xj: its irmp shard, -f irmp=ir_irmp-xj)\n"
+                + "".join(f"s{k} " + " ".join(f"{d}-xj" for d in rest[k::6]) + "\n" for k in range(6)))
     CJ.transcripts()
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "crossjudge_sessions.py")], cwd=ROOT)
     scrub(["stranger/results-crossjudge"])

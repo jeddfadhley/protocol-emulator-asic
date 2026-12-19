@@ -88,7 +88,11 @@ def rows():
         from r5_sessions import session
         for p in claude:
             name = os.path.basename(p)[len("programmer-"):-len(".jsonl")]
-            s = session(p)
+            try:
+                s = session(p)
+            except (TypeError, ValueError, KeyError) as e:   # a transcript with no times (or cut short)
+                print(f"{os.path.basename(p)}: {e!r}; minutes not counted", file=sys.stderr)
+                s = dict(turns="-", minutes=None, tin=0, tout=0, cost=0.0)
             out.append(("Claude", "programmer", name, "claude-opus-5-5", s["turns"], s["minutes"],
                         f"{s['tin']:,} in, {s['tout']:,} out", f"${s['cost']:.2f}"))
     return out
