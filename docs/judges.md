@@ -1,27 +1,34 @@
 # Why Chronium?
 
-Chronium is a programmable protocol chip, designed for fabrication on Tiny Tapeout, and this is its entry to the Jane Street × Tiny Tapeout competition. It learns a new protocol when you load a short program.
+Chronium is a programmable chip designed for fabrication on Tiny Tapeout. It’s my entry in the Jane Street × Tiny Tapeout competition.
 
-I gave the manual to 68 AI agents who’d never seen it, and asked each to write a transmitter for a protocol I hadn’t picked. I predicted 50 would pass. In simulation, **65 of 68** did. On an FPGA, a reprogrammable chip, Chronium has exchanged data with real devices over all nine competition protocols. No chip has been made yet.
+A protocol tells devices how to talk to each other. Load a short program and Chronium can speak a new one.
 
-What’s hard about that? Start with one small program that gets the timing wrong.
+Could it handle protocols I hadn’t chosen? I gave the manual to 68 AI agents who’d never seen Chronium. Each wrote a transmitter, a program that sends messages. I predicted 50 would pass. In simulation, **65 of 68** did.
+
+No chip has been made yet. On an FPGA, a reprogrammable chip, Chronium exchanged data with real devices over all nine competition protocols. One keyboard test still failed.
+
+What could go wrong with a single character?
 
 <!-- play -->
 
-The sender below is written the way firmware usually is. It is not Chronium’s program.
+I’ll start with ordinary firmware, the code a device runs. Chronium’s program comes later.
 
-It sends one byte down a wire, and the reader at the far end looks once per bit. The sender takes one path for a 1 and another for a 0, and the path for a 1 has one extra step. Send an `A` and an `A` arrives. Send a `7` and you get a `w`, with no error. In simulation, 37 of the 256 possible bytes arrive wrong.
+This UART sender puts a byte on one wire, sending its eight bits in turn. The reader looks once per bit. The sender branches, taking one path for a 1 and another for a 0. A 1 takes one extra step.
 
-Does one late step matter? Often it doesn’t. This sender has only 8 steps per bit, and with 14 or more no byte is misread. 
-**If the data picks the path, the data picks the time.** [Try it on the site](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html).
+Send an `A` and an `A` arrives. Send a `7` and you get a `w`, with no error reported. In simulation, 37 of the 256 possible bytes arrive wrong.
 
-Chronium’s UART program never asks whether a bit is a 1 or a 0. One instruction puts the next bit on the pin, and the same steps run for every byte. So the data decides whether the pin changes, and the program decides when it can.
+Why? The reader expects 8 steps per bit. **When a 1 and a 0 take different paths, they can take different times.** The delays add up until the reader sees the previous bit. [Try it on the site](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html).
 
-Couldn’t you just take the extra step out by hand? Yes, and then no byte is misread. But you have to know it’s there, and one more line on either path brings it back. Here there’s only one path, so there’s nothing to balance.
+Chronium’s UART program takes the same path for a 1 or a 0. One instruction copies each bit to the pin where the wire connects. The bit decides whether the pin changes. The program decides when it can.
 
-A Raspberry Pi Pico can send a UART with one path too. Chronium adds a tool that names the faulty line, a proof for every program that follows the rule below, and checksums and timeouts inside the engine.
+Couldn’t you fix the first sender by hand? Yes, if you spot the extra step. Shorten that path and every byte arrives intact. Add a line to one path and the fault returns.
 
-The rule is that no branch and no wait may depend on the data.
+Would you always spot it? Give the same sender 14 steps per bit and all 256 bytes arrive right on your desk. Connect a device whose clock runs 2% fast and it misreads 36 of them. With one path it misreads none. In a video line, with one sync for 64 pixels, the delays bend the picture.
+
+A Raspberry Pi Pico can send a UART with one path too. Chronium’s pin processor can calculate checksums to catch errors and stop waiting for a missing reply.
+
+Chronium’s timing tool points to the faulty line here. It’s tested, not proved. The proof covers pin timing for programs where **no branch or wait depends on the data**.
 
 <!-- /play -->
 
@@ -39,17 +46,23 @@ The rule is that no branch and no wait may depend on the data.
 
 ## That was one program. Here are 68 more
 
-UART is a good first example because it’s short. But the chip is there so that you can load something else.
+UART was one short program. You can load another.
 
-So I tested it on protocols I didn’t choose. sigrok is an open-source toolkit that reads recorded signals, and it has 68 decoders for raw signals. Each AI agent got one of them, the manual and the tools. It had to write a program that sends a message sigrok could read back.
+To see how far that goes, I used all 68 raw signal decoders in sigrok, an open-source toolkit for reading recorded signals.
+
+Each agent got one decoder assignment, the manual and tools. Its program had to run on the simulated hardware (RTL) without help from the host computer. Could sigrok read the message back?
 
 <!-- round5-grid -->
 
-*Each tile represents a decoder. Green means a pass. Pink crosses mark both RTL failures. The orange plus marks host help. The failing `spi` was a blind submission. The project ships a different SPI program.*
+*Each tile represents a decoder, with passes in green. Pink crosses mark both RTL failures and the orange plus marks host help.*
 
-Load another program into the same simulated chip: [a CAN frame](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=can), [LED colours](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=ws2812) or [Maple Bus](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=maple), from a Sega Dreamcast.
+The failed `spi` was a blind submission. The project ships a different SPI program.
 
-Could the agents have remembered these protocols? Later ones were [invented for the test](writeup.md#protocols-nobody-had-published), and Claude agents passed 27 of 30. On the board, all nine competition protocols reached real devices, though [PS/2 remains a FAIL](writeup.md#measured-on-an-fpga-board).
+Send [a CAN frame](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=can) or [LED colours](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=ws2812). Then load the Sega Dreamcast’s [Maple Bus](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=maple) program into the same simulated chip.
+
+Could the agents have remembered the protocols? On protocols [invented for a later test](writeup.md#protocols-nobody-had-published), Claude agents passed 27 of 30.
+
+On the FPGA, all nine competition protocols reached real devices, though [PS/2 remains a FAIL](writeup.md#measured-on-an-fpga-board).
 
 ## Where next?
 

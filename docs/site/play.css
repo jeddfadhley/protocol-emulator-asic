@@ -137,15 +137,14 @@
 .play#play .play-sb.play-wrong b {background:var(--p-fail)}
 
 /* step 4 */
-.play#play .play-cell {display:grid;gap:3px;margin:6px 0 4px}
-.play#play .play-cell i {height:30px;background:var(--p-ok)}
-.play#play .play-cell i.play-old {background:var(--p-red)}
-.play#play .play-cell i.play-look {outline:3px solid var(--p-yel);outline-offset:1px;z-index:1}
-.play#play .play-cell-l {display:grid;gap:3px;margin-top:6px;font:400 12px/1 var(--p-pix);-webkit-font-smoothing:none;color:var(--p-yel);min-height:14px}
 .play#play .play-bars {display:flex;align-items:flex-end;gap:3px;height:84px;margin:10px 0 4px}
 .play#play .play-bars i {flex:1;background:var(--p-lilac);min-height:3px}
 .play#play .play-bars i.play-z {background:var(--p-ok)}
 .play#play .play-bars i.play-on {background:var(--p-stat);outline:2px solid var(--p-text);outline-offset:1px}
+.play#play .play-pics {display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.play#play .play-pics > div {display:grid;gap:8px;align-content:start;min-width:0}
+.play#play canvas.play-pic {display:block;width:100%;height:auto;image-rendering:pixelated;background:var(--p-card);border:3px solid var(--p-deep)}
+.play#play canvas#play-picGood {cursor:crosshair;touch-action:none}
 .play#play .play-bars-x {display:flex;justify-content:space-between;font:400 12px/1 var(--p-pix);color:var(--p-muted);-webkit-font-smoothing:none}
 .play#play .play-stats {display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
 .play#play .play-stats .play-big {font-size:22px}
@@ -194,7 +193,7 @@
   .play#play .play-hunt {grid-template-columns:1fr}
   .play#play .play-map {grid-template-columns:repeat(16,1fr);gap:2px;width:100%}
   .play#play .play-map > * {width:auto;height:auto;aspect-ratio:1;font-size:11px;line-height:1;display:grid;place-items:center}
-  .play#play .play-two {grid-template-columns:1fr}
+  .play#play .play-two,.play#play .play-pics {grid-template-columns:1fr}
   .play#play .play-lists {gap:8px;--u:40px}
   .play#play .play-job {font-size:14px;padding:0 8px}
   .play#play .play-sendrow {gap:4px}

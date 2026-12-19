@@ -100,14 +100,14 @@ def tests_bars(rows):
              "Receive test": (f'{N["receive-pass"]} of {N["receive-drawn"]}', N["receive-predicted"]),
              "GPT, a different AI family": (N["xvendor-b"], N["xvendor-b-predicted"]),
              "Invented protocols": (f'Claude {N["invented-claude"]}, GPT {N["invented-gpt"]}',
-                                    f'{N["invented-claude-predicted"]} and {N["invented-gpt-predicted"]}')}
+                                    f'Claude {N["invented-claude-predicted"]}, GPT {N["invented-gpt-predicted"]}')}
     items = []
     for test, wrote, passed, pred in rows:
         name = _plain(test)
         assert known.get(name) == (_plain(passed), _plain(pred)), (name, passed, pred, known.get(name))
         href = re.search(r'href="([^"]+)"', test)
         results = re.findall(r"(?:(Claude|GPT) )?(\d+ of \d+)", _plain(passed))
-        preds = _plain(pred).split(" and ")
+        preds = re.findall(r"\d+", _plain(pred))
         assert len(results) == len(preds)
         bars, says = "", []
         for (who, res), p in zip(results, preds):

@@ -979,8 +979,8 @@ WRITEUP_NUM_ALLOW = [
     # The one list and the tool on the Why page's sender (19 Dec): docs/site/scrolly_branchy.pasm through the timing tool.
     r"\bone for a 0 and one for a 1\b", r"\bthe bit is a 0\b",
     r"\bchanging a 5 to a 4\b", r"\b5 changed to a 4\b", r"\bFlagged at line 12\b",
-    r"\bdata bits take 64 ticks\b", r"\bcounterexample in 1\.3 seconds\b", r"\bprograms covered 27\b",
-    r"\bdecoded 66 on the RTL\b", r"\bleaving 65\b", r"\bto 68 AI agents\b",   # Round 5 caption: stranger/ROUND5-RESULTS.md
+    r"\bEight bits take 64 ticks\b", r"\ba 1 took longer to send than a 0\b", r"\bcounterexample in 1\.3 seconds\b", r"\bprograms covered 27\b",
+    r"\band 66 on the RTL\b", r"\bleaving 65\b", r"\bto 68 AI agents\b",   # Round 5 caption: stranger/ROUND5-RESULTS.md
     r"\bbit \d+ starts at tick \d+, or [\d.]+ µs\b", r"\bticks 1, 9, 17 and so on through 73\b",
 ]
 # Phrases in the 14 Dec write-up that the cut plan (private/drafts/writeup-cut-plan-2026-12-15.md) removes. Delete this
