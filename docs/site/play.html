@@ -132,8 +132,8 @@
 
 <div class="play-step" id="play-5">
 <h3 class="play-h"><span class="play-no">5</span>When you wouldn&rsquo;t notice</h3>
-<p>Send enough different letters and you&rsquo;d find this fault. Something comes out wrong, so you look, and you fix it. But the same fault can hide from every letter you send.</p>
-<p><b>It works on your desk.</b> Set both ends to <span data-n="room">14</span> ticks per bit. The faulty sender still takes 15 for a 1, but now all 256 bytes arrive right. One of them only just makes it: after seven 1s, the wire falls at the very moment the reader looks. Then somebody connects another device. No two clocks run at exactly the same speed, so try changing its clock.</p>
+<p>That fault gave itself away. The same one can hide.</p>
+<p><b>It works on your desk.</b> Set both ends to <span data-n="room">14</span> ticks per bit. A 1 still takes 15, yet all 256 bytes arrive right, though one only just makes it. Then somebody connects another device, and no two clocks run at exactly the same speed. Try changing theirs.</p>
 <div class="play-fig play-live">
   <div class="play-ctl play-rg">
     <label for="play-rD">Their clock</label>
@@ -148,8 +148,8 @@
   <div class="play-bars-x"><span>3% slow</span><span>same</span><span>3% fast</span></div>
   <p class="play-cap">Bars show bytes misread from the faulty sender. Both senders were recorded in simulation, and the other device&rsquo;s clock is calculated.</p>
 </div>
-<p>With its clock 2% fast, the reader looks a little earlier at each bit and misreads <span data-n="room2">36</span> bytes. Your <span class="play-k">7</span> comes out as a <span class="play-k">w</span> again, with no warning.</p>
-<p><b>Now send a picture to a screen.</b> A UART reader starts afresh on every byte. A screen gets one start signal for a whole row, here 64 pixels, so each bright pixel pushes the rest of its row one tick later. The walls of this city are straight. Look what one extra tick does to them, then draw across the orange sky and watch the pink towers move.</p>
+<p>At 2% fast it looks a little earlier at each bit and misreads <span data-n="room2">36</span> bytes. Your <span class="play-k">7</span> comes out as a <span class="play-k">w</span> again, with no warning.</p>
+<p><b>Now send a picture to a screen.</b> A screen gets one start signal for a whole row of 64 pixels. Here each bright pixel takes one tick too many and pushes the rest of its row along. Draw across the orange sky and watch the pink towers move.</p>
 <div class="play-fig play-live">
   <div class="play-ctl">
     <button type="button" class="play-chip play-t" data-pic="city">City</button><button type="button" class="play-chip play-t" data-pic="ship">Ship</button><button type="button" class="play-chip play-t" data-pic="clear">Clear</button>
@@ -161,13 +161,12 @@
   <p class="play-cap play-on" id="play-sayP" aria-live="polite"></p>
   <p class="play-cap">Calculated from 10 ticks for a dark pixel and 11 for a bright one. That matched all <span data-n="lines">40</span> lines I recorded in simulation.</p>
 </div>
-<p>Every bright pixel pushes the rest of its row to the right. So a straight wall, or a ship&rsquo;s mast, wobbles with whatever comes before it.</p>
 <p>You can fix this one by hand too, once you&rsquo;ve seen it. But you can&rsquo;t test every picture, or every device somebody might plug in.</p>
 </div>
 
 <div class="play-step" id="play-6">
 <h3 class="play-h"><span class="play-no">6</span>Chronium's way: no path to balance</h3>
-<p>Chronium’s UART program never tests the bit. One instruction, <code>out pins, 1</code>, copies it to the pin where the wire connects. A 0 and a 1 take the same steps. Each instruction takes one tick plus any wait. A number in square brackets adds that many ticks of delay.</p>
+<p>Chronium’s UART program never tests the bit. One instruction, <code>out pins, 1</code>, copies it to the pin, so a 0 and a 1 take the same steps. Each line takes one tick, and a number in square brackets adds that many more.</p>
 <div class="play-fig"><pre class="play-listing play-plain" id="play-list6" aria-label="Chronium's UART transmit program">  pull                 ; wait for a byte
   set pins, 0 [7]      ; start bit
 bitloop:
@@ -175,7 +174,7 @@ bitloop:
   jmp x--, bitloop [6] ; count bits
   set pins, 1 [5]      ; stop bit
   set x, 7</pre></div>
-<p>The host computer sets the bit counter x to seven before the first byte. The only jump tests that counter. Play all 256 bytes and watch which edges disappear.</p>
+<p>The only jump counts the bits in <code>x</code>, which starts at 7. Play all 256 bytes and watch which edges disappear.</p>
 <div class="play-fig play-live">
   <div class="play-ctl play-rg">
     <button type="button" class="play-btn" id="play-run">Play all bytes</button>
@@ -186,8 +185,8 @@ bitloop:
   <div id="play-w6"></div>
   <p class="play-cap">Dashed lines mark Chronium’s pin writes and hollow squares mark edges this byte doesn’t have. Each strip lights up every tick where any byte has an edge.</p>
 </div>
-<p>Red shows where the wire is wrong. Across all bytes, the branching sender’s edges fall on <span data-n="ticksBr">43</span> different ticks. Chronium’s fall on <span data-n="ticksSh">10</span> in total.</p>
-<p><b>How is this different from the hand fix?</b> Your fix gets every byte right too, and its edges also fall on just 10 ticks. But it still has two lists to keep in step. Try adding one line to the sender you fixed in step 4.</p>
+<p>Across all bytes, the branching sender’s edges fall on <span data-n="ticksBr">43</span> different ticks. Chronium’s fall on <span data-n="ticksSh">10</span>.</p>
+<p><b>How is this different from the hand fix?</b> Your fix also gets down to 10, but it still has two lists to keep in step. Try adding one line.</p>
 <div class="play-fig play-live">
   <div class="play-ctl">
     <button type="button" class="play-sw" id="play-pad" aria-pressed="false"><i></i><span>Add one line to the 1&rsquo;s list</span></button>
@@ -198,8 +197,8 @@ bitloop:
   </div>
 </div>
 <p>Chronium’s program has one list. The bit decides whether the pin changes and the program decides when it can.</p>
-<p>You could use a Raspberry Pi Pico for this sender. It can send each bit with the same kind of one-list loop. Chronium’s pin processor can calculate checksums to spot message errors and stop waiting for a missing reply.</p>
-<p>Chronium also comes with a timing tool. It reads the program and shows where changing the data could move a pin write. It flags both faulty senders in step 5 without sending anything, and it passes the <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/sw/programs/vga_pixels.pasm">video program</a> that comes with Chronium. The tool is tested, not proved. The <a href="writeup.html">write-up</a> explains the separate timing proof for programs whose branches and waits are independent of the data.</p>
+<p>You could use a Raspberry Pi Pico for this sender, with the same kind of one-list loop. Chronium’s pin programs can also work out checksums, which catch errors, and give up on a missing reply.</p>
+<p>It also comes with a timing tool. Without sending anything, the tool flags both faulty senders in step 5 and passes Chronium’s own <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/sw/programs/vga_pixels.pasm">video program</a>. The tool is tested, not proved. The <a href="writeup.html">write-up</a> explains what is proved.</p>
 </div>
 
 </section>
