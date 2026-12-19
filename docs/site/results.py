@@ -21,7 +21,7 @@ LANES = {1: (24, 0), 2: (16, 8), 3: (12, 6)}   # pins shown -> (lane height, gap
 # the scope; without it, it goes to the write-up's protocol table (owner's site review, round 2).
 BUILT_IN = [("UART", "uart"), ("SPI", "spi"), ("I²C", "i2c"), ("CAN", "can"), ("USB", "usb_signalling")]
 # Trace colours (vaporwave palette on the dark card; all AA against it).
-GRADIENT = ["#FF7AC8", "#D58CFF", "#9AA2FF", "#6FC6FF", "#5FE3F0"]
+GRADIENT = ["#9B6BFF", "#E23CF2", "#FF66B8", "#FF8A7A", "#FFAA55"]   # a sunset (owner, 19 Dec)
 FAMILY = ["#FF7AC8", "#5FE3F0", "#FFAA55", "#B58CFF", "#FFD86B", "#7FB2FF"]
 STEPS = [(("draw 1", "draw 2"), "Judged by someone else’s decoder",
           "A fresh AI agent wrote each transmitter. sigrok’s decoder, not the project’s own receiver, judged its pins: {n} of 20 drawn at random passed."),

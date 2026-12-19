@@ -306,20 +306,21 @@ details.settings > summary { cursor: pointer; padding: 10px 17px; list-style-pos
 }
 
 /* Site style (owner, 10 Dec): a pixel sun and gradient strip in the header, window-style panel title bars in the
-   site's pink-to-cyan run, two columns that fill, and the longer text folded. Decoration only: no simulator change. */
+   site's sunset run, two columns that fill, and the longer text folded. Decoration only: no simulator change. */
 .top { position: relative; align-items: center; border-bottom: 0; padding-block: 20px 16px; margin-bottom: 14px; overflow: hidden; }
 .top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px;
-  background: linear-gradient(90deg, #FF66B8, #C9A0FF 55%, #55E0F0); }
+  background: linear-gradient(90deg, #9B6BFF, #FF66B8 55%, #FFAA55); }
 .top::before { content: ""; position: absolute; right: 24px; bottom: 4px; width: 132px; height: 66px;
   background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMiAxMSIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cmVjdCB4PSI4IiB5PSIwIiB3aWR0aD0iNiIgaGVpZ2h0PSIxIiBmaWxsPSIjRkZBQTU1Ii8+PHJlY3QgeD0iNSIgeT0iMSIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEiIGZpbGw9IiNGRkE1NjAiLz48cmVjdCB4PSI0IiB5PSIyIiB3aWR0aD0iMTQiIGhlaWdodD0iMSIgZmlsbD0iI0ZGQTA2QyIvPjxyZWN0IHg9IjMiIHk9IjMiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxIiBmaWxsPSIjRkY5Qzc4Ii8+PHJlY3QgeD0iMSIgeT0iNSIgd2lkdGg9IjIwIiBoZWlnaHQ9IjEiIGZpbGw9IiNGRjkyOEUiLz48cmVjdCB4PSIxIiB5PSI3IiB3aWR0aD0iMjAiIGhlaWdodD0iMSIgZmlsbD0iI0ZGODhBNiIvPjxyZWN0IHg9IjAiIHk9IjgiIHdpZHRoPSIyMiIgaGVpZ2h0PSIxIiBmaWxsPSIjRkY4NEIxIi8+PHJlY3QgeD0iMCIgeT0iMTAiIHdpZHRoPSIyMiIgaGVpZ2h0PSIxIiBmaWxsPSIjRkY3QUM4Ii8+PC9zdmc+") center / 132px 66px no-repeat; image-rendering: pixelated; pointer-events: none; }
 .brand h1 { font-family: var(--pix, var(--font-mono)); font-weight: 400; font-size: 30px; letter-spacing: 1px; text-transform: uppercase;
   color: #FFAA55; -webkit-font-smoothing: none; }
 .top nav { position: relative; z-index: 1; margin-right: 140px; }
+@media (min-width: 901px) { .top .brand { padding-right: 170px; } }
 @media (max-width: 900px) { .top::before { display: none; } .top nav { margin-right: 0; } }
 .ex[aria-selected="true"] { background: #FF7AC8; border-color: #FF7AC8; color: #1A0A12; }
 .ex:hover { border-color: #FF7AC8; }
 .panel { border: 2px solid var(--rule); background: #17141B; }
-.panel > header { background: linear-gradient(90deg, #FF66B8, #C9A0FF 55%, #55E0F0); border-bottom: 0; padding: 4px 12px; }
+.panel > header { background: linear-gradient(90deg, #9B6BFF, #FF66B8 55%, #FFAA55); border-bottom: 0; padding: 4px 12px; }
 .panel > header h2, .panel > header .tab, .panel > header .readout { color: #1A0A12; }
 .panel > header .tab[aria-selected="true"] { background: #1A0A12; color: #E9E7EC; text-decoration: none; }
 .bench { align-items: stretch; gap: 20px; }
@@ -339,7 +340,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
 .verify p { margin: 0; max-width: 62ch; }
 .verify .vbar { display: flex; flex-wrap: wrap; gap: 8.5px; align-items: center; }
 .verify .vmeter { flex: 1 1 120px; min-width: 100px; height: 8px; border: 1px solid var(--rule); background: #1C1920; position: relative; }
-.verify .vmeter i { position: absolute; inset: 0 auto 0 0; width: 0; background: repeating-linear-gradient(90deg, #FF66B8 0 6px, #C9A0FF 6px 12px, #55E0F0 12px 18px); transition: width .2s; }
+.verify .vmeter i { position: absolute; inset: 0 auto 0 0; width: 0; background: repeating-linear-gradient(90deg, #9B6BFF 0 6px, #FF66B8 6px 12px, #FFAA55 12px 18px); transition: width .2s; }
 .verify .vmeter[hidden] { display: none; }
 .verify .vstatus { font-family: var(--font-mono); font-size: 13px; min-height: 1.4em; }
 .verify .vresult { border-left: 3px solid var(--rule); padding: 2px 0 2px 10px; font-size: 14.5px; }
@@ -357,10 +358,10 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
 .codebox .ln.flag { background: rgba(255, 128, 149, 0.12); box-shadow: inset 3px 0 0 var(--bad); }
 .gutter .flag { color: var(--bad); }
 /* Rounds 8 and 9: the example buttons in the pixel font. Headers keep the page's readable font, on a band that is a
-   stepped (pixelated) run of the site's pink to cyan. */
+   stepped (pixelated) run of the site's sunset, violet to orange. */
 .ex { font-family: var(--pix, var(--font-mono)); font-weight: 400; letter-spacing: 1px; -webkit-font-smoothing: none; font-size: 13px; padding: 7px 12px; }
-.panel > header { --band: linear-gradient(90deg, #FF66B8 0.0% 9.09%, #F573C4 9.09% 18.18%, #EB80D0 18.18% 27.27%, #E08DDC 27.27% 36.36%, #D69AE8 36.36% 45.45%, #C9A0FF 45.45% 54.55%, #B2ADFC 54.55% 63.64%, #9BBAF9 63.64% 72.73%, #84C7F6 72.73% 81.82%, #6DD3F3 81.82% 90.91%, #55E0F0 90.91% 100.0%); background: var(--band); padding: 5px 12px; }
-.top::after { --band: linear-gradient(90deg, #FF66B8 0.0% 9.09%, #F573C4 9.09% 18.18%, #EB80D0 18.18% 27.27%, #E08DDC 27.27% 36.36%, #D69AE8 36.36% 45.45%, #C9A0FF 45.45% 54.55%, #B2ADFC 54.55% 63.64%, #9BBAF9 63.64% 72.73%, #84C7F6 72.73% 81.82%, #6DD3F3 81.82% 90.91%, #55E0F0 90.91% 100.0%); background: var(--band); height: 4px; }
+.panel > header { --band: linear-gradient(90deg, #9B6BFF 0.00% 9.09%, #AF6AF1 9.09% 18.18%, #C369E3 18.18% 27.27%, #D768D4 27.27% 36.36%, #EB67C6 36.36% 45.45%, #FF66B8 45.45% 54.55%, #FF74A4 54.55% 63.64%, #FF8190 63.64% 72.73%, #FF8F7D 72.73% 81.82%, #FF9C69 81.82% 90.91%, #FFAA55 90.91% 100.00%); background: var(--band); padding: 5px 12px; }
+.top::after { --band: linear-gradient(90deg, #9B6BFF 0.00% 9.09%, #AF6AF1 9.09% 18.18%, #C369E3 18.18% 27.27%, #D768D4 27.27% 36.36%, #EB67C6 36.36% 45.45%, #FF66B8 45.45% 54.55%, #FF74A4 54.55% 63.64%, #FF8190 63.64% 72.73%, #FF8F7D 72.73% 81.82%, #FF9C69 81.82% 90.91%, #FFAA55 90.91% 100.00%); background: var(--band); height: 4px; }
 </style>
 </head>
 <body>

@@ -9,9 +9,9 @@
   const INK = "#E9E7EC", RULE = "#34303A", MUTED = "#ABA6B2", PAPER = "#1C1920";
   const FONT = '600 11px -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
   const PART = {
-    chord: { color: "#7FB2FF", label: "chords (engine 0, pins 0-3)" },
+    chord: { color: "#9B6BFF", label: "chords (engine 0, pins 0-3)" },
     melody: { color: "#FF7AC8", label: "melody (engine 1, pins 4 and 7)" },
-    bass: { color: "#5FD3A6", label: "bass (engine 1, pin 5)" },
+    bass: { color: "#FFE45C", label: "bass (engine 1, pin 5)" },
     counter: { color: "#FFAA55", label: "counter-melody (engine 1, pin 6)" },
   };
   const DRUM = { 1: "kick", 2: "snare", 3: "hat" };

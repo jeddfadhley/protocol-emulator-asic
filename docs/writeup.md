@@ -22,7 +22,7 @@ Most chips use a fixed circuit per protocol. It keeps time but can’t learn a n
 
 The Raspberry Pi Pico’s programmable I/O (PIO) runs small programs to drive pins. Each step takes a known number of clocks. A Pico can send a UART with one path too. Chronium’s pin processor [grew out of PIO](programming.md#appendix-chronium-compared-with-rp2040-pio-and-ti-pru) and keeps its instruction format. <!-- src: docs/isa.md Overview, docs/programming.md appendix -->
 
-What if a device never replies? On a Pico, the main processor often handles that, and calculates checksums, values used to check messages. I wanted the pin program to do both. <!-- src: docs/programming.md appendix, "PIO waits forever" -->
+What if a device never replies? On a Pico, the main processor often handles that, and works out checksums. I wanted the pin program to do both. <!-- src: docs/programming.md appendix, "PIO waits forever" -->
 
 ![On both chips the pin program sends the bits. On the Pico the processor often handles checksums and missing replies. On Chronium the pin program can do both.](figures/wu-pico.svg)
 
@@ -129,7 +129,7 @@ Claude sessions that had never seen Chronium [invented new protocols](../strange
 
 One was [TURNSTILE](../stranger/inv/f04b/SPEC.md), the dial on the Why page. Two wires step the dial forward for a 1 and back for a 0. After three 0s in a row, it adds a step forward. Chronium has no instruction for a dial. What would you do?
 
-[Claude’s program](../stranger/f04b-inv-claude/turnstile_tx.pasm) keeps the pattern `0011` repeated in a shift register. The last two bits are the two wires. `in isr, 1` rotates the pattern by one place. `skip` cancels the next line if its test passes, and `!xodd` asks whether the bit is a 0. <!-- src: stranger/f04b-inv-claude/turnstile_tx.pasm, NOTES.md; docs/isa.md 2.5 -->
+[Claude’s program](../stranger/f04b-inv-claude/turnstile_tx.pasm) keeps the pattern `0011` repeated in `isr`, the input shift register. Its last two bits are the two wires. `in isr, 1` rotates the pattern by one place. `skip` cancels the next line if its test passes, and `!xodd` asks whether the bit is a 0. <!-- src: stranger/f04b-inv-claude/turnstile_tx.pasm, NOTES.md; docs/isa.md 2.5 -->
 
 <!-- dial -->
 
@@ -165,7 +165,7 @@ The [Maple Bus preset](https://jeddfadhley.github.io/protocol-emulator-asic/play
 
 ### What the agents could see
 
-I used all 68 raw signal decoders in sigrok to avoid picking easy ones. In Round 5 each agent got the manual and a [one-page task sheet](../stranger/ROUND5-PREREG.md#procedure) describing its signal. It could test on the Python model. I withheld project history, example programs and decoder source code. <!-- src: stranger/ROUND5-PREREG.md, stranger/ROUND5-EFFORT.md -->
+I used all 68 raw signal decoders in sigrok, not just easy ones. In Round 5 each agent got the manual and a [one-page task sheet](../stranger/ROUND5-PREREG.md#procedure) describing its signal. It could test on the Python model. I withheld project history, example programs and decoder source code. <!-- src: stranger/ROUND5-PREREG.md, stranger/ROUND5-EFFORT.md -->
 
 Once all 68 submissions were in, a public draw [set the messages](../stranger/ROUND5-PREREG.md#seed). Each transmitter had to meet timing limits and run unchanged on the simulated hardware design (RTL). <!-- src: stranger/ROUND5-RESULTS.md -->
 Only [first submissions](../stranger/ROUND5-RESULTS.md) counted. <!-- src: stranger/ROUND5-RESULTS.md, docs/judges.md -->
@@ -251,7 +251,7 @@ The tool and the rule aren’t the same:
 
 [17 of the 48 shipped programs](ni-all2-results.md) that drive pins pass both. For the rest, the tool still lists every pin write and names the lines where the data can move one.
 
-TURNSTILE is flagged, and should be. Its extra steps depend on the message, so some messages take longer. The tool names the line that counts the 0s: <!-- src: pemu.asm --timing on stranger/f04b-inv-claude/turnstile_tx.pasm; stranger/inv/f04b/SPEC.md -->
+TURNSTILE is flagged, and should be. Its extra steps depend on the message, so some messages take longer. The tool names the line just after those five, which counts the 0s: <!-- src: pemu.asm --timing on stranger/f04b-inv-claude/turnstile_tx.pasm; stranger/inv/f04b/SPEC.md -->
 
 ```
 ;   line 30 `skip !xodd` decides on X: one copy writes OUT pins (value), the other nothing on the same tick

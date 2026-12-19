@@ -7,9 +7,9 @@
 .vp-head {right:0;top:-20px}
 @media (max-width:1099px) {.vp-head {display:none}}
 
-/* Win95-style window chrome: bevelled grey frame, pink-to-cyan title bar, three pixel buttons.
+/* Win95-style window chrome: bevelled grey frame, sunset title bar (violet, pink, orange; owner, 19 Dec), three pixel buttons.
    The frame and bar replace padding the box already had, so each box keeps its height. */
-.w95 {--w95-bar:linear-gradient(90deg,#FF66B8,#C9A0FF 55%,#55E0F0);
+.w95 {--w95-bar:linear-gradient(90deg,#9B6BFF,#FF66B8 55%,#FFAA55);
   background:#C0C0C0;padding:2px;border:2px solid;border-color:#FFFFFF #404040 #404040 #FFFFFF;
   box-shadow:inset -1px -1px #808080,inset 1px 1px #DFDFDF;position:relative;min-width:0}
 .w95::before {content:attr(data-title);display:block;height:18px;padding:0 58px 0 6px;
@@ -31,7 +31,7 @@
 .w95-dlg {position:fixed;z-index:50;left:50%;top:40%;transform:translate(-50%,-50%);width:min(360px,calc(100vw - 32px));
   background:#C0C0C0;color:#0A0A0A;border:2px solid;border-color:#FFFFFF #404040 #404040 #FFFFFF;
   box-shadow:inset -1px -1px #808080,inset 1px 1px #DFDFDF,6px 6px 0 rgba(0,0,0,.45);padding:2px;font:14px/1.4 var(--sans)}
-.w95-dlg .bar {height:18px;padding:0 6px;background:var(--w95-bar,linear-gradient(90deg,#FF66B8,#C9A0FF 55%,#55E0F0));font:700 12px/18px var(--sans);color:#1A0A12}
+.w95-dlg .bar {height:18px;padding:0 6px;background:var(--w95-bar,linear-gradient(90deg,#9B6BFF,#FF66B8 55%,#FFAA55));font:700 12px/18px var(--sans);color:#1A0A12}
 .w95-dlg .msg {display:flex;gap:14px;align-items:flex-start;padding:16px 14px 10px}
 .w95-dlg .msg svg {flex:none;width:32px;height:32px;shape-rendering:crispEdges}
 .w95-dlg .msg p {margin:4px 0 0;max-width:none}

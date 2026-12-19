@@ -4,7 +4,7 @@
 // printed. By default the scope follows the scroll. Tapping a square or choosing a decoder locks that trace.
 // Hover temporarily previews another trace. Each change redraws the trace
 // behind one scanline sweep (a CSS animation, restarted). The fully lit fallback figure answers the same way.
-// ?traces=family colours by the decoder's first sigrok tag instead of the pink-to-cyan run across the squares.
+// ?traces=family colours by the decoder's first sigrok tag instead of the sunset run across the squares.
 (function () {
   const family = new URLSearchParams(location.search).get("traces") === "family";
   document.querySelectorAll(".sigs").forEach(fig => {

@@ -1204,7 +1204,7 @@ def terminal_listings(markup):
     def frame(m):
         names = re.findall(r'href="[^"]*/([\w.-]+\.(?:pasm|py|v|sh))"', markup[:m.start()])
         name = names[-1] if names else "listing"
-        if "; timing: " in m[0] or "DATA CAN MOVE" in m[0]:
+        if "; timing: " in m[0] or "DATA CAN MOVE" in m[0] or re.search(r"; +line +\d+ ", m[0]):
             name = "timing tool"   # the assembler's report, not the program
         return (f'<figure class="term"><figcaption class="term-bar"><span class="term-dots" aria-hidden="true">'
                 f'<i></i><i></i><i></i></span><span class="pix">{escape(name)}</span></figcaption>{m[0]}</figure>')

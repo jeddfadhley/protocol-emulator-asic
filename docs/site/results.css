@@ -39,7 +39,7 @@
 .sigs .legend li + li {margin-top:0}
 .sigs .legend .sq {width:12px;height:12px}
 .sigs .legend b {margin-left:2px}
-.report .sigs .legend .sg-key {background:linear-gradient(90deg,#FF7AC8,#5FE3F0)}
+.report .sigs .legend .sg-key {background:linear-gradient(90deg,#9B6BFF,#FF66B8,#FFAA55)}
 .report .sigs.fam .legend .sg-key {background:var(--muted)}
 .sigs .sq.none {border:1px dashed var(--muted)}
 .sigs:not(.fam) .sg-fams {display:none}
