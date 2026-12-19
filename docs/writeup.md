@@ -7,12 +7,12 @@ Chronium is a programmable protocol chip designed for fabrication on Tiny Tapeou
 How far does that stretch? Maple Bus links a Sega Dreamcast to its controllers, and each message ends with a checksum made by an operation called XOR. Chronium has no XOR instruction, so how would you compute that checksum with just the manual?
 
 An AI agent new to Chronium [used the chip’s CRC checksum unit](../stranger/maple_bus-r5/handin.py). <!-- src: stranger/maple_bus-r5/handin.py, stranger/maple_bus-r5/NOTES.md -->
-With the polynomial x⁸ + 1, that unit computes a running XOR. sigrok’s decoder [read back the message with the correct checksum](../stranger/results-round5/judge2-4/sigrok-source-judging-stranger-s4.txt).
+With the polynomial x⁸ + 1, that unit computes a running XOR. A decoder from sigrok, a toolkit for reading recorded signals, [read back the message with the correct checksum](../stranger/results-round5/judge2-4/sigrok-source-judging-stranger-s4.txt).
 
-The [Maple Bus preset](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=maple) runs an earlier agent’s transmitter, not the blind-test one, built on the same trick. <!-- src: docs/playground/presets.js, stranger/maple_bus/maple_tx.pasm -->
+The [Maple Bus preset](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=maple) runs an earlier agent’s transmitter, not the newcomer’s, built on the same trick. <!-- src: docs/playground/presets.js, stranger/maple_bus/maple_tx.pasm -->
 Change the last byte from `05` to `04`. What happens to the checksum `EF`? Press Run to see `EE`.
 
-The blind-test agent was one of 68 agents writing transmitters, each for a different sigrok decoder. In simulation, **[65 of 68 first submissions passed](../stranger/ROUND5-RESULTS.md)** without help from the host computer. <!-- src: stranger/ROUND5-RESULTS.md, docs/judges.md -->
+The newcomer was one of 68 agents in a blind test, each writing a transmitter for a different sigrok decoder. In simulation, **[65 of 68 first submissions passed](../stranger/ROUND5-RESULTS.md)** without help from the host computer. <!-- src: stranger/ROUND5-RESULTS.md, docs/judges.md -->
 On protocols invented after the design was locked, [Claude agents passed 27 of 30 and GPT agents 23 of 30](../stranger/INVENTED-RESULTS.md). The other ten submissions passed with host help. <!-- src: stranger/INVENTED-RESULTS.md -->
 After that lock, [five more programs](new-protocols.md#spi-modes-1-to-3-and-an-i2c-target) added the other three SPI modes and an I²C target. <!-- src: docs/new-protocols.md, test/gl-added/RESULTS.md -->
 
@@ -40,7 +40,7 @@ No chip has been made, so device tests used an FPGA, a reprogrammable chip. [Sub
 <li role="row"><span class="lab" role="rowheader">SPI write · simulation</span> <b class="big" role="cell">25 MHz</b><!-- src: docs/new-protocols.md, sw/programs/spi_fast.pasm --> <p role="cell">The <a href="../sw/programs/spi_fast.pasm">fast transmitter</a> reads from packet memory. On the FPGA, the controller <a href="lab-2026-12-14.md#spi">passed at a 3.125 MHz setting</a>.</p><!-- src: docs/lab-2026-12-14.md --></li>
 <li role="row"><span class="lab" role="rowheader">Ethernet · FPGA</span> <b class="big" role="cell">10 Mbit/s</b><!-- src: docs/figures/data/nine-protocols.md --> <p role="cell">A network stack <a href="../test/board/2026-12-10-lab/README.md">answered pings</a> from the board.</p></li>
 <li role="row"><span class="lab" role="rowheader">UART transmit · FPGA</span> <b class="big" role="cell">1,562,500 Bd</b><!-- src: docs/figures/data/nine-protocols.md --> <p role="cell">An external receiver <a href="../test/board/2026-12-09-xiao-uart-hw-forward/README.md">got every byte intact</a>.</p></li>
-<li role="row"><span class="lab" role="rowheader">Beyond PIO</span> <b class="big" role="cell">Wait timeouts</b> <p role="cell">An engine can <a href="isa.md#22-wait-timeouts-trap">handle a missing reply</a> itself.</p></li>
+<li role="row"><span class="lab" role="rowheader">Beyond PIO</span> <b class="big" role="cell">Wait timeouts</b> <p role="cell">An engine can <a href="isa.md#22-wait-timeouts-trap">handle a missing reply</a> itself. PIO is the RP2040 microcontroller’s programmable I/O.</p></li>
 <li role="row"><span class="lab" role="rowheader">Beyond PIO</span> <b class="big" role="cell">CRC + decoder</b> <p role="cell">Each engine has a <a href="isa.md#23-crc-unit">CRC checksum unit</a> and a <a href="isa.md#26-receive-line-decoding">line decoder</a> to recover bits.</p></li>
 <li role="row"><span class="lab" role="rowheader">Beyond PIO</span> <b class="big" role="cell">Half-clock edges</b><!-- src: docs/programming.md --> <p role="cell">A program can <a href="programming.md#appendix-chronium-compared-with-rp2040-pio-and-ti-pru">change a pin on the falling clock edge</a>.</p></li>
 <li role="row"><span class="lab" role="rowheader">Beyond PIO</span> <b class="big" role="cell">Packet RAM + DMA</b> <p role="cell">Direct memory access <a href="isa.md#3a-packet-ram-and-dma">moves messages</a> between shared memory and the engines.</p></li>
@@ -53,7 +53,7 @@ No chip has been made, so device tests used an FPGA, a reprogrammable chip. [Sub
 
 ### What the agents could see
 
-To avoid favouring easy protocols, I used every raw signal decoder in sigrok, a toolkit for reading recorded signals. For the blind test in Round 5, each agent [got an assignment](../stranger/ROUND5-PREREG.md#procedure), the manual and programming tools. None saw project history, example programs or decoder source code. Agents could test on the Python model, but only first submissions counted. <!-- src: stranger/ROUND5-PREREG.md, stranger/ROUND5-EFFORT.md -->
+To avoid favouring easy protocols, I used every raw signal decoder in sigrok. For the blind test in Round 5, each agent [got an assignment](../stranger/ROUND5-PREREG.md#procedure), the manual and programming tools. None saw project history, example programs or decoder source code. Agents could test on the Python model, but only first submissions counted. <!-- src: stranger/ROUND5-PREREG.md, stranger/ROUND5-EFFORT.md -->
 
 After everyone submitted, a public draw [set the test messages](../stranger/ROUND5-PREREG.md#seed). To pass, transmitters had to meet timing limits and send a message sigrok could read. They also had to run unchanged on the Verilog hardware design, or RTL. Two failed there, and a third leaned on the host. <!-- src: stranger/ROUND5-RESULTS.md -->
 
@@ -74,7 +74,7 @@ After the final RTL lock, five programs added the other three SPI controller mod
 
 ## How it works
 
-The host computer loads programs over a serial link called SPI, then starts the engines. Each engine uses [basic instructions borrowed from PIO](isa.md#overview) to read a pin, send a bit or jump to another instruction.
+The host loads programs over a serial link called SPI, then starts the engines. Each engine uses [instructions borrowed from PIO](isa.md#overview) to read a pin, send a bit or jump.
 
 Why keep the host off the chip? An on-chip CPU would delay pin writes while handling interrupts or waiting for a shared bus.
 
@@ -108,7 +108,7 @@ bitloop:
 ```
 <!-- src: sw/programs/uart_tx.pasm, docs/programming.md -->
 
-How long is the start bit? `set` pulls the wire low and takes one tick plus seven ticks of delay, making eight. <!-- src: docs/programming.md -->
+How long is the start bit? `set` pulls the wire low and takes one tick plus seven of delay, making eight. <!-- src: docs/programming.md -->
 In the loop, `out` takes one tick per bit. The jump takes seven including its delay, so each data bit lasts eight ticks too. <!-- src: docs/programming.md -->
 Since the jump tests only the counter, every byte follows the same path.
 
@@ -128,15 +128,15 @@ With the same host commands and outside signals, can the messages change *when* 
 <ul class="rounds" role="table" aria-label="Timing questions: PIO-style timing compared with Chronium">
 <li role="row"><span class="lab" role="rowheader">What can a tool check?</span> <b class="big" role="cell">Pin write times</b> <p role="cell">With PIO, <a href="programming.md#appendix-chronium-compared-with-rp2040-pio-and-ti-pru">add up delays</a> along one path. Chronium’s assembler <a href="timing-table.md">lists each write tick</a> and flags what could shift it.</p></li>
 <li role="row"><span class="lab" role="rowheader">What is proved on the RTL?</span> <b class="big" role="cell">Same write ticks</b> <p role="cell">Counting cycles assumes the hardware follows the schedule. For a qualifying program, a solver <a href="ni-all2-results.md">proves the pin schedule holds</a> for any data and any run length.</p></li>
-<li role="row"><span class="lab" role="rowheader">What holds for all programs?</span> <b class="big" role="cell">One proof</b> <p role="cell">Each PIO path needs its own count. <a href="../formal/oblivious-chip-loop/RESULTS-2026-12-18.md">One proof</a> covers every Chronium program that follows the rule.</p></li>
+<li role="row"><span class="lab" role="rowheader">What holds for all programs?</span> <b class="big" role="cell">One proof</b> <p role="cell">Each PIO path needs its own count. <a href="../formal/oblivious-chip-loop/RESULTS-2026-12-18.md">One proof</a> covers every Chronium program whose branches and waits ignore the data.</p></li>
 </ul>
 
-At each clock the solver gives both copies the same instruction. It can choose any instruction the rule allows, so the proof covers programs nobody’s written yet.
+At each clock the solver gives both copies the same instruction. It can choose any instruction that rule allows, so the proof covers programs nobody’s written yet.
 
-The solver proves that both copies can write exactly the same pins on each half clock, even when the engines compete for packet memory. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+The solver proves that both copies can write the same pins on each half clock, even when the engines compete for packet memory. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 The data only decides whether a pin actually changes.
 
-A [separate check compares the toolchain’s instruction-by-instruction check with the whole-chip proof’s rule](../formal/rule-binding/RESULTS-2026-12-18.md). **For all 65,536 instruction words, its verdict matches the proved rule.** <!-- src: formal/rule-binding/RESULTS-2026-12-18.md -->
+A [separate test compares the toolchain’s instruction-by-instruction check with the whole-chip proof’s rule](../formal/rule-binding/RESULTS-2026-12-18.md). **For all 65,536 instruction words, its verdict matches the proved rule.** <!-- src: formal/rule-binding/RESULTS-2026-12-18.md -->
 The counted run caught **55 of 55 controls**, each a deliberate fault. <!-- src: formal/rule-binding/RESULTS-2026-12-18.md -->
 
 The [whole-chip proof covers](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md) the line decoders and the pad loop where Chronium reads back its outputs.
@@ -164,7 +164,7 @@ SPI, JTAG and CAN [passed after earlier failures](lab-2026-12-14.md).
 ![UART transmit passed, but receive failed at the highest rate. SPI, JTAG and CAN passed after failures. I²C, USB, Ethernet and SWD got replies. PS/2 failed its counted run.](figures/wu-nine-real.svg)
 <!-- src: docs/figures/data/nine-protocols.md, docs/judges.md -->
 
-*Each square marks a test start. A reply shows the devices could talk. The squares also show failures along the way.*
+*Each square marks a test start, failures included. A reply shows the devices could talk.*
 
 ### When the host fell behind
 
@@ -193,7 +193,7 @@ and together they [occupy 17.8% of the core](verification.md#records-behind-the-
 
 The layout [passed Tiny Tapeout’s precheck](verification.md#records-behind-the-write-up) and the standard flow’s timing checks at 66 MHz. <!-- src: docs/v5-layout-notes.md, docs/verification.md -->
 Under my stricter constraints, it [passed every setup check](signoff-extra.md) at 50 MHz but not at 66 MHz. <!-- src: docs/signoff-extra.md -->
-At that speed, every test in the [run with gate and wire delays](gl-slow66.md) passed under typical conditions. A separate check [proved the layout read back from the final file matches the RTL](layout-eq.md#evidence).
+At 50 MHz, every test in the [run with gate and wire delays](gl-slow66.md) passed under typical conditions. A separate check [proved the layout read back from the final file matches the RTL](layout-eq.md#evidence).
 
 <a id="key-takeaways"></a>
 
