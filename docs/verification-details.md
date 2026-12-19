@@ -511,8 +511,9 @@ copies of an SoC that differ only in a secret (see
 two-copy product for software (see
 [ct-verif](https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/almeida)).
 Clepsydra names the flow ruled out here a timing flow (see
-[Clepsydra](https://par.nsf.gov/servlets/purl/10366189)). Here the
-program itself is a free input, and the observer is the pads. XMOS's
+[Clepsydra](https://par.nsf.gov/servlets/purl/10366189)). UPEC also
+leaves the program free. Here the observer is the pads, each half clock,
+and the premise is a rule that a tool checks on the program. XMOS's
 timing analyser bounds the worst-case time between firmware endpoints (see
 [XTA](https://www.xmos.com/download/XMOS-Timing-Analyzer-Whitepaper%281_1%29.pdf)).
 The timing tool walks paths in a similar way but checks that their length

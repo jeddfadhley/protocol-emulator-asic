@@ -21,7 +21,7 @@ Most protocols are defined by their timing. The other end reads the wire at set 
 | **72 programs** | **Programs shipped.** They cover 27 protocols. Each protocol is a program, not a circuit. [Evidence](docs/new-protocols.md#every-program-with-its-size) |
 | **9 protocols** | **Real devices.** Each exchanged data with a real device on an FPGA. Several needed reruns, and PS/2 remains a FAIL. [Evidence](docs/lab-2026-12-14.md) |
 | **247 of 247** | **Every program on the board.** On an FPGA, every shipped program and 82 blind hand-ins matched the model on every clock. [Evidence](test/board/2026-12-15-board-all/README.md) |
-| **17 of 48** | **Timing guarantee.** 17 of 48 programs that drive pins carry this guarantee. One whole-chip proof covers every rule-following program. [Evidence](docs/verification.md#pin-timing-is-fixed-by-the-program) |
+| **17 of 48** | **Timing guarantee.** Pin-driving programs whose timing ignores the data. Nearly all the others need their data to set it. [Evidence](docs/verification.md#pin-timing-is-fixed-by-the-program) |
 <!-- scorecard slots, filled only when merged:  -->
 <!-- scorecard:end -->
 

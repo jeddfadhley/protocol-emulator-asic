@@ -36,7 +36,7 @@ if ($("pf-lanes")) {
     $("pf-lanes").innerHTML = lane("Copy A", a) + lane("Copy B", b) + cmp;
     $("pf-big").textContent = bad >= 0 ? `Out of step at tick ${bad}` : n ? `In step for ${n} tick${n === 1 ? "" : "s"}` : "Nothing run yet";
     $("pf-big").className = "pf-big" + (bad >= 0 ? " pf-no" : "");
-    $("pf-say").textContent = bad >= 0 ? "Copy A had a 1, so it took one more step. Its next pin change comes a tick later, and so does everything after it."
+    $("pf-say").textContent = bad >= 0 ? "Copy A had a 1, so it took one more step. It writes its pin a tick later than copy B, and everything after that is late too."
       : S.n >= 12 ? `${S.n} instructions, and still no luck. The bits differ, but the ticks never do. Want to cheat?`
       : S.n ? "The copies can set different levels. They set them on the same tick." : "The two copies hold different data. Try to make one of them late.";
     for (const x of $("pf-ops").children) x.disabled = S.broke;

@@ -180,8 +180,9 @@ bitloop:
 </div>
 <p>Across all bytes, the branching sender’s edges fall on <span data-n="ticksBr">43</span> different ticks. Chronium’s fall on <span data-n="ticksSh">10</span>.</p>
 <p>Your hand fix gets down to 10 too, as long as its two lists stay in step. Chronium’s program has only one list. The bit decides whether the pin changes and the program decides when it can.</p>
-<p>You could use a Raspberry Pi Pico for this sender, with the same kind of one-list loop. Chronium’s pin programs can also work out checksums, which catch errors, and give up on a missing reply.</p>
-<p><b>That’s the point of Chronium.</b> You load a program for a new protocol, and you can find out whether the data could move its timing before you send anything. A timing tool reads the program and points to the line. It flags both faulty senders in step 5 and passes Chronium’s own <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/sw/programs/vga_pixels.pasm">video program</a>. The tool is tested, not proved. The <a href="writeup.html">write-up</a> explains what is proved.</p>
+<p><b>So what does Chronium add?</b> You could use a Raspberry Pi Pico for this sender, with the same kind of one-list loop. But its pin programs <a href="https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf">share 32 instructions</a>. Each of Chronium’s three engines holds 512. That leaves room for bigger jobs, like working out a checksum or giving up on a missing reply.</p>
+<p><b>And you can check the timing before you send anything.</b> A tool reads your new program and points to any line where the data could move a pin write. It flags both faulty senders in step 5 and passes Chronium’s own <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/sw/programs/vga_pixels.pasm">video program</a>. The tool is tested, not proved.</p>
+<p><b>Underneath is a proof about the chip itself.</b> If no branch or wait depends on the data, the data can’t move a pin write. 17 of the 48 shipped programs that drive pins follow that rule. Nearly all the others can’t, because their job needs the data to set the timing. The <a href="writeup.html#how-the-proof-works">write-up</a> shows how the proof works.</p>
 </div>
 
 </section>

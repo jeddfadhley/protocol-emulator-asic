@@ -6,7 +6,7 @@ Chronium is designed for fabrication on Tiny Tapeout. To teach it a new protocol
 
 On the [Why page](judges.md), each bit got eight ticks. Every high bit took one tick too many, so the reader misread 37 of 256 bytes. Here I’ll write a sender that can’t do that, check it with a tool, then explain the proof. <!-- src: docs/site/uart-all-bytes.json -->
 
-**If a program never branches or waits on its data, the data can’t change when it writes a pin.** A solver proved that, under [a few conditions](#limits). **17 of 48** shipped programs that drive pins qualify.
+**If a program never branches or waits on its data, the data can’t change when it writes a pin.** A solver proved that, under [a few conditions](#limits). **17 of 48** shipped programs that drive pins follow that rule. Nearly all the others can’t, because their job needs the data to set the timing. <!-- src: docs/timing-table.md, every flagged program branches or waits on data; ws2812_bridge is the one that needn’t -->
 
 I gave the manual and tools to 68 AI agents who’d never seen Chronium. Each wrote a transmitter for a different decoder in sigrok, a toolkit for reading recorded signals. In simulation, **65 of 68** passed the blind test.
 
@@ -14,7 +14,7 @@ No chip has been made. I ran the device tests on an FPGA, a reprogrammable chip.
 
 ## What do people use today?
 
-Most chips use a fixed circuit per protocol. It keeps time but can’t learn new protocols. You can change protocols in firmware, the code a processor runs. Longer paths can delay bits, as on this UART link, which sends bits down one wire.
+Most chips use a fixed circuit per protocol. It keeps time but can’t learn a new one. Firmware, the code a processor runs, can. But a longer path can delay a bit, as on this UART link.
 
 ![UART signals in the Python model. Above, some edges miss the dashed lines. Below, every edge falls on a line.](figures/wu-claim.svg)
 
@@ -38,7 +38,7 @@ You can buy a Pico today. I’m comparing only pin programs and how you check th
 
 I call each pin processor an **engine**. A host computer loads programs over SPI, a serial link, then starts the engines.
 
-The host stays off the chip, because an on-chip processor driving pins could be interrupted.
+Why not let the host drive the pins? Its software can pause for other work. An engine only runs its pin program, so a pause matters only if the engine runs out of data. <!-- src: docs/programming.md, The model in one paragraph -->
 
 The host sets the number of whole chip clocks per **tick**. <!-- src: docs/isa.md 2.1 -->
 Each program step, or **instruction**, takes one tick plus any wait and any delay in square brackets. <!-- src: docs/isa.md 2.1 -->
@@ -112,17 +112,19 @@ The start bit begins at tick 1 and the data at tick 9. Eight bits take 64 ticks,
 
 Change the byte in the [UART playground](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html). Which edges disappear?
 
-### Debugging a program
+### Debugging, and signals you don’t know
+
+The same engines can listen. One [short program](new-protocols.md#record-and-replay-protocols-nobody-wrote) records when each edge of an unknown signal arrives, and another plays it back. In simulation, every interval came back exact to the clock. <!-- src: docs/new-protocols.md, Record and replay -->
 
 The [X-ray explorer](https://jeddfadhley.github.io/protocol-emulator-asic/xray-explorer/index.html) shows when the receiver looks at each bit. <!-- src: docs/xray-explorer/index.html -->
 
-With [four instructions](../sw/programs/edge_stamp.pasm), a spare engine records the tick of each edge [for PulseView](verification-details.md#opening-a-run-in-pulseview-swpemuexport_pulseviewpy), sigrok’s signal viewer. <!-- src: sw/programs/edge_stamp.pasm, docs/verification-details.md -->
+A spare engine can [log each edge](../sw/programs/edge_stamp.pasm) [for PulseView](verification-details.md#opening-a-run-in-pulseview-swpemuexport_pulseviewpy), sigrok’s signal viewer. <!-- src: sw/programs/edge_stamp.pasm, docs/verification-details.md -->
 
 <a id="can-it-run-protocols-nobody-wrote-for-it"></a>
 
 ## Can it learn a new protocol?
 
-Could a newcomer program a trickier protocol? One agent got Maple Bus, the link between a Sega Dreamcast and its controllers. Each message ends with a checksum made by combining bytes with XOR. XOR sets a bit wherever two bytes differ.
+One agent got Maple Bus, the link between a Sega Dreamcast and its controllers. Each message ends with a checksum made by combining bytes with XOR. XOR sets a bit wherever two bytes differ.
 
 Chronium has no XOR instruction. What would you use?
 
@@ -132,23 +134,23 @@ The manual lists only standard checksums. The agent [worked out the setting](../
 Picture the checksum register shifting left. The unit XORs the bit that falls off the top with the incoming bit. A setting called the polynomial tells it where to feed the result back. <!-- src: docs/isa.md 2.3 -->
 With x⁸ + 1 the result goes back only at the bottom. After eight shifts, each old bit is back in place, XORed with its partner in the new byte.
 
-Try it on a real message, feeding in each byte high bit first. Start at `00` in hex. `01` gives `01`, then `3F` gives `3E`. The rest, `2C 51 23 7B F1 05`, give the checksum `EF`. <!-- src: docs/site/maple-frame.json (bytes 01 3F 2C 51 23 7B F1 05, checksum EF); the running values are my arithmetic -->
+An [earlier agent](../stranger/maple_bus/maple_tx.pasm) used the same trick. Here’s its message. Feed in each byte high bit first. Start at `00` in hex. `01` gives `01`, then `3F` gives `3E`. The rest, `2C 51 23 7B F1 05`, give the checksum `EF`. <!-- src: docs/site/maple-frame.json (bytes 01 3F 2C 51 23 7B F1 05, checksum EF); the running values are my arithmetic -->
 
 <!-- maple-sum -->
 
 sigrok [read back the message with the correct checksum](../stranger/results-round5/judge2-4/sigrok-source-judging-stranger-s4.txt).
 
-The [Maple Bus preset](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=maple) uses an earlier agent’s transmitter with the same trick. <!-- src: docs/playground/presets.js, stranger/maple_bus/maple_tx.pasm -->
+The [Maple Bus preset](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=maple) runs that earlier transmitter. <!-- src: docs/playground/presets.js, stranger/maple_bus/maple_tx.pasm -->
 Change the last byte from `05` to `04`. What happens to `EF`? Press Run to see `EE`.
 
 ### What the agents could see
 
-I used all 68 raw signal decoders in sigrok to avoid picking easy ones. In Round 5 each agent [got an assignment](../stranger/ROUND5-PREREG.md#procedure) and could test on the Python model. I withheld project history, example programs and decoder source code. <!-- src: stranger/ROUND5-PREREG.md, stranger/ROUND5-EFFORT.md -->
+I used all 68 raw signal decoders in sigrok to avoid picking easy ones. In Round 5 each agent got the manual and a [one-page task sheet](../stranger/ROUND5-PREREG.md#procedure) describing its signal. It could test on the Python model. I withheld project history, example programs and decoder source code. <!-- src: stranger/ROUND5-PREREG.md, stranger/ROUND5-EFFORT.md -->
 
 Once all 68 submissions were in, a public draw [set the messages](../stranger/ROUND5-PREREG.md#seed). Each transmitter had to meet timing limits and run unchanged on the simulated hardware design (RTL) without host help. <!-- src: stranger/ROUND5-RESULTS.md -->
 Only [first submissions](../stranger/ROUND5-RESULTS.md) counted. sigrok had to recover the message. <!-- src: stranger/ROUND5-RESULTS.md, docs/judges.md -->
 
-**65 of 68** passed. Two failed in hardware simulation because a wire started low, and one needed host help. [See all 68](judges.md#that-was-one-program-here-are-68-more). The failed `spi` was a blind submission, and the project ships a different SPI program. <!-- src: stranger/ROUND5-RESULTS.md -->
+**65 of 68** passed. Two failed in hardware simulation because a wire started low, and one needed host help. [See all 68](judges.md#that-was-one-program-here-are-68-more). <!-- src: stranger/ROUND5-RESULTS.md -->
 
 I published each prediction before the test.
 
@@ -161,20 +163,18 @@ I published each prediction before the test.
 
 <a id="not-only-protocols"></a>
 
-Programs for 64 distinct real-world protocols [passed the RTL tests](protocol-coverage.md#rules) across the project. Project programs covered 27 and blind submissions added the rest. [Later tests](verification.md#later-rounds) included receivers. <!-- src: docs/protocol-coverage.md -->
+Programs for 64 distinct real-world protocols [passed the RTL tests](protocol-coverage.md#rules) across the project. Project programs covered 27 and blind submissions added the rest. <!-- src: docs/protocol-coverage.md -->
 
 ### Protocols nobody had published
 
 Could the agents have remembered the protocols? After the design froze, Claude sessions unfamiliar with Chronium [invented new ones](../stranger/INVENTED-PREREG.md). <!-- src: stranger/INVENTED-PREREG.md, stranger/INVENTED-RESULTS.md -->
-A public draw picked 30. Both AI families tried each protocol with the manual. [Claude passed 27 of 30 and GPT passed 23 of 30](../stranger/INVENTED-RESULTS.md). The other ten attempts passed only with lookup tables built by the host. <!-- src: stranger/INVENTED-RESULTS.md -->
+A public draw picked 30. Both AI families tried each protocol with the manual. [Claude passed 27 of 30 and GPT passed 23 of 30](../stranger/INVENTED-RESULTS.md). Between them they solved 27 of the 30. The other ten attempts passed only with lookup tables built by the host. <!-- src: stranger/INVENTED-RESULTS.md -->
 
 ### Protocols written after the hardware froze
 
-After I froze an early design, project agents [wrote five protocols](new-protocols.md#five-protocols-after-the-first-freeze), from 1-Wire to a CAN transmitter. The project built the test devices too, so this wasn’t blind.
+After I froze an early design, project agents [wrote five protocols](new-protocols.md#five-protocols-after-the-first-freeze). Four fitted in full, but [receiving CAN needed arithmetic](new-protocols.md#what-we-learned-protocol-by-protocol) the engines lacked. That [led to hardware changes](new-protocols.md#history), and the final design receives CAN. <!-- src: docs/new-protocols.md -->
 
-Four fitted in full. The chip could send CAN frames, but [a full receiver needed arithmetic](new-protocols.md#what-we-learned-protocol-by-protocol) the engines lacked. That [led to hardware changes](new-protocols.md#history), and the final design receives CAN. <!-- src: docs/new-protocols.md -->
-
-After the final RTL freeze, [five more programs](new-protocols.md#spi-modes-1-to-3-and-an-i2c-target) added the other three SPI controller modes, an SPI device and an I²C target. All five [matched the model clock for clock](../test/gl-added/RESULTS.md) in gate simulations of the final layout. The timing tool flags two that follow an external clock. <!-- src: docs/new-protocols.md, test/gl-added/RESULTS.md -->
+After the final RTL freeze, [five more programs](new-protocols.md#spi-modes-1-to-3-and-an-i2c-target) added the other three SPI controller modes, an SPI device and an I²C target. All five [matched the model clock for clock](../test/gl-added/RESULTS.md) in gate simulations of the final layout. <!-- src: docs/new-protocols.md, test/gl-added/RESULTS.md -->
 
 <a id="does-it-keep-time"></a>
 
@@ -184,11 +184,11 @@ What keeps the UART sender on time? **No branch or wait depends on the data.** T
 
 Doesn’t `pull` wait for data? It waits for a byte to arrive. The byte’s value makes no difference.
 
-In six lines, you can check that by eye. Longer programs need a tool, so the assembler, which turns a program into machine code, has one. Here are four senders. Can you beat it?
+You can check six lines by eye. For longer programs, the assembler has a tool. Here are four senders. Can you beat it?
 
 <!-- tool-hunt -->
 
-How does the tool know? It compares two copies sending different bits, tick by tick. When only one of them writes the pin, it names the line that split them. Atari 2600 programmers [counted both paths by hand](https://retroisle.com/atari/vcs/Technical/Firmware/cyclecountingon6502.php). This tool counts them for you. <!-- src: docs/site/how/make_tool.py runs the timing tool on all four -->
+How does the tool know? It compares two copies sending different bits, tick by tick. When only one of them writes the pin, it names the line that split them. <!-- src: docs/site/how/make_tool.py runs the timing tool on all four -->
 
 It also lists when each pin write can happen. Here’s the list for Chronium’s sender. Can you find the stop bit?
 
@@ -205,9 +205,7 @@ It also lists when each pin write can happen. Here’s the list for Chronium’s
 ```
 <!-- src: output of (cd sw && python3 -m pemu.asm --timing programs/uart_tx.pasm), run in the worktree 19 Dec -->
 
-Your balanced sender still jumps on the bit, so the proof doesn’t cover it.
-
-**The timing tool is tested, not proved.** The hardware proof requires both branches and waits to be independent of the data.
+**The timing tool is tested, not proved.** It passes your balanced sender. The proof doesn’t cover that one, because it still jumps on the bit.
 
 A flag isn’t always a fault. In the [tone program](../sw/programs/tone.pasm) the data sets each note’s length, so it should move the edges.
 
@@ -233,13 +231,15 @@ Say the copies are in step now. Can you choose an instruction that makes one of 
 
 If you follow the rule, you can’t. But you only tried a few. A maths tool called a **solver** checked that the copies stay in step whatever comes next, as long as the program follows the rule. It used the chip’s real hardware design and every possible value of the data. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
-If that’s always true, they can never drift apart, however long they run. “In step now” had to mean [in step for the last four clocks](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md), because one matching clock didn’t tell the solver enough. Pins can change on either clock edge, so a second run checked every half clock. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, criteria 2 and 3 (k = 4 clocks, 8 half clocks) and the k = 1 FAIL row; k = 2 also passed -->
+So they can never drift apart, however long they run. One matching clock didn’t tell the solver enough, so I had it [look back over the last four](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md). Pins can change on either clock edge, so a second run checked every half clock. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, criteria 2 and 3 (k = 4 clocks, 8 half clocks) and the k = 1 FAIL row; k = 2 also passed -->
 
 Notice we never said which program. So **one proof covers every program that follows the rule**. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
+This is k-induction on the Verilog, run with Yosys and the Yices solver. The method is borrowed. [ct-verif](https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/almeida) compares two copies to check that secret data can’t change how software runs. [UPEC](https://arxiv.org/abs/2108.01979) does it for processors. I pointed it at a different question: when do the pins change? <!-- src: formal/oblivious-chip-loop/run.sh; docs/verification-details.md, Prior work -->
+
 ### Would it notice a fault?
 
-A check that never fails might not be checking anything, so agents broke things on purpose. With the rule switched off, the solver [found a counterexample in 1.3 seconds](../formal/oblivious-chip-loop/results/counted-eb978e6d/controls.json): two copies out of step. Altogether it caught **53 of 53** deliberate faults, called controls. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md; controls.json and ctl/rule_off.diff, control rule_off -->
+A check that never fails might not be checking anything, so agents weakened the proof’s rules and assumptions on purpose. With the main rule switched off, the solver [found a counterexample in 1.3 seconds](../formal/oblivious-chip-loop/results/counted-eb978e6d/controls.json). It caught **53 of 53** of these controls. None is a bug planted in the chip. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md; controls.json and ctl/rule_off.diff, control rule_off -->
 
 The software has to apply the same rule as the proof. [The two agreed](../formal/rule-binding/RESULTS-2026-12-18.md) on **all 65,536 instruction words**. <!-- src: formal/rule-binding/RESULTS-2026-12-18.md -->
 
@@ -275,14 +275,14 @@ SPI, JTAG and CAN [passed after failures](lab-2026-12-14.md). **I still count PS
 ### Three protocols at once
 <!-- src: docs/judges.md, test/board/2026-12-14-lab/swap3/README.md -->
 
-While DMA fed UART and SPI from packet memory, I [reloaded the third engine 20 times](../test/board/2026-12-14-lab/swap3/README.md). I alternated between I²C and the WS2812 LED protocol. <!-- src: test/board/2026-12-14-lab/swap3/README.md, docs/judges.md -->
+While DMA fed UART and SPI from packet memory, I [reloaded the third engine 20 times](../test/board/2026-12-14-lab/swap3/README.md), alternating between I²C and WS2812 LEDs. <!-- src: test/board/2026-12-14-lab/swap3/README.md, docs/judges.md -->
 Another board timed every UART byte and SPI clock period. Each interval [stayed within 10 ns of its mean](../test/board/2026-12-14-lab/swap3/verdict.json), the checker’s resolution. <!-- src: test/board/2026-12-14-lab/swap3/verdict.json, docs/judges.md -->
 
 ### When the host fell behind
 
-I fed earlier transmitters one word at a time. Only [21 of 37 decoded](lab-2026-12-14.md#round-7c). A wiring error caused seven failures. Others ran out of data mid-message. <!-- src: docs/lab-2026-12-14.md, stranger/ROUND6B-RESULTS.md -->
+I fed earlier transmitters one word at a time, and only [21 of 37 decoded](lab-2026-12-14.md#round-7c). A wiring error caused seven failures. Others ran out of data. <!-- src: docs/lab-2026-12-14.md, stranger/ROUND6B-RESULTS.md -->
 
-In Round 8, `send()` loaded whole messages into packet memory for DMA to deliver. With messages in on-chip memory, sigrok decoded **36 of 37**. The project’s own decoder [agreed on every result](../stranger/ROUND6B-RESULTS.md). <!-- src: stranger/ROUND6B-RESULTS.md, docs/verification.md -->
+In Round 8, whole messages waited in on-chip memory, and sigrok decoded **36 of 37**. The project’s own decoder [agreed on every result](../stranger/ROUND6B-RESULTS.md). <!-- src: stranger/ROUND6B-RESULTS.md, docs/verification.md -->
 
 ## At a glance
 
@@ -310,8 +310,7 @@ In Round 8, `send()` loaded whole messages into packet memory for DMA to deliver
 *Lift the metal layers to see the memories beside the logic.*
 
 The layout shows the factory where every gate and wire goes. The engines share 8 × 4 tiles with the memories, host interface and multiply unit. <!-- src: info.yaml, docs/isa.md -->
-The four large blocks are static memories, or SRAMs. <!-- src: docs/verification.md -->
-Together they [occupy 17.8% of the core](verification.md#records-behind-the-write-up). <!-- src: docs/verification.md, docs/site/sitenums.py -->
+The four large blocks are static memories. They [occupy 17.8% of the core](verification.md#records-behind-the-write-up). <!-- src: docs/verification.md, docs/site/sitenums.py -->
 
 <a id="what-is-claimed-and-how-it-is-checked"></a>
 
@@ -319,7 +318,7 @@ The layout [passed Tiny Tapeout’s precheck](verification.md#records-behind-the
 
 With my stricter constraints, [every setup check passed](signoff-extra.md) at 50 MHz but not at 66 MHz. <!-- src: docs/signoff-extra.md -->
 
-At 50 MHz under typical conditions, every test [with gate and wire delays](gl-slow66.md) passed. A separate check [proved the layout read back from the final file matches the RTL](layout-eq.md#evidence), excluding memory contents.
+At 50 MHz under typical conditions, every test I ran [with gate and wire delays](gl-slow66.md) passed. Three long error-rate tests were left out, and the memories had no delays. A separate check [proved the layout read back from the final file matches the RTL](layout-eq.md#evidence), excluding memory contents.
 
 <a id="key-takeaways"></a>
 <a id="what-the-checks-caught"></a>
@@ -340,9 +339,9 @@ The final layout passed after the fix. The simulation can’t say how long the d
 
 ### Two more
 
-**The timing tool passed a program it should have flagged.** An input bit decided whether pins toggled. A review against the proof’s rule found the tool [read one instruction’s source from the wrong bits](timing-soundness-2026-12-16-oblivious-fix.md). The fix left every shipped program’s verdict unchanged. The [new tests reject that program](timing-soundness-2026-12-16-oblivious-fix.md#the-fix). <!-- src: docs/timing-soundness-2026-12-16-oblivious-fix.md, sw/tests/test_timing_sound.py -->
+**The timing tool passed a program it should have flagged.** An input bit decided whether pins toggled. A review against the proof’s rule found the tool [read one instruction’s source from the wrong bits](timing-soundness-2026-12-16-oblivious-fix.md). No shipped program’s verdict changed, and [new tests reject that program](timing-soundness-2026-12-16-oblivious-fix.md#the-fix). <!-- src: docs/timing-soundness-2026-12-16-oblivious-fix.md, sw/tests/test_timing_sound.py -->
 
-**An LED pulse was too short.** sigrok [decoded the board’s LED signal](../test/board/2026-12-09-capture-ws2812/README.md). The datasheet showed the pulse stayed low for [less than the maker’s current minimum](spec-audit.md#ws2812b-led-data). A separate board [confirmed the corrected timings met those limits](../test/board/2026-12-14-lab/swap3/README.md) without an LED attached. <!-- src: docs/verification.md, docs/spec-audit.md, test/board/2026-12-14-lab/swap3/README.md -->
+**An LED pulse was too short.** sigrok [decoded the board’s LED signal](../test/board/2026-12-09-capture-ws2812/README.md). But it stayed low for [less than the maker’s minimum](spec-audit.md#ws2812b-led-data). A separate board [confirmed the corrected timings met those limits](../test/board/2026-12-14-lab/swap3/README.md) without an LED attached. <!-- src: docs/verification.md, docs/spec-audit.md, test/board/2026-12-14-lab/swap3/README.md -->
 
 <a id="what-it-does-not-do"></a>
 
@@ -354,6 +353,7 @@ The final layout passed after the fix. The simulation can’t say how long the d
 
 - The [whole-chip proof](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md) covers digital pin timing when branches and waits ignore data. All 17 qualifying shipped programs meet that rule.
 - It excludes layout delays, memories, the multiply unit and host SPI timing. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+- The half-clock run uses a rewritten clock model. I [compared it with the original](verification.md#1-verification-matrix) only for the first few clocks after a reset.
 - Host commands must be independent of data.
 - Only direct wires from outputs to matching inputs qualify. External circuits that echo outputs don’t.
 - Each program’s separate proof fixes the pin map and uses clock divider 0. <!-- src: docs/certify-results.md, docs/judges.md -->
@@ -366,8 +366,10 @@ The final layout passed after the fix. The simulation can’t say how long the d
 
 **Blind tests**
 
-- Claude Opus agents set tasks and **judged their own transmitters**. GPT joined [later tests](verification.md#later-rounds), some on protocols Claude invented.
-- Judging [started late](../stranger/ROUND5-DEVIATIONS.md), after the inputs became public. **Three passes needed reruns** after a test rig fault. <!-- src: stranger/ROUND5-RESULTS.md -->
+- **One AI family did every job.** Claude Opus agents wrote the task sheets, the hidden tests and the transmitters. sigrok’s decoders read the signals.
+- Task sheet writers could read the decoders and chose how much of a protocol to ask for. The Z80 bus left out its address lines. <!-- src: stranger/ROUND5-PREREG.md, stranger/r5/z80/TASK.md -->
+- GPT joined [later tests](verification.md#later-rounds), some on protocols Claude invented.
+- Judging [started late](../stranger/ROUND5-DEVIATIONS.md), with the inputs already public. **Three passes needed reruns** after a test rig fault. <!-- src: stranger/ROUND5-RESULTS.md -->
 - The checks [rejected 514 of 607](../stranger/ROUND5-CONTROLS-RESULTS.md) deliberately altered copies. Most of the 93 accepted stayed within limits or left judged behaviour unchanged. **Six were wrong and still passed.** In one, the start code was wrong, but the decoder never prints that code, so nothing compared it. <!-- src: stranger/ROUND5-CONTROLS-RESULTS.md -->
 - **GPT’s 29 of 30** follows a ruling made before the draw. It lets the host turn a decoded number into a name. A [literal reading](../stranger/XVENDOR-RESULTS.md#the-reviewers-decisions-and-the-literal-reading) gives 24 of 30. <!-- src: stranger/XVENDOR-RESULTS.md, docs/judges.md -->
 - Some programs in the [real-world protocol count](protocol-coverage.md#rules) needed **host help**.
@@ -384,7 +386,6 @@ The final layout passed after the fix. The simulation can’t say how long the d
 **Layout checks**
 
 - [Input hold slack is negative](signoff-extra.md#what-the-negative-input-hold-means). The chip could capture an input one clock early if it changes at a clock edge.
-- The layout proof excludes memory contents.
 - The simulator [reported timing violations](gl-slow66.md) only during reset and where external inputs first enter clocked logic.
 
 [Full limits and rerun rules](verification.md#4-known-limits) · [Blind tests and judging records](verification.md#blind-tests-rounds-and-counts)
@@ -405,7 +406,7 @@ The final layout passed after the fix. The simulation can’t say how long the d
 |---|---|
 | Competition requirements | [requirements and answers](asked-where.md) |
 | Writing a program | [Instruction set](isa.md), [programming guide](programming.md) |
-| Evidence and limits | [Checks](verification.md#1-verification-matrix), [layout proof excluding memory contents](layout-eq.md#evidence), [full limits](verification.md#4-known-limits) |
+| Evidence and limits | [Checks](verification.md#1-verification-matrix), [layout proof](layout-eq.md#evidence), [full limits](verification.md#4-known-limits) |
 | Repeating a test | [Commands](#check-it-yourself), [verification](verification.md), [board self-test](../test/board/2026-12-15-bringup/README.md) |
 
 ## How I used AI
@@ -414,7 +415,7 @@ I set the goals, made design decisions, ran board tests and edited this write-up
 
 ## Check it yourself
 
-Open the [Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1) and run these commands from the repository root. The tools are installed.
+Open the [Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1), which has the tools, and run these from the repository root. Check 2 reruns an older one-engine proof. The whole-chip proof takes hours.
 
 | Check | Run | You should see |
 | --- | --- | --- |

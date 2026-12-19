@@ -2,7 +2,7 @@
 
 Chronium is my chip for the Jane Street × Tiny Tapeout competition. A protocol is the set of rules two devices use to talk. Load a short program, and Chronium speaks a new one.
 
-I gave its manual to 68 AI agents who’d never seen it, and asked each to send a different kind of signal. I predicted 50 would manage it. **65 did.** No chip has been made yet, so that was in simulation.
+I gave 68 AI agents its manual and a one-page description of a signal, a different one each. None had seen Chronium before. I predicted 50 would manage it. **65 did.** No chip has been made yet, so that was in simulation.
 
 So what’s hard about sending a signal? Start with a single character.
 
@@ -22,9 +22,9 @@ Couldn’t you fix the first sender by hand? Yes. Shorten that path and every by
 
 Would you always spot it? In simulation I set both ends to 14 steps per bit. A 1 still takes 15, yet all 256 bytes arrive right. A reader whose clock runs 2% fast looks a little earlier and misreads 36 of them. Your `7` turns into a `w` again, with no warning. With one path it misreads none. In a line of video, with one start signal for 128 pixels, the delays bend the picture.
 
-You could use a Raspberry Pi Pico for this sender. It can send each bit with the same kind of single-path loop. Chronium’s pin processor can calculate checksums to catch errors and stop waiting for a missing reply.
+You could use a Raspberry Pi Pico for this sender. It can send each bit with the same kind of single-path loop. So what does Chronium add? Room for bigger jobs: each engine holds 512 instructions, and a Pico’s pin programs [share 32](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf). A Chronium pin program can also calculate checksums and stop waiting for a missing reply.
 
-Chronium’s timing tool shows where changing the data could move a pin write. Here it points to the line at fault. It’s tested, not proved. The proof covers pin timing for programs where **no branch or wait depends on the data**.
+And a check on its timing. Chronium’s tool shows where changing the data could move a pin write. Here it points to the line at fault. The tool is tested, not proved. Beneath it is a proof on the chip’s own design, for programs where **no branch or wait depends on the data**. 17 of the 48 shipped programs that drive pins follow that rule. Nearly all the others can’t, because their job needs the data to set the timing.
 
 <!-- /play -->
 
@@ -44,9 +44,9 @@ Chronium’s timing tool shows where changing the data could move a pin write. H
 
 UART was one short program. You can load another.
 
-To see how far that goes, I used all 68 raw signal decoders in sigrok, an open-source toolkit for reading recorded signals.
+To see how far that goes, I used all 68 raw signal decoders in sigrok, an open-source toolkit for reading recorded signals. They cover 61 protocols and seven measurements, such as counting pulses.
 
-Each agent got one decoder assignment, the manual and tools. Its program had to run on the simulated hardware (RTL) without help from the host computer. Could sigrok read the message back?
+Each agent got the manual, the tools and a task sheet for one decoder. Its program had to run on the simulated hardware (RTL) without help from the host computer. Could sigrok read the message back?
 
 <!-- round5-grid -->
 
@@ -56,7 +56,7 @@ The failed `spi` was a blind submission. The project ships a different SPI progr
 
 Send [a CAN frame](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=can) or [LED colours](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=ws2812). Then load the Sega Dreamcast’s [Maple Bus](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=maple) program into the same simulated chip.
 
-Could the agents have remembered the protocols? After I froze the design, Claude sessions unfamiliar with Chronium [invented new ones](writeup.md#protocols-nobody-had-published). A public draw picked 30. Claude agents passed 27 and GPT agents passed 23. The other ten attempts needed lookup tables built by the host.
+Could the agents have remembered the protocols? After I froze the design, Claude sessions unfamiliar with Chronium [invented new ones](writeup.md#protocols-nobody-had-published). A public draw picked 30. Claude agents passed 27 and GPT agents passed 23. Between them they solved 27 of the 30. The other ten attempts needed lookup tables built by the host.
 
 On an FPGA, a reprogrammable chip, Chronium exchanged data with real devices over all nine competition protocols. Receiving UART failed at the highest speed I tested: the message arrived, but so did four stray bytes. [Glitches on the pin](uart-rx-limits.md) are the likely cause, not proven. [I still count PS/2 as a FAIL](writeup.md#measured-on-an-fpga-board): a rerun passed, but I never found the cause of one fault.
 

@@ -1284,7 +1284,7 @@ SCORECARD = [
                 f"{N['boardall-diffs']} differences."),
          link="test/board/2026-12-15-board-all/README.md", slots=[]),
     dict(key="timing-fixed-of", head="Timing guarantee",
-         say=f"{N['timing-fixed']} of {N['timing-writers']} programs that drive pins carry this guarantee. One whole-chip proof covers every rule-following program.",
+         say="Pin-driving programs whose timing ignores the data. Nearly all the others need their data to set it.",
          # Theorem T on the whole chip with the pad loop, 18 Dec (formal/oblivious-chip-loop/RESULTS-2026-12-18.md), and
          # certify-every-pass, 16 Dec (docs/certify-results.md).
          basis=(f"A solver proves the pad rule and {N['ni-proved-total']} programs, {N['ni-all-unknown']} in a declared follow-up. "

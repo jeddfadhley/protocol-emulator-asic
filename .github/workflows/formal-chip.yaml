@@ -1,0 +1,84 @@
+# The whole-chip timing proof (Theorem T with the pad loop, formal/oblivious-chip-loop), rerun in public.
+# Same netlists, harness, depths and solver as the counted run of 18 December (RESULTS-2026-12-18.md);
+# each step and group of controls has its own job, so every job fits the 6-hour limit. A rerun, not a new counted run.
+# By hand: gh workflow run formal-chip.yaml
+name: formal-chip
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: formal-chip-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  proof:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: clock-base,       smt: clock,     net: tt_c,  def: "",                  args: "-t 4"}
+          - {name: clock-induction,  smt: clock,     net: tt_c,  def: "",                  args: "-i -t 4"}
+          - {name: clock-covers,     smt: clock_cov, net: tt_c,  def: "-DCOVERS",          args: "-c -t 10", covers: 10}
+          - {name: half-base,        smt: half,      net: tt_ch, def: "-DNI_HALF",         args: "-t 8"}
+          - {name: half-induction,   smt: half,      net: tt_ch, def: "-DNI_HALF",         args: "-i -t 8"}
+          - {name: half-covers,      smt: half_cov,  net: tt_ch, def: "-DNI_HALF -DCOVERS", args: "-c -t 16", covers: 12}
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install OSS CAD Suite (Yosys, yosys-smtbmc, Yices)
+        uses: YosysHQ/setup-oss-cad-suite@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build the chip netlists from src/
+        run: formal/oblivious-chip-loop/build.sh
+      - name: ${{ matrix.name }}
+        working-directory: formal/oblivious-chip-loop
+        run: |
+          yosys -q -p "read_verilog -formal build/${{ matrix.net }}.v; read_verilog -formal -I../oblivious-all ${{ matrix.def }} ni_rule.v ni_chip.v; prep -top ni_chip; async2sync; dffunmap; write_smt2 -wires build/${{ matrix.smt }}.smt2"
+          yosys-smtbmc -s yices --presat --noprogress ${{ matrix.args }} build/${{ matrix.smt }}.smt2 | tee step.log
+          if [ -n "${{ matrix.covers }}" ]; then test "$(grep -ac 'Reached cover statement' step.log)" = "${{ matrix.covers }}"; fi
+
+  controls:
+    strategy:
+      fail-fast: false
+      matrix:
+        # the slow controls, spread over the first five jobs; "rest" is every other control
+        group:
+          - fb_out
+          - line_se0 fb_pad
+          - line_src_en fb_board
+          - line_src line_view
+          - in_crc out_x out_y out_isr out_crc
+          - rest
+    name: controls (${{ matrix.group }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install OSS CAD Suite (Yosys, yosys-smtbmc, Yices)
+        uses: YosysHQ/setup-oss-cad-suite@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build the chip netlists from src/
+        run: formal/oblivious-chip-loop/build.sh
+      - name: Each weakened proof must give a counterexample
+        working-directory: formal/oblivious-chip-loop
+        run: |
+          names="${{ matrix.group }}"
+          if [ "$names" = rest ]; then
+            slow=" fb_out line_se0 fb_pad line_src_en fb_board line_src line_view in_crc out_x out_y out_isr out_crc "
+            names=$(python3 - "$slow" <<'P'
+          import json, sys
+          slow = sys.argv[1].split()
+          print(*[c["control"] for c in json.load(open("results/counted-eb978e6d/controls.json")) if c["control"] not in slow])
+          P
+          )
+          fi
+          ./controls.sh -j 2 $names
