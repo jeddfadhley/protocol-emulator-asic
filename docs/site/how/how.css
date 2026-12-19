@@ -143,3 +143,7 @@
 .how#how-list .how-job b {font:400 18px/1 var(--h-pix);-webkit-font-smoothing:none}
 .how#how-list .how-lists::after {content:"";position:absolute;left:-8px;right:-8px;top:calc(28px + 8*var(--u));border-top:2px dashed var(--h-text)}
 @media (max-width:600px) {.how#how-list .how-lists {gap:8px;--u:40px} .how#how-list .how-job {font-size:14px;padding:0 8px}}
+.how .how-yes {color:#7FD99A}
+.how .how-no {color:#FF7AC8}
+.how .how-sub {display:block;font-size:14px;line-height:1.3;opacity:.75;margin:-2px 0 6px;font-weight:400}
+.how #how-engine-say {margin:12px 0 14px;padding-bottom:14px;min-height:3em}

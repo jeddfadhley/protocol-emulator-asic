@@ -73,16 +73,17 @@ const FIG = {
     const run = U.runs["55"], steps = [...OWN].map((ch, t) => runs(ch) ? t : -1).filter(t => t >= 0);   // the ticks on which a line runs
     const PARTS = {
       fifo: "The FIFO is a short queue from the host. The host puts bytes in, and the program takes them out when it is ready.",
-      osr: "The shift register holds the byte being sent. It hands out one bit at a time.",
+      osr: "The shift register holds the byte being sent. It hands out one bit at a time, from the right. The white square goes next.",
       pins: "The pins are the chip's wires to the outside. Only a line that names the pins can change them.",
       mem: "Program memory holds the protocol as a short list of lines. The host loads it before the engine starts.",
       line: "The running line is the one line the engine carries out on this tick.",
       x: "X is a counter. This program uses it to count the eight data bits.",
       y: "Y is a second counter. This UART program does not use it.",
     };
-    const USES = [[/^pull/, ["fifo", "osr"], "takes the waiting byte from the FIFO into the shift register."], [/^set pins, 0/, ["pins"], "drives the pin low and waits. That is the start bit."],
-      [/^out pins/, ["osr", "pins"], "moves one bit from the shift register to the pin."], [/^jmp x--/, ["x"], null],
-      [/^set pins, 1/, ["pins"], "drives the pin high and waits. That is the stop bit."], [/^set x/, ["x"], "reloads the counter for the next byte."]];
+    const SUB = { fifo: "bytes waiting to go", osr: "the byte being sent", pins: "the wire outside", mem: "the list of instructions", line: "what it’s doing now", x: "counts the bits", y: "spare, not used here" };
+    const USES = [[/^pull/, ["fifo", "osr"], "takes the byte out of the queue and puts it in the shift register."], [/^set pins, 0/, ["pins"], "pulls the pin low. This is the start bit, which tells the reader a byte is coming."],
+      [/^out pins/, ["osr", "pins"], null], [/^jmp x--/, ["x"], null],
+      [/^set pins, 1/, ["pins"], "sets the pin high. This is the stop bit, which ends the byte."], [/^set x/, ["x"], "puts the counter back to 7, ready for the next byte."]];
     const S = { k: 0, sel: null };
     const at = k => {                                   // the engine after k lines have run
       if (!k) return { tick: null, pc: 0, x: run.init.x, y: run.init.y, osr: run.init.osr, cnt: 16, fifo: run.init.fifo.length, level: 1, uses: [] };
@@ -92,12 +93,12 @@ const FIG = {
     };
     function view(k, sel) {
       const e = at(k), lit = p => e.uses.includes(p) || (k && p === "line") ? " how-lit" : "", shown = k ? e.ran : 0;
-      const part = (p, label, val, cls) => `<button type="button" class="how-part${cls || ""}${lit(p)}" data-part="${p}" aria-pressed="${sel === p}"><span class="how-lab">${label}</span>${val}</button>`;
+      const part = (p, label, val, cls) => `<button type="button" class="how-part${cls || ""}${lit(p)}" data-part="${p}" aria-pressed="${sel === p}"><span class="how-lab">${label}</span><span class="how-sub">${SUB[p]}</span>${val}</button>`;
       const low = e.osr & 0xFF, loaded = e.cnt < 16 || k > 0;
       const bits = Array.from({ length: 8 }, (_, i) => { const b = 7 - i; return `<i class="${i < Math.min(8, e.cnt) && loaded ? "how-gone" : ""}${b === 0 && loaded && e.cnt < 8 ? " how-nextbit" : ""}">${low >> b & 1}</i>`; }).join("");
       const mem = U.program.map(r => r.addr === shown ? `<b>${esc(r.text)}</b>` : esc(r.text) + "\n").join("");
       return `<div class="how-engine">`
-        + part("fifo", "FIFO from the host", `<span class="how-val">${e.fifo ? `${chr(run.byte)} ${hex(run.byte)}` : "empty"}</span>`)
+        + part("fifo", "Queue (FIFO)", `<span class="how-val">${e.fifo ? `${chr(run.byte)} <span class="how-small">= ${run.byte.toString(2).padStart(8, "0")}</span>` : "empty"}</span>`)
         + part("osr", "Shift register", `<span class="how-bits" aria-label="low eight bits ${low.toString(2).padStart(8, "0")}, ${Math.min(8, loaded ? e.cnt : 0)} sent">${bits}</span>`)
         + part("pins", "Pin", `<span class="how-val">${e.level ? "high" : "low"}</span>`)
         + part("mem", "Program memory", `<span class="how-mem">${mem}</span>`, " how-half")
@@ -108,10 +109,11 @@ const FIG = {
     function say() {
       if (S.sel) return PARTS[S.sel];
       const e = at(S.k);
-      if (!S.k) return `${name(run.byte)} waits in the FIFO. Nothing has run yet.`;
+      if (!S.k) return `The ${name(run.byte)} is waiting in the queue. Press “Run one line” to start.`;
       const line = U.program[e.ran], wait = line.wait ? ` Then it waits ${line.wait} ticks.` : "";
-      if (/^jmp x--/.test(line.text)) return `Tick ${e.tick}: ${code(line.text)} ` + (e.xBefore ? `counts X down to ${e.x} and goes round again.` : `finds X at 0, so the loop ends. X wraps round to ${e.x} until it is reloaded.`) + wait;
-      return `Tick ${e.tick}: ${code(line.text)} ${e.why}` + (/^set pins, [01]/.test(line.text) ? "" : wait) + (e.done ? " The FIFO is empty, so the engine now waits at pull." : "");
+      if (/^out pins/.test(line.text)) return `Tick ${e.tick}: ${code(line.text)} sends bit ${e.cnt} of 8 from the right-hand end of the shift register. It’s a ${e.level}, so the pin is ${e.level ? "high" : "low"}.`;
+      if (/^jmp x--/.test(line.text)) return `Tick ${e.tick}: ${code(line.text)} ` + (e.xBefore ? `takes one off X, leaving ${e.x}, and goes back for the next bit.` : `finds X at 0, so all 8 bits have gone and it stops looping. X wraps round to ${e.x} until it’s reloaded.`) + wait;
+      return `Tick ${e.tick}: ${code(line.text)} ${e.why}` + wait + (e.done ? " The whole byte has gone. The queue is empty, so the engine waits for the next one." : "");
     }
     function render() {
       $("view").innerHTML = view(S.k, S.sel);
@@ -123,7 +125,7 @@ const FIG = {
     $("step").addEventListener("click", () => { S.k = Math.min(steps.length, S.k + 1); S.sel = null; render(); if (S.k >= steps.length) $("reset").focus(); });
     $("reset").addEventListener("click", () => { S.k = 0; S.sel = null; render(); $("step").focus(); });
     render();
-    return { S, steps, still: () => `<div class="how-fig">${view(0, null)}<p class="how-cap how-on">${name(run.byte)} waits in the FIFO. Nothing has run yet.</p></div>` };
+    return { S, steps, still: () => `<div class="how-fig">${view(0, null)}<p class="how-cap how-on">The ${name(run.byte)} is waiting in the queue. Nothing has run yet.</p></div>` };
   },
 
   // ---------------------------------------------------------------- 2. uart_tx.pasm one tick at a time
@@ -144,13 +146,13 @@ const FIG = {
       if (!t) return `${name(+b)} waits in the FIFO. Step to start.`;
       const now = t - 1, ch = OWN[now], line = U.program[pcOf(ch)], edge = r.edges.includes(now);
       if (!runs(ch)) return pcOf(ch) === 0 ? `Tick ${now}: the byte is sent. The engine waits at ${code("pull")} for the next one.` : `Tick ${now}: still waiting after ${code(line.text)}. ${r.wait[now]} more to go.`;
-      return `Tick ${now}: ${code(line.text)} runs.` + (line.pinwrite ? (edge ? ` The pin goes ${r.level[now] ? "high" : "low"}.` : " It writes the level the pin already has, so there is no edge.") : "") + (line.wait ? ` Then it waits ${line.wait} ticks.` : "");
+      return `Tick ${now}: ${code(line.text)} runs.` + (line.pinwrite ? (edge ? ` The pin goes ${r.level[now] ? "high" : "low"}.` : " It writes the level the pin already has, so there is no edge.") : "") + (line.wait ? ` Then it waits ${line.wait} ticks.` : "") + (/^jmp x--/.test(line.text) && r.x[now] > 7 ? ` X was 0, so the loop ends. Counting down from 0 wraps X round to ${r.x[now]}, until the last line reloads it.` : "");
     }
     function render() {
       const b = S.byte, next = edgesOf(b).find(e => e >= S.t);
       $("view").innerHTML = view(b, S.t);
-      $("say").innerHTML = (S.said ? S.said + " " : "") + say(b, S.t);
-      $("ask").hidden = next == null;
+      $("say").innerHTML = (S.said ? S.said + " " : "") + say(b, S.t) + (next == null ? " That was the last edge of this byte. Start again, or pick another byte." : "");
+      $("ask").style.display = next == null ? "none" : "";
       $("step").disabled = S.t >= TICKS; $("edge").disabled = next == null;
       for (const c of root.querySelectorAll(".how-chip[data-b]")) c.classList.toggle("how-sel", c.dataset.b === String(b));
     }
@@ -161,7 +163,8 @@ const FIG = {
     const check = () => {
       const g = $("guess").value.trim(), e = toEdge();
       if (e == null) return;
-      S.said = /^\d+$/.test(g) ? `You said tick ${+g}. It came on tick ${e}.` : `It came on tick ${e}.`;
+      const off = +g - e;
+      S.said = !/^\d+$/.test(g) ? `The next edge came on tick ${e}.` : off ? `<b class="how-no">Not quite.</b> You said ${+g}, and it came on tick ${e}, ${Math.abs(off)} ${Math.abs(off) === 1 ? "tick" : "ticks"} ${off > 0 ? "earlier" : "later"}.` : `<b class="how-yes">Yes, tick ${e}.</b>`;
       $("guess").value = ""; render();
     };
     $("check").addEventListener("click", check);
