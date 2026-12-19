@@ -20,18 +20,10 @@
 .how.pf .pf-big.pf-no {color:#FF7AC8}
 .how.pf .pf-say {font-size:17px;line-height:1.45;min-height:2.9em}
 .how.pf .pf-cap {font-size:15px;line-height:1.4;color:#B4AFBB;margin-top:8px}
-.how.pf .pf-clocks {display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;padding:8px 0 4px}
-.how.pf .pf-clocks div {height:64px;display:grid;place-content:center;justify-items:center;gap:4px;background:var(--d);font:700 18px/1 ui-monospace,Menlo,monospace}
-.how.pf .pf-clocks div.ok {background:#7FD99A;color:#10160F}
-.how.pf .pf-clocks div.st {background:#C9A0FF;color:#1A0A12}
-.how.pf .pf-clocks div.no {background:#FF7AC8;color:#2A0A1C}
-.how.pf .pf-clocks div.win {box-shadow:0 0 0 3px #FFE45C}
 @media(max-width:700px){
   .how.pf .pf-fig {padding:14px 10px;margin-inline:-6px}
   .how.pf .pf-lane {grid-template-columns:repeat(24,minmax(0,1fr));gap:1px}
   .how.pf .pf-lane > span {grid-column:1/-1;margin-bottom:2px}
   .how.pf .pf-lane i {font-size:12px;height:32px}
-  .how.pf .pf-clocks {grid-template-columns:repeat(5,minmax(0,1fr))}
-  .how.pf .pf-clocks div {height:52px}
   .how.pf .pf-big {font-size:22px}
 }

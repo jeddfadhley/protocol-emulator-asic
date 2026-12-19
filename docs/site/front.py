@@ -945,7 +945,7 @@ def summary_cards(markup):
     return re.sub(r'(?:<div class="tw">\s*)?<table>.*?</table>(?:\s*</div>)?', one, markup, flags=re.S)
 
 
-HOW_FIGURES = ["engine-model", "tick-stepper", "two-copies", "proof-break", "proof-slide", "maple-sum"]
+HOW_FIGURES = ["engine-model", "tick-stepper", "two-copies", "proof-break", "maple-sum"]
 
 
 def how_figures(markup):
@@ -1022,7 +1022,7 @@ def writeup_page(text, render, extra=None):
     Component markers (<!-- playground --> and so on) are filled in when present and ignored otherwise."""
     # The write-up's own draw summary is kept as written. Internal comments (LOCK notes) never reach the page;
     # only the component markers survive until they are replaced below.
-    text = re.sub(r"<!--(?!\s*(?:playground|maple|draws|area|engine-model|tick-stepper|two-copies|proof-break|proof-slide|maple-sum|round5-grid)\s*-->).*?-->", "", text, flags=re.S)
+    text = re.sub(r"<!--(?!\s*(?:playground|maple|draws|area|engine-model|tick-stepper|two-copies|proof-break|maple-sum|round5-grid)\s*-->).*?-->", "", text, flags=re.S)
     inline = lambda md: re.sub(r"^<p>|</p>$", "", render(md.strip()))
     m = re.match(r"\s*# (.+)\n", text)
     subtitle = inline(m[1]) if m else ""

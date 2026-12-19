@@ -1,4 +1,4 @@
-// The proof walkthrough (draft, 19 Dec): a small model of two copies in step, and the four-clock argument.
+// The proof walkthrough (draft, 19 Dec): a small model of two copies in step.
 (function () {
 "use strict";
 const $ = id => document.getElementById(id), calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -47,34 +47,5 @@ if ($("pf-lanes")) {
   $("pf-cheat").addEventListener("click", () => { cheat(); draw(); $("pf-reset").focus(); });
   $("pf-reset").addEventListener("click", () => { start(); draw(); });
   start(); run(OPS[1]); run(OPS[2]); run(OPS[0]); run(OPS[3]); draw();
-}
-// ---- 2. four clocks in step prove the fifth (RESULTS-2026-12-18.md: base case 4 clocks, induction at k = 4; k = 1 is not inductive)
-if ($("pf-clocks")) {
-  const N = 10; let n = 4, one = false, timer = null;
-  const stop = () => { clearInterval(timer); timer = null; };
-  function draw() {
-    const top = Math.max(N, n + 1), from = top - N + 1;
-    $("pf-clocks").innerHTML = Array.from({ length: N }, (_, i) => {
-      const c = from + i;
-      if (one) return `<div class="${i === 0 ? "st win" : i === 1 ? "no" : ""}">${i + 1}${i === 0 ? "<span>✓</span>" : i === 1 ? "<span>×</span>" : ""}</div>`;
-      return `<div class="${c <= 4 ? "st" : c <= n ? "ok" : ""}${c > n - 4 && c <= n ? " win" : ""}">${c}${c <= n ? "<span>✓</span>" : ""}</div>`;
-    }).join("");
-    $("pf-big2").textContent = one ? "One clock isn’t enough" : n === 4 ? "Clocks 1 to 4 checked" : `In step up to clock ${n}`;
-    $("pf-big2").className = "pf-big" + (one ? " pf-no" : "");
-    $("pf-say2").textContent = one ? "The solver found a starting point where this clock matches and the next one doesn’t. The chain breaks, so one clock proves nothing about the rest."
-      : n === 4 ? "The solver tried every case for the first four clocks and found no mismatch. Can clock 5 go wrong?"
-      : n < 12 ? `Clocks ${n - 4} to ${n - 1} were in step, so clock ${n} has to be. Move the yellow window along one and ask again.`
-      : "It’s the same step every time, so nothing ever stops it. That is how four clocks cover every clock.";
-    $("pf-go").textContent = timer ? "Stop" : "Keep going";
-  }
-  $("pf-next").addEventListener("click", () => { stop(); if (one) { one = false; n = 4; } else n++; draw(); });
-  $("pf-one").addEventListener("click", () => { stop(); one = true; draw(); });
-  $("pf-go").addEventListener("click", () => {
-    if (timer) { stop(); return draw(); }
-    one = false;
-    if (calm.matches) { n += 20; return draw(); }
-    const end = n + 60; timer = setInterval(() => { n++; if (n >= end) stop(); draw(); }, 140); draw();
-  });
-  draw();
 }
 })();

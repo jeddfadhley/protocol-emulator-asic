@@ -229,33 +229,25 @@ Why does the tool [flag some competition protocols](timing-table.md)? <!-- src: 
 
 ## How the proof works
 
-The tool checks one program at a time. How could you be sure about every program that follows the rule, and every byte it could send?
+Tests aren’t proof. You’ve seen a few bytes keep time, but what about every byte, in every program?
 
-### Start with two copies
-
-Picture two copies of the chip. Give them the same program, host commands and outside signals. Only the data is different. If they always write their pins at the same moment, the data can’t be moving the time. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+Picture two copies of the chip running the same program, with the same host commands and outside signals. Only the message is different. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
 <!-- two-copies -->
 
-### Now try to break it
-
-Here you choose the program, one instruction at a time. The two copies hold different data. Can you make one of them late?
+Say the copies are in step now. Can you choose an instruction that makes one of them late?
 
 <!-- proof-break -->
 
-If you follow the rule, you can’t. But you only tried a few programs. I gave the same job to a solver, a maths tool that checks every possible case, and the chip’s real hardware design. At each clock it could pick any instruction that obeys the rule, with any data. It found no timing mismatch, even when engines competed for packet memory. So one result covers every such program. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+If you follow the rule, you can’t. But you only tried a few. A maths tool called a **solver** checked that the copies stay in step whatever comes next, as long as the program follows the rule. It used the chip’s real hardware design and every possible value of the data. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
-### What about forever?
+If that’s always true, they can never drift apart, however long they run. “In step now” had to mean [in step for the last four clocks](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md), because one matching clock didn’t tell the solver enough. Pins can change on either clock edge, so a second run checked every half clock. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, criteria 2 and 3 (k = 4 clocks, 8 half clocks) and the k = 1 FAIL row; k = 2 also passed -->
 
-A program can run for days. Nobody can check that clock by clock. So ask a smaller question: if the copies have been in step for four clocks, can the next one go wrong?
-
-<!-- proof-slide -->
-
-It can’t. The solver proved that [four clocks in step](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md) guarantee the next. Pins can change on either clock edge, so I ran it again for every half clock. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, criteria 2 and 3 (k = 4 clocks, 8 half clocks) and the k = 1 FAIL row; k = 2 also passed -->
+Notice we never said which program. So **one proof covers every program that follows the rule**. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
 ### Would it notice a fault?
 
-A check that never fails might not be checking anything. So agents broke things on purpose. With the rule switched off, the solver [found a counterexample in 1.3 seconds](../formal/oblivious-chip-loop/results/counted-eb978e6d/controls.json): two copies out of step. Altogether it caught **53 of 53** deliberate faults, called controls. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md; controls.json and ctl/rule_off.diff, control rule_off -->
+A check that never fails might not be checking anything, so agents broke things on purpose. With the rule switched off, the solver [found a counterexample in 1.3 seconds](../formal/oblivious-chip-loop/results/counted-eb978e6d/controls.json): two copies out of step. Altogether it caught **53 of 53** deliberate faults, called controls. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md; controls.json and ctl/rule_off.diff, control rule_off -->
 
 The software has to apply the same rule as the proof. [The two agreed](../formal/rule-binding/RESULTS-2026-12-18.md) on **all 65,536 instruction words**. <!-- src: formal/rule-binding/RESULTS-2026-12-18.md -->
 
