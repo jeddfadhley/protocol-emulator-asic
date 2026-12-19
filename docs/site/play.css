@@ -123,6 +123,10 @@
 .play#play .play-job b {font:400 18px/1 var(--p-pix);-webkit-font-smoothing:none}
 .play#play .play-sum {padding-top:12px}
 .play#play .play-lists::after {content:"";position:absolute;left:-8px;right:-8px;top:calc(28px + 8*var(--u));border-top:2px dashed var(--p-text);pointer-events:none}
+.play#play .play-lists.play-small {--u:30px}
+.play#play .play-small .play-job {font-size:15px}
+.play#play .play-i-new {background:var(--p-text)}
+.play#play .play-job.play-hot {box-shadow:inset 0 0 0 3px var(--p-ink)}
 .play#play .play-sendrow {display:grid;grid-template-rows:auto auto;grid-template-columns:auto repeat(8,minmax(0,1fr));grid-auto-flow:column;gap:6px;align-items:center;margin:16px 0 0}
 .play#play .play-sendrow .play-lab {padding-right:8px}
 .play#play .play-sb {grid-row:1 / span 2;display:grid;gap:6px}

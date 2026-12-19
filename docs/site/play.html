@@ -95,7 +95,7 @@
 <div class="play-take">
   <span class="play-lab">The idea to keep</span>
   <span class="play-big">If the data picks the path, the data picks the time.</span>
-  <p class="play-say">Unless you make every path take the same time. That is step 5.</p>
+  <p class="play-say">Couldn&rsquo;t you just change that <span data-n="hold">5</span> to a 4? Yes, and step 5 does.</p>
 </div>
 </div>
 
@@ -141,22 +141,23 @@
 
 <div class="play-step" id="play-5">
 <h3 class="play-h"><span class="play-no">5</span>Fix it by hand</h3>
-<p>The usual fix is to balance the paths. You add one tick of waiting to the short path. Below are the same two lists as code. Each line takes one tick, and a number in square brackets adds that many ticks of waiting.</p>
+<p>The 1&rsquo;s list is one tick too long. So when you send a 1, hold the wire for 4 ticks, not 5.</p>
 <div class="play-fig play-live">
   <div class="play-ctl">
-    <button type="button" class="play-sw" id="play-fix" aria-pressed="false"><i></i><span>One more wait on the 0 path</span></button>
+    <button type="button" class="play-sw" id="play-fix" aria-pressed="false"><i></i><span>Change the 5 to a 4</span></button>
     <label for="play-in5" style="margin-left:6px">Byte</label>
     <input class="play-byte" id="play-in5" type="text" maxlength="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
     <button type="button" class="play-chip" data-b="55">7</button><button type="button" class="play-chip" data-b="111">o</button>
   </div>
   <div class="play-two">
-    <pre class="play-listing" id="play-list5" aria-label="The bit loop, with the fix when the switch is on"></pre>
+    <div class="play-lists play-small" id="play-list5"></div>
     <div class="play-box"><span class="play-lab">Bytes misread</span><span class="play-big" id="play-big5"></span><p class="play-say" id="play-say5"></p></div>
   </div>
   <div id="play-w5" style="margin-top:16px"></div>
+  <p class="play-cap">Red shows where the wire is wrong. With the fix, only the stop bit is off. It starts 2 ticks early, and the reader still gets it right.</p>
 </div>
-<p>With the wait on, every bit lasts <span data-n="balTpb">9</span> ticks, and no byte is misread.</p>
-<p>But nothing checks that you counted right, and a test may not catch a slip. Here is the sender without the fix, and a test message.</p>
+<p>That is the whole fix. A 0 and a 1 both take <span data-n="balTpb">8</span> ticks, and no byte is misread.</p>
+<p>But first you have to know the fault is there, and a test may not show it. Here is the sender without the fix, and a test message.</p>
 <div class="play-fig play-live">
   <div class="play-ctl">
     <label for="play-tst">Test message</label>
@@ -171,7 +172,7 @@
 
 <div class="play-step" id="play-6">
 <h3 class="play-h"><span class="play-no">6</span>Chronium's way: no path to balance</h3>
-<p>Chronium's UART program never tests the data. One instruction, <code>out pins, 1</code>, puts the next bit on the pin. It runs the same for a 0 and a 1.</p>
+<p>Chronium's UART program never tests the data. One instruction, <code>out pins, 1</code>, puts the next bit on the pin. It runs the same for a 0 and a 1. Each line takes one tick, and a number in square brackets adds that many ticks of waiting.</p>
 <div class="play-fig"><pre class="play-listing play-plain" id="play-list6" aria-label="Chronium's UART transmit program">  pull                 ; wait for a byte
   set pins, 0 [7]      ; start bit
 bitloop:
@@ -191,17 +192,17 @@ bitloop:
   <p class="play-cap">Dashed lines mark the ticks where Chronium's program writes the pin. Red shows where the wire is wrong. Hollow squares mark edges this byte does not have. The strip under each trace lights every tick where some byte has an edge.</p>
 </div>
 <p>The branching sender's edges land on <span data-n="ticksBr">43</span> different ticks. Chronium's land on <span data-n="ticksSh">10</span>, and no byte adds another.</p>
-<p><b>Isn't that just padding the short path, in hardware?</b> No. Padding keeps two paths and makes them equal, so every change means balancing again. Add one line to the padded sender from step 5.</p>
+<p><b>Isn&rsquo;t that just the same fix, in hardware?</b> No. Your fix keeps two lists and makes them equal, so every change means counting again. Add one line to the fixed sender from step 5.</p>
 <div class="play-fig play-live">
   <div class="play-ctl">
-    <button type="button" class="play-sw" id="play-pad" aria-pressed="false"><i></i><span>Add one line to the 1 path</span></button>
+    <button type="button" class="play-sw" id="play-pad" aria-pressed="false"><i></i><span>Add one line to the 1&rsquo;s list</span></button>
   </div>
   <div class="play-two">
-    <pre class="play-listing" id="play-list7" aria-label="The padded bit loop, with one more line when the switch is on"></pre>
+    <div class="play-lists play-small" id="play-list7"></div>
     <div class="play-box" aria-live="polite"><span class="play-lab">Bytes misread</span><span class="play-big" id="play-big7"></span><p class="play-say" id="play-say7"></p></div>
   </div>
 </div>
-<p>Chronium's program has one path. The same instruction puts the bit on the pin whatever the bit is, so there is nothing to balance.</p>
+<p>Chronium&rsquo;s program has one list. The same instruction puts the bit on the pin whatever the bit is, so there is nothing to balance.</p>
 </div>
 
 </section>

@@ -3,7 +3,7 @@
     python3 docs/site/all_bytes.py           # writes docs/site/uart-all-bytes.json
     python3 docs/site/all_bytes.py --check   # fails if the checked-in file differs
 
-branching: scrolly_branchy.pasm, written for this comparison. balanced: the same with one more wait on the 0 path.
+branching: scrolly_branchy.pasm, written for this comparison. balanced: the same with one tick less on the 1 path, so both take 8.
 shipped: sw/programs/uart_tx.pasm. The receiver shares the sender's tick rate and looks once in the middle of each bit.
 A byte is misread if the value or the stop bit is wrong. Tick 0 is the tick on which `pull` completes.
 """
@@ -23,12 +23,12 @@ OUT = HERE / "uart-all-bytes.json"
 
 def record():
     src = S.BRANCHY.read_text()
-    old, new = "zero:\n    set pins, 0      [4]", "zero:\n    set pins, 0      [5]"
+    old, new = "set pins, 1      [4]", "set pins, 1      [3]"
     assert src.count(old) == 1
     with tempfile.TemporaryDirectory() as tmp:
         bal = Path(tmp) / "balanced.pasm"
         bal.write_text(src.replace(old, new))
-        programs = {"branching": (assemble_file(str(S.BRANCHY)), 8), "balanced": (assemble_file(str(bal)), 9), "shipped": (None, 8)}
+        programs = {"branching": (assemble_file(str(S.BRANCHY)), 8), "balanced": (assemble_file(str(bal)), 8), "shipped": (None, 8)}
     out = {"note": "Chip reference model; tick 0 = pull completes; start bit falls at tick 1; a reader looks in the middle of each bit", "programs": {}}
     for name, (prog, ticks) in programs.items():
         rows, misread = [], 0
