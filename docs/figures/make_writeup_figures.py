@@ -564,7 +564,7 @@ def claim(dark=False, hero=False):
             while t < 81 and level(r, t) != level(d["runs"][k], t):
                 t += 1
             if t > t0:
-                o.append(f'<rect x="{X(t0):.1f}" y="{hi + 2}" width="{X(t) - X(t0):.1f}" height="32" fill="{RED}" fill-opacity="0.3"/>')
+                o.append(f'<rect x="{X(t0):.1f}" y="{hi - 1.25}" width="{X(t) - X(t0):.1f}" height="38.5" fill="{RED}" fill-opacity="0.3"/>')
             t += 1
         for tick, late in zip(r["edges"], r["late"]):
             if late:

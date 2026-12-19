@@ -120,7 +120,7 @@ function wave(o) {
   const rows = o.rows.map(r => {
     const q = Object.assign({}, r, { edges: P[r.prog].bytes[r.byte].edges, col: COL[r.prog] });
     if (r.tag) { q.tagY = y + 12; y += 26; }
-    q.hi = y + 4; q.lo = y + 44; y += 52;
+    q.hi = y + 4.5; q.lo = y + 44.5; y += 52;
     if (r.smear) { q.sm = y + 2; y += 16; }
     q.end = y;
     return q;
@@ -135,7 +135,7 @@ function wave(o) {
     const per = P[r.prog].ticks_per_bit, want = t => t < 1 ? 1 : t < 1 + per ? 0 : t < 1 + per * 9 ? r.byte >> (Math.floor((t - 1) / per) - 1) & 1 : 1;
     for (let t = 1; t < T1; t++) if (level(r.edges, t) !== want(t)) {
       let e = t + 1; while (e < T1 && level(r.edges, e) !== want(e)) e++;
-      s.push(rect(x(t), r.hi + 2, x(e) - x(t), r.lo - r.hi - 4, C.red, null, ` fill-opacity=".34"${o.anim ? ` clip-path="url(#${cid})"` : ""}`)); t = e;
+      s.push(rect(x(t), r.hi - 1.5, x(e) - x(t), r.lo - r.hi + 3, C.red, null, ` fill-opacity=".34"${o.anim ? ` clip-path="url(#${cid})"` : ""}`)); t = e;
     }
   }
   // dashed grid, one stretch per trace so it never runs through a label

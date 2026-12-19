@@ -40,11 +40,11 @@ function chart(o) {
       for (let t = 0; t < Math.min(upto, r.flags.length); t++) s.push(rect(x(t), y, Math.max(1.5, x(t + 1) - x(t) - (n ? 0.5 : 1)), 10, r.flags[t] ? C.ok : C.s2));
       s.push(text(lab, y + 10, "SAME", "how-px", C.dim, "end")); y += 20;
     } else if (r.kind === "pin") {
-      const hi = y + 6, lo = y + 40; spans.push([hi - 6, lo + 6]);
+      const hi = y + 6.5, lo = y + 40.5; spans.push([hi - 6, lo + 6]);
       let d = `M${x(T0)} ${hi}`, lv = 1;
       if (r.byte != null) {      // red where the wire is not at the level it should have
         const want = t => t < 1 ? 1 : t < 9 ? 0 : t < 73 ? r.byte >> (Math.floor((t - 1) / 8) - 1) & 1 : 1, at = t => r.edges.filter(e => e <= t).length % 2 ? 0 : 1;
-        for (let t = 1; t < upto; t++) if (at(t) !== want(t)) { let e = t + 1; while (e < upto && at(e) !== want(e)) e++; s.push(rect(x(t), hi + 2, x(e) - x(t), lo - hi - 4, C.red, ' fill-opacity=".34"')); t = e; }
+        for (let t = 1; t < upto; t++) if (at(t) !== want(t)) { let e = t + 1; while (e < upto && at(e) !== want(e)) e++; s.push(rect(x(t), hi - 1.5, x(e) - x(t), lo - hi + 3, C.red, ' fill-opacity=".34"')); t = e; }
       }
       for (const e of r.edges) if (e < upto) { lv ^= 1; d += `H${x(e)}V${lv ? hi : lo}`; }
       s.push(`<path d="${d}H${upto >= TICKS ? RR : x(upto)}" fill="none" stroke="${r.col}" stroke-width="3"/>`);
