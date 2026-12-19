@@ -117,7 +117,8 @@
   <p class="play-cap">Red shows where the wire is wrong. After the fix, only the stop bit starts 2 ticks early and the reader still gets it right.</p>
 </div>
 <p>With the fix, a 0 and a 1 both take <span data-n="balTpb">8</span> ticks. The reader gets every byte right.</p>
-<p>Here’s the original sender again, without the fix. Would your test message catch the fault?</p>
+<p><b>So what’s Chronium for?</b> If this were the only program you’d ever run, you wouldn’t need it. But the fix was easy because I told you where the fault was. Every new protocol needs a new program, with its own paths to count, and nobody tells you which one is late.</p>
+<p>So here’s the original sender again. Pretend you don’t know about the fault. Would your test message catch it?</p>
 <div class="play-fig play-live">
   <div class="play-ctl">
     <label for="play-tst">Test message</label>
@@ -198,7 +199,7 @@ bitloop:
 </div>
 <p>Chronium’s program has one list. The bit decides whether the pin changes and the program decides when it can.</p>
 <p>You could use a Raspberry Pi Pico for this sender, with the same kind of one-list loop. Chronium’s pin programs can also work out checksums, which catch errors, and give up on a missing reply.</p>
-<p>It also comes with a timing tool. Without sending anything, the tool flags both faulty senders in step 5 and passes Chronium’s own <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/sw/programs/vga_pixels.pasm">video program</a>. The tool is tested, not proved. The <a href="writeup.html">write-up</a> explains what is proved.</p>
+<p><b>That’s the point of Chronium.</b> You load a program for a new protocol, and you can find out whether the data could move its timing before you send anything. A timing tool reads the program and points to the line. It flags both faulty senders in step 5 and passes Chronium’s own <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/sw/programs/vga_pixels.pasm">video program</a>. The tool is tested, not proved. The <a href="writeup.html">write-up</a> explains what is proved.</p>
 </div>
 
 </section>

@@ -18,7 +18,7 @@ Why? The reader expects 8 steps per bit. **If the data picks the path, it can pi
 
 Chronium’s UART program takes the same path for a 1 or a 0. One instruction copies each bit to the pin where the wire connects. The bit decides whether the pin changes. The program decides when it can.
 
-Couldn’t you fix the first sender by hand? Yes, if you spot the extra step. Shorten that path and every byte arrives intact. Add a line to one path and the fault returns.
+Couldn’t you fix the first sender by hand? Yes. Shorten that path and every byte arrives intact. If it were the only program you’d ever run, you wouldn’t need Chronium. But every new protocol needs a new program, with its own paths to count, and nobody tells you which one is late.
 
 Would you always spot it? In simulation I set both ends to 14 steps per bit. A 1 still takes 15, yet all 256 bytes arrive right. A reader whose clock runs 2% fast looks a little earlier and misreads 36 of them. Your `7` turns into a `w` again, with no warning. With one path it misreads none. In a line of video, with one start signal for 64 pixels, the delays bend the picture.
 
