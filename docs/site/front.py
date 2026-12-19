@@ -223,7 +223,7 @@ def scope_figure(name):
 # The cap on a station's card (owner, 16 Dec, with the Firmware proofs card as the longest allowed): "Shows" is at most
 # two sentences and about 30 words, "Doesn't cover" is one short sentence, and "Record" has at most three links. The
 # full detail is in docs/verification.md, which a card links as "Full detail". evidence_table() asserts the cap.
-CARD_SHOWS_WORDS, CARD_SHOWS_SENTENCES, CARD_GAP_WORDS, CARD_LINKS = 32, 2, 26, 3
+CARD_SHOWS_WORDS, CARD_GAP_WORDS, CARD_LINKS = 18, 20, 3
 
 
 def evidence_detail():
@@ -299,38 +299,37 @@ def evidence_detail():
     ]
 
 
-# One plain sentence a cell, the headline number first (owner's site review, 10 Dec: "make it actually human readable").
-# (what the check shows, what it does not cover). The full text of each cell is evidence_detail(), in a "More" fold.
+# Owner, 19 Dec: a box holds one or two short sentences. Each card is one sentence on what the check shows and one on what
+# it does not cover, in the order of evidence_detail(); the full result is in docs/verification.md ("Full detail").
 def evidence_plain():
     return [
-        (f"{escape(CLAIM_ONE)} Proved on all {t('pad-outputs')} protocol outputs, in runs of any length, when branches and waits ignore the data.",
+        ("When branches and waits ignore the data, data cannot move a pin change on these outputs.",
          f"The {t('timing-flagged')} programs flagged by the assembler, pad delay, glitches, SPI MISO and the memories."),
-        (f"The solver proved all {t('ni-proved-total', N['ni-proved-total'].split()[0])} qualifying programs end to end, {t('ni-all-unknown')} of them in a declared follow-up.",
+        (f"Qualifying programs proved end to end, {t('ni-all-unknown')} of them in a declared follow-up.",
          "Which programs qualify comes from the tested, unproved timing tool."),
-        (f"Proved once on the whole chip for every program that follows the taint rule: data cannot move a pad change to another clock or half clock. {t('taint-chip-controls')} broken versions fail.",
-         "Pins that read back the chip’s own outputs, and the line decoders."),
-        (f"{t('certify-proved')} programs the timing tool accepts are proved, each on one engine. {t('certify-unresolved')} are unresolved: "
-         f"{t('certify-timeout')} ran out of time and {t('certify-cover')} proofs may be empty. None is refuted.",
-         "One pin map, clock divider 0, one engine at a time."),
-        (f"{t('firmware-proofs')} shipped programs produce exactly the signal their protocol requires, for any data.",
+        ("One proof covers every program that follows the taint rule: data cannot move its pin changes.",
+         "Pins that read back the chip’s own outputs, the line decoders, the SPI serial path, and programs outside the rule."),
+        ("Programs the timing tool accepts, proved with no hand-written setup.",
+         f"The {t('certify-unresolved')} unresolved programs, and other pin maps, clock dividers and engines."),
+        ("These shipped programs send exactly the signal their protocol requires, for any data.",
          "Runs longer than two frames, and the other programs."),
-        (f"{t('enum-variants')} short program variants were checked, and data moved no pin change in any the tool passed.",
-         f"Longer programs. The tool could not finish {t('enum-incomplete')} variants, which count as not qualified."),
-        (f"{t('long-clocks')} random clocks, and the RTL equals the Python model on every one.",
-         "A mistake shared by the model and the RTL."),
-        (f"{t('chip-tests-pass')} chip tests pass on the RTL, and 1 optional test is skipped. They run real firmware through the SPI pins.",
+        ("Data moved no pin change in any short program variant the tool passed.",
+         f"Longer programs, and the {t('enum-incomplete')} variants the tool could not finish."),
+        ("The RTL equals the Python model on every random clock.",
+         "A mistake shared by the model and the RTL, and the SPI interface."),
+        ("Chip tests pass on the RTL, running real firmware through the SPI pins; 1 optional test is skipped.",
          "The device models are the project’s own."),
-        (f"{t('mutate-blind')} bugs planted by a tool were caught in the run declared in advance. {t('mutate-yosys')} are caught on the final RTL, with 5 tests added.",
+        ("Bugs planted by a tool and caught, in the run declared in advance.",
          "Hand-written bugs come from the same authors as the tests."),
-        (f"{t('layout-eq-nets')} nets, read back from the signed-off layout file, match the sign-off netlist.",
+        ("Nets read back from the signed-off layout file match the sign-off netlist.",
          "The SRAM blocks are black boxes."),
-        (f"{t('eq-points')} of {t('eq-points')} comparison points are equal between the routed gates and the RTL.",
-         "Speed, which rests on static timing. The full suite with wire delays ran at one corner at 50 MHz."),
-        (f"{t('round5')} transmitters passed every judge in Round 5, in simulation. Fresh AI agents wrote them from the manual and a one-page task sheet.",
-         "Real devices."),
-        (f"On the board, the design’s reaction time varied by {t('reflex-band')}, one clock. During program writes, 8 of 20,000 edges came one clock later.",
-         "Data independence, which the proof covers. The probe samples every 5 ns, and the scope pictures are single captures. One board, an FPGA."),
-        (f"{t('run-clock')} is the guaranteed clock, and every setup check passes there under our own constraints.",
+        ("Comparison points where the routed gates equal the RTL.",
+         "Clock speed, which rests on static timing analysis."),
+        ("Transmitters by fresh AI agents passed every judge in Round 5, in simulation.",
+         f"Real devices, and {t('round5-controls-weak')} deliberately altered copies that were wrong but passed."),
+        ("On the board, the design’s reaction time varied by one clock.",
+         "Data independence, which the proof covers, and program writes, when 8 of 20,000 edges came one clock later."),
+        ("The guaranteed clock, where every setup check passes under our own constraints.",
          "Faster clocks, where our own constraints can miss, and real pad loads."),
     ]
 
@@ -340,8 +339,8 @@ def evidence_rows():
     under it when the layer opens. A short "does not cover" is already one sentence, so it is not repeated."""
     # One "does not cover" paragraph a layer (design review, 15 Dec: two versions of the same caveat read as unfinished).
     # The full text holds every gap; the plain one is the short form of the same list, so only the full one is shown.
-    return [(m, p, f'<p>{shows}</p>', f'<p>{g}</p>', link)
-            for (m, shows, g, link), (p, _) in zip(evidence_detail(), evidence_plain(), strict=True)]
+    return [(m, p, f'<p>{g}</p>', link)
+            for (m, _, _, link), (p, g) in zip(evidence_detail(), evidence_plain(), strict=True)]
 
 
 # The evidence line (owner, 16 Dec: a subway map in place of the tower). One line runs through the checks as stations,
@@ -416,8 +415,8 @@ def evidence_table():
     words = lambda html: len(re.sub(r"<[^>]+>", "", html).split())
     sentences = lambda html: len(re.findall(r"[.!?](?:\s|$)", re.sub(r"<[^>]+>", "", html)))
     for n, ((band, method, big, anchor), (b, c, r, span)) in enumerate(zip(LINE, places), 1):
-        plain, shows, gap, link = rows[method]
-        assert words(shows) <= CARD_SHOWS_WORDS and sentences(shows) <= CARD_SHOWS_SENTENCES, f"{method}: Shows is over the card cap"
+        plain, gap, link = rows[method]
+        assert words(plain) <= CARD_SHOWS_WORDS and sentences(plain) == 1, f"{method}: the card says more than one short sentence"
         assert words(gap) <= CARD_GAP_WORDS and sentences(gap) == 1, f"{method}: Doesn't cover must be one short sentence"
         assert link.count("<a ") <= CARD_LINKS, f"{method}: Record has more than {CARD_LINKS} links"
         key = "ev-" + re.sub(r"[^a-z0-9]+", "-", method.lower()).strip("-")
@@ -443,7 +442,7 @@ def evidence_table():
                      f'<span class="lvl" aria-hidden="true">{n:02d}</span><span class="lab">{method}</span>'
                      f'<span class="big">{big()}</span><span class="say">{plain}</span>{met}<span class="tog" aria-hidden="true"></span></button>'
                      f'<div class="layer-more" id="{key}"><div class="gap"><p class="lab">Doesn’t cover</p>{gap}</div>'
-                     f'<p class="lab">Shows</p>{shows}<p class="rec"><span class="lab">Record</span> {link}</p></div></li>')
+                     f'<p class="rec"><span class="lab">Record</span> {link}</p></div></li>')
     b, c, r, span = places[-1]
     stops.append(f'<li class="sw-stop sw-end" style="--c:{LINE_COLOURS[b]};grid-column:{c + 1}/span {span};grid-row:{r + 1}">'
                  f'<span class="sw-st"><span class="sw-n" aria-hidden="true">&nbsp;</span><span class="sw-name">Silicon</span>'

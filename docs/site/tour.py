@@ -27,37 +27,29 @@ def stops():
     chip = lambda key, label: f'<span class="chip" style="--c:{COL[key]}"></span>{label}'
     return [
         (0, [], "The whole block",
-         "This is Chronium’s signed-off layout, drawn from the GDS file: one Tiny Tapeout block of 8 × 4 tiles, 1,724 × 711 µm, on IHP’s "
-         "130 nm process. The metal layers are pulled apart so you can see them. Orange stripes and posts carry power, "
-         "blue, pink and purple are signal wires, and the four pale blocks along the front are memories. "
-         f"About {p('unused')} of the block is empty space or filler cells. Counted over the core, which is slightly smaller, fill cells take 35.0%.",
+         "Chronium’s signed-off layout, with the metal layers pulled apart. Orange carries power, blue, pink and purple "
+         "carry signals, and the four pale blocks are memories.",
          "Sign-off run 48342849016; layer heights exaggerated"),
         (1, ["pins"], "Pins",
-         f"All 43 signal pins ({chip('pins', 'marked')}) enter along the back edge, within 191 µm of the corner. "
-         "The block has no pads of its own: Tiny Tapeout’s multiplexer connects them to the chip’s pads.",
+         f"All 43 signal pins ({chip('pins', 'marked')}) enter along the back edge. "
+         "Tiny Tapeout’s multiplexer connects them to the chip’s pads.",
          "Pin positions: DEF (exact)"),
         (2, ["engine0", "engine1", "engine2"], "Three engines",
-         f"Each engine runs its own program on its own pins. The squares show where the placer put each engine’s logic: "
-         f"{chip('engine0', 'Engine 0')}, {chip('engine1', 'Engine 1')} and {chip('engine2', 'Engine 2')}, about "
-         f"{a('engine0')} ({p('engine0')} of the block) each.",
+         f"Each engine runs its own program on its own pins. The squares show {chip('engine0', 'Engine 0')}, "
+         f"{chip('engine1', 'Engine 1')} and {chip('engine2', 'Engine 2')}, about {p('engine0')} of the block each.",
          "Approximate: squares where one engine owns 40% of the cell area, from netlist matching"),
         (3, ["imem0", "imem1", "imem2"], "Program memories",
-         f"Each engine reads its program from its own SRAM of 512 words × 16 bits ({chip('sram', 'outlined')}). "
-         f"The three blocks are identical: {a('imem0')} each, {p('imem0', 'imem1', 'imem2')} of the block together.",
+         f"Each engine reads its program from its own memory ({chip('sram', 'outlined')}) of 512 words × 16 bits.",
          "SRAM positions: DEF (exact)"),
         (4, ["pram", "dma"], "Packet RAM and DMA",
-         f"The taller block is the packet RAM, 1,024 words × 16 bits ({a('pram')}). The three engines share it through "
-         f"the DMA unit ({chip('dma', 'squares')}, {a('dma')}), which the placer put near the pins.",
+         f"The taller block is the packet RAM. The three engines share it through the DMA unit ({chip('dma', 'squares')}).",
          "SRAM: DEF (exact). DMA squares: approximate"),
         (5, ["mac", "crc", "line", "spi"], "Shared helpers",
-         f"One {chip('mac', 'multiply-accumulate unit')} ({a('mac')}) serves all three engines. Each engine also has a "
-         f"{chip('crc', 'CRC unit')} and a {chip('line', 'line decoder')} ({a('crc')} and {a('line')} in total). "
-         f"The host loads programs through the {chip('spi', 'SPI port')} ({a('spi')}).",
+         f"All three engines share one {chip('mac', 'multiply-accumulate unit')}, and each has a {chip('crc', 'CRC unit')} and a "
+         f"{chip('line', 'line decoder')}. The host loads programs through the {chip('spi', 'SPI port')}.",
          "Approximate: squares where one block owns 40% of the cell area"),
         (6, [], "Up close",
-         "About 500 µm across. The orange straps carry power over two layers of signal wiring, and the posts under them "
-         "take it down to the cells. "
-         f"Shared glue logic and the clock tree take another {p('other')} of the block.",
+         "About 500 µm across. Orange straps carry power, and the posts under them take it down to the cells.",
          "Close-up of the signed-off GDS"),
     ]
 
