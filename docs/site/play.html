@@ -187,17 +187,7 @@ bitloop:
   <p class="play-cap">Dashed lines mark Chronium’s pin writes and hollow squares mark edges this byte doesn’t have. Each strip lights up every tick where any byte has an edge.</p>
 </div>
 <p>Across all bytes, the branching sender’s edges fall on <span data-n="ticksBr">43</span> different ticks. Chronium’s fall on <span data-n="ticksSh">10</span>.</p>
-<p><b>How is this different from the hand fix?</b> Your fix also gets down to 10, but it still has two lists to keep in step. Try adding one line.</p>
-<div class="play-fig play-live">
-  <div class="play-ctl">
-    <button type="button" class="play-sw" id="play-pad" aria-pressed="false"><i></i><span>Add one line to the 1&rsquo;s list</span></button>
-  </div>
-  <div class="play-two">
-    <div class="play-lists play-small" id="play-list7"></div>
-    <div class="play-box" aria-live="polite"><span class="play-lab">Bytes misread</span><span class="play-big" id="play-big7"></span><p class="play-say" id="play-say7"></p></div>
-  </div>
-</div>
-<p>Chronium’s program has one list. The bit decides whether the pin changes and the program decides when it can.</p>
+<p>Your hand fix gets down to 10 too, as long as its two lists stay in step. Chronium’s program has only one list. The bit decides whether the pin changes and the program decides when it can.</p>
 <p>You could use a Raspberry Pi Pico for this sender, with the same kind of one-list loop. Chronium’s pin programs can also work out checksums, which catch errors, and give up on a missing reply.</p>
 <p><b>That’s the point of Chronium.</b> You load a program for a new protocol, and you can find out whether the data could move its timing before you send anything. A timing tool reads the program and points to the line. It flags both faulty senders in step 5 and passes Chronium’s own <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/sw/programs/vga_pixels.pasm">video program</a>. The tool is tested, not proved. The <a href="writeup.html">write-up</a> explains what is proved.</p>
 </div>

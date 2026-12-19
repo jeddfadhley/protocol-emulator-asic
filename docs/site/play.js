@@ -198,7 +198,7 @@ function waveLabel(prog, b) {
 }
 
 // ---------------------------------------------------------------- state
-const S = { byte: 0x41, tried: new Set([0x41]), revealed: false, look: 1, t: 0, n: TPB, c: 1, off: 6, pic: null, fix: false, pad: false, guessed: false, b6: 0x37, failed: false,
+const S = { byte: 0x41, tried: new Set([0x41]), revealed: false, look: 1, t: 0, n: TPB, c: 1, off: 6, pic: null, fix: false, guessed: false, b6: 0x37, failed: false,
   test: [..."ABC 123"].map(c => c.charCodeAt(0)), anim: null, run: null };
 
 // ---------------------------------------------------------------- step 1
@@ -348,13 +348,6 @@ function renderFix() {
   $("w5").innerHTML = both({ rows: [{ prog, byte: b, left: "LINE" }], looks: { prog, byte: b }, top: "sent",
     grid: Array.from({ length: 10 }, (_, i) => 1 + TPB * i), label: waveLabel(prog, b) });
 }
-function renderPad() {
-  const n = S.pad ? PAD.bad : BAD.balanced.length;
-  lists($("list7"), 4, S.pad);
-  $("pad").setAttribute("aria-pressed", S.pad);
-  $("big7").textContent = `${n} of 256`; $("big7").className = "play-big " + (n ? "play-bad" : "play-good");
-  $("say7").textContent = S.pad ? `A 1 takes ${PAD.t1} ticks again. You have to find it and recount.` : `Both lists take ${F.balTpb} ticks.`;
-}
 function renderTest() {
   const t = S.test, wrong = t.filter(b => isBad("branching", b)).length, f = v => v === 32 ? "&nbsp;" : printable(v) ? chr(v) : "×";
   if (wrong) S.failed = true;
@@ -476,7 +469,6 @@ $("guess").addEventListener("click", e => { const t = e.target.closest("button")
 $("noguess").addEventListener("click", () => { S.guessed = true; setByte(OPTS.find(b => isBad("branching", b))); $("guess").querySelector(".play-sel").focus(); });
 $("rD").addEventListener("input", e => { S.off = +e.target.value; renderClock(); });
 $("fix").addEventListener("click", () => { S.fix = !S.fix; renderFix(); });
-$("pad").addEventListener("click", () => { S.pad = !S.pad; renderPad(); });
 $("tst").addEventListener("input", e => { S.test = [...e.target.value].map(c => c.codePointAt(0)).filter(c => c < 256); renderTest(); });
 for (const el of $$(".play-chip[data-t]")) el.addEventListener("click", () => {
   const t = el.dataset.t;
@@ -504,7 +496,7 @@ if (nav.length && "IntersectionObserver" in window) {
 }
 
 root.classList.add("play-js");
-renderRest(); renderSteps(); S.pic = picture("city"); renderClock(); drawPics(); renderTest(); renderEdges(); renderPad();
+renderRest(); renderSteps(); S.pic = picture("city"); renderClock(); drawPics(); renderTest(); renderEdges();
 const r0 = root.getBoundingClientRect();
 renderHook(r0.top < innerHeight && r0.bottom > 0 && !location.hash);       // the first byte travels once, if the toy is on screen
 openFor(location.hash, true);
