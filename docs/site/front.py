@@ -99,7 +99,7 @@ def hero():
 <p class="hero-limits">{escape(LANDING_CONDITION)}</p>
 <p class="hero-actions"><a class="pix-btn" href="writeup.html">Read the write-up</a>
 <a class="pix-btn secondary" href="playground/index.html">Playground</a></p>
-<p class="hero-status">FPGA · No silicon yet · <a href="judges.html">Submission summary →</a></p></div>
+<p class="hero-status">FPGA · No silicon yet · <a href="judges.html">Why Chronium? →</a></p></div>
 <figure class="hero-claim"><a href="figures/wu-claim-hero.svg" aria-label="Enlarge the UART timing comparison"><img src="figures/wu-claim-hero.svg" width="600" height="446" fetchpriority="high" decoding="async"
 alt="Two programs send 0x55 and 0x0F. The branching example runs up to 400 ns late. With Chronium’s shipped UART transmitter, six edges disappear and none shifts."></a>
 <figcaption><span class="big">{escape(STORY_SHORT)}</span> Top: branching on data makes edges late. Bottom: Chronium’s UART keeps every edge on its tick.</figcaption></figure></div>'''
@@ -825,7 +825,7 @@ def results_page():
     # Round 5 leads the page (owner, 16 Dec); the table, the figure and the rounds below it keep their format.
     lead = ("Could Chronium transmit a protocol it had no program for? In Round 5, fresh AI agents wrote transmitters for all 68 sigrok "
             f"logic decoders, with no decoder source, judge or example programs. {t('round5')} passed every judge with no host help. "
-            '<a href="judges.html#1-flexibility-protocols-nobody-here-chose">The 68, one by one</a>')
+            '<a href="writeup.html#how-someone-new-used-it">The 68, one by one</a>')
     return doc("Protocol results", lead, summary + signatures() + under,
                [("how-it-works", "How the tests work"), ("rounds", "Every round"),
                 ("draws-on-the-chip", "The same attempts on the RTL"), ("maple-bus", "Worked example: Maple Bus")],
@@ -932,12 +932,30 @@ def summary_cards(markup):
         if heads == ["To find", "Open"]:
             items = [f'<li><b class="big">{find}</b><p>{links}</p></li>' for find, links in rows]
             return f'<ul class="rounds sum-cards sum-find">{"".join(items)}</ul>'
+        if heads == ["Instruction", "What it does", "Ticks"]:
+            items = [f'<li><b class="big">{code}</b><p>{what}</p><p class="rc-foot"><span>Ticks: {ticks}</span></p></li>' for code, what, ticks in rows]
+            return f'<ul class="rounds sum-cards how-instr">{"".join(items)}</ul>'
+        if heads == ["Why the tool flags it", "Examples"]:
+            items = [f'<li><b class="big">{why}</b><p>{eg}</p></li>' for why, eg in rows]
+            return f'<ul class="rounds sum-cards how-flags">{"".join(items)}</ul>'
         return m[0]
     return re.sub(r'(?:<div class="tw">\s*)?<table>.*?</table>(?:\s*</div>)?', one, markup, flags=re.S)
 
 
+HOW_FIGURES = ["engine-model", "tick-stepper", "two-copies", "maple-sum"]
+
+
+def how_figures(markup):
+    """The teaching figures of the Why page and the write-up (owner, 19 Dec): <!-- two-copies --> and so on become
+    docs/site/how/<name>.html. The markdown on GitHub tells the same step in words, so it needs no picture there."""
+    for name in HOW_FIGURES:
+        if f"<!-- {name} -->" in markup:
+            markup = markup.replace(f"<!-- {name} -->", (Path(__file__).parent / "how" / f"{name}.html").read_text(), 1)
+    return markup
+
+
 def judges_page(text=None, render=None):
-    """docs/judges.md (the submission summary; the URL stays judges.html), whole, in document order, so the site page and
+    """docs/judges.md ("Why Chronium?"; the URL stays judges.html), whole, in document order, so the site page and
     the markdown cannot drift: the title, the opening paragraph as the lead, the other paragraphs above the first '## '
     heading, then one chapter per '## ' heading. Tables become labelled cards on phones. render:
     build_site.judges_render (links to site pages where they exist, to GitHub otherwise)."""
@@ -973,11 +991,11 @@ def judges_page(text=None, render=None):
     # The block diagram as the page's own markup (owner, 15 Dec: no border, "do it in site"); the markdown keeps the drawing.
     body, n = re.subn(r'<p>\s*<img [^>]*src="figures/v5-block-diagram\.svg"[^>]*>\s*(?:<em>((?:(?!</p>).)*?)</em>)?\s*</p>',
                       lambda m: block_diagram(m[1] or ""), body, count=1, flags=re.S)
-    assert n == 1, "docs/judges.md: the block diagram"
+    assert n <= 1, "docs/judges.md: the block diagram"
     # The blind-test pipeline as the page's own markup (owner, 16 Dec: "too much words"); the markdown keeps the drawing.
     body, n = re.subn(r'<p>\s*<img [^>]*src="figures/wu-blind-flow-r5\.svg"[^>]*>\s*(?:<em>((?:(?!</p>).)*?)</em>)?\s*</p>',
                       lambda m: blind_flow(m[1] or ""), body, count=1, flags=re.S)
-    assert n == 1, "docs/judges.md: the blind-test pipeline"
+    assert n <= 1, "docs/judges.md: the blind-test pipeline"
     def figure(m):
         pics, cap = re.findall(r"<img [^>]*>", m[1]), m[2]
         kind = "sum-fig sum-pair" if len(pics) > 1 else "sum-fig"
@@ -987,7 +1005,8 @@ def judges_page(text=None, render=None):
     # The Round 5 grid is an in-page figure (owner, 15 Dec: interactive, not a picture): <!-- round5-grid --> and the
     # italic line after it, its caption.
     body, n = re.subn(r'<!-- round5-grid -->\s*<p>\s*<em>((?:(?!</p>).)*?)</em>\s*</p>', lambda m: round5_grid(m[1]), body, flags=re.S)
-    assert n == 1, "docs/judges.md: one <!-- round5-grid --> marker with its italic caption"
+    assert n <= 1, "docs/judges.md: one <!-- round5-grid --> marker with its italic caption"
+    body = how_figures(body)
     body = phone_picture(body)   # the block diagram's phone drawing below 820 px (site review, 15 Dec)
     return doc(escape(heading), lead, "", [], f'<article class="judges">{body}</article>',
                next_page("writeup.html", "the write-up"))
@@ -1000,7 +1019,7 @@ def writeup_page(text, render, extra=None):
     Component markers (<!-- playground --> and so on) are filled in when present and ignored otherwise."""
     # The write-up's own draw summary is kept as written. Internal comments (LOCK notes) never reach the page;
     # only the component markers survive until they are replaced below.
-    text = re.sub(r"<!--(?!\s*(?:playground|maple|draws|area)\s*-->).*?-->", "", text, flags=re.S)
+    text = re.sub(r"<!--(?!\s*(?:playground|maple|draws|area|engine-model|tick-stepper|two-copies|maple-sum|round5-grid)\s*-->).*?-->", "", text, flags=re.S)
     inline = lambda md: re.sub(r"^<p>|</p>$", "", render(md.strip()))
     m = re.match(r"\s*# (.+)\n", text)
     subtitle = inline(m[1]) if m else ""
@@ -1020,7 +1039,7 @@ def writeup_page(text, render, extra=None):
         anchor = re.sub(r"[^a-z0-9]+", "-", heading.lower()).strip("-")
         contents.append((anchor, inline(heading)))
         sections.append(chapter(anchor, inline(heading), render(md)))
-    markup = "".join(sections)
+    markup = summary_cards("".join(sections))   # the blind tests as bars, the records and short lists as cards
     # The five checks (formerly judges.html) stack as cards on phones.
     markup = re.sub(r'(id="check-it-yourself".*?)(<table>.*?</table>)', lambda m: m.group(1) + stack_table(m.group(2)), markup, count=1, flags=re.S)
     # So does "From model to layout": four columns squeeze to two or three words a line on a phone (round 9, judge 4).
@@ -1029,6 +1048,12 @@ def writeup_page(text, render, extra=None):
     markup = re.sub(r'(id="what-is-claimed-and-how-it-is-checked".*?)(<table>.*?</table>)', lambda m: m.group(1) + stack_table(m.group(2)).replace("stack checks", "stack model-table", 1), markup, count=1, flags=re.S)
     # So does the Limits table: one card per limit.
     markup = re.sub(r'(id="limits".*?)(<table>.*?</table>)', lambda m: m.group(1) + stack_table(m.group(2)).replace("stack checks", "stack limits-table", 1), markup, count=1, flags=re.S)
+    # The blind-test pipeline and the Round 5 grid moved here from the summary (owner, 19 Dec: page 1 is only the playable intro).
+    markup, n = re.subn(r'<p>\s*<img [^>]*src="figures/wu-blind-flow-r5\.svg"[^>]*>\s*<em>((?:(?!</p>).)*?)</em>\s*</p>',
+                        lambda m: blind_flow(m[1]), markup, count=1, flags=re.S)
+    assert n == 1, "the write-up's blind-test pipeline"
+    markup, n = re.subn(r'<!-- round5-grid -->\s*<p>\s*<em>((?:(?!</p>).)*?)</em>\s*</p>', lambda m: round5_grid(m[1]), markup, flags=re.S)
+    assert n == 1, "the write-up's Round 5 grid"
     # The board replays become an in-page bar figure (SITE-RULES 3.0); the markdown table stays the source (sumfigs.py).
     def replays(m):
         rows = [[c.strip() for c in re.findall(r"<td\b[^>]*>(.*?)</td>", r, re.S)] for r in re.findall(r"<tr>\s*<td\b.*?</tr>", m[0], re.S)]
@@ -1099,6 +1124,7 @@ def writeup_page(text, render, extra=None):
             f'poster="{clip}-poster.jpg" aria-label="clip of Chronium typing into the text editor" src="{clip}.mp4"></video></div>'
             f'{usb.group(1)}</div><figcaption>The recording shows Chronium typing into a Mac’s text editor. The screenshot shows the finished text.</figcaption></figure>', 1)
     markup = terminal_listings(markup)
+    markup = how_figures(markup)
     markup = re.sub(r'<h3>(.+?)</h3>', lambda m: f'<h3 id="{re.sub(r"[^a-z0-9]+", "-", re.sub(r"<[^>]+>", "", m[1]).lower()).strip("-")}">{m[1]}</h3>', markup)
     # Drawings scale to the column width on phones (no sideways scrolling; judge panel round 2).
     # The first figure is the page's opening visual, shown under the title instead of inside the first section.
@@ -1164,6 +1190,8 @@ def terminal_listings(markup):
     def frame(m):
         names = re.findall(r'href="[^"]*/([\w.-]+\.(?:pasm|py|v|sh))"', markup[:m.start()])
         name = names[-1] if names else "listing"
+        if "; timing: " in m[0]:
+            name = "timing tool"   # the assembler's report, not the program
         return (f'<figure class="term"><figcaption class="term-bar"><span class="term-dots" aria-hidden="true">'
                 f'<i></i><i></i><i></i></span><span class="pix">{escape(name)}</span></figcaption>{m[0]}</figure>')
     return re.sub(r"<pre><code\b.*?</code></pre>", frame, markup, flags=re.S)

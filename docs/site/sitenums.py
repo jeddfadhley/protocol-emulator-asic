@@ -973,6 +973,11 @@ WRITEUP_NUM_ALLOW = [
     r"\bx⁸ \+ 1\b",                                                                   # the Maple Bus CRC polynomial
     # The worked UART example in "How it works": numbers read off the listing printed above them.
     r"\ba [01] takes (?:longer|as long)[^.]*\ba [01]\b", r"\bholds 512 instructions\b", r"‹code› to 7\b",
+    # The build-along of 19 Dec: tick costs, the divider sum of docs/programming.md, and ticks the timing tool prints.
+    r"\| 1(?:, plus any wait for a word)? \|", r"\b[Tt]ick (?:0|1|9|73)\b",
+    r"\babout 115,200 baud\b", r"\bdivide 50,000,000 by\b", r"\bRound 53\.25 to 53\b", r"\b432 clocks\b", r"\b0\.47% fast\b",
+    r"\bdata bits take 64 ticks\b", r"\bcounterexample in 1\.3 seconds\b", r"\bprograms covered 27\b",
+    r"\bdecoded 66 on the RTL\b", r"\bleaving 65\b", r"\bto 68 AI agents\b",   # Round 5 caption: stranger/ROUND5-RESULTS.md
     r"\bbit \d+ starts at tick \d+, or [\d.]+ µs\b", r"\bticks 1, 9, 17 and so on through 73\b",
 ]
 # Phrases in the 14 Dec write-up that the cut plan (private/drafts/writeup-cut-plan-2026-12-15.md) removes. Delete this
@@ -982,8 +987,9 @@ WRITEUP_NUM_ALLOW_LEGACY = [
     r"\b5 ns for sampling\b", r"\b39\.655 to 39\.775 µs\b", r"\b6 of its 11\b", r"\b28% of wires\b", r"\b97% of its\b",
     r"\b11-tick\b", r"\b4 stray bytes and 1 overflow\b", r"\b57,870 Bd\b",
 ]
-WRITEUP_READER_MAX = 2550  # owner, 14 Dec 2026: +50 for the declared failure disclosures of the 14 Dec bench day
-WRITEUP_PROSE_MAX = 2700
+# owner, 19 Dec 2026: the write-up teaches how and takes in the old summary page (it was 2,550 with tables, 2,700 prose).
+WRITEUP_READER_MAX = 3700
+WRITEUP_PROSE_MAX = 3200
 WRITEUP_LEAD_SENTENCE_MAX = 25
 
 # The clock and timing summary on the site's Verification and Reference pages (docs/info.md words the same facts).

@@ -1,0 +1,20 @@
+<section class="how" id="how-engine" data-how="engine" aria-label="What is inside one engine">
+<h3 class="how-h">Inside one engine</h3>
+<p>An engine is a very small processor that drives pins. Tap a part to see what it does. Then run Chronium's UART program one line at a time.</p>
+<noscript><p class="how-jsnote">This figure needs JavaScript to respond. Below is a still of the engine about to send a byte.</p></noscript>
+<div class="how-still"><div class="how-fig"><div class="how-engine"><button type="button" class="how-part" data-part="fifo" aria-pressed="false"><span class="how-lab">FIFO from the host</span><span class="how-val">7 0x37</span></button><button type="button" class="how-part" data-part="osr" aria-pressed="false"><span class="how-lab">Shift register</span><span class="how-bits" aria-label="low eight bits 00000000, 0 sent"><i class="">0</i><i class="">0</i><i class="">0</i><i class="">0</i><i class="">0</i><i class="">0</i><i class="">0</i><i class="">0</i></span></button><button type="button" class="how-part" data-part="pins" aria-pressed="false"><span class="how-lab">Pin</span><span class="how-val">high</span></button><button type="button" class="how-part how-half" data-part="mem" aria-pressed="false"><span class="how-lab">Program memory</span><span class="how-mem"><b>pull</b>set pins, 0 [7]
+out pins, 1
+jmp x--, bitloop [6]
+set pins, 1 [5]
+set x, 7
+</span></button><button type="button" class="how-part how-half" data-part="line" aria-pressed="false"><span class="how-lab">Running line</span><span class="how-val how-small">pull, not run yet</span></button><button type="button" class="how-part how-half" data-part="x" aria-pressed="false"><span class="how-lab">X</span><span class="how-val">7</span></button><button type="button" class="how-part how-half" data-part="y" aria-pressed="false"><span class="how-lab">Y</span><span class="how-val">0</span></button></div><p class="how-cap how-on"><b class="how-k">7</b> waits in the FIFO. Nothing has run yet.</p></div></div>
+<div class="how-fig how-live">
+  <div class="how-ctl">
+    <button type="button" class="how-btn" id="how-engine-step">Run one line</button>
+    <button type="button" class="how-btn how-alt" id="how-engine-reset">Start again</button>
+    <span class="how-lab" id="how-engine-tick"></span>
+  </div>
+  <div id="how-engine-view"></div>
+  <p class="how-cap how-on" id="how-engine-say" aria-live="polite"></p>
+</div>
+</section>

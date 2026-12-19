@@ -4,7 +4,7 @@ Chronium is one chip that speaks many hardware protocols, designed for fabricati
 
 ## Judges: start here
 
-- Read the [summary](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html). It is one page and follows the judging criteria in order.
+- Start with [Why Chronium?](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html) It lets you try the problem, then shows how the chip answers it.
 - Read the [write-up](https://jeddfadhley.github.io/protocol-emulator-asic/writeup.html) for how the chip works and how each claim was checked.
 - Run a program in the [playground](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html). It runs in the browser with nothing to install.
 
@@ -50,7 +50,7 @@ The quick run takes 30–45 minutes on four cores. [Tools, longer runs and singl
 
 There is no silicon yet. Every result comes from simulation, proofs, layout checks or the design on an FPGA. The timing guarantee has a condition. The program's branches and waits must not depend on the data. A tool in the assembler checks each program, and it passes 17 of the 48 shipped programs that drive pins. In Round 5, one AI family set the blind tasks, wrote the programs and judged its own work.
 
-[Limits in the summary](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html#what-is-weak) · [All limits](docs/verification.md#4-known-limits)
+[Limits in brief](https://jeddfadhley.github.io/protocol-emulator-asic/writeup.html#limits) · [All limits](docs/verification.md#4-known-limits)
 
 ## Everything else
 

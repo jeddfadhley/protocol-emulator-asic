@@ -1,0 +1,26 @@
+<section class="how" id="how-sum" data-how="sum" aria-label="The checksum unit as a running XOR">
+<h3 class="how-h">A checksum made on the chip</h3>
+<p>A Maple Bus frame ends with a checksum, the XOR of all its bytes. Chronium's program sends each bit through the checksum unit as it goes out. Feed the frame in and compare the unit with a plain XOR.</p>
+<noscript><p class="how-jsnote">This figure needs JavaScript to respond. Below is a still of the whole frame.</p></noscript>
+<div class="how-still"><div class="how-fig"><div class="how-sum" role="img" aria-label="Frame bytes 01 3F 2C 51 23 7B F1 05. After 8 bytes the checksum unit holds EF and the running XOR is EF."><span class="how-rowlab"></span><span class="how-fld">SIZE</span><span class="how-fld">SRC</span><span class="how-fld">DST</span><span class="how-fld">CMD</span><span class="how-fld">DATA</span><span class="how-fld">DATA</span><span class="how-fld">DATA</span><span class="how-fld">DATA</span><span class="how-rowlab">BYTE</span><span class="how-byte-t">01</span><span class="how-byte-t">3F</span><span class="how-byte-t">2C</span><span class="how-byte-t">51</span><span class="how-byte-t">23</span><span class="how-byte-t">7B</span><span class="how-byte-t">F1</span><span class="how-byte-t how-cur">05</span><span class="how-rowlab">UNIT</span><span class="how-unit">01</span><span class="how-unit">3E</span><span class="how-unit">12</span><span class="how-unit">43</span><span class="how-unit">60</span><span class="how-unit">1B</span><span class="how-unit">EA</span><span class="how-unit">EF</span><span class="how-rowlab">XOR</span><span class="how-xor">01</span><span class="how-xor">3E</span><span class="how-xor">12</span><span class="how-xor">43</span><span class="how-xor">60</span><span class="how-xor">1B</span><span class="how-xor">EA</span><span class="how-xor">EF</span><span class="how-rowlab"></span><span class="how-eq">=</span><span class="how-eq">=</span><span class="how-eq">=</span><span class="how-eq">=</span><span class="how-eq">=</span><span class="how-eq">=</span><span class="how-eq">=</span><span class="how-eq">=</span></div><div class="how-xorbits" aria-label="EA xor 05 is EF"><span>SO FAR</span><i class="how-res">1</i><i class="how-res">1</i><i class="how-res">1</i><i class="how-res0">0</i><i class="how-res">1</i><i class="how-res0">0</i><i class="how-res">1</i><i class="how-res0">0</i><b>EA</b><span>BYTE</span><i class="">0</i><i class="">0</i><i class="">0</i><i class="">0</i><i class="">0</i><i class="how-one">1</i><i class="">0</i><i class="how-one">1</i><b>05</b><span>AFTER</span><i class="how-res">1</i><i class="how-res">1</i><i class="how-res">1</i><i class="how-res0">0</i><i class="how-res">1</i><i class="how-res">1</i><i class="how-res">1</i><i class="how-res">1</i><b>EF</b></div><div class="how-stats" style="margin:16px 0 0;grid-template-columns:1fr 1fr"><div class="how-box"><span class="how-lab">Checksum the program sends</span><span class="how-big">EF</span></div><div class="how-box"><span class="how-lab">XOR of the eight bytes</span><span class="how-big" style="color:var(--h-yel)">EF</span></div></div></div></div>
+<div class="how-fig how-live">
+  <div class="how-ctl">
+    <button type="button" class="how-btn" id="how-sum-step">Feed byte by byte</button>
+    <button type="button" class="how-btn how-alt" id="how-sum-all">Feed all</button>
+  </div>
+  <div class="how-ctl">
+    <label for="how-sum-last">Last byte</label>
+    <button type="button" class="how-chip" id="how-sum-dn" aria-label="Last byte down by one">-</button>
+    <input class="how-byte" id="how-sum-last" type="text" maxlength="2" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
+    <button type="button" class="how-chip" id="how-sum-up" aria-label="Last byte up by one">+</button>
+    <button type="button" class="how-chip" data-v="5">05</button><button type="button" class="how-chip" data-v="4">04</button>
+  </div>
+  <div id="how-sum-view"></div>
+  <p class="how-cap how-on" id="how-sum-say" aria-live="polite"></p>
+</div>
+<pre class="how-listing how-wrap" id="how-sum-code" aria-label="The checksum lines of maple_tx.pasm">mov crc, null  ; checksum = 0
+out pins, 1  ; SDCKB = even bit (feeds the checksum)
+out x, 1  ; odd bit (feeds the checksum)
+mov osr, crc</pre>
+<p style="margin-top:12px">The unit is the chip's CRC circuit. With the polynomial x<sup>8</sup> + 1 it works out to a running XOR, so the program never adds the bytes up itself.</p>
+</section>
