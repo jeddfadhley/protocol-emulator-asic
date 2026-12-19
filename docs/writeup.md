@@ -151,7 +151,7 @@ The manual lists only standard checksums. The agent [worked out the setting](../
 Picture the checksum register shifting left. The unit XORs the bit that falls off the top with the incoming bit. A setting called the polynomial tells it where to feed the result back. <!-- src: docs/isa.md 2.3 -->
 With x⁸ + 1 the result goes back only at the bottom. After eight shifts, each old bit is back in place, XORed with its partner in the new byte.
 
-Try the first two bytes of a real message. Start at `00`. Feed in `01` and the register holds `01`. Feed in `3F` and it holds `3E`, the result of `01` XOR `3F`. Six more bytes give the checksum `EF`. <!-- src: docs/site/maple-frame.json (bytes 01 3F 2C 51 23 7B F1 05, checksum EF); the running values are my arithmetic -->
+Try it on a real message, feeding in each byte high bit first. Start at `00` in hex. `01` gives `01`, then `3F` gives `3E`. The rest, `2C 51 23 7B F1 05`, give the checksum `EF`. <!-- src: docs/site/maple-frame.json (bytes 01 3F 2C 51 23 7B F1 05, checksum EF); the running values are my arithmetic -->
 
 <!-- maple-sum -->
 
@@ -174,7 +174,7 @@ The FPGA replay used **earlier transmitters**. With messages in on-chip memory, 
 
 <!-- round5-grid -->
 
-*Each tile represents a decoder, with passes in green. Pink crosses mark both RTL failures and the orange plus marks host help.*
+*Of 68 transmitters, 65 passed (green), two failed in hardware simulation (pink crosses) and one needed host help (orange plus).*
 
 The failed `spi` was a blind submission. The project ships a different SPI program.
 
@@ -200,7 +200,7 @@ A public draw picked 30. Both AI families tried each protocol with the manual. [
 
 After I froze an early design, project agents [wrote five protocols](new-protocols.md#five-protocols-after-the-first-freeze), from 1-Wire to a CAN transmitter. The project built the test devices too, so this wasn’t blind.
 
-Four fitted. [A full CAN receiver needed arithmetic](new-protocols.md#what-we-learned-protocol-by-protocol) the engines lacked. That [led to hardware changes](new-protocols.md#history), and the final design receives CAN. <!-- src: docs/new-protocols.md -->
+Four fitted in full. The chip could send CAN frames, but [a full receiver needed arithmetic](new-protocols.md#what-we-learned-protocol-by-protocol) the engines lacked. That [led to hardware changes](new-protocols.md#history), and the final design receives CAN. <!-- src: docs/new-protocols.md -->
 
 After the final RTL freeze, [five more programs](new-protocols.md#spi-modes-1-to-3-and-an-i2c-target) added the other three SPI controller modes, an SPI device and an I²C target. All five [matched the model clock for clock](../test/gl-added/RESULTS.md) in gate simulations of the final layout. The timing tool flags two that follow an external clock. <!-- src: docs/new-protocols.md, test/gl-added/RESULTS.md -->
 
@@ -237,7 +237,7 @@ The verdict is “not flagged”. For the faulty sender, the tool points to the 
 
 Why that jump? `Y` holds the bit. The tool compares two copies sending different bits, tick by tick. Here only one copy writes the pin.
 
-On the Why page I fixed that sender by changing a 5 to a 4. Then one more line broke it again. What does the tool say?
+On the Why page I shortened one step from five ticks to four (`[4]` becomes `[3]`). Then one more line broke it again. What does the tool say?
 
 | The sender | What the tool says | Bytes misread |
 |---|---|---|
@@ -293,7 +293,7 @@ The solver also [proved timing separately](ni-all2-results.md) for each qualifyi
 
 <ul class="rounds" role="table" aria-label="Timing questions: PIO-style timing compared with Chronium">
 <li role="row"><span class="lab" role="rowheader">What can a tool check?</span> <b class="big" role="cell">Pin write times</b> <p role="cell">With PIO, <a href="programming.md#appendix-chronium-compared-with-rp2040-pio-and-ti-pru">add up delays</a> along one path. Chronium’s assembler <a href="timing-table.md">lists each write tick</a> and flags what could shift it.</p></li>
-<li role="row"><span class="lab" role="rowheader">What is proved on the RTL?</span> <b class="big" role="cell">Same write ticks</b> <p role="cell">Counting cycles assumes the hardware follows the schedule. For a qualifying program, a solver <a href="ni-all2-results.md">proves the pin schedule holds</a> for any data and any run length.</p></li>
+<li role="row"><span class="lab" role="rowheader">What is proved on the RTL?</span> <b class="big" role="cell">Same write ticks</b> <p role="cell">For qualifying programs, a solver <a href="ni-all2-results.md">proves that changing only the data never moves a pin write</a>, however long they run.</p></li>
 <li role="row"><span class="lab" role="rowheader">What holds for all programs?</span> <b class="big" role="cell">One proof</b> <p role="cell">Each PIO path needs its own count. <a href="../formal/oblivious-chip-loop/RESULTS-2026-12-18.md">One proof</a> covers every Chronium program whose branches and waits ignore the data.</p></li>
 </ul>
 
