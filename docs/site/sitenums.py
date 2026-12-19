@@ -968,7 +968,7 @@ WRITEUP_NUM_ALLOW = [
     r"^#+ \d+(?:\.\d+)*\b", r"\bsection \d+\b",                                       # section numbers
     r"\b\d+ × \d+ µm\b",                                                              # figure sizes
     r"\b1-Wire\b",                                                                     # protocol name
-    r"\bRound \d+\b", r"\bBasys 3\b", r"\bPython 3\.\d+\b", r"\bIHP 130 nm\b",         # names
+    r"\bRound \d+\b", r"\bBasys 3\b", r"\bAtari 2600\b", r"\bPython 3\.\d+\b", r"\bIHP 130 nm\b",         # names
     r"\bclock divider 0\b",                                                          # a register setting (docs/certify-results.md)
     r"\bx⁸ \+ 1\b",                                                                   # the Maple Bus CRC polynomial
     # The worked UART example in "How it works": numbers read off the listing printed above them.

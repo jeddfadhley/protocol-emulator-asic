@@ -218,7 +218,7 @@ BLOCKS = {
     "engine": ("Engine", "", "Runs its program and drives or samples the pins."),
     "crc": ("CRC", "Up to 32-bit", "Updates a checksum as each bit goes out or comes in."),
     "line": ("Line decoder", "", "Turns a received line (NRZ, NRZI, Manchester or biphase-mark) into bits, with destuffing."),
-    "pins": ("Pins", "", "Up to 16, driven or sampled by the engines with exact timing."),
+    "pins": ("Pins", "", "Twenty: eight work both ways, seven are outputs and five are inputs. The engines drive and sample them with exact timing."),
     "ram": ("Packet RAM + DMA", "1,024 × 16, shared by all 3", "One DMA channel per engine feeds whole frames at wire speed, without waiting on the host."),
     "mac": ("Multiply-add", "16 × 16 multiply-accumulate", "One shared unit beside the engines, used by one engine at a time."),
 }
@@ -238,7 +238,7 @@ BD_WIDE = dict(
            ("crc engine", [(402, 192), (434, 192)], 1, 1), ("line engine", [(554, 104), (530, 104)], 0, 1),
            ("engine pins", [(530, 196), (744, 196)], 0, 1), ("pins line", [(744, 104), (642, 104)], 0, 1),
            ("engine ram", [(452, 216), (452, 296)], 1, 1), ("engine mac", [(520, 216), (520, 296)], 1, 1)],
-    bus=[(111, 180, "SPI"), (778, 380, "16 PINS")], stubs="right")
+    bus=[(111, 180, "SPI"), (778, 380, "20 PINS")], stubs="right")
 BD_TALL = dict(
     view=(360, 484), chip=(4, 64, 352, 360), chip_lab=(14, 82), slice=(20, 236, 304, 140), slice_lab=(24, 226),
     blocks={"host": (120, 4, 120, 44, ["HOST"]), "port": (120, 84, 120, 44, ["SPI HOST", "PORT"]),
@@ -251,7 +251,7 @@ BD_TALL = dict(
            ("crc engine", [(220, 276), (240, 276)], 1, 1), ("engine ram", [(164, 252), (164, 200)], 1, 1),
            ("engine mac", [(200, 252), (200, 200)], 1, 1), ("line engine", [(160, 320), (160, 300)], 0, 1),
            ("engine pins", [(208, 300), (208, 424)], 0, 1), ("pins line", [(160, 424), (160, 360)], 0, 1)],
-    bus=[(200, 61, "SPI"), (180, 476, "16 PINS")], stubs="below")
+    bus=[(200, 61, "SPI"), (180, 476, "20 PINS")], stubs="below")
 
 
 def _arrow(tip, frm):
@@ -288,9 +288,9 @@ def _bd_svg(L, cls, block):
         g.append(f'<g class="bd-w" data-k="{keys}" aria-hidden="true"><polyline points="{path}"/>{arr}</g>')
     px, py, pw, ph, _ = L["blocks"]["pins"]
     if L["stubs"] == "right":
-        stubs = "".join(f'<rect x="{px + pw}" y="{py + 8 + i * (ph - 16) // 15 - 1}" width="8" height="2"/>' for i in range(16))
+        stubs = "".join(f'<rect x="{px + pw}" y="{py + 8 + i * (ph - 16) // 19 - 1}" width="8" height="2"/>' for i in range(20))
     else:
-        stubs = "".join(f'<rect x="{px + 8 + i * (pw - 16) // 15 - 1}" y="{py + ph}" width="2" height="8"/>' for i in range(16))
+        stubs = "".join(f'<rect x="{px + 8 + i * (pw - 16) // 19 - 1}" y="{py + ph}" width="2" height="8"/>' for i in range(20))
     g.append(f'<g class="bd-stubs" aria-hidden="true">{stubs}</g>')
     for x, y, t in L["bus"]:
         g.append(f'<text class="bd-t bd-mut bd-bus" x="{x}" y="{y}" text-anchor="middle" aria-hidden="true">{t}</text>')
@@ -316,7 +316,7 @@ def block_diagram(caption=""):
     return (f'<figure class="fx fx-bd" data-fx role="group" aria-label="Block diagram: a host talks SPI to the chip’s SPI host '
             'port, which loads each engine slice’s program SRAM and reads and writes the packet RAM. One engine slice, repeated '
             'three times, holds a program SRAM that feeds its engine, a CRC unit and a line decoder that feeds the engine from '
-            'the pins. The engines share the packet RAM with DMA and a multiply-accumulate unit, and drive and sample up to 16 pins">'
+            'the pins. The engines share the packet RAM with DMA and a multiply-accumulate unit, and drive and sample the 20 protocol pins">'
             f'<div class="bd">{body}</div><p class="fx-hint" hidden>Point to, tap or tab to a block for what it does.</p>'
             f'<div class="fx-out" aria-live="polite" hidden></div>{why}{cap}</figure>')
 
