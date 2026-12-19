@@ -28,7 +28,7 @@ What if the device never replies? PIO waits indefinitely. The Pico’s main proc
 
 *Both send the same message. Each Chronium processor can calculate the checksum and stop waiting after a set time.*
 
-You can buy a Pico today. I’m comparing only what the pin program handles and how you check its timing.
+You can buy a Pico today. I’m comparing only the pin program and how you check its timing.
 
 [Why Chronium?](judges.md) · [Limits](#limits) · [Check it yourself](#check-it-yourself)
 
@@ -36,7 +36,7 @@ You can buy a Pico today. I’m comparing only what the pin program handles and 
 
 ## What’s inside an engine?
 
-I call each pin processor an **engine**. A host computer loads programs over SPI, a serial link, then starts the engines.
+I call each pin processor an **engine**. A host computer loads programs over SPI, a serial link, then starts the engines. Why keep the host off the chip? An on-chip processor would delay pin writes while handling interrupts or waiting for a shared bus.
 
 The host sets the number of whole chip clocks per **tick**. <!-- src: docs/isa.md 2.1 -->
 Each program step, or **instruction**, takes one tick, plus any delay in square brackets and any waiting. <!-- src: docs/isa.md 2.1 -->
@@ -89,8 +89,6 @@ The sender on the Why page kept two checklists, one for a 0 and one for a 1. Kee
 
 <!-- one-list -->
 
-Every bit lasts eight ticks, and there’s no second list to keep in step.
-
 Here’s the same idea as code, in the shipped [UART transmitter](../sw/programs/uart_tx.pasm). The two lines after `bitloop` are our list. A start bit goes before the data and a stop bit after it, each eight ticks long. <!-- src: sw/programs/uart_tx.pasm -->
 
 The wire starts high. The host sets `X` to seven once, and the program resets it after each byte.
@@ -135,11 +133,70 @@ The [X-ray explorer](https://jeddfadhley.github.io/protocol-emulator-asic/xray-e
 
 With [four instructions](../sw/programs/edge_stamp.pasm), a spare engine records the tick of each edge [for PulseView](verification-details.md#opening-a-run-in-pulseview-swpemuexport_pulseviewpy), sigrok’s signal viewer. <!-- src: sw/programs/edge_stamp.pasm, docs/verification-details.md -->
 
+<a id="can-it-run-protocols-nobody-wrote-for-it"></a>
+
+## Can it learn a new protocol?
+
+You’ve now seen a program. Could someone who’d never met the chip write a harder one? One AI agent got Maple Bus, the link between a Sega Dreamcast and its controllers. Each message ends with a checksum made by combining bytes with XOR. XOR sets a bit wherever two bytes differ. Chronium has no XOR instruction. How would you do it?
+
+The agent [used the chip’s CRC checksum unit](../stranger/maple_bus-r5/handin.py). <!-- src: stranger/maple_bus-r5/handin.py, stranger/maple_bus-r5/NOTES.md -->
+The manual lists only standard checksums. The agent [worked the rest out](../stranger/maple_bus-r5/NOTES.md). <!-- src: stranger/maple_bus-r5/NOTES.md, "isa.md §2.3 ... I worked it out" -->
+
+Picture the checksum register shifting left. The unit XORs the bit that falls off the top with the incoming bit. A setting called the polynomial tells it where to feed the result back. <!-- src: docs/isa.md 2.3 -->
+With x⁸ + 1 the result goes back only at the bottom. After eight shifts, each old bit is back in place, XORed with its partner in the new byte.
+
+Try the first two bytes of a real message. Start at `00`. Feed in `01` and the register holds `01`. Feed in `3F` and it holds `3E`, the result of `01` XOR `3F`. Six more bytes give the checksum `EF`. <!-- src: docs/site/maple-frame.json (bytes 01 3F 2C 51 23 7B F1 05, checksum EF); the running values are my arithmetic -->
+
+<!-- maple-sum -->
+
+sigrok’s decoder [read back the message with the correct checksum](../stranger/results-round5/judge2-4/sigrok-source-judging-stranger-s4.txt).
+
+The [Maple Bus preset](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=maple) uses an earlier agent’s transmitter with the same trick. <!-- src: docs/playground/presets.js, stranger/maple_bus/maple_tx.pasm -->
+Change the last byte from `05` to `04`. What happens to `EF`? Press Run to see `EE`.
+
+### What the agents could see
+
+I used all 68 raw signal decoders in sigrok to avoid picking easy ones. In Round 5 each agent [got an assignment](../stranger/ROUND5-PREREG.md#procedure) and could test on the Python model. I withheld project history, example programs and decoder source code. <!-- src: stranger/ROUND5-PREREG.md, stranger/ROUND5-EFFORT.md -->
+
+Once all 68 submissions were in, a public draw [set the test messages](../stranger/ROUND5-PREREG.md#seed). Each transmitter had to meet timing limits and run unchanged on the RTL without host help. <!-- src: stranger/ROUND5-RESULTS.md -->
+Only [first submissions](../stranger/ROUND5-RESULTS.md) counted, and sigrok had to recover the message. <!-- src: stranger/ROUND5-RESULTS.md, docs/judges.md -->
+
+![One blind test, left to right: a fresh AI agent with the manual and programming tools writes a transmitter program. The program runs on the Python model, 68 of 68 decoded in Round 5, on the RTL, 66 of 68 in Round 5, and on an FPGA board, 36 of 37 in Round 8. sigrok's decoder must recover the message. Notes below: 65 of 68 pass every judge in Round 5. In Round 8 packet RAM and DMA carried send(); over USB the same 37 gave 19 in Round 6, 21 in Round 7c and 27 in Round 7d](figures/wu-blind-flow-r5.svg)
+*sigrok decoded all 68 transmissions on the Python model. It decoded 66 on the RTL. One needed host help, leaving 65. On the board, sigrok decoded 36 of 37 earlier transmitters fed from on-chip memory.*
+
+<!-- round5-grid -->
+
+*Each tile represents a decoder. Green means a pass. Pink crosses mark both RTL failures. The orange plus marks host help. The failing `spi` was a blind submission. The project ships a different SPI program.*
+
+I published my predictions before each test.
+
+| Blind test | What the agents wrote | Passed | Predicted |
+|---|---|---|---|
+| [Transmitter test](../stranger/ROUND5-RESULTS.md) | Transmitters for all 68 sigrok decoders | 65 of 68 | 50 |
+| [Receive test](../stranger/RECEIVE-RESULTS.md) | Receivers for 8 randomly chosen decoders | 8 of 8 | 3 |
+| [GPT, a different AI family](../stranger/XVENDOR-RESULTS.md) | Receivers for 30 decoders | 29 of 30 | 17 |
+| [Invented protocols](../stranger/INVENTED-RESULTS.md) | Programs for protocols invented for the test | Claude 27 of 30, GPT 23 of 30 | 21 and 19 |
+
+<a id="not-only-protocols"></a>
+
+Programs for 64 distinct real-world protocols [passed the RTL tests](protocol-coverage.md#rules). The project’s programs covered 27 and blind submissions added the rest. [Later tests](verification.md#later-rounds) included receivers. <!-- src: docs/protocol-coverage.md -->
+
+### Protocols nobody had published
+
+Could the agents have remembered the protocols? After the design froze, Claude sessions that had never seen Chronium [invented new ones](../stranger/INVENTED-PREREG.md). <!-- src: stranger/INVENTED-PREREG.md, stranger/INVENTED-RESULTS.md -->
+A public draw picked 30. Claude and GPT agents each tried every protocol using the manual. [Claude passed 27 of 30 and GPT passed 23 of 30](../stranger/INVENTED-RESULTS.md). The other ten attempts passed only with lookup tables built by the host. <!-- src: stranger/INVENTED-RESULTS.md -->
+
+### Protocols written after the hardware froze
+
+I froze an early design and the project’s agents [wrote five protocols](new-protocols.md#five-protocols-after-the-first-freeze), from 1-Wire to a CAN transmitter. We built the test devices too, so this test wasn’t blind. Four fitted. [A full CAN receiver needed arithmetic](new-protocols.md#what-we-learned-protocol-by-protocol) the engines lacked. That [led to hardware changes](new-protocols.md#history), and the final design receives CAN. <!-- src: docs/new-protocols.md -->
+
+After the final RTL freeze, [five more programs](new-protocols.md#spi-modes-1-to-3-and-an-i2c-target) added the other three SPI controller modes, an SPI device and an I²C target. In gate simulations of the final layout, all five [matched the model clock for clock](../test/gl-added/RESULTS.md). The timing tool flags two that follow an external clock. <!-- src: docs/new-protocols.md, test/gl-added/RESULTS.md -->
+
 <a id="does-it-keep-time"></a>
 
 ## The rule, and the tool that checks it
 
-**No branch or wait may depend on the data.** Our jump tests only `X`.
+Back to our UART sender. What keeps its edges in place? One rule: **no branch or wait may depend on the data.** Our jump tests only `X`.
 
 Doesn’t `pull` wait for data? It waits for a byte to arrive. The byte’s value makes no difference.
 
@@ -213,7 +270,7 @@ The proof leaves out the multiply unit, the memories, the host link’s serial t
 Could it pass for the wrong reason? The agents tested this with deliberate faults called controls. When they dropped the instruction rule, the solver [found a counterexample in 1.3 seconds](../formal/oblivious-chip-loop/results/counted-eb978e6d/controls.json). <!-- src: formal/oblivious-chip-loop/results/counted-eb978e6d/controls.json and ctl/rule_off.diff, control rule_off -->
 The counted run caught **53 of 53 controls**. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
-A [separate test compares](../formal/rule-binding/RESULTS-2026-12-18.md) the software’s instruction check with the proof’s rule. They agree on **all 65,536 instruction words**. <!-- src: formal/rule-binding/RESULTS-2026-12-18.md -->
+A [separate test compares](../formal/rule-binding/RESULTS-2026-12-18.md) the software’s instruction check with the proof’s rule. They agree on **all 65,536 instruction words**. That run caught **55 of 55 controls** of its own. <!-- src: formal/rule-binding/RESULTS-2026-12-18.md -->
 
 The solver [proved the timing result separately](ni-all2-results.md) for each qualifying shipped program, including [UART transmit](ni-all-results.md) and the SPI controller.
 
@@ -222,66 +279,6 @@ The solver [proved the timing result separately](ni-all2-results.md) for each qu
 <li role="row"><span class="lab" role="rowheader">What is proved on the RTL?</span> <b class="big" role="cell">Same write ticks</b> <p role="cell">Counting cycles assumes the hardware follows the schedule. For a qualifying program, a solver <a href="ni-all2-results.md">proves the pin schedule holds</a> for any data and any run length.</p></li>
 <li role="row"><span class="lab" role="rowheader">What holds for all programs?</span> <b class="big" role="cell">One proof</b> <p role="cell">Each PIO path needs its own count. <a href="../formal/oblivious-chip-loop/RESULTS-2026-12-18.md">One proof</a> covers every Chronium program whose branches and waits ignore the data.</p></li>
 </ul>
-
-<a id="can-it-run-protocols-nobody-wrote-for-it"></a>
-<a id="can-it-learn-a-new-protocol"></a>
-
-## How someone new used it
-
-One AI agent got Maple Bus, the link between a Sega Dreamcast and its controllers. Each message ends with a checksum made by combining bytes with XOR. XOR sets a bit wherever two bytes differ. Chronium has no XOR instruction. How would you do it?
-
-The agent [used the chip’s CRC checksum unit](../stranger/maple_bus-r5/handin.py). <!-- src: stranger/maple_bus-r5/handin.py, stranger/maple_bus-r5/NOTES.md -->
-The manual lists only standard checksums. The agent [worked the rest out](../stranger/maple_bus-r5/NOTES.md). <!-- src: stranger/maple_bus-r5/NOTES.md, "isa.md §2.3 ... I worked it out" -->
-
-Picture the checksum register shifting left. The unit XORs the bit that falls off the top with the incoming bit. A setting called the polynomial tells it where to feed the result back. <!-- src: docs/isa.md 2.3 -->
-With x⁸ + 1 the result goes back only at the bottom. After eight shifts, each old bit is back in place, XORed with its partner in the new byte.
-
-Try the first two bytes of a real message. Start at `00`. Feed in `01` and the register holds `01`. Feed in `3F` and it holds `3E`, the result of `01` XOR `3F`. Six more bytes give the checksum `EF`. <!-- src: docs/site/maple-frame.json (bytes 01 3F 2C 51 23 7B F1 05, checksum EF); the running values are my arithmetic -->
-
-<!-- maple-sum -->
-
-sigrok’s decoder [read back the message with the correct checksum](../stranger/results-round5/judge2-4/sigrok-source-judging-stranger-s4.txt).
-
-The [Maple Bus preset](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=maple) uses an earlier agent’s transmitter with the same trick. <!-- src: docs/playground/presets.js, stranger/maple_bus/maple_tx.pasm -->
-Change the last byte from `05` to `04`. What happens to `EF`? Press Run to see `EE`.
-
-### What the agents could see
-
-I used all 68 raw signal decoders in sigrok to avoid picking easy ones. In Round 5 each agent [got an assignment](../stranger/ROUND5-PREREG.md#procedure) and could test on the Python model. I withheld project history, example programs and decoder source code. <!-- src: stranger/ROUND5-PREREG.md, stranger/ROUND5-EFFORT.md -->
-
-Once all 68 submissions were in, a public draw [set the test messages](../stranger/ROUND5-PREREG.md#seed). Each transmitter had to meet timing limits and run unchanged on the RTL without host help. <!-- src: stranger/ROUND5-RESULTS.md -->
-Only [first submissions](../stranger/ROUND5-RESULTS.md) counted, and sigrok had to recover the message. <!-- src: stranger/ROUND5-RESULTS.md, docs/judges.md -->
-
-![One blind test, left to right: a fresh AI agent with the manual and programming tools writes a transmitter program. The program runs on the Python model, 68 of 68 decoded in Round 5, on the RTL, 66 of 68 in Round 5, and on an FPGA board, 36 of 37 in Round 8. sigrok's decoder must recover the message. Notes below: 65 of 68 pass every judge in Round 5. In Round 8 packet RAM and DMA carried send(); over USB the same 37 gave 19 in Round 6, 21 in Round 7c and 27 in Round 7d](figures/wu-blind-flow-r5.svg)
-*sigrok decoded all 68 transmissions on the Python model. It decoded 66 on the RTL. One needed host help, leaving 65. On the board, sigrok decoded 36 of 37 earlier transmitters fed from on-chip memory.*
-
-<!-- round5-grid -->
-
-*Each tile represents a decoder. Green means a pass. Pink crosses mark both RTL failures. The orange plus marks host help. The failing `spi` was a blind submission. The project ships a different SPI program.*
-
-I published my predictions before each test.
-
-| Blind test | What the agents wrote | Passed | Predicted |
-|---|---|---|---|
-| [Transmitter test](../stranger/ROUND5-RESULTS.md) | Transmitters for all 68 sigrok decoders | 65 of 68 | 50 |
-| [Receive test](../stranger/RECEIVE-RESULTS.md) | Receivers for 8 randomly chosen decoders | 8 of 8 | 3 |
-| [GPT, a different AI family](../stranger/XVENDOR-RESULTS.md) | Receivers for 30 decoders | 29 of 30 | 17 |
-| [Invented protocols](../stranger/INVENTED-RESULTS.md) | Programs for protocols invented for the test | Claude 27 of 30, GPT 23 of 30 | 21 and 19 |
-
-<a id="not-only-protocols"></a>
-
-Programs for 64 distinct real-world protocols [passed the RTL tests](protocol-coverage.md#rules). The project’s programs covered 27 and blind submissions added the rest. [Later tests](verification.md#later-rounds) included receivers. <!-- src: docs/protocol-coverage.md -->
-
-### Protocols nobody had published
-
-Could the agents have remembered the protocols? After the design froze, Claude sessions that had never seen Chronium [invented new ones](../stranger/INVENTED-PREREG.md). <!-- src: stranger/INVENTED-PREREG.md, stranger/INVENTED-RESULTS.md -->
-A public draw picked 30. Claude and GPT agents each tried every protocol using the manual. [Claude passed 27 of 30 and GPT passed 23 of 30](../stranger/INVENTED-RESULTS.md). The other ten attempts passed only with lookup tables built by the host. <!-- src: stranger/INVENTED-RESULTS.md -->
-
-### Protocols written after the hardware froze
-
-I froze an early design and the project’s agents [wrote five protocols](new-protocols.md#five-protocols-after-the-first-freeze), from 1-Wire to a CAN transmitter. We built the test devices too, so this test wasn’t blind. Four fitted. [A full CAN receiver needed arithmetic](new-protocols.md#what-we-learned-protocol-by-protocol) the engines lacked. That [led to hardware changes](new-protocols.md#history), and the final design receives CAN. <!-- src: docs/new-protocols.md -->
-
-After the final RTL freeze, [five more programs](new-protocols.md#spi-modes-1-to-3-and-an-i2c-target) added the other three SPI controller modes, an SPI device and an I²C target. In gate simulations of the final layout, all five [matched the model clock for clock](../test/gl-added/RESULTS.md). The timing tool flags two that follow an external clock. <!-- src: docs/new-protocols.md, test/gl-added/RESULTS.md -->
 
 <a id="named-protocols"></a>
 <a id="the-nine-protocols-in-the-brief"></a>

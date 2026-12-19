@@ -1168,3 +1168,6 @@ video[data-toggle]:focus-visible {outline-offset:-3px}
 /* write-up: the timing tool's verdict on the Why page's sender (pass green, fail pink) */
 .how-tool .big.tool-flag {color:#FF7AC8}
 .how-tool .big.tool-ok {color:#7FD99A}
+
+/* Why page: the paragraph after the lead needs the normal paragraph gap */
+.judges > .body:first-child,.judges > p:first-child {margin-top:18px}

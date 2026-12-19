@@ -825,7 +825,7 @@ def results_page():
     # Round 5 leads the page (owner, 16 Dec); the table, the figure and the rounds below it keep their format.
     lead = ("Could Chronium transmit a protocol it had no program for? In Round 5, fresh AI agents wrote transmitters for all 68 sigrok "
             f"logic decoders, with no decoder source, judge or example programs. {t('round5')} passed every judge with no host help. "
-            '<a href="writeup.html#how-someone-new-used-it">The 68, one by one</a>')
+            '<a href="writeup.html#can-it-learn-a-new-protocol">The 68, one by one</a>')
     return doc("Protocol results", lead, summary + signatures() + under,
                [("how-it-works", "How the tests work"), ("rounds", "Every round"),
                 ("draws-on-the-chip", "The same attempts on the RTL"), ("maple-bus", "Worked example: Maple Bus")],
