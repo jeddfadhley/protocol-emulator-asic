@@ -10,7 +10,7 @@ Chronium is one chip that speaks many hardware protocols, designed for fabricati
 
 ## What it does
 
-Most protocols are defined by their timing. The other end reads the wire at set moments. Ordinary firmware can take longer to send a 1 than a 0, so edges drift and the other end reads a wrong bit. In Chronium the program fixes when a pin can change. The data only chooses whether it does.
+Most protocols are defined by their timing. The other end reads the wire at set moments. Ordinary firmware can take longer to send a 1 than a 0, so edges drift and the other end reads a wrong bit. A Chronium program can be written so that its branches and waits ignore the data. With the same host commands and outside signals, it then fixes when a pin can change. The data only chooses whether it does.
 
 <!-- scorecard:start -->
 <!-- scorecard: generated from docs/site/sitenums.py SCORECARD by tools/check_numbers.py --write; do not edit -->
@@ -19,7 +19,7 @@ Most protocols are defined by their timing. The other end reads the wire at set 
 | **65 of 68** | **Round 5, closed book.** Fresh AI agents wrote transmitters from the manual and a task sheet. 65 passed every judge. [Evidence](stranger/ROUND5-RESULTS.md) |
 | **67 of 68** | **Earlier rounds, open book.** Decoders that accepted a transmitter, across five earlier rounds. Those agents could read the decoder source. [Evidence](docs/verification.md#blind-tests-rounds-and-counts) |
 | **72 programs** | **Programs shipped.** They cover 27 protocols. Each protocol is a program, not a circuit. [Evidence](docs/new-protocols.md#every-program-with-its-size) |
-| **9 of 9** | **Real devices.** On an FPGA, it exchanged data with real devices in all nine competition protocols. PS/2 remains a FAIL. [Evidence](docs/lab-2026-12-14.md) |
+| **9 of 9** | **Real devices.** Protocols that exchanged data with real devices on an FPGA. Several needed reruns, and PS/2 remains a FAIL. [Evidence](docs/lab-2026-12-14.md) |
 | **247 of 247** | **Every program on the board.** On an FPGA, every shipped program and 82 blind hand-ins matched the model on every clock. [Evidence](test/board/2026-12-15-board-all/README.md) |
 | **17 of 48** | **Timing guarantee.** 17 of 48 programs that drive pins carry this guarantee. One whole-chip proof covers every rule-following program. [Evidence](docs/verification.md#pin-timing-is-fixed-by-the-program) |
 <!-- scorecard slots, filled only when merged:  -->
@@ -36,7 +36,7 @@ Chronium targets IHP's 130 nm process and fills 8 × 4 tiles of a Tiny Tapeout c
 1. In the browser, with nothing to install, open the [playground's UART example](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html#uart).
 2. On a laptop with Python 3 only, `(cd sw && python3 hello_uart.py)` runs the UART transmitter on the cycle-exact model and decodes `Hi`.
 
-Six quick checks take about 5 minutes in all. Each is one command with its expected output. [Check it yourself](docs/writeup.md#check-it-yourself)
+The write-up lists six checks, each one command with its expected output. On clean Ubuntu 24.04 machines the first five took [15 to 23 minutes](docs/repro-check.md) in all, setup included. [Check it yourself](docs/writeup.md#check-it-yourself)
 
 One command reruns the main checks from a fresh clone on macOS or Ubuntu 24.04, or in a [Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1).
 
@@ -48,7 +48,7 @@ The quick run takes 30–45 minutes on four cores. [Tools, longer runs and singl
 
 ## Limits
 
-There is no silicon yet. Every result comes from simulation or from the design on an FPGA. The timing guarantee has a condition. The program's branches and waits must not depend on the data. A tool in the assembler checks each program, and it passes 17 of the 48 shipped programs that drive pins. One AI family set the blind tasks, wrote the programs and judged its own work.
+There is no silicon yet. Every result comes from simulation, proofs, layout checks or the design on an FPGA. The timing guarantee has a condition. The program's branches and waits must not depend on the data. A tool in the assembler checks each program, and it passes 17 of the 48 shipped programs that drive pins. In Round 5, one AI family set the blind tasks, wrote the programs and judged its own work.
 
 [Limits in the summary](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html#what-is-weak) · [All limits](docs/verification.md#4-known-limits)
 

@@ -41,7 +41,10 @@ LANDING_IS = "Load a short program over SPI to change the protocol. Three engine
 CLAIM_ONE = "Data cannot move a pin change to another clock tick."
 # Owner decision, 11 Dec: the tagline stays, with one line under it that states the condition. The judges page uses the
 # same sentence.
-LANDING_CONDITION = ("For programs whose branches and waits ignore the data, a solver proves that d" + CLAIM_ONE[1:])
+INFO_CONDITION = ("For programs whose branches and waits ignore the data, a solver proves that d" + CLAIM_ONE[1:])
+# GPT review, 19 Dec: the proof compares two runs with the same host commands and outside signals, so the landing page says so.
+# info.yaml (submission metadata) keeps the first sentence alone.
+LANDING_CONDITION = INFO_CONDITION + " The host and outside signals must stay the same."
 # Owner decision, 11 Dec: say what the programmers had and did not have instead of "blind". stranger/README.md rule 2:
 # each could read the manual, the example programs in sw/programs/, the assembler, the model, the judge and its decoder's
 # source. So "never saw the chip's own programs" would be false. What none of them saw is a program for its own
@@ -49,10 +52,11 @@ LANDING_CONDITION = ("For programs whose branches and waits ignore the data, a s
 WHO_HAD = "They had the manual, example programs, the model, the judge and the decoder’s source."
 # Owner decision, 11 Dec: info.yaml's one-line description carries the same claim wording (tools/selfcheck.py checks it).
 # docs/info.md and the playground keep STORY_SENTENCE and STORY_CONDITION.
-INFO_DESCRIPTION = ("A programmable protocol chip: each protocol is a short program. " + LANDING_CONDITION
+INFO_DESCRIPTION = ("A programmable protocol chip: each protocol is a short program. " + INFO_CONDITION
                     + " A tested timing tool reports which programs qualify.")
 WHO_AGENTS = ("Fresh AI agents wrote each one without seeing any program for its protocol. " + WHO_HAD)
-CLAIM_SCOPE = ("That holds for programs whose branches and waits ignore the data: 17 of the 48 shipped programs that drive pins. "
+CLAIM_SCOPE = ("That holds when the host and outside signals stay the same, for programs whose branches and waits ignore the data. "
+               "Of the 48 shipped programs that drive pins, 17 qualify. "
                "For the other 31, the timing tool names each line where data can move a pin change.")
 # Edge times count from an anchor (docs/timing-table.md, first paragraph): a blocking pull waits for the host.
 CLAIM_HOST = ("Edge times count from the moment the program takes its data. When that moment comes depends on the host.")
@@ -123,12 +127,13 @@ LIMITS = [
     "The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (17 of the 48 programs that drive pins), and all 17 are proved end to end: 9 in the first counted run and 8 in a declared follow-up that added helper invariants, themselves proved.",
     # Numbers from N (round7c, round7d and their -new counts), filled in after N below.
     "The blind transmitters were judged in simulation, apart from 37 rerun on an FPGA board. There both judges passed {round7c} in Round 7c, the result of record, and {round7d} in the partial rerun 7d, which ran {round7d-ran}. Of the 26 new targets among the 37, {round7c-new} passed in 7c and {round7d-new} in 7d. Fed from packet RAM by DMA in Round 8, {round8} decoded. Those 37 came from earlier rounds, whose agents could read the decoder source. Round 5's agents could not.",
-    # Fable site review, 16 Dec: the two proofs of 16 Dec carry their limits here too (docs/certify-results.md,
-    # formal/oblivious-all/RESULTS-2026-12-16.md, formal/oblivious-all/CORRESPONDENCE.md).
-    "The proof for every program leaves out pins that read back the chip's own outputs. A hand-written table links the toolchain's check to the proved rule. Each per-program certificate uses one pin map, clock divider 0 and one engine. Of the 77 programs the timing tool accepts, {certify-unresolved} are unresolved: {certify-timeout} ran out of solver time and {certify-cover} proofs closed without completing their check that the program moves a pin, so they could be empty. None is refuted.",
+    # Fable site review, 16 Dec: the proofs carry their limits here too (docs/certify-results.md). Since 18 Dec the whole-chip
+    # proof has the pad loop and the line decoders (formal/oblivious-chip-loop/RESULTS-2026-12-18.md, "What it does not
+    # support"), and the tool's per-word check is bound to its rule (formal/rule-binding/RESULTS-2026-12-18.md).
+    "The proof for every program leaves out the multiply unit's instructions, the SPI port's serial timing and output, the memories, and anything below the RTL. It covers pins that read back the chip's own outputs, inside the chip or over a straight wire from an output to its own input, but not outside circuits that echo an output. For every instruction word, the toolchain's check matches the proved rule. Its code for whole programs is tested, not proved. Each per-program certificate uses one pin map, clock divider 0 and one engine. Of the 77 programs the timing tool accepts, {certify-unresolved} are unresolved: {certify-timeout} ran out of solver time and {certify-cover} proofs closed without completing their check that the program moves a pin, so they could be empty. None is refuted.",
     "Through SPI a register write takes 204 clocks, too slow to feed the blind FlexRay attempt and test 1's LFAST attempt as written. A later LFAST attempt that makes no host reads passes on the RTL.",
     # Fix round 3 after judge round 8 (judge 2): 50 MHz is the guaranteed clock; what misses above it is said here, in Limits.
-    "The guaranteed clock is 50 MHz. Under our own timing constraints, 60 MHz passes with 5 ns pads at a 50% duty cycle (+0.733 ns) and misses by 0.101 ns at the slow corner when the clock is high for 55% of the period (a local run, signoff/sta-60mhz-local.txt). 66 MHz passes with 4 ns pad delays and misses by up to 0.8 ns with 5 ns pads, on falling-edge-to-pad paths.",
+    "The guaranteed clock is 50 MHz. Under our own timing constraints, 60 MHz passes with 5 ns pads at a 50% duty cycle (+0.733 ns) and misses by 0.101 ns at the slow corner when the clock is high for 55% of the period (a local run, signoff/sta-60mhz-local.txt). 66 MHz passes with 4 ns pad delays and misses by up to 0.8 ns with 5 ns pads, on falling-edge-to-pad paths. Those are setup checks. Worst input hold slack is {input-hold}, if an input changes exactly at the clock edge. Every data input enters a two-flop synchroniser, so that change lands at most one clock early.",
 ]
 
 N = {
@@ -345,6 +350,7 @@ N = {
     "taint-controls": "40 of 40",
     # Theorem T at chip level (B2), 16 Dec (formal/oblivious-chip/RESULTS-2026-12-16.md): the whole chip, src/ unchanged, unbounded;
     # counted home-PC run 49842609310 (private runner, results JSON in the repo). Keep taint-controls for the engine proof.
+    # History since 18 Dec: the current whole-chip proof is B3, with the pad loop (b3-controls, read from its results file below).
     "taint-chip-controls": "43 of 43",
     # Certify every pass, 16 Dec (docs/certify-results.md, formal/certify/RULES-2026-12-16.md): home-PC run 49759697511.
     "certify-proved": "67 of 77",
@@ -736,6 +742,9 @@ _b3 = "formal/oblivious-chip-loop/RESULTS-2026-12-18.md"
 N["b3-controls"], = _grab(_b3, r"controls each give a counterexample from reset \|[^\n|]*\| PASS, (\d+ of \d+) \|")
 _b4 = "formal/rule-binding/RESULTS-2026-12-18.md"
 N["b4-words"], = _grab(_b4, r"PASS, ([\d,]+) of \1 words, 0 mismatches")
+# The write-up's first five checks on clean Ubuntu 24.04 machines, clone to last check, rounded to the minute.
+_rp = _grab("docs/repro-check.md", r"\*\*Total, clone to last check\*\* \| \| \*\*(\d+) min (\d+) s\*\*[^|]*\| \*\*(\d+) min (\d+) s\*\*")
+N["repro-five-minutes"] = " to ".join(str(m) for m in sorted(round(int(_rp[i]) + int(_rp[i + 1]) / 60) for i in (0, 2)))
 N["b4-controls"], = _grab(_b4, r"\| (\d+ of \d+) caught, none in ERROR")
 N["area-macros-share"], = _grab("docs/verification.md", rf"^\| SRAM macros [^|]*\| 4 \| {N['area-macros']} \| ([\d.]+%) \|", re.M)
 N["area-repair-share"], = _grab("docs/v5-layout-notes.md", rf"^\| Repair buffers \| {N['area-repair']} cells, [\d,]+ µm², about (\d+%) of standard-cell area", re.M)
@@ -984,7 +993,7 @@ GL_SCOPE = "cell delays from the sign-off SDF, SRAM macros untimed, no wire (int
 # The SRAM macros are untimed in all of them. No page may say the three-corner runs had wire delays, or that no run did.
 GL_WIRES = (f"One more run added the SDF's wire delays and setup and hold checks, at {N['run-clock']} and the typical corner only: "
             f"{N['glw-count']} tests passed")
-TIMING_CLAIM = (f"The guaranteed clock is {N['run-clock']}: our own timing constraints pass there (worst setup slack {N['sdc-50-worst']} over every corner, pad delay and duty cycle). "
+TIMING_CLAIM = (f"The guaranteed clock is {N['run-clock']}: every setup check passes there under our own timing constraints (worst slack {N['sdc-50-worst']} over every corner, pad delay and duty cycle). "
                 f"Gate-level simulation passes at {N['run-clock']}, {N['gl60-clock']} and {N['signoff-clock']} on all three corners with {GL_SCOPE}: "
                 f"it shows the logic is right with cell delays, not that the layout meets a clock speed; speed rests on the static timing.")
 TIMING_ABOVE = (f"Above {N['run-clock']} our own constraints can miss: at {N['signoff-clock']} they pass with 4 ns pad delays and miss by up to {N['sdc-66-miss']} with 5 ns pads (falling-edge-to-pad paths); "
@@ -1012,7 +1021,7 @@ MEASUREMENT = {"counter", "guess_bitrate", "jitter", "numbers_and_state", "pwm",
 DESCRIPTION = (f"{STORY_SHORT} {STORY_LINE} {STORY_SENTENCE} {STORY_CONDITION} A proof on the whole chip covers all {N['pad-outputs']} protocol outputs. "
                f"{BLIND_TOTAL} of sigrok's logic-level decoders accept a transmitter written blind by a fresh AI agent "
                f"under the pre-registered rules ({N['blind-first']} of 68 at the first attempt), judged on the reference model; the 68th in one "
-               f"labelled follow-up. Runs on a Basys 3 FPGA board; our own timing constraints pass at {N['run-clock']}; "
+               f"labelled follow-up. Runs on a Basys 3 FPGA board; setup timing passes at {N['run-clock']} under our own constraints; "
                f"gate-level simulation with cell delays only passes at {N['run-clock']}, {N['gl60-clock']} and {N['signoff-clock']} on three corners.")
 
 # The derived ratios equal the counts they come from.
@@ -1101,7 +1110,7 @@ SOURCES = {
     "ni-all2-pass": (["run 49629359931", "docs/ni-all2-results.md"], "ni-all UNKNOWN programs proved in the declared follow-up with proved helper invariants (8 PASS at k = 6, 0 FAIL)"),
     "ni-proved-total": (["run 48915501079", "run 49629359931"], "qualifying programs proved end to end: ni-all-pass plus ni-all2-pass"),
     "taint-controls": (["formal/oblivious-all/RESULTS-2026-12-16.md"], "broken versions of Theorem T (rule lines, assumptions, semantics) that fail, as they must"),
-    "taint-chip-controls": (["formal/oblivious-chip/RESULTS-2026-12-16.md"], "broken versions of the whole-chip taint proof (assumptions, chip-level paths, a false claim, rule lines) that fail, as they must"),
+    "taint-chip-controls": (["formal/oblivious-chip/RESULTS-2026-12-16.md"], "16 Dec, superseded by b3-controls: broken versions of the whole-chip taint proof without the pad loop (assumptions, chip-level paths, a false claim, rule lines) that fail, as they must"),
     "certify-proved": (["docs/certify-results.md"], "accepted (program, configuration) pairs certified by a solver proof, of 77 real ones; 10 not certified, 0 failed"),
     "certify-sw": (["docs/certify-results.md"], "accepted programs under sw/ certified"),
     "certify-unresolved": (["docs/certify-results.md"], "accepted programs not certified: no certificate and no counterexample"),
@@ -1207,6 +1216,7 @@ SOURCES = {
     "size-ps2_host": (["docs/new-protocols.md", "sw/programs/ps2_host.pasm"], "assembled instruction words of ps2_host, written after the first freeze"),
     "size-swd": (["docs/new-protocols.md", "sw/programs/swd.pasm"], "assembled instruction words of swd, written after the first freeze"),
     "size-can_tx": (["docs/new-protocols.md", "sw/programs/can_tx.pasm"], "assembled instruction words of can_tx, written after the first freeze"),
+    "repro-five-minutes": (["docs/repro-check.md", "run 48473470266"], "minutes for the write-up's first five checks, clone to last check, on two clean Ubuntu 24.04 machines"),
     "b3-controls": (["formal/oblivious-chip-loop/RESULTS-2026-12-18.md"], "B3 controls caught in the counted run, each with a counterexample from reset"),
     "b4-words": (["formal/rule-binding/RESULTS-2026-12-18.md"], "instruction words on which the timing tool's verdict was compared with the proved rule, 0 mismatches"),
     "b4-controls": (["formal/rule-binding/RESULTS-2026-12-18.md"], "B4 negative controls caught in the counted run, none in ERROR"),
@@ -1244,7 +1254,7 @@ SCORECARD = [
          basis=f"Files in sw/programs: {N['programs-gl']} full programs and 4 shortened variants. {N['timing-writers']} of them drive pins.",
          link="docs/new-protocols.md#every-program-with-its-size", slots=[]),
     dict(key="brief-board", head="Real devices",
-         say="On an FPGA, it exchanged data with real devices in all nine competition protocols. PS/2 remains a FAIL.",
+         say="Protocols that exchanged data with real devices on an FPGA. Several needed reruns, and PS/2 remains a FAIL.",
          # Red team, 15 Dec (docs/lab-2026-12-14.md): PS/2 as BRIEF_PS2; JTAG's BYPASS check passed only as a new row with
          # the host tool changed to 8-cycle commands; the Ethernet peer was a XIAO running our eth_pico firmware (lwIP).
          basis=("PS/2's first counted run failed; its pass came on a partly allowed rerun. JTAG passed after a host-tool change. "
@@ -1259,9 +1269,10 @@ SCORECARD = [
          link="test/board/2026-12-15-board-all/README.md", slots=[]),
     dict(key="timing-fixed-of", head="Timing guarantee",
          say=f"{N['timing-fixed']} of {N['timing-writers']} programs that drive pins carry this guarantee. One whole-chip proof covers every rule-following program.",
-         # 16 Dec: Theorem T (formal/oblivious-all/RESULTS-2026-12-16.md) and certify-every-pass (docs/certify-results.md).
+         # Theorem T on the whole chip with the pad loop, 18 Dec (formal/oblivious-chip-loop/RESULTS-2026-12-18.md), and
+         # certify-every-pass, 16 Dec (docs/certify-results.md).
          basis=(f"A solver proves the pad rule and {N['ni-proved-total']} programs, {N['ni-all-unknown']} in a declared follow-up. "
-                f"The whole-chip proof excludes pin loop-back; {N['taint-chip-controls']} broken versions fail. "
+                f"The whole-chip proof models pin loop-back; {N['b3-controls']} broken versions fail. "
                 f"{N['certify-proved']} accepted programs are certified, all {N['certify-sw'].split()[0]} under sw/ included."),
          link="docs/verification.md#pin-timing-is-fixed-by-the-program", slots=[]),
 ]

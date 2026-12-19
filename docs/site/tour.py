@@ -35,7 +35,7 @@ def stops():
          "Tiny Tapeout’s multiplexer connects them to the chip’s pads.",
          "Pin positions: DEF (exact)"),
         (2, ["engine0", "engine1", "engine2"], "Three engines",
-         f"Each engine runs its own program on its own pins. The squares show {chip('engine0', 'Engine 0')}, "
+         f"Each engine runs its own program, and all three share the pins. The squares show {chip('engine0', 'Engine 0')}, "
          f"{chip('engine1', 'Engine 1')} and {chip('engine2', 'Engine 2')}, about {p('engine0')} of the block each.",
          "Approximate: squares where one engine owns 40% of the cell area, from netlist matching"),
         (3, ["imem0", "imem1", "imem2"], "Program memories",

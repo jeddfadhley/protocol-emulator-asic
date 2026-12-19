@@ -3124,7 +3124,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
       },
       clocks: (inp) => inp.colors.split(/[\s,]+/).filter(Boolean).slice(0, 8).length * 24 * 66 + 600,
       pins: [[13, "DIN (pin 13)"]],
-      note: "WS2812 LEDs (NeoPixels) read colours from a single wire: a long high pulse is a 1, a short one a 0, 24 bits per LED. Every bit is 11 ticks: the program drives the pin high, then writes the bit, then drives it low, on the same ticks whatever the colour. CLKDIV 5: a 120 ns tick, 1.2 µs per bit, as on the real chip at 50 MHz.",
+      note: "WS2812 LEDs (NeoPixels) read colours from a single wire: a long high pulse is a 1, a short one a 0, 24 bits per LED. Every bit is 11 ticks: the program drives the pin high, then writes the bit, then drives it low, on the same ticks whatever the colour. CLKDIV 5: a 120 ns tick, 1.32 µs per bit, at the design clock of 50 MHz.",
       decode(s) {
         const leds = decodeWs2812(s.trace, 13, 4.5 * 6);
         return {

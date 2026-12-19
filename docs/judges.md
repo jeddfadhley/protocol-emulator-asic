@@ -7,7 +7,7 @@ Chronium is a programmable protocol chip, designed for fabrication on Tiny Tapeo
 
 Sections 1 to 4 follow the judging criteria in order.
 
-**What is new here.** In a blind test, AI agents new to the project wrote transmitters, programs that send signals, for 68 decoders nobody here chose. On the first attempt, **65 of 68** passed every check in simulation. In those programs, the host computer did none of the protocol work.
+**What is new here.** In a blind test, AI agents new to the project wrote transmitters, programs that send signals, for 68 decoders nobody here chose. The agents could test on the Python simulation before submitting. Of the first submissions, **65 of 68** passed every check in simulation. In those programs, the host computer did none of the protocol work.
 
 Proofs show that data cannot shift the timing in 17 of the 48 programs that drive pins. On an FPGA, a chip you can reconfigure, Chronium exchanged signals with real devices over all nine competition protocols. Three protocols also ran at once, and swapping one left the others on schedule. No chip has been made, and the [limits](#what-is-weak) are below.
 
@@ -51,9 +51,9 @@ The board also replayed transmitters from earlier blind tests. When the host fed
 
 **It keeps time.** If a program takes a different path for each bit value, one path may take longer. A timing tool looks for programs where data cannot change which instructions run or how long they wait. Of the 48 programs that drive the chip’s pins, the tool found 17 with fixed timing.
 
-A mathematical proof [shows for the chip design](verification.md#2-the-timing-guarantee-step-by-step) that data cannot move a pin change in such programs. Separate proofs cover **all 17** programs, including the UART transmitter and SPI controller. The [timing table](timing-table.md) shows why the tool flags each of the others.
+A mathematical proof [shows for the chip design](verification.md#2-the-timing-guarantee-step-by-step) that data cannot move a pin change in such programs. It compares two runs with the same host commands and outside signals. Separate proofs cover **all 17** programs, including the UART transmitter and SPI controller. The [timing table](timing-table.md) shows why the tool flags each of the others.
 
-[One more proof](../formal/oblivious-chip/RESULTS-2026-12-16.md) covers every program at once, on the whole chip. If a program follows the rule behind the toolchain’s check, data cannot move its pin writes. To test that proof, the agents broke it on purpose, and 43 of 43 broken versions failed.
+[One more proof](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md) covers every program at once, on the whole chip. If a program follows the rule behind the toolchain’s check, data cannot move its pin writes, even when the chip reads back its own outputs. To test that proof, the agents broke it on purpose, and 53 of 53 broken versions failed.
 
 The tools also build a proof for each program the timing tool accepts, anywhere in the repository. Of those, [67 of 77](certify-results.md) are proved, each on one engine. The rest are unresolved, and none is refuted. The proved ones include all 23 in the project’s own software folder. Those are the 17 above and six test or proposed programs.
 
@@ -66,7 +66,7 @@ The tools also build a proof for each program the timing tool accepts, anywhere 
 ![Exploded view of the signed-off layout, drawn from the GDS: metal layers lifted apart above the cells and the four SRAM blocks](media/render/pemu-v5-pixel-exploded-hero-1280.png)
 *The signed-off layout, drawn from the final file: three engines and four memory blocks.*
 
-The AI agents that built Chronium wrote a Python simulation of the chip and compared it with the chip design on every clock cycle. They simulated signal delays in the [layout](v5-layout-notes.md#lock-layout-sign-off), which passed the Tiny Tapeout precheck. The project’s own timing checks pass at [50 MHz](signoff-extra.md).
+The AI agents that built Chronium wrote a Python simulation of the chip and compared it with the chip design on every clock cycle. They simulated signal delays in the [layout](v5-layout-notes.md#lock-layout-sign-off), which passed the Tiny Tapeout precheck. Every setup check passes at [50 MHz](signoff-extra.md) under the project’s own timing constraints.
 
 | Claim | Record |
 |---|---|
@@ -78,12 +78,13 @@ The AI agents that built Chronium wrote a Python simulation of the chip and comp
 
 ## Limits
 
-- **No silicon.** Every result comes from simulation or from the design on an FPGA, with FPGA memories in place of the chip’s.
+- **No silicon.** Every result comes from simulation, proofs, layout checks or the design on an FPGA, with FPGA memories in place of the chip’s.
 - **AI independence.** One AI family set the blind tasks, wrote the programs and judged its own work. A different family joined only in later rounds. GPT’s 29 of 30 follows a ruling made before the test messages were drawn. It lets the host turn a decoded number into a name. A [literal reading](../stranger/XVENDOR-RESULTS.md#the-reviewers-decisions-and-the-literal-reading) of the rule gives 24 of 30.
 - **Blind-test checks.** Judging of the transmitter test ran three days late, and three passes needed a rerun after a fault in the test rig. The checks [rejected 514 of 607](../stranger/ROUND5-CONTROLS-RESULTS.md) deliberately altered copies. Of the 93 accepted, most stayed within the task’s limits or changed nothing that was judged. Six were wrong and still passed.
 - **Board tests.** CAN and Ethernet ran over logic wires, and USB missed electrical requirements. The host built CAN checksums, USB descriptors and Ethernet frames. The board run fed from on-chip memory counts separately. It reused programs whose authors could read the decoder code. The counted engine-swap run followed five trial runs and a fix to the checker.
 - **PS/2 remains a FAIL.** The first counted run failed and the passing rerun fixed only one of two faults.
-- **Timing proof.** The proof for every program leaves out pins that read back the chip’s own outputs. Each per-program proof uses a single pin map and clock divider 0. Ten programs the tool accepts are unresolved, with no proof and no counterexample. The tool’s own code is unproved, and a hand-written table links the toolchain’s check to the proved rule.
+- **Timing proof.** The proof for every program leaves out the multiply unit, outside circuits that echo an output, the SPI port’s serial timing and the memories. It covers the chip design, not delays in the finished layout. Each per-program proof uses a single pin map and clock divider 0. Ten programs the tool accepts are unresolved, with no proof and no counterexample. For every instruction, the toolchain’s check [matches the proved rule](../formal/rule-binding/RESULTS-2026-12-18.md). The timing tool’s code for whole programs is tested, not proved.
+- **Input timing.** The layout [misses the hold check](signoff-extra.md#what-the-negative-input-hold-means) for an input that changes exactly at a clock edge. Each data input passes through a synchroniser, so the change lands at most one clock early.
 
 <a id="5-how-ai-was-used"></a>
 

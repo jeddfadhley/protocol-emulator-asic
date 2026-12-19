@@ -243,8 +243,8 @@ def evidence_detail():
         ("Taint rule, every program",
          "One unbounded proof on the whole-chip RTL covers every program passing the taint rule. "
          "Data can change a pad’s value, never the clock or half clock it changes on.",
-         "Pins that read back the chip’s own outputs, the line decoders, the SPI serial path, and programs outside the rule; it has no certificate.",
-         f'<a href="{REPO}/blob/main/formal/oblivious-chip/RESULTS-2026-12-16.md">Results</a>' + " · " + f'<a href="{REPO}/blob/main/formal/oblivious-all/RESULTS-2026-12-16.md">Engine proof</a>' + " · " + full),
+         "Programs outside the rule, multiply-unit instructions, outside circuits that echo an output, the SPI serial path, the memories and anything below the RTL; it has no certificate.",
+         f'<a href="{REPO}/blob/main/formal/oblivious-chip-loop/RESULTS-2026-12-18.md">Results</a>' + " · " + f'<a href="{REPO}/blob/main/formal/oblivious-all/RESULTS-2026-12-16.md">Engine proof</a>' + " · " + full),
         ("Accepted programs, each proved",
          f"The tools try to prove each program the timing tool accepts, with no hand-written setup. "
          f"Of {N['certify-proved'].split()[-1]}, {N['certify-proved'].split()[0]} are proved, {t('certify-unresolved')} are unresolved and none is refuted.",
@@ -292,9 +292,9 @@ def evidence_detail():
          "Data independence, which the proof covers; this is one FPGA board, probed every 5 ns.",
          '<a href="#on-the-board">Below</a> · ' + source("docs/lab-2026-12-14.md", "Lab log") + ' · ' + full),
         ("Layout sign-off",
-         f"The layout, {t('tile')}, passes the template STA at {t('signoff-clock')}. Our constraints pass at {t('run-clock')}: "
+         f"The layout, {t('tile')}, passes the template STA at {t('signoff-clock')}. Setup passes at {t('run-clock')} under our own constraints: "
          f"worst setup slack {N['sdc-50-worst']} over every corner, pad delay and duty cycle.",
-         f"Clocks above {t('run-clock')}, where our own constraints can miss, and real pad loads and delays.",
+         f"Clocks above {t('run-clock')}, where our own constraints can miss, real pad loads and delays, and input hold, which is negative if an input changes at the clock edge.",
          run("signoff-run", "gds run") + " · " + source("docs/v5-layout-notes.md", "Sign-off table") + " · " + full),
     ]
 
@@ -308,7 +308,7 @@ def evidence_plain():
         (f"Qualifying programs proved end to end, {t('ni-all-unknown')} of them in a declared follow-up.",
          "Which programs qualify comes from the tested, unproved timing tool."),
         ("One proof covers every program that follows the taint rule: data cannot move its pin changes.",
-         "Pins that read back the chip’s own outputs, the line decoders, the SPI serial path, and programs outside the rule."),
+         "Multiply-unit instructions, outside circuits that echo an output, the SPI serial path, the memories, and anything below the RTL."),
         ("Programs the timing tool accepts, proved with no hand-written setup.",
          f"The {t('certify-unresolved')} unresolved programs, and other pin maps, clock dividers and engines."),
         ("These shipped programs send exactly the signal their protocol requires, for any data.",
@@ -330,7 +330,7 @@ def evidence_plain():
         ("On the board, the design’s reaction time varied by one clock.",
          "Data independence, which the proof covers, and program writes, when 8 of 20,000 edges came one clock later."),
         ("The guaranteed clock, where every setup check passes under our own constraints.",
-         "Faster clocks, where our own constraints can miss, and real pad loads."),
+         "Faster clocks, real pad loads, and input hold, which is negative if an input changes at the clock edge."),
     ]
 
 
@@ -353,7 +353,7 @@ LINE = [("Model and RTL", "Lockstep against the model", lambda: t("long-clocks")
         ("Model and RTL", "Mutation testing", lambda: t("mutate-blind"), ""),
         ("Proofs", "Firmware proofs (bounded)", lambda: t("firmware-proofs") + " programs", ""),
         ("Proofs", "Timing tool (exhaustive check)", lambda: t("enum-variants") + " variants", "tool-tests"),
-        ("Proofs", "Pad-timing proof (induction)", lambda: t("pad-outputs") + " outputs", ""),
+        ("Proofs", "Pad-timing proof (induction)", lambda: t("pad-outputs") + " outputs", "timing-proof"),
         ("Proofs", "Accepted programs, each proved", lambda: t("certify-proved"), ""),
         ("Proofs", "Taint rule, every program", lambda: "Whole chip", ""),
         ("Proofs", "Per-program proofs", lambda: t("ni-proved-total"), ""),
@@ -518,12 +518,12 @@ def on_the_board():
     fix = f'<a href="{REPO}/commit/{N["vga-fix-rev"]}">fix</a>'
     return f'''<p>The same chip RTL as the layout runs on a Basys 3 FPGA board at 50 MHz. {t("board-bringup", "The host reads the chip ID (0x5045) and the clock (50.000 MHz), and every on-chip self-test passes: UART loopback, record and replay (24 edges, every interval exact), USB loopback and Ethernet loopback.")} {run("fpga-run", "Bitstream build")}</p>
 <p>Timing was measured with a XIAO RP2040 whose PIO samples the pins every 5 ns. It is a sampled edge timer: it reports whole samples of a logic level, not voltages or rise times. {probe}</p>
-<p id="lab-devices"><b>A lab scope, 10 December.</b> We tested the board in a university lab with a Rohde &amp; Schwarz RTB2004 oscilloscope and four real devices. An SGTL5000 audio codec and an RP2040’s I²C block answered over I²C, and an lwIP network stack answered 10 of 10 pings over 10 Mbit/s Ethernet frames. This is an FPGA, not silicon, and the scope numbers come from single captures and screenshots, not statistics. <a href="writeup.html#a-scope-and-real-devices-10-december">The session in the write-up</a> · <a href="{REPO}/blob/main/docs/verification.md#lab-session-10-december-every-result">Every result with its weak point</a> · <a href="{REPO}/tree/main/test/board/2026-12-10-lab">Data and logs</a></p>
+<p id="lab-devices"><b>A lab scope, 10 December.</b> We tested the board in a university lab with a Rohde &amp; Schwarz RTB2004 oscilloscope and four real devices. An SGTL5000 audio codec and an RP2040’s I²C block answered over I²C, and an lwIP network stack answered 10 of 10 pings over 10 Mbit/s Ethernet frames. This is an FPGA, not silicon, and the scope numbers come from single captures and screenshots, not statistics. <a href="writeup.html#a-scope-and-real-devices-10-december">Device tests in the write-up</a> · <a href="{REPO}/blob/main/docs/verification.md#lab-session-10-december-every-result">Every result with its weak point</a> · <a href="{REPO}/tree/main/test/board/2026-12-10-lab">Data and logs</a></p>
 <p id="lab-14-dec"><b>Real devices and blind transmitters, 14 December.</b> A second lab session declared each run before it ran and published every FAIL, harness fault and rerun. The blind transmitters ran on the board again with both judges: {t("round7c")} passed in Round 7c, the result of record, and {t("round7d")} in Round 7d, a partial rerun that ran {t("round7d-ran")}. <a href="bench.html">The test matrix</a> · <a href="{REPO}/blob/{REV}/docs/lab-2026-12-14.md">Lab record</a> · <a href="results.html#round-7">Rounds 7c and 7d</a></p>
 <p><b>A Mac as the USB host, 10 December.</b> That evening the board ran the shipped keyboard program on a Mac’s USB port. The Mac enumerated it at low speed, listed it as a keyboard and took every key report of the 530 characters it typed. One engine did the wire protocol and every timed answer. Python on the same Mac chose the descriptors and the key codes. Two runs, one Mac. <a href="writeup.html#usb-keyboard">Picture and clip</a> · <a href="{REPO}/blob/main/test/board/2026-12-10-usb-keyboard-mac-session/README.md">Records</a></p>
 {scope_figure("grid")}
 {scope_figure("zoom")}
-<p><b>Reflex.</b> Predicted: a band one clock (20 ns) wide whatever the host does. Measured: {t("reflex-none", w(b["none"]))} with no traffic, {t("reflex-hammer", w(b["hammer"]))} under heavy host traffic. Each width is fitted to 5,000 or more edges. While the host rewrote program memory, 8 of 20,000 edges came one clock later, as the proof allows. This test measures the delay from an input to its answer, not whether data moves an edge. On the lab scope the band was 20.8 ns wide in all three traffic cases, read from screenshots (about ±2 ns, no event count). <a href="writeup.html#measured-on-an-fpga-board">Charts and method</a></p>
+<p><b>Reflex.</b> Predicted: a band one clock (20 ns) wide whatever the host does. Measured: {t("reflex-none", w(b["none"]))} with no traffic, {t("reflex-hammer", w(b["hammer"]))} under heavy host traffic. Each width is fitted to 5,000 or more edges. While the host rewrote program memory, 8 of 20,000 edges came one clock later, as the proof allows. This test measures the delay from an input to its answer, not whether data moves an edge. On the lab scope the band was 20.8 ns wide in all three traffic cases, read from screenshots (about ±2 ns, no event count). {source("docs/board-probe.md", "Method and data")}</p>
 {scope_figure("reflex")}
 {bridge_figure(t("bridge-width", w(b["bridge"])))}
 <div class="tw"><table class="stack"><thead><tr><th>Test on the board</th><th>Result</th></tr></thead><tbody>
@@ -582,10 +582,10 @@ def verification_page(render):
     hook = scrolly("ladder", '<figure class="hook"><img src="figures/wu-ladder.svg" width="800" height="200" alt="Five steps left to right: model, RTL, '
                    'gates, layout and board, each checked against the one before">'
                    '</figure>' + phone_flow(LADDER, "ladder"))
-    hook += '<p class="judges-link"><a href="writeup.html#check-it-yourself">Try the five checks</a></p>'
+    hook += '<p class="judges-link"><a href="writeup.html#check-it-yourself">Try the six checks</a></p>'
     return doc("Verification", "How the chip was checked, what each check shows, and what it does not.", hook,
                [("evidence", "What each check shows"), ("guarantee", "Which programs carry the guarantee"), ("on-the-board", "On the FPGA board"), ("the-chip", "The chip"), ("limits", "Limits")],
-            chapter("evidence", "What each check shows", '<span id="timing-proof"></span>' + evidence_table())
+            chapter("evidence", "What each check shows", evidence_table())
             + chapter("guarantee", "Which programs carry the guarantee", guarantee_split())
             + chapter("on-the-board", "On the FPGA board", on_the_board())
             + chapter("the-chip", "The chip", the_chip())
@@ -646,7 +646,7 @@ CHIP3D_PICKS = [
     ("m2", "Metal2", CHIP3D_COLOURS["Metal2"], "Metal2", "The second metal layer, for signal wiring.", "wires"),
     ("m3", "Metal3", CHIP3D_COLOURS["Metal3"], "Metal3", "The third metal layer, for signal wiring.", "wires"),
     ("m4", "Metal4", CHIP3D_COLOURS["Metal4"], "Metal4", "The top layer this design draws. Its straps carry power. The layers above belong to Tiny Tapeout’s shared chip.", "pins"),
-    ("engines", "Engines", None, "Engines", "Three identical engines. Each runs its own program on its own pins. The outlines are approximate: squares where one engine owns 40% of the cell area.", "engines"),
+    ("engines", "Engines", None, "Engines", "Three identical engines. Each runs its own program, and all three share the pins. The outlines are approximate: squares where one engine owns 40% of the cell area.", "engines"),
     ("memories", "Memories", None, "Memories", "Four SRAM blocks along the front edge.", "memories"),
     ("pins", "Pins", None, "Pins", "All 43 signal pins enter along the back edge.", "pins"),
 ]

@@ -463,7 +463,7 @@ def copy(d):
                  f"{source}: the grid line at 86.4 µs, ten bit times after the trigger, at 5 ns per division. Traced from the "
                  "scope's screenshot (the saved data file holds a sweep with no edge). Probe: 1:1 wire leads.",
                  "Verification → On the FPGA board, directly after the grid figure (or as its second panel in the write-up, “Measured on a real board”)."),
-        "reflex": ("One clock wide, whatever the host does",
+        "reflex": ("One clock wide in all three traffic cases",
                    "Why it matters: in these captures, host traffic did not move or widen the response band; the response time belonged to the program.",
                    f"{source}, infinite persistence. The answer crosses 1 V between {lo:.1f} and {hi:.1f} ns in all three cases. "
                    "Grey line: the generator edge, from the scope's data. Bands: Chronium's answer, traced from the scope's "
