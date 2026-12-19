@@ -1,21 +1,48 @@
 # Submission summary
 
-Chronium is a programmable protocol chip, designed for fabrication on Tiny Tapeout. A protocol sets the rules for how devices exchange signals. A fixed circuit cannot learn a new protocol, but Chronium learns one when you load a short program. A late signal can make a device read the wrong bit. In Chronium, a program can be written so that its instructions set the moments when a pin can change. The data then only decides whether it does. Three small processors called engines each run their own program.
+Chronium is a programmable protocol chip, designed for fabrication on Tiny Tapeout. It learns a new protocol when you load a short program. First, here’s the problem it was built for.
+
+<!-- play -->
+
+A short program sends one byte down a wire. It takes one path for a 1 and another for a 0, and the path for a 1 has one extra step. Send an `A` and an `A` arrives. Send a `7` and you get a `w`, with no error. In simulation, 37 of the 256 possible bytes arrive wrong.
+
+**If the data picks the path, the data picks the time.** [Try it on the site](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html).
+
+<!-- /play -->
+
+<a id="3-what-the-architecture-makes-possible"></a>
+
+## A program with only one path
+
+Chronium’s UART program never asks whether a bit is a 1 or a 0. One instruction puts the next bit on the pin, and the same steps run for every byte. The data decides whether the pin changes. The program decides when it can.
+
+A Raspberry Pi Pico can do this too. It also has small programs that drive the pins, and Chronium’s engine [grew out of that design](programming.md#appendix-chronium-compared-with-rp2040-pio-and-ti-pru). But when a message needs a checksum, or the other device goes quiet, the Pico’s processor often has to step in. I wanted the pin program to handle that itself. And I wanted to prove the timing.
+
+![Two cards. On a Raspberry Pi Pico the pin program sends the bits, and the processor often handles a checksum or a device that does not reply. On Chronium the pin program can handle all three, and its timing can be proved](figures/wu-pico.svg)
+*The same message on both. Each Chronium engine has a checksum unit and waits that can time out, so more of the protocol stays in one place.*
 
 ![Block diagram: a host talks SPI to the chip; three engine slices, each with a program SRAM, an engine, a CRC unit and a line decoder, share the pins, a packet RAM with DMA and a multiply-accumulate unit](figures/v5-block-diagram.svg)
 *Three engines share the pins, a packet memory and a multiply unit. A host loads programs over SPI.*
 
-Sections 1 to 4 follow the judging criteria in order.
+## Can the data ever move an edge?
 
-**What is new here.** In a blind test, AI agents new to the project wrote transmitters, programs that send signals, for 68 decoders nobody here chose. The agents could test on the Python simulation before submitting. Of the first submissions, **65 of 68** passed every check in simulation. In those programs, the host computer did none of the protocol work.
+You could try every byte, but not every program. So a solver, a tool that checks every possible case, compared two runs of the whole chip. Both had the same program, host commands and outside signals. Only the data differed.
 
-Proofs show that data cannot shift the timing in 17 of the 48 programs that drive pins. On an FPGA, a chip you can reconfigure, Chronium exchanged signals with real devices over all nine competition protocols. Three protocols also ran at once, and swapping one left the others on schedule. No chip has been made, and the [limits](#what-is-weak) are below.
+[One proof](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md) covers every program whose branches and waits ignore the data. In those programs, data cannot move a pin write to another clock tick. Was the proof fooling itself? The agents broke it on purpose, and 53 of 53 broken versions failed.
 
-## 1. Flexibility: protocols nobody here chose
+A timing tool tells you whether your program follows the rule. Of the 48 shipped programs that drive pins, 17 do, and separate proofs cover **all 17**. The others can still work. The [timing table](timing-table.md) shows what can move each one, such as a wait for another device.
 
-To avoid picking easy protocols, the test covered every decoder for raw signals in sigrok, an open-source toolkit. Each decoder reads signals and reports the message it sees.
+[The proof, step by step](verification.md#2-the-timing-guarantee-step-by-step) · [67 of 77 programs proved one by one](certify-results.md)
 
-In the main blind test, called [Round 5](../stranger/ROUND5-RESULTS.md), each agent received a protocol, the manual and programming tools, with no example programs or decoder code. A [public random draw](../stranger/ROUND5-PREREG.md#seed) set the test messages after the agents submitted their programs. Each program had to run unchanged on the simulated chip design, meet the timing limits and send a message the decoder could read.
+<a id="1-flexibility-protocols-nobody-here-chose"></a>
+
+## Can it learn a protocol nobody here chose?
+
+Maple Bus links a Sega Dreamcast to its controllers. Each message ends with a checksum made by an operation called XOR, and Chronium has no XOR instruction. What would you do, with only the manual?
+
+An AI agent new to the project [programmed the checksum unit](../stranger/maple_bus-r5/handin.py) to do it instead. An outside decoder accepted the message.
+
+That agent was one of 68, one for each raw-signal decoder in sigrok, an open-source toolkit. Each got a protocol, the manual and programming tools, with no example programs or decoder code. They could test on the Python simulation before handing in. A [public random draw](../stranger/ROUND5-PREREG.md#seed) set the test messages after the programs were handed in.
 
 ![One blind test, left to right: a fresh AI agent with the manual and programming tools writes a transmitter program. The program runs on the Python model, 68 of 68 decoded in Round 5, on the RTL, 66 of 68 in Round 5, and on an FPGA board, 36 of 37 in Round 8. sigrok's decoder must recover the message. Notes below: 65 of 68 pass every judge in Round 5. In Round 8 packet RAM and DMA carried send(); over USB the same 37 gave 19 in Round 6, 21 in Round 7c and 27 in Round 7d](figures/wu-blind-flow-r5.svg)
 *All 68 programs decoded on the Python simulation and 66 on the chip design. One of those needed the host’s help, so 65 count, and the board’s 36 of 37 replays earlier tests’ transmitters from on-chip memory.*
@@ -33,11 +60,11 @@ Each result below sits beside the prediction I published before the test.
 
 *The transmitter test, one tile per decoder. Green tiles passed, pink tiles with a cross failed on the chip design, and the orange tile with a plus needed the host's help. The failing spi is a blind agent's program, not the shipped SPI program.*
 
-The [transmitter](../stranger/maple_bus-r5/handin.py) for Maple Bus, the Sega Dreamcast’s controller link, needed a checksum built with an operation called XOR. Chronium lacks that instruction, so the agent programmed the engine’s checksum unit to perform it. The decoder accepted the result.
+<a id="2-which-protocols-are-demonstrated"></a>
 
-## 2. Which protocols are demonstrated
+## Does it work with real devices?
 
-In simulation, programs for [64 real-world protocols](protocol-coverage.md) passed their tests on the chip design, some with help from the host. The project’s own programs cover 27 of them, and blind agents’ programs added the rest. A Basys 3 FPGA board ran all nine competition protocols against real devices, and the [lab log](lab-2026-12-14.md) records failures alongside reruns.
+A Basys 3 FPGA board, a chip you can reconfigure, ran all nine competition protocols against real devices. The [lab log](lab-2026-12-14.md) records the failures alongside the reruns.
 
 ![Nine tiles, one per competition protocol, each with its peer device, a one-line result and one square per start in the 14 December test matrix. UART: transmit passed at all 3 rates; receive passed at the 2 lower rates and FAILed at 1.56 MBd. SPI: controller FAIL, then passed on rerun 2. I²C, USB and Ethernet: the devices answered on 10 Dec. JTAG: passed once scans were split. SWD: passed on the first run. PS/2: FAIL, then passed on rerun 2. CAN: transmit FAIL, then passed; receive passed.](figures/wu-nine-real.svg)
 *Each square is one start in the 14 December test matrix. The I²C audio chip returned its ID and the values written to it.*
@@ -45,28 +72,25 @@ In simulation, programs for [64 real-world protocols](protocol-coverage.md) pass
 ![A dark text-editor window holding the word Chronium in ASCII art, a drawing of a chip labelled CHRONIUM v5, IHP 130 nm, 0x5045, and two lines: Typed by Chronium, acting as a USB keyboard. Low speed USB, bit by bit, at 50 MHz. Hello, Mac!](media/board/usb-keyboard-mac-textedit.png) ![The bench: the Basys 3 FPGA board on a desk, wired through a breadboard to a USB-C plug with bare wires that goes into the Mac behind it](media/board/usb-keyboard-mac-poster.jpg)
 *Chronium [typed this into a Mac](media/board/usb-keyboard-mac.mp4) as a USB keyboard.*
 
-The board also replayed transmitters from earlier blind tests. When the host fed them one word at a time, some ran out of data mid-message, and [21 of 37 decoded](lab-2026-12-14.md#round-7c). In [the board run fed from on-chip memory](../stranger/ROUND6B-RESULTS.md), 36 of 37 decoded.
+In simulation, programs for [64 real-world protocols](protocol-coverage.md) passed their tests on the chip design, some with help from the host. The project’s own programs cover 27 of them, and blind agents’ programs added the rest.
 
-## 3. What the architecture makes possible
+The board also replayed 37 transmitters from earlier blind tests. When the host fed them one word at a time, some ran out of data mid-message, and [21 of 37 decoded](lab-2026-12-14.md#round-7c). In [the run fed from on-chip memory](../stranger/ROUND6B-RESULTS.md), 36 of 37 decoded.
 
-**It keeps time.** If a program takes a different path for each bit value, one path may take longer. A timing tool looks for programs where data cannot change which instructions run or how long they wait. Of the 48 programs that drive the chip’s pins, the tool found 17 with fixed timing.
+## If you change one program, do the others notice?
 
-A mathematical proof [shows for the chip design](verification.md#2-the-timing-guarantee-step-by-step) that data cannot move a pin change in such programs. It compares two runs with the same host commands and outside signals. Separate proofs cover **all 17** programs, including the UART transmitter and SPI controller. The [timing table](timing-table.md) shows why the tool flags each of the others.
+On the board, one engine sent UART while another sent SPI. The third switched 20 times between I²C and WS2812, a protocol for LEDs. A separate board timed every UART byte and SPI clock period.
 
-[One more proof](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md) covers every program at once, on the whole chip. If a program follows the rule behind the toolchain’s check, data cannot move its pin writes, even when the chip reads back its own outputs. To test that proof, the agents broke it on purpose, and 53 of 53 broken versions failed.
-
-The tools also build a proof for each program the timing tool accepts, anywhere in the repository. Of those, [67 of 77](certify-results.md) are proved, each on one engine. The rest are unresolved, and none is refuted. The proved ones include all 23 in the project’s own software folder. Those are the 17 above and six test or proposed programs.
-
-**Three protocols at once.** On the board, one engine sent UART while another sent SPI. The third switched 20 times between I²C and WS2812, a protocol for LEDs. A separate board measured every UART byte and SPI clock period. Every interval [stayed within 10 ns of its mean](../test/board/2026-12-14-lab/swap3/verdict.json), one sample of the checker.
+Every interval [stayed within 10 ns of its mean](../test/board/2026-12-14-lab/swap3/verdict.json), one sample of the checker.
 
 <a id="4-how-it-was-built-and-verified"></a>
+<a id="4-how-it-was-built-and-checked"></a>
 
-## 4. How it was built and checked
+## Will the finished layout do the same?
 
 ![Exploded view of the signed-off layout, drawn from the GDS: metal layers lifted apart above the cells and the four SRAM blocks](media/render/pemu-v5-pixel-exploded-hero-1280.png)
 *The signed-off layout, drawn from the final file: three engines and four memory blocks.*
 
-The AI agents that built Chronium wrote a Python simulation of the chip and compared it with the chip design on every clock cycle. They simulated signal delays in the [layout](v5-layout-notes.md#lock-layout-sign-off), which passed the Tiny Tapeout precheck. Every setup check passes at [50 MHz](signoff-extra.md) under the project’s own timing constraints.
+The proof covers the chip design, but a factory builds from the layout. So the agents simulated signal delays in the [layout](v5-layout-notes.md#lock-layout-sign-off), which passed the Tiny Tapeout precheck. Every setup check passes at [50 MHz](signoff-extra.md) under the project’s own timing constraints. Before that, they compared the chip design with a Python simulation on every clock cycle.
 
 | Claim | Record |
 |---|---|

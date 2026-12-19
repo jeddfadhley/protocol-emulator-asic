@@ -65,7 +65,7 @@ VT_JS = '<script>addEventListener("pagereveal",e=>{if(!e.viewTransition||matchMe
 def nav(up="", current=""):
     section = SECTION_OF.get(current, current)
     # Pages outside the top bar name themselves.
-    here = {"power.html": "Reference / Power", "art.html": "Reference / Art"}.get(current, dict(SECTIONS).get(section, ""))
+    here = {"power.html": "Reference / Power", "art.html": "Reference / Renders"}.get(current, dict(SECTIONS).get(section, ""))
     links = "".join(f'<a href="{up}{url}"' + (' aria-current="page"' if url == current else
                                              ' aria-current="true"' if url == section else '') + f'>{label}</a>'
                     for url, label in SECTIONS) + f'<a href="{REPO}">GitHub</a>'
@@ -80,7 +80,7 @@ def footer(up=""):
     links = "".join(f'<a href="{up}{url}">{label}</a>' for url, label in SECTIONS)
     return (f'<footer class="foot"><div class="inner"><a class="brandmark" href="{up}index.html">'
             f'<img src="{up}brand/mark.svg" width="40" height="40" alt=""><b>Chronium</b></a>{links}'
-            f'<a href="{REPO}">GitHub</a><a href="{up}art.html">Art</a></div></footer>')
+            f'<a href="{REPO}">GitHub</a><a href="{up}art.html">Renders</a></div></footer>')
 
 
 def page(title, body, path, scripts=(), description=DESC, styles=(), base=""):
@@ -271,7 +271,7 @@ def reference(viewer):
     cards.append(("power.html", "Power estimate", "About 13 mW at 50 MHz from gate-level simulation; an estimate, not a measurement."))
     if viewer:
         cards.append(("viewer.html", "Routed layout in 3D", "The routed tile in Tiny Tapeout’s 3D viewer, with GDS and OASIS."))
-    cards.append(("art.html", "Chip art", "Vaporwave and CRT scenes rendered in Blender from the real die layout. Just for fun."))
+    cards.append(("art.html", "Chip renders", "Vaporwave and CRT scenes rendered in Blender from the real die layout. Just for fun."))
     tools = [("playground/index.html", "Assembly playground", "Edit and run engine programs in the browser model."),
              ("listen.html", "Audio", "The three engines play Smooth Grooves, with the piano roll and pin scope.")]
     def grid(items):
@@ -413,11 +413,11 @@ def main(output, viewer_dir=None):
               "media/render/pemu-v5-pixel-spin-960.webm", "media/render/pemu-v5-pixel-spin-960.mp4",
               "media/render/pemu-v5-pixel-spin-960-poster.png"]
     # Every local picture the write-up and the datasheet show (wu-*.svg figures, the VGA frame, the layout render, the pinout).
-    for pic in re.findall(r"!\[[^\]]*\]\(([^)\s:]+)\)", (DOCS / "writeup.md").read_text() + (DOCS / "info.md").read_text()):
+    for pic in re.findall(r"!\[[^\]]*\]\(([^)\s:]+)\)", (DOCS / "writeup.md").read_text() + (DOCS / "info.md").read_text() + (DOCS / "judges.md").read_text()):
         if pic not in assets:
             assets.append(pic)
     # Scope figures of 10 Dec (write-up and Verification), each with its phone drawing, and the reflex chart's phone drawing.
-    for pic in sorted(p.relative_to(DOCS).as_posix() for p in [*(DOCS / "figures").glob("scope-*.svg"), DOCS / "figures/wu-board-reflex-phone.svg", DOCS / "figures/wu-nine-real-phone.svg", DOCS / "figures/wu-round5-68-phone.svg",
+    for pic in sorted(p.relative_to(DOCS).as_posix() for p in [*(DOCS / "figures").glob("scope-*.svg"), DOCS / "figures/wu-board-reflex-phone.svg", DOCS / "figures/wu-nine-real-phone.svg", DOCS / "figures/wu-pico-phone.svg", DOCS / "figures/wu-round5-68-phone.svg",
                                                                  DOCS / "figures/v5-block-diagram-phone.svg"]):
         if pic not in assets:
             assets.append(pic)
@@ -430,7 +430,7 @@ def main(output, viewer_dir=None):
     for f in sorted((DOCS / "media/chip3d").iterdir()):
         (out / "media/chip3d").mkdir(parents=True, exist_ok=True)
         shutil.copyfile(f, out / "media/chip3d" / f.name)
-    for name in ["chip3d.js", "vendor/three-chip.min.js", "vendor/three-LICENSE.txt", "vendor/SHA256SUMS", "report.js", "nav.js", "report.css", "transition.css", "extras.css", "art.css", "art.js", "tour.js", "tour.css", "scrolly.js", "scrolly.css", "results.js", "results.css", "sumfigs.js", "sumfigs.css", "bench.css", "margins.js", "scrolly_branchy.pasm", "maple-frame.json", "og-keepstime.jpg", "favicon.svg",
+    for name in ["chip3d.js", "play.js", "play.css", "vendor/three-chip.min.js", "vendor/three-LICENSE.txt", "vendor/SHA256SUMS", "report.js", "nav.js", "report.css", "transition.css", "extras.css", "art.css", "art.js", "tour.js", "tour.css", "scrolly.js", "scrolly.css", "results.js", "results.css", "sumfigs.js", "sumfigs.css", "bench.css", "margins.js", "scrolly_branchy.pasm", "maple-frame.json", "og-keepstime.jpg", "favicon.svg",
                  "vapor.css", "vapor.js", *vapor.ASSETS,
                  "favicon.ico", "favicon-32.png", "apple-touch-icon.png", "fonts/chronium-pixel.ttf",
                  "brand/mark.svg", "brand/favicon-16.png"]:
@@ -471,7 +471,7 @@ def main(output, viewer_dir=None):
     (out / "tour.html").write_text(page("Layout tour · Chronium", tour_page(viewer), "tour.html", ["report.js", "tour.js"],
         description="Scroll through Chronium’s signed-off layout: pins, engines, memories and helpers.", styles=["tour.css"]))
     # Chip art, for fun: linked from the footer and the end of the Tour, not the top nav (art.py).
-    (out / "art.html").write_text(page("Chip art · Chronium", art_page(), "art.html", ["art.js"], styles=["art.css"],
+    (out / "art.html").write_text(page("Chip renders · Chronium", art_page(), "art.html", ["art.js"], styles=["art.css"],
         description="Chronium on holiday: vaporwave renders of the chip layout, made in Blender."))
     # GitHub Pages serves 404.html at the missing URL, so its relative links resolve from the site root via <base>.
     (out / "404.html").write_text(page("Page not found · Chronium", '<div class="doc"><div class="doc-main"><header class="doc-head">'
@@ -493,7 +493,7 @@ def main(output, viewer_dir=None):
     (out / "reference.html").write_text(page("Reference · Chronium", reference(viewer), "reference.html", ["margins.js"], styles=["extras.css"],
         description="Chronium's manuals: instruction set, assembly guide, protocol catalogue, datasheet, power estimate and the AI disclosure."))
     # Submission summary: docs/judges.md, rendered whole (the URL stays judges.html). Linked from the header, the footer and the landing page.
-    (out / "judges.html").write_text(page("Submission summary · Chronium", judges_page((DOCS / "judges.md").read_text(), judges_render), "judges.html", ["report.js", "margins.js", "sumfigs.js"], styles=["sumfigs.css"],
+    (out / "judges.html").write_text(page("Submission summary · Chronium", judges_page((DOCS / "judges.md").read_text(), judges_render), "judges.html", ["report.js", "margins.js", "sumfigs.js", "play.js"], styles=["sumfigs.css", "play.css"],
         description="Chronium in five minutes: what is new, the flexibility evidence, the protocols shown, how it was verified, the limits and how AI was used."))
     for name, (title, url) in RETIRED.items():
         (out / name).parent.mkdir(parents=True, exist_ok=True)

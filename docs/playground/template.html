@@ -1761,6 +1761,8 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
       out.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
     };
     $("dare-run").onclick = () => {
+      // Hold the box at its height through the run, so the page below does not jump (owner, 19 Dec).
+      if (!svg.hidden) out.style.minHeight = out.offsetHeight + "px";
       out.className = "verdict"; out.textContent = "Running…";
       setTimeout(() => {
         const r = D.dare(code.value, [seed, seed + 1], D.CLOCKS, dareState.opts);

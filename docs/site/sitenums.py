@@ -4,6 +4,7 @@ Each value is shown inside <span class="num" data-num="KEY">. Change a number he
 tools/selfcheck.py checks README.md against these values.
 Sources are the lock-candidate documents (README.md, docs/verification.md) unless noted.
 """
+import json
 import re
 
 from components import REPO
@@ -553,6 +554,10 @@ def _c(n):
 
 # Round 5 (stranger/ROUND5-RESULTS.md): 68 transmitters written blind, judged by the model, sigrok-cli and the RTL.
 _r5 = "stranger/ROUND5-RESULTS.md"
+# The playable opening of the Summary (19 Dec): every byte through a UART sender that branches on each bit (docs/site/all_bytes.py).
+_bytes = json.loads((_ROOT / "docs/site/uart-all-bytes.json").read_text())["programs"]
+assert _bytes["shipped"]["misread"] == _bytes["balanced"]["misread"] == 0
+N["bytes-misread"] = f"{_bytes['branching']['misread']} of 256"
 N["round5"], = _grab(_r5, r"\*\*(\d+ of \d+) pass\*\* every judge")
 N["round5-predicted"], N["round5-range"] = _grab(_r5, r"Prediction \(written before any session\): (\d+) of 68, range (\d+ to \d+)")
 N["round5-fail"], _r5pass, N["round5-hosthelp"] = _grab(_r5, r"Grades: fail (\d+), pass (\d+), pass with host help (\d+)")
@@ -1051,6 +1056,8 @@ assert int(N["timing-classed"]) == int(N["timing-configs"])
 # A source is a repository path (a results file or a witness folder) or "run NNN" (a GitHub Actions run of this
 # repository). The basis says what is counted, over what, and where.
 SOURCES = {
+    "bytes-misread": (["docs/site/all_bytes.py", "docs/site/uart-all-bytes.json"],
+                      "byte values a mid-bit receiver misreads from a UART sender that branches on each bit at 8 ticks per bit; Python model; not a shipped program"),
     # Blind transmitters (stranger/README.md rules; stranger/SWEEP.md fixes the 68 and the 18 already shipped).
     "blind-new-pass": (["stranger/ROUND3-RESULTS.md", "stranger/ROUND4-RESULTS.md", "stranger/SWEEP.md", "run 48389448499"],
                        "sigrok decoders the chip had no program for (50 of the 68 logic-level decoders) that accepted a transmitter "

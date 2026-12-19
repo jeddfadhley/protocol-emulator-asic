@@ -204,7 +204,7 @@ def phone_picture(markup):
             return m[0]
         w, h = svg_size(phone)
         return f'<picture><source media="(max-width:820px)" srcset="figures/{m[1]}-phone.svg" width="{w}" height="{h}">{m[0]}</picture>'
-    return re.sub(r'<img [^>]*?src="figures/(scope-[a-z]+|wu-board-reflex|wu-nine-real|v5-block-diagram)\.svg"[^>]*>', one, markup)
+    return re.sub(r'<img [^>]*?src="figures/(scope-[a-z]+|wu-board-reflex|wu-nine-real|wu-pico|v5-block-diagram)\.svg"[^>]*>', one, markup)
 
 
 def scope_figure(name):
@@ -945,6 +945,9 @@ def judges_page(text=None, render=None):
         text = (DOCS / "judges.md").read_text()
     if render is None:
         from build_site import judges_render as render
+    # The playable opening (owner, 19 Dec): the site puts the figure where the markdown tells the same lesson in words.
+    text, n = re.subn(r"<!-- play -->.*?<!-- /play -->", "PLAYABLE-OPENING", text, count=1, flags=re.S)
+    assert n == 1, "docs/judges.md: one <!-- play --> ... <!-- /play --> passage"
     parts = re.split(r"^## (.+)$", text, flags=re.M)
     assert len(parts) > 1, "docs/judges.md: '## ' sections follow the opening"
     heading, lead, intro = re.fullmatch(r"# (.+?)\n+(.+?)(?:\n\n(.*))?\s*", parts[0], flags=re.S).groups()
@@ -955,6 +958,9 @@ def judges_page(text=None, render=None):
         markup = summary_cards(render(contents))
         markup = re.sub(r"<table>.*?</table>", lambda m: stack_table(m[0]), markup, flags=re.S)
         body += chapter(re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"), escape(name), markup)
+    play = (Path(__file__).parent / "play.html").read_text()
+    body, n = re.subn(r"<p>\s*PLAYABLE-OPENING\s*</p>", lambda m: play, body, count=1)
+    assert n == 1, "docs/judges.md: the playable opening"
     # Site colours: the timing figure in its dark drawing (as on the write-up page). Each picture paragraph becomes a
     # centred figure; an italic line right under the picture is its caption; two pictures side by side are a pair.
     body = body.replace("figures/wu-claim.svg", "figures/wu-claim-dark.svg")
@@ -1149,7 +1155,7 @@ def art_teaser():
     return (f'<figure class="wu-art"><a href="art.html"><img src="{M}{stem}-800.webp" '
             f'srcset="{M}{stem}-800.webp 800w, {M}{stem}-1600.webp 1600w" sizes="(max-width: 899px) 100vw, 320px" '
             f'width="{w}" height="{h}" alt="{escape(alt, quote=True)}" decoding="async"></a>'
-            '<figcaption>Chip art. More on the <a href="art.html">art page</a>.</figcaption></figure>')
+            '<figcaption>A render of the chip. More on the <a href="art.html">renders page</a>.</figcaption></figure>')
 
 
 def terminal_listings(markup):

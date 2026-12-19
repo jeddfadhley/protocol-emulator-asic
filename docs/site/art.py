@@ -95,8 +95,8 @@ def art_page():
     board = (tile(*HERO, "3 / 2 / 7 / 6", "(max-width: 899px) 100vw, 780px", cls="art-hero", lazy=False)
              + "".join(tile(*t, "(max-width: 899px) 100vw, 400px" if is_wide(t[5]) else small) for t in TILES))
     return ('<div class="art">'
-            '<header class="art-head"><h1 class="pix">Chip art</h1>'
-            '<p class="lead">This page serves no other purpose than to show off some cool art.</p></header>'
+            '<header class="art-head"><h1 class="pix">Chip renders</h1>'
+            '<p class="lead">This page serves no other purpose than to show off some cool renders.</p></header>'
             f'<div class="board-wrap"><div class="board">{board}</div></div>'
             '<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Picture viewer" hidden>'
             '<figure><img alt=""><figcaption class="pix"></figcaption></figure>'
