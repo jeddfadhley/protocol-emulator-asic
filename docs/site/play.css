@@ -207,3 +207,12 @@
   .play#play .play-ctl.play-first > label {flex:1 0 100%}
   .play#play button.play-opt {min-width:0;flex:1 1 0}
 }
+.play#play #play-0 {padding-top:0}
+.play#play .play-see-g {display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 16px}
+.play#play .play-see-g button {display:grid;gap:6px;justify-items:start;padding:10px 12px;border:0;color:#1C1920;min-height:84px;text-align:left}
+.play#play .play-see-g b {font:700 26px/1 var(--p-mono)}
+.play#play .play-see-g span {font:400 13px/1 var(--p-pix);text-transform:uppercase;letter-spacing:1px}
+.play#play .play-see-g i {display:block;height:8px;background:#1C1920}
+.play#play .play-step#play-1 {padding-top:56px}
+@media (max-width:640px) {.play#play .play-see-g {gap:6px}.play#play .play-see-g button {padding:8px}}
+.play#play input.play-see-b {width:52px;height:44px;background:var(--p-bg);border:2px solid var(--p-stat);color:var(--p-text);font:700 24px/1 var(--p-mono);text-align:center;border-radius:0;padding:0}

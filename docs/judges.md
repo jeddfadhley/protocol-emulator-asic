@@ -2,11 +2,15 @@
 
 Chronium is my chip for the Jane Street × Tiny Tapeout competition. A protocol is the set of rules two devices use to talk. Load a short program, and Chronium speaks a new one.
 
-I gave 68 AI agents its manual and a one-page description of a signal, a different one each. None had seen Chronium before. I predicted 50 would manage it. **65 did.** No chip has been made yet, so that was in simulation.
-
-So what’s hard about sending a signal? Start with a single character.
+So could it learn a protocol that didn’t exist when I designed it? Here’s one. No chip has been made yet, so this ran in simulation.
 
 <!-- play -->
+
+Seesaw has two wires that take turns to pulse. The gap between pulses comes in one of four sizes, and each size stands for two bits. A check number follows the message.
+
+A Claude agent invented it after I froze the chip’s design. Two more agents, one Claude and one GPT, got its rules and Chronium’s manual. Both wrote a program that passed. Claude’s [took 53 instructions](../stranger/f14b-inv-claude/seesaw_tx.pasm). It was one of 30 invented protocols. I ran the same kind of test with 68 real signals. I predicted 50 would work, and **65 did**.
+
+Stretch the first gap and a `7` turns into a `w`. Seesaw’s check number catches that. Ordinary firmware can stretch a signal by accident, and the link below has no check number.
 
 I’ll start with ordinary firmware, the code a device runs. Chronium’s program comes later.
 
@@ -22,7 +26,7 @@ Couldn’t you fix the first sender by hand? Yes. Shorten that path and every by
 
 Would you always spot it? In simulation I set both ends to 14 steps per bit. A 1 still takes 15, yet all 256 bytes arrive right. A reader whose clock runs 2% fast looks a little earlier and misreads 36 of them. Your `7` turns into a `w` again, with no warning. With one path it misreads none. In a line of video, with one start signal for 128 pixels, the delays bend the picture.
 
-You could use a Raspberry Pi Pico for this sender. It can send each bit with the same kind of single-path loop. So what does Chronium add? Room for bigger jobs: each engine holds 512 instructions, and a Pico’s pin programs [share 32](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf). A Chronium pin program can also calculate checksums and stop waiting for a missing reply.
+You could use a Raspberry Pi Pico for this sender. It can send each bit with the same kind of single-path loop. So what does Chronium add? Room for bigger jobs: each engine holds 512 instructions, and every four of a Pico’s pin programs [share 32](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf). A Chronium pin program can also calculate checksums and stop waiting for a missing reply.
 
 And a check on its timing. Chronium’s tool shows where changing the data could move a pin write. Here it points to the line at fault. The tool is tested, not proved. Beneath it is a proof on the chip’s own design, for programs where **no branch or wait depends on the data**. 17 of the 48 shipped programs that drive pins follow that rule. Nearly all the others can’t, because their job needs the data to set the timing.
 

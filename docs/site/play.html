@@ -1,4 +1,24 @@
 <section class="play" id="play" aria-label="Playable walkthrough: a serial line that misreads some bytes">
+<div class="play-step" id="play-0">
+<h3 class="play-h">Meet Seesaw</h3>
+<p>Seesaw has two wires that take turns to pulse. Every pulse is the same length, because the message is in the <b>gaps</b>. Each gap comes in one of four sizes, and the size stands for two bits.</p>
+<div class="play-fig play-live">
+  <div class="play-ctl">
+    <label for="play-see-in">Send a character</label>
+    <input class="play-see-b" id="play-see-in" type="text" maxlength="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="7">
+    <button type="button" class="play-chip" data-see="55">7</button><button type="button" class="play-chip" data-see="67">C</button>
+  </div>
+  <div id="play-see-w"></div>
+  <p class="play-q" style="margin-top:16px">Tap a gap to stretch it.</p>
+  <div class="play-see-g" id="play-see-g"></div>
+  <div class="play-res" aria-live="polite"><span class="play-big" id="play-see-big"></span><p class="play-say" id="play-see-say"></p></div>
+  <p class="play-cap">Four more gaps follow, not drawn here. They carry a check number worked out from the message. The timing matches the agent’s program, recorded in simulation for all 256 bytes.</p>
+</div>
+<p>You won’t have used Seesaw. A Claude agent invented it after I froze the chip’s design. Two more agents, one Claude and one GPT, got its rules and Chronium’s manual. Both wrote a program that passed. Claude’s <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/f14b-inv-claude/seesaw_tx.pasm">took 53 instructions</a>, and it works out the check number on the chip.</p>
+<p>It was one of 30 invented protocols. Claude agents <a href="writeup.html#protocols-nobody-had-published">passed 27</a> and GPT agents passed 23. I ran the same kind of test with 68 real signals. I predicted 50 would work, and <b>65 did</b>.</p>
+<p>You stretched that gap by hand. Ordinary firmware can stretch one by accident, and the link in step 1 has no check number to catch it.</p>
+</div>
+
 <div class="play-step" id="play-1">
 <h3 class="play-h"><span class="play-no">1</span>Send a character</h3>
 <p>A short program sends your character down one wire as a byte, a group of bits. <b>I’ll start with ordinary firmware, the code a device runs, and try Chronium later.</b></p>
@@ -180,7 +200,7 @@ bitloop:
 </div>
 <p>Across all bytes, the branching sender’s edges fall on <span data-n="ticksBr">43</span> different ticks. Chronium’s fall on <span data-n="ticksSh">10</span>.</p>
 <p>Your hand fix gets down to 10 too, as long as its two lists stay in step. Chronium’s program has only one list. The bit decides whether the pin changes and the program decides when it can.</p>
-<p><b>So what does Chronium add?</b> You could use a Raspberry Pi Pico for this sender, with the same kind of one-list loop. But its pin programs <a href="https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf">share 32 instructions</a>. Each of Chronium’s three engines holds 512. That leaves room for bigger jobs, like working out a checksum or giving up on a missing reply.</p>
+<p><b>So what does Chronium add?</b> You could use a Raspberry Pi Pico for this sender, with the same kind of one-list loop. But every four of its pin programs <a href="https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf">share 32 instructions</a>. Each of Chronium’s three engines holds 512. That leaves room for bigger jobs, like working out a checksum or giving up on a missing reply.</p>
 <p><b>And you can check the timing before you send anything.</b> A tool reads your new program and points to any line where the data could move a pin write. It flags both faulty senders in step 5 and passes Chronium’s own <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/sw/programs/vga_pixels.pasm">video program</a>. The tool is tested, not proved.</p>
 <p><b>Underneath is a proof about the chip itself.</b> If no branch or wait depends on the data, the data can’t move a pin write. 17 of the 48 shipped programs that drive pins follow that rule. Nearly all the others can’t, because their job needs the data to set the timing. The <a href="writeup.html#how-the-proof-works">write-up</a> shows how the proof works.</p>
 </div>
