@@ -1030,6 +1030,9 @@ def writeup_page(text, render, extra=None):
     Component markers (<!-- playground --> and so on) are filled in when present and ignored otherwise."""
     # The write-up's own draw summary is kept as written. Internal comments (LOCK notes) never reach the page;
     # only the component markers survive until they are replaced below.
+    # The dial figure runs the five lines, so the site drops the plain listing that the markdown keeps under its marker.
+    text, n = re.subn(r"(<!-- dial -->)\s*```.*?```", r"\1", text, flags=re.S)
+    assert n <= 1, "docs/writeup.md: one dial"
     text = re.sub(r"<!--(?!\s*(?:playground|maple|draws|area|engine-model|tick-stepper|two-copies|proof-break|tool-hunt|pin-dip|maple-sum|dial|round5-grid)\s*-->).*?-->", "", text, flags=re.S)
     inline = lambda md: re.sub(r"^<p>|</p>$", "", render(md.strip()))
     m = re.match(r"\s*# (.+)\n", text)

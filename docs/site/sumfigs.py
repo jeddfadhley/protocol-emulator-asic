@@ -163,7 +163,7 @@ def tests_bars(rows):
     return (f'<figure class="fx fx-tests" data-fx><ol class="fx-list">{"".join(items)}</ol>{legend}'
             '<p class="fx-hint" hidden>Point to, tap or tab to a test for its numbers and record.</p><div class="fx-out" aria-live="polite" hidden></div>'
             '<p class="fx-why"><b>Why it matters:</b> each prediction was published before its test, so the bar could not move. These four beat theirs. '
-            f'The <a href="results.html#round-6">first board replay</a> missed its own: I predicted {N["round6-predicted-pass"]} passes and {N["round6"].split()[0]} decoded.</p>'
+            f'The <a href="results.html#round-6">first board replay</a> missed its own: I predicted {N["round6-predicted-pass"]} passes and {N["round6"].split()[0]} decoded. A faster link gave 21, as the board section explains.</p>'
             '<figcaption>Four blind tests. Each bar is the share that passed. The dashed mark is my prediction.</figcaption></figure>')
 
 
