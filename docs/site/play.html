@@ -60,14 +60,14 @@
       <div class="play-job play-i-out" style="--n:1"><span>Get the next bit</span><b>1</b></div>
       <div class="play-job play-i-tst" style="--n:1"><span>Is it a 0? No</span><b>1</b></div>
       <div class="play-job play-i-set" style="--n:5"><span>Set the wire high and hold it</span><b>5</b></div>
-      <div class="play-job play-i-xtr" style="--n:1"><span>Step over the 0&rsquo;s part</span><b>+1</b></div>
+      <div class="play-job play-i-xtr" style="--n:1"><span>Skip the 0&rsquo;s part</span><b>+1</b></div>
       <div class="play-job play-i-cnt" style="--n:1"><span>Go round again</span><b>1</b></div>
       <div class="play-sum"><span class="play-big play-bad"><span data-n="t1">9</span> ticks</span></div>
     </div>
   </div>
   <p class="play-cap">The numbers are ticks. The dashed line is where the reader expects the next bit.</p>
 </div>
-<p>The two lists sit one after the other in the program. So after sending a 1, it has to step over the part for a 0. That costs one extra tick.</p>
+<p>The two lists sit one after the other in the program. So after sending a 1, it has to skip past the part for a 0. That costs one extra tick.</p>
 <p>One tick sounds harmless, but it adds up. Send a <span class="play-k">7</span>, one bit at a time.</p>
 <div class="play-fig play-live">
   <div class="play-ctl">
