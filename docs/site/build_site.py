@@ -246,6 +246,25 @@ REFERENCE_NOTES = {
 }
 
 
+# The Shuttle story that will open the video, with its sources. Facts: Garman 1981 (read from the scan), NASA for the name and date.
+SHUTTLE_NOTE = (
+    '<section id="sts-1" style="margin-top:56px"><h2 style="margin-bottom:16px">A timing bug on the Space Shuttle</h2>'
+    '<p>On 10 April 1981, the first Space Shuttle launch was called off because of a timing bug. John Garman, who worked on '
+    'the Shuttle’s software at NASA, <a href="https://doi.org/10.1145/1005928.1005929">explained what went wrong</a>. It shows how timing can hide in code that nobody connects with it.</p>'
+    '<p>The Shuttle had four main computers and a backup. About a year earlier, a delay in the code that set up the data '
+    'buses had been made slightly longer. That left a 1-in-67 chance of trouble when the first computer was switched on. '
+    'It could think its start time had already passed, and wait one extra cycle.</p>'
+    '<p>That’s what happened, so nearly every job ran one cycle late. A few stayed on time, including a check for commands '
+    'from Mission Control. Twenty minutes before launch, astronauts and technicians started the backup. Those on-time '
+    'messages looked early to it, so it stopped listening to the buses that carried them.</p>'
+    '<p>Switching the computers off and on cleared the fault. Two days later, '
+    '<a href="https://www.nasa.gov/mission/sts-1/"><em>Columbia</em> flew</a>.</p>'
+    '<p>Garman asked: “what does a constant in a bus initialization routine have to do with the calculation of start time in '
+    'the first GPC?” A GPC is one of the Shuttle’s computers. The link to Chronium is mine, not his: I wanted timing you can read in the program.</p>'
+    '<p>Source: J. R. Garman, “The ‘Bug’ Heard ’Round the World”, <em>ACM SIGSOFT Software Engineering Notes</em>, '
+    'vol. 6, no. 5, October 1981, pages 3 to 10.</p></section>')
+
+
 def reference(viewer):
     # Verification is in the header nav, so it gets no card.
     cards = [(f"{name}.html", title, REFERENCE_NOTES[name]) for name, title in REFERENCE.items() if name != "verification"]
@@ -263,6 +282,7 @@ def reference(viewer):
     return ('<div class="doc wide"><div class="doc-main"><header class="doc-head"><h1>Reference</h1>'
             '<p class="lead">Manuals, records and tools.</p></header>'
             + grid(cards)  # playground and audio are in the header nav and on Demos
+            + SHUTTLE_NOTE
             + '<span id="layout-renders"></span><span id="design-documents"></span><span id="browser-tools"></span></div></div>')
 
 
