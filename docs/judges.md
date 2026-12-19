@@ -1,14 +1,10 @@
 # Why Chronium?
 
-Chronium is a programmable chip designed for fabrication on Tiny Tapeout. It’s my entry in the Jane Street × Tiny Tapeout competition.
+Chronium is my chip for the Jane Street × Tiny Tapeout competition. A protocol is the set of rules two devices use to talk. Load a short program, and Chronium speaks a new one.
 
-A protocol tells devices how to talk to each other. Load a short program and Chronium can speak a new one.
+I gave its manual to 68 AI agents who’d never seen it, and asked each to send a different kind of signal. I predicted 50 would manage it. **65 did.** No chip has been made yet, so that was in simulation.
 
-Could it handle protocols I hadn’t chosen? I gave the manual to 68 AI agents who’d never seen Chronium. Each wrote a transmitter, a program that sends messages. I predicted 50 would pass. In simulation, **65 of 68** did. Then I tried 30 protocols that were only invented after the design was frozen. Claude agents passed 27 and GPT agents passed 23.
-
-No chip has been made yet. On an FPGA, a reprogrammable chip, Chronium exchanged data with real devices over all nine competition protocols. Two faults are still unexplained: a PS/2 keyboard’s LED commands, and stray bytes when receiving UART at the highest speed I tested.
-
-What could go wrong with a single character?
+So what’s hard about sending a signal? Start with a single character.
 
 <!-- play -->
 
@@ -62,7 +58,7 @@ Send [a CAN frame](https://jeddfadhley.github.io/protocol-emulator-asic/playgrou
 
 Could the agents have remembered the protocols? After I froze the design, Claude sessions unfamiliar with Chronium [invented new ones](writeup.md#protocols-nobody-had-published). A public draw picked 30. Claude agents passed 27 and GPT agents passed 23. The other ten attempts needed lookup tables built by the host.
 
-On the FPGA, all nine competition protocols reached real devices. [I still count PS/2 as a FAIL](writeup.md#measured-on-an-fpga-board): a rerun passed, but I never found the cause of one fault.
+On an FPGA, a reprogrammable chip, Chronium exchanged data with real devices over all nine competition protocols. Receiving UART failed at the highest speed I tested, with stray bytes I can’t explain. [I still count PS/2 as a FAIL](writeup.md#measured-on-an-fpga-board): a rerun passed, but I never found the cause of one fault.
 
 ## Where next?
 
