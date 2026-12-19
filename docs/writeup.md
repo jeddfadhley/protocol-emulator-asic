@@ -20,9 +20,9 @@ Will the bits arrive on time? If a sender on a UART serial link branches on each
 
 **A solver proved that changing the data cannot move a pin write to another clock tick.** This holds with the same host commands and outside signals when the program’s branches and waits ignore the data.
 
-[One proof](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md) covers all such programs, and the assembler’s timing tool checks yours. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, docs/timing-soundness.md -->
-In the shipped set, [17 of the 48 programs that drive pins](ni-all2-results.md) qualify. <!-- src: docs/timing-table.md, docs/ni-all2-results.md, docs/site/sitenums.py -->
-The tool [flags the rest](timing-table.md) because data or the bus can shift their timing. A flagged program can still work. <!-- src: docs/timing-table.md -->
+[One proof](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md) covers all such programs, and the assembler’s timing tool checks whether yours is one. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, docs/timing-soundness.md -->
+Of the shipped programs that drive pins, [17 of 48](ni-all2-results.md) qualify. <!-- src: docs/timing-table.md, docs/ni-all2-results.md, docs/site/sitenums.py -->
+The tool [flags the rest](timing-table.md) because data or the bus can shift their timing, but they can still work. <!-- src: docs/timing-table.md -->
 
 No chip has been made, so device tests used an FPGA, a reprogrammable chip. [Submission summary](judges.md) · [Limits](#limits) · [Check it yourself](#check-it-yourself)
 
@@ -63,8 +63,8 @@ Across the project, programs for 64 real-world protocols [passed the RTL tests](
 
 ### Protocols nobody had published
 
-Could the agents have remembered protocols they’d read about? Once the design was locked, Claude sessions that never saw Chronium [invented new ones](../stranger/INVENTED-PREREG.md), and a public draw picked 30. <!-- src: stranger/INVENTED-PREREG.md, stranger/INVENTED-RESULTS.md -->
-A Claude agent and a GPT agent each programmed every protocol from the manual. When a submission needed host help, the host built a lookup table. <!-- src: stranger/INVENTED-RESULTS.md -->
+Could the agents have remembered protocols they’d read about? Perhaps, so once the design was locked, Claude sessions that never saw Chronium [invented new ones](../stranger/INVENTED-PREREG.md). <!-- src: stranger/INVENTED-PREREG.md, stranger/INVENTED-RESULTS.md -->
+A public draw picked 30, and a Claude agent and a GPT agent each programmed every one from the manual. When a submission needed help, the host built a lookup table. <!-- src: stranger/INVENTED-RESULTS.md -->
 
 ### Protocols written after the hardware froze
 
@@ -131,12 +131,12 @@ With the same host commands and outside signals, can the messages change *when* 
 <li role="row"><span class="lab" role="rowheader">What holds for all programs?</span> <b class="big" role="cell">One proof</b> <p role="cell">Each PIO path needs its own count. <a href="../formal/oblivious-chip-loop/RESULTS-2026-12-18.md">One proof</a> covers every Chronium program whose branches and waits ignore the data.</p></li>
 </ul>
 
-At each clock the solver gives both copies the same instruction. It can choose any instruction that rule allows, so the proof covers programs nobody’s written yet.
+At each clock the solver gives both copies the same instruction. It can choose any that rule allows, so the proof covers programs nobody’s written.
 
-The solver proves that both copies can write the same pins on each half clock, even when the engines compete for packet memory. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
-The data only decides whether a pin actually changes.
+For them, the answer is no. The solver proves both copies can write the same pins on each half clock, even when engines compete for packet memory. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+Data only decides whether a pin changes.
 
-A [separate test compares the toolchain’s instruction-by-instruction check with the whole-chip proof’s rule](../formal/rule-binding/RESULTS-2026-12-18.md). **For all 65,536 instruction words, its verdict matches the proved rule.** <!-- src: formal/rule-binding/RESULTS-2026-12-18.md -->
+Does the toolchain’s instruction-by-instruction check match the proof’s rule? A [separate test compares them](../formal/rule-binding/RESULTS-2026-12-18.md). **For all 65,536 instruction words, its verdict matches the proved rule.** <!-- src: formal/rule-binding/RESULTS-2026-12-18.md -->
 The counted run caught **55 of 55 controls**, each a deliberate fault. <!-- src: formal/rule-binding/RESULTS-2026-12-18.md -->
 
 The [whole-chip proof covers](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md) the line decoders and the pad loop where Chronium reads back its outputs.
@@ -150,16 +150,15 @@ The solver also [proved the timing result separately](ni-all2-results.md) for ea
 
 ## Measured on an FPGA board
 
-Over I²C, an audio chip [returned its ID](../test/board/2026-12-10-lab/README.md). <!-- src: docs/judges.md -->
+Do real devices answer? Over I²C, an audio chip [returned its ID](../test/board/2026-12-10-lab/README.md). <!-- src: docs/judges.md -->
 A Mac recognised Chronium as a USB keyboard and accepted what it typed.
 
 ![A Mac text editor displays a chip drawn in text and a greeting typed by Chronium.](media/board/usb-keyboard-mac-textedit.png)
 
 *Chronium [typed the drawing into a Mac](media/board/usb-keyboard-mac.mp4). The engine handled the timing of each USB reply.*
 
-Real devices exchanged data with Chronium over all nine competition protocols. <!-- src: docs/judges.md, docs/figures/data/nine-protocols.md -->
-But **PS/2 remains a FAIL**, with one fault still unexplained. <!-- src: docs/judges.md -->
-SPI, JTAG and CAN [passed after earlier failures](lab-2026-12-14.md).
+Real devices exchanged data over all nine competition protocols. <!-- src: docs/judges.md, docs/figures/data/nine-protocols.md -->
+SPI, JTAG and CAN [passed after failures](lab-2026-12-14.md), but **PS/2 remains a FAIL**, with one fault unexplained. <!-- src: docs/judges.md -->
 
 ![UART transmit passed, but receive failed at the highest rate. SPI, JTAG and CAN passed after failures. I²C, USB, Ethernet and SWD got replies. PS/2 failed its counted run.](figures/wu-nine-real.svg)
 <!-- src: docs/figures/data/nine-protocols.md, docs/judges.md -->
@@ -169,7 +168,7 @@ SPI, JTAG and CAN [passed after earlier failures](lab-2026-12-14.md).
 ### When the host fell behind
 
 I replayed transmitters from earlier tests on the board. Fed one word at a time, slower than in simulation, some ran out of data mid-message and [21 of 37 decoded](lab-2026-12-14.md#round-7c). <!-- src: docs/lab-2026-12-14.md, stranger/ROUND6B-RESULTS.md -->
-Loading whole messages into packet memory with `send()` let DMA feed the engines.
+So `send()` loaded whole messages into packet memory, letting DMA feed the engines.
 
 | Board replay | How `send()` fed the engines | Decoded |
 |---|---|---|
@@ -210,7 +209,7 @@ At 50 MHz, every test in the [run with gate and wire delays](gl-slow66.md) passe
 ## Limits
 
 - **No silicon.** I tested the design in simulation and on an FPGA with its own memories. I haven’t run the loader on the Tiny Tapeout demo board.
-- **Timing proof.** The [whole-chip proof](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md) covers digital pin timing for programs that pass the instruction rule. It excludes the multiply unit, host SPI timing and the memories. That includes all 17 qualifying shipped programs. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+- **Timing proof.** The [whole-chip proof](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md) covers digital pin timing for programs that pass the instruction rule. It excludes the multiply unit, host SPI timing and memories. That includes all 17 qualifying shipped programs. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
   The proof covers board wires only when they connect an output directly to its matching input. It assumes the host doesn’t adapt its commands to the data. Each per-program proof fixes the pin map and uses clock divider 0. <!-- src: docs/certify-results.md, docs/judges.md -->
 - **Tool limits.** The tool’s program-level code is [tested, not proved](../formal/rule-binding/RESULTS-2026-12-18.md). The assembler can [accept programs outside the stricter instruction rule](verification.md#1-verification-matrix). Across the repository, separate single-engine proofs [succeeded for 67 of 77 accepted programs](certify-results.md). <!-- src: docs/certify-results.md -->
   The rest remain unresolved, with no counterexample found.
@@ -230,7 +229,7 @@ I set the goals, made the design decisions, ran the board tests and edited the w
 
 ## Check it yourself
 
-Open the [Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1) and run these commands from the repository root. The tools are already installed.
+Open the [Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1) and run these commands from the repository root. The tools are installed.
 
 | Check | Run | You should see |
 | --- | --- | --- |
