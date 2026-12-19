@@ -1,6 +1,6 @@
 # The crossjudge round's GPT container (CROSSJUDGE-PREREG.md, "Isolation").
-# The cross-vendor image (Dockerfile) with three changes: its settings name
-# no model (codex-config-crossjudge.toml); git, which the stand-in decoder
+# The cross-vendor image (Dockerfile) with four changes: its settings name
+# no model (codex-config-crossjudge.toml); numpy (below); git, which the stand-in decoder
 # runner asks for the decoders' commit, with every folder marked safe (the
 # sandbox files belong to the Mac user, not to uid 1000); and libirmp.so,
 # built from the pinned IRMP source, for ir_irmp. Nothing from the
@@ -19,6 +19,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends nodejs npm ca-c
     && npm install -g @openai/codex@0.177.3 && npm cache clean --force \
     && apt-get purge -y npm && apt-get autoremove -y && rm -rf /var/lib/apt/lists/*
 RUN git config --system safe.directory '*'
+# numpy, as on the Mac where Round 5's examiners ran (Round 5's qi test uses it)
+# and on the judges' CI (test/requirements.txt); pinned to the Mac's version
+RUN pip install --no-cache-dir numpy==2.2.3
 COPY --from=irmpbuild /libirmp.so /usr/local/lib/libirmp.so
 RUN ldconfig
 RUN useradd -m -u 1000 agent
