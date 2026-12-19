@@ -166,10 +166,6 @@
 .play#play .play-end {margin-top:24px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 .play#play a.play-btn {display:inline-grid;place-items:center;text-decoration:none;padding:0 18px;min-height:52px;background:var(--p-btn);color:var(--p-ink);font:400 16px/1 var(--p-pix);text-transform:uppercase;letter-spacing:1px;-webkit-font-smoothing:none}
 .play#play .play-tap {cursor:pointer}
-.play#play nav.play-skip {display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0}
-.play#play nav.play-skip a {display:inline-grid;place-items:center;min-height:44px;padding:0 12px;background:var(--p-deep);color:var(--p-text);text-decoration:none;font:600 15px/1.2 var(--p-sans)}
-.play#play nav.play-skip a:hover {background:var(--p-deep2)}
-.play#play nav.play-skip a.play-go {background:var(--p-stat);color:var(--p-ink)}
 .play#play b {color:inherit;font-weight:700}
 
 @media (prefers-reduced-motion:reduce) {.play#play .play-box.play-strike {animation:none}}
