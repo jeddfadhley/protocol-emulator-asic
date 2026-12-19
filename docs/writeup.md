@@ -131,7 +131,7 @@ With the same host commands and outside signals, can the messages change *when* 
 <li role="row"><span class="lab" role="rowheader">What holds for all programs?</span> <b class="big" role="cell">One proof</b> <p role="cell">Each PIO path needs its own count. <a href="../formal/oblivious-chip-loop/RESULTS-2026-12-18.md">One proof</a> covers every Chronium program whose branches and waits ignore the data.</p></li>
 </ul>
 
-At each clock the solver gives both copies the same instruction. It can choose any that rule allows, so the proof covers programs nobody’s written.
+At each clock both copies get the same instruction. The solver can choose any instruction that passes the proof’s rule, so it covers programs nobody’s written.
 
 For them, the answer is no. The solver proves both copies can write the same pins on each half clock, even when engines compete for packet memory. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 Data only decides whether a pin changes.
@@ -167,7 +167,7 @@ SPI, JTAG and CAN [passed after failures](lab-2026-12-14.md), but **PS/2 remains
 
 ### When the host fell behind
 
-I replayed transmitters from earlier tests on the board. Fed one word at a time, slower than in simulation, some ran out of data mid-message and [21 of 37 decoded](lab-2026-12-14.md#round-7c). <!-- src: docs/lab-2026-12-14.md, stranger/ROUND6B-RESULTS.md -->
+I replayed transmitters from earlier tests on the board. Fed one word at a time, [21 of 37 decoded](lab-2026-12-14.md#round-7c). A wiring error failed seven, and others ran out of data mid-message. <!-- src: docs/lab-2026-12-14.md, stranger/ROUND6B-RESULTS.md -->
 So `send()` loaded whole messages into packet memory, letting DMA feed the engines.
 
 | Board replay | How `send()` fed the engines | Decoded |
@@ -200,7 +200,7 @@ At 50 MHz, every test in the [run with gate and wire delays](gl-slow66.md) passe
 
 **A review found a hole in the timing tool.** Comparing the toolchain’s code with the proof’s rule revealed that it [read one instruction’s source from the wrong bits](timing-soundness-2026-12-16-oblivious-fix.md). The tool had passed a short program where an input bit decided whether the pins toggled at all. The fix left every shipped program’s verdict unchanged, and [new tests reject that program](timing-soundness-2026-12-16-oblivious-fix.md#the-fix). <!-- src: docs/timing-soundness-2026-12-16-oblivious-fix.md, sw/tests/test_timing_sound.py -->
 
-**Gate simulation caught a pin dip.** In a routed layout, a pin the chip was driving high [briefly went low](verification.md#3-two-bugs-found-by-verification) as reset released it. The RTL had passed the same test, and after the fix the final layout passed too. <!-- src: docs/verification.md -->
+**Gate simulation caught a pin dip.** In a routed layout, a pin the chip was driving high [briefly went low](verification.md#3-two-bugs-found-by-verification) as reset released it. The RTL had passed the same test, and after the fix the final layout passed. <!-- src: docs/verification.md -->
 
 **A datasheet caught what a decoder passed.** sigrok [decoded the board’s LED signal](../test/board/2026-12-09-capture-ws2812/README.md), but the pulse stayed low for [less than the maker’s current minimum](spec-audit.md#ws2812b-led-data). A separate board [confirmed the corrected pulse timings met those limits](../test/board/2026-12-14-lab/swap3/README.md), with no LED attached. <!-- src: docs/verification.md, docs/spec-audit.md, test/board/2026-12-14-lab/swap3/README.md -->
 
@@ -209,7 +209,7 @@ At 50 MHz, every test in the [run with gate and wire delays](gl-slow66.md) passe
 ## Limits
 
 - **No silicon.** I tested the design in simulation and on an FPGA with its own memories. I haven’t run the loader on the Tiny Tapeout demo board.
-- **Timing proof.** The [whole-chip proof](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md) covers digital pin timing for programs that pass the instruction rule. It excludes the multiply unit, host SPI timing and memories. That includes all 17 qualifying shipped programs. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+- **Timing proof.** The [whole-chip proof](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md) covers digital pin timing for programs that pass the instruction rule, including all 17 qualifying shipped programs. It excludes the multiply unit, host SPI timing and memories. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
   The proof covers board wires only when they connect an output directly to its matching input. It assumes the host doesn’t adapt its commands to the data. Each per-program proof fixes the pin map and uses clock divider 0. <!-- src: docs/certify-results.md, docs/judges.md -->
 - **Tool limits.** The tool’s program-level code is [tested, not proved](../formal/rule-binding/RESULTS-2026-12-18.md). The assembler can [accept programs outside the stricter instruction rule](verification.md#1-verification-matrix). Across the repository, separate single-engine proofs [succeeded for 67 of 77 accepted programs](certify-results.md). <!-- src: docs/certify-results.md -->
   The rest remain unresolved, with no counterexample found.
