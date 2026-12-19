@@ -263,7 +263,7 @@ A Mac recognised Chronium as a USB keyboard.
 *Chronium [typed this drawing into a Mac](media/board/usb-keyboard-mac.mp4). The engine timed each USB reply.*
 
 Real devices exchanged data over all nine competition protocols. <!-- src: docs/judges.md, docs/figures/data/nine-protocols.md -->
-SPI, JTAG and CAN [passed after failures](lab-2026-12-14.md). **I still count PS/2 as a FAIL.** A rerun passed, but one fault is unexplained. <!-- src: docs/judges.md -->
+SPI, JTAG and CAN [passed after failures](lab-2026-12-14.md). **I still count PS/2 as a FAIL.** A rerun passed after I fixed my typo. A failed light command is unexplained. <!-- src: docs/judges.md -->
 
 ![UART transmit passed, but receive failed at the highest rate. SPI, JTAG and CAN passed after failures. I²C, USB, Ethernet and SWD got replies. PS/2 failed its counted run.](figures/wu-nine-real.svg)
 <!-- src: docs/figures/data/nine-protocols.md, docs/judges.md -->
@@ -379,7 +379,7 @@ The final layout passed after the fix. The simulation can’t say how long the d
 - CAN ran without transceivers. Ethernet used logic wires and USB missed electrical requirements.
 - The host built CAN checksums, USB descriptors and Ethernet frames. <!-- src: docs/judges.md -->
 - **UART receive failed** at the highest tested rate. The message arrived, plus four stray bytes. [Glitches on the pin](uart-rx-limits.md) are the likely cause, not proven.
-- The **PS/2 rerun** fixed the typing error. LED command failures remain unexplained. <!-- src: docs/lab-2026-12-14.md, docs/judges.md -->
+- **PS/2’s LED command failures** remain unexplained. <!-- src: docs/lab-2026-12-14.md, docs/judges.md -->
 - The replayed programs’ authors could read decoder code.
 - I [ran five trials](../test/board/declarations/2026-12-14-swap3.md) before the counted engine swap. Agents fixed the checker and I revised the plan. <!-- src: docs/writeup.md, test/board/declarations/2026-12-14-swap3.md -->
 
