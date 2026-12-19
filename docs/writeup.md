@@ -2,7 +2,7 @@
 
 # Chronium: a programmable protocol chip that keeps time
 
-Chronium is a programmable protocol chip designed for fabrication on Tiny Tapeout. It learns a new protocol when you load a program.
+Chronium is a programmable protocol chip designed for fabrication on Tiny Tapeout. It learns a new protocol when you load a program into one of its three small processors.
 
 How far does that stretch? Maple Bus links a Sega Dreamcast to its controllers, and each message ends with a checksum made by an operation called XOR. Chronium has no XOR instruction, so how would you compute that checksum with just the manual?
 
@@ -24,7 +24,7 @@ Will the bits arrive on time? If a sender on a UART serial link branches on each
 In the shipped set, [17 of the 48 programs that drive pins](ni-all2-results.md) qualify. <!-- src: docs/timing-table.md, docs/ni-all2-results.md, docs/site/sitenums.py -->
 The tool [flags the rest](timing-table.md) because data or the bus can shift their timing. A flagged program can still work. <!-- src: docs/timing-table.md -->
 
-For device tests I used an FPGA, a reprogrammable chip. [Submission summary](judges.md) · [Limits](#limits) · [Check it yourself](#check-it-yourself)
+No chip has been made, so device tests used an FPGA, a reprogrammable chip. [Submission summary](judges.md) · [Limits](#limits) · [Check it yourself](#check-it-yourself)
 
 ![UART signals from the Python model. Above, branching on each bit shifts edges away from the dashed lines. Below, the shipped program keeps every edge on a line.](figures/wu-claim.svg)
 
@@ -127,7 +127,7 @@ With the same host commands and outside signals, can the messages change *when* 
 
 <ul class="rounds" role="table" aria-label="Timing questions: PIO-style timing compared with Chronium">
 <li role="row"><span class="lab" role="rowheader">What can a tool check?</span> <b class="big" role="cell">Pin write times</b> <p role="cell">With PIO, <a href="programming.md#appendix-chronium-compared-with-rp2040-pio-and-ti-pru">add up delays</a> along one path. Chronium’s assembler <a href="timing-table.md">lists each write tick</a> and flags what could shift it.</p></li>
-<li role="row"><span class="lab" role="rowheader">What is proved on the RTL?</span> <b class="big" role="cell">Same write ticks</b> <p role="cell">Counting cycles assumes the hardware follows the schedule. A solver <a href="ni-all2-results.md">proves the pin schedule holds</a> for any data and any run length.</p></li>
+<li role="row"><span class="lab" role="rowheader">What is proved on the RTL?</span> <b class="big" role="cell">Same write ticks</b> <p role="cell">Counting cycles assumes the hardware follows the schedule. For a qualifying program, a solver <a href="ni-all2-results.md">proves the pin schedule holds</a> for any data and any run length.</p></li>
 <li role="row"><span class="lab" role="rowheader">What holds for all programs?</span> <b class="big" role="cell">One proof</b> <p role="cell">Each PIO path needs its own count. <a href="../formal/oblivious-chip-loop/RESULTS-2026-12-18.md">One proof</a> covers every Chronium program that follows the rule.</p></li>
 </ul>
 
@@ -158,7 +158,7 @@ A Mac recognised Chronium as a USB keyboard and accepted what it typed.
 *Chronium [typed the drawing into a Mac](media/board/usb-keyboard-mac.mp4). The engine handled the timing of each USB reply.*
 
 Real devices exchanged data with Chronium over all nine competition protocols. <!-- src: docs/judges.md, docs/figures/data/nine-protocols.md -->
-But **PS/2 remains a FAIL.** <!-- src: docs/judges.md -->
+But **PS/2 remains a FAIL**, with one fault still unexplained. <!-- src: docs/judges.md -->
 SPI, JTAG and CAN [passed after earlier failures](lab-2026-12-14.md).
 
 ![UART transmit passed, but receive failed at the highest rate. SPI, JTAG and CAN passed after failures. I²C, USB, Ethernet and SWD got replies. PS/2 failed its counted run.](figures/wu-nine-real.svg)
@@ -168,7 +168,7 @@ SPI, JTAG and CAN [passed after earlier failures](lab-2026-12-14.md).
 
 ### When the host fell behind
 
-I replayed earlier blind transmitters on the board. Host reads took longer than in simulation, so some ran out of data mid-message. Loading whole messages into packet memory with `send()` let DMA feed the engines.
+I replayed transmitters from earlier tests on the board. Host reads took longer than in simulation, so some ran out of data mid-message. Loading whole messages into packet memory with `send()` let DMA feed the engines.
 
 | Board replay | How `send()` fed the engines | Decoded |
 |---|---|---|
