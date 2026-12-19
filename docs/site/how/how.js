@@ -42,6 +42,10 @@ function chart(o) {
     } else if (r.kind === "pin") {
       const hi = y + 6, lo = y + 40; spans.push([hi - 6, lo + 6]);
       let d = `M${x(T0)} ${hi}`, lv = 1;
+      if (r.byte != null) {      // red where the wire is not at the level it should have
+        const want = t => t < 1 ? 1 : t < 9 ? 0 : t < 73 ? r.byte >> (Math.floor((t - 1) / 8) - 1) & 1 : 1, at = t => r.edges.filter(e => e <= t).length % 2 ? 0 : 1;
+        for (let t = 1; t < upto; t++) if (at(t) !== want(t)) { let e = t + 1; while (e < upto && at(e) !== want(e)) e++; s.push(rect(x(t), hi, x(e) - x(t), lo - hi, C.red, ' fill-opacity=".34"')); t = e; }
+      }
       for (const e of r.edges) if (e < upto) { lv ^= 1; d += `H${x(e)}V${lv ? hi : lo}`; }
       s.push(`<path d="${d}H${upto >= TICKS ? RR : x(upto)}" fill="none" stroke="${r.col}" stroke-width="3"/>`);
       if (upto < TICKS) s.push(rect(x(upto) - 4, (lv ? hi : lo) - 4, 8, 8, C.ink));
@@ -180,9 +184,9 @@ const FIG = {
     }
     function view(a, b, br, t) {
       const f = facts(a, b, br), col = br ? C.red : C.s1, who = br ? "BRANCHING SENDER" : "CHRONIUM UART_TX";
-      return both({ cursor: t, gridAll: true, grid: br ? null : WRITES, rows: [
-        { kind: "label", text: `COPY A SENDS ${hex(a)}, ${who}`, textN: `COPY A SENDS ${hex(a)}`, col }, { kind: "lines", owner: f.oa }, { kind: "writes", ticks: f.wa }, { kind: "pin", edges: f.ea, col },
-        { kind: "label", text: `COPY B SENDS ${hex(b)}, ${who}`, textN: `COPY B SENDS ${hex(b)}`, col }, { kind: "lines", owner: f.ob }, { kind: "writes", ticks: f.wb }, { kind: "pin", edges: f.eb, col },
+      return both({ cursor: t, gridAll: true, grid: WRITES, rows: [
+        { kind: "label", text: `COPY A SENDS ${hex(a)}, ${who}`, textN: `COPY A SENDS ${hex(a)}`, col }, { kind: "lines", owner: f.oa }, { kind: "writes", ticks: f.wa }, { kind: "pin", edges: f.ea, byte: a, col },
+        { kind: "label", text: `COPY B SENDS ${hex(b)}, ${who}`, textN: `COPY B SENDS ${hex(b)}`, col }, { kind: "lines", owner: f.ob }, { kind: "writes", ticks: f.wb }, { kind: "pin", edges: f.eb, byte: b, col },
         { kind: "label", text: "SAME PROGRAM LINE ON THIS TICK?", textN: "SAME LINE ON THIS TICK?", col: C.dim }, { kind: "same", flags: f.same }],
         label: `Two copies of the ${br ? "branching sender" : "Chronium UART program"} send ${hex(a)} and ${hex(b)}, from the model's recording. `
           + (f.lineDiff ? `They run different lines on ${f.lineDiff} ticks, first on tick ${f.part}.` : `They run the same line on every tick and write the pin on the same ${f.wa.length} ticks.`) });

@@ -78,6 +78,20 @@ def svg(w, h, label, body, narrow):
 RED = "#FF8095"
 
 
+def wrong_spans(got, want, end):
+    """The stretches of ticks [t0, t1) where a recorded wire differs from the level the byte should give."""
+    at = lambda levels, t: levels[t] if t < len(levels) else 1
+    spans, t = [], 0
+    while t < end:
+        if at(got, t) != at(want, t):
+            t0 = t
+            while t < end and at(got, t) != at(want, t):
+                t += 1
+            spans.append((t0, t))
+        t += 1
+    return spans
+
+
 def scene_claim(d, narrow):
     a, b = d["runs"]                       # uart_tx.pasm, bytes A and B
     base = d["baseline"]["runs"]           # the same bytes from the transmitter that branches on each bit
@@ -106,14 +120,12 @@ def scene_claim(d, narrow):
     for tick in range(0, T1):
         s.append(f'<path d="M{num(x(tick))} 184v{6 if tick in grid else 3}" stroke="{DIM}"/>')
     s.append(text(L - (10 if narrow else 16), 204, "TICK", "px", DIM, "end", 11 if narrow else 12))
-    # baseline: a red square on every edge that left the grid
-    worst = 0
-    for (top, _), slow in zip(rows, base):
-        for tick, late in zip(slow["edges"], slow["late"]):
-            worst = max(worst, late)
-            if late:
-                at = passes(tick)
-                s.append(rect(x(tick) - 4, top + 16, 8, 8, RED, extra=K(o=[(at, 0), (at + 0.03, 1)] + leave)))
+    # baseline: red where the wire is not at the level it should have (owner, 19 Dec; it was a square on each late edge)
+    worst = max(max(slow["late"]) for slow in base)
+    for (top, _), slow, right in zip(rows, base, (a, b)):
+        for t0, t1 in wrong_spans(slow["level"], right["level"], T1):
+            at = passes(t1)
+            s.append(rect(x(t0), top, x(t1) - x(t0), 40, RED, extra=' fill-opacity=".34"' + K(o=[(at, 0), (at + 0.03, 1)] + leave)))
     # Chronium: a hollow square where copy B has no edge and copy A has one, on the same line
     kept = set(b["edges"])
     for tick in a["edges"]:
@@ -153,7 +165,7 @@ def claim(d):
     finally:
         REMAP = None
     steps = [
-        ("Branching on each bit", f"In this simulated example, a 1 takes longer to send than a 0. The red squares mark transitions up to {late:.0f} ns late."),
+        ("Branching on each bit", f"In this simulated example, a 1 takes longer to send than a 0. Dashed lines mark where each transition should be. Red shows where the wire is wrong, up to {late:.0f} ns late."),
         ("The shipped UART program",
          f"Both bytes now take the same time. Hollow squares mark the {gone} transitions that disappear when the byte changes. The others stay on schedule."),
     ]

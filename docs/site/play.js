@@ -8,7 +8,7 @@ const DATA = {"note":"Chip reference model; tick 0 = pull completes; start bit f
 const fail = m => { root.dataset.err = (root.dataset.err || "") + " | " + m; };
 try {
 const P = DATA.programs, BR = P.branching.bytes;
-const C = { bg: "#1C1920", ink: "#E9E7EC", dim: "#B4AFBB", red: "#FF8095", s1: "#FFAA55", s2: "#FF7AC8", s3: "#C9A0FF", yel: "#FFE45C", band: "#26202E" };
+const C = { bg: "#1C1920", ink: "#E9E7EC", dim: "#B4AFBB", red: "#FF8095", s1: "#FFAA55", s2: "#FF7AC8", s3: "#C9A0FF", yel: "#FFE45C" };
 const COL = { branching: C.red, balanced: C.s3, shipped: C.s1 };
 const $ = id => root.querySelector("#play-" + id), $$ = s => [...root.querySelectorAll(s)];
 const hex = b => "0x" + b.toString(16).toUpperCase().padStart(2, "0");
@@ -129,7 +129,15 @@ function wave(o) {
   if (lk) { readY = y + 18; y += 26; }
   const axisY = y + 4, H = axisY + 26, cid = `play-clip-${o.id || "x"}-${n ? "n" : "w"}`;
   rows[rows.length - 1].end = axisY;
-  if (o.cells) for (let k = 0; k < 10; k += 2) s.push(rect(x(1 + tpb * k), first.hi - 8, x(1 + tpb * (k + 1)) - x(1 + tpb * k), 56, C.band));
+  // dashed lines where each edge should be; red where the wire is not at the level it should have (owner, 19 Dec)
+  if (!o.grid) o.grid = Array.from({ length: 10 }, (_, i) => 1 + tpb * i);
+  for (const r of rows) {
+    const per = P[r.prog].ticks_per_bit, want = t => t < 1 ? 1 : t < 1 + per ? 0 : t < 1 + per * 9 ? r.byte >> (Math.floor((t - 1) / per) - 1) & 1 : 1;
+    for (let t = 1; t < T1; t++) if (level(r.edges, t) !== want(t)) {
+      let e = t + 1; while (e < T1 && level(r.edges, e) !== want(e)) e++;
+      s.push(rect(x(t), r.hi, x(e) - x(t), r.lo - r.hi, C.red, null, ` fill-opacity=".34"${o.anim ? ` clip-path="url(#${cid})"` : ""}`)); t = e;
+    }
+  }
   // dashed grid, one stretch per trace so it never runs through a label
   if (o.grid) for (const r of rows) for (const g of o.grid) s.push(`<path d="M${x(g)} ${r.hi - 8}V${r.end}" stroke="${C.dim}" stroke-dasharray="3 4"/>`);
   for (const r of rows) {
@@ -142,11 +150,8 @@ function wave(o) {
     s.push(`<path d="${d}H${RR}" fill="none" stroke="${r.col}" stroke-width="3"${o.anim ? ` clip-path="url(#${cid})"` : ""}/>`);
     if (r.left) s.push(text(lab, r.hi + 26, r.left, "play-px", C.dim, "end"));
     if (r.tag) s.push(text(x(T0), r.tagY, n && r.tagN ? r.tagN : r.tag, "play-px", r.col, null, n ? 12 : 13));
-    const mid = (r.hi + r.lo) / 2;
-    if (r.offgrid) { const g = new Set(o.grid); for (const e of r.edges) if (!g.has(e)) s.push(rect(x(e) - 4, mid - 4, 8, 8, C.red)); }
     if (r.hollow) { const has = new Set(r.edges); for (const g of o.grid) if (!has.has(g)) s.push(rect(x(g) - 5, (level(r.edges, g) ? r.hi : r.lo) - 5, 10, 10, C.bg, r.col)); }
     if (r.late) for (const l of lates(r.prog, r.byte)) if (l.late) {
-      s.push(rect(x(l.tick) - 4, mid - 4, 8, 8, C.red));
       s.push(text(x(l.tick), r.hi - 10, (l.late > 0 ? "+" : "-") + Math.abs(l.late), "play-px", C.red, "middle", n ? 12 : 13));
     }
   }
@@ -272,7 +277,7 @@ $("w1").closest(".play-fig").addEventListener("keydown", e => { if (e.key === "E
 // ---------------------------------------------------------------- step 2
 function renderLooks() {
   const b = S.byte, k = S.look, t = lookT(TPB, k), v = level(BR[b].edges, t), want = k === 9 ? 1 : b >> (k - 1) & 1;
-  $("w2").innerHTML = both({ rows: [{ prog: "branching", byte: b, left: "LINE" }], looks: { prog: "branching", byte: b, hl: k }, top: "cells", cells: true,
+  $("w2").innerHTML = both({ rows: [{ prog: "branching", byte: b, left: "LINE" }], looks: { prog: "branching", byte: b, hl: k }, top: "cells",
     label: `${waveLabel("branching", b)} Look ${k} of 9 is shown.` });
   let say = `<span class="play-pix" style="color:var(--p-yel)">Look ${k} of 9</span> lands in tick ${t}. The line is ${v ? "high" : "low"}, `;
   if (k === 9) say += v ? "as a stop bit should be. The reader accepts the byte." : "but a stop bit should be high. The reader rejects the byte.";
@@ -368,7 +373,7 @@ function renderEdges() {
   $("rB").value = b;
   $("oB").innerHTML = `${hex(b)} ` + (printable(b) ? `<b class="play-k" style="text-transform:none">${chr(b)}</b>` : b === 32 ? "space" : "not a printable character");
   $("w6").innerHTML = both({ grid: TICKS.shipped, rows: [
-    { prog: "branching", byte: b, tag: `BRANCHES ON EACH BIT: ${off} EDGE${off === 1 ? "" : "S"} OFF THE LINES`, tagN: `BRANCHING: ${off} OFF THE LINES`, offgrid: true, smear: true, left: "LINE" },
+    { prog: "branching", byte: b, tag: `BRANCHES ON EACH BIT: ${off} EDGE${off === 1 ? "" : "S"} OFF THE LINES`, tagN: `BRANCHING: ${off} OFF THE LINES`, smear: true, left: "LINE" },
     { prog: "shipped", byte: b, tag: `CHRONIUM UART_TX: ${gone} ABSENT, ${offS} MOVED`, tagN: `CHRONIUM: ${gone} ABSENT, ${offS} MOVED`, hollow: true, smear: true, left: "LINE" }],
     label: `Byte ${hex(b)} sent by both programs, drawn from the recording. The branching sender puts ${off} edges off the ticks Chronium's program uses. Chronium's program puts ${offS} off them and leaves ${gone} out.` });
   $("run").textContent = calm.matches ? "Next byte" : S.run ? "Stop" : "Play all bytes";

@@ -555,11 +555,19 @@ def claim(dark=False, hero=False):
     else:
         T(16, 62, "Branching example" if hero else "The usual way: the program tests each bit and branches", 20 if hero else 15, RED, bold=True)
     panel(78, base, (RED, RED))
+    level = lambda run, t: run["level"][t] if t < len(run["level"]) else 1
     for k, r in enumerate(base):
         hi = 78 + 12 + k * 64
+        t = 0
+        while t < 81:   # red where the wire is not at the level the same byte should give (owner, 19 Dec)
+            t0 = t
+            while t < 81 and level(r, t) != level(d["runs"][k], t):
+                t += 1
+            if t > t0:
+                o.append(f'<rect x="{X(t0):.1f}" y="{hi}" width="{X(t) - X(t0):.1f}" height="36" fill="{RED}" fill-opacity="0.3"/>')
+            t += 1
         for tick, late in zip(r["edges"], r["late"]):
             if late:
-                o.append(f'<rect x="{X(tick) - 4:.1f}" y="{hi + 14}" width="8" height="8" fill="{RED}"/>')
                 if not hero and (k == 1 or late == worst):
                     T(X(tick) + 8, hi + 54 if k == 0 else hi + 23, f"+{late * ns:.0f} ns", 12, RED)
     T(R, 62, f"edges up to {worst * ns:.0f} ns late" + ("" if hero else ", depending on the data"), 18 if hero else 13, RED, "end")
