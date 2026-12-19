@@ -4,7 +4,7 @@
 
 Chronium is designed for fabrication on Tiny Tapeout. To teach it a new protocol, load a program into one of its three small processors.
 
-On the [Why page](judges.md), each bit got eight ticks. A 1 took one tick too many, so the reader misread 37 of 256 bytes. Here I’ll write a sender that can’t do that, check it with a tool, then explain the proof. <!-- src: docs/site/uart-all-bytes.json -->
+On the [Why page](judges.md), each bit got eight ticks. Every high bit took one tick too many, so the reader misread 37 of 256 bytes. Here I’ll write a sender that can’t do that, check it with a tool, then explain the proof. <!-- src: docs/site/uart-all-bytes.json -->
 
 **If a program never branches or waits on its data, the data can’t change when it writes a pin.** A solver proved that, under [a few conditions](#limits). **17 of 48** shipped programs that drive pins qualify.
 
