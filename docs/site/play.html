@@ -188,7 +188,7 @@ bitloop:
   jmp x--, bitloop [6] ; count bits
   set pins, 1 [5]      ; stop bit
   set x, 7</pre></div>
-<p>The only jump counts the bits in <code>x</code>, which starts at 7. Play all 256 bytes and watch which edges disappear.</p>
+<p>The only jump counts the bits in <code>x</code>, which starts at 7. So where can an edge land, where the wire goes up or down? Play all 256 bytes and count the places.</p>
 <div class="play-fig play-live">
   <div class="play-ctl play-rg">
     <button type="button" class="play-btn" id="play-run">Play all bytes</button>
@@ -197,12 +197,12 @@ bitloop:
     <output class="play-wide" id="play-oB" for="play-rB"></output>
   </div>
   <div id="play-w6"></div>
-  <p class="play-cap">Dashed lines mark Chronium’s pin writes and hollow squares mark edges this byte doesn’t have. Each strip lights up every tick where any byte has an edge.</p>
+  <p class="play-cap">Each edge leaves a mark under its wire. More marks means more places the timing can land. A hollow square is an edge this byte doesn’t need.</p>
 </div>
-<p>Across all bytes, the branching sender’s edges fall on <span data-n="ticksBr">43</span> different ticks. Chronium’s fall on <span data-n="ticksSh">10</span>.</p>
+<p>Over all 256 bytes, the branching sender’s edges land in <span data-n="ticksBr">43</span> different places. Chronium’s land in <span data-n="ticksSh">10</span>.</p>
 <p>Your hand fix gets down to 10 too, as long as its two lists stay in step. Chronium’s program has only one list. The bit decides whether the pin changes and the program decides when it can.</p>
 <p><b>So what does Chronium add?</b> You could use a Raspberry Pi Pico for this sender, with the same kind of one-list loop. But every four of its pin programs <a href="https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf">share 32 instructions</a>. Each of Chronium’s three engines holds 512. That leaves room for bigger jobs, like working out a checksum or giving up on a missing reply.</p>
-<p><b>And you can check the timing before you send anything.</b> A tool reads your new program and points to any line where the data could move a pin write. It flags both faulty senders in step 5 and passes Chronium’s own <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/sw/programs/vga_pixels.pasm">video program</a>. The tool is tested, not proved.</p>
+<p><b>And you can check the timing before you send anything.</b> A tool reads your new program and points to any line where the data could move a pin write. It flags both faulty senders in step 5 and passes Chronium’s own <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/sw/programs/vga_pixels.pasm">video program</a>. The tool itself is tested, not proved. So for each of the 17 shipped programs it passes, a separate solver <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/certify-results.md">proved the answer right</a>.</p>
 <p><b>Underneath is a proof about the chip itself.</b> If no branch or wait depends on the data, the data can’t move a pin write. 17 of the 48 shipped programs that drive pins follow that rule. Nearly all the others can’t, because their job needs the data to set the timing. The <a href="writeup.html#how-the-proof-works">write-up</a> shows how the proof works.</p>
 </div>
 

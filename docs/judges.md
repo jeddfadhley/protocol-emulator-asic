@@ -30,7 +30,7 @@ Would you always spot it? In simulation I set both ends to 14 steps per bit. A 1
 
 You could use a Raspberry Pi Pico for this sender. It can send each bit with the same kind of single-path loop. So what does Chronium add? Room for bigger jobs: each engine holds 512 instructions, and every four of a Pico’s pin programs [share 32](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf). A Chronium pin program can also calculate checksums and stop waiting for a missing reply.
 
-And a check on its timing. Chronium’s tool shows where changing the data could move a pin write. Here it points to the line at fault. The tool is tested, not proved. Beneath it is a proof on the chip’s own design, for programs where **no branch or wait depends on the data**. 17 of the 48 shipped programs that drive pins follow that rule. Nearly all the others can’t, because their job needs the data to set the timing.
+And a check on its timing. Chronium’s tool shows where changing the data could move a pin write. Here it points to the line at fault. The tool itself is tested, not proved. So for each of the 17 shipped programs it passes, a separate solver [proved the answer right](certify-results.md). Beneath it is a proof on the chip’s own design, for programs where **no branch or wait depends on the data**. 17 of the 48 shipped programs that drive pins follow that rule. Nearly all the others can’t, because their job needs the data to set the timing.
 
 <!-- /play -->
 

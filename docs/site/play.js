@@ -130,7 +130,7 @@ function wave(o) {
     const q = Object.assign({}, r, { edges: P[r.prog].bytes[r.byte].edges, col: COL[r.prog] });
     if (r.tag) { q.tagY = y + 12; y += 26; }
     q.hi = y + 4.5; q.lo = y + 44.5; y += 52;
-    if (r.smear) { q.sm = y + 2; y += 16; }
+    if (r.smear) { q.sm = y + 2; y += 24; }
     q.end = y;
     return q;
   });
@@ -151,8 +151,8 @@ function wave(o) {
   if (o.grid) for (const r of rows) for (const g of o.grid) s.push(`<path d="M${x(g)} ${r.hi - 8}V${r.end}" stroke="${C.dim}" stroke-dasharray="3 4"/>`);
   for (const r of rows) {
     if (r.smear) {
-      for (const t of TICKS[r.prog]) if (t <= T1 - 1) s.push(rect(x(t), r.sm, Math.max(2, x(t + 1) - x(t) - 1), 8, r.col));
-      s.push(text(lab, r.sm + 9, "ALL", "play-px", C.dim, "end"));
+      for (const t of r.smear) if (t <= T1 - 1) s.push(rect(x(t), r.sm, Math.max(2, x(t + 1) - x(t) - 1), 8, r.col));
+      s.push(text(lab, r.sm + 9, "MARKS", "play-px", C.dim, "end"));
     }
     let d = `M${x(T0)} ${r.hi}`, lv = 1;
     for (const e of r.edges) { lv ^= 1; d += `H${x(e)}V${lv ? r.hi : r.lo}`; }
@@ -198,7 +198,7 @@ function waveLabel(prog, b) {
 }
 
 // ---------------------------------------------------------------- state
-const S = { byte: 0x41, tried: new Set([0x41]), revealed: false, look: 1, n: TPB, c: 1, off: 6, pic: null, fix: false, guessed: false, b6: 0x37, failed: false,
+const S = { byte: 0x41, tried: new Set([0x41]), revealed: false, look: 1, n: TPB, c: 1, off: 6, pic: null, fix: false, guessed: false, b6: 0x37, seen6: new Set([0x37]), failed: false,
   test: [..."ABC 123"].map(c => c.charCodeAt(0)), anim: null, run: null };
 
 // ---------------------------------------------------------------- step 1
@@ -394,21 +394,26 @@ for (const el of $$(".play-chip[data-pic]")) el.addEventListener("click", () => 
 
 // ---------------------------------------------------------------- step 6
 function renderEdges() {
-  const b = S.b6, g = new Set(TICKS.shipped), sh = P.shipped.bytes[b].edges;
+  // the marks build up: every tick where an edge has landed, over the bytes sent so far (owner, 19 Dec)
+  const b = S.b6; S.seen6.add(b);
+  const g = new Set(TICKS.shipped), sh = P.shipped.bytes[b].edges, whole = S.seen6.size === 256;
+  const marks = p => [...new Set([...S.seen6].flatMap(v => P[p].bytes[v].edges))], mB = marks("branching"), mS = marks("shipped");
+  const places = m => whole ? `ALL 256 BYTES, ${m.length} PLACES` : `${m.length} PLACES SO FAR`;
+  if (whole && (mB.length !== TICKS.branching.length || mS.length !== TICKS.shipped.length)) console.error("step 6: the marks do not add up");
   const off = BR[b].edges.filter(e => !g.has(e)).length, offS = sh.filter(e => !g.has(e)).length, gone = TICKS.shipped.length - sh.length;
   $("rB").value = b;
   $("oB").innerHTML = `${hex(b)} ` + (printable(b) ? `<b class="play-k" style="text-transform:none">${chr(b)}</b>` : b === 32 ? "space" : "not a printable character");
   $("w6").innerHTML = both({ grid: TICKS.shipped, rows: [
-    { prog: "branching", byte: b, tag: `BRANCHES ON EACH BIT: ${off} EDGE${off === 1 ? "" : "S"} OFF THE LINES`, tagN: `BRANCHING: ${off} OFF THE LINES`, smear: true, left: "LINE" },
-    { prog: "shipped", byte: b, tag: `CHRONIUM UART_TX: ${gone} ABSENT, ${offS} MOVED`, tagN: `CHRONIUM: ${gone} ABSENT, ${offS} MOVED`, hollow: true, smear: true, left: "LINE" }],
-    label: `Byte ${hex(b)} sent by both programs, drawn from the recording. The branching sender puts ${off} edges off the ticks Chronium's program uses. Chronium's program puts ${offS} off them and leaves ${gone} out.` });
-  $("run").textContent = calm.matches ? "Next byte" : S.run ? "Stop" : "Play all bytes";
+    { prog: "branching", byte: b, tag: `BRANCHING SENDER: ${places(mB)}`, tagN: `BRANCHING: ${places(mB)}`, smear: mB, left: "LINE" },
+    { prog: "shipped", byte: b, tag: `CHRONIUM: ${places(mS)}`, tagN: `CHRONIUM: ${places(mS)}`, hollow: true, smear: mS, left: "LINE" }],
+    label: `Byte ${hex(b)} sent by both programs, drawn from the recording. The branching sender puts ${off} edges off the ticks Chronium's program uses. Chronium's program puts ${offS} off them and leaves ${gone} out. Over the ${S.seen6.size} bytes sent so far, edges landed in ${mB.length} places for the branching sender and ${mS.length} for Chronium.` });
+  $("run").textContent = calm.matches ? "Send all 256" : S.run ? "Stop" : "Play all bytes";
 }
 function stopRun() { if (S.run) { clearInterval(S.run); S.run = null; renderEdges(); } }
 $("run").addEventListener("click", () => {
-  if (calm.matches) { stopRun(); S.b6 = (S.b6 + 37) % 256; return renderEdges(); }   // reduced motion: one jump a press
+  if (calm.matches) { stopRun(); for (let v = 0; v < 256; v++) S.seen6.add(v); return renderEdges(); }   // reduced motion: all the marks at once
   if (S.run) return stopRun();
-  if (S.b6 >= 255) S.b6 = 0;
+  S.b6 = 0; S.seen6.clear();
   S.run = setInterval(() => { if (S.b6 >= 255) return stopRun(); S.b6++; renderEdges(); }, 45);
   renderEdges();
 });
