@@ -135,7 +135,7 @@ function wave(o) {
     const per = P[r.prog].ticks_per_bit, want = t => t < 1 ? 1 : t < 1 + per ? 0 : t < 1 + per * 9 ? r.byte >> (Math.floor((t - 1) / per) - 1) & 1 : 1;
     for (let t = 1; t < T1; t++) if (level(r.edges, t) !== want(t)) {
       let e = t + 1; while (e < T1 && level(r.edges, e) !== want(e)) e++;
-      s.push(rect(x(t), r.hi, x(e) - x(t), r.lo - r.hi, C.red, null, ` fill-opacity=".34"${o.anim ? ` clip-path="url(#${cid})"` : ""}`)); t = e;
+      s.push(rect(x(t), r.hi + 2, x(e) - x(t), r.lo - r.hi - 4, C.red, null, ` fill-opacity=".34"${o.anim ? ` clip-path="url(#${cid})"` : ""}`)); t = e;
     }
   }
   // dashed grid, one stretch per trace so it never runs through a label
@@ -288,24 +288,26 @@ function renderLooks() {
 
 // ---------------------------------------------------------------- step 3
 function listing(el, lines) { el.innerHTML = lines.map(l => `<span class="play-ln${l.cls ? " " + l.cls : ""}">${l.mk ? `<span class="play-mk">${l.mk}</span>` : ""}${esc(l.code.padEnd(l.pad || 21))}${l.cm && l.code.length >= (l.pad || 21) ? " " : ""}${l.cm ? `<span class="play-cm">; ${esc(l.cm)}</span>` : ""}</span>`).join(""); }
-function stepAt(path, t) { let a = 0; for (const s of path) { if (t <= a + s[1]) return { line: s[0], k: t - a, of: s[1] }; a += s[1]; } return null; }
+// The bits of a 7, one at a time: each starts late by the number of 1s before it (checked against the recording above).
+const SEVEN = 0x37;
 function renderSteps() {
-  const t = S.t, hot = {};
-  [0, 1].forEach(w => {
-    const path = PATH[w], len = plen(path), cells = [];
-    for (let i = 1; i <= 9; i++) {
-      const st = stepAt(path, i);
-      cells.push(st && i <= t ? `<i class="play-i-${LIST[st.line][2]}">${i}</i>` : !st && t >= i ? `<i class="play-next">next</i>` : st ? `<i></i>` : `<i class="play-none"></i>`);
-    }
-    $("slots" + w).innerHTML = cells.join("");
-    const now = stepAt(path, t);
-    $("cnt" + w).textContent = t >= len ? `${len} ticks` : `${t} so far`;
-    $("ins" + w).textContent = t === 0 ? "Not started." : now ? LIST[now.line][0].trim() + (now.of > 1 ? (now.k === 1 ? ": the pin changes" : `: waiting, ${now.k - 1} of ${now.of - 1}`) : "") : "Done. Already sending the next bit.";
-    if (now && t > 0) (hot[now.line] = hot[now.line] || []).push(w);
-  });
-  listing($("list3"), LIST.map((l, i) => ({ code: l[0], cm: l[1], cls: hot[i] ? "play-hot" : "", pad: 18,
-    mk: (l[2] ? `<b class="play-i-${l[2]}"></b>` : "") + (hot[i] || []).map(w => `<b style="background:var(--p-text)">${w}</b>`).join("") })));
-  $("stepBtn").disabled = t >= 9;
+  const t = S.t, cells = [], ones = k => bitsOf(SEVEN).slice(0, k).split("1").length - 1;
+  for (let k = 0; k < 8; k++) {
+    const late = ones(k), bit = SEVEN >> k & 1, on = k < t, prev = k ? SEVEN >> (k - 1) & 1 : 0, wrong = late > F.look && prev !== bit;
+    cells.push(`<div class="play-sb${on ? "" : " play-off"}${on && wrong ? " play-wrong" : ""}${k === t - 1 ? " play-now" : ""}"><b>${on ? bit : ""}</b><i>${on ? (late ? "+" + late : "0") : ""}</i></div>`);
+  }
+  $("sendrow").innerHTML = `<span class="play-lab">Bit</span><span class="play-lab">Late by</span>` + cells.join("");
+  let say = "The first bit will start on time.";
+  if (t) {
+    const k = t - 1, bit = SEVEN >> k & 1, late = ones(k), prev = k ? SEVEN >> (k - 1) & 1 : 0, wrong = late > F.look && prev !== bit;
+    say = `Bit ${k + 1} is a ${bit}. ` + (late ? `It starts ${late} tick${late === 1 ? "" : "s"} late. ` : "It starts on time. ");
+    if (wrong) say += `<span class="play-bad">The reader looks ${F.look} ticks in, so it still sees the ${prev} before it.</span> That is the bit that turns 7 into w.`;
+    else if (late > F.look) say += `The reader sees the ${prev} before it, which happens to be the same.`;
+    else if (bit) say += "Being a 1, it makes everything after it one tick later.";
+    else say += "A 0 adds nothing.";
+  }
+  $("say7a").innerHTML = say;
+  $("stepBtn").disabled = t >= 8;
 }
 function renderLate() {
   const b = S.byte, mx = maxLate(b), bad = isBad("branching", b), g = S.guessed;
@@ -416,7 +418,7 @@ for (const el of $$(".play-chip[data-b]")) el.addEventListener("click", () => {
 $("reveal").addEventListener("click", () => { S.revealed = !S.revealed; hookTiles(); });
 $("lookPrev").addEventListener("click", () => { S.look = Math.max(1, S.look - 1); renderLooks(); });
 $("lookNext").addEventListener("click", () => { S.look = Math.min(9, S.look + 1); renderLooks(); });
-$("stepBtn").addEventListener("click", () => { S.t = Math.min(9, S.t + 1); renderSteps(); if (S.t >= 9) $("stepReset").focus(); });
+$("stepBtn").addEventListener("click", () => { S.t = Math.min(8, S.t + 1); renderSteps(); if (S.t >= 8) $("stepReset").focus(); });
 $("stepReset").addEventListener("click", () => { S.t = 0; renderSteps(); $("stepBtn").focus(); });
 $("guess").addEventListener("click", e => { const t = e.target.closest("button"); if (!t) return; const b = +t.dataset.g; S.guessed = true; setByte(b); const again = $("guess").querySelector(`[data-g="${b}"]`); if (again) again.focus(); });
 $("noguess").addEventListener("click", () => { S.guessed = true; setByte(OPTS.find(b => isBad("branching", b))); $("guess").querySelector(".play-sel").focus(); });

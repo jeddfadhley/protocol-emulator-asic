@@ -44,7 +44,7 @@ function chart(o) {
       let d = `M${x(T0)} ${hi}`, lv = 1;
       if (r.byte != null) {      // red where the wire is not at the level it should have
         const want = t => t < 1 ? 1 : t < 9 ? 0 : t < 73 ? r.byte >> (Math.floor((t - 1) / 8) - 1) & 1 : 1, at = t => r.edges.filter(e => e <= t).length % 2 ? 0 : 1;
-        for (let t = 1; t < upto; t++) if (at(t) !== want(t)) { let e = t + 1; while (e < upto && at(e) !== want(e)) e++; s.push(rect(x(t), hi, x(e) - x(t), lo - hi, C.red, ' fill-opacity=".34"')); t = e; }
+        for (let t = 1; t < upto; t++) if (at(t) !== want(t)) { let e = t + 1; while (e < upto && at(e) !== want(e)) e++; s.push(rect(x(t), hi + 2, x(e) - x(t), lo - hi - 4, C.red, ' fill-opacity=".34"')); t = e; }
       }
       for (const e of r.edges) if (e < upto) { lv ^= 1; d += `H${x(e)}V${lv ? hi : lo}`; }
       s.push(`<path d="${d}H${upto >= TICKS ? RR : x(upto)}" fill="none" stroke="${r.col}" stroke-width="3"/>`);
