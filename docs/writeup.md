@@ -4,9 +4,9 @@
 
 Chronium is a programmable protocol chip designed for fabrication on Tiny Tapeout. It learns a new protocol when you load a program into one of its three small processors.
 
-On this page we’ll write a transmitter. Before you choose a byte, can we mark every instant the signal might change?
+On the [Why page](judges.md), a sender garbled 37 of 256 bytes because its data decided how long each bit took. Here we’ll write one whose data can’t. Then we’ll check it with a tool and see how the timing is proved. <!-- src: docs/site/uart-all-bytes.json -->
 
-**A solver proved that changing the data cannot move a pin write to another clock tick.** This holds with the same host commands and outside signals when the program’s branches and waits ignore the data. **17 of 48** shipped programs that drive pins qualify.
+**If a program never branches or waits on its data, the data can’t change when it writes a pin.** A solver proved that, under [a few conditions](#limits). **17 of 48** shipped programs that drive pins qualify.
 
 I gave the manual and tools to 68 AI agents who’d never seen Chronium. Each wrote a transmitter for a different decoder in sigrok, a toolkit for reading recorded signals. In simulation, **65 of 68** passed the blind test.
 
@@ -14,11 +14,11 @@ No chip has been made. I ran the device tests on an FPGA, a reprogrammable chip.
 
 ## What do people use today?
 
-Most chips use a fixed circuit per protocol. It keeps time but can’t learn new protocols. Firmware can, but longer code paths can delay bits. [Why Chronium?](judges.md) lets you try this on a serial link called UART.
+Most chips use a fixed circuit per protocol. It keeps time but can’t learn new protocols. Firmware can, but longer code paths can delay bits, as they did on that UART, a one-wire serial link.
 
 ![UART signals from the Python model. Above, branching on each bit shifts edges away from the dashed lines. Below, the shipped program keeps every edge on a line.](figures/wu-claim.svg)
 
-*An edge is a rise or fall on the wire. In the upper example, written for comparison, a branch can delay an edge. Below, the program fixes the possible edge times. Equal neighbouring bits leave the wire unchanged.*
+*An edge is a rise or fall on the wire. In the upper example, written for comparison, a branch can delay an edge. Below, the program fixes the possible edge times.*
 
 The Raspberry Pi Pico runs small programs that drive pins using programmable I/O, or PIO. Each program step takes a known number of clocks. You can write a UART with a single path on a Pico too. Chronium’s pin processor [grew out of that design](programming.md#appendix-chronium-compared-with-rp2040-pio-and-ti-pru) and keeps its instruction format. <!-- src: docs/isa.md Overview, docs/programming.md appendix -->
 
@@ -36,10 +36,10 @@ You can buy a Pico today. I’m comparing only what the pin program handles and 
 
 ## What’s inside an engine?
 
-I call each pin processor an **engine**. A host computer loads programs over SPI, a serial link, then starts the engines. Why isn’t there a processor on the chip for that? It would delay pin writes while handling interrupts or waiting for a shared bus.
+I call each pin processor an **engine**. A host computer loads programs over SPI, a serial link, then starts the engines.
 
 The host sets the number of whole chip clocks per **tick**. <!-- src: docs/isa.md 2.1 -->
-Each program step, or **instruction**, takes one tick plus the delay in square brackets and any time spent waiting. <!-- src: docs/isa.md 2.1 -->
+Each program step, or **instruction**, takes one tick, plus any delay in square brackets and any waiting. <!-- src: docs/isa.md 2.1 -->
 
 - Registers **X and Y** usually serve as counters. <!-- src: docs/isa.md Overview -->
 - An output **shift register** holds a word and hands it out one bit at a time. Another collects incoming bits. <!-- src: docs/programming.md, The model in one paragraph -->
@@ -82,8 +82,18 @@ We’ll use four [instructions borrowed from PIO](isa.md#overview).
 
 ## Write your first program, tick by tick
 
-Here’s the [UART transmitter](../sw/programs/uart_tx.pasm) from the lower trace. <!-- src: sw/programs/uart_tx.pasm -->
-Allow eight ticks per bit, including the start and stop bits. Start with the wire high and have the host set `X` to seven.
+The sender on the Why page kept two checklists, one for a 0 and one for a 1. Keeping them the same length was the whole problem. Ours has one list for every bit:
+
+- Put the next bit on the wire, whatever it is. That takes one tick.
+- Count it, wait, and go round again. That takes seven.
+
+<!-- one-list -->
+
+Every bit lasts eight ticks, and there’s no second list to keep in step.
+
+Here’s the same idea as code, in the shipped [UART transmitter](../sw/programs/uart_tx.pasm). The two lines after `bitloop` are our list. A start bit goes before the data and a stop bit after it, each eight ticks long. <!-- src: sw/programs/uart_tx.pasm -->
+
+The wire starts high. The host sets `X` to seven once, and the program resets it after each byte.
 
 ```
 .wrap_target
@@ -98,9 +108,8 @@ bitloop:
 ```
 <!-- src: sw/programs/uart_tx.pasm, docs/programming.md -->
 
-At tick 0, `pull` fetches the byte. For the start bit, `set` drives the wire low. Count one tick for `set` and seven for its delay. <!-- src: docs/programming.md -->
+At tick 0, `pull` fetches the byte. For the start bit, `set` drives the wire low. That’s one tick for `set` and seven for its delay. <!-- src: docs/programming.md -->
 
-Each data bit takes one tick for `out` and seven for the jump with its delay. <!-- src: docs/programming.md -->
 Why start `X` at seven? We send a bit before testing `X`, so seven jumps back give us eight data bits.
 
 Where are the stop bit’s eight ticks? Driving the wire high takes six including the delay. Resetting `X` takes one. `.wrap` takes no time. It returns us to `pull` for the last tick. If the next byte is late, the wire stays high.
@@ -122,7 +131,7 @@ Change the byte in the [UART playground](https://jeddfadhley.github.io/protocol-
 
 ### Debugging a program
 
-The [X-ray explorer](https://jeddfadhley.github.io/protocol-emulator-asic/xray-explorer/index.html) shows when the receiver samples each bit and which glitches fool it. <!-- src: docs/xray-explorer/index.html -->
+The [X-ray explorer](https://jeddfadhley.github.io/protocol-emulator-asic/xray-explorer/index.html) shows when the receiver looks at each bit. <!-- src: docs/xray-explorer/index.html -->
 
 With [four instructions](../sw/programs/edge_stamp.pasm), a spare engine records the tick of each edge [for PulseView](verification-details.md#opening-a-run-in-pulseview-swpemuexport_pulseviewpy), sigrok’s signal viewer. <!-- src: sw/programs/edge_stamp.pasm, docs/verification-details.md -->
 
@@ -134,7 +143,7 @@ With [four instructions](../sw/programs/edge_stamp.pasm), a spare engine records
 
 Doesn’t `pull` wait for data? It waits for a byte to arrive. The byte’s value makes no difference.
 
-The assembler translates our program into machine code. Its timing tool counts ticks from restart or the last wait. Find the stop bit below.
+You needn’t count by hand. The assembler, which turns programs into machine code, has a timing tool that lists the tick of every pin write. Find the stop bit below.
 
 ```
 ; timing: uart_tx (6 words; config: X = 7)
@@ -149,20 +158,31 @@ The assembler translates our program into machine code. Its timing tool counts t
 ```
 <!-- src: output of (cd sw && python3 -m pemu.asm --timing programs/uart_tx.pasm), run in the worktree 19 Dec -->
 
-Try the [tone program](../sw/programs/tone.pasm). The data supplies each note’s length. In this excerpt, `side` writes a pin alongside the jump.
+The last line is the verdict, “not flagged”. Now give the tool the faulty sender from the Why page. It points at the line that asks whether the bit is a 0:
 
 ```
-; timing: tone (13 words; config: defaults)
-...
 ; DATA CAN MOVE A PIN WRITE OR AN EVENT:
-;   line 30 `jmp y--, high       side 1` decides on Y: with side-set, the copies run different instructions on the same tick (`skip !flag NEXT     side 1` and `jmp y--, high       side 1`), so data chooses the side-set value written or when a pulse ends
+;   line 12 `jmp !y, zero` decides on Y: one copy writes nothing, the other SET pins (value) on the same tick
 ```
-<!-- src: output of (cd sw && python3 -m pemu.asm --timing programs/tone.pasm), trimmed: 20 listing lines and two more flagged lines (27 and 23) left out -->
+<!-- src: output of (cd sw && python3 -m pemu.asm --timing ../docs/site/scrolly_branchy.pasm), last two lines, 19 Dec -->
 
-The tool flags the jump on `Y` because data can move the end of a pulse. For a tone that’s useful.
+How does it know? The bit was just loaded into `Y`, so the data decides that jump. The tool imagines two copies of the program sending different bits and compares them tick by tick.
+
+On the Why page we fixed that sender by changing a 5 to a 4, then broke it by adding a line. The tool agrees:
+
+| The sender | What the tool says | Bytes misread |
+|---|---|---|
+| As first written | Flagged at line 12 | 37 of 256 |
+| With the 5 changed to a 4 | Not flagged | None |
+| With one more line added | Flagged at line 12 | 37 of 256 |
+<!-- src: the timing tool on scrolly_branchy.pasm, on it with [4] -> [3] on the 1 path, and on that plus `mov x, x`; docs/site/uart-all-bytes.json, docs/site/how/uart-extra.json -->
+
+So you can balance two paths by hand, and the tool will check your counting. The tool is tested, not proved. The proof below is about the chip, and covers only programs that never branch on their data.
+
+A flag isn’t always a fault. In the [tone program](../sw/programs/tone.pasm) the data sets each note’s length, so it should move the edges.
 
 You can [check which 17 of the 48 programs qualify](ni-all2-results.md). <!-- src: docs/timing-table.md, docs/ni-all2-results.md, docs/site/sitenums.py -->
-The competition protocols illustrate why the tool [flags the rest](timing-table.md). <!-- src: docs/timing-table.md -->
+Here’s why it [flags some competition protocols](timing-table.md). <!-- src: docs/timing-table.md -->
 
 | Why the tool flags it | Examples |
 |---|---|
@@ -173,28 +193,27 @@ The competition protocols illustrate why the tool [flags the rest](timing-table.
 
 ## How the proof works
 
-Could a different byte move a pin write? Picture two copies of the Verilog hardware design, called the RTL. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
-Run the same program with identical host commands and outside signals. Give each copy any data you like.
+Picture two copies of the Verilog hardware design, called the RTL. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+Run the same program on both, with identical host commands and outside signals. Give each copy any data you like.
 
 <!-- two-copies -->
 
-On each half clock, mark which pins each copy can write. If the marks match, the copies are in step. The values can differ.
+Pins can change on either edge of the clock, so check every half clock. Note which pins each copy writes. If the notes match, the copies are in step, even when the values differ.
 
-I used a solver, a maths tool that checks all possible cases. Could the copies fall out of step on the next clock?
+I used a solver, a maths tool that checks all possible cases. Could the copies ever fall out of step?
 
-One matching clock wasn’t enough. Given [four clocks in step](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md), the solver proved the next one matches. It also checked the first four. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, criterion 2 (k = 4) and the k = 1 FAIL row; k = 2 also passed -->
+One matching clock didn’t give the solver enough to go on. Given [four clocks in step](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md), the solver proved the next one matches. It also checked the first four. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, criterion 2 (k = 4) and the k = 1 FAIL row; k = 2 also passed -->
 Slide that window forward one clock. We have four matching clocks again, so we can repeat the argument indefinitely.
 
-Each clock, the solver gives both copies the same instruction. It can choose any instruction the rule allows, even as engines compete for packet memory. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+So far that’s one program. To cover them all, the solver doesn’t run a program from a file. On each clock it may pick any instruction that obeys the rule, and it looks for a way to break the timing. It found none, even with engines competing for packet memory. So the result holds for every program that obeys the rule. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 The [whole-chip proof covers](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md) line decoders and the path that reads back the chip’s outputs.
 
-The proof leaves out the multiply unit, the memories, the host link’s serial timing and outside circuits that echo an output. It covers the design, so it says nothing about delays in the finished layout.
+The proof leaves out the multiply unit, the memories, the host link’s serial timing and outside circuits that echo an output. It says nothing about delays in the layout.
 
 Could it pass for the wrong reason? The agents tested this with deliberate faults called controls. When they dropped the instruction rule, the solver [found a counterexample in 1.3 seconds](../formal/oblivious-chip-loop/results/counted-eb978e6d/controls.json). <!-- src: formal/oblivious-chip-loop/results/counted-eb978e6d/controls.json and ctl/rule_off.diff, control rule_off -->
 The counted run caught **53 of 53 controls**. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
 A [separate test compares](../formal/rule-binding/RESULTS-2026-12-18.md) the software’s instruction check with the proof’s rule. They agree on **all 65,536 instruction words**. <!-- src: formal/rule-binding/RESULTS-2026-12-18.md -->
-This run caught **55 of 55 controls**. <!-- src: formal/rule-binding/RESULTS-2026-12-18.md -->
 
 The solver [proved the timing result separately](ni-all2-results.md) for each qualifying shipped program, including [UART transmit](ni-all-results.md) and the SPI controller.
 
@@ -256,13 +275,13 @@ Programs for 64 distinct real-world protocols [passed the RTL tests](protocol-co
 ### Protocols nobody had published
 
 Could the agents have remembered the protocols? After the design froze, Claude sessions that had never seen Chronium [invented new ones](../stranger/INVENTED-PREREG.md). <!-- src: stranger/INVENTED-PREREG.md, stranger/INVENTED-RESULTS.md -->
-A public draw picked 30. Claude and GPT agents each tried every protocol using the manual. [Claude passed 27 of 30 and GPT passed 23 of 30](../stranger/INVENTED-RESULTS.md). The remaining ten passed with lookup tables built by the host. <!-- src: stranger/INVENTED-RESULTS.md -->
+A public draw picked 30. Claude and GPT agents each tried every protocol using the manual. [Claude passed 27 of 30 and GPT passed 23 of 30](../stranger/INVENTED-RESULTS.md). The other ten attempts passed only with lookup tables built by the host. <!-- src: stranger/INVENTED-RESULTS.md -->
 
 ### Protocols written after the hardware froze
 
-I froze an early design and the project’s agents [wrote five protocols](new-protocols.md#five-protocols-after-the-first-freeze), from 1-Wire to a CAN transmitter. We built the test devices too, so this test wasn’t blind. Four fitted. [A full CAN receiver needed arithmetic](new-protocols.md#what-we-learned-protocol-by-protocol) the engines lacked. That gap and three others [led to hardware changes](new-protocols.md#history). The final design receives CAN. <!-- src: docs/new-protocols.md -->
+I froze an early design and the project’s agents [wrote five protocols](new-protocols.md#five-protocols-after-the-first-freeze), from 1-Wire to a CAN transmitter. We built the test devices too, so this test wasn’t blind. Four fitted. [A full CAN receiver needed arithmetic](new-protocols.md#what-we-learned-protocol-by-protocol) the engines lacked. That [led to hardware changes](new-protocols.md#history), and the final design receives CAN. <!-- src: docs/new-protocols.md -->
 
-After the final RTL freeze, [five more programs](new-protocols.md#spi-modes-1-to-3-and-an-i2c-target) added the other three SPI controller modes. They also added an SPI device for any mode and an I²C target. In gate simulations of the final layout, all five [matched the model clock for clock](../test/gl-added/RESULTS.md). The timing tool flags two that follow an external clock. <!-- src: docs/new-protocols.md, test/gl-added/RESULTS.md -->
+After the final RTL freeze, [five more programs](new-protocols.md#spi-modes-1-to-3-and-an-i2c-target) added the other three SPI controller modes, an SPI device and an I²C target. In gate simulations of the final layout, all five [matched the model clock for clock](../test/gl-added/RESULTS.md). The timing tool flags two that follow an external clock. <!-- src: docs/new-protocols.md, test/gl-added/RESULTS.md -->
 
 <a id="named-protocols"></a>
 <a id="the-nine-protocols-in-the-brief"></a>

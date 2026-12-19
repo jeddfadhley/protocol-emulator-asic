@@ -935,6 +935,10 @@ def summary_cards(markup):
         if heads == ["Instruction", "What it does", "Ticks"]:
             items = [f'<li><b class="big">{code}</b><p>{what}</p><p class="rc-foot"><span>Ticks: {ticks}</span></p></li>' for code, what, ticks in rows]
             return f'<ul class="rounds sum-cards how-instr">{"".join(items)}</ul>'
+        if heads == ["The sender", "What the tool says", "Bytes misread"]:
+            items = [f'<li><span class="lab">{who}</span><b class="big {"tool-flag" if said.startswith("Flagged") else "tool-ok"}">{said}</b>'
+                     f'<p class="rc-foot"><span>Bytes misread: {n[0].lower() + n[1:]}</span></p></li>' for who, said, n in rows]
+            return f'<ul class="rounds sum-cards how-flags how-tool">{"".join(items)}</ul>'
         if heads == ["Why the tool flags it", "Examples"]:
             items = [f'<li><b class="big">{why}</b><p>{eg}</p></li>' for why, eg in rows]
             return f'<ul class="rounds sum-cards how-flags">{"".join(items)}</ul>'
@@ -942,7 +946,7 @@ def summary_cards(markup):
     return re.sub(r'(?:<div class="tw">\s*)?<table>.*?</table>(?:\s*</div>)?', one, markup, flags=re.S)
 
 
-HOW_FIGURES = ["engine-model", "tick-stepper", "two-copies", "maple-sum"]
+HOW_FIGURES = ["engine-model", "one-list", "tick-stepper", "two-copies", "maple-sum"]
 
 
 def how_figures(markup):
@@ -1019,7 +1023,7 @@ def writeup_page(text, render, extra=None):
     Component markers (<!-- playground --> and so on) are filled in when present and ignored otherwise."""
     # The write-up's own draw summary is kept as written. Internal comments (LOCK notes) never reach the page;
     # only the component markers survive until they are replaced below.
-    text = re.sub(r"<!--(?!\s*(?:playground|maple|draws|area|engine-model|tick-stepper|two-copies|maple-sum|round5-grid)\s*-->).*?-->", "", text, flags=re.S)
+    text = re.sub(r"<!--(?!\s*(?:playground|maple|draws|area|engine-model|one-list|tick-stepper|two-copies|maple-sum|round5-grid)\s*-->).*?-->", "", text, flags=re.S)
     inline = lambda md: re.sub(r"^<p>|</p>$", "", render(md.strip()))
     m = re.match(r"\s*# (.+)\n", text)
     subtitle = inline(m[1]) if m else ""
@@ -1190,7 +1194,7 @@ def terminal_listings(markup):
     def frame(m):
         names = re.findall(r'href="[^"]*/([\w.-]+\.(?:pasm|py|v|sh))"', markup[:m.start()])
         name = names[-1] if names else "listing"
-        if "; timing: " in m[0]:
+        if "; timing: " in m[0] or "DATA CAN MOVE" in m[0]:
             name = "timing tool"   # the assembler's report, not the program
         return (f'<figure class="term"><figcaption class="term-bar"><span class="term-dots" aria-hidden="true">'
                 f'<i></i><i></i><i></i></span><span class="pix">{escape(name)}</span></figcaption>{m[0]}</figure>')

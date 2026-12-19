@@ -1,7 +1,7 @@
-/* Four figures of the HOW page (engine-model, tick-stepper, two-copies, maple-sum). Every rule is scoped to a figure's
+/* Five figures of the HOW page (engine-model, one-list, tick-stepper, two-copies, maple-sum). Every rule is scoped to a figure's
    own section: .how plus its id, so the host page's rules for p, h3, pre and buttons cannot override it. The host
    provides the font "Chronium Pixel". */
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) {
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) {
   --h-bg:#100D12; --h-card:#1C1920; --h-deep:#3A3150; --h-deep2:#4B4068; --h-text:#E9E7EC; --h-muted:#B4AFBB;
   --h-link:#FF7AC8; --h-btn:#FF66B8; --h-ink:#1A0A12; --h-stat:#FFAA55; --h-ok:#7FD99A; --h-fail:#FF7AC8;
   --h-red:#FF8095; --h-lilac:#C9A0FF; --h-yel:#FFE45C;
@@ -10,125 +10,136 @@
   --h-mono:ui-monospace,Menlo,Consolas,monospace;
   display:block;max-width:none;margin:44px 0 48px;padding:0;color:var(--h-text);font:18px/1.55 var(--h-sans);text-align:left;border:0;background:none
 }
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) *,.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) *::before,.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) *::after {box-sizing:border-box}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) [hidden] {display:none}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) p {margin:0 0 12px;max-width:none;font:inherit;color:inherit;text-align:left}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) b {color:inherit;font-weight:700}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) :focus-visible {outline:3px solid var(--h-link);outline-offset:3px}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-pix,.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-lab,.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-big {font-family:var(--h-pix);font-weight:400;font-style:normal;text-transform:uppercase;letter-spacing:1px;-webkit-font-smoothing:none}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-lab {font-size:14px;line-height:1.2;color:var(--h-text)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-big {font-size:26px;line-height:1.1;color:var(--h-stat);white-space:normal;word-spacing:normal}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) p.how-say {font-size:16px;line-height:1.4;color:var(--h-muted);margin:0}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-bad {color:var(--h-fail)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-good {color:var(--h-ok)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) p .how-pix {margin-inline:3px}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-h {font:700 25px/1.25 var(--h-sans);margin:0 0 12px;padding:0;color:var(--h-text);text-align:left;text-transform:none;letter-spacing:0;border:0}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) code,.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-k {font-family:var(--h-mono);font-size:.9em;background:var(--h-deep);padding:1px 6px;color:var(--h-text);font-weight:600;white-space:nowrap;overflow-wrap:normal}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-fig {background:var(--h-card);padding:18px 20px;margin:18px 0}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-fig svg {width:100%;height:auto;font-size:13px;max-width:none}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-fig svg.how-w {display:block}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-fig svg.how-n {display:none}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-fig svg text {font-family:var(--h-mono)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-fig svg text.how-px {font-family:var(--h-pix);letter-spacing:.5px;-webkit-font-smoothing:none}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) p.how-cap {font-size:15px;line-height:1.4;color:var(--h-muted);margin:12px 0 0}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) p.how-cap.how-on {color:var(--h-text);min-height:2.8em}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-live {display:none}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum).how-js .how-live {display:block}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum).how-js .how-still {display:none}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) p.how-jsnote {background:var(--h-card);padding:12px 16px;font-size:16px}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) *,.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) *::before,.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) *::after {box-sizing:border-box}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) [hidden] {display:none}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) p {margin:0 0 12px;max-width:none;font:inherit;color:inherit;text-align:left}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) b {color:inherit;font-weight:700}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) :focus-visible {outline:3px solid var(--h-link);outline-offset:3px}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-pix,.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-lab,.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-big {font-family:var(--h-pix);font-weight:400;font-style:normal;text-transform:uppercase;letter-spacing:1px;-webkit-font-smoothing:none}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-lab {font-size:14px;line-height:1.2;color:var(--h-text)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-big {font-size:26px;line-height:1.1;color:var(--h-stat);white-space:normal;word-spacing:normal}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) p.how-say {font-size:16px;line-height:1.4;color:var(--h-muted);margin:0}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-bad {color:var(--h-fail)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-good {color:var(--h-ok)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) p .how-pix {margin-inline:3px}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-h {font:700 25px/1.25 var(--h-sans);margin:0 0 12px;padding:0;color:var(--h-text);text-align:left;text-transform:none;letter-spacing:0;border:0}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) code,.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-k {font-family:var(--h-mono);font-size:.9em;background:var(--h-deep);padding:1px 6px;color:var(--h-text);font-weight:600;white-space:nowrap;overflow-wrap:normal}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-fig {background:var(--h-card);padding:18px 20px;margin:18px 0}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-fig svg {width:100%;height:auto;font-size:13px;max-width:none}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-fig svg.how-w {display:block}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-fig svg.how-n {display:none}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-fig svg text {font-family:var(--h-mono)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-fig svg text.how-px {font-family:var(--h-pix);letter-spacing:.5px;-webkit-font-smoothing:none}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) p.how-cap {font-size:15px;line-height:1.4;color:var(--h-muted);margin:12px 0 0}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) p.how-cap.how-on {color:var(--h-text);min-height:2.8em}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-live {display:none}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list).how-js .how-live {display:block}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list).how-js .how-still {display:none}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) p.how-jsnote {background:var(--h-card);padding:12px 16px;font-size:16px}
 
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-ctl {display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:0 0 16px}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-ctl > label,.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-ctl > .how-lab {font:400 14px/1.2 var(--h-pix);text-transform:uppercase;letter-spacing:1px;-webkit-font-smoothing:none;color:var(--h-text);margin:0}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) input.how-byte {width:52px;height:44px;background:var(--h-bg);border:2px solid var(--h-stat);color:var(--h-text);font:700 22px/1 var(--h-mono);text-align:center;border-radius:0;padding:0;margin:0}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) input.how-num {width:72px}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) button {font:inherit;color:inherit;border-radius:0;cursor:pointer;margin:0;box-shadow:none;text-shadow:none;width:auto}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) button.how-chip,.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) button.how-btn {display:inline-block;min-height:44px;min-width:44px;padding:0 14px;border:0;background:var(--h-deep);color:var(--h-text);font:600 17px/1 var(--h-mono)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) button.how-chip:hover {background:var(--h-deep2)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) button.how-chip.how-sel {background:var(--h-stat);color:var(--h-ink)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) button.how-btn {background:var(--h-btn);color:var(--h-ink);font:400 14px/1 var(--h-pix);text-transform:uppercase;letter-spacing:1px;-webkit-font-smoothing:none}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) button.how-btn:hover {background:#FF85C8}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) button.how-btn.how-alt {background:var(--h-deep);color:var(--h-text)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) button.how-btn[disabled] {opacity:.45;cursor:default}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) button.how-sw {display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:0 14px 0 6px;border:0;background:var(--h-deep);color:var(--h-text);font:400 14px/1.2 var(--h-pix);text-transform:uppercase;letter-spacing:1px;-webkit-font-smoothing:none;text-align:left}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) button.how-sw i {flex:none;width:52px;height:28px;background:var(--h-bg);position:relative}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) button.how-sw i::after {content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;background:var(--h-muted)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) button.how-sw[aria-pressed=true] i::after {left:28px;background:var(--h-red)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) input[type=range] {-webkit-appearance:none;appearance:none;flex:1 1 180px;min-width:150px;height:44px;background:none;margin:0;padding:0;border:0}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) input[type=range]::-webkit-slider-runnable-track {height:8px;background:var(--h-deep)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) input[type=range]::-moz-range-track {height:8px;background:var(--h-deep)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) input[type=range]::-webkit-slider-thumb {-webkit-appearance:none;width:28px;height:40px;margin-top:-16px;background:var(--h-stat);border:0;border-radius:0}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) input[type=range]::-moz-range-thumb {width:28px;height:40px;background:var(--h-stat);border:0;border-radius:0}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-ctl output {font:400 20px/1 var(--h-pix);color:var(--h-stat);min-width:3ch;-webkit-font-smoothing:none}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-ctl {display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:0 0 16px}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-ctl > label,.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-ctl > .how-lab {font:400 14px/1.2 var(--h-pix);text-transform:uppercase;letter-spacing:1px;-webkit-font-smoothing:none;color:var(--h-text);margin:0}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) input.how-byte {width:52px;height:44px;background:var(--h-bg);border:2px solid var(--h-stat);color:var(--h-text);font:700 22px/1 var(--h-mono);text-align:center;border-radius:0;padding:0;margin:0}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) input.how-num {width:72px}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) button {font:inherit;color:inherit;border-radius:0;cursor:pointer;margin:0;box-shadow:none;text-shadow:none;width:auto}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) button.how-chip,.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) button.how-btn {display:inline-block;min-height:44px;min-width:44px;padding:0 14px;border:0;background:var(--h-deep);color:var(--h-text);font:600 17px/1 var(--h-mono)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) button.how-chip:hover {background:var(--h-deep2)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) button.how-chip.how-sel {background:var(--h-stat);color:var(--h-ink)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) button.how-btn {background:var(--h-btn);color:var(--h-ink);font:400 14px/1 var(--h-pix);text-transform:uppercase;letter-spacing:1px;-webkit-font-smoothing:none}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) button.how-btn:hover {background:#FF85C8}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) button.how-btn.how-alt {background:var(--h-deep);color:var(--h-text)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) button.how-btn[disabled] {opacity:.45;cursor:default}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) button.how-sw {display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:0 14px 0 6px;border:0;background:var(--h-deep);color:var(--h-text);font:400 14px/1.2 var(--h-pix);text-transform:uppercase;letter-spacing:1px;-webkit-font-smoothing:none;text-align:left}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) button.how-sw i {flex:none;width:52px;height:28px;background:var(--h-bg);position:relative}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) button.how-sw i::after {content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;background:var(--h-muted)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) button.how-sw[aria-pressed=true] i::after {left:28px;background:var(--h-red)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) input[type=range] {-webkit-appearance:none;appearance:none;flex:1 1 180px;min-width:150px;height:44px;background:none;margin:0;padding:0;border:0}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) input[type=range]::-webkit-slider-runnable-track {height:8px;background:var(--h-deep)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) input[type=range]::-moz-range-track {height:8px;background:var(--h-deep)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) input[type=range]::-webkit-slider-thumb {-webkit-appearance:none;width:28px;height:40px;margin-top:-16px;background:var(--h-stat);border:0;border-radius:0}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) input[type=range]::-moz-range-thumb {width:28px;height:40px;background:var(--h-stat);border:0;border-radius:0}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-ctl output {font:400 20px/1 var(--h-pix);color:var(--h-stat);min-width:3ch;-webkit-font-smoothing:none}
 
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-box {background:var(--h-bg);padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0;margin:0}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-stats {display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-two {display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) pre.how-listing {margin:0;font:500 14px/1.75 var(--h-mono);white-space:pre;overflow-x:auto;background:var(--h-bg);color:var(--h-text);padding:12px 14px;border:0;max-width:100%}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) pre.how-listing.how-wrap {white-space:pre-wrap}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-listing .how-ln {display:block;padding-left:28px;position:relative}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-listing .how-cm {color:var(--h-muted);font-weight:400}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-listing .how-ln.how-hot {background:#3A2232}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-listing .how-mk {position:absolute;left:0;top:5px;width:16px;height:16px}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-box {background:var(--h-bg);padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0;margin:0}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-stats {display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-two {display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) pre.how-listing {margin:0;font:500 14px/1.75 var(--h-mono);white-space:pre;overflow-x:auto;background:var(--h-bg);color:var(--h-text);padding:12px 14px;border:0;max-width:100%}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) pre.how-listing.how-wrap {white-space:pre-wrap}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-listing .how-ln {display:block;padding-left:28px;position:relative}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-listing .how-cm {color:var(--h-muted);font-weight:400}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-listing .how-ln.how-hot {background:#3A2232}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-listing .how-mk {position:absolute;left:0;top:5px;width:16px;height:16px}
 
 /* engine-model */
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-engine {display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) button.how-part {display:flex;flex-direction:column;gap:8px;align-items:flex-start;justify-content:flex-start;min-height:84px;padding:10px 12px;border:0;background:var(--h-bg);color:var(--h-text);text-align:left;grid-column:span 2;min-width:0;outline:2px solid transparent;outline-offset:-2px}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) button.how-part:hover {background:#17131B}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) button.how-part[aria-pressed=true] {outline-color:var(--h-text)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) button.how-part.how-lit {background:var(--h-stat);color:var(--h-ink)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) button.how-part.how-lit .how-lab,.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) button.how-part.how-lit .how-val {color:var(--h-ink)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) button.how-part.how-wide {grid-column:span 6}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) button.how-part.how-half {grid-column:span 3}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-part .how-val {font:700 20px/1.2 var(--h-mono);color:var(--h-stat);overflow-wrap:anywhere}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-part .how-val.how-small {font-size:15px;font-weight:600}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-part .how-mem {display:block;font:500 13px/1.6 var(--h-mono);white-space:pre;color:var(--h-text)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-part .how-mem b {display:block;background:var(--h-deep);font-weight:700}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-part.how-lit .how-mem {color:var(--h-ink)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-part.how-lit .how-mem b {background:#1A0A12;color:var(--h-stat)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-bits {display:flex;gap:2px}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-bits i {display:grid;place-items:center;width:18px;height:22px;background:var(--h-deep);color:var(--h-text);font:700 14px/1 var(--h-mono);font-style:normal}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-bits i.how-gone {opacity:.35}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-bits i.how-nextbit {background:var(--h-yel);color:var(--h-ink)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-lit .how-bits i {background:#1A0A12;color:var(--h-stat)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-lit .how-bits i.how-nextbit {background:#FFFFFF;color:var(--h-ink)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-engine {display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) button.how-part {display:flex;flex-direction:column;gap:8px;align-items:flex-start;justify-content:flex-start;min-height:84px;padding:10px 12px;border:0;background:var(--h-bg);color:var(--h-text);text-align:left;grid-column:span 2;min-width:0;outline:2px solid transparent;outline-offset:-2px}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) button.how-part:hover {background:#17131B}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) button.how-part[aria-pressed=true] {outline-color:var(--h-text)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) button.how-part.how-lit {background:var(--h-stat);color:var(--h-ink)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) button.how-part.how-lit .how-lab,.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) button.how-part.how-lit .how-val {color:var(--h-ink)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) button.how-part.how-wide {grid-column:span 6}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) button.how-part.how-half {grid-column:span 3}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-part .how-val {font:700 20px/1.2 var(--h-mono);color:var(--h-stat);overflow-wrap:anywhere}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-part .how-val.how-small {font-size:15px;font-weight:600}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-part .how-mem {display:block;font:500 13px/1.6 var(--h-mono);white-space:pre;color:var(--h-text)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-part .how-mem b {display:block;background:var(--h-deep);font-weight:700}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-part.how-lit .how-mem {color:var(--h-ink)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-part.how-lit .how-mem b {background:#1A0A12;color:var(--h-stat)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-bits {display:flex;gap:2px}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-bits i {display:grid;place-items:center;width:18px;height:22px;background:var(--h-deep);color:var(--h-text);font:700 14px/1 var(--h-mono);font-style:normal}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-bits i.how-gone {opacity:.35}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-bits i.how-nextbit {background:var(--h-yel);color:var(--h-ink)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-lit .how-bits i {background:#1A0A12;color:var(--h-stat)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-lit .how-bits i.how-nextbit {background:#FFFFFF;color:var(--h-ink)}
 
 /* maple-sum */
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum {display:grid;grid-template-columns:auto repeat(8,1fr);gap:4px;align-items:center}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span {display:grid;place-items:center;min-height:34px;background:var(--h-deep);font:700 16px/1 var(--h-mono);color:var(--h-text);min-width:0}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span.how-rowlab {background:none;justify-content:start;padding-right:8px;font:400 12px/1 var(--h-pix);letter-spacing:1px;-webkit-font-smoothing:none;color:var(--h-muted)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span.how-fld {background:none;min-height:18px;font:400 11px/1 var(--h-pix);letter-spacing:0;-webkit-font-smoothing:none;color:var(--h-muted)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span.how-byte-t {background:var(--h-lilac);color:var(--h-ink)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span.how-unit {background:var(--h-stat);color:var(--h-ink)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span.how-xor {background:var(--h-yel);color:var(--h-ink)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span.how-eq {background:var(--h-ok);color:#12301C;font:400 12px/1 var(--h-pix)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span.how-ne {background:var(--h-fail);color:#3A0A26;font:400 12px/1 var(--h-pix)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span.how-off {background:var(--h-deep);color:transparent}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span.how-cur {outline:3px solid var(--h-text);outline-offset:1px}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-xorbits {display:grid;grid-template-columns:auto repeat(8,26px) auto;gap:3px 3px;align-items:center;margin:16px 0 0;justify-content:start}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-xorbits span {font:400 12px/1 var(--h-pix);letter-spacing:1px;color:var(--h-muted);-webkit-font-smoothing:none;padding-right:8px}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-xorbits i {display:grid;place-items:center;height:26px;background:var(--h-deep);font:700 15px/1 var(--h-mono);font-style:normal;color:var(--h-text)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-xorbits i.how-one {background:var(--h-lilac);color:var(--h-ink)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-xorbits i.how-res {background:var(--h-stat);color:var(--h-ink)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-xorbits i.how-res0 {background:#5A4630;color:var(--h-text)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-xorbits b {font:700 16px/1 var(--h-mono);padding-left:8px;color:var(--h-text)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-sum {display:grid;grid-template-columns:auto repeat(8,1fr);gap:4px;align-items:center}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-sum span {display:grid;place-items:center;min-height:34px;background:var(--h-deep);font:700 16px/1 var(--h-mono);color:var(--h-text);min-width:0}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-sum span.how-rowlab {background:none;justify-content:start;padding-right:8px;font:400 12px/1 var(--h-pix);letter-spacing:1px;-webkit-font-smoothing:none;color:var(--h-muted)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-sum span.how-fld {background:none;min-height:18px;font:400 11px/1 var(--h-pix);letter-spacing:0;-webkit-font-smoothing:none;color:var(--h-muted)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-sum span.how-byte-t {background:var(--h-lilac);color:var(--h-ink)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-sum span.how-unit {background:var(--h-stat);color:var(--h-ink)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-sum span.how-xor {background:var(--h-yel);color:var(--h-ink)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-sum span.how-eq {background:var(--h-ok);color:#12301C;font:400 12px/1 var(--h-pix)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-sum span.how-ne {background:var(--h-fail);color:#3A0A26;font:400 12px/1 var(--h-pix)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-sum span.how-off {background:var(--h-deep);color:transparent}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-sum span.how-cur {outline:3px solid var(--h-text);outline-offset:1px}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-xorbits {display:grid;grid-template-columns:auto repeat(8,26px) auto;gap:3px 3px;align-items:center;margin:16px 0 0;justify-content:start}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-xorbits span {font:400 12px/1 var(--h-pix);letter-spacing:1px;color:var(--h-muted);-webkit-font-smoothing:none;padding-right:8px}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-xorbits i {display:grid;place-items:center;height:26px;background:var(--h-deep);font:700 15px/1 var(--h-mono);font-style:normal;color:var(--h-text)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-xorbits i.how-one {background:var(--h-lilac);color:var(--h-ink)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-xorbits i.how-res {background:var(--h-stat);color:var(--h-ink)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-xorbits i.how-res0 {background:#5A4630;color:var(--h-text)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-xorbits b {font:700 16px/1 var(--h-mono);padding-left:8px;color:var(--h-text)}
 
 @media (max-width:700px) {
-  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) {font-size:17px}
-  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-h {font-size:21px}
-  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-fig {padding:12px 10px;margin-inline:-6px}
-  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-fig svg.how-w {display:none}
-  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-fig svg.how-n {display:block}
-  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-big {font-size:21px}
-  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-two {grid-template-columns:1fr}
-  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-stats {gap:6px}
-  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-box {padding:10px}
-  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) pre.how-listing {font-size:12px;padding:10px 8px}
-  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) button.how-part {grid-column:span 3;padding:10px}
-  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) button.how-part.how-wide {grid-column:span 6}
-  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-bits i {width:15px}
-  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum {gap:2px}
-  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span {font-size:14px;min-height:32px}
-  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span.how-rowlab {font-size:11px;padding-right:4px}
-  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-xorbits {grid-template-columns:auto repeat(8,22px) auto}
-  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-ctl.how-rg > label {flex:1 0 100%}
+  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) {font-size:17px}
+  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-h {font-size:21px}
+  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-fig {padding:12px 10px;margin-inline:-6px}
+  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-fig svg.how-w {display:none}
+  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-fig svg.how-n {display:block}
+  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-big {font-size:21px}
+  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-two {grid-template-columns:1fr}
+  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-stats {gap:6px}
+  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-box {padding:10px}
+  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) pre.how-listing {font-size:12px;padding:10px 8px}
+  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) button.how-part {grid-column:span 3;padding:10px}
+  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) button.how-part.how-wide {grid-column:span 6}
+  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-bits i {width:15px}
+  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-sum {gap:2px}
+  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-sum span {font-size:14px;min-height:32px}
+  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-sum span.how-rowlab {font-size:11px;padding-right:4px}
+  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-xorbits {grid-template-columns:auto repeat(8,22px) auto}
+  .how:is(#how-engine,#how-ticks,#how-copies,#how-sum,#how-list) .how-ctl.how-rg > label {flex:1 0 100%}
 }
+
+/* one-list: step 3's checklists on the Why page, with one list for every bit (colours match the listing's lines) */
+.how#how-list {margin:24px 0}
+.how#how-list .how-lists {--u:30px;position:relative;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.how#how-list .how-list {display:grid}
+.how#how-list .how-list > .how-lab {height:28px}
+.how#how-list .how-list > .how-big {padding-top:12px}
+.how#how-list .how-job {height:calc(var(--n)*var(--u));border-top:3px solid var(--h-card);display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 12px;color:var(--h-ink);font:600 16px/1.2 var(--h-sans)}
+.how#how-list .how-job b {font:400 18px/1 var(--h-pix);-webkit-font-smoothing:none}
+.how#how-list .how-lists::after {content:"";position:absolute;left:-8px;right:-8px;top:calc(28px + 8*var(--u));border-top:2px dashed var(--h-text)}
+@media (max-width:600px) {.how#how-list .how-lists {gap:8px;--u:40px} .how#how-list .how-job {font-size:14px;padding:0 8px}}

@@ -1164,3 +1164,7 @@ video[data-toggle]:focus-visible {outline-offset:-3px}
 .report .writeup .how-flags .big {font-size:17px;line-height:1.35}
 .report .writeup section.how[id] {max-width:none;margin:44px 0 48px}
 @media(max-width:560px){.report .writeup .sum-cards,.report .writeup .how-instr,.report .writeup .how-instr.rounds {grid-template-columns:1fr}}
+
+/* write-up: the timing tool's verdict on the Why page's sender (pass green, fail pink) */
+.how-tool .big.tool-flag {color:#FF7AC8}
+.how-tool .big.tool-ok {color:#7FD99A}

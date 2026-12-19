@@ -976,6 +976,9 @@ WRITEUP_NUM_ALLOW = [
     # The build-along of 19 Dec: tick costs, the divider sum of docs/programming.md, and ticks the timing tool prints.
     r"\| 1(?:, plus any wait for a word)? \|", r"\b[Tt]ick (?:0|1|9|73)\b",
     r"\babout 115,200 baud\b", r"\bdivide 50,000,000 by\b", r"\bRound 53\.25 to 53\b", r"\b432 clocks\b", r"\b0\.47% fast\b",
+    # The one list and the tool on the Why page's sender (19 Dec): docs/site/scrolly_branchy.pasm through the timing tool.
+    r"\bone for a 0 and one for a 1\b", r"\bthe bit is a 0\b",
+    r"\bchanging a 5 to a 4\b", r"\b5 changed to a 4\b", r"\bFlagged at line 12\b",
     r"\bdata bits take 64 ticks\b", r"\bcounterexample in 1\.3 seconds\b", r"\bprograms covered 27\b",
     r"\bdecoded 66 on the RTL\b", r"\bleaving 65\b", r"\bto 68 AI agents\b",   # Round 5 caption: stranger/ROUND5-RESULTS.md
     r"\bbit \d+ starts at tick \d+, or [\d.]+ µs\b", r"\bticks 1, 9, 17 and so on through 73\b",
