@@ -736,9 +736,8 @@ def nine_cards():
     return (f'<div class="nine-cards"><p class="nine-head pix">{real} protocols met a real device</p><p class="grid-note">{escape(BRIEF_PS2)}</p>'
             f'<ol class="rounds nine">{"".join(cards)}</ol>'
             f'<p class="rounds-sum nine-key">{key}<span>One square per start in the 14 Dec matrix, in order. '
-            f'{t("lab14-record-matrix")} are runs of record in the matrix. {t("lab14-nowitness")} more were harness faults that wrote no witness. '
-            f'With the {t("lab14-record-evening")} evening runs in the <a href="{lab_index}">lab index</a>, the day’s '
-            f'{t("lab14-record-runs")} runs of record split {t("lab14-record-pass")} PASS and {t("lab14-record-fail")} FAIL.</span></p></div>')
+            f'Adding the {t("lab14-record-evening")} evening runs in the <a href="{lab_index}">lab index</a> and leaving out {t("lab14-nowitness")} harness faults that wrote no record, '
+            f'{t("lab14-record-runs")} runs count: {t("lab14-record-pass")} PASS and {t("lab14-record-fail")} FAIL.</span></p></div>')
 
 
 def rounds():

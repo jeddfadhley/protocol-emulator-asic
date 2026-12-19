@@ -237,7 +237,7 @@ The verdict is “not flagged”. For the faulty sender, the tool points to the 
 
 Why that jump? `Y` holds the bit. The tool compares two copies sending different bits, tick by tick. Here only one copy writes the pin.
 
-On the Why page you shortened a step from five ticks to four, then one more line broke it again. What does the tool say?
+On the Why page you shortened a step from five ticks to four, then one more line broke it again.
 
 | The sender | What the tool says | Bytes misread |
 |---|---|---|
@@ -311,7 +311,7 @@ A Mac recognised Chronium as a USB keyboard.
 *Chronium [typed this drawing into a Mac](media/board/usb-keyboard-mac.mp4). The engine timed each USB reply.*
 
 Real devices exchanged data over all nine competition protocols. <!-- src: docs/judges.md, docs/figures/data/nine-protocols.md -->
-SPI, JTAG and CAN [passed after failures](lab-2026-12-14.md). **PS/2 remains a FAIL**, with one fault unexplained. <!-- src: docs/judges.md -->
+SPI, JTAG and CAN [passed after failures](lab-2026-12-14.md). **I still count PS/2 as a FAIL.** A rerun passed, but one fault is unexplained. <!-- src: docs/judges.md -->
 
 ![UART transmit passed, but receive failed at the highest rate. SPI, JTAG and CAN passed after failures. I²C, USB, Ethernet and SWD got replies. PS/2 failed its counted run.](figures/wu-nine-real.svg)
 <!-- src: docs/figures/data/nine-protocols.md, docs/judges.md -->
@@ -354,7 +354,7 @@ Together they [occupy 17.8% of the core](verification.md#records-behind-the-writ
 
 The layout [passed Tiny Tapeout’s precheck](verification.md#records-behind-the-write-up) and standard timing checks at 66 MHz. <!-- src: docs/v5-layout-notes.md, docs/verification.md -->
 
-Under my stricter constraints the layout [passed every setup check](signoff-extra.md) at 50 MHz. It fell short at 66 MHz. <!-- src: docs/signoff-extra.md -->
+With my stricter constraints, [every setup check passed](signoff-extra.md) at 50 MHz but not at 66 MHz. <!-- src: docs/signoff-extra.md -->
 
 At 50 MHz under typical conditions, every test [with gate and wire delays](gl-slow66.md) passed. A separate check [proved the layout read back from the final file matches the RTL](layout-eq.md#evidence), excluding memory contents.
 

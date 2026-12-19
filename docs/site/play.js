@@ -394,8 +394,6 @@ function drawPics() {
     cv.width = PW * (U + slip); cv.height = PH * H;
     g.fillStyle = C.bg; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = col;
     S.pic.forEach((row, y) => { let t = 0; for (const v of row) { const w = U + (v ? extra : 0); if (v) g.fillRect(t, y * H, w, H); t += w; } });
-    g.fillStyle = "#fff";   // where every row should end
-    for (let y = 0; y < cv.height; y += 16) g.fillRect(PW * U, y, 2, 9);
   }
   const worst = Math.max(...S.pic.map(rowTicks)) - PW * U;
   $("sayP").innerHTML = worst ? `The fullest row ends <span class="play-pix" style="color:var(--p-red)">${worst} tick${worst === 1 ? "" : "s"}</span> late. That is ${(worst / U).toFixed(1)} pixels.` : "Nothing is bright, so nothing is late. Draw something.";
@@ -410,7 +408,10 @@ function penAt(e) {
   const dab = e => {
     const q = penAt(e); if (!q) { last = null; return; }
     const from = last || q, n = Math.max(1, Math.abs(q[0] - from[0]), Math.abs(q[1] - from[1]));
-    for (let i = 0; i <= n; i++) S.pic[Math.round(from[1] + (q[1] - from[1]) * i / n)][Math.round(from[0] + (q[0] - from[0]) * i / n)] = pen;
+    for (let i = 0; i <= n; i++) {   // a pen three pixels wide, so a stroke moves its rows enough to see
+      const cx = Math.round(from[0] + (q[0] - from[0]) * i / n), cy = Math.round(from[1] + (q[1] - from[1]) * i / n);
+      for (let y = Math.max(0, cy - 1); y <= Math.min(PH - 1, cy + 1); y++) for (let x = Math.max(0, cx - 1); x <= Math.min(PW - 1, cx + 1); x++) S.pic[y][x] = pen;
+    }
     last = q; drawPics();
   };
   cv.addEventListener("pointerdown", e => { const q = penAt(e); if (!q) return; e.preventDefault(); cv.setPointerCapture(e.pointerId); pen = S.pic[q[1]][q[0]] ? 0 : 1; last = null; dab(e); });
