@@ -92,17 +92,18 @@
 .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-lit .how-bits i {background:#1A0A12;color:var(--h-stat)}
 .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-lit .how-bits i.how-nextbit {background:#FFFFFF;color:var(--h-ink)}
 
-/* maple-sum */
+/* maple-sum: a sunset down the rows (owner, 19 Dec), as on the checks map: byte violet, unit pink, XOR orange */
+#how-sum {--s-byte:#9B6BFF;--s-unit:#FF66B8;--s-xor:#FFAA55}
 .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum {display:grid;grid-template-columns:auto repeat(8,1fr);gap:4px;align-items:center}
 .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span {display:grid;place-items:center;min-height:34px;background:var(--h-deep);font:700 16px/1 var(--h-mono);color:var(--h-text);min-width:0}
 .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span.how-rowlab {background:none;justify-content:start;padding-right:8px;font:400 12px/1 var(--h-pix);letter-spacing:1px;-webkit-font-smoothing:none;color:var(--h-muted)}
 .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span.how-fld {background:none;min-height:18px;font:400 11px/1 var(--h-pix);letter-spacing:0;-webkit-font-smoothing:none;color:var(--h-muted)}
 .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span.how-byte-t {background:var(--h-deep)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span.how-byte-t.how-cur {background:var(--h-lilac);color:var(--h-ink)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span.how-unit {background:var(--h-bg);color:var(--h-stat)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span.how-unit.how-cur {background:var(--h-stat);color:var(--h-ink)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span.how-xor {background:var(--h-bg)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span.how-xor.how-cur {background:var(--h-text);color:var(--h-ink)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span.how-byte-t.how-cur {background:var(--s-byte);color:var(--h-ink)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span.how-unit {background:var(--h-bg);color:var(--s-unit)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span.how-unit.how-cur {background:var(--s-unit);color:var(--h-ink)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span.how-xor {background:var(--h-bg);color:var(--s-xor)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span.how-xor.how-cur {background:var(--s-xor);color:var(--h-ink)}
 .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span.how-eq {background:none;min-height:24px;color:var(--h-ok)}
 .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span.how-ne {background:none;min-height:24px;color:var(--h-fail)}
 .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-sum span.how-off {background:var(--h-bg);color:transparent}
@@ -111,8 +112,9 @@
 .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-xorbits {display:grid;grid-template-columns:auto repeat(8,minmax(0,1fr)) auto;gap:3px;align-items:center}
 .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-xorbits span {font:400 12px/1 var(--h-pix);letter-spacing:1px;color:var(--h-muted);-webkit-font-smoothing:none;padding-right:8px}
 .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-xorbits i {display:grid;place-items:center;height:38px;background:var(--h-bg);font:700 16px/1 var(--h-mono);font-style:normal;color:var(--h-muted)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-xorbits i.how-one {background:var(--h-lilac);color:var(--h-ink)}
-.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-xorbits i.how-res {background:var(--h-stat);color:var(--h-ink)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-xorbits i.how-one {background:var(--s-byte);color:var(--h-ink)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-xorbits i.how-res {background:var(--s-xor);color:var(--h-ink)}
+.how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-xorbits i.how-was {background:var(--s-unit);color:var(--h-ink)}
 .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-xorbits i.how-res0 {background:var(--h-bg);color:var(--h-muted)}
 .how:is(#how-engine,#how-ticks,#how-copies,#how-sum) .how-xorbits b {font:700 16px/1 var(--h-mono);padding-left:8px;color:var(--h-text)}
 

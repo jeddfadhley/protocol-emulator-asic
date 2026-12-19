@@ -252,19 +252,19 @@ const FIG = {
       let bitsView = "";
       if (fed) {
         const i = fed - 1, before = i ? xs[i - 1] : 0, bits = (lab, val, cls, tail) => `<span>${lab}</span>` + Array.from({ length: 8 }, (_, k) => { const b = val >> (7 - k) & 1; return `<i class="${cls(b)}">${b}</i>`; }).join("") + `<b>${tail}</b>`;
-        bitsView = `<div class="how-xorbits" aria-label="${hx(before)} xor ${hx(fr[i])} is ${hx(xs[i])}">` + bits("SO FAR", before, b => b ? "how-res" : "how-res0", hx(before))
-          + bits("BYTE", fr[i], b => b ? "how-one" : "", hx(fr[i])) + bits("AFTER", xs[i], b => b ? "how-res" : "how-res0", hx(xs[i])) + `</div>`;
+        bitsView = `<div class="how-xorbits" aria-label="${hx(fr[i])} xor ${hx(before)} is ${hx(xs[i])}">` + bits("BYTE", fr[i], b => b ? "how-one" : "", hx(fr[i]))
+          + bits("SO FAR", before, b => b ? "how-was" : "how-res0", hx(before)) + bits("AFTER", xs[i], b => b ? "how-res" : "how-res0", hx(xs[i])) + `</div>`;
       }
       const sent = M.last[v].sent, done = fed >= N;
       return `<div class="how-sum" role="img" aria-label="Frame bytes ${fr.map(hx).join(" ")}. After ${fed} bytes the checksum unit holds ${fed ? hx(unit(v, fed - 1)) : "00"} and the running XOR is ${fed ? hx(xs[fed - 1]) : "00"}.">${cells.join("")}</div><div class="how-sumlow">${bitsView}`
-        + `<div class="how-stats" style="margin:0;grid-template-columns:1fr 1fr${fed ? "" : ";grid-column:1/-1"}"><div class="how-box"><span class="how-lab">Checksum the program sends</span><span class="how-big">${done ? hx(sent) : "-"}</span></div>`
-        + `<div class="how-box"><span class="how-lab">XOR of the eight bytes</span><span class="how-big" style="color:var(--h-text)">${done ? hx(xs[N - 1]) : "-"}</span></div></div></div>`;
+        + `<div class="how-stats" style="margin:0;grid-template-columns:1fr 1fr${fed ? "" : ";grid-column:1/-1"}"><div class="how-box"><span class="how-lab">Checksum the program sends</span><span class="how-big" style="color:var(--s-unit)">${done ? hx(sent) : "-"}</span></div>`
+        + `<div class="how-box"><span class="how-lab">XOR of the eight bytes</span><span class="how-big" style="color:var(--s-xor)">${done ? hx(xs[N - 1]) : "-"}</span></div></div></div>`;
     }
     function say() {
       const fr = frame(S.last); let x = 0; const xs = fr.map(b => x ^= b);
       if (!S.fed) return "The unit starts at 00. Feed the first byte.";
       const i = S.fed - 1, before = i ? xs[i - 1] : 0;
-      return `${hx(before)} XOR ${hx(fr[i])} is ${hx(xs[i])}. The unit holds ${hx(unit(S.last, i))}.` + (S.fed >= N ? ` The program sends ${hx(M.last[S.last].sent)} as the checksum.` : "")
+      return `${hx(fr[i])} XOR ${hx(before)} is ${hx(xs[i])}. The unit holds ${hx(unit(S.last, i))}.` + (S.fed >= N ? ` The program sends ${hx(M.last[S.last].sent)} as the checksum.` : "")
         + (S.fed >= N && S.last !== base[N - 1] ? ` With the recorded byte ${hx(base[N - 1])} it was ${hx(M.sent)}.` : "");
     }
     function render() {
