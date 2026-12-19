@@ -377,29 +377,25 @@ function renderClock() {
   $("barsD").innerHTML = ROOMBAD.map((v, k) => `<i class="${v ? "" : "play-z"}${k === i ? " play-on" : ""}" style="height:${Math.max(3, 100 * v / mx)}%" title="${ROOM.offs[k]}%: ${v}"></i>`).join("");
   $("barsD").setAttribute("aria-label", "Bytes misread from the faulty sender, by the device's clock: " + ROOMBAD.map((v, k) => `${ROOM.offs[k]}%: ${v}`).join(", "));
 }
-// Second figure: a 64 x 32 picture. A dark pixel takes 10 ticks; the faulty sender takes 11 for a bright one, and each row gets one sync.
-const PW = 64, PH = 32;
+// Second figure: a picture 64 pixels wide. A dark pixel takes 10 ticks; the faulty sender takes 11 for a bright one, and each row gets one sync.
+// The drawings: one hex digit for four pixels, 16 digits a row, 48 rows.
+const PW = 64, PH = 48;
+const ART = {"city": "000000000000000000000000000000000000000000000000002000000002000000c000200040000001c000000040000001c000000040000003c000000040001003c000000040000003e000004040000003f0000001f0000001f800000040000001ff82000ffe000000ff000008020000003c000008020000000000000b020000000000000b0200000001ff80080200000001008008020000000100800b62000010016c800b62000000016c80080200000001008008020000000100800862fff8000160800862800800016080080280083ffd00800802b608200500800b62b60820056c800b6280082d856c80080280082d8500bfe802b6c8200500a02862b6c820050ca0286280082c350cac280280082c3500ac280286c8200500a02b0286c820056ca02b0280082c356cada80280082c3500ada802b608200500a02b62b608200560a02b6280082db560a1a80280082db500a1a802b6c8200500a02862b6c8200500a028628008200500a0280280083ffdffbfeffefff87ffffffffffffffe", "ship": "000000000000000000000000000000000000000010000000038000007f0000000fe000007ff000000fe000007f0000001ff00001700000001ff00003600000001ff00007600000000fe00007640000000fe0000f660000000380001f660000000000003f670000000000003f678000000000000060000000000000ff67c00000000001ff67e00000000003ff67f00000000003ff67f00000000007ff67f8000000000fff67fc000000001fff67fc0000000000006000000000003fff67ff000000007fff67ff80000000ffff67ff80000001ffff67ffc0000001ffff67ffe00000000000600000000007ffff67fff000000fffff67fff800000fffff67fffc00001fffff67fffc00003fffff67fffe000000000060000000000000006000000003ffffffffffffe001ffffffffffffc000ffcfcfcfcfff80007fcfcfcfcfff00003ffffffffffc00001ffffffffff800000ffffffffff0000007ffffffffe00000000000000000000f0f0f0f0f0f0f0ff0f0f0f0f0f0f0f00000000000000000"};
 function picture(name) {
   const g = Array.from({ length: PH }, () => new Uint8Array(PW));
-  const box = (x, y, w, h) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) g[j][i] = 1; };
-  if (name === "clear") return g;
-  box(1, 1, 62, 1); box(1, 30, 62, 1); box(1, 1, 1, 30); box(62, 1, 1, 30);
-  for (const x of [48, 52, 56]) box(x, 4, 1, 24);
-  if (name === "hello") {
-    const F5 = { H: "101101111101101", E: "111100110100111", L: "100100100100111", O: "111101101101111" };
-    [..."HELLO"].forEach((c, n) => [...F5[c]].forEach((v, i) => { if (v === "1") box(5 + 8 * n + 2 * (i % 3), 5 + 2 * Math.floor(i / 3), 2, 2); }));
-    box(5, 19, 38, 8);
-  } else for (let y = 4; y < 28; y++) { const w = Math.round(Math.sqrt(Math.max(0, 144 - (y - 15.5) ** 2))); if (w) box(22 - w, y, 2 * w, 1); }
+  if (ART[name]) g.forEach((row, y) => row.forEach((_, x) => { row[x] = parseInt(ART[name][16 * y + (x >> 2)], 16) >> (3 - x % 4) & 1; }));
   return g;
 }
 const rowTicks = row => row.reduce((a, v) => a + (v ? LN.bright : LN.dark), 0);
 function drawPics() {
-  const U = LN.dark, slip = LN.bright - LN.dark, H = 15;
+  const U = LN.dark, slip = LN.bright - LN.dark, H = U;
   for (const [id, extra, col] of [["picGood", 0, C.s1], ["picBad", slip, C.red]]) {
     const cv = $(id), g = cv.getContext("2d");
     cv.width = PW * (U + slip); cv.height = PH * H;
     g.fillStyle = C.bg; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = col;
     S.pic.forEach((row, y) => { let t = 0; for (const v of row) { const w = U + (v ? extra : 0); if (v) g.fillRect(t, y * H, w, H); t += w; } });
+    g.fillStyle = "#fff";   // where every row should end
+    for (let y = 0; y < cv.height; y += 16) g.fillRect(PW * U, y, 2, 9);
   }
   const worst = Math.max(...S.pic.map(rowTicks)) - PW * U;
   $("sayP").innerHTML = worst ? `The fullest row ends <span class="play-pix" style="color:var(--p-red)">${worst} tick${worst === 1 ? "" : "s"}</span> late. That is ${(worst / U).toFixed(1)} pixels.` : "Nothing is bright, so nothing is late. Draw something.";
@@ -508,7 +504,7 @@ if (nav.length && "IntersectionObserver" in window) {
 }
 
 root.classList.add("play-js");
-renderRest(); renderSteps(); S.pic = picture("hello"); renderClock(); drawPics(); renderTest(); renderEdges(); renderPad();
+renderRest(); renderSteps(); S.pic = picture("city"); renderClock(); drawPics(); renderTest(); renderEdges(); renderPad();
 const r0 = root.getBoundingClientRect();
 renderHook(r0.top < innerHeight && r0.bottom > 0 && !location.hash);       // the first byte travels once, if the toy is on screen
 openFor(location.hash, true);

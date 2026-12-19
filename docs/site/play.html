@@ -149,19 +149,19 @@
   <p class="play-cap">Bars show bytes misread from the faulty sender. Both senders were recorded in simulation, and the other device&rsquo;s clock is calculated.</p>
 </div>
 <p>With its clock 2% fast, the reader looks a little earlier at each bit and misreads <span data-n="room2">36</span> bytes. Your <span class="play-k">7</span> comes out as a <span class="play-k">w</span> again, with no warning.</p>
-<p><b>Now send a picture to a screen.</b> A UART reader starts afresh on every byte. A screen gets one start signal for a whole row, here 64 pixels, so each bright pixel pushes the rest of its row one tick later. Draw on the orange picture, to the left of the posts, and watch the pink posts bend.</p>
+<p><b>Now send a picture to a screen.</b> A UART reader starts afresh on every byte. A screen gets one start signal for a whole row, here 64 pixels, so each bright pixel pushes the rest of its row one tick later. The walls of this city are straight. Look what one extra tick does to them, then draw on the orange picture and watch the pink one move.</p>
 <div class="play-fig play-live">
   <div class="play-ctl">
-    <button type="button" class="play-chip play-t" data-pic="hello">Hello</button><button type="button" class="play-chip play-t" data-pic="ball">Ball</button><button type="button" class="play-chip play-t" data-pic="clear">Clear</button>
+    <button type="button" class="play-chip play-t" data-pic="city">City</button><button type="button" class="play-chip play-t" data-pic="ship">Ship</button><button type="button" class="play-chip play-t" data-pic="clear">Clear</button>
   </div>
   <div class="play-pics">
-    <div><span class="play-lab">One list for every pixel</span><canvas class="play-pic" id="play-picGood" role="img" aria-label="A picture of 64 by 32 pixels. You can draw on it."></canvas></div>
+    <div><span class="play-lab">One list for every pixel</span><canvas class="play-pic" id="play-picGood" role="img" aria-label="The picture as it should look, 64 by 48 pixels. You can draw on it."></canvas></div>
     <div><span class="play-lab">A bright pixel takes one tick more</span><canvas class="play-pic" id="play-picBad" role="img" aria-label="The same picture from the faulty sender. Each row slides right by one tick for every bright pixel in it."></canvas></div>
   </div>
   <p class="play-cap play-on" id="play-sayP" aria-live="polite"></p>
-  <p class="play-cap">Calculated from 10 ticks for a dark pixel and 11 for a bright one. That matched all <span data-n="lines">40</span> lines I recorded in simulation.</p>
+  <p class="play-cap">The dashed line marks where every row should end. Calculated from 10 ticks for a dark pixel and 11 for a bright one. That matched all <span data-n="lines">40</span> lines I recorded in simulation.</p>
 </div>
-<p>The posts are straight in your drawing. From the faulty sender they bend with whatever comes before them in the row.</p>
+<p>Every bright pixel pushes the rest of its row to the right. So a straight wall, or a ship&rsquo;s mast, wobbles with whatever comes before it.</p>
 <p>You can fix this one by hand too, once you&rsquo;ve seen it. But you can&rsquo;t test every picture, or every device somebody might plug in.</p>
 </div>
 
