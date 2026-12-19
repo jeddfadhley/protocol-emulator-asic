@@ -1,22 +1,30 @@
 <section class="play" id="play" aria-label="Playable walkthrough: a serial line that misreads some bytes">
 <div class="play-step" id="play-0">
-<h3 class="play-h">How Seesaw works</h3>
-<p>A computer gives every character a code of eight bits. Seesaw sends them two at a time. It makes a pulse, waits, then makes the next one. The length of the <b>wait</b> says which two bits they are:</p>
-<ul class="play-see-k"><li style="background:#FFE45C"><b>00</b><i style="width:21%"></i></li><li style="background:#FFAA55"><b>01</b><i style="width:47%"></i></li><li style="background:#FF7AC8"><b>10</b><i style="width:74%"></i></li><li style="background:#C9A0FF"><b>11</b><i style="width:100%"></i></li></ul>
-<p>Two wires take turns to pulse, like a seesaw. Try sending a <span class="play-k">7</span>.</p>
+<h3 class="play-h">How TURNSTILE works</h3>
+<p>A wire can be high or low, so two wires have four possible positions. TURNSTILE puts those four in a circle, like a dial.</p>
+<p>To move one place round the dial, one wire changes and the other stays still. <b>A step clockwise sends a 1 and a step back sends a 0.</b> Try a few.</p>
 <div class="play-fig play-live">
-  <div class="play-ctl">
-    <label for="play-see-in">Send a character</label>
-    <input class="play-see-b" id="play-see-in" type="text" maxlength="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="7">
-    <span class="play-see-s" id="play-see-s"></span>
-  </div>
-  <div id="play-see-w"></div>
-  <p class="play-q" style="margin-top:16px">What if one wait is too long? Tap a wait to stretch it.</p>
-  <div class="play-see-g" id="play-see-g"></div>
-  <div class="play-res" aria-live="polite"><span class="play-big" id="play-see-big"></span><p class="play-say" id="play-see-say"></p></div>
-  <p class="play-cap">A check number follows, sent the same way but not drawn here. The timing matches the Claude agent’s program, recorded in simulation for all 256 bytes.</p>
+  <div class="play-ctl"><button type="button" class="play-btn" id="play-ts-bk" style="background:#C9A0FF">Step back: 0</button><button type="button" class="play-btn" id="play-ts-fw" style="background:#FFAA55">Step forward: 1</button></div>
+  <div class="play-ts-ts"><div id="play-ts-md"></div><div aria-live="polite"><span class="play-lab">Reader has</span><p class="play-ts-got" id="play-ts-got"></p><p class="play-ts-means" id="play-ts-why"></p></div></div>
+  <div id="play-ts-mw"></div>
+  <p class="play-cap">On the dial, a tall bar is a high wire and a short bar is a low one. The pink place is where the wires are now.</p>
 </div>
-<p>You stretched that wait by hand, and Seesaw’s check number would catch it. But ordinary firmware, the code a device runs, can stretch one by accident.</p>
+<p>The reader never sees the dial, only the two wires. But it knows where they were before, so it can tell which way they just moved.</p>
+<h3 class="play-h play-ts-h2">Sending a whole character</h3>
+<p>A computer stores the character <span class="play-k">7</span> as eight bits, each a 0 or a 1: <code>00110111</code>. TURNSTILE sends them from the right, one step each.</p>
+<p>The reader also needs to know where a message starts and stops. <b>The first full turn after a pause means start, so it can’t be mixed up with four 1s. A full turn back means end.</b></p>
+<p>Two small parts go either side of your character. A label says who the message is for, and a check number helps the reader spot mistakes.</p>
+<div class="play-fig play-live">
+  <div class="play-ctl"><label for="play-ts-in">Send a character</label><input class="play-ts-c" id="play-ts-in" type="text" maxlength="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="7"><button type="button" class="play-btn" id="play-ts-play">Play the message</button></div>
+  <div class="play-ts-parts" id="play-ts-parts"></div>
+  <p class="play-ts-means play-ts-part" id="play-ts-ph"></p>
+  <div class="play-ts-ts"><div id="play-ts-dial"></div><div><span class="play-lab" id="play-ts-lab"></span><div class="play-ts-steps" id="play-ts-g"></div><p class="play-ts-means" id="play-ts-x"></p></div></div>
+  <div id="play-ts-w"></div>
+  <p class="play-q" style="margin-top:16px">What if one step is late? Tap a step to find out.</p>
+  <div class="play-res" aria-live="polite"><span class="play-big" id="play-ts-big"></span><p class="play-say" id="play-ts-say"></p></div>
+  <p class="play-cap">The steps and wires show only your character. They match the Claude agent’s program, recorded in simulation for all 256 bytes.</p>
+</div>
+<p>TURNSTILE’s steps come at an even pace, so a late one stands out. An ordinary serial reader just looks at the wire at set times, so a late change can give it the wrong letter. And ordinary firmware, the code a device runs, can be late by accident.</p>
 <p>So let’s send a character that way. This signal has one wire and no check number to catch a mistake.</p>
 </div>
 

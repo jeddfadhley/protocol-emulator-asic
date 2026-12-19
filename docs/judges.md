@@ -2,17 +2,17 @@
 
 Chronium is my chip for the Jane Street × Tiny Tapeout competition. A protocol is the set of rules two devices use to talk. Load a short program, and Chronium speaks a new one.
 
-So could it learn a protocol that didn’t exist when I designed it? After I froze the design, a Claude agent invented one called Seesaw. Two other agents, one Claude and one GPT, got its rules and Chronium’s manual. Both [wrote a program](../stranger/f14b-inv-claude/seesaw_tx.pasm) that passed. No chip has been made yet, so this was in simulation.
+So could it learn a protocol that didn’t exist when I designed it? After I froze the design, a Claude agent invented one called TURNSTILE. Two other agents, one Claude and one GPT, got its rules and Chronium’s manual. Both [wrote a program](../stranger/f04b-inv-claude/turnstile_tx.pasm) that passed. No chip has been made yet, so this was in simulation.
 
-Seesaw was one of 30 invented protocols. Claude agents [passed 27](writeup.md#protocols-nobody-had-published) and GPT agents passed 23. With 68 real signals, I predicted 50 would work, and **65 did**.
+TURNSTILE was one of 30 invented protocols. Claude agents [passed 27](writeup.md#protocols-nobody-had-published) and GPT agents passed 23. With 68 real signals, I predicted 50 would work, and **65 did**.
 
 <!-- play -->
 
-A computer’s code for a `7` is eight bits, `00 11 01 11`. Seesaw sends them two at a time, as the wait between two pulses. The shortest wait means `00` and the longest means `11`. Two wires take turns to pulse, like a seesaw.
+TURNSTILE treats two wires as a dial. Each wire can be high or low, so there are four positions in a circle. One wire changes to move one place. A step clockwise is a 1 and a step back is a 0.
 
-Make the first wait one size longer and the reader gets `01` instead of `00`. Your `7` is now a `w`. Seesaw ends with a check number, so the reader would notice.
+A computer’s code for a `7` is eight bits, `00110111`, so a `7` is eight steps, the last bit first. The first full turn after a pause means start, so it can’t be mixed up with four 1s. A full turn back means end. The steps come at an even pace, so the reader refuses a late one.
 
-Ordinary firmware can stretch a wait by accident. Here’s a signal with one wire and no check number to catch a mistake.
+An ordinary serial reader just looks at the wire at set times. A late change can give it the wrong letter. Here’s a signal with one wire and no check number to catch a mistake.
 
 I’ll start with ordinary firmware, the code a device runs. Chronium’s program comes later.
 
