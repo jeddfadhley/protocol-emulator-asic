@@ -31,7 +31,7 @@
 <h3 class="play-h"><span class="play-no">2</span>How one wire carries a byte</h3>
 <p>This way of sending a byte is called UART. The wire rests high. The sender pulls it low for one bit, the start bit. Then come eight data bits, lowest first, and a high stop bit.</p>
 <p>How does the reader know when to look? There’s no clock wire, so it uses that first fall to work out the middle of each bit. Dashed lines mark where bits should start. Red shows where the wire is wrong.</p>
-<p>I’ll measure time in ticks of the sender’s clock. The reader expects <span data-n="tpb">8</span> ticks per bit.</p>
+<p>I’ll measure time in ticks of the sender’s clock. The reader expects <span data-n="tpb">8</span> ticks per bit. Those 37 misread bytes depend on that speed: with more ticks per bit, one extra tick does less harm.</p>
 <div class="play-fig play-live">
   <div class="play-ctl">
     <button type="button" class="play-btn play-alt" id="play-lookPrev">Back</button>
