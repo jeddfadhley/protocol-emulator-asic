@@ -1,0 +1,37 @@
+/* The proof walkthrough (draft, 19 Dec). Every rule is scoped to .how.pf. */
+.how.pf {--d:#3A3150;display:block;max-width:none;margin:26px 0 30px;color:#E9E7EC}
+.how.pf * {box-sizing:border-box}
+.how.pf [hidden] {display:none}
+.how.pf p {margin:0;max-width:none}
+.how.pf .pf-js {background:#1C1920;padding:12px 16px}
+.how.pf .pf-fig {background:#1C1920;padding:20px}
+.how.pf .pf-q {font-weight:700;font-size:18px;margin-bottom:14px}
+.how.pf .pf-ctl {display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.how.pf button {min-height:44px;padding:0 14px;border:0;border-radius:0;margin:0;cursor:pointer;box-shadow:none;color:#1A0A12;background:#FF66B8;font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif}
+.how.pf button.pf-alt {background:var(--d);color:#E9E7EC}
+.how.pf button.pf-bad {background:none;color:#FF8095;outline:2px solid #FF8095;outline-offset:-2px}
+.how.pf button[disabled] {opacity:.45;cursor:default}
+.how.pf button:focus-visible {outline:3px solid #fff;outline-offset:2px}
+.how.pf .pf-lane {display:grid;grid-template-columns:76px repeat(24,minmax(0,1fr));gap:2px;margin-bottom:8px;align-items:center}
+.how.pf .pf-lane > span {font:400 14px/1 "Chronium Pixel",monospace;text-transform:uppercase;letter-spacing:1px;-webkit-font-smoothing:none}
+.how.pf .pf-lane i {height:38px;display:grid;place-items:center;background:#100D12;font:700 16px/1 ui-monospace,Menlo,monospace;font-style:normal;color:#1A0A12}
+.how.pf .pf-lane.pf-cmp i {height:12px}
+.how.pf .pf-big {font:400 28px/1.15 "Chronium Pixel",monospace;text-transform:uppercase;letter-spacing:1px;-webkit-font-smoothing:none;margin:16px 0 8px;color:#7FD99A}
+.how.pf .pf-big.pf-no {color:#FF7AC8}
+.how.pf .pf-say {font-size:17px;line-height:1.45;min-height:2.9em}
+.how.pf .pf-cap {font-size:15px;line-height:1.4;color:#B4AFBB;margin-top:8px}
+.how.pf .pf-clocks {display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;padding:8px 0 4px}
+.how.pf .pf-clocks div {height:64px;display:grid;place-content:center;justify-items:center;gap:4px;background:var(--d);font:700 18px/1 ui-monospace,Menlo,monospace}
+.how.pf .pf-clocks div.ok {background:#7FD99A;color:#10160F}
+.how.pf .pf-clocks div.st {background:#C9A0FF;color:#1A0A12}
+.how.pf .pf-clocks div.no {background:#FF7AC8;color:#2A0A1C}
+.how.pf .pf-clocks div.win {box-shadow:0 0 0 3px #FFE45C}
+@media(max-width:700px){
+  .how.pf .pf-fig {padding:14px 10px;margin-inline:-6px}
+  .how.pf .pf-lane {grid-template-columns:repeat(24,minmax(0,1fr));gap:1px}
+  .how.pf .pf-lane > span {grid-column:1/-1;margin-bottom:2px}
+  .how.pf .pf-lane i {font-size:12px;height:32px}
+  .how.pf .pf-clocks {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .how.pf .pf-clocks div {height:52px}
+  .how.pf .pf-big {font-size:22px}
+}

@@ -229,30 +229,39 @@ Why does the tool [flag some competition protocols](timing-table.md)? <!-- src: 
 
 ## How the proof works
 
-Picture two copies of the RTL, the hardware design written in Verilog. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
-Give them the same program, host commands and outside signals. Let the data vary freely.
+The tool checks one program at a time. How could you be sure about every program that follows the rule, and every byte it could send?
+
+### Start with two copies
+
+Picture two copies of the chip. Give them the same program, host commands and outside signals. Only the data is different. If they always write their pins at the same moment, the data can’t be moving the time. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
 <!-- two-copies -->
 
-Pins can change on either clock edge, so check every half clock. The copies are in step if they write the same pins, even with different values.
+### Now try to break it
 
-Could the copies ever fall out of step? I used a solver, a maths tool that checks every possible case.
+Here you choose the program, one instruction at a time. The two copies hold different data. Can you make one of them late?
 
-One matching clock didn’t give the solver enough to go on. It checked the first four clocks and proved that [four clocks in step](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md) guarantee the next one matches. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, criterion 2 (k = 4) and the k = 1 FAIL row; k = 2 also passed -->
-Slide forward one clock. You have four matches again, so the argument repeats indefinitely.
+<!-- proof-break -->
 
-How can one proof cover every qualifying program? The solver doesn’t run a program from a file. At each clock it can pick any instruction that obeys the rule. It found no timing mismatch, even when engines competed for packet memory. So the result covers every such program. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+If you follow the rule, you can’t. But you only tried a few programs. I gave the same job to a solver, a maths tool that checks every possible case, and the chip’s real hardware design. At each clock it could pick any instruction that obeys the rule, with any data. It found no timing mismatch, even when engines competed for packet memory. So one result covers every such program. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
-What about the memories themselves? The proof excludes them and the multiply unit.
+### What about forever?
 
-The [whole-chip proof covers](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md) line decoders and the path that reads back the chip’s outputs. Only direct wires to matching inputs qualify. External circuits that echo outputs don’t.
+A program can run for days. Nobody can check that clock by clock. So ask a smaller question: if the copies have been in step for four clocks, can the next one go wrong?
 
-It also leaves out the host link’s serial timing and layout delays.
+<!-- proof-slide -->
 
-Would the solver catch a fault? Agents introduced deliberate faults called controls. With the instruction rule removed, the solver [found a counterexample in 1.3 seconds](../formal/oblivious-chip-loop/results/counted-eb978e6d/controls.json). <!-- src: formal/oblivious-chip-loop/results/counted-eb978e6d/controls.json and ctl/rule_off.diff, control rule_off -->
-The counted run caught **53 of 53 controls**. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+It can’t. The solver proved that [four clocks in step](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md) guarantee the next. Pins can change on either clock edge, so I ran it again for every half clock. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, criteria 2 and 3 (k = 4 clocks, 8 half clocks) and the k = 1 FAIL row; k = 2 also passed -->
 
-In a [separate test](../formal/rule-binding/RESULTS-2026-12-18.md), the software’s instruction check agreed with the proof’s rule on **all 65,536 instruction words**. <!-- src: formal/rule-binding/RESULTS-2026-12-18.md -->
+### Would it notice a fault?
+
+A check that never fails might not be checking anything. So agents broke things on purpose. With the rule switched off, the solver [found a counterexample in 1.3 seconds](../formal/oblivious-chip-loop/results/counted-eb978e6d/controls.json): two copies out of step. Altogether it caught **53 of 53** deliberate faults, called controls. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md; controls.json and ctl/rule_off.diff, control rule_off -->
+
+The software has to apply the same rule as the proof. [The two agreed](../formal/rule-binding/RESULTS-2026-12-18.md) on **all 65,536 instruction words**. <!-- src: formal/rule-binding/RESULTS-2026-12-18.md -->
+
+### What it leaves out
+
+The proof covers the chip’s digital design, including its line decoders. It leaves out the memories, the multiply unit, the host link’s serial timing and layout delays. If an output is wired back to an input, only a direct wire to the matching input counts. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
 The solver also [proved timing separately](ni-all2-results.md) for each qualifying shipped program, including [UART transmit](ni-all-results.md) and the SPI controller.
 
