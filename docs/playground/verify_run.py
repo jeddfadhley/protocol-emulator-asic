@@ -129,7 +129,13 @@ def replay(req_json, progress=None):
                 break
         if progress is not None and k % 20000 == 19999:
             progress(k + 1)
-    out.update({"match": first is None and all(a is None or a["same"] for a in out["asm"]),
+    # The words the Python core now holds must be the words pemu.asm assembled (a program over 64 words
+    # goes in page by page: a loader that skipped the pages would leave the wrong program here).
+    if first is None or first["clock"] >= req["setup"]:
+        for e, a in enumerate(out["asm"]):
+            if a and a["py"] and "code" in a["py"]:
+                a["loaded"] = c.imem[e][:len(a["py"]["code"])] == a["py"]["code"]
+    out.update({"match": first is None and all(a is None or (a["same"] and a.get("loaded", True)) for a in out["asm"]),
                 "first": first, "reads": nreads, "digests": ndig, "changes": j + 1 if n else 0,
                 "compared": first["clock"] + 1 if first else n})
     return json.dumps(out)

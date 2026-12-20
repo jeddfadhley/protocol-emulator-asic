@@ -470,3 +470,30 @@ def test_verify_with_the_real_model():
     rec["asm"][0]["code"][1] ^= 1
     out = json.loads(verify_run.replay(json.dumps(rec)))
     assert not out["match"] and out["first"] is None and not out["asm"][0]["same"]
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_long_programs_load_page_by_page():
+    """A program over 64 words goes in page by page (addresses 64+ are registers): the words in each
+    engine's instruction memory are the assembled words, in pemu.js and, replayed, in the Python model."""
+    import sys
+    sys.path.insert(0, os.path.join(ROOT, "docs", "playground"))
+    import verify_run
+    from pemu.host import A_IMEM_PAGE
+    r = subprocess.run([NODE, os.path.join(ROOT, "docs", "playground", "check_load.js")],
+                       capture_output=True, text=True, timeout=300)
+    assert r.returncode == 0, r.stderr
+    got = json.loads(r.stdout)
+    assert sorted({k.split("/")[0] for k in got}) == ["usb_ls_hid", "w512", "w64", "w65"]
+    for name, x in got.items():
+        assert x["differ"] == 0, name
+        out = json.loads(verify_run.replay(json.dumps(x["rec"])))
+        assert out["match"], (name, out["first"])
+        e = int(name.split("/")[1])
+        assert out["asm"][e]["loaded"] and out["asm"][e]["words"] == x["words"], name
+    assert got["usb_ls_hid/0"]["words"] == 363 and got["w512/2"]["words"] == 512
+    # the old loader (no page writes): the replay reports the memory as not holding the program
+    rec = json.loads(json.dumps(got["w65/0"]["rec"]))
+    rec["ops"] = [op for op in rec["ops"] if not (op[2] & 1 and op[3] == A_IMEM_PAGE)]
+    out = json.loads(verify_run.replay(json.dumps(rec)))
+    assert not out["match"] and out["asm"][0]["loaded"] is False

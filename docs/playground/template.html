@@ -1915,6 +1915,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
     const many = (k, one, more) => `${fmt(k)} ${k === 1 ? one : more}`;
     const setup = r.setup, part = r.clocks < r.total;
     const asm = r.asm.filter(Boolean), badAsm = asm.filter((x) => !x.same).map((x) => `engine ${x.engine}`);
+    const badLoad = asm.filter((x) => x.loaded === false).map((x) => `engine ${x.engine}`);
     const range = (part ? `The first ${fmt(r.clocks)} of ${fmt(r.total)} clocks from reset` : `All ${fmt(r.clocks)} clocks from reset`)
       + ` (${fmt(setup)} of setup, then ${part ? fmt(r.clocks - setup) + " of" : ""} the ${fmt(s.length)} shown)`;
     const checks = `every pin's value and output enable (<code>pin_out</code>, <code>pin_oe</code>) on every clock`
@@ -1950,6 +1951,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
       res.innerHTML = `<b class="head">The models differ</b>`
         + (where ? `<p>${where}</p>` : "")
         + (badAsm.length ? `<p>The two assemblers gave different words for ${badAsm.join(", ")}.</p>` : "")
+        + (badLoad.length ? `<p>The Python model's instruction memory does not hold the assembled words for ${badLoad.join(", ")}.</p>` : "")
         + how
         + (state.vmark ? '<div class="vbar"><button class="btn" id="verify-show">Show it on the pins</button></div>' : "");
       if (state.vmark) $("verify-show").onclick = () => {
