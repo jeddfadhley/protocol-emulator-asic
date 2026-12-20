@@ -905,6 +905,50 @@ def quadrant(anchor, name, line, visual, more, href):
             f'<p>{line}</p><div class="vis">{visual}</div></article>')
 
 
+# "Load a new program": the program files the block runs, read unchanged from the repo at build time.
+LOAD_FROM = {"uart": "example_uart", "seesaw": "f14b-inv-claude", "ordinal": "f10b-inv-gpt"}
+LOAD_FILE = {"uart": "sw/programs/uart_tx.pasm", "seesaw": "stranger/f14b-inv-claude/seesaw_tx.pasm", "ordinal": "stranger/f10b-inv-gpt/ordinal.pasm"}
+LOAD_CARDS = {"uart": ("UART", "The familiar one, from Chronium’s library", "One wire. Each slice of time is one bit."),
+              "seesaw": ("SEESAW", "Invented. Program by a Claude agent", "Two wires take turns. The gap between pulses is the message."),
+              "ordinal": ("ORDINAL-4", "Invented. Program by a GPT agent", "Four wires flip once each. The order they flip in is the message.")}
+
+
+def load_programs():
+    root = Path(__file__).resolve().parents[2]
+    return {k: {"title": LOAD_CARDS[k][0], "source": (root / f).read_text()} for k, f in LOAD_FILE.items()}
+
+
+def load_block():
+    """Owner, 20 Dec: let visitors type a message and watch an invented protocol send it. load.js runs the files above on
+    the playground's chip model; load_check.py compares it with the Python model and shows the check can fail."""
+    card = lambda k: (f'<button type="button" class="load-card" data-load="{k}" aria-pressed="false" disabled><b>{LOAD_CARDS[k][0]}</b>'
+                      f'<span class="load-kind">{LOAD_CARDS[k][1]}</span><span class="load-mini" id="load-mini-{k}"></span><span>{LOAD_CARDS[k][2]}</span></button>')
+    data = json.dumps(load_programs(), ensure_ascii=False).replace("</", "<\\/").replace("<!--", "<\\!--")
+    return ('<section class="load" id="load-program" aria-labelledby="load-h"><h2 id="load-h">Load a new program</h2>'
+            '<p class="load-lead">Two of these protocols were invented after the chip’s design was frozen. Pick one and send a message: the chip stays the same and the program changes.</p>'
+            f'<div class="load-cards" role="group" aria-label="Program">{"".join(card(k) for k in LOAD_CARDS)}</div>'
+            '<p class="pf-js">This block runs the chip model in your browser, so it needs JavaScript. '
+            f'The programs it loads: {", ".join(source(f, LOAD_CARDS[k][0]) for k, f in LOAD_FILE.items())}.</p>'
+            '<div id="load-live" hidden>'
+            '<form class="load-form" id="load-form"><label for="load-text">Your message</label>'
+            '<input id="load-text" type="text" value="HELLO" maxlength="8" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">'
+            '<button type="submit" class="load-send" id="load-send">Send</button><p id="load-note" role="status" hidden>Plain letters, digits and symbols only.</p></form>'
+            '<div class="load-stage"><div class="load-chip"><div id="load-mem"></div><span class="load-lab">Same chip, running</span>'
+            '<span class="load-name" id="load-name"></span><p id="load-fill"></p></div>'
+            '<div class="load-wires"><p class="load-now" id="load-now"></p><p class="load-say" id="load-say"></p><div id="load-zoom"></div>'
+            '<span class="load-lab">The whole message</span><div id="load-all"></div></div></div>'
+            '<div class="load-foot"><span class="load-lab">Reader has</span><div class="load-out"><div class="load-tiles" id="load-tiles"></div>'
+            '<span class="load-result" id="load-result" role="status"></span></div></div>'
+            '<p class="load-time" id="load-time"></p>'
+            '<details><summary>What runs here</summary>'
+            f'<p>The browser runs the chip model on three program files, unchanged: {", ".join(source(f, LOAD_CARDS[k][0]) for k, f in LOAD_FILE.items())}. The wires are its output, slowed down.</p>'
+            '<p>The computer hands over your characters, packed in pairs for ORDINAL-4, and for the invented two how many there are. Each program makes the pulses, the timing, the start and end, and SEESAW’s and ORDINAL-4’s check number.</p>'
+            '<p>ORDINAL-4 messages begin with a tag, so your opening character goes there. The reader follows the written rules for '
+            f'{source("stranger/inv/f14b/SPEC.md", "SEESAW")} and {source("stranger/inv/f10b/SPEC.md", "ORDINAL-4")}, and sees the wires alone. '
+            f'{source("stranger/INVENTED-RESULTS.md", "How the two did in the test")}</p></details></div>'
+            f'<script type="application/json" id="load-data">{data}</script></section>')
+
+
 def demos_page():
     """One screen: the chip's video, the audio recording from the board, and the band's piano roll on the full second row.
     Owner's site review (10 Dec): the bridge chart is gone from this page (it read as two unrelated boxes; the result is
@@ -962,7 +1006,7 @@ def demos_page():
                       for name, vis, say, link in cards) + '</div></section>')
     grid += more
     return ('<div class="demos-head"><h1 class="phone-title">Demos</h1><p>Video, audio and real devices, all from programs on three engines.</p></div>'
-            + grid + '<span id="bridge"></span><span id="maple"></span><span id="on-the-board"></span>' + next_page("tour.html", "layout tour"))
+            + load_block() + grid + '<span id="bridge"></span><span id="maple"></span><span id="on-the-board"></span>' + next_page("tour.html", "layout tour"))
 
 
 # ---------------------------------------------------------------- for judges
