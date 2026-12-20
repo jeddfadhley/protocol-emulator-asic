@@ -2,9 +2,9 @@
 
 Chronium is the chip I designed for the Jane Street × Tiny Tapeout competition. A protocol is the set of rules two devices follow when they talk. You can teach Chronium a new one by loading a short program.
 
-Take TURNSTILE, which a Claude agent invented after I froze the design. Two other AI agents, one Claude and one GPT, got the rules and Chronium’s manual. Each [wrote a program](../stranger/f04b-inv-claude/turnstile_tx.pasm) that passed in simulation. No chip has been made yet.
+Take TURNSTILE, which a Claude agent invented after I froze the design. Two other AI agents, one Claude and one GPT, got a task sheet with the rules, Chronium’s manual and its tools. [Claude’s sender](../stranger/f04b-inv-claude/turnstile_tx.pasm) used one engine. [GPT’s](../stranger/f04b-inv-gpt/NOTES.md) used two, one to time each step and one to change the wires. Both passed in simulation. No chip has been made yet.
 
-Across 30 invented protocols including TURNSTILE, Claude agents [passed 27](writeup.md#protocols-nobody-had-published) and GPT agents passed 23. On 68 real signals, **65 passed**, more than the 50 I’d predicted.
+Across 30 invented protocols including TURNSTILE, Claude agents [passed 27](writeup.md#protocols-nobody-had-published) and GPT agents passed 23. In simulation, senders for **65 of 68** signal decoders passed, more than the 50 I’d predicted.
 
 <!-- play -->
 
@@ -14,11 +14,11 @@ A computer stores the character `7` as eight bits, `00110111`. TURNSTILE sends a
 
 A full turn forward starts the message and a full turn back ends it. The reader looks for the start only after a pause, so four 1s later on don’t confuse it. After three 0s in a row, the sender adds a step forward so the data can’t look like the ending.
 
-TURNSTILE expects evenly spaced steps, so the reader rejects a late one. **How do you know each new program you load into Chronium will keep time?**
+TURNSTILE’s steps come 50 clocks apart, and the reader rejects a gap outside 43 to 57. **How do you know each new program you load into Chronium will keep time?**
 
 A delay can be harder to spot with an ordinary serial reader. Let’s send a character over one wire using a protocol called UART. The reader looks at set times, once per bit, so a late change can give it the wrong letter. There’s no check number here to catch the mistake.
 
-Before we try Chronium’s program, I’ll use ordinary firmware, the code a device runs. It sends the eight bits of a byte one at a time.
+Before we try Chronium’s own program, I’ll run a sender written the way firmware usually is. Firmware is the code a device runs, and this sender runs on the same model of Chronium. It sends the eight bits of a byte one at a time.
 
 Send an `A` and you get an `A`, but send a `7` and you get a `w` with no warning. In simulation, the reader misreads 37 of the 256 possible bytes. [Try it on the site](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html).
 
@@ -42,9 +42,9 @@ Chronium’s timing tool shows where the data could make the program write to a 
 
 The tool has been tested, but there’s no proof it always works. For each of the 17 shipped programs it passes, a separate solver [proved the answer right](certify-results.md).
 
-I also have two timing proofs for the chip design itself. In any program, each instruction takes exactly the time written beside it, plus any waiting. That’s [proved for one engine](verification.md#pin-timing-is-fixed-by-the-program).
+I also have two timing proofs for the chip design itself. In any program, each instruction that completes takes exactly the time written beside it, plus any waiting. That’s [proved for one engine](verification.md#pin-timing-is-fixed-by-the-program).
 
-The other proof says that **if no branch or wait depends on the data**, the data can’t change when a pin write happens. Of the 48 shipped programs that drive pins, 17 follow that rule. Nearly all the others need the data to set their timing. The tool flags TURNSTILE’s program too, so this proof doesn’t cover it.
+The other proof says that **if no branch or wait depends on the data**, the data can’t change when a pin write happens. Of the 48 shipped programs that drive pins, 17 follow that rule. In most of the others, the data, a length or another device sets the timing. The tool flags TURNSTILE’s program too, because its extra steps make some messages longer. In the sender’s own tests, every step still came 50 clocks after the last, but this proof doesn’t cover it.
 
 <!-- /play -->
 
@@ -62,9 +62,9 @@ The other proof says that **if no branch or wait depends on the data**, the data
 
 ## That was one program. Here are 68 more
 
-To see what else Chronium could send, I used sigrok, an open-source toolkit for reading recorded signals. I tried all 68 raw signal decoders, covering 61 protocols and seven measurements such as counting pulses.
+To see what else Chronium could send, I used sigrok, an open-source toolkit for reading recorded signals. I tried all 68 raw signal decoders in the version I used. They cover 54 protocols, six signal formats and seven measurements such as counting pulses. Two of them read NEC infrared.
 
-Each agent got the manual, the tools and a task sheet for one decoder. Its program had to run on the simulated hardware (RTL) without help from the host computer. To pass, it had to send a message sigrok could read back.
+Each agent got the manual, the tools and a task sheet for one decoder. The host computer could load the program and pass on each message’s fields, but do no protocol work. To pass, the program’s messages had to reach sigrok within timing and host limits, on the model and the simulated hardware (RTL).
 
 <!-- round5-grid -->
 
@@ -74,15 +74,15 @@ The `spi` program that failed was a blind submission, separate from the SPI prog
 
 Send [a CAN frame](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=can) or [LED colours](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=ws2812), then load the Sega Dreamcast’s [Maple Bus](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=maple) program into the same simulated chip.
 
-The agents might have remembered published protocols. For the test that included TURNSTILE, Claude sessions unfamiliar with Chronium [invented new ones](writeup.md#protocols-nobody-had-published) after I froze the design.
+The agents might have remembered published protocols. For the test that included TURNSTILE, Claude sessions unfamiliar with Chronium [invented new ones](writeup.md#protocols-nobody-had-published) after I froze the design. Each was one-way, on up to four wires.
 
-Of the 30 picked in a public draw, Claude agents passed 27 and GPT agents passed 23. The other ten attempts sent or read the right messages, but their host computers built lookup tables for them.
+Of the 30 picked in a public draw, Claude agents passed 27 and GPT agents passed 23. Both passed all 15 sending tasks. The other ten attempts were receivers that read the right messages, but their host computers built lookup tables for them.
 
 I also ran Chronium on an FPGA, a reprogrammable chip, where it exchanged data with real devices over all nine competition protocols.
 
-UART reception failed at the highest speed I tested when four stray bytes arrived along with the message. [Glitches on the pin](uart-rx-limits.md) are the likely cause, though that’s unproven.
+UART reception failed at the highest speed I tested when four stray bytes and one receive overflow came along with the message. [Glitches on the pin](uart-rx-limits.md) are the likely cause, though that’s unproven.
 
-[PS/2 failed once](writeup.md#measured-on-an-fpga-board), then passed when I ran it again. I’d made a typo and the board’s keyboard chip most likely lost a command.
+[PS/2 still counts as a failure](writeup.md#measured-on-an-fpga-board), though data moved both ways. I mistyped a word, and a keyboard light command got no reply. The next run passed before I’d explained that second fault.
 
 ## Where next?
 
