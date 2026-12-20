@@ -16,4 +16,9 @@ for (const [name, src] of Object.entries(DATA.programs)) {
 const count = D.PRESETS.find((p) => p.id === "count").source;
 out.noEdge = Object.assign(brief(D.dare(count.replace("set pins, 1", "set pins, 0"))),
   { writesMoved: D.dare(count.replace("set pins, 1", "set pins, 0")).writesMoved });
+// GPT review 20 Dec: a wait on an outside pin, then constant writes. The pin a wait reads is the
+// environment, the same in both runs, so no edge moves; a jmp on that pin is still a data branch.
+out.waitOutside = brief(D.dare(".program w\nwait 1 pin 0\nset pins, 1\nset pins, 0\n"));
+out.waitHeld = D.dare(".program w\nwait 1 pin 0\nset pins, 1\nset pins, 0\n").held;
+out.jmpOutside = brief(D.dare(".program w\njmp pin, a\nset pins, 1\na:\nset pins, 0\n"));
 process.stdout.write(JSON.stringify(out));

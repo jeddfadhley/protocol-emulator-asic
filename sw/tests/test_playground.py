@@ -269,6 +269,9 @@ def test_dare_verdicts():
     # write ticks differ, but no pin ever changes: not "moved"
     assert out["noEdge"]["kind"] == "held" and out["noEdge"]["edge"] is None
     assert out["noEdge"]["writesMoved"] is not None
+    # the pins a wait reads are the same in both runs: a wait on an outside pin moves no edge
+    assert out["waitOutside"]["kind"] == "held" and out["waitHeld"] == [15]
+    assert out["jmpOutside"]["kind"] == "moved"
 
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")
