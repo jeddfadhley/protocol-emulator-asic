@@ -971,12 +971,12 @@ def demos_page():
              '<div class="listen-mini"><audio id="demo-band" controls preload="metadata" aria-label="Smooth Grooves" '
              'src="media/audio/smooth-grooves-band.mp3"></audio><div data-band="smooth-grooves" data-audio="demo-band" data-compact></div></div>')
     grid = ('<div class="quads three">'
-            + quadrant("video", "Video", "640 × 480 VGA from three engines. The chip has no video hardware; the same scene runs on a "
-                       f"Basys 3 FPGA board. {source('sw/programs/vga_sync.pasm', 'vga_sync.pasm')}",
+            + quadrant("video", "Video", "Three engines draw 640 × 480 VGA, and the same scene runs on a Basys 3 FPGA board. "
+                       f"The chip has no video hardware, so the picture comes from programs alone. {source('sw/programs/vga_sync.pasm', 'vga_sync.pasm')}",
                        video, "On the board", "media/board/basys3-vga-clip.mp4")
-            + quadrant("audio-board", "Live on the FPGA", "The board plays the tune below through a speaker. Chronium configures the SGTL5000 audio codec over I²C.",
+            + quadrant("audio-board", "Live on the FPGA", "The board plays the tune below through a speaker. Chronium configures the SGTL5000 audio codec over I²C, and this real device answered.",
                        shield, "Codec test", "verification.html#lab-devices")
-            + quadrant("audio", "Audio", "Three engines play a band on the FPGA board, into a guitar amp. Below it, the simulation; tap the roll to jump. "
+            + quadrant("audio", "Audio", "Three engines play a band on the FPGA board, into a guitar amp: one plays chords, one melody and bass, one drums. Below it is the simulation: tap the roll to jump. "
                        f'<a href="{REPO}/blob/main/test/board/2026-12-16-band/README.md">Board record</a>', audio, "Full piano roll", "listen.html")
             + '</div>')
     lab = "test/board/2026-12-10-lab"
@@ -990,19 +990,19 @@ def demos_page():
     big = lambda words, unit: f'<div class="lab-num"><b>{words}</b><span>{unit}</span></div>'
     # (title, visual, caption of at most 20 words, evidence link). Every claim is a row of Verification's lab table.
     cards = [("MIDI keyboard", clip("midi-synth", 640, 360, "recording of a MIDI keyboard playing notes that the FPGA board sounds", True),
-              "A Mac reads the keys and writes Chronium’s registers. Chronium makes every audio sample.",
+              "A Mac reads the keys and writes Chronium’s registers. A program on Chronium makes every audio sample.",
               source(f"{lab}/synth/readings.txt", "Logs")),
              ("USB keyboard", clip("usb-keyboard-card", 640, 360, "recording of the FPGA board typing into a Mac text editor as a USB keyboard", False),
-              "Chronium types into a Mac’s text editor as a low-speed USB keyboard. Python on the Mac supplied the key codes.",
+              "One engine did USB’s wire protocol and every timed answer, typing into a Mac. Python there supplied the key codes.",
               source("test/board/2026-12-10-usb-keyboard-mac-session/README.md", "Records")),
              ("UART on the scope", clip("scope-grid-clip", 640, 360, "recording of an oscilloscope screen: a UART’s edges pile up on evenly spaced lines", False),
-              "UART has no clock wire, so each side keeps its own time. Every edge lands on the 8.64 µs grid.",
+              "UART has no clock wire. The program puts every edge on the 8.64 µs grid, whatever the byte.",
               source("docs/verification.md#lab-session-10-december-every-result", "Method: infinite persistence, one session")),
              ("Ethernet ping", big("10 of 10", "pings answered"),
-              "lwIP on a XIAO RP2040 answered. Two 3.3 V logic wires, so not 10BASE-T electrically.",
+              "The Ethernet program sent pings, and lwIP on a XIAO RP2040 answered. Two 3.3 V logic wires, not 10BASE-T electrically.",
               source(f"{lab}/eth/eth-pico-bench/tshark.txt", "Capture")),
              ("I²C, clock held", big("16 + 16", "bytes matched"),
-              "A XIAO RP2040 target held the clock up to 1,000 µs. Random bytes matched in both directions.",
+              "The I²C program talked to a XIAO RP2040 holding the clock up to 1,000 µs. Random bytes matched both ways.",
               source(f"{lab}/i2c/witness/README.md", "Record"))]
     for _, _, say, _ in cards:
         assert len(say.split()) <= 20, say
@@ -1011,7 +1011,7 @@ def demos_page():
             + "".join(f'<article class="lab-card"><div class="lab-vis">{vis}</div><h3>{name}</h3><p>{say} {link}</p></article>'
                       for name, vis, say, link in cards) + '</div></section>')
     grid += more
-    return ('<div class="demos-head"><h1 class="phone-title">Demos</h1><p>Video, audio and real devices, all from programs on three engines.</p></div>'
+    return ('<div class="demos-head"><h1 class="phone-title">Demos</h1><p>Load a new program and send a message, then see video, audio and real devices, all from programs on three engines.</p></div>'
             + load_block() + grid + '<span id="bridge"></span><span id="maple"></span><span id="on-the-board"></span>' + next_page("tour.html", "layout tour"))
 
 
