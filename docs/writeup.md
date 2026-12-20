@@ -4,15 +4,11 @@
 
 Chronium is a chip that learns a new protocol when you load a new program. It has three small processors I call **engines**, each running its own program to drive the pins.
 
-I gave the manual and tools to 68 AI agents who’d never seen Chronium. Each wrote a transmitter for a different decoder in sigrok, a toolkit for reading recorded signals. In simulation, **65 of 68** transmitters passed the blind test. <!-- src: stranger/ROUND5-RESULTS.md -->
+Using only the manual and tools, AI agents new to Chronium wrote transmitters for 68 real signals. In simulation, **65 of 68** passed a blind test. On 30 protocols invented after I froze the design, Claude agents [passed 27](#protocols-nobody-had-published) and GPT agents passed 23. <!-- src: stranger/ROUND5-RESULTS.md, stranger/INVENTED-RESULTS.md -->
 
-Then I tried protocols invented after I froze the design, so no agent could have remembered them. Claude agents [passed 27 of 30](#protocols-nobody-had-published) and GPT agents passed 23. <!-- src: stranger/INVENTED-RESULTS.md -->
+A new program also has to keep time. For one engine, [a solver proved](verification.md#pin-timing-is-fixed-by-the-program) that **each instruction in any program takes exactly the time written beside it, plus any waiting.** [A second proof](#what-it-leaves-out) covers when the pins change, and **17 of 48** shipped pin programs meet its rule. <!-- src: docs/timing-table.md -->
 
-With each new program you need to know whether it’ll keep time. For one engine, [a solver proved](verification.md#pin-timing-is-fixed-by-the-program) that **each instruction in any program takes exactly the time written beside it, plus any waiting.**
-
-A second proof covers pin writes under [a few conditions](#what-it-leaves-out). **If no branch or wait depends on the data, the data can’t change when the program writes to a pin.** Of the shipped programs that drive pins, **17 of 48** follow that rule. Nearly all the others need the data to set their timing. <!-- src: docs/timing-table.md, every flagged program branches or waits on data; ws2812_bridge is the one that needn’t -->
-
-I designed Chronium for fabrication on Tiny Tapeout. Since no chip has been made, I ran the device tests on an FPGA, a reprogrammable chip.
+No chip has been made yet, so I tested with real devices on an FPGA, a reprogrammable chip.
 
 ## What do people use today?
 
@@ -104,7 +100,7 @@ Try that setting in the [UART playground](https://jeddfadhley.github.io/protocol
 The engines can listen even when you don’t know the protocol. One [short program](new-protocols.md#record-and-replay-protocols-nobody-wrote) records when each edge arrives and another plays the signal back. In simulation, every interval matched down to the clock. <!-- src: docs/new-protocols.md, Record and replay -->
 
 For debugging, the [X-ray explorer](https://jeddfadhley.github.io/protocol-emulator-asic/xray-explorer/index.html) shows when a receiver looks at each bit. <!-- src: docs/xray-explorer/index.html -->
-You can also use a spare engine to [log each edge](../sw/programs/edge_stamp.pasm) [for PulseView](verification-details.md#opening-a-run-in-pulseview-swpemuexport_pulseviewpy), sigrok’s signal viewer. <!-- src: sw/programs/edge_stamp.pasm, docs/verification-details.md -->
+You can also use a spare engine to [log each edge](../sw/programs/edge_stamp.pasm) [for PulseView](verification-details.md#opening-a-run-in-pulseview-swpemuexport_pulseviewpy), the signal viewer from sigrok, a toolkit for reading recorded signals. <!-- src: sw/programs/edge_stamp.pasm, docs/verification-details.md -->
 
 ### When nothing answers
 
@@ -242,9 +238,9 @@ It also lists when each pin write can happen. Can you find the stop bit in Chron
 
 **The tool** checks whether data can move a pin write. It passes your fixed sender from the Why page because both paths take the same time. I’ve tested the tool but haven’t proved it correct.
 
-**The rule** forbids any branch or wait on data, and `skip` counts as a branch. Your sender still branches on the bit, so the proof doesn’t cover it.
+**The rule** forbids any branch or wait on data, and `skip` counts as a branch. If a program follows it, the data can’t change when the program writes to a pin. Your sender still branches on the bit, so the proof doesn’t cover it.
 
-[17 of the 48 shipped programs](ni-all2-results.md) that drive pins pass both checks. For the rest, the tool still lists every pin write and shows where data can move one.
+[17 of the 48 shipped programs](ni-all2-results.md) that drive pins pass both checks. Nearly all the others need the data to set their timing. For those, the tool still lists every pin write and shows where data can move one. <!-- every flagged program branches or waits on data; ws2812_bridge is the one that needn’t -->
 
 In TURNSTILE, the tool flags the line just after the five we saw. It counts 0s, and the extra steps make some messages take longer. <!-- src: pemu.asm --timing on stranger/f04b-inv-claude/turnstile_tx.pasm; stranger/inv/f04b/SPEC.md -->
 
