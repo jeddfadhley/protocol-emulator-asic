@@ -8,7 +8,7 @@ I gave the manual and tools to 68 AI agents who’d never seen it. Each wrote a 
 
 Then I tried protocols invented after the design froze, which no agent could remember. Claude agents [passed 27 of 30](#protocols-nobody-had-published), and GPT agents passed 23. <!-- src: stranger/INVENTED-RESULTS.md -->
 
-A new program also has to keep time. On the [Why page](judges.md), one late bit turned a `7` into a `w`. **If a program never branches or waits on its data, the data can’t change when it writes a pin.** A solver proved that, under [a few conditions](#what-it-leaves-out). **17 of 48** shipped programs that drive pins follow that rule. Nearly all the others can’t, because their job needs the data to set the timing. <!-- src: docs/timing-table.md, every flagged program branches or waits on data; ws2812_bridge is the one that needn’t -->
+A new program also has to keep time. **In any program, every instruction takes exactly the time written beside it, plus any waiting.** A solver [proved that for one engine](verification.md#pin-timing-is-fixed-by-the-program). **And if a program never branches or waits on its data, the data can’t change when it writes a pin.** That’s proved under [a few conditions](#what-it-leaves-out). **17 of 48** shipped programs that drive pins follow that rule. Nearly all the others need the data to set their timing. <!-- src: docs/timing-table.md, every flagged program branches or waits on data; ws2812_bridge is the one that needn’t -->
 
 No chip has been made. I ran the device tests on an FPGA, a reprogrammable chip.
 
@@ -167,7 +167,7 @@ The [Maple Bus preset](https://jeddfadhley.github.io/protocol-emulator-asic/play
 
 I used all 68 raw signal decoders in sigrok, not just easy ones. In this test (Round 5), each agent got the manual and a [one-page task sheet](../stranger/ROUND5-PREREG.md#procedure) describing its signal. It could test on the Python model. I withheld project history, example programs and decoder source code. <!-- src: stranger/ROUND5-PREREG.md, stranger/ROUND5-EFFORT.md -->
 
-Once all 68 submissions were in, a public draw [set the messages](../stranger/ROUND5-PREREG.md#seed). Each transmitter had to meet timing limits and run unchanged on the simulated hardware design (RTL). <!-- src: stranger/ROUND5-RESULTS.md -->
+Once all 68 submissions were in, a public draw [set the messages](../stranger/ROUND5-PREREG.md#seed). Each transmitter had to meet its protocol’s timing limits, which the decoders don’t check, and run unchanged on the simulated hardware design (RTL). <!-- src: stranger/ROUND5-RESULTS.md -->
 Only [first submissions](../stranger/ROUND5-RESULTS.md) counted. <!-- src: stranger/ROUND5-RESULTS.md, docs/judges.md -->
 
 **65 of 68** passed. [See all 68](judges.md#that-was-one-program-here-are-68-more). <!-- src: stranger/ROUND5-RESULTS.md -->
@@ -268,7 +268,7 @@ TURNSTILE is flagged, and should be. Its extra steps depend on the message, so s
 
 ## How the proof works
 
-You’ve seen a few bytes keep time. What about every byte, in every program?
+You’ve seen a few bytes keep time. What about every byte?
 
 Picture two copies of the chip running the same program, with the same host commands and outside signals. Only the message is different. That’s the **data**, with anything worked out from it. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
@@ -278,7 +278,7 @@ Say the copies are in step now, on the same line at the same tick. Can you choos
 
 If you follow the rule, you can’t. A maths tool called a **solver** checked that the copies stay in step whatever comes next, as long as the program follows the rule. It used the chip’s real hardware design and every possible value of the data. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
-Think of dominoes. If the copies match now, they match on the next clock, and then the next. So they never drift apart. Starting from one matching clock, the solver could try states the real chip never reaches. So I had it [look back over the last four](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md). Pins can change on either clock edge, so a second run checked every half clock. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, criteria 2 and 3 (k = 4 clocks, 8 half clocks) and the k = 1 FAIL row; k = 2 also passed -->
+Think of dominoes. If the copies match now, they match on the next clock, and then the next. Starting from one matching clock, the solver could try states the real chip never reaches. So I had it [look back over the last four](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md). Pins can change on either clock edge, so a second run checked every half clock. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, criteria 2 and 3 (k = 4 clocks, 8 half clocks) and the k = 1 FAIL row; k = 2 also passed -->
 
 Notice we never said which program. So **one proof covers every program that follows the rule**. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
@@ -401,7 +401,7 @@ At 50 MHz under typical conditions, every test I ran [with gate and wire delays]
 
 **Timing proof**
 
-- It covers only programs that follow the rule, under [the conditions beside the proof](#what-it-leaves-out).
+- It covers only programs that follow the rule, under [its conditions](#what-it-leaves-out).
 - Each program’s separate proof fixes the pins and the clock divider. <!-- src: docs/certify-results.md, docs/judges.md -->
 - The half-clock run uses a rewritten clock model. I [compared it with the original](verification.md#1-verification-matrix) only for the first few clocks after a reset.
 - The timing tool is [tested, not proved](../formal/rule-binding/RESULTS-2026-12-18.md). A solver [confirmed 67 of the 77 programs](certify-results.md) it accepts across the repository. The rest are unresolved, with no known counterexample. <!-- src: docs/certify-results.md -->

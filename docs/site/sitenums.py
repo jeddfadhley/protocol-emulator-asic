@@ -1250,11 +1250,11 @@ SOURCES = {
 # a slot is never shown on a page and states no result.
 SCORECARD = [
     dict(key="round5", head="Blind test (Round 5)",
-         say=f"Fresh AI agents wrote transmitters for all 68 sigrok decoders, from the manual and a task sheet.",
+         say=f"AI agents wrote senders for all 68 sigrok decoders from the manual. Each had to meet timing limits.",
          # Red team, 15 Dec: the caveats travel with the headline. stranger/ROUND5-RESULTS.md (judged three days after the
          # schedule; ac97, microwire and swd passed judge 4 in the labelled rerun 49498730089 after a harness fault) and
          # stranger/ROUND5-PREREG.md ("Every session is a fresh Claude Code session ... Claude Opus 5.5").
-         basis=(f"Model, sigrok and RTL judges, public random seed, no host help. Three passed the RTL judge only on a "
+         basis=(f"Task sheet per decoder, public random seed, no host help. Three passed the RTL judge only on a "
                 f"rerun after a harness fault. Judging ran 3 days late. Every session was Claude Opus. "
                 f"Predicted {N['round5-predicted']} beforehand."),
          link="stranger/ROUND5-RESULTS.md", slots=[]),
@@ -1272,11 +1272,11 @@ SCORECARD = [
                 "Ethernet's peer ran our firmware over logic wires. The host did CAN CRC, stuffing, USB descriptors and Ethernet framing."),
          link="docs/lab-2026-12-14.md", slots=[]),
     dict(key="timing-fixed-of", head="Timing guarantee",
-         say="Pin-driving programs whose timing ignores the data. Nearly all the others need their data to set it.",
+         say="Each instruction’s length is proved, waits aside. In these 17 pin-driving programs, data can’t move a pin change.",
          # Theorem T on the whole chip with the pad loop, 18 Dec (formal/oblivious-chip-loop/RESULTS-2026-12-18.md), and
          # certify-every-pass, 16 Dec (docs/certify-results.md).
-         basis=(f"A solver proves the pad rule and {N['ni-proved-total']} programs, {N['ni-all-unknown']} in a declared follow-up. "
-                f"The whole-chip proof models pin loop-back; {N['b3-controls']} broken versions fail. "
+         basis=(f"Lengths: any program, one engine. A solver proves the pad rule and {N['ni-proved-total']} programs, {N['ni-all-unknown']} in a declared follow-up. "
+                f"{N['b3-controls']} broken versions fail. "
                 f"{N['certify-proved']} accepted programs are certified, all {N['certify-sw'].split()[0]} under sw/ included."),
          link="docs/verification.md#pin-timing-is-fixed-by-the-program", slots=[]),
     dict(key="boardall-units", head="Board against model",
