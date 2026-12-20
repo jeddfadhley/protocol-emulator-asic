@@ -2,27 +2,25 @@
 
 # Chronium: a programmable protocol chip that keeps time
 
-Chronium is a chip you teach. It has three small processors that drive pins, and each runs its own program. To teach it a new protocol, you load a new program. It’s designed for fabrication on Tiny Tapeout.
+Chronium is a chip that learns a new protocol when you load a new program. It has three small processors I call **engines**, each running its own program to drive the pins.
 
-I gave the manual and tools to 68 AI agents who’d never seen it. Each wrote a transmitter for a different decoder in sigrok, a toolkit for reading recorded signals. In simulation, **65 of 68** passed the blind test. <!-- src: stranger/ROUND5-RESULTS.md -->
+Using only the manual and tools, AI agents new to Chronium wrote transmitters for 68 real signals. In simulation, **65 of 68** passed a blind test. On 30 protocols invented after I froze the design, Claude agents [passed 27](#protocols-nobody-had-published) and GPT agents passed 23. <!-- src: stranger/ROUND5-RESULTS.md, stranger/INVENTED-RESULTS.md -->
 
-Then I tried protocols invented after the design froze, which no agent could remember. Claude agents [passed 27 of 30](#protocols-nobody-had-published), and GPT agents passed 23. <!-- src: stranger/INVENTED-RESULTS.md -->
+A new program also has to keep time. For one engine, [a solver proved](verification.md#pin-timing-is-fixed-by-the-program) that **each instruction in any program takes exactly the time written beside it, plus any waiting.** [A second proof](#what-it-leaves-out) covers when the pins change, and **17 of 48** shipped pin programs meet its rule. <!-- src: docs/timing-table.md -->
 
-A new program also has to keep time. **In any program, every instruction takes exactly the time written beside it, plus any waiting.** A solver [proved that for one engine](verification.md#pin-timing-is-fixed-by-the-program). **And if a program never branches or waits on its data, the data can’t change when it writes a pin.** That’s proved under [a few conditions](#what-it-leaves-out). **17 of 48** shipped programs that drive pins follow that rule. Nearly all the others need the data to set their timing. <!-- src: docs/timing-table.md, every flagged program branches or waits on data; ws2812_bridge is the one that needn’t -->
-
-No chip has been made. I ran the device tests on an FPGA, a reprogrammable chip.
+No chip has been made yet, so I tested with real devices on an FPGA, a reprogrammable chip.
 
 ## What do people use today?
 
-Most chips use a fixed circuit per protocol. It keeps time but can’t learn a new one. Firmware, the code a processor runs, can. But a longer path can delay a bit, as on this UART link.
+On most chips each protocol has a fixed circuit that keeps time but can’t learn another protocol. You can teach a processor new protocols by changing its firmware, the code it runs. But if the data picks a longer path, a UART bit can arrive late.
 
 ![UART signals in the Python model. Above, some edges miss the dashed lines. Below, every edge falls on a line.](figures/wu-claim.svg)
 
 *An edge is a rise or fall on the wire.*
 
-The Raspberry Pi Pico’s programmable I/O (PIO) runs small programs to drive pins. Each step takes a known number of clocks. A Pico can send a UART with one path too. Chronium’s pin processor [grew out of PIO](programming.md#appendix-chronium-compared-with-rp2040-pio-and-ti-pru) and keeps its instruction format. <!-- src: docs/isa.md Overview, docs/programming.md appendix -->
+The Raspberry Pi Pico’s programmable I/O (PIO) runs small programs to drive pins, with a known number of clocks per step. A Pico can send a UART with one path too. Chronium’s pin processor [grew out of PIO](programming.md#appendix-chronium-compared-with-rp2040-pio-and-ti-pru) and keeps its instruction format. <!-- src: docs/isa.md Overview, docs/programming.md appendix -->
 
-What if a device never replies? On a Pico, the main processor often handles that, and works out checksums. I wanted the pin program to do both. <!-- src: docs/programming.md appendix, "PIO waits forever" -->
+On a Pico, the main processor often works out checksums and handles missing replies. I wanted the pin program to do both. <!-- src: docs/programming.md appendix, "PIO waits forever" -->
 
 ![On both chips the pin program sends the bits. On the Pico the processor often handles checksums and missing replies. On Chronium the pin program can do both.](figures/wu-pico.svg)
 
@@ -32,18 +30,17 @@ What if a device never replies? On a Pico, the main processor often handles that
 
 ## What’s inside an engine?
 
-I call each pin processor an **engine**. A host computer loads programs over SPI, a serial link, then starts the engines.
+A host computer loads programs over a serial link called SPI, then starts the engines.
+The host’s software can pause for other work, but an engine only runs its pin program. <!-- src: docs/programming.md, The model in one paragraph -->
 
-Why not let the host drive the pins? Its software can pause for other work. An engine only runs its pin program. <!-- src: docs/programming.md, The model in one paragraph -->
+The host decides how many chip clocks go into one **tick**. <!-- src: docs/isa.md 2.1 -->
+Each step, or **instruction**, takes one tick plus any waiting and any delay in square brackets. <!-- src: docs/isa.md 2.1 -->
 
-The host sets how many chip clocks make one **tick**. <!-- src: docs/isa.md 2.1 -->
-Each program step, or **instruction**, takes one tick plus any wait and any delay in square brackets. <!-- src: docs/isa.md 2.1 -->
+The engine has two small stores called registers, **X and Y**. I’ll use **X** to count the bits as I send a byte. <!-- src: docs/isa.md Overview -->
 
-How does the engine know when it’s sent a byte? It counts bits. **X and Y** are small stores called registers. I’ll count in **X**. <!-- src: docs/isa.md Overview -->
+The output **shift register** holds a group of bits called a word. While **X** counts, it feeds them to the pin one at a time. The input shift register `isr` collects incoming bits. <!-- src: docs/programming.md, The model in one paragraph; docs/isa.md Overview -->
 
-While **X** counts, the output **shift register** feeds the pin one bit at a time. It holds a group of bits called a word. Another, the input shift register `isr`, collects incoming bits. <!-- src: docs/programming.md, The model in one paragraph; docs/isa.md Overview -->
-
-Where does the next word wait? The host queues up to four words in a **FIFO**: first in, first out. <!-- src: docs/programming.md, "The TX FIFO holds 4 words" -->
+The host can queue up to four words in a **FIFO**, short for “first in, first out”. <!-- src: docs/programming.md, "The TX FIFO holds 4 words" -->
 
 I’ll use four [instructions borrowed from PIO](isa.md#overview).
 
@@ -65,14 +62,12 @@ I’ll use four [instructions borrowed from PIO](isa.md#overview).
 
 ## Write your first program, tick by tick
 
-The sender on the Why page kept two checklists, one for a 0 and one for a 1. This one uses the same list for every bit.
+On the Why page you balanced two paths through a UART sender, one for a 0 and one for a 1.
+In the shipped [UART transmitter](../sw/programs/uart_tx.pasm), every data bit follows the same path.
 
-- Write the next bit to the pin. That takes one tick.
-- Count it and wait before repeating. That takes seven ticks.
+Look at the two lines after `bitloop`. The engine takes one tick to write the bit to the pin and seven more to count it and wait. The start bit before the data and the stop bit after it each last eight ticks too. <!-- src: sw/programs/uart_tx.pasm -->
 
-Find those two lines after `bitloop` in the shipped [UART transmitter](../sw/programs/uart_tx.pasm). A start bit comes before the data and a stop bit after it. Each lasts eight ticks. <!-- src: sw/programs/uart_tx.pasm -->
-
-The wire starts high. The host sets `X` to seven once and the program resets it after each byte.
+The wire starts high. The host sets `X` to seven once, then the program resets it after each byte.
 
 ```
 .wrap_target
@@ -87,37 +82,36 @@ bitloop:
 ```
 <!-- src: sw/programs/uart_tx.pasm, docs/programming.md -->
 
-At tick 0, `pull` fetches the byte if it’s ready. For the start bit, `set` drives the wire low for one tick plus seven ticks of delay. <!-- src: docs/programming.md -->
+At tick 0, `pull` fetches the byte if it’s ready. Then `set` drives the wire low for the start bit, one tick plus seven ticks of delay. <!-- src: docs/programming.md -->
 
-Why start `X` at seven? The program sends a bit before testing `X`, so seven jumps give eight bits.
+The loop sends a bit before testing `X`, so seven jumps back give us eight bits.
 
-Where are the stop bit’s eight ticks? Driving the wire high takes six including the delay. Resetting `X` takes one. `.wrap` returns instantly to `pull` for the last tick. If the next byte is late, the wire stays high.
+The stop bit looks two ticks short. Driving the wire high takes six ticks including the delay, and resetting `X` takes one. Then `.wrap` returns instantly to `pull` for the eighth tick. If the next byte is late, the wire stays high.
 
 <!-- tick-stepper -->
 
 Add one to the host’s clock divider setting to get chip clocks per tick. <!-- src: docs/programming.md, Worked example -->
-What setting gives about 115,200 baud? With a 50 MHz clock, divide 50,000,000 by `8 × 115,200` and subtract one. Round 53.25 to 53. Each bit lasts 432 clocks. That’s 0.47% fast, within a UART receiver’s tolerance. <!-- src: docs/programming.md, Worked example -->
+For about 115,200 baud at 50 MHz, divide 50,000,000 by `8 × 115,200` and subtract one. Round 53.25 to 53 and each bit lasts 432 clocks. That’s 0.47% fast, within a UART receiver’s tolerance. <!-- src: docs/programming.md, Worked example -->
 
-Try it in the [UART playground](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html).
+Try that setting in the [UART playground](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html).
 
 ### Debugging, and signals you don’t know
 
-The same engines can listen. One [short program](new-protocols.md#record-and-replay-protocols-nobody-wrote) records when each edge of an unknown signal arrives, and another plays it back. In simulation, every interval came back exact to the clock. <!-- src: docs/new-protocols.md, Record and replay -->
+The engines can listen even when you don’t know the protocol. One [short program](new-protocols.md#record-and-replay-protocols-nobody-wrote) records when each edge arrives and another plays the signal back. In simulation, every interval matched down to the clock. <!-- src: docs/new-protocols.md, Record and replay -->
 
-The [X-ray explorer](https://jeddfadhley.github.io/protocol-emulator-asic/xray-explorer/index.html) shows when a receiver looks at each bit. <!-- src: docs/xray-explorer/index.html -->
-
-A spare engine can [log each edge](../sw/programs/edge_stamp.pasm) [for PulseView](verification-details.md#opening-a-run-in-pulseview-swpemuexport_pulseviewpy), sigrok’s signal viewer. <!-- src: sw/programs/edge_stamp.pasm, docs/verification-details.md -->
+For debugging, the [X-ray explorer](https://jeddfadhley.github.io/protocol-emulator-asic/xray-explorer/index.html) shows when a receiver looks at each bit. <!-- src: docs/xray-explorer/index.html -->
+You can also use a spare engine to [log each edge](../sw/programs/edge_stamp.pasm) [for PulseView](verification-details.md#opening-a-run-in-pulseview-swpemuexport_pulseviewpy), the signal viewer from sigrok, a toolkit for reading recorded signals. <!-- src: sw/programs/edge_stamp.pasm, docs/verification-details.md -->
 
 ### When nothing answers
 
-A DHT22 temperature sensor should answer by pulling the wire low. What if it’s unplugged? [Chronium’s program](../sw/programs/dht22.pasm) says where to go: <!-- src: sw/programs/dht22.pasm -->
+A DHT22 temperature sensor should pull the wire low to answer. In case it’s unplugged, [Chronium’s program](../sw/programs/dht22.pasm) limits the wait. <!-- src: sw/programs/dht22.pasm -->
 
 ```
 .trap start             ; on a timeout
 wait 0 pin 0 timeout    ; wait for low
 ```
 
-If the time runs out, the [engine jumps back to `start`](isa.md#22-wait-timeouts-trap) by itself. PIO’s `wait` has no time limit. <!-- src: docs/isa.md 2.2, docs/programming.md appendix, "PIO waits forever" -->
+If time runs out, the [engine jumps back to `start`](isa.md#22-wait-timeouts-trap) by itself. PIO’s `wait` has no time limit. <!-- src: docs/isa.md 2.2, docs/programming.md appendix, "PIO waits forever" -->
 
 <a id="can-it-run-protocols-nobody-wrote-for-it"></a>
 
@@ -125,11 +119,13 @@ If the time runs out, the [engine jumps back to `start`](isa.md#22-wait-timeouts
 
 ### Protocols nobody had published
 
-Claude sessions that had never seen Chronium [invented new protocols](../stranger/INVENTED-PREREG.md) after the design froze. A public draw picked 30. <!-- src: stranger/INVENTED-PREREG.md, stranger/INVENTED-RESULTS.md -->
+Claude sessions that had never seen Chronium [invented protocols](../stranger/INVENTED-PREREG.md) after I froze the design. A public draw picked 30. <!-- src: stranger/INVENTED-PREREG.md, stranger/INVENTED-RESULTS.md -->
 
-One was [TURNSTILE](../stranger/inv/f04b/SPEC.md), the dial on the Why page. Two wires step the dial forward for a 1 and back for a 0. Three 0s in a row add a step forward. Chronium has no dial instruction. What would you do?
+One was [TURNSTILE](../stranger/inv/f04b/SPEC.md), the dial on the Why page. Two wires step it forward for a 1 and back for a 0. Three 0s in a row add a step forward.
 
-[Claude’s program](../stranger/f04b-inv-claude/turnstile_tx.pasm) holds the dial in `isr`, as `0011` repeated. Its last two bits are the wires. `in isr, 1` takes a bit off one end of `isr` and puts it back at the other, so the pattern just turns. One place steps the dial back. Three step it forward. <!-- src: stranger/f04b-inv-claude/turnstile_tx.pasm header and NOTES.md, "How the wire state is held" (IN_RIGHT, rotate 1 = back, 3 = forward, 4 = no change); docs/isa.md 2.4 and Sources (IN takes the low n bits of ISR); docs/isa.md 2.5 -->
+Chronium has no dial instruction, so [Claude’s program](../stranger/f04b-inv-claude/turnstile_tx.pasm) fills `isr` with a repeating `0011` pattern. The last two bits set the wires.
+
+The instruction `in isr, 1` rotates the pattern by moving a bit from one end to the other. Rotate one place to step back or three places to step forward. <!-- src: stranger/f04b-inv-claude/turnstile_tx.pasm header and NOTES.md, "How the wire state is held" (IN_RIGHT, rotate 1 = back, 3 = forward, 4 = no change); docs/isa.md 2.4 and Sources (IN takes the low n bits of ISR); docs/isa.md 2.5 -->
 
 <!-- dial -->
 
@@ -141,38 +137,34 @@ in isr, 2      ; a 1: two more, so forward
 mov pins, isr  ; write both wires
 ```
 
-`skip` cancels the next line if its test passes. Here `!xodd` tests whether the bit is a 0. A skipped line [still takes its tick](isa.md#25-conditions-skip-wake-and-add), so either bit takes five. <!-- src: docs/isa.md 2.5; docs/site/how/make_dial.py -->
+If the bit is a 0, `!xodd` is true and `skip` cancels the next line. Since that line [still takes its tick](isa.md#25-conditions-skip-wake-and-add), these five lines take five ticks either way. <!-- src: docs/isa.md 2.5; docs/site/how/make_dial.py -->
 
 ### A checksum it has no instruction for
 
-One agent got Maple Bus, the link between a Sega Dreamcast and its controllers. Each message ends with a checksum made by combining bytes with XOR. XOR sets a bit wherever two bytes differ.
+One agent got Maple Bus, the link between a Sega Dreamcast and its controllers. Each message ends with a checksum made by combining bytes with XOR, which sets a bit wherever two bytes differ.
 
-Chronium has no XOR instruction. What would you use?
+Chronium has no XOR instruction, so the agent [used the chip’s CRC checksum unit](../stranger/maple_bus-r5/handin.py). <!-- src: stranger/maple_bus-r5/handin.py, stranger/maple_bus-r5/NOTES.md -->
+Since the manual lists only standard checksums, the agent [worked out the setting](../stranger/maple_bus-r5/NOTES.md). <!-- src: stranger/maple_bus-r5/NOTES.md, "isa.md §2.3 ... I worked it out" -->
 
-The agent [used the chip’s CRC checksum unit](../stranger/maple_bus-r5/handin.py). <!-- src: stranger/maple_bus-r5/handin.py, stranger/maple_bus-r5/NOTES.md -->
-The manual lists only standard checksums, so it [worked out the setting](../stranger/maple_bus-r5/NOTES.md). <!-- src: stranger/maple_bus-r5/NOTES.md, "isa.md §2.3 ... I worked it out" -->
+As the unit shifts its register left, it XORs the bit that falls off the top with the incoming bit. A setting called the polynomial tells it where to put the result. <!-- src: docs/isa.md 2.3 -->
+With x⁸ + 1 it goes back in only at the bottom. After eight shifts, each old bit has been XORed with its partner in the new byte.
 
-The unit shifts its register left. It XORs the bit that falls off the top with the incoming bit, and a setting called the polynomial says where the result goes back in. <!-- src: docs/isa.md 2.3 -->
-With x⁸ + 1 it goes back only at the bottom. After eight shifts, every old bit has been XORed with its partner in the new byte.
-
-An [earlier agent](../stranger/maple_bus/maple_tx.pasm) used the same trick. Try its message below. <!-- src: docs/site/maple-frame.json -->
+Follow a message from an [earlier agent](../stranger/maple_bus/maple_tx.pasm) that used the same trick. <!-- src: docs/site/maple-frame.json -->
 
 <!-- maple-sum -->
 
 sigrok [read back the message with the correct checksum](../stranger/results-round5/judge2-4/sigrok-source-judging-stranger-s4.txt).
-
-Try it in the [playground](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=maple). <!-- src: docs/playground/presets.js, stranger/maple_bus/maple_tx.pasm -->
+You can try it in the [playground](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=maple). <!-- src: docs/playground/presets.js, stranger/maple_bus/maple_tx.pasm -->
 
 ### What the agents could see
 
-I used all 68 raw signal decoders in sigrok. In Round 5, each agent got the manual and a [one-page task sheet](../stranger/ROUND5-PREREG.md#procedure) describing its signal. It could test on the Python model. I withheld project history, example programs and decoder source code. <!-- src: stranger/ROUND5-PREREG.md, stranger/ROUND5-EFFORT.md -->
+I used all 68 of sigrok’s raw signal decoders in Round 5. Each agent got the manual and a [one-page task sheet](../stranger/ROUND5-PREREG.md#procedure) describing its signal. Agents could test on the Python model, but I withheld project history, example programs and decoder source code. <!-- src: stranger/ROUND5-PREREG.md, stranger/ROUND5-EFFORT.md -->
 
-After the last submission, a public draw [set the messages](../stranger/ROUND5-PREREG.md#seed). Each transmitter had to meet its protocol’s timing limits, which the decoders don’t check, and run unchanged on the simulated hardware design (RTL). <!-- src: stranger/ROUND5-RESULTS.md -->
-Only [first submissions](../stranger/ROUND5-RESULTS.md) counted. <!-- src: stranger/ROUND5-RESULTS.md, docs/judges.md -->
+After the last submission, a public draw [set the messages](../stranger/ROUND5-PREREG.md#seed). Transmitters had to run unchanged on the simulated hardware design (RTL) and meet timing limits the decoders don’t check. <!-- src: stranger/ROUND5-RESULTS.md -->
+I counted each agent’s [original submission](../stranger/ROUND5-RESULTS.md), with no revisions. <!-- src: stranger/ROUND5-RESULTS.md, docs/judges.md -->
 
-**65 of 68** passed. [See all 68](judges.md#that-was-one-program-here-are-68-more). <!-- src: stranger/ROUND5-RESULTS.md -->
-
-I published each prediction before the test.
+**65 of 68** passed, and you can [see all 68 results](judges.md#that-was-one-program-here-are-68-more). <!-- src: stranger/ROUND5-RESULTS.md -->
+I published my predictions before each test.
 
 | Blind test | What the agents wrote | Passed | Predicted |
 |---|---|---|---|
@@ -181,7 +173,7 @@ I published each prediction before the test.
 | [GPT, a different AI family](../stranger/XVENDOR-RESULTS.md) | Receivers for 30 decoders | 29 of 30 | 17 |
 | [Invented protocols](../stranger/INVENTED-RESULTS.md) | Programs for new protocols | Claude 27 of 30, GPT 23 of 30 | Claude 21, GPT 19 |
 
-For the last row, 60 of 60 programs also [passed on the final layout’s simulated gates](../stranger/INVENTED-GATELEVEL-RESULTS.md), without wire delays. Ten had host help. <!-- src: stranger/INVENTED-GATELEVEL-RESULTS.md -->
+For the invented protocols, 60 of 60 programs [passed on the final layout’s simulated gates](../stranger/INVENTED-GATELEVEL-RESULTS.md) without wire delays. Ten had host help. <!-- src: stranger/INVENTED-GATELEVEL-RESULTS.md -->
 
 ### Which number is which
 
@@ -197,20 +189,18 @@ For the last row, 60 of 60 programs also [passed on the final layout’s simulat
 
 ### What’s the chip’s job?
 
-A host always loads the program and picks the message. **Host help** means it also did protocol work, such as a checksum. Here’s the split for my own programs. <!-- src: stranger/ROUND5-PREREG.md, stranger/INVENTED-PREREG.md -->
+The host always loads the program and picks the message. I counted **host help** when it also did protocol work, like calculating a checksum. Here’s the split for my programs. <!-- src: stranger/ROUND5-PREREG.md, stranger/INVENTED-PREREG.md -->
 
 <!-- split -->
 
 ### What it couldn’t do
 
-On sigrok’s decoders:
+In the sigrok test, **the SPI and Wiegand programs failed**.
+Both needed pins to start high. The agents [set that up](../stranger/ROUND5-DEVIATIONS.md) in a way the Python model allowed and the hardware simulation didn’t. <!-- src: stranger/ROUND5-DEVIATIONS.md, 8 -->
+**AVR PDI needed host help** to turn command names into codes. <!-- src: stranger/results-round5/review.md, avr_pdi -->
 
-- **The SPI and Wiegand programs failed.** They needed pins that start high. The agents [switched that on](../stranger/ROUND5-DEVIATIONS.md) in a way only the Python model allowed. <!-- src: stranger/ROUND5-DEVIATIONS.md, 8 -->
-- **AVR PDI needed host help.** The host turned each command’s name into its code. <!-- src: stranger/results-round5/review.md, avr_pdi -->
-
-On the invented protocols, a separate test:
-
-- **Ten attempts needed host help.** Their hosts built lookup tables, such as one for a check digit. <!-- src: stranger/INVENTED-RESULTS.md, Shared misses -->
+In the separate test of invented protocols, **ten attempts needed host help**.
+The hosts built lookup tables, including one for a check digit. <!-- src: stranger/INVENTED-RESULTS.md, Shared misses -->
 
 ### Protocols written after the hardware froze
 
@@ -223,17 +213,15 @@ After the final freeze, [five more programs](new-protocols.md#spi-modes-1-to-3-a
 
 ## The rule and the timing tool
 
-What keeps the UART sender on time? **No branch or wait depends on the data.** The jump tests only `X`.
+In our UART sender, **no branch or wait depends on the data**. The jump only tests the counter `X`, and `pull` waits for a byte whatever its value.
 
-`pull` waits for a byte to arrive, whatever its value.
-
-For longer programs, the assembler has a tool. Here are four senders. Can you beat it?
+Longer programs are harder to check by eye, so the assembler includes a timing tool. Try it on these four senders.
 
 <!-- tool-hunt -->
 
-How does the tool know? It compares two copies sending different bits, tick by tick. When only one of them writes the pin, it names the line that split them. <!-- src: docs/site/how/make_tool.py runs the timing tool on all four -->
+The tool compares two copies sending different bits, tick by tick. If one writes the pin and the other doesn’t, it names the line that split them. <!-- src: docs/site/how/make_tool.py runs the timing tool on all four -->
 
-It also lists when each pin write can happen. Here’s Chronium’s sender. Can you find the stop bit?
+It also lists when each pin write can happen. Can you find the stop bit in Chronium’s UART listing?
 
 ```
 ; timing: uart_tx (6 words; config: X = 7)
@@ -248,14 +236,13 @@ It also lists when each pin write can happen. Here’s Chronium’s sender. Can 
 ```
 <!-- src: output of (cd sw && python3 -m pemu.asm --timing programs/uart_tx.pasm), run in the worktree 19 Dec -->
 
-The tool and the rule aren’t the same:
+**The tool** checks whether data can move a pin write. It passes your fixed sender from the Why page because both paths take the same time. I’ve tested the tool but haven’t proved it correct.
 
-- **The tool** asks whether data can move a pin write. It passes your balanced sender. It’s tested, not proved.
-- **The rule** is stricter: no branch or wait on the data at all. A skip counts as a branch. Your balanced sender breaks it, so the proof below doesn’t cover it.
+**The rule** forbids any branch or wait on data, and `skip` counts as a branch. If a program follows it, the data can’t change when the program writes to a pin. Your sender still branches on the bit, so the proof doesn’t cover it.
 
-[17 of the 48 shipped programs](ni-all2-results.md) that drive pins pass both. For the rest, the tool still lists every pin write and names the lines where the data can move one.
+[17 of the 48 shipped programs](ni-all2-results.md) that drive pins pass both checks. Nearly all the others need the data to set their timing. For those, the tool still lists every pin write and shows where data can move one. <!-- every flagged program branches or waits on data; ws2812_bridge is the one that needn’t -->
 
-TURNSTILE is flagged, and should be. Its extra steps depend on the message, so some messages take longer. The tool names the line just after those five, which counts the 0s: <!-- src: pemu.asm --timing on stranger/f04b-inv-claude/turnstile_tx.pasm; stranger/inv/f04b/SPEC.md -->
+In TURNSTILE, the tool flags the line just after the five we saw. It counts 0s, and the extra steps make some messages take longer. <!-- src: pemu.asm --timing on stranger/f04b-inv-claude/turnstile_tx.pasm; stranger/inv/f04b/SPEC.md -->
 
 ```
 ;   line 30 `skip !xodd` decides on X: one copy writes OUT pins (value), the other nothing on the same tick
@@ -270,39 +257,42 @@ TURNSTILE is flagged, and should be. Its extra steps depend on the message, so s
 
 ## How the proof works
 
-You’ve seen a few bytes keep time. What about every byte?
+Give two copies of the chip different messages but the same program, host commands and outside signals.
+By **data** I mean the message and anything calculated from it. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
-Picture two copies of the chip running the same program, with the same host commands and outside signals. Only the message is different. That’s the **data**, with anything worked out from it. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
-
-Say the copies are in step now, on the same line at the same tick. Can you choose an instruction that makes one of them late?
+If the copies start on the same line at the same tick, can you pick an instruction that makes one fall behind?
 
 <!-- proof-break -->
 
-If you follow the rule, you can’t. A maths tool called a **solver** checked that the copies stay in step whatever comes next. It used the chip’s real hardware design and every possible value of the data. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+Following the rule keeps the copies in step. A maths tool called a **solver** checked this on the actual hardware design for every possible data value. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
-Think of dominoes. If the copies match now, they match on the next clock, and then the next.
+The idea is to prove the copies stay in step for one more clock, then repeat the argument.
 
-But the solver may start the copies in any matching state, even one no real run reaches. Two cars side by side in one photo might be overtaking. Four photos in a row rule that out. So I had it [start from four matching clocks in a row](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md). From one, the proof failed. Pins can change on either clock edge, so a second run checked every half clock. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, criteria 2 and 3 (k = 4 clocks, 8 half clocks) and the k = 1 FAIL row; k = 2 also passed -->
+The proof failed when I started from one matching clock. The solver can start in any matching state, even one the chip could never reach.
 
-We never said which program, so **one proof covers every program that follows the rule**. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+One photo can show two cars side by side even if one’s overtaking. Four in a row with the cars still level rule that out. The proof worked when I had the solver [start from four matching clocks in a row](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md). Because pins can change on either clock edge, a second run checked every half clock. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, criteria 2 and 3 (k = 4 clocks, 8 half clocks) and the k = 1 FAIL row; k = 2 also passed -->
 
-The domino step is called k-induction. I ran it on the Verilog with Yosys and the Yices solver. The method is borrowed. [ct-verif](https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/almeida) compares two copies to check that secret data can’t change how software runs. [UPEC](https://arxiv.org/abs/2108.01979) does it for processors. I asked when the pins change. <!-- src: formal/oblivious-chip-loop/run.sh; docs/verification-details.md, Prior work -->
+I never specified a program, so **one proof covers every program that follows the rule**. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+
+I ran this method, called k-induction, on the Verilog with Yosys and the Yices solver.
+
+I borrowed the idea of comparing two copies. [ct-verif](https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/almeida) checks whether secret data can change how software runs, and [UPEC](https://arxiv.org/abs/2108.01979) does the same for processors. I used that comparison to check when the pins change. <!-- src: formal/oblivious-chip-loop/run.sh; docs/verification-details.md, Prior work -->
 
 ### Would it notice a fault?
 
-A check that never fails might not be checking anything, so agents weakened the proof’s rules and assumptions on purpose. With the main rule switched off, the solver [found a counterexample in 1.3 seconds](../formal/oblivious-chip-loop/results/counted-eb978e6d/controls.json). It caught **53 of 53** of these controls. None is a bug planted in the chip. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md; controls.json and ctl/rule_off.diff, control rule_off -->
+A check that always passes might miss everything, so agents deliberately weakened the proof’s rules and assumptions. With the main rule off, the solver [found a counterexample in 1.3 seconds](../formal/oblivious-chip-loop/results/counted-eb978e6d/controls.json). It caught **53 of 53** such changes, none of them bugs planted in the chip. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md; controls.json and ctl/rule_off.diff, control rule_off -->
 
-The software has to apply the same rule as the proof. [The two agreed](../formal/rule-binding/RESULTS-2026-12-18.md) on **all 65,536 instruction words**. <!-- src: formal/rule-binding/RESULTS-2026-12-18.md -->
+The software must apply the same rule as the proof, and [the two agreed](../formal/rule-binding/RESULTS-2026-12-18.md) on **all 65,536 instruction words**. <!-- src: formal/rule-binding/RESULTS-2026-12-18.md -->
 
 ### What it leaves out
 
 The proof covers the chip’s digital design, including its line decoders.
 
-- Host commands must ignore the data too.
-- It leaves out layout delays, the memories, the multiply unit and the host’s SPI timing. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
-- An output may feed back only by a direct wire to its matching input. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+- Host commands must also ignore the data.
+- It excludes layout delays, the memories, the multiply unit and the host’s SPI timing. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+- An output can feed back only through a direct wire to its matching input. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
-That proof is about the rule. The solver also [proved timing separately](ni-all2-results.md) for my 17 programs that qualify, including [UART transmit](ni-all-results.md).
+The solver also [proved timing separately](ni-all2-results.md) for my 17 qualifying programs, including [UART transmit](ni-all-results.md).
 
 <a id="named-protocols"></a>
 <a id="the-nine-protocols-in-the-brief"></a>
@@ -310,14 +300,14 @@ That proof is about the rule. The solver also [proved timing separately](ni-all2
 
 ## Measured on an FPGA board
 
-An audio chip [returned its ID](../test/board/2026-12-10-lab/README.md) over I²C. <!-- src: docs/judges.md -->
+With Chronium running on the FPGA, an audio chip [returned its ID](../test/board/2026-12-10-lab/README.md) over I²C. <!-- src: docs/judges.md -->
 
 ![A Mac text editor displays a chip drawn in text and a greeting typed by Chronium.](media/board/usb-keyboard-mac-textedit.png)
 
-*Chronium [typed this drawing into a Mac](media/board/usb-keyboard-mac.mp4). The engine timed each USB reply.*
+*Chronium [typed this drawing into a Mac](media/board/usb-keyboard-mac.mp4), with the engine timing each USB reply.*
 
-All nine competition protocols exchanged data with another device. <!-- src: docs/judges.md, docs/figures/data/nine-protocols.md -->
-SPI, JTAG and CAN [passed after failures](lab-2026-12-14.md). PS/2 failed once, then passed on a rerun. I made a typo, and the board’s keyboard chip [most likely lost a command](lab-2026-12-14.md#ps2). <!-- src: docs/judges.md, docs/lab-2026-12-14.md -->
+Chronium exchanged data with another device over each of the nine competition protocols. <!-- src: docs/judges.md, docs/figures/data/nine-protocols.md -->
+SPI, JTAG and CAN [passed after failures](lab-2026-12-14.md), while PS/2 failed once and passed on a rerun. I’d made a typo and the board’s keyboard chip [most likely lost a command](lab-2026-12-14.md#ps2). <!-- src: docs/judges.md, docs/lab-2026-12-14.md -->
 
 ![UART transmit passed, but receive failed at the highest rate. SPI, JTAG and CAN passed after failures. I²C, USB, Ethernet and SWD got replies. PS/2 failed its counted run, then passed on a rerun.](figures/wu-nine-real.svg)
 <!-- src: docs/figures/data/nine-protocols.md, docs/judges.md -->
@@ -334,9 +324,9 @@ Another board timed every UART byte and SPI clock period. Each interval [stayed 
 
 ### When the host fell behind
 
-I fed earlier transmitters one word at a time, and only [21 of 37 decoded](lab-2026-12-14.md#round-7c). A wiring error caused seven failures. Others ran out of data. <!-- src: docs/lab-2026-12-14.md, stranger/ROUND6B-RESULTS.md -->
+When I fed earlier transmitters one word at a time, sigrok [decoded 21 of 37](lab-2026-12-14.md#round-7c). A wiring error caused seven failures, while other transmitters ran out of data. <!-- src: docs/lab-2026-12-14.md, stranger/ROUND6B-RESULTS.md -->
 
-In a rerun (Round 8), whole messages waited on the chip, and sigrok [decoded **36 of 37**](../stranger/ROUND6B-RESULTS.md). <!-- src: stranger/ROUND6B-RESULTS.md, docs/verification.md -->
+In Round 8 I reran them with whole messages waiting on the chip, and sigrok [decoded **36 of 37**](../stranger/ROUND6B-RESULTS.md). <!-- src: stranger/ROUND6B-RESULTS.md, docs/verification.md -->
 
 <a id="key-takeaways"></a>
 <a id="what-the-checks-caught"></a>
@@ -345,21 +335,21 @@ In a rerun (Round 8), whole messages waited on the chip, and sigrok [decoded **3
 
 ### The pin that dipped
 
-I told the chip to hold a pin high, then reset it. At a reset the chip lets go of its pins, and a pull-up resistor keeps this one high. So it should never go low.
+I reset the chip while it held a pin high. Reset releases the pin, but a pull-up resistor should keep it high throughout.
 
-In the design, it didn’t. In a simulation of the layout’s gates, [it did](verification.md#3-two-bugs-found-by-verification). Same test, so what changed? <!-- src: docs/verification.md, section 3 -->
+It stayed high in the design, but [dipped low](verification.md#3-two-bugs-found-by-verification) in the same test on the layout’s simulated gates. <!-- src: docs/verification.md, section 3 -->
 
-The reset also clears the pin’s data. Which comes first?
+Reset also clears the pin’s data. What if that happens before the chip lets go?
 
 <!-- pin-dip -->
 
-The fixed layout passed. The simulation can’t say how long the dip would last on a real chip. <!-- src: docs/verification.md, section 3 -->
+The fixed layout passed, though the simulation can’t say how long the dip would last on a real chip. <!-- src: docs/verification.md, section 3 -->
 
 ### Two more
 
-**The timing tool passed a program it should have flagged.** A review against the proof’s rule found the tool [read one instruction’s source from the wrong bits](timing-soundness-2026-12-16-oblivious-fix.md). No shipped program’s verdict changed, and [new tests reject that program](timing-soundness-2026-12-16-oblivious-fix.md#the-fix). <!-- src: docs/timing-soundness-2026-12-16-oblivious-fix.md, sw/tests/test_timing_sound.py -->
+**The timing tool passed a program it should have flagged.** Comparing the tool with the proof’s rule revealed that it [read one instruction’s source from the wrong bits](timing-soundness-2026-12-16-oblivious-fix.md). [New tests reject that program](timing-soundness-2026-12-16-oblivious-fix.md#the-fix), and no shipped program’s verdict changed. <!-- src: docs/timing-soundness-2026-12-16-oblivious-fix.md, sw/tests/test_timing_sound.py -->
 
-**An LED pulse was too short.** sigrok [decoded the board’s LED signal](../test/board/2026-12-09-capture-ws2812/README.md). But it stayed low for [less than the maker’s minimum](spec-audit.md#ws2812b-led-data). A separate board [confirmed the corrected timings met those limits](../test/board/2026-12-14-lab/swap3/README.md) without an LED attached. <!-- src: docs/verification.md, docs/spec-audit.md, test/board/2026-12-14-lab/swap3/README.md -->
+**An LED pulse was too short.** Although sigrok [decoded the board’s LED signal](../test/board/2026-12-09-capture-ws2812/README.md), the wire stayed low for [less than the maker’s minimum](spec-audit.md#ws2812b-led-data). A separate board [confirmed the corrected timings met those limits](../test/board/2026-12-14-lab/swap3/README.md) without an LED attached. <!-- src: docs/verification.md, docs/spec-audit.md, test/board/2026-12-14-lab/swap3/README.md -->
 
 ## At a glance
 
@@ -384,54 +374,55 @@ The fixed layout passed. The simulation can’t say how long the dip would last 
 
 ![The layout with metal layers lifted above the logic and memory blocks.](media/render/pemu-v5-pixel-exploded-hero-1280.png)
 
-*Metal layers lifted, so the memories show.*
+*The metal layers are lifted to show the memories.*
 
 <!-- src: info.yaml, docs/isa.md -->
-The four large blocks, all memories, [occupy 17.8% of the core](verification.md#records-behind-the-write-up). <!-- src: docs/verification.md, docs/site/sitenums.py -->
+The four large memory blocks [occupy 17.8% of the core](verification.md#records-behind-the-write-up). <!-- src: docs/verification.md, docs/site/sitenums.py -->
 
 <a id="what-is-claimed-and-how-it-is-checked"></a>
 
-The layout [passed Tiny Tapeout’s precheck](verification.md#records-behind-the-write-up) and standard timing checks at 66 MHz. <!-- src: docs/v5-layout-notes.md, docs/verification.md -->
+The layout [passed Tiny Tapeout’s precheck](verification.md#records-behind-the-write-up) and the standard timing checks at 66 MHz. <!-- src: docs/v5-layout-notes.md, docs/verification.md -->
+With my stricter constraints, [every setup check passed](signoff-extra.md) at 50 MHz, but some failed at 66 MHz. <!-- src: docs/signoff-extra.md -->
 
-With my stricter constraints, [every setup check passed](signoff-extra.md) at 50 MHz but not at 66 MHz. <!-- src: docs/signoff-extra.md -->
+At 50 MHz under typical conditions, every test I ran [with gate and wire delays](gl-slow66.md) passed. I left out three long error-rate tests and the memories had no delays.
 
-At 50 MHz under typical conditions, every test I ran [with gate and wire delays](gl-slow66.md) passed. Three long error-rate tests were left out, and the memories had no delays. A separate check [proved the layout read back from the final file matches the RTL](layout-eq.md#evidence), excluding memory contents.
+A separate check [proved the layout read back from the final file matches the RTL](layout-eq.md#evidence), excluding memory contents.
 
 <a id="what-it-does-not-do"></a>
 
 ## Limits
 
-**No chip has been made.** I used simulation and an FPGA with its own memories. I haven’t tried the Tiny Tapeout demo board.
+**No chip has been made.** I used simulation and an FPGA with its own memories, and haven’t tried the Tiny Tapeout demo board.
 
 **Timing proof**
 
-- It covers only programs that follow the rule, under [its conditions](#what-it-leaves-out).
-- Each program’s separate proof fixes the pins and the clock divider. <!-- src: docs/certify-results.md, docs/judges.md -->
+- The proof applies only to programs that follow the rule under [these conditions](#what-it-leaves-out).
+- The separate proof for each program fixes the pins and clock divider. <!-- src: docs/certify-results.md, docs/judges.md -->
 - The half-clock run uses a rewritten clock model. I [compared it with the original](verification.md#1-verification-matrix) only for the first few clocks after a reset.
-- The timing tool is [tested, not proved](../formal/rule-binding/RESULTS-2026-12-18.md). A solver [confirmed 67 of the 77 programs](certify-results.md) it accepts across the repository. The rest are unresolved, with no known counterexample. <!-- src: docs/certify-results.md -->
+- The timing tool is [tested but unproved](../formal/rule-binding/RESULTS-2026-12-18.md). A solver [confirmed 67 of the 77 programs](certify-results.md) it accepts across the repository. The rest remain unresolved, with no known counterexample. <!-- src: docs/certify-results.md -->
 
 **Blind tests**
 
-- **In the main test, one AI family did every job.** Claude Opus agents wrote the task sheets, the hidden tests and the transmitters.
-- Task sheet writers could read the decoders and chose how much of a protocol to ask for. The Z80 bus left out its address lines. <!-- src: stranger/ROUND5-PREREG.md, stranger/r5/z80/TASK.md -->
-- Judging [started late](../stranger/ROUND5-DEVIATIONS.md), after the test messages were public. **Three passes needed reruns** because my test rig failed. <!-- src: stranger/ROUND5-RESULTS.md -->
-- The checks [rejected 514 of 607](../stranger/ROUND5-CONTROLS-RESULTS.md) deliberately altered copies. Most of the 93 accepted stayed within limits or left judged behaviour unchanged. **Six were wrong and still passed.** <!-- src: stranger/ROUND5-CONTROLS-RESULTS.md -->
-- **GPT’s 29 of 30** follows a ruling made before the draw. It lets the host turn a decoded number into a name. A [literal reading](../stranger/XVENDOR-RESULTS.md#the-reviewers-decisions-and-the-literal-reading) gives 24 of 30. <!-- src: stranger/XVENDOR-RESULTS.md, docs/judges.md -->
-- GPT joined [later tests](verification.md#later-rounds), some on protocols Claude invented.
+- **One AI family did every job in the main test.** Claude Opus agents wrote the task sheets, hidden tests and transmitters.
+- Task sheet writers could read the decoders and chose how much to cover. The Z80 bus task left out address lines. <!-- src: stranger/ROUND5-PREREG.md, stranger/r5/z80/TASK.md -->
+- Judging [started late](../stranger/ROUND5-DEVIATIONS.md), after the test messages were public, and **three passes needed reruns** because my test rig failed. <!-- src: stranger/ROUND5-RESULTS.md -->
+- The checks [rejected 514 of 607](../stranger/ROUND5-CONTROLS-RESULTS.md) deliberately altered copies. Of the 93 they accepted, most stayed within limits or left the behaviour being judged unchanged. **Six were wrong and still passed.** <!-- src: stranger/ROUND5-CONTROLS-RESULTS.md -->
+- A ruling before the draw let the host turn a decoded number into a name. That gives **GPT 29 of 30**, while a [literal reading](../stranger/XVENDOR-RESULTS.md#the-reviewers-decisions-and-the-literal-reading) gives 24 of 30. <!-- src: stranger/XVENDOR-RESULTS.md, docs/judges.md -->
+- GPT joined [later tests](verification.md#later-rounds), including some on protocols Claude invented.
 - Some of the [64 real-world protocols](protocol-coverage.md#rules) needed **host help**.
 
 **Board tests**
 
-- The 37 earlier transmitters came from agents who could read sigrok’s code.
-- CAN ran without transceivers. Ethernet used logic wires and USB missed electrical requirements.
-- The host [built some checksums and parity bits](#the-chips-job). <!-- src: docs/judges.md -->
-- **UART receive failed** at the highest tested rate. The message arrived, plus four stray bytes. [Glitches on the pin](uart-rx-limits.md) are the likely cause, not proven.
-- **I still count PS/2 as a FAIL.** The likely cause was only worked out after the rerun, and nobody recorded the wires. <!-- src: docs/lab-2026-12-14.md, docs/judges.md -->
+- The agents who wrote the 37 earlier transmitters could read sigrok’s code.
+- I ran CAN without transceivers and Ethernet over logic wires. USB missed electrical requirements.
+- The host [worked out some checksums and parity bits](#the-chips-job). <!-- src: docs/judges.md -->
+- **UART receive failed** at the highest tested rate when four stray bytes arrived alongside the message. [Glitches on the pin](uart-rx-limits.md) are the likely cause, though that’s unproven.
+- **I still count PS/2 as a FAIL** because nobody recorded the wires and the likely cause emerged after the rerun. <!-- src: docs/lab-2026-12-14.md, docs/judges.md -->
 - Reloading the third engine took [five practice runs](../test/board/declarations/2026-12-14-swap3.md), with fixes to the checker and the plan. <!-- src: docs/writeup.md, test/board/declarations/2026-12-14-swap3.md -->
 
 **Layout checks**
 
-- [Input hold slack is negative](signoff-extra.md#what-the-negative-input-hold-means). The chip could capture an input one clock early if it changes at a clock edge.
+- [Input hold slack is negative](signoff-extra.md#what-the-negative-input-hold-means), so an input changing at a clock edge could be captured one clock early.
 - The simulator [reported timing violations](gl-slow66.md) only during reset and where external inputs first enter clocked logic.
 
 [Full limits and rerun rules](verification.md#4-known-limits) · [Blind tests and judging records](verification.md#blind-tests-rounds-and-counts)
@@ -456,11 +447,13 @@ At 50 MHz under typical conditions, every test I ran [with gate and wire delays]
 
 ## How I used AI
 
-I set the goals, made design decisions, ran board tests and edited this write-up. AI agents wrote all the code. Claude Opus built most of the hardware, software, tests and proofs. Claude Fable reviewed claims and proposed designs. OpenAI’s GPT contributed to the RTL, timing, layout, proofs and much of this text. I’ve [listed their mistakes and the checks that caught them](ai-usage.md#where-the-ai-was-wrong-and-what-caught-it).
+I set the goals, made design decisions, ran board tests and edited this write-up. AI agents wrote all the code, with Claude Opus doing most of the hardware, software, tests and proofs.
+
+Claude Fable reviewed claims and proposed designs, while OpenAI’s GPT contributed to the RTL, timing, layout, proofs and much of this text. I’ve [listed their mistakes and the checks that caught them](ai-usage.md#where-the-ai-was-wrong-and-what-caught-it).
 
 ## Check it yourself
 
-Open the [Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1), which has the tools, and run these from the repository root. Check 2 reruns an older one-engine proof. The whole-chip proof takes hours.
+The [Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1) has the tools to run these checks from the repository root. Check 2 reruns an older one-engine proof. The whole-chip proof takes hours.
 
 | Check | Run | You should see |
 | --- | --- | --- |
@@ -471,4 +464,4 @@ Open the [Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?q
 | 5. Decoders | `./reproduce.sh --only sigrok` | `PASS  28/28 checks pass` <!-- src: docs/writeup.md --> |
 | 6. UART timing | `(cd sw && python3 -m pemu.asm --timing programs/uart_tx.pasm)` | `not flagged (X = 7): data cannot move a pin write to another tick` <!-- src: docs/writeup.md, docs/verification.md --> |
 
-**If you keep one idea, keep this: if the data picks the path, it can pick the time too.**
+If you remember one thing from this page: **if the data picks the path, it can pick the time too.**

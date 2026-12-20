@@ -246,8 +246,7 @@ const FIG = {
       const row = (lab, f) => { cells.push(`<span class="how-rowlab">${lab}</span>`); for (let i = 0; i < N; i++) cells.push(f(i)); };
       row("", i => `<span class="how-fld">${NAMES[M.fields[i].field]}</span>`);
       row("BYTE", i => `<span class="how-byte-t${i === fed - 1 ? " how-cur" : ""}">${hx(fr[i])}</span>`);
-      row("UNIT", i => i < fed ? `<span class="how-unit${i === fed - 1 ? " how-cur" : ""}">${hx(unit(v, i))}</span>` : `<span class="how-off">00</span>`);
-      row("XOR", i => i < fed ? `<span class="how-xor${i === fed - 1 ? " how-cur" : ""}">${hx(xs[i])}</span>` : `<span class="how-off">00</span>`);
+      row("CHIP", i => i < fed ? `<span class="how-unit${i === fed - 1 ? " how-cur" : ""}">${hx(unit(v, i))}</span>` : `<span class="how-off">00</span>`);
       row("", i => i < fed ? (unit(v, i) === xs[i] ? `<span class="how-eq">✓</span>` : `<span class="how-ne">✕</span>`) : `<span class="how-off how-eqoff">✓</span>`);
       let bitsView = "";
       if (fed) {
@@ -257,8 +256,8 @@ const FIG = {
       }
       const sent = M.last[v].sent, done = fed >= N;
       return `<div class="how-sum" role="img" aria-label="Frame bytes ${fr.map(hx).join(" ")}. After ${fed} bytes the checksum unit holds ${fed ? hx(unit(v, fed - 1)) : "00"} and the running XOR is ${fed ? hx(xs[fed - 1]) : "00"}.">${cells.join("")}</div><div class="how-sumlow">${bitsView}`
-        + `<div class="how-stats" style="margin:0;grid-template-columns:1fr 1fr${fed ? "" : ";grid-column:1/-1"}"><div class="how-box"><span class="how-lab">Checksum the program sends</span><span class="how-big" style="color:var(--s-unit)">${done ? hx(sent) : "-"}</span></div>`
-        + `<div class="how-box"><span class="how-lab">XOR of the eight bytes</span><span class="how-big" style="color:var(--s-xor)">${done ? hx(xs[N - 1]) : "-"}</span></div></div></div>`;
+        + `<div class="how-stats" style="margin:0;grid-template-columns:1fr 1fr${fed ? "" : ";grid-column:1/-1"}"><div class="how-box"><span class="how-lab">The chip sends</span><span class="how-big" style="color:var(--s-unit)">${done ? hx(sent) : "-"}</span></div>`
+        + `<div class="how-box"><span class="how-lab">This page works out</span><span class="how-big" style="color:var(--s-xor)">${done ? hx(xs[N - 1]) : "-"}</span></div></div></div>`;
     }
     function say() {
       const fr = frame(S.last); let x = 0; const xs = fr.map(b => x ^= b);
