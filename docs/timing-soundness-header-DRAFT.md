@@ -95,3 +95,39 @@ assumption being the right statement of "same header".
 - **The declaration is right.** Nothing checks that the bits held equal are
   what a reader would call the header.
 - **Other limits** are those of the published page.
+
+## What was tried (20 December, exploratory, nothing counted)
+
+The declarations were written after seeing which programs the tool flags.
+
+| Program | Held equal | Tool | Solver, two whole chips |
+|---|---|---|---|
+| `jtag` | the cycle count word | passes | proved, k = 6, 18 s |
+| `swd` | bit count and read/write flag (7 bits) | passes | proved, k = 6, 34 s |
+| `eth_tx` | the bit count word | passes | proved, k = 6, 22 s |
+| `eth_tx_fcs` | the bit count word | passes | proved, k = 6, 29 s |
+| `mdio` | the whole header word, half of a write's host bits | passes | proved, k = 12, 23 helpers dropped |
+| `onewire` | the reset flag (1 bit) | passes | induction closed at k = 12; cover stopped by hand, so not certified. The cover looks for a pad value change, and this program only switches the output enable |
+| `qspi_read` | three counts, the first fixed at 32 clocks | passes | not closed at k = 48, then stopped by hand. It needs a helper that ties the OSR count to the loop count |
+| `usb_ls_tx` | every line state | rejected: empty claim | not run |
+
+- Holding only the start and opcode of `mdio` gave no movement in 240 model
+  pairs, but the tool flags it and the solver did not close it by k = 48.
+- Four solver controls ended FAIL, as they should: `jtag` with no header,
+  `jtag` with 13 of 16 bits, `swd` without its read/write bit, and a `jtag`
+  variant where one payload bit branches. There is no finished control for
+  `onewire`, and none was run for `mdio` or the Ethernet programs.
+- The harness shifts left and uses a fixed pin map. `jtag`, `swd` and the
+  Ethernet programs ship with shift right. A counted run should use the
+  shipped direction, since for `swd` it decides which bits are the header.
+- Model: 2,800 payload pairs with equal headers on the seven programs (400
+  each), compared clock by clock. No write moved. Changing the header moved
+  edges in 697 of 700 runs.
+- Fuzz: 10,000 random programs with random headers. The option newly passed
+  704, and the data moved none. The first run reported one hole. It was a
+  fault in the test, which gave a `wake pin` pin different levels in the two
+  runs; the claim assumes that pin is the same. The figure is from the rerun.
+- 14 small leaky programs are all flagged. Six deliberate faults were put in
+  the option; the leaky programs or the fuzz caught five. The sixth, leaving
+  out the reset in point 3, was not caught: the "no known relation" rule
+  seems to cover the same cases.

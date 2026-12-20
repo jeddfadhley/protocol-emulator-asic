@@ -9,7 +9,7 @@
 4. A differential fuzz: random programs with random header declarations; where the tool
    does not flag, words that agree on the header bits must give the same record.
 
-`python3 tests/test_header_class.py pairs N | fuzz N [SEED]` runs the long versions.
+`PYTHONPATH=. python3 tests/test_header_class.py pairs N | fuzz N [SEED]` runs the long versions.
 """
 import os
 import random
@@ -238,6 +238,19 @@ nop [3]
 wait 1 pin 0
 set pins, 2
 jmp x--, l"""),
+    "the OSR is reloaded from the pins after a header word": ({}, "0:12", """pull
+mov osr, pins
+out null, 7
+out x, 2
+l: set pins, 1
+jmp x--, l
+set pins, 0"""),
+    "an undeclared word replaces the header word": ({}, "0", """pull
+set pins, 0 [7]
+pull noblock
+out x, 4
+l: set pins, 1
+jmp x--, l"""),
     "a payload skip takes one more word, so headers shift": ({}, "0:4", """pull
 out x, 4
 out x, 1
@@ -251,7 +264,10 @@ set pins, 0"""),
 def engine_run(prog, cfg, env, words, data, ticks=400, feedback=False):
     """One engine, tick by tick. Word k of the TX stream is words[k]. Returns (record, [pc of take k])."""
     e, d = random.Random(f"env{env}"), random.Random(f"data{data}")
-    ec = EngineConfig(out_base=0, out_count=4, set_base=4, set_count=3, side_base=7, in_base=0, jmp_pin=8,
+    # a pin that `wake pin` reads is the environment, the same in both runs (docs/timing-soundness.md)
+    wake_pin = any(w >> 13 == 7 and (w >> 5) & 7 == 5 and w & 15 == 6 for w in prog.code)
+    ec = EngineConfig(out_base=0, out_count=4, set_base=4, set_count=3, side_base=7, in_base=0,
+                      jmp_pin=3 if wake_pin else 8,
                       in_right=e.random() < 0.5, out_right=e.random() < 0.5, autopull=cfg.autopull,
                       autopush=cfg.autopush, pull_thresh=cfg.pull_thresh, push_thresh=cfg.push_thresh,
                       crc_in=cfg.crc_in, crc_out=cfg.crc_out)
