@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 const $ = id => document.getElementById(id), calm = matchMedia("(prefers-reduced-motion: reduce)");
-for (const s of document.querySelectorAll(".how.pf")) { s.querySelector(".pf-js").hidden = true; s.querySelector(".pf-fig").hidden = false; }
+for (const s of document.querySelectorAll(".how.pf")) { const j = s.querySelector(".pf-js"); if (j) { j.hidden = true; s.querySelector(".pf-fig").hidden = false; } }   // the chip-and-host table has no script
 // ---- 1. pick instructions; the copies' data differ
 if ($("pf-lanes")) {
   const OPS = [   // tiles per instruction: null = no pin write, "d" = this copy's next data bit, 0/1 = a fixed level. Same length for both copies.
