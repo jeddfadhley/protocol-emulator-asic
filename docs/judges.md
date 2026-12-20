@@ -10,7 +10,7 @@ TURNSTILE was one of 30 invented protocols. Claude agents [passed 27](writeup.md
 
 TURNSTILE treats two wires as a dial. Each wire can be high or low, so there are four positions in a circle. One wire changes to move one place. A step clockwise is a 1 and a step back is a 0.
 
-A computer’s code for a `7` is eight bits, `00110111`, so a `7` is eight steps, the last bit first. A full turn forward starts the message and a full turn back ends it. The reader only looks for that first turn after a pause, so four 1s later on don’t confuse it. The steps come at an even pace, so the reader refuses a late one.
+A computer’s code for a `7` is eight bits, `00110111`, so a `7` is eight steps, the last bit first. A full turn forward starts the message and a full turn back ends it. The reader only looks for that first turn after a pause, so four 1s later on don’t confuse it. If your data has three 0s in a row, the sender adds one step forward, so it can’t look like the ending. The steps come at an even pace, so the reader refuses a late one.
 
 So Chronium can learn. Now the second question: does each new program keep time?
 

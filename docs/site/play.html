@@ -12,7 +12,7 @@
 <p>The reader never sees the dial, only the two wires. But it knows where they were before, so it can tell which way they just moved.</p>
 <h3 class="play-h play-ts-h2">Sending a whole character</h3>
 <p>A computer stores the character <span class="play-k">7</span> as eight bits, each a 0 or a 1: <code>00110111</code>. TURNSTILE sends them from the right, one step each.</p>
-<p>The reader also needs to know where a message starts and stops. <b>A full turn forward starts the message and a full turn back ends it.</b> The reader only looks for that first turn after a pause, so four 1s later on don’t confuse it.</p>
+<p>The reader also needs to know where a message starts and stops. <b>A full turn forward starts the message and a full turn back ends it.</b> The reader only looks for that first turn after a pause, so four 1s later on don’t confuse it. If your data has three 0s in a row, the sender adds one step forward, so it can’t look like the ending.</p>
 <p>Two small parts go either side of your character. A label says who the message is for, and a check number helps the reader spot mistakes.</p>
 <div class="play-fig play-live">
   <div class="play-ctl"><label for="play-ts-in">Send a character</label><input class="play-ts-c" id="play-ts-in" type="text" maxlength="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="7"><button type="button" class="play-btn" id="play-ts-play">Play the message</button></div>

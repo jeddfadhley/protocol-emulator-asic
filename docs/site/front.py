@@ -613,7 +613,7 @@ def verification_page(render):
     hook = scrolly("ladder", '<figure class="hook"><img src="figures/wu-ladder.svg" width="800" height="200" alt="Five steps left to right: model, RTL, '
                    'gates, layout and board, each checked against the one before">'
                    '</figure>' + phone_flow(LADDER, "ladder"))
-    hook += '<p class="judges-link"><a href="writeup.html#check-it-yourself">Try the six checks</a></p>'
+    hook += '<p class="judges-link"><a href="writeup.html#check-it-yourself">Run six checks yourself</a></p>'
     return doc("Verification", "How do I know the chip does what I say? Each step is checked against the one before, from a model of the manual to a real board. No chip has been made yet.", hook,
                [("evidence", "What each check shows"), ("guarantee", "Which programs carry the guarantee"), ("on-the-board", "On the FPGA board"), ("the-chip", "The chip"), ("limits", "Limits")],
             chapter("evidence", "What each check shows", evidence_table())
@@ -886,7 +886,7 @@ def results_page():
             + chapter("invented", "30 invented protocols",
                     '<p>Could the agents have remembered those 68? To find out, Claude agents invented new protocols after I froze the design. A public draw picked 30. '
                     'A fresh Claude agent and a fresh GPT agent tried each one.</p>'
-                    + invented_grid("Every attempt gave the right messages. Orange means the host built a lookup table for the program."))
+                    + invented_grid("Every attempt gave the right messages. Orange means the host built a lookup table for the program. Some names repeat because the inventors worked separately."))
             + chapter("how-it-works", "How the tests work",
                     '<p class="grid-note">These are the steps for the 68. ' + source("stranger/ROUND5-PREREG.md", "Round 5 rules") + ' · '
                     + source("stranger/INVENTED-PREREG.md", "Rules for the invented protocols") + '</p>' + blind_steps())
@@ -962,7 +962,7 @@ def demos_page():
                       for name, vis, say, link in cards) + '</div></section>')
     grid += more
     return ('<div class="demos-head"><h1 class="phone-title">Demos</h1><p>Video, audio and real devices, all from programs on three engines.</p></div>'
-            + grid + '<span id="bridge"></span><span id="maple"></span><span id="on-the-board"></span>' + next_page("reference.html", "reference"))
+            + grid + '<span id="bridge"></span><span id="maple"></span><span id="on-the-board"></span>' + next_page("tour.html", "layout tour"))
 
 
 # ---------------------------------------------------------------- for judges

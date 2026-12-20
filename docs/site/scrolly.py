@@ -369,7 +369,7 @@ def ladder(d):
                 f"a solver proves that no data can move a pin change, on all {t('pad-outputs')} protocol outputs. It holds for programs whose branches and waits ignore the data. {run('pad-run', 'Proof run')}")),
         ("Every edge on the list",
          versus("you find a program’s timing by running it.",
-                f"the assembler lists every tick where a pin may change. We then sent random data: of {t('timing-edges')} edges, none fell off the list. "
+                f"the assembler lists every tick where a pin may change. I then sent random data: of {t('timing-edges')} edges, none fell off the list. "
                 + source("docs/timing-table.md", "Timing table"))),
         ("The gates match the design",
          versus("the gate netlist is trusted to the synthesis tool.",

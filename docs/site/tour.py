@@ -34,8 +34,8 @@ def stops():
          "<b>How do you teach it a new protocol?</b> Keep scrolling.",
          f'<a href="{RUN}">Sign-off run</a>'),
         (1, ["pins"], "Pins",
-         f"Signals come and go through these 43 pins ({chip('pins', 'marked')}). "
-         "<b>Each new protocol picks the pins it needs</b>, so nothing on the chip gets rewired.",
+         f"Signals enter and leave along this edge ({chip('pins', 'marked')}). A program has 20 protocol pins to choose from. "
+         "<b>Each new protocol picks the ones it needs</b>, so nothing on the chip gets rewired.",
          rec("docs/info.md", "The pins")),
         (2, ["engine0", "engine1", "engine2"], "Three engines",
          f"{chip('engine0', 'Engine 0')}, {chip('engine1', 'Engine 1')} and {chip('engine2', 'Engine 2')} each run their own program. "
@@ -47,9 +47,9 @@ def stops():
          '<a href="results.html#invented">30 protocols it had never seen</a>'),
         (4, ["pram", "dma"], "Packet RAM and DMA",
          f"Whole messages wait in the taller memory, and the DMA unit ({chip('dma', 'squares')}) hands them out, so an engine doesn’t wait for the host. "
-         f"<b>That took one board test from {N['round7d']} to {N['round8']}.</b>",
+         f"<b>Fed this way, {N['round8']} earlier blind programs worked on the FPGA.</b>",
          '<a href="results.html#board-rounds">The board tests</a>'),
-        (5, ["mac", "crc", "line", "spi"], "Shared helpers",
+        (5, ["mac", "crc", "line", "spi"], "Helpers",
          f"Each engine has a {chip('crc', 'CRC unit')} for checksums. <b>An AI agent used one to do XOR</b>, which Chronium has no instruction for. "
          f"There’s also a {chip('mac', 'multiplier')}, {chip('line', 'line decoders')} and the {chip('spi', 'SPI port')} that loads programs.",
          '<a href="writeup.html#a-checksum-it-has-no-instruction-for">How the agent did it</a>'),
@@ -127,4 +127,5 @@ def tour_page(viewer):
         '<div class="doc"><div class="doc-main tour-end"><p>Pixel-art renders of the signed-off GDS, with the layers pulled apart and their heights exaggerated. '
         'SRAM and pin positions come from the routed DEF. Logic positions are approximate: synthesis flattened the design, '
         'so each cell is assigned to a block by tracing its signals, the same method as the area figures. A square is coloured where one block owns 40% of its cell area. '
-        f'Areas are cell footprints from the GDS.</p><p>{links}</p><p>Just for fun: <a href="art.html">the chip as vaporwave art</a>.</p></div></div>')
+        f'Areas are cell footprints from the GDS.</p><p>{links}</p><p>Just for fun: <a href="art.html">the chip as vaporwave art</a>.</p>'
+        '<p class="next-page"><a href="playground/index.html">Next: playground <span aria-hidden="true">→</span></a></p></div></div>')
