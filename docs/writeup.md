@@ -187,7 +187,7 @@ I published each prediction before the test.
 
 <ul class="rounds nine" role="table" aria-label="Which number is which">
 <li role="row"><span class="lab" role="rowheader">sigrok’s decoders</span> <b class="big" role="cell">68</b> <p role="cell">Each got one blind transmitter. 65 of 68 passed.</p></li>
-<li role="row"><span class="lab" role="rowheader">Real-world protocols</span> <b class="big" role="cell">64</b> <p role="cell">At least one program for each <a href="protocol-coverage.md#rules">passed on the simulated hardware</a>.</p><!-- src: docs/protocol-coverage.md --></li>
+<li role="row"><span class="lab" role="rowheader">Real-world protocols</span> <b class="big" role="cell">64</b> <p role="cell">Each counted once, across my programs and every blind test, if a program <a href="protocol-coverage.md#rules">passed on the simulated hardware</a>.</p><!-- src: docs/protocol-coverage.md, Totals and Rules --></li>
 <li role="row"><span class="lab" role="rowheader">My programs that drive pins</span> <b class="big" role="cell">48</b> <p role="cell">Of 72 programs covering 27 protocols. 17 have <a href="ni-all2-results.md">proved timing</a>.</p><!-- src: docs/timing-table.md --></li>
 </ul>
 
