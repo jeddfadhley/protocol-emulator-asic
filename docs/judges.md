@@ -1,38 +1,50 @@
 # Why Chronium?
 
-Chronium is my chip for the Jane Street × Tiny Tapeout competition. A protocol is the set of rules two devices use to talk. Load a short program, and Chronium speaks a new one.
+Chronium is the chip I designed for the Jane Street × Tiny Tapeout competition. A protocol is the set of rules two devices follow when they talk. You can teach Chronium a new one by loading a short program.
 
-So could it learn a protocol that didn’t exist when I designed it? After I froze the design, a Claude agent invented one called TURNSTILE. Two other agents, one Claude and one GPT, got its rules and Chronium’s manual. Both [wrote a program](../stranger/f04b-inv-claude/turnstile_tx.pasm) that passed. No chip has been made yet, so this was in simulation.
+Take TURNSTILE, which a Claude agent invented after I froze the design. Two other AI agents, one Claude and one GPT, got the rules and Chronium’s manual. Each [wrote a program](../stranger/f04b-inv-claude/turnstile_tx.pasm) that passed in simulation. No chip has been made yet.
 
-TURNSTILE was one of 30 invented protocols. Claude agents [passed 27](writeup.md#protocols-nobody-had-published) and GPT agents passed 23. On 68 real signals, **65 passed**. I’d predicted 50.
+Across 30 invented protocols including TURNSTILE, Claude agents [passed 27](writeup.md#protocols-nobody-had-published) and GPT agents passed 23. On 68 real signals, **65 passed**, more than the 50 I’d predicted.
 
 <!-- play -->
 
-TURNSTILE treats two wires as a dial. Each wire can be high or low, so there are four positions in a circle. One wire changes to move one place. A step clockwise is a 1 and a step back is a 0.
+Think of TURNSTILE’s two wires as a dial. Each wire can be high or low, which gives the dial four positions. Changing one wire moves the dial one place clockwise for a 1 or back for a 0.
 
-A computer’s code for a `7` is eight bits, `00110111`, so a `7` is eight steps, the last bit first. A full turn forward starts the message and a full turn back ends it. The reader only looks for that first turn after a pause, so four 1s later on don’t confuse it. If your data has three 0s in a row, the sender adds one step forward, so it can’t look like the ending. The steps come at an even pace, so the reader refuses a late one.
+A computer stores the character `7` as eight bits, `00110111`. TURNSTILE sends a `7` in eight steps, starting with the bit on the right.
 
-So Chronium can learn. Now the second question: does each new program keep time?
+A full turn forward starts the message and a full turn back ends it. The reader looks for the start only after a pause, so four 1s later on don’t confuse it. After three 0s in a row, the sender adds a step forward so the data can’t look like the ending.
 
-An ordinary serial reader just looks at the wire at set times. A late change can give it the wrong letter. Here’s a signal with one wire and no check number to catch a mistake.
+TURNSTILE expects evenly spaced steps, so the reader rejects a late one. **How do you know each new program you load into Chronium will keep time?**
 
-I’ll start with ordinary firmware, the code a device runs. Chronium’s program comes later.
+A delay can be harder to spot with an ordinary serial reader. Let’s send a character over one wire using a protocol called UART. The reader looks at set times, once per bit, so a late change can give it the wrong letter. There’s no check number here to catch the mistake.
 
-This UART sender puts a byte on one wire, sending its eight bits in turn. The reader looks once per bit. The sender branches, taking one path for a 1 and another for a 0. A 1 takes one extra step.
+Before we try Chronium’s program, I’ll use ordinary firmware, the code a device runs. It sends the eight bits of a byte one at a time.
 
-Send an `A` and an `A` arrives. Send a `7` and you get a `w`, with no error reported. In simulation, 37 of the 256 possible bytes arrive wrong.
+Send an `A` and you get an `A`, but send a `7` and you get a `w` with no warning. In simulation, the reader misreads 37 of the 256 possible bytes. [Try it on the site](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html).
 
-Why? The reader expects 8 steps per bit. **If the data picks the path, it can pick the time too.** The delays add up until the reader sees the previous bit. [Try it on the site](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html).
+The sender branches, taking one path for a 1 and another for a 0. The reader expects 8 steps per bit, but each 1 takes an extra step. The delays add up until the reader sees the previous bit again. **If the data picks the path, it can pick the time too.**
 
-Chronium’s UART program takes the same path for a 1 or a 0. One instruction copies each bit to the pin where the wire connects. The bit decides whether the pin changes. The program decides when it can.
+Once you know where the fault is, you can fix it by changing a five to a four. That holds the wire high for one step less, so every byte arrives intact.
 
-Couldn’t you fix the first sender by hand? Yes. Shorten that path and every byte arrives intact. If it were the only program you’d ever run, you wouldn’t need Chronium. But every new protocol needs a new program, with its own paths to count, and nobody tells you which one is late.
+If this were the only program you’d ever run, you wouldn’t need Chronium. But each new protocol needs a new program, with its own paths to count. Nobody tells you which one is late.
 
-Would you always spot it? In simulation I set both ends to 14 steps per bit. A 1 still takes 15, yet all 256 bytes arrive right. A reader whose clock runs 2% fast looks a little earlier and misreads 36 of them. Your `7` turns into a `w` again, with no warning. With one path it misreads none. In a line of video, with one start signal for 128 pixels, the delays bend the picture.
+You can miss the fault even if you try every byte. In simulation I set both ends to 14 steps per bit and ran the original sender. A 1 still took 15, yet all 256 bytes arrived intact.
 
-You could use a Raspberry Pi Pico for this sender. It can send each bit with the same kind of single-path loop. So what does Chronium add? Room for bigger jobs: each engine holds 512 instructions, and every four of a Pico’s pin programs [share 32](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf). A Chronium pin program can also calculate checksums and stop waiting for a missing reply.
+A reader whose clock runs 2% fast looks a little earlier and misreads 36 of them. Your `7` turns into a `w` again, with no warning. The fault isn’t in the clocks, since the same reader gets every byte right when the sender follows one path.
 
-And a check on its timing. Chronium’s tool shows where changing the data could move a pin write. Here it points to the line at fault. The tool itself is tested, not proved. So for each of the 17 shipped programs it passes, a separate solver [proved the answer right](certify-results.md). Beneath it are two proofs on the chip’s own design. In any program, every instruction takes exactly the time written beside it, plus any waiting. That’s [proved for one engine](verification.md#pin-timing-is-fixed-by-the-program). And **if no branch or wait depends on the data**, the data can’t move a pin write. 17 of the 48 shipped programs that drive pins follow that rule. Nearly all the others can’t, because their job needs the data to set the timing. The tool flags TURNSTILE’s program too, so the proof doesn’t cover it.
+In video, one start signal covers a whole line of 128 pixels, so the delays add up and bend the picture.
+
+Chronium’s UART program avoids the delay by taking the same path for a 1 and a 0. One instruction copies the bit to the pin where the wire connects. The bit decides whether the pin changes, and the program decides when it can.
+
+A Raspberry Pi Pico could run this sender too, with the same kind of single-path loop. Each of Chronium’s three engines holds 512 instructions, while every four pin programs on a Pico [share 32](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf). That gives a Chronium pin program room to calculate checksums and stop waiting for a missing reply.
+
+Chronium’s timing tool shows where the data could make the program write to a pin earlier or later. Here it points to the line at fault.
+
+The tool has been tested, but there’s no proof it always works. For each of the 17 shipped programs it passes, a separate solver [proved the answer right](certify-results.md).
+
+I also have two timing proofs for the chip design itself. In any program, each instruction takes exactly the time written beside it, plus any waiting. That’s [proved for one engine](verification.md#pin-timing-is-fixed-by-the-program).
+
+The other proof says that **if no branch or wait depends on the data**, the data can’t change when a pin write happens. Of the 48 shipped programs that drive pins, 17 follow that rule. Nearly all the others need the data to set their timing. The tool flags TURNSTILE’s program too, so this proof doesn’t cover it.
 
 <!-- /play -->
 
@@ -50,23 +62,27 @@ And a check on its timing. Chronium’s tool shows where changing the data could
 
 ## That was one program. Here are 68 more
 
-UART was one short program. You can load another.
+To see what else Chronium could send, I used sigrok, an open-source toolkit for reading recorded signals. I tried all 68 raw signal decoders, covering 61 protocols and seven measurements such as counting pulses.
 
-To see how far that goes, I used all 68 raw signal decoders in sigrok, an open-source toolkit for reading recorded signals. They cover 61 protocols and seven measurements, such as counting pulses.
-
-Each agent got the manual, the tools and a task sheet for one decoder. Its program had to run on the simulated hardware (RTL) without help from the host computer. Could sigrok read the message back?
+Each agent got the manual, the tools and a task sheet for one decoder. Its program had to run on the simulated hardware (RTL) without help from the host computer. To pass, it had to send a message sigrok could read back.
 
 <!-- round5-grid -->
 
-*Of 68 transmitters, 65 passed (green), two failed in hardware simulation (pink crosses) and one needed host help (orange plus).*
+*Of the 68 transmitters, 65 passed (green). Two failed in hardware simulation (pink crosses) and one needed host help (orange plus).*
 
-The failed `spi` was a blind submission. The project ships a different SPI program.
+The `spi` program that failed was a blind submission, separate from the SPI program that ships with the project.
 
-Send [a CAN frame](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=can) or [LED colours](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=ws2812). Then load the Sega Dreamcast’s [Maple Bus](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=maple) program into the same simulated chip.
+Send [a CAN frame](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=can) or [LED colours](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=ws2812), then load the Sega Dreamcast’s [Maple Bus](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=maple) program into the same simulated chip.
 
-Could the agents have remembered the protocols? After I froze the design, Claude sessions unfamiliar with Chronium [invented new ones](writeup.md#protocols-nobody-had-published). A public draw picked 30. Claude agents passed 27 and GPT agents passed 23. The other ten attempts sent or read the right messages, but their hosts built lookup tables for them.
+The agents might have remembered published protocols. For the test that included TURNSTILE, Claude sessions unfamiliar with Chronium [invented new ones](writeup.md#protocols-nobody-had-published) after I froze the design.
 
-On an FPGA, a reprogrammable chip, Chronium exchanged data with real devices over all nine competition protocols. Receiving UART failed at the highest speed I tested: the message arrived, but so did four stray bytes. [Glitches on the pin](uart-rx-limits.md) are the likely cause, not proven. [PS/2 failed once](writeup.md#measured-on-an-fpga-board), then passed on a rerun. I made a typo, and the board’s keyboard chip most likely lost a command.
+Of the 30 picked in a public draw, Claude agents passed 27 and GPT agents passed 23. The other ten attempts sent or read the right messages, but their host computers built lookup tables for them.
+
+I also ran Chronium on an FPGA, a reprogrammable chip, where it exchanged data with real devices over all nine competition protocols.
+
+UART reception failed at the highest speed I tested when four stray bytes arrived along with the message. [Glitches on the pin](uart-rx-limits.md) are the likely cause, though that’s unproven.
+
+[PS/2 failed once](writeup.md#measured-on-an-fpga-board), then passed when I ran it again. I’d made a typo and the board’s keyboard chip most likely lost a command.
 
 ## Where next?
 
