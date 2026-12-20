@@ -4,6 +4,7 @@
     python3 formal/header-class/run.py --toy              # harness test on the toys only
     python3 formal/header-class/run.py --manifest         # hash table for the note, no solver
     python3 formal/header-class/run.py --check            # inputs and controls without a solver
+    python3 formal/header-class/run.py --try eth_tx_fcs   # exploratory: one program and its controls, not a result
 
 The counted run refuses to start unless the note says `STATUS: SEALED`, NOTE.md.sha256 matches
 it, every input has the hash the note lists, and the result folder is new.
@@ -16,6 +17,7 @@ import argparse
 import dataclasses
 import hashlib
 import json
+import multiprocessing
 import os
 import re
 import subprocess
@@ -63,7 +65,17 @@ def controls(name, path, spec):
     return out
 
 
-PROOF_MIN, CONTROL_MIN, COVER_CLOCKS = 60, 45, 200
+PROOF_MIN, CONTROL_MIN = 60, 45
+# Second run (PREREG-2.md). In the first, eth_tx_fcs ended UNKNOWN. Its setup selects register bank 2 to load
+# the long CRC polynomial, but gen.py's helper h_no_e2 said the bank is always 0. And one frame with its 32
+# FCS bits takes about 200 clocks, so the cover's second message did not fit in the 218 clocks searched.
+COVER_MIN = {"eth_tx_fcs": 40}      # minutes; the others keep 20
+COVER_DEPTH = {"eth_tx_fcs": 300}   # clocks; the other programs keep the runner's host writes + 202
+# Cover only: one concrete host for both chips, so the search has a fixed CRC. It can only make a cover
+# harder to reach. Entries: clock after the start -> (host op, word in chip a, word in chip b).
+GUIDE = {"eth_tx_fcs": {
+    2: (4, 1, 1), 3: (1, 0x1234, 0x1234), 4: (1, 0x5678, 0x5678), 5: (1, 0, 0), 6: (1, 1, 0),             # 1 bit
+    60: (1, 0x9ABC, 0x9ABC), 61: (1, 0xDEF0, 0xDEF0), 62: (1, 1, 1), 63: (1, 2, 1), 64: (4, 1, 1)}}       # 2 bits
 LADDER = (6, 12, 24, 48, 96)
 INPUTS = ["src/*.v", "formal/ni_pad.sh", "formal/ni_pad_chip.vh", "formal/ni_pad_lib.v", "formal/counterexample.sh",
           "formal/niall/gen.py", "formal/niall/run.py", "formal/niall/jobs.py", "formal/niall2/gen2.py",
@@ -118,6 +130,32 @@ def take(prog, pcs):
             + (" || ".join(c) or "1'b0") + ")")
 
 
+def bank_helper(text, meta):
+    """h_no_e2 says the bank register is 0. Where the setup selects another bank, say exactly when instead.
+    The line is still an assertion, so it is proved like the rest. No bank write: the text is unchanged."""
+    writes = [(i, v) for i, (a, v, _) in enumerate(meta["script"]) if a == 0x78]
+    if not writes or "a_bank == 2'b00" not in text:
+        return text
+    want = "2'd0"
+    for i, v in writes:                                         # write i happens at cyc i + 1, seen from i + 2
+        want = f"(cyc > 7'd{i + 1} ? 2'd{v & 3} : {want})"
+    assert text.count("a_bank == 2'b00") == 1
+    return text.replace("a_bank == 2'b00", f"a_bank == {want}")
+
+
+def guide(sched):
+    def pick(k, w):
+        return "".join(f"c_g == 9'd{t} ? {w}'d{v[k]} : " for t, v in sorted(sched.items())) + f"{w}'d0"
+    return ["  // a concrete host, the same clocks in both chips; only the payload words differ",
+            "  reg [8:0] c_g = 9'd0;",
+            "  `NI_POSEDGE if (started && c_g != 9'd511) c_g <= c_g + 9'd1;",
+            f"  always @(*) assume (hop == (started ? ({pick(0, 3)}) : 3'd0) && hsel == 1'b0 && hval == 8'd1);",
+            f"  always @(*) assume (d_a == (in_scr ? sw[15:0] : started ? ({pick(1, 16)}) : 16'd0));",
+            f"  always @(*) assume (d_b == (in_scr ? sw[15:0] : started ? ({pick(2, 16)}) : 16'd0));",
+            "  always @(*) assume ({ui_a, ui_b, uio_a, uio_b, pram_a, pram_b, miso_a, miso_b} == 66'd0);",
+            "  always @(*) assume (xf_a == 0 && xf_b == 0);"]
+
+
 class Harness(C._Ctx):
     """certify's wiring, with the assumption optional, the trigger helper and the covers."""
 
@@ -125,7 +163,7 @@ class Harness(C._Ctx):
         job = dict(engines=[(0, name, dict(kw), C.EQUAL_FREE)], pre=[], post=[], env_pins=[], data_pins=[],
                    data_out=True, witness=False)
         super().__init__(name, prog, job, cfg, dict(per_chip=[]))
-        self.job, self.hdr, self.break_cover = job, cfg.header, break_cover
+        self.job, self.hdr, self.break_cover, self.job_name = job, cfg.header, break_cover, name
         if not assumed:
             self.header = ()
         inner, (pc, _, _) = self.gen2.inv.invariants, cfg.header[0]
@@ -142,6 +180,7 @@ class Harness(C._Ctx):
 
     def build(self, job, drop=()):
         text, meta = super().build(job, drop)
+        text = bank_helper(text, meta)
         pc, n, _ = self.hdr[0]
         m = f"16'h{C._first_out(n, self.out_right):04x}"
         pay = [i for i, w in enumerate(self.prog.code) if i != pc and (w >> 13 == OP_OUT or w >> 13 == OP_PUSHPULL
@@ -163,6 +202,8 @@ class Harness(C._Ctx):
                "  always @(*) cover (started && c_one && c_eq && c_diff && c_both);           // in one message",
                "  always @(*) cover (started && c_two && c_chg && c_eq && c_diff && c_both);  // in a later message with another header",
                "`endif"]
+        if self.job_name in GUIDE:
+            cov[-1:] = guide(GUIDE[self.job_name]) + ["`endif"]
         if self.break_cover:
             cov.append("  always @(*) assume (d_a == d_b);  // self-test: with no payload difference at all, the covers must fail")
         lines = text.split("\n")
@@ -176,8 +217,11 @@ def prove(name, path, spec, kw, out, witness=False, assumed=True, break_cover=Fa
     h = Harness(name, prog, cfg, kw, assumed, break_cover)
     h.job["witness"] = witness
     R = h.prove.R
-    R.LADDER, R.WITNESS_MIN = LADDER, CONTROL_MIN
-    r = h.prove.Runner2(name, out, PROOF_MIN)
+    R.LADDER, R.WITNESS_MIN, R.COVER_MIN = LADDER, CONTROL_MIN, COVER_MIN.get(name, 20)
+    class Runner(h.prove.Runner2):
+        def smtbmc(self, tag, smt2, depth, mode, timeout):
+            return super().smtbmc(tag, smt2, COVER_DEPTH.get(name, depth) if mode == "cover" else depth, mode, timeout)
+    r = Runner(name, out, PROOF_MIN)
     h.runner = r
     t0 = time.monotonic()
     try:
@@ -202,17 +246,24 @@ def prove(name, path, spec, kw, out, witness=False, assumed=True, break_cover=Fa
     return res
 
 
+def _job(a):
+    return prove(*a[0], **a[1])
+
+
+def parallel(jobs, n=4):
+    """Independent solver jobs, up to n at once, each in its own process. Results keep their order."""
+    with multiprocessing.get_context("fork").Pool(n, maxtasksperchild=1) as p:
+        return p.map(_job, jobs, chunksize=1)
+
+
 def run(programs, out):
     """Controls first. If one does not give a counterexample, stop before any proof."""
     C.netlists()
-    ctl, pos = [], []
-    for name, (path, spec, kw) in programs.items():
-        for what, p, s, assumed in controls(name, path, spec):
-            ctl.append(prove(f"{name}__{what}", p, s, kw, out, witness=True, assumed=assumed))
+    ctl = parallel([((f"{name}__{what}", p, s, kw, out), dict(witness=True, assumed=assumed))
+                    for name, (path, spec, kw) in programs.items() for what, p, s, assumed in controls(name, path, spec)])
     if not all(r["ok"] for r in ctl):
-        return "HARNESS FAULT: a control did not give a counterexample; no proof was started", ctl, pos
-    for name, (path, spec, kw) in programs.items():
-        pos.append(prove(name, path, spec, kw, out))
+        return "HARNESS FAULT: a control did not give a counterexample; no proof was started", ctl, []
+    pos = parallel([((name, path, spec, kw, out), {}) for name, (path, spec, kw) in programs.items()])
     good = sum(r["ok"] for r in pos)
     return (f"PASS: {good} of {good} programs" if good == len(pos) else f"NOT PASSED: {good} of {len(pos)} programs"), ctl, pos
 
@@ -266,6 +317,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--note")
     ap.add_argument("--toy", action="store_true")
+    ap.add_argument("--try", dest="only", choices=sorted(PROGRAMS), help="exploratory, one program, not a result")
     ap.add_argument("--manifest", action="store_true")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
@@ -276,22 +328,23 @@ def main():
         bad = check()
         print("\n".join(bad) or "check: ok")
         return bool(bad)
-    if not a.toy:
+    trial = a.toy or a.only
+    if not trial:
         check_note(a.note)
-    out = os.path.join(ROOT, "build", "header-class", "toy" if a.toy else "counted")
-    if not a.toy and os.path.exists(out):
+    out = os.path.join(ROOT, "build", "header-class", "toy" if a.toy else f"try-{a.only}" if a.only else "counted-2")
+    if not trial and os.path.exists(out):
         refuse(f"{out} exists: a counted run happens once")
-    os.makedirs(out, exist_ok=a.toy)
+    os.makedirs(out, exist_ok=bool(trial))
     tools = {t: subprocess.run([t, f], capture_output=True, text=True).stdout.split("\n")[0]
              for t, f in (("yosys", "-V"), ("yices", "--version"))}
-    print(("TOY TEST, not a result" if a.toy else "COUNTED RUN"), tools, flush=True)
-    verdict, ctl, pos = run(TOYS if a.toy else PROGRAMS, out)
+    print(("TOY TEST, not a result" if a.toy else "EXPLORATORY, not a result" if a.only else "COUNTED RUN 2"), tools, flush=True)
+    verdict, ctl, pos = run(TOYS if a.toy else {a.only: PROGRAMS[a.only]} if a.only else PROGRAMS, out)
     if a.toy:
         path, spec, kw = TOYS["toy_count"]
         r = prove("toy_count__empty", path, spec, kw, out, break_cover=True)
         verdict += "; empty harness " + ("ACCEPTED: FAULT" if r["ok"] else "rejected, as it must be")
     with open(os.path.join(out, "summary.json"), "w") as f:
-        json.dump(dict(verdict=verdict, tools=tools, inputs=manifest(), toy=a.toy, controls=[r["name"] for r in ctl if r["ok"]],
+        json.dump(dict(verdict=verdict, tools=tools, inputs=manifest(), toy=a.toy, exploratory=a.only, controls=[r["name"] for r in ctl if r["ok"]],
                        proved=[r["name"] for r in pos if r["ok"]], finished=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())),
                   f, indent=1)
     print("==", verdict)
