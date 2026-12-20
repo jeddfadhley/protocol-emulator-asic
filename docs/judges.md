@@ -1,6 +1,6 @@
 # Why Chronium?
 
-Chronium is the chip I designed for the Jane Street × Tiny Tapeout competition. A protocol is the set of rules two devices use to talk, and Chronium learns a new one when you load a short program. In simulation, senders for **65 of 68** signal decoders passed, more than the 50 I’d predicted. On 30 protocols invented after I froze the design, Claude agents passed 27 and GPT agents passed 23. No chip has been made yet.
+Chronium is the chip I designed for the Jane Street × Tiny Tapeout competition. A protocol is the set of rules two devices use to talk, and Chronium learns a new one when you load a short program. No chip has been made yet.
 
 <!-- video -->
 

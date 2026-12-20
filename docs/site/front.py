@@ -71,6 +71,20 @@ def stat(big, say, sub=""):
     return f'<div class="stat"><p class="big">{big}</p>' + (f'<p class="stat-sub">{sub}</p>' if sub else '') + f'<p class="say">{say}</p></div>'
 
 
+def evidence_strip():
+    """The Why page's first-screen evidence (owner, 20 Dec: "the evidence does come too late"): three scorecard boxes,
+    the same entries and style as the landing page's compact scorecard."""
+    heads = ("Blind test (Round 5)", "Invented protocols", "Real devices")
+    keep = [e for e in SCORECARD if e["head"] in heads]
+    assert len(keep) == 3, "evidence strip: three scorecard entries"
+
+    def card(e):
+        ev = f'<a href="{REPO}/blob/{REV}/{e["link"]}">Evidence →</a>'
+        return (f'<div class="stat"><p class="lab">{escape(e["head"])}</p><p class="big">{t(e["key"], e["big"])}</p>'
+                f'<p class="say">{escape(e["say"])} {ev}</p></div>')
+    return f'<section class="scoreline scorecard why-evidence" aria-label="Evidence">{"".join(card(e) for e in keep)}</section>'
+
+
 def scorecard_html(compact=False):
     """The five-number scorecard (sitenums.SCORECARD), the same block on the landing and judges pages and, as markdown,
     in README.md and docs/judges.md. Each number keeps its basis in the muted line under it; the landing (compact) drops it."""
@@ -1123,7 +1137,7 @@ def judges_page(text=None, render=None):
     play = (Path(__file__).parent / "play.html").read_text()
     body, n = re.subn(r"<p>\s*PLAYABLE-OPENING\s*</p>", lambda m: play, body, count=1)
     assert n == 1, "docs/judges.md: the playable opening"
-    body, n = re.subn(r"<p>\s*WHY-VIDEO\s*</p>", lambda m: why_video(), body, count=1)
+    body, n = re.subn(r"<p>\s*WHY-VIDEO\s*</p>", lambda m: evidence_strip() + why_video(), body, count=1)
     assert n == 1, "docs/judges.md: the video slot, in its own paragraph above the first '## ' heading"
     # Site colours: the timing figure in its dark drawing (as on the write-up page). Each picture paragraph becomes a
     # centred figure; an italic line right under the picture is its caption; two pictures side by side are a pair.
