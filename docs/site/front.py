@@ -806,7 +806,7 @@ def rounds():
     lab = f"{REPO}/blob/{REV}/docs/lab-2026-12-14.md"
     board = [("Round 6", N["round6"], "The same attempts on an FPGA board’s pins. The second judge never ran.", None,
               f'<a href="{REPO}/blob/main/stranger/ROUND6-BOARD-RESULTS.md">Record</a>'),
-             ("Round 7c", N["round7c"], "The same 37 on the board, both judges. The result of record.", "both",
+             ("Round 7c", N["round7c"], "The same 37 on the board, both judges. The first complete run, which stands.", "both",
               f'<a href="{lab}#round-7c">Record</a>'),
              ("Round 7d", N["round7d"], f"A partial rerun after a wiring fix: {N['round7d-ran']} run, i2c and wiegand not.", "both",
               f'<a href="{lab}#round-7d">Record</a>'),
@@ -817,37 +817,41 @@ def rounds():
         assert len(say.split()) <= 14, say
     badge = lambda drand: ('<span class="rc-badge" title="The stand-in and sigrok-cli 0.7.2 on GitHub">both judges</span>' if drand == "both"
                            else f'<span class="rc-badge" title="The public drand beacon round that seeded the judge">drand {drand}</span>' if drand
-                           else '<span class="rc-badge" title="One judge of the two the rules require">stand-in judge only</span>')
+                           else '<span class="rc-badge" title="One judge of the two the rules require">one judge of two</span>')
     group = lambda items: '<ol class="rounds">' + "".join(
         f'<li><span class="lab">{name}</span><b class="big">{big}</b><p>{say}</p><p class="rc-foot">{badge(drand)}{link}</p></li>'
         for name, big, say, drand, link in items) + '</ol>'
     total = " + ".join(str(n) for n in counted)
-    return (f'<h3 id="main-rounds">The main tests</h3>{group(head)}'
+    return (f'<h3 id="main-rounds">The main tests</h3>'
+            '<p class="grid-note">The drand number on a card is the round of a public randomness beacon that seeded its judge.</p>'
+            f'{group(head)}'
             f'<h3 id="earlier-rounds">Earlier rounds, open book</h3>{group(cards)}'
             f'<p class="rounds-sum">{total} = {t("blind-counted")} counted. ir_irmp, the 68th target, passed in a follow-up and is not counted.</p>'
-            f'<h3 id="board-rounds">The earlier programs, on the FPGA board</h3>{group(board)}'
+            f'<h3 id="board-rounds">The earlier programs, on the FPGA board</h3>'
+            '<p class="grid-note">A board pass needs two judges, not Round 5’s three. They are the stand-in, which runs sigrok’s decoders locally, and sigrok-cli 0.7.2 on GitHub.</p>'
+            f'{group(board)}'
             '<p class="rounds-sum">These reran earlier attempts, so they add nothing to the counts above.</p>')
 
 
 def results_page():
-    rules = f'''<span id="how-the-draw-worked"></span><p>{escape(COUNT_DECODERS)} Each attempt gave one decoder to one fresh AI agent. The agent had the manual, the example programs, the assembler, the reference model, the judge and the decoder’s source. It had no project history and no program for its protocol. It could run the judge. {source("stranger/README.md", "Rules and transcripts")} · {source("stranger/SWEEP.md", "The catalogue")}</p>
+    rules = f'''<span id="how-the-draw-worked"></span><p>{escape(COUNT_DECODERS)} In these earlier open-book rounds, each attempt gave one decoder to one fresh AI agent. The agent had the manual, the example programs, the assembler, the reference model, the judge and the decoder’s source. It had no project history and no program for its protocol. It could run the judge. {source("stranger/README.md", "Rules and transcripts")} · {source("stranger/SWEEP.md", "The catalogue")}</p>
 <p>The host could load firmware and supply data. The firmware had to do the protocol work. Two counted passes used host help. For morse, the host looks up the dot-dash table. For usb_power_delivery, the host computes the CRC-32.</p>
 <p>A decoder counts only if every judge passed it and the attempt broke no rule. {t("round3-strict")} counted at the first attempt. {t("blind-second")} more counted at a second attempt, by a fresh agent, in Round 4. Total: {t("blind-counted")}. The counting rules were fixed before Round 3 and applied to all rounds. Five passes in the sweep broke an access rule and are not counted, which is why the sweep’s raw total after Round 3 was {t("round3-raw")}. Test 1’s nine counted passes were written for an earlier manual and pass unchanged on this chip’s model. The sweep’s attempts were committed after its seed was published. Rounds 3 and 4 committed theirs before. {source("stranger/SWEEP-RESULTS.md", "Sweep results")}</p>
 <p>Two further judges, private container replays of sigrok-cli, were declared in advance for Rounds 3 and 4. They ran on 10 December: {t("judge-replays")}. {source("stranger/REPLAYS-RESULTS.md", "Replay results")}</p>
 <p><b>ir_irmp, the 68th target: passed in a follow-up, not counted.</b> In Round 4 <code>ir_irmp</code> was not judged by sigrok-cli because of a fault in the project’s own workflow step, <a href="{REPO}/commit/{N["irmp-fix-rev"]}">since fixed</a>. Under the rules it is not counted. The follow-up {run("irmp-run", "run")} judged the same attempt with the same seed. sigrok-cli 0.7.2 with libirmp gave 8 of 8 frames identical to the project’s own copy of the decoder. It is graded pass with host help, because the host forms NEC’s inverted command byte, and it declares a 2 MHz chip clock. {source("stranger/ROUND4-RESULTS.md", "Round 4 results")}</p>'''
     round3 = f'''<p>Round 3 gave the 18 protocols the project already ships, plus Z80, to fresh agents in isolated sandboxes, with the project’s own programs for each protocol withheld. The rules and a prediction were published before any agent ran, and a public drand beacon (round {t("round3-drand")}) seeded the judge. Result: {t("round3")} pass every public judge, and no attempt broke a rule. {rev_source("round3-rev", "stranger/ROUND3-RESULTS.md", "Round 3 results")} · {run("round3-run", "sigrok run")}</p>
 '''
-    round4 = f'''<p>Round 4 gave the 8 decoders still without a strict pass (five whose earlier pass broke an access rule, SWIM and RC-5 after harness faults, and ir_irmp, never attempted) to fresh agents under Round 3’s isolation. The rules were published before any agent ran, and a public drand beacon (round {t("round4-drand")}) seeded the judge. Result: {t("round4")} pass sigrok-cli (jitter, pjdl, st7735, cjtag, qi, swim, ir_rc5), with no rule broken; the eighth is ir_irmp, <a href="#how-it-works">the follow-up</a>. {source("stranger/ROUND4.md", "Round 4 rules")} · {source("stranger/ROUND4-RESULTS.md", "Round 4 results")} · {run("round4-run", "sigrok run")}</p>
+    round4 = f'''<p>Round 4 gave the 8 decoders still without a strict pass (five whose earlier pass broke an access rule, SWIM and RC-5 after faults in the test rig, and ir_irmp, never attempted) to fresh agents under Round 3’s isolation. The rules were published before any agent ran, and a public drand beacon (round {t("round4-drand")}) seeded the judge. Result: {t("round4")} pass sigrok-cli (jitter, pjdl, st7735, cjtag, qi, swim, ir_rc5), with no rule broken; the eighth is ir_irmp, <a href="#how-it-works">the follow-up</a>. {source("stranger/ROUND4.md", "Round 4 rules")} · {source("stranger/ROUND4-RESULTS.md", "Round 4 results")} · {run("round4-run", "sigrok run")}</p>
 '''
     r6 = f"{REPO}/blob/main/stranger/ROUND6-BOARD-RESULTS.md"
     round6 = f'''<p>Round 6 ran the earlier attempts, unchanged, on an FPGA board. A logic analyser recorded the real pins, and the same decoders judged the recording. Of the 68 attempts, 37 could be captured with four channels and no answering device. The rules and a prediction were <a href="{REPO}/blob/{N["round6-prereg-rev"]}/stranger/ROUND6-BOARD.md">published before the run</a>.</p>
-<p>Result: {t("round6")} decode, by the stand-in judge only. {t("round6-fail")} failed and {t("round6-harness")} were harness faults, where the test rig failed. The rules need two judges for a PASS, and the second judge never ran. So the {t("round6", "19")} is a one-judge count.</p>
+<p>Result: {t("round6")} decode, by one judge of two. That judge is the stand-in, which runs sigrok’s decoders locally. {t("round6-fail")} failed and {t("round6-harness")} were harness faults, where the test rig failed. The rules need two judges for a PASS, and the second, sigrok-cli on GitHub, never ran. So the {t("round6", "19")} is a one-judge count.</p>
 <p>The prediction was {t("round6-predicted-pass")} passes and {t("round6-predicted-fail")} FAILs. Five of the {t("round6-predicted-fail")} failed as predicted. The sixth, ook, became a harness fault. The other {t("round6-unexpected")} failures were not predicted.</p>
 <p>Each read from the board took {t("round6-link-ms")} on the host. The prediction had modelled 1 ms. Programs that wait on the host ran out of data mid-frame. The captures show this cause for {t("round6-shown")} of the {t("round6-unexpected")} unexpected failures. It is not proven for the other 3. The run’s manifest also misnames the folders of {t("round6-misnamed")} retried attempts. Round 6 adds nothing to the {t("blind-counted")}. <a href="{r6}">Round 6 results</a></p>
 '''
     lab = f"{REPO}/blob/{REV}/docs/lab-2026-12-14.md"
     round7 = f'''<p>On 14 December the same 37 attempts ran on the board again, with a 1 ms host read in place of 16 ms. Both judges ran: the stand-in and sigrok-cli 0.7.2 on GitHub.</p>
-<p>Round 7c was the first complete run and is the result of record: {t("round7c")} passed. New targets: {t("round7c-new")}. Seven unexpected failures came from a wiring error. The bench instructions left out the input grounds, so a reset strap read high. Harness faults: counter, spdif and stepper_motor. {run("round7c-run", "Judge run")}</p>
+<p>Round 7c was the first complete run, so its result is the one that stands: {t("round7c")} passed. New targets: {t("round7c-new")}. Seven unexpected failures came from a wiring error. The bench instructions left out the input grounds, so a reset strap read high. Harness faults: counter, spdif and stepper_motor. {run("round7c-run", "Judge run")}</p>
 <p>Round 7d was a partial rerun with the inputs grounded. It ran {t("round7d-ran")} attempts; i2c and wiegand passed in 7c and were not rerun. Result: {t("round7d")}. New targets: {t("round7d-new")}. All seven that failed unexpectedly in 7c passed. The six FAILs matched the published prediction: the host could not write data fast enough. Harness faults: counter and stepper_motor. {run("round7d-run", "Judge run")}</p>
 <p>The 26 new targets include ir_irmp, which the model score leaves out. It passed in both rounds. No pass from an earlier round counts towards a later one. <a href="{lab}#blind-transmitters">Lab record, attempt by attempt</a></p>
 '''
@@ -890,7 +894,7 @@ def results_page():
                     'A fresh Claude agent and a fresh GPT agent tried each one.</p>'
                     + invented_grid("Every attempt gave the right messages. Orange means the host built a lookup table for the program. Some names repeat because the inventors worked separately."))
             + chapter("how-it-works", "How the tests work",
-                    '<p class="grid-note">These are the steps for the 68. ' + source("stranger/ROUND5-PREREG.md", "Round 5 rules") + ' · '
+                    '<p class="grid-note">These are the steps of Round 5, the test of all 68 decoders at the top of this page. ' + source("stranger/ROUND5-PREREG.md", "Round 5 rules") + ' · '
                     + source("stranger/INVENTED-PREREG.md", "Rules for the invented protocols") + '</p>' + blind_steps())
             + chapter("rounds", "Every round", rounds()
                       + '<details class="blind-rules"><summary>Rounds 3, 4, 6 and 7 in full</summary>'
