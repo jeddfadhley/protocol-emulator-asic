@@ -2795,8 +2795,15 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
       if (example.pinSet) host.write(P.A_PIN_SET, example.pinSet);
       this.progs.forEach((p, e) => {
         if (!p) return;
+        // v5: 512 words in 64-word pages; addresses 64+ are registers, so a longer
+        // program goes in page by page, then page 0 again (docs/site/load.js store, sw/pemu/host.py)
         host.write(P.A_IMEM_SEL, 1 << e);
-        p.code.forEach((w, i) => host.write(i, w));
+        const paged = p.code.length > P.IMEM_WORDS;
+        for (let q = 0; q < p.code.length; q += P.IMEM_WORDS) {
+          if (paged) host.write(P.A_IMEM_PAGE, q / P.IMEM_WORDS);
+          p.code.slice(q, q + P.IMEM_WORDS).forEach((w, i) => host.write(i, w));
+        }
+        if (paged) host.write(P.A_IMEM_PAGE, 0);
         banked(e, () => configWrites(e, p, this.cfgs[e]).forEach(([a, v]) => host.write(a, v)));
       });
       if (example.setup) example.setup(host, inputs, this);
@@ -5421,6 +5428,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
     const many = (k, one, more) => `${fmt(k)} ${k === 1 ? one : more}`;
     const setup = r.setup, part = r.clocks < r.total;
     const asm = r.asm.filter(Boolean), badAsm = asm.filter((x) => !x.same).map((x) => `engine ${x.engine}`);
+    const badLoad = asm.filter((x) => x.loaded === false).map((x) => `engine ${x.engine}`);
     const range = (part ? `The first ${fmt(r.clocks)} of ${fmt(r.total)} clocks from reset` : `All ${fmt(r.clocks)} clocks from reset`)
       + ` (${fmt(setup)} of setup, then ${part ? fmt(r.clocks - setup) + " of" : ""} the ${fmt(s.length)} shown)`;
     const checks = `every pin's value and output enable (<code>pin_out</code>, <code>pin_oe</code>) on every clock`
@@ -5456,6 +5464,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
       res.innerHTML = `<b class="head">The models differ</b>`
         + (where ? `<p>${where}</p>` : "")
         + (badAsm.length ? `<p>The two assemblers gave different words for ${badAsm.join(", ")}.</p>` : "")
+        + (badLoad.length ? `<p>The Python model's instruction memory does not hold the assembled words for ${badLoad.join(", ")}.</p>` : "")
         + how
         + (state.vmark ? '<div class="vbar"><button class="btn" id="verify-show">Show it on the pins</button></div>' : "");
       if (state.vmark) $("verify-show").onclick = () => {
