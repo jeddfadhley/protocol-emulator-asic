@@ -1,0 +1,16 @@
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:94   in _embed_init_python              Using Python 3.12.10 interpreter at /Users/jedd/radioconda/bin/python3.12
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797739675
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /Users/jedd/radioconda/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_wire_gl.test_wire_gl (1/1)
+2925470.00ns INFO     cocotb.tb                          wire_gl {"protocol": "f07b-inv-gpt", "level": "slow", "seed": "f07b-inv:d47bc43f402ff0a1fb7aa6e875781039578ac1c0c29066dd2a99e3efcf5ba9fa", "clk_ns": 20.0, "verdict": "PASS", "decoders": "PASS", "why": null, "clocks": 146262, "clocks_compared": 146264, "edges_compared": 0, "reads_compared": null, "lockstep": true, "first_mismatch": null, "vs_rtl": {"pins_equal": true, "host_reads_equal": true, "rtl_clocks": 146264, "host_reads": 67, "first_difference": null}, "delay_ns": [1.63, 1.68], "wall_s": 176.4}
+2925470.00ns INFO     cocotb.regression                  test_wire_gl.test_wire_gl passed
+2925470.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                         ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         **************************************************************************************
+                                                         ** test_wire_gl.test_wire_gl      PASS     2925470.00         366.96       7972.10  **
+                                                         **************************************************************************************
+                                                         ** TESTS=1 PASS=1 FAIL=0 SKIP=0            2925470.00         366.96       7972.08  **
+                                                         **************************************************************************************

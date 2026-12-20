@@ -607,6 +607,7 @@ N["invented-shared-predicted"], N["invented-shared"] = _grab(_inv, r"\| shared f
 N["invented-controls"], = _grab(_inv, r"\| controls rejected \|[^|]*\|[^|(]*\((\d+ of \d+)\)")
 N["invented-rtl"], = _grab(_inv, r"\*\*(\d+ of \d+) PASS\*\*, model and RTL equal")
 N["invented-rtl-run"], = _grab(_inv, r"invented\.yaml run \[(\d+)\]")
+N["invented-gl"], N["invented-gl-runs"] = _grab("stranger/INVENTED-GATELEVEL-RESULTS.md", r"\*\*(\d+ of \d+) hand-ins pass on the signed-off layout's gates, (\d+ of \d+) runs")
 N["invented-pool"], N["invented-drawn"] = _grab(_inv, r"pool sealed \((\d+) eligible.*?drand round \d+; (\d+) entered", re.S)
 # Coverage sweep (sw/tests/sweep-protocols/record): 10,000 random variants of one parametrised program, not protocols.
 _sw = "sw/tests/sweep-protocols/record/"
@@ -919,6 +920,8 @@ WRITEUP_NUM_CONTEXT = {
     "invented-drawn": r"invented|drew|drawn|draw",
     "invented-pool": r"invented|sealed|published",
     "invented-rtl": r"Verilog|RTL|clock for clock",
+    "invented-gl": r"gates|layout",
+    "invented-gl-runs": r"gate-level|gates",
     "invented-protocols": r"invented",
     "invented-protocols-strict": r"invented|host help",
     "rtl-protocols": r"protocols",
@@ -1197,6 +1200,8 @@ SOURCES = {
     "invented-shared": (["stranger/INVENTED-RESULTS.md"], "protocols where both vendors missed a full pass (all host help)"),
     "invented-controls": (["stranger/INVENTED-RESULTS.md", "stranger/results-invented/controls.txt"], "invented-round controls rejected"),
     "invented-rtl": (["stranger/INVENTED-RESULTS.md", "run 49539663737"], "invented-round hand-ins passing on the RTL in lockstep with the model"),
+    "invented-gl": (["stranger/INVENTED-GATELEVEL-RESULTS.md", "stranger/results-invented-gl/TABLE.md"], "invented-round hand-ins passing on the signed-off netlist at all three corners, cell delays only"),
+    "invented-gl-runs": (["stranger/INVENTED-GATELEVEL-RESULTS.md", "stranger/results-invented-gl/results.jsonl"], "gate-level runs of the invented round that passed"),
     "sweep-variants": (["sw/tests/sweep-protocols/record/REPORT.md"], "random protocol variants drawn by the coverage sweep (not protocols)"),
     "sweep-pass": (["sw/tests/sweep-protocols/record/REPORT.md"], "sweep variants the generator could build that passed on the model (all of them)"),
     "sweep-infeasible": (["sw/tests/sweep-protocols/record/REPORT.md"], "sweep variants the test generator could not build"),

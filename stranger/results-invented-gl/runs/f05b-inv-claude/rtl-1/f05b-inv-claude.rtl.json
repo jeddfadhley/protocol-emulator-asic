@@ -1,0 +1,194 @@
+{
+ "protocol": "f05b-inv-claude",
+ "level": "rtl",
+ "seed": "f05b-inv:d47bc43f402ff0a1fb7aa6e875781039578ac1c0c29066dd2a99e3efcf5ba9fa",
+ "clk_ns": 20.0,
+ "verdict": "PASS",
+ "decoders": "PASS",
+ "why": null,
+ "clocks": 199983,
+ "clocks_compared": 199985,
+ "edges_compared": 0,
+ "reads_compared": 120,
+ "lockstep": true,
+ "first_mismatch": null,
+ "vs_rtl": null,
+ "delay_ns": [
+  0.0,
+  0.0
+ ],
+ "wall_s": 48.3,
+ "report": {
+  "protocol": "f05b",
+  "direction": "rx",
+  "corner": null,
+  "messages": 8,
+  "bench": "WireBench",
+  "reads": 60,
+  "read_limit": 504,
+  "writes": 1,
+  "write_limit": 126,
+  "disturbed": 0,
+  "problems": [],
+  "returned": 8,
+  "matched": 8,
+  "exact": true,
+  "signal_clocks": 49836,
+  "signal_proven": true,
+  "clocks": 199983,
+  "got": [
+   {
+    "ch": 2,
+    "words": [
+     62654,
+     61730,
+     34667,
+     358
+    ]
+   },
+   {
+    "ch": 6,
+    "words": [
+     13266,
+     31462,
+     38441,
+     62751,
+     24939
+    ]
+   },
+   {
+    "ch": 7,
+    "words": [
+     65535,
+     65535,
+     65535,
+     65535,
+     65535,
+     65535,
+     65535
+    ]
+   },
+   {
+    "ch": 1,
+    "words": [
+     6959
+    ]
+   },
+   {
+    "ch": 0,
+    "words": [
+     27335,
+     30187,
+     11965,
+     16999
+    ]
+   },
+   {
+    "ch": 5,
+    "words": [
+     3134,
+     53242,
+     57044,
+     42949,
+     49685,
+     42288,
+     23005
+    ]
+   },
+   {
+    "ch": 0,
+    "words": []
+   },
+   {
+    "ch": 3,
+    "words": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  "truth": [
+   {
+    "ch": 2,
+    "words": [
+     62654,
+     61730,
+     34667,
+     358
+    ]
+   },
+   {
+    "ch": 6,
+    "words": [
+     13266,
+     31462,
+     38441,
+     62751,
+     24939
+    ]
+   },
+   {
+    "ch": 7,
+    "words": [
+     65535,
+     65535,
+     65535,
+     65535,
+     65535,
+     65535,
+     65535
+    ]
+   },
+   {
+    "ch": 1,
+    "words": [
+     6959
+    ]
+   },
+   {
+    "ch": 0,
+    "words": [
+     27335,
+     30187,
+     11965,
+     16999
+    ]
+   },
+   {
+    "ch": 5,
+    "words": [
+     3134,
+     53242,
+     57044,
+     42949,
+     49685,
+     42288,
+     23005
+    ]
+   },
+   {
+    "ch": 0,
+    "words": []
+   },
+   {
+    "ch": 3,
+    "words": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  "verdict": "PASS",
+  "why": []
+ }
+}

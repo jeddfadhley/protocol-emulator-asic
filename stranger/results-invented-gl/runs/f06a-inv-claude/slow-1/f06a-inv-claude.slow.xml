@@ -1,0 +1,6 @@
+<testsuites name="results">
+  <testsuite name="all" package="all">
+    <property name="random_seed" value="1797744204" />
+    <testcase name="test_wire_gl" classname="test_wire_gl" file="/private/tmp/claude-504/s/351803574267/scratchpad/wt-gl/test/test_wire_gl.py" lineno="82" time="333.8496072292328" sim_time_ns="3586850.0" ratio_time="10743.909599801158" />
+  </testsuite>
+</testsuites>

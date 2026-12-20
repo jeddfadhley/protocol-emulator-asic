@@ -1,0 +1,196 @@
+{
+ "protocol": "f13b-inv-gpt",
+ "level": "typ",
+ "seed": "f13b-inv:d47bc43f402ff0a1fb7aa6e875781039578ac1c0c29066dd2a99e3efcf5ba9fa",
+ "clk_ns": 20.0,
+ "verdict": "PASS",
+ "decoders": "PASS",
+ "why": null,
+ "clocks": 142427,
+ "clocks_compared": 142429,
+ "edges_compared": 0,
+ "reads_compared": null,
+ "lockstep": true,
+ "first_mismatch": null,
+ "vs_rtl": {
+  "pins_equal": true,
+  "host_reads_equal": true,
+  "rtl_clocks": 142429,
+  "host_reads": 4,
+  "first_difference": null
+ },
+ "delay_ns": [
+  1.02,
+  1.04
+ ],
+ "wall_s": 134.8,
+ "report": {
+  "protocol": "f13b",
+  "direction": "rx",
+  "corner": null,
+  "messages": 8,
+  "bench": "WireBench",
+  "reads": 66,
+  "read_limit": 416,
+  "writes": 2,
+  "write_limit": 104,
+  "disturbed": 0,
+  "problems": [],
+  "returned": 8,
+  "matched": 8,
+  "exact": true,
+  "signal_clocks": 58596,
+  "signal_proven": true,
+  "clocks": 142427,
+  "got": [
+   [
+    92
+   ],
+   [
+    22,
+    109,
+    135,
+    54,
+    15,
+    67,
+    70,
+    160,
+    234,
+    4,
+    56,
+    20,
+    72
+   ],
+   [
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255
+   ],
+   [
+    181
+   ],
+   [
+    0
+   ],
+   [
+    177,
+    235,
+    226,
+    95,
+    205,
+    223,
+    65
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    155
+   ]
+  ],
+  "truth": [
+   [
+    92
+   ],
+   [
+    22,
+    109,
+    135,
+    54,
+    15,
+    67,
+    70,
+    160,
+    234,
+    4,
+    56,
+    20,
+    72
+   ],
+   [
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255
+   ],
+   [
+    181
+   ],
+   [
+    0
+   ],
+   [
+    177,
+    235,
+    226,
+    95,
+    205,
+    223,
+    65
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    155
+   ]
+  ],
+  "verdict": "PASS",
+  "why": []
+ }
+}

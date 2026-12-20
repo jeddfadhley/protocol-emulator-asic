@@ -1,0 +1,306 @@
+driver pid 16253 started 2026-12-20T02:19:53Z
+02:21:23 f12b-inv-claude rtl attempt 1: pass 
+02:21:27 f14b-inv-claude rtl attempt 1: pass 
+02:21:50 f17a-inv-gpt rtl attempt 1: pass 
+02:28:29 f12b-inv-claude typ attempt 1: pass 
+02:28:39 f14b-inv-claude typ attempt 1: pass 
+02:30:02 f17a-inv-gpt typ attempt 1: pass 
+02:35:51 f12b-inv-claude slow attempt 1: pass 
+02:36:07 f14b-inv-claude slow attempt 1: pass 
+02:38:08 f17a-inv-gpt slow attempt 1: pass 
+02:42:14 f12b-inv-claude fast attempt 1: pass 
+02:42:29 f14b-inv-claude fast attempt 1: pass 
+02:43:30 f06a-inv-gpt rtl attempt 1: pass 
+02:43:34 f15a-inv-claude rtl attempt 1: pass 
+02:45:03 f17a-inv-gpt fast attempt 1: pass 
+02:46:37 f02b-inv-claude rtl attempt 1: pass 
+02:49:44 f15a-inv-claude typ attempt 1: pass 
+02:50:58 f06a-inv-gpt typ attempt 1: pass 
+02:55:15 f02b-inv-claude typ attempt 1: pass 
+02:55:31 f15a-inv-claude slow attempt 1: pass 
+02:58:03 f06a-inv-gpt slow attempt 1: pass 
+03:01:22 f15a-inv-claude fast attempt 1: pass 
+03:02:25 f08b-inv-gpt rtl attempt 1: pass 
+03:03:29 f02b-inv-claude slow attempt 1: pass 
+03:04:44 f06a-inv-gpt fast attempt 1: pass 
+03:06:28 f11a-inv-gpt rtl attempt 1: pass 
+03:08:00 f08b-inv-gpt typ attempt 1: pass 
+03:11:42 f02b-inv-claude fast attempt 1: pass 
+03:13:37 f03b-inv-claude rtl attempt 1: pass 
+03:13:41 f08b-inv-gpt slow attempt 1: pass 
+03:14:19 f11a-inv-gpt typ attempt 1: pass 
+03:19:40 f08b-inv-gpt fast attempt 1: pass 
+03:20:47 f13b-inv-claude rtl attempt 1: pass 
+03:22:07 f03b-inv-claude typ attempt 1: pass 
+03:22:16 f11a-inv-gpt slow attempt 1: pass 
+03:27:12 f13b-inv-claude typ attempt 1: pass 
+03:30:28 f11a-inv-gpt fast attempt 1: pass 
+03:30:45 f03b-inv-claude slow attempt 1: pass 
+03:31:34 f05a-inv-claude rtl attempt 1: pass 
+03:33:19 f13b-inv-claude slow attempt 1: pass 
+03:37:46 f05a-inv-claude typ attempt 1: pass 
+03:39:16 f03b-inv-claude fast attempt 1: pass 
+03:39:28 f13b-inv-claude fast attempt 1: pass 
+03:40:37 f04a-inv-claude rtl attempt 1: pass 
+03:40:44 f05b-inv-gpt rtl attempt 1: pass 
+03:44:03 f05a-inv-claude slow attempt 1: pass 
+03:47:13 f04a-inv-claude typ attempt 1: pass 
+03:47:24 f05b-inv-gpt typ attempt 1: pass 
+03:50:23 f05a-inv-claude fast attempt 1: pass 
+03:51:55 f11b-inv-claude rtl attempt 1: pass 
+03:53:40 f04a-inv-claude slow attempt 1: pass 
+03:54:02 f05b-inv-gpt slow attempt 1: pass 
+03:59:39 f11b-inv-claude typ attempt 1: pass 
+04:00:06 f04a-inv-claude fast attempt 1: pass 
+04:00:28 f05b-inv-gpt fast attempt 1: pass 
+04:01:13 f07b-inv-gpt rtl attempt 1: pass 
+04:02:20 f02a-inv-claude rtl attempt 1: pass 
+04:07:45 f11b-inv-claude slow attempt 1: pass 
+04:07:51 f07b-inv-gpt typ attempt 1: pass 
+04:11:45 f02a-inv-claude typ attempt 1: pass 
+04:14:33 f07b-inv-gpt slow attempt 1: pass 
+04:15:41 f11b-inv-claude fast attempt 1: pass 
+04:17:02 f11b-inv-gpt rtl attempt 1: pass 
+04:20:53 f02a-inv-claude slow attempt 1: pass 
+04:21:08 f07b-inv-gpt fast attempt 1: pass 
+04:22:30 f05b-inv-claude rtl attempt 1: pass 
+04:24:26 f11b-inv-gpt typ attempt 1: pass 
+04:29:01 f05b-inv-claude typ attempt 1: pass 
+04:29:13 f02a-inv-claude fast attempt 1: pass 
+04:30:27 f01b-inv-claude rtl attempt 1: pass 
+04:31:34 f11b-inv-gpt slow attempt 1: pass 
+04:35:32 f05b-inv-claude slow attempt 1: pass 
+04:36:47 f01b-inv-claude typ attempt 1: pass 
+04:38:17 f11b-inv-gpt fast attempt 1: pass 
+04:39:15 f12a-inv-gpt rtl attempt 1: pass 
+04:41:48 f05b-inv-claude fast attempt 1: pass 
+04:42:59 f01b-inv-claude slow attempt 1: pass 
+04:43:24 f17b-inv-claude rtl attempt 1: pass 
+04:44:27 f12a-inv-gpt typ attempt 1: pass 
+04:49:30 f01b-inv-claude fast attempt 1: pass 
+04:49:46 f12a-inv-gpt slow attempt 1: pass 
+04:51:11 f18b-inv-claude rtl attempt 1: pass 
+04:51:52 f17b-inv-claude typ attempt 1: pass 
+04:55:07 f12a-inv-gpt fast attempt 1: pass 
+04:56:11 f09b-inv-claude rtl attempt 1: pass 
+04:59:27 f18b-inv-claude typ attempt 1: pass 
+04:59:58 f17b-inv-claude slow attempt 1: pass 
+05:01:56 f09b-inv-claude typ attempt 1: pass 
+05:07:42 f09b-inv-claude slow attempt 1: pass 
+05:07:55 f18b-inv-claude slow attempt 1: pass 
+05:08:13 f17b-inv-claude fast attempt 1: pass 
+05:09:32 f10b-inv-claude rtl attempt 1: pass 
+05:13:25 f09b-inv-claude fast attempt 1: pass 
+05:14:19 f08a-inv-claude rtl attempt 1: pass 
+05:15:45 f10b-inv-claude typ attempt 1: pass 
+05:16:09 f18b-inv-claude fast attempt 1: pass 
+05:17:20 f06a-inv-claude rtl attempt 1: pass 
+05:20:37 f08a-inv-claude typ attempt 1: pass 
+05:22:14 f10b-inv-claude slow attempt 1: pass 
+05:23:20 f06a-inv-claude typ attempt 1: pass 
+05:26:58 f08a-inv-claude slow attempt 1: pass 
+05:28:48 f10b-inv-claude fast attempt 1: pass 
+05:29:28 f06a-inv-claude slow attempt 1: pass 
+05:30:01 f17a-inv-claude rtl attempt 1: pass 
+05:33:31 f08a-inv-claude fast attempt 1: pass 
+05:34:27 f07a-inv-gpt rtl attempt 1: pass 
+05:35:24 f06a-inv-claude fast attempt 1: pass 
+05:35:34 f17a-inv-claude typ attempt 1: pass 
+05:36:47 f18b-inv-gpt rtl attempt 1: pass 
+05:39:50 f07a-inv-gpt typ attempt 1: pass 
+05:41:15 f17a-inv-claude slow attempt 1: pass 
+05:44:31 f18b-inv-gpt typ attempt 1: pass 
+05:45:14 f07a-inv-gpt slow attempt 1: pass 
+05:46:57 f17a-inv-claude fast attempt 1: pass 
+05:48:33 f17b-inv-gpt rtl attempt 1: pass 
+05:50:28 f07a-inv-gpt fast attempt 1: pass 
+05:51:29 f15b-inv-claude rtl attempt 1: pass 
+05:52:07 f18b-inv-gpt slow attempt 1: pass 
+05:56:35 f17b-inv-gpt typ attempt 1: pass 
+05:56:50 f15b-inv-claude typ attempt 1: pass 
+06:00:00 f18b-inv-gpt fast attempt 1: pass 
+06:01:03 f13b-inv-gpt rtl attempt 1: pass 
+06:02:12 f15b-inv-claude slow attempt 1: pass 
+06:04:45 f17b-inv-gpt slow attempt 1: pass 
+06:06:49 f13b-inv-gpt typ attempt 1: pass 
+06:07:37 f15b-inv-claude fast attempt 1: pass 
+06:08:50 f04a-inv-gpt rtl attempt 1: pass 
+06:12:34 f13b-inv-gpt slow attempt 1: pass 
+06:12:35 f17b-inv-gpt fast attempt 1: pass 
+06:14:03 f08a-inv-gpt rtl attempt 1: pass 
+06:15:14 f04a-inv-gpt typ attempt 1: pass 
+06:18:28 f13b-inv-gpt fast attempt 1: pass 
+06:20:13 f02a-inv-gpt rtl attempt 1: pass 
+06:20:38 f08a-inv-gpt typ attempt 1: pass 
+06:21:13 f04a-inv-gpt slow attempt 1: pass 
+06:27:32 f04a-inv-gpt fast attempt 1: pass 
+06:27:32 f08a-inv-gpt slow attempt 1: pass 
+06:28:06 f02a-inv-gpt typ attempt 1: pass 
+06:28:43 f04b-inv-gpt rtl attempt 1: pass 
+06:34:25 f08a-inv-gpt fast attempt 1: pass 
+06:34:52 f04b-inv-gpt typ attempt 1: pass 
+06:35:22 f08b-inv-claude rtl attempt 1: pass 
+06:35:48 f02a-inv-gpt slow attempt 1: pass 
+06:40:41 f08b-inv-claude typ attempt 1: pass 
+06:41:05 f04b-inv-gpt slow attempt 1: pass 
+06:43:46 f02a-inv-gpt fast attempt 1: pass 
+06:44:48 f03a-inv-claude rtl attempt 1: pass 
+06:45:42 f08b-inv-claude slow attempt 1: pass 
+06:47:03 f04b-inv-gpt fast attempt 1: pass 
+06:48:05 f15b-inv-gpt rtl attempt 1: pass 
+06:50:09 f03a-inv-claude typ attempt 1: pass 
+06:50:48 f08b-inv-claude fast attempt 1: pass 
+06:52:12 f02b-inv-gpt rtl attempt 1: pass 
+06:53:23 f15b-inv-gpt typ attempt 1: pass 
+06:55:27 f03a-inv-claude slow attempt 1: pass 
+06:58:54 f15b-inv-gpt slow attempt 1: pass 
+06:59:38 f02b-inv-gpt typ attempt 1: pass 
+07:00:40 f03a-inv-claude fast attempt 1: pass 
+07:01:39 f09a-inv-claude rtl attempt 1: pass 
+07:04:23 f15b-inv-gpt fast attempt 1: pass 
+07:05:45 f13a-inv-claude rtl attempt 1: pass 
+07:06:47 f09a-inv-claude typ attempt 1: pass 
+07:06:52 f02b-inv-gpt slow attempt 1: pass 
+07:12:11 f09a-inv-claude slow attempt 1: pass 
+07:13:26 f13a-inv-claude typ attempt 1: pass 
+07:14:32 f02b-inv-gpt fast attempt 1: pass 
+07:15:48 f03b-inv-gpt rtl attempt 1: pass 
+07:17:24 f09a-inv-claude fast attempt 1: pass 
+07:18:23 f03a-inv-gpt rtl attempt 1: pass 
+07:20:59 f13a-inv-claude slow attempt 1: pass 
+07:22:23 f03b-inv-gpt typ attempt 1: pass 
+07:23:49 f03a-inv-gpt typ attempt 1: pass 
+07:28:52 f13a-inv-claude fast attempt 1: pass 
+07:28:58 f03b-inv-gpt slow attempt 1: pass 
+07:29:19 f03a-inv-gpt slow attempt 1: pass 
+07:29:59 f09b-inv-gpt rtl attempt 1: pass 
+07:34:47 f03a-inv-gpt fast attempt 1: pass 
+07:35:26 f03b-inv-gpt fast attempt 1: pass 
+07:35:43 f12a-inv-claude rtl attempt 1: pass 
+07:36:04 f09b-inv-gpt typ attempt 1: pass 
+07:36:33 f05a-inv-gpt rtl attempt 1: pass 
+07:41:01 f12a-inv-claude typ attempt 1: pass 
+07:42:21 f09b-inv-gpt slow attempt 1: pass 
+07:42:30 f05a-inv-gpt typ attempt 1: pass 
+07:46:16 f12a-inv-claude slow attempt 1: pass 
+07:48:36 f09b-inv-gpt fast attempt 1: pass 
+07:48:38 f05a-inv-gpt slow attempt 1: pass 
+07:49:39 f14b-inv-gpt rtl attempt 1: pass 
+07:51:28 f12a-inv-claude fast attempt 1: pass 
+07:52:38 f16a-inv-claude rtl attempt 1: pass 
+07:54:30 f05a-inv-gpt fast attempt 1: pass 
+07:55:11 f14b-inv-gpt typ attempt 1: pass 
+07:55:33 f07a-inv-claude rtl attempt 1: pass 
+07:59:04 f16a-inv-claude typ attempt 1: pass 
+08:00:44 f14b-inv-gpt slow attempt 1: pass 
+08:01:08 f07a-inv-claude typ attempt 1: pass 
+08:05:26 f16a-inv-claude slow attempt 1: pass 
+08:06:17 f14b-inv-gpt fast attempt 1: pass 
+08:06:38 f07a-inv-claude slow attempt 1: pass 
+08:07:28 f01b-inv-gpt rtl attempt 1: pass 
+08:11:41 f16a-inv-claude fast attempt 1: pass 
+08:12:15 f07a-inv-claude fast attempt 1: pass 
+08:12:50 f10b-inv-gpt rtl attempt 1: pass 
+08:13:23 f07b-inv-claude rtl attempt 1: pass 
+08:14:07 f01b-inv-gpt typ attempt 1: pass 
+08:18:49 f07b-inv-claude typ attempt 1: pass 
+08:18:49 f10b-inv-gpt typ attempt 1: pass 
+08:20:56 f01b-inv-gpt slow attempt 1: pass 
+08:24:17 f07b-inv-claude slow attempt 1: pass 
+08:24:48 f10b-inv-gpt slow attempt 1: pass 
+08:27:58 f01b-inv-gpt fast attempt 1: pass 
+08:29:04 f15a-inv-gpt rtl attempt 1: pass 
+08:29:31 f07b-inv-claude fast attempt 1: pass 
+08:30:36 f04b-inv-claude rtl attempt 1: pass 
+08:30:38 f10b-inv-gpt fast attempt 1: pass 
+08:32:28 f11a-inv-claude rtl attempt 1: pass 
+08:35:06 f15a-inv-gpt typ attempt 1: pass 
+08:36:26 f04b-inv-claude typ attempt 1: pass 
+08:40:37 f11a-inv-claude typ attempt 1: pass 
+08:41:01 f15a-inv-gpt slow attempt 1: pass 
+08:42:09 f04b-inv-claude slow attempt 1: pass 
+08:47:07 f15a-inv-gpt fast attempt 1: pass 
+08:48:01 f04b-inv-claude fast attempt 1: pass 
+08:48:07 f09a-inv-gpt rtl attempt 1: pass 
+08:48:32 f11a-inv-claude slow attempt 1: pass 
+08:49:03 f12b-inv-gpt rtl attempt 1: pass 
+08:53:32 f09a-inv-gpt typ attempt 1: pass 
+08:54:39 f12b-inv-gpt typ attempt 1: pass 
+08:56:31 f11a-inv-claude fast attempt 1: pass 
+08:57:32 f13a-inv-gpt rtl attempt 1: pass 
+08:58:42 f09a-inv-gpt slow attempt 1: pass 
+09:00:15 f12b-inv-gpt slow attempt 1: pass 
+09:02:59 f13a-inv-gpt typ attempt 1: pass 
+09:03:59 f09a-inv-gpt fast attempt 1: pass 
+09:05:10 f16a-inv-gpt rtl attempt 1: pass 
+09:05:43 f12b-inv-gpt fast attempt 1: pass 
+09:08:11 f13a-inv-gpt slow attempt 1: pass 
+09:11:44 f16a-inv-gpt typ attempt 1: pass 
+09:13:35 f13a-inv-gpt fast attempt 1: pass 
+09:18:01 f16a-inv-gpt slow attempt 1: pass 
+09:24:09 f16a-inv-gpt fast attempt 1: pass 
+| hand-in | typ | slow | fast |
+|---|---|---|---|
+| f12b-inv-claude | pass | pass | pass |
+| f17a-inv-gpt | pass | pass | pass |
+| f14b-inv-claude | pass | pass | pass |
+| f06a-inv-gpt | pass | pass | pass |
+| f15a-inv-claude | pass | pass | pass |
+| f02b-inv-claude | pass | pass | pass |
+| f08b-inv-gpt | pass | pass | pass |
+| f11a-inv-gpt | pass | pass | pass |
+| f03b-inv-claude | pass | pass | pass |
+| f13b-inv-claude | pass | pass | pass |
+| f05a-inv-claude | pass | pass | pass |
+| f04a-inv-claude | pass | pass | pass |
+| f05b-inv-gpt | pass | pass | pass |
+| f11b-inv-claude | pass | pass | pass |
+| f07b-inv-gpt | pass | pass | pass |
+| f02a-inv-claude | pass | pass | pass |
+| f11b-inv-gpt | pass | pass | pass |
+| f05b-inv-claude | pass | pass | pass |
+| f01b-inv-claude | pass | pass | pass |
+| f12a-inv-gpt | pass | pass | pass |
+| f17b-inv-claude | pass | pass | pass |
+| f18b-inv-claude | pass | pass | pass |
+| f09b-inv-claude | pass | pass | pass |
+| f10b-inv-claude | pass | pass | pass |
+| f08a-inv-claude | pass | pass | pass |
+| f06a-inv-claude | pass | pass | pass |
+| f17a-inv-claude | pass | pass | pass |
+| f07a-inv-gpt | pass | pass | pass |
+| f18b-inv-gpt | pass | pass | pass |
+| f17b-inv-gpt | pass | pass | pass |
+| f15b-inv-claude | pass | pass | pass |
+| f13b-inv-gpt | pass | pass | pass |
+| f04a-inv-gpt | pass | pass | pass |
+| f08a-inv-gpt | pass | pass | pass |
+| f02a-inv-gpt | pass | pass | pass |
+| f04b-inv-gpt | pass | pass | pass |
+| f08b-inv-claude | pass | pass | pass |
+| f03a-inv-claude | pass | pass | pass |
+| f15b-inv-gpt | pass | pass | pass |
+| f02b-inv-gpt | pass | pass | pass |
+| f09a-inv-claude | pass | pass | pass |
+| f13a-inv-claude | pass | pass | pass |
+| f03b-inv-gpt | pass | pass | pass |
+| f03a-inv-gpt | pass | pass | pass |
+| f09b-inv-gpt | pass | pass | pass |
+| f12a-inv-claude | pass | pass | pass |
+| f05a-inv-gpt | pass | pass | pass |
+| f14b-inv-gpt | pass | pass | pass |
+| f16a-inv-claude | pass | pass | pass |
+| f07a-inv-claude | pass | pass | pass |
+| f01b-inv-gpt | pass | pass | pass |
+| f10b-inv-gpt | pass | pass | pass |
+| f07b-inv-claude | pass | pass | pass |
+| f15a-inv-gpt | pass | pass | pass |
+| f04b-inv-claude | pass | pass | pass |
+| f11a-inv-claude | pass | pass | pass |
+| f09a-inv-gpt | pass | pass | pass |
+| f12b-inv-gpt | pass | pass | pass |
+| f13a-inv-gpt | pass | pass | pass |
+| f16a-inv-gpt | pass | pass | pass |
+
+gate runs finished: 180 of 180; pass 180, fail 0; clocks compared 39,555,246
+hand-ins that pass at every corner: 60 of 60

@@ -1,0 +1,118 @@
+{
+ "protocol": "f05a-inv-gpt",
+ "level": "typ",
+ "seed": "f05a-inv:d47bc43f402ff0a1fb7aa6e875781039578ac1c0c29066dd2a99e3efcf5ba9fa",
+ "clk_ns": 20.0,
+ "verdict": "PASS",
+ "decoders": "PASS",
+ "why": null,
+ "clocks": 224467,
+ "clocks_compared": 224469,
+ "edges_compared": 1092,
+ "reads_compared": null,
+ "lockstep": true,
+ "first_mismatch": null,
+ "vs_rtl": {
+  "pins_equal": true,
+  "host_reads_equal": true,
+  "rtl_clocks": 224469,
+  "host_reads": 443,
+  "first_difference": null
+ },
+ "delay_ns": [
+  1.02,
+  1.69
+ ],
+ "wall_s": 138.1,
+ "report": {
+  "protocol": "f05a",
+  "direction": "tx",
+  "corner": null,
+  "messages": 13,
+  "bench": "WireBench",
+  "host_problems": [],
+  "host_words": [
+   [
+    "send #0",
+    3,
+    5
+   ],
+   [
+    "send #1",
+    10,
+    12
+   ],
+   [
+    "send #2",
+    3,
+    5
+   ],
+   [
+    "send #3",
+    11,
+    13
+   ],
+   [
+    "send #4",
+    18,
+    20
+   ],
+   [
+    "send #5",
+    18,
+    20
+   ],
+   [
+    "send #6",
+    4,
+    6
+   ],
+   [
+    "send #7",
+    15,
+    17
+   ],
+   [
+    "send #8",
+    6,
+    8
+   ],
+   [
+    "send #9",
+    14,
+    16
+   ],
+   [
+    "send #10",
+    18,
+    20
+   ],
+   [
+    "send #11",
+    18,
+    20
+   ],
+   [
+    "send #12",
+    8,
+    10
+   ]
+  ],
+  "capture_clocks": 212024,
+  "clocks": 224467,
+  "ref": {
+   "accepts": true,
+   "exact": true,
+   "problems": [],
+   "matched": 13
+  },
+  "dec2": {
+   "accepts": true,
+   "exact": true,
+   "problems": [],
+   "matched": 13
+  },
+  "verdict": "PASS",
+  "why": []
+ }
+}

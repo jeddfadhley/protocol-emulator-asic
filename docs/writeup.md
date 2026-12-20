@@ -155,19 +155,19 @@ The manual lists only standard checksums, so it [worked out the setting](../stra
 The unit shifts its register left. It XORs the bit that falls off the top with the incoming bit, and a setting called the polynomial says where the result goes back in. <!-- src: docs/isa.md 2.3 -->
 With x⁸ + 1 it goes back only at the bottom. After eight shifts, every old bit has been XORed with its partner in the new byte.
 
-An [earlier agent](../stranger/maple_bus/maple_tx.pasm) used the same trick. Feed its message in below. <!-- src: docs/site/maple-frame.json -->
+An [earlier agent](../stranger/maple_bus/maple_tx.pasm) used the same trick. Try its message below. <!-- src: docs/site/maple-frame.json -->
 
 <!-- maple-sum -->
 
 sigrok [read back the message with the correct checksum](../stranger/results-round5/judge2-4/sigrok-source-judging-stranger-s4.txt).
 
-The [Maple Bus preset](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=maple) runs that earlier transmitter. <!-- src: docs/playground/presets.js, stranger/maple_bus/maple_tx.pasm -->
+Try it in the [playground](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=maple). <!-- src: docs/playground/presets.js, stranger/maple_bus/maple_tx.pasm -->
 
 ### What the agents could see
 
-I used all 68 raw signal decoders in sigrok, not just easy ones. In this test (Round 5), each agent got the manual and a [one-page task sheet](../stranger/ROUND5-PREREG.md#procedure) describing its signal. It could test on the Python model. I withheld project history, example programs and decoder source code. <!-- src: stranger/ROUND5-PREREG.md, stranger/ROUND5-EFFORT.md -->
+I used all 68 raw signal decoders in sigrok. In Round 5, each agent got the manual and a [one-page task sheet](../stranger/ROUND5-PREREG.md#procedure) describing its signal. It could test on the Python model. I withheld project history, example programs and decoder source code. <!-- src: stranger/ROUND5-PREREG.md, stranger/ROUND5-EFFORT.md -->
 
-Once all 68 submissions were in, a public draw [set the messages](../stranger/ROUND5-PREREG.md#seed). Each transmitter had to meet its protocol’s timing limits, which the decoders don’t check, and run unchanged on the simulated hardware design (RTL). <!-- src: stranger/ROUND5-RESULTS.md -->
+After the last submission, a public draw [set the messages](../stranger/ROUND5-PREREG.md#seed). Each transmitter had to meet its protocol’s timing limits, which the decoders don’t check, and run unchanged on the simulated hardware design (RTL). <!-- src: stranger/ROUND5-RESULTS.md -->
 Only [first submissions](../stranger/ROUND5-RESULTS.md) counted. <!-- src: stranger/ROUND5-RESULTS.md, docs/judges.md -->
 
 **65 of 68** passed. [See all 68](judges.md#that-was-one-program-here-are-68-more). <!-- src: stranger/ROUND5-RESULTS.md -->
@@ -180,6 +180,8 @@ I published each prediction before the test.
 | [Receive test](../stranger/RECEIVE-RESULTS.md) | Receivers for 8 randomly chosen decoders | 8 of 8 | 3 |
 | [GPT, a different AI family](../stranger/XVENDOR-RESULTS.md) | Receivers for 30 decoders | 29 of 30 | 17 |
 | [Invented protocols](../stranger/INVENTED-RESULTS.md) | Programs for new protocols | Claude 27 of 30, GPT 23 of 30 | Claude 21, GPT 19 |
+
+For the last row, 60 of 60 programs also [passed on the final layout’s simulated gates](../stranger/INVENTED-GATELEVEL-RESULTS.md), without wire delays. Ten had host help. <!-- src: stranger/INVENTED-GATELEVEL-RESULTS.md -->
 
 ### Which number is which
 
@@ -284,7 +286,7 @@ But the solver may start the copies in any matching state, even one no real run 
 
 We never said which program, so **one proof covers every program that follows the rule**. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
-The domino step is called k-induction. I ran it on the Verilog with Yosys and the Yices solver. The method is borrowed. [ct-verif](https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/almeida) compares two copies to check that secret data can’t change how software runs. [UPEC](https://arxiv.org/abs/2108.01979) does it for processors. My question was different: when do the pins change? <!-- src: formal/oblivious-chip-loop/run.sh; docs/verification-details.md, Prior work -->
+The domino step is called k-induction. I ran it on the Verilog with Yosys and the Yices solver. The method is borrowed. [ct-verif](https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/almeida) compares two copies to check that secret data can’t change how software runs. [UPEC](https://arxiv.org/abs/2108.01979) does it for processors. I asked when the pins change. <!-- src: formal/oblivious-chip-loop/run.sh; docs/verification-details.md, Prior work -->
 
 ### Would it notice a fault?
 
@@ -345,13 +347,13 @@ In a rerun (Round 8), whole messages waited on the chip, and sigrok [decoded **3
 
 I told the chip to hold a pin high, then reset it. At a reset the chip lets go of its pins, and a pull-up resistor keeps this one high. So it should never go low.
 
-In the design, it didn’t. In a simulation of the layout’s gates, [it did](verification.md#3-two-bugs-found-by-verification). It was the same test, so what changed? <!-- src: docs/verification.md, section 3 -->
+In the design, it didn’t. In a simulation of the layout’s gates, [it did](verification.md#3-two-bugs-found-by-verification). Same test, so what changed? <!-- src: docs/verification.md, section 3 -->
 
 The reset also clears the pin’s data. Which comes first?
 
 <!-- pin-dip -->
 
-The final layout passed after the fix. The simulation can’t say how long the dip would last on a real chip. <!-- src: docs/verification.md, section 3 -->
+The fixed layout passed. The simulation can’t say how long the dip would last on a real chip. <!-- src: docs/verification.md, section 3 -->
 
 ### Two more
 
@@ -385,7 +387,7 @@ The final layout passed after the fix. The simulation can’t say how long the d
 *Metal layers lifted, so the memories show.*
 
 <!-- src: info.yaml, docs/isa.md -->
-The four large blocks are static memories. They [occupy 17.8% of the core](verification.md#records-behind-the-write-up). <!-- src: docs/verification.md, docs/site/sitenums.py -->
+The four large blocks, all memories, [occupy 17.8% of the core](verification.md#records-behind-the-write-up). <!-- src: docs/verification.md, docs/site/sitenums.py -->
 
 <a id="what-is-claimed-and-how-it-is-checked"></a>
 
