@@ -240,3 +240,25 @@ document.querySelectorAll("[data-subway]").forEach(map => {
   deep();
   addEventListener("hashchange", deep);
 });
+
+// The Why page's video (front.why_video): nothing loads from YouTube until a click. The click (or Enter, or Space) swaps
+// our poster for the youtube-nocookie player, which starts at once. Without JavaScript the poster is a plain link.
+document.querySelectorAll("a.wv-frame[data-yt]").forEach(a => {
+  const id = a.dataset.yt;
+  if (!/^[\w-]{11}$/.test(id)) return;
+  const play = e => {
+    e.preventDefault();
+    const f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1";
+    f.title = "Chronium: the story in 9 minutes";
+    f.width = 854; f.height = 480;
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    f.allowFullscreen = true;
+    f.referrerPolicy = "strict-origin-when-cross-origin";
+    f.className = "wv-player";
+    a.replaceWith(f);
+    f.focus();
+  };
+  a.addEventListener("click", play);
+  a.addEventListener("keydown", e => { if (e.key === " ") play(e); });
+});

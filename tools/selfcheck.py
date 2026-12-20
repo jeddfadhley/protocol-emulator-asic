@@ -265,6 +265,24 @@ def check_soak(bad):
         bad.append("verification: docs/verification.md does not link board-soak.md")
 
 
+def check_why_video(bad):
+    """docs/judges.md: one <!-- video --> marker. With sitenums.WHY_VIDEO_ID set, the next line is the plain link that
+    GitHub readers see; with no id yet, there is no link (the site's poster says "Video coming soon")."""
+    import sitenums
+    text = (ROOT / "docs" / "judges.md").read_text()
+    if text.count("<!-- video -->") != 1:
+        bad.append("docs/judges.md: needs exactly one <!-- video --> marker")
+        return
+    after = text.split("<!-- video -->", 1)[1].split("\n", 2)
+    line = after[1] if len(after) > 1 else ""
+    vid = sitenums.WHY_VIDEO_ID
+    want = f"[Watch the video: {sitenums.WHY_VIDEO_CAPTION.lower()}](https://www.youtube.com/watch?v={vid})"
+    if vid and line != want:
+        bad.append(f"docs/judges.md: under <!-- video --> put the line {want}")
+    if not vid and "youtube.com" in text:
+        bad.append("docs/judges.md: a YouTube link, but sitenums.WHY_VIDEO_ID is not set")
+
+
 def check_chip3d(bad):
     """The 3D layer view: its data and the vendored three.js match their SHA256SUMS, the data comes from the signed-off
     GDS (the file docs/layout-eq.md reads back), and no site page loads a script from another host."""
@@ -529,6 +547,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     bad = []
     check_program_sizes(bad)
+    check_why_video(bad)
     for rel in PUBLIC:
         p = ROOT / rel
         if not p.exists():

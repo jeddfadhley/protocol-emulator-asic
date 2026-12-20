@@ -35,6 +35,11 @@ STORY_SMALL = "For programs that don't branch or wait on data. A checker tells y
 # and STORY_LINE close the block as the short brand line. tools/selfcheck.py checks the order.
 # Owner, 10 Dec (site review): the tagline leans on trust. The page under it says why drift matters and how the timing was checked.
 LANDING_WHAT = "A programmable protocol chip that keeps time."
+# The Why page's video (owner, 20 Dec): YouTube, unlisted, shown only after a click (front.why_video). Until the final
+# upload this is "" and the poster says "Video coming soon". Set it to the video's id (the 11 characters after "v=") and
+# add the line tools/selfcheck.py asks for under <!-- video --> in docs/judges.md.
+WHY_VIDEO_ID = ""
+WHY_VIDEO_CAPTION = "The story in 9 minutes"
 # Review fixes, 11 Dec (five harsh reviews and the live review): the claim was worded six ways and the same count carried
 # different numbers on different pages. From here on the site's own pages (landing, judges, verification, results) use
 # these sentences verbatim. STORY_CLAIM stays as the long form in info.yaml, docs/info.md and the playground.

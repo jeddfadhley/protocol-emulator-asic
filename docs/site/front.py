@@ -1069,6 +1069,31 @@ def how_figures(markup):
     return markup
 
 
+WHY_VIDEO_POSTER = "media/why-video-poster.webp"   # a still from the voiced preview (7 sent, w received); 854 x 480
+
+
+def why_video(video_id=None):
+    """The Why page's video slot (owner, 20 Dec): our own pixel poster and play button (SITE-RULES 4.5). Nothing loads
+    from YouTube until a click: report.js then swaps the poster for the youtube-nocookie player. Without JavaScript the
+    poster is a plain link to the video. With no id yet (sitenums.WHY_VIDEO_ID = "") it says "Video coming soon"."""
+    import sitenums
+    vid = sitenums.WHY_VIDEO_ID if video_id is None else video_id
+    assert vid == "" or re.fullmatch(r"[\w-]{11}", vid), "sitenums.WHY_VIDEO_ID: a YouTube id is 11 characters"
+    cap = escape(sitenums.WHY_VIDEO_CAPTION)
+    alt = "A still from the video: a chip sends a 7 down one wire, and the computer receives a w with no error."
+    img = f'<img src="{WHY_VIDEO_POSTER}" width="854" height="480" alt="{alt}">'
+    # The play button: a right-pointing triangle drawn in whole pixels, on a square tile.
+    tri = "".join(f'<rect x="{c + 3}" y="{c + 2}" width="1" height="{11 - 2 * c}"/>' for c in range(6))
+    button = (f'<span class="wv-play" aria-hidden="true"><svg viewBox="0 0 13 15" width="39" height="45" shape-rendering="crispEdges">'
+              f'<g fill="#100D12">{tri}</g></svg></span>')
+    if not vid:
+        frame = f'<div class="wv-frame wv-soon">{img}<span class="wv-soon-label">Video coming soon</span></div>'
+    else:
+        frame = (f'<a class="wv-frame" href="https://www.youtube.com/watch?v={vid}" data-yt="{vid}" '
+                 f'aria-label="Play the video, {cap.lower()}. The YouTube player opens here.">{img}{button}</a>')
+    return f'<figure class="why-video" id="video">{frame}<figcaption>{cap}</figcaption></figure>'
+
+
 def judges_page(text=None, render=None):
     """docs/judges.md ("Why Chronium?"; the URL stays judges.html), whole, in document order, so the site page and
     the markdown cannot drift: the title, the opening paragraph as the lead, the other paragraphs above the first '## '
@@ -1081,6 +1106,10 @@ def judges_page(text=None, render=None):
     # The playable opening (owner, 19 Dec): the site puts the figure where the markdown tells the same lesson in words.
     text, n = re.subn(r"<!-- play -->.*?<!-- /play -->", "PLAYABLE-OPENING", text, count=1, flags=re.S)
     assert n == 1, "docs/judges.md: one <!-- play --> ... <!-- /play --> passage"
+    # The video slot (owner, 20 Dec): the site shows the player; the markdown's plain link line under the marker is
+    # for GitHub readers only (tools/selfcheck.py keeps it in step with sitenums.WHY_VIDEO_ID).
+    text, n = re.subn(r"<!-- video -->(?:\n\[[^\]\n]*\]\(https://www\.youtube\.com/watch\?v=[\w-]+\))?", "WHY-VIDEO", text, count=1)
+    assert n == 1, "docs/judges.md: one <!-- video --> marker"
     parts = re.split(r"^## (.+)$", text, flags=re.M)
     assert len(parts) > 1, "docs/judges.md: '## ' sections follow the opening"
     heading, lead, intro = re.fullmatch(r"# (.+?)\n+(.+?)(?:\n\n(.*))?\s*", parts[0], flags=re.S).groups()
@@ -1094,6 +1123,8 @@ def judges_page(text=None, render=None):
     play = (Path(__file__).parent / "play.html").read_text()
     body, n = re.subn(r"<p>\s*PLAYABLE-OPENING\s*</p>", lambda m: play, body, count=1)
     assert n == 1, "docs/judges.md: the playable opening"
+    body, n = re.subn(r"<p>\s*WHY-VIDEO\s*</p>", lambda m: why_video(), body, count=1)
+    assert n == 1, "docs/judges.md: the video slot, in its own paragraph above the first '## ' heading"
     # Site colours: the timing figure in its dark drawing (as on the write-up page). Each picture paragraph becomes a
     # centred figure; an italic line right under the picture is its caption; two pictures side by side are a pair.
     body = body.replace("figures/wu-claim.svg", "figures/wu-claim-dark.svg")
