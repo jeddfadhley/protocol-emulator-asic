@@ -478,7 +478,23 @@ python3 test/stranger_rtl.py test1 test2        # blind draws on the RTL
 def verification_limits():
     extra = ('<ul class="limits"><li>Timed gate level leaves out three long bit-error-rate tests; the SRAM macros run untimed (Icarus cannot read their SDF entries). '
              + run("gl-timed-run", "Timed run") + '</li><li>' + escape(SOAK2_LIMIT) + '</li><li>The board replay of every shipped program ran on an FPGA board, not the chip. It was one board and one run, with a player and recorder added to the bitstream.</li><li>The lockstep test is only as good as the model, which was written from the same specification.</li></ul>')
-    return (limits_list() + extra + '<p><a href="results.html#draws-on-the-chip">FlexRay and LFAST on the chip</a> · '
+    # Owner, 20 Dec: "holy wall of text". One short card a limit; the full wording (sitenums.LIMITS) is in the fold.
+    solved, accepted = N["certify-proved"].split(" of ")
+    assert int(accepted) - int(solved) == int(N["certify-unresolved"])
+    cards = [("The chip", "Not made yet", "Every board result here comes from an FPGA running the same design."),
+             ("Timing guarantee", f"{N['timing-fixed']} of {N['timing-writers']}", f"Only programs whose branches and waits ignore the data. The tool flags the other {N['timing-flagged']}."),
+             ("Outside the proof", "Memories", "It also skips the multiply unit, the SPI port’s timing, glitches and pad delays."),
+             ("Unresolved proofs", f"{N['certify-unresolved']} of {accepted}", "The solver couldn’t settle these programs. It found none of them wrong."),
+             ("The blind test", "Simulated", "Round 5’s programs never ran on a board. 37 earlier ones did."),
+             ("Fast UART receive", "4 stray bytes", f"At {N['uart-rx-fail-rate']}, the message arrived with four extra bytes."),
+             ("Clock", N["run-clock"], "Faster may not work. At 60 MHz, one slow-corner check misses by 0.101 ns."),
+             ("Host writes", f"{N['spi-write-clocks']} clocks", "One write over SPI is too slow to feed two earlier blind programs, FlexRay and LFAST."),
+             ("Model and design", "One manual", "Both were written from the same specification, so they could share a mistake.")]
+    for _, _, say in cards:
+        assert len(say.split()) <= 18, say
+    grid = '<ol class="rounds">' + "".join(f'<li><span class="lab">{a}</span><b class="big">{b}</b><p>{escape(c)}</p></li>' for a, b, c in cards) + '</ol>'
+    return (grid + '<details class="blind-rules"><summary>Every limit in full</summary>' + limits_list() + extra + '</details>'
+            + '<p><a href="results.html#draws-on-the-chip">FlexRay and LFAST on the chip</a> · '
             + source("docs/verification.md", "Full verification records") + '</p>')
 
 
