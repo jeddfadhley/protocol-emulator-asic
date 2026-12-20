@@ -41,7 +41,7 @@ Each program step, or **instruction**, takes one tick plus any wait and any dela
 
 How does the engine know when it’s sent a byte? It counts bits. **X and Y** are small stores called registers. I’ll count in **X**. <!-- src: docs/isa.md Overview -->
 
-While **X** counts, the output **shift register** feeds the pin one bit at a time. It holds a group of bits called a word. Another shift register collects incoming bits. <!-- src: docs/programming.md, The model in one paragraph -->
+While **X** counts, the output **shift register** feeds the pin one bit at a time. It holds a group of bits called a word. Another, the input shift register `isr`, collects incoming bits. <!-- src: docs/programming.md, The model in one paragraph; docs/isa.md Overview -->
 
 Where does the next word wait? The host queues up to four words in a **FIFO**. The first word in comes out first. <!-- src: docs/programming.md, "The TX FIFO holds 4 words" -->
 
@@ -129,19 +129,19 @@ Claude sessions that had never seen Chronium [invented new protocols](../strange
 
 One was [TURNSTILE](../stranger/inv/f04b/SPEC.md), the dial on the Why page. Two wires step the dial forward for a 1 and back for a 0. Three 0s in a row add a step forward. Chronium has no dial instruction. What would you do?
 
-[Claude’s program](../stranger/f04b-inv-claude/turnstile_tx.pasm) keeps `0011`, repeated, in a register called `isr`. Its last two bits are the wires. Slide it one place and the dial steps back. Slide it three and the dial steps forward. <!-- src: stranger/f04b-inv-claude/turnstile_tx.pasm, NOTES.md; docs/isa.md 2.5 -->
+[Claude’s program](../stranger/f04b-inv-claude/turnstile_tx.pasm) holds the dial in `isr`, as `0011` repeated. Its last two bits are the wires. `in isr, 1` shifts in one bit, taken here from `isr` itself. So the bit pushed off one end returns at the other, and the pattern just turns. One place steps the dial back. Three step it forward. <!-- src: stranger/f04b-inv-claude/turnstile_tx.pasm header and NOTES.md, "How the wire state is held" (IN_RIGHT, rotate 1 = back, 3 = forward, 4 = no change); docs/isa.md 2.4 and Sources (IN takes the low n bits of ISR); docs/isa.md 2.5 -->
 
 <!-- dial -->
 
 ```
 out x, 1       ; next bit
-in isr, 1      ; one step back
+in isr, 1      ; turn one place: back
 skip !xodd     ; if it’s a 0, skip
 in isr, 2      ; a 1: two more, so forward
 mov pins, isr  ; write both wires
 ```
 
-`skip` cancels the next line if its test passes. Here `!xodd` tests whether the bit is a 0. A skipped line [still takes its tick](isa.md#25-conditions-skip-wake-and-add), so either bit takes five. <!-- src: docs/isa.md 2.5; docs/site/how/make_dial.py -->
+`skip` cancels the next line if its test passes, here if the bit is a 0. A skipped line [still takes its tick](isa.md#25-conditions-skip-wake-and-add), so either bit takes five. <!-- src: docs/isa.md 2.5; docs/site/how/make_dial.py -->
 
 ### A checksum it has no instruction for
 
