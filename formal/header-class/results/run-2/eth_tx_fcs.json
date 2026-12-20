@@ -1,0 +1,104 @@
+{
+ "job": "eth_tx_fcs",
+ "verdict": "PASS",
+ "k": 6,
+ "why": "k-induction closed at depth 6 half clocks",
+ "engines": [
+  {
+   "engine": 0,
+   "program": "eth_tx_fcs",
+   "config": {
+    "clkdiv": 0,
+    "out_base": 0,
+    "set_base": 0,
+    "side_base": 0,
+    "out_count": 1,
+    "set_count": 1,
+    "diff": true,
+    "out_right": true,
+    "autopull": true,
+    "timeout": 65535,
+    "y": 11,
+    "crc_out": true,
+    "crc32": true,
+    "crc_fcs": true,
+    "crc_poly": 1217,
+    "crc_poly_x": 7607
+   },
+   "data_regs": [
+    "x",
+    "y",
+    "crc"
+   ],
+   "tool_cfg": "autopull at 16, CRC_OUT, CRC_FCS, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 1 LINE_EN 0, SAME HEADER: 8:16",
+   "tool_flagged": false,
+   "tool_flags": [],
+   "words": 31
+  }
+ ],
+ "script_writes": 16,
+ "env_mask": 0,
+ "harness_sha256": "5d20b83be600c5fbcfea73e10ce7351c520bb479a03a340c973074897a0acab7",
+ "harness": "eth_tx_fcs/k6_d0.v",
+ "dropped_helpers": [],
+ "dropped_not_inductive": [],
+ "cover": "PASSED",
+ "solver_seconds": 513.2,
+ "steps": [
+  {
+   "tag": "k6_d0.bmc",
+   "mode": "bmc",
+   "depth": 6,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 0.6,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k6_d0.ind",
+   "mode": "ind",
+   "depth": 6,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 7.5,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "cover",
+   "mode": "cover",
+   "depth": 300,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 505.1,
+   "failed_lines": [],
+   "failed_files": []
+  }
+ ],
+ "name": "eth_tx_fcs",
+ "program": "sw/programs/eth_tx_fcs.pasm",
+ "header": "8",
+ "header_assumed": true,
+ "engine_config": {
+  "clkdiv": 0,
+  "out_base": 0,
+  "set_base": 0,
+  "side_base": 0,
+  "out_count": 1,
+  "set_count": 1,
+  "diff": true,
+  "out_right": true,
+  "autopull": true,
+  "timeout": 65535,
+  "y": 11,
+  "crc_out": true,
+  "crc32": true,
+  "crc_fcs": true,
+  "crc_poly": 1217,
+  "crc_poly_x": 7607
+ },
+ "wall_seconds": 515.9,
+ "ok": true,
+ "not_ok_because": []
+}

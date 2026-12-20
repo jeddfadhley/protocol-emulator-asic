@@ -1,0 +1,86 @@
+{
+ "job": "eth_tx_fcs__noheader",
+ "verdict": "WITNESS",
+ "k": null,
+ "why": "data moved a pin opportunity (claim-only BMC, depth <= 138 clocks)",
+ "engines": [
+  {
+   "engine": 0,
+   "program": "eth_tx_fcs__noheader",
+   "config": {
+    "clkdiv": 0,
+    "out_base": 0,
+    "set_base": 0,
+    "side_base": 0,
+    "out_count": 1,
+    "set_count": 1,
+    "diff": true,
+    "out_right": true,
+    "autopull": true,
+    "timeout": 65535,
+    "y": 11,
+    "crc_out": true,
+    "crc32": true,
+    "crc_fcs": true,
+    "crc_poly": 1217,
+    "crc_poly_x": 7607
+   },
+   "data_regs": [
+    "x",
+    "y",
+    "crc"
+   ],
+   "tool_cfg": "autopull at 16, CRC_OUT, CRC_FCS, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 1 LINE_EN 0, SAME HEADER: 8:16",
+   "tool_flagged": false,
+   "tool_flags": [],
+   "words": 31
+  }
+ ],
+ "script_writes": 16,
+ "env_mask": 0,
+ "cex_vcd": "eth_tx_fcs__noheader/witness.bmc.vcd",
+ "harness_sha256": "aab654b15a73b1db1dfc021c4f9512b0c18eca74e883559fc099d84e2b62a9c7",
+ "harness": "eth_tx_fcs__noheader/witness.v",
+ "dropped_helpers": [],
+ "solver_seconds": 18.3,
+ "steps": [
+  {
+   "tag": "witness.bmc",
+   "mode": "bmc",
+   "depth": 138,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 18.3,
+   "failed_lines": [
+    133
+   ],
+   "failed_files": [
+    "witness.v"
+   ]
+  }
+ ],
+ "name": "eth_tx_fcs__noheader",
+ "program": "sw/programs/eth_tx_fcs.pasm",
+ "header": "8",
+ "header_assumed": false,
+ "engine_config": {
+  "clkdiv": 0,
+  "out_base": 0,
+  "set_base": 0,
+  "side_base": 0,
+  "out_count": 1,
+  "set_count": 1,
+  "diff": true,
+  "out_right": true,
+  "autopull": true,
+  "timeout": 65535,
+  "y": 11,
+  "crc_out": true,
+  "crc32": true,
+  "crc_fcs": true,
+  "crc_poly": 1217,
+  "crc_poly_x": 7607
+ },
+ "wall_seconds": 19.5,
+ "ok": true
+}

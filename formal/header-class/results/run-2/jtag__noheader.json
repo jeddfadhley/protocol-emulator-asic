@@ -1,0 +1,72 @@
+{
+ "job": "jtag__noheader",
+ "verdict": "WITNESS",
+ "k": null,
+ "why": "data moved a pin opportunity (claim-only BMC, depth <= 134 clocks)",
+ "engines": [
+  {
+   "engine": 0,
+   "program": "jtag__noheader",
+   "config": {
+    "clkdiv": 1,
+    "out_base": 9,
+    "out_count": 2,
+    "side_base": 8,
+    "in_base": 8,
+    "out_right": true,
+    "in_right": true,
+    "autopull": true,
+    "autopush": true
+   },
+   "data_regs": [
+    "x",
+    "y",
+    "crc"
+   ],
+   "tool_cfg": "autopull at 16, autopush at 16, pins: IN_BASE 8 OUT_BASE 9 OUT_COUNT 2 JMP_PIN 0 DIFF 0 LINE_EN 0, SAME HEADER: 0:16",
+   "tool_flagged": false,
+   "tool_flags": [],
+   "words": 7
+  }
+ ],
+ "script_writes": 12,
+ "env_mask": 0,
+ "cex_vcd": "jtag__noheader/witness.bmc.vcd",
+ "harness_sha256": "be75869ba8e454aa9013cf2a2c854b4f092d2f6820bda805898ca40fbca8d90e",
+ "harness": "jtag__noheader/witness.v",
+ "dropped_helpers": [],
+ "solver_seconds": 12.1,
+ "steps": [
+  {
+   "tag": "witness.bmc",
+   "mode": "bmc",
+   "depth": 134,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 12.1,
+   "failed_lines": [
+    103
+   ],
+   "failed_files": [
+    "witness.v"
+   ]
+  }
+ ],
+ "name": "jtag__noheader",
+ "program": "sw/programs/jtag.pasm",
+ "header": "0",
+ "header_assumed": false,
+ "engine_config": {
+  "clkdiv": 1,
+  "out_base": 9,
+  "out_count": 2,
+  "side_base": 8,
+  "in_base": 8,
+  "out_right": true,
+  "in_right": true,
+  "autopull": true,
+  "autopush": true
+ },
+ "wall_seconds": 13.5,
+ "ok": true
+}

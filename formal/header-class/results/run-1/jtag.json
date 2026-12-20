@@ -1,0 +1,90 @@
+{
+ "job": "jtag",
+ "verdict": "PASS",
+ "k": 6,
+ "why": "k-induction closed at depth 6 half clocks",
+ "engines": [
+  {
+   "engine": 0,
+   "program": "jtag",
+   "config": {
+    "clkdiv": 1,
+    "out_base": 9,
+    "out_count": 2,
+    "side_base": 8,
+    "in_base": 8,
+    "out_right": true,
+    "in_right": true,
+    "autopull": true,
+    "autopush": true
+   },
+   "data_regs": [
+    "x",
+    "y",
+    "crc"
+   ],
+   "tool_cfg": "autopull at 16, autopush at 16, pins: IN_BASE 8 OUT_BASE 9 OUT_COUNT 2 JMP_PIN 0 DIFF 0 LINE_EN 0, SAME HEADER: 0:16",
+   "tool_flagged": false,
+   "tool_flags": [],
+   "words": 7
+  }
+ ],
+ "script_writes": 12,
+ "env_mask": 0,
+ "harness_sha256": "a385697cbfb9d3b111580ad228895423aa730dae4f57b82548ce0f6e3a4b246d",
+ "harness": "jtag/k6_d0.v",
+ "dropped_helpers": [],
+ "dropped_not_inductive": [],
+ "cover": "PASSED",
+ "solver_seconds": 48.7,
+ "steps": [
+  {
+   "tag": "k6_d0.bmc",
+   "mode": "bmc",
+   "depth": 6,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 0.8,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k6_d0.ind",
+   "mode": "ind",
+   "depth": 6,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 3.8,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "cover",
+   "mode": "cover",
+   "depth": 214,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 44.1,
+   "failed_lines": [],
+   "failed_files": []
+  }
+ ],
+ "name": "jtag",
+ "program": "sw/programs/jtag.pasm",
+ "header": "0",
+ "header_assumed": true,
+ "engine_config": {
+  "clkdiv": 1,
+  "out_base": 9,
+  "out_count": 2,
+  "side_base": 8,
+  "in_base": 8,
+  "out_right": true,
+  "in_right": true,
+  "autopull": true,
+  "autopush": true
+ },
+ "wall_seconds": 51.7,
+ "ok": true,
+ "not_ok_because": []
+}

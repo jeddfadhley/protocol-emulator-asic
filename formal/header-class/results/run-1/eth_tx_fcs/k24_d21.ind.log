@@ -1,0 +1,32 @@
+##   0:00:00  Solver: yices
+##   0:00:00  Trying induction in step 24..
+##   0:00:00  Trying induction in step 23..
+##   0:00:00  Trying induction in step 22..
+##   0:00:00  Trying induction in step 21..
+##   0:00:00  Trying induction in step 20..
+##   0:00:02  Trying induction in step 19..
+##   0:00:02  Trying induction in step 18..
+##   0:00:03  Trying induction in step 17..
+##   0:00:04  Trying induction in step 16..
+##   0:00:04  Trying induction in step 15..
+##   0:00:05  Trying induction in step 14..
+##   0:00:05  Trying induction in step 13..
+##   0:00:06  Trying induction in step 12..
+##   0:00:07  Trying induction in step 11..
+##   0:00:08  Trying induction in step 10..
+##   0:00:08  Trying induction in step 9..
+##   0:00:10  Trying induction in step 8..
+##   0:00:10  Trying induction in step 7..
+##   0:00:11  Trying induction in step 6..
+##   0:00:11  Trying induction in step 5..
+##   0:00:12  Trying induction in step 4..
+##   0:00:13  Trying induction in step 3..
+##   0:00:14  Trying induction in step 2..
+##   0:00:14  Trying induction in step 1..
+##   0:00:15  Trying induction in step 0..
+##   0:00:16  Temporal induction failed!
+##   0:00:16  Assert failed in ni_prog: /private/tmp/claude-504/s/351803574267/scratchpad/wt-class/build/header-class/counted/eth_tx_fcs/k24_d21.v:197.7-197.30 ($assert$/private/tmp/claude-504/s/351803574267/scratchpad/wt-class/build/header-class/counted/eth_tx_fcs/k24_d21.v:197$9016)
+##   0:00:16  Assert failed in ni_prog: /private/tmp/claude-504/s/351803574267/scratchpad/wt-class/build/header-class/counted/eth_tx_fcs/k24_d21.v:192.7-192.44 ($assert$/private/tmp/claude-504/s/351803574267/scratchpad/wt-class/build/header-class/counted/eth_tx_fcs/k24_d21.v:192$9006)
+##   0:00:16  Assert failed in ni_prog: /private/tmp/claude-504/s/351803574267/scratchpad/wt-class/build/header-class/counted/eth_tx_fcs/k24_d21.v:179.7-179.40 ($assert$/private/tmp/claude-504/s/351803574267/scratchpad/wt-class/build/header-class/counted/eth_tx_fcs/k24_d21.v:179$8980)
+##   0:00:16  Assert failed in ni_prog: /private/tmp/claude-504/s/351803574267/scratchpad/wt-class/build/header-class/counted/eth_tx_fcs/k24_d21.v:169.7-169.36 ($assert$/private/tmp/claude-504/s/351803574267/scratchpad/wt-class/build/header-class/counted/eth_tx_fcs/k24_d21.v:169$8944)
+##   0:00:16  Status: FAILED

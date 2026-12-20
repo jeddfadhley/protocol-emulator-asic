@@ -596,6 +596,8 @@ def guarantee_split():
             f'<p>The guarantee compares two runs with the same host and the same outside signals. {escape(CLAIM_HOST)}</p>'
             f'<p>Receive-only programs drive no pin and are not in this count. CAN and USB insert stuffing bits, so their length follows the data. '
             f'An Ethernet frame can be any length.</p>'
+            f'<p>For four more programs (JTAG, SWD and the two Ethernet transmitters), timing depends on a length or read/write word but not on the rest of the data: '
+            f'with that word fixed, changing the rest moves no pin change. They are not part of the {len(carry)}. {source("formal/header-class/RESULTS.md", "Both runs, including the first, which did not pass")}</p>'
             f'<details><summary>All {len(carry)} programs that carry the guarantee, and the {len(flagged)} that are flagged</summary>'
             f'<p><b>Carry it ({len(carry)}):</b> {code(carry)}.</p><p><b>Flagged ({len(flagged)}):</b> {code(flagged)}.</p></details>')
 

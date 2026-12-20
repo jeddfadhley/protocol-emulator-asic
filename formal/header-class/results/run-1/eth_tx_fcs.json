@@ -1,0 +1,605 @@
+{
+ "job": "eth_tx_fcs",
+ "verdict": "UNKNOWN",
+ "k": null,
+ "why": "k-induction did not close within the ladder or the time limit; claim-only BMC found no counterexample (TIMEOUT, depth 82 clocks)",
+ "engines": [
+  {
+   "engine": 0,
+   "program": "eth_tx_fcs",
+   "config": {
+    "clkdiv": 0,
+    "out_base": 0,
+    "set_base": 0,
+    "side_base": 0,
+    "out_count": 1,
+    "set_count": 1,
+    "diff": true,
+    "out_right": true,
+    "autopull": true,
+    "timeout": 65535,
+    "y": 11,
+    "crc_out": true,
+    "crc32": true,
+    "crc_fcs": true,
+    "crc_poly": 1217,
+    "crc_poly_x": 7607
+   },
+   "data_regs": [
+    "x",
+    "y",
+    "crc"
+   ],
+   "tool_cfg": "autopull at 16, CRC_OUT, CRC_FCS, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 1 LINE_EN 0, SAME HEADER: 8:16",
+   "tool_flagged": false,
+   "tool_flags": [],
+   "words": 31
+  }
+ ],
+ "script_writes": 16,
+ "env_mask": 0,
+ "harness_sha256": "0e9d1c0e5f434389c5883ed342fd49bfc7d3fb1217238c518b768c5fc081dbca",
+ "harness": "eth_tx_fcs/k96_d28.v",
+ "dropped_helpers": [
+  "h_no_e2",
+  "h_e1_pc",
+  "h_e2_pc",
+  "h_n2_e0_cfg_timeout",
+  "h_n2_e0_cfg_trap",
+  "h_n2_e0_pc_reach",
+  "h_n2_e0_no_page",
+  "h_n2_hdr_cnt_pc9",
+  "h_n2_hdr_cnt_pc18",
+  "h_n2_hdr_cnt_pc0",
+  "h_n2_hdr_cnt_pc1",
+  "h_n2_hdr_cnt_pc5",
+  "h_e0_y",
+  "h_e0_isr",
+  "h_e0_fetch",
+  "h_e0_jump",
+  "h_e0_pc",
+  "h_flags",
+  "h_pages",
+  "h_e0_out_mask",
+  "h_n2_hdr_cnt_pc2",
+  "h_e0_osr_cnt",
+  "h_e0_tx_count",
+  "h_n2_hdr_osr_pc9",
+  "h_e0_jump_addr",
+  "h_e0_delay",
+  "h_e0_oe_mask",
+  "h_ev0"
+ ],
+ "dropped_not_inductive": [
+  "h_no_e2",
+  "h_e1_pc",
+  "h_e2_pc",
+  "h_n2_e0_cfg_timeout",
+  "h_n2_e0_cfg_trap",
+  "h_n2_e0_pc_reach",
+  "h_n2_e0_no_page",
+  "h_n2_hdr_cnt_pc9",
+  "h_n2_hdr_cnt_pc18",
+  "h_n2_hdr_cnt_pc0",
+  "h_n2_hdr_cnt_pc1",
+  "h_n2_hdr_cnt_pc5",
+  "h_e0_y",
+  "h_e0_isr",
+  "h_e0_fetch",
+  "h_e0_jump",
+  "h_e0_pc",
+  "h_flags",
+  "h_pages",
+  "h_e0_out_mask",
+  "h_n2_hdr_cnt_pc2",
+  "h_e0_osr_cnt",
+  "h_e0_tx_count",
+  "h_n2_hdr_osr_pc9",
+  "h_e0_jump_addr",
+  "h_e0_delay",
+  "h_e0_oe_mask",
+  "h_ev0"
+ ],
+ "cover": "TIMEOUT",
+ "solver_seconds": 3560.7,
+ "steps": [
+  {
+   "tag": "k6_d0.bmc",
+   "mode": "bmc",
+   "depth": 6,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 0.6,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k6_d0.ind",
+   "mode": "ind",
+   "depth": 6,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 5.4,
+   "failed_lines": [
+    181
+   ],
+   "failed_files": [
+    "k6_d0.v"
+   ]
+  },
+  {
+   "tag": "k12_d0.bmc",
+   "mode": "bmc",
+   "depth": 12,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 0.9,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k12_d0.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 7.4,
+   "failed_lines": [
+    181
+   ],
+   "failed_files": [
+    "k12_d0.v"
+   ]
+  },
+  {
+   "tag": "k12_d1.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 6.8,
+   "failed_lines": [
+    217
+   ],
+   "failed_files": [
+    "k12_d1.v"
+   ]
+  },
+  {
+   "tag": "k12_d2.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 6.6,
+   "failed_lines": [
+    228
+   ],
+   "failed_files": [
+    "k12_d2.v"
+   ]
+  },
+  {
+   "tag": "k12_d3.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 9.0,
+   "failed_lines": [
+    138
+   ],
+   "failed_files": [
+    "k12_d3.v"
+   ]
+  },
+  {
+   "tag": "k12_d4.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 10.7,
+   "failed_lines": [
+    138
+   ],
+   "failed_files": [
+    "k12_d4.v"
+   ]
+  },
+  {
+   "tag": "k12_d5.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 11.4,
+   "failed_lines": [
+    141
+   ],
+   "failed_files": [
+    "k12_d5.v"
+   ]
+  },
+  {
+   "tag": "k12_d6.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 9.4,
+   "failed_lines": [
+    138
+   ],
+   "failed_files": [
+    "k12_d6.v"
+   ]
+  },
+  {
+   "tag": "k12_d7.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 13.3,
+   "failed_lines": [
+    150
+   ],
+   "failed_files": [
+    "k12_d7.v"
+   ]
+  },
+  {
+   "tag": "k12_d8.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 10.9,
+   "failed_lines": [
+    158
+   ],
+   "failed_files": [
+    "k12_d8.v"
+   ]
+  },
+  {
+   "tag": "k12_d9.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 8.6,
+   "failed_lines": [
+    140
+   ],
+   "failed_files": [
+    "k12_d9.v"
+   ]
+  },
+  {
+   "tag": "k12_d10.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 5.2,
+   "failed_lines": [
+    140
+   ],
+   "failed_files": [
+    "k12_d10.v"
+   ]
+  },
+  {
+   "tag": "k12_d11.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 8.4,
+   "failed_lines": [
+    143
+   ],
+   "failed_files": [
+    "k12_d11.v"
+   ]
+  },
+  {
+   "tag": "k12_d12.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 9.0,
+   "failed_lines": [
+    228
+   ],
+   "failed_files": [
+    "k12_d12.v"
+   ]
+  },
+  {
+   "tag": "k12_d13.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 10.0,
+   "failed_lines": [
+    228
+   ],
+   "failed_files": [
+    "k12_d13.v"
+   ]
+  },
+  {
+   "tag": "k12_d14.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 7.3,
+   "failed_lines": [
+    195,
+    182
+   ],
+   "failed_files": [
+    "k12_d14.v"
+   ]
+  },
+  {
+   "tag": "k12_d16.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 8.1,
+   "failed_lines": [
+    182
+   ],
+   "failed_files": [
+    "k12_d16.v"
+   ]
+  },
+  {
+   "tag": "k12_d17.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 5.2,
+   "failed_lines": [
+    175,
+    174
+   ],
+   "failed_files": [
+    "k12_d17.v"
+   ]
+  },
+  {
+   "tag": "k12_d19.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 5.6,
+   "failed_lines": [
+    193
+   ],
+   "failed_files": [
+    "k12_d19.v"
+   ]
+  },
+  {
+   "tag": "k12_d20.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 6.5,
+   "failed_lines": [
+    140
+   ],
+   "failed_files": [
+    "k12_d20.v"
+   ]
+  },
+  {
+   "tag": "k12_d21.ind",
+   "mode": "ind",
+   "depth": 12,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 4.8,
+   "failed_lines": [
+    168
+   ],
+   "failed_files": [
+    "k12_d21.v"
+   ]
+  },
+  {
+   "tag": "k24_d21.bmc",
+   "mode": "bmc",
+   "depth": 24,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 1.5,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k24_d21.ind",
+   "mode": "ind",
+   "depth": 24,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 16.2,
+   "failed_lines": [
+    197,
+    192,
+    179,
+    169
+   ],
+   "failed_files": [
+    "k24_d21.v"
+   ]
+  },
+  {
+   "tag": "k48_d21.bmc",
+   "mode": "bmc",
+   "depth": 48,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 4.3,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k48_d21.ind",
+   "mode": "ind",
+   "depth": 48,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 41.8,
+   "failed_lines": [
+    191,
+    190
+   ],
+   "failed_files": [
+    "k48_d21.v"
+   ]
+  },
+  {
+   "tag": "k48_d23.ind",
+   "mode": "ind",
+   "depth": 48,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 50.9,
+   "failed_lines": [
+    145
+   ],
+   "failed_files": [
+    "k48_d23.v"
+   ]
+  },
+  {
+   "tag": "k48_d24.ind",
+   "mode": "ind",
+   "depth": 48,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 31.3,
+   "failed_lines": [
+    193
+   ],
+   "failed_files": [
+    "k48_d24.v"
+   ]
+  },
+  {
+   "tag": "k48_d25.ind",
+   "mode": "ind",
+   "depth": 48,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 46.4,
+   "failed_lines": [
+    166
+   ],
+   "failed_files": [
+    "k48_d25.v"
+   ]
+  },
+  {
+   "tag": "k96_d25.bmc",
+   "mode": "bmc",
+   "depth": 96,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 484.6,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k96_d25.ind",
+   "mode": "ind",
+   "depth": 96,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 204.0,
+   "failed_lines": [
+    193,
+    189,
+    178
+   ],
+   "failed_files": [
+    "k96_d25.v"
+   ]
+  },
+  {
+   "tag": "k96_d28.ind",
+   "mode": "ind",
+   "depth": 96,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 234.2,
+   "failed_lines": [
+    168
+   ],
+   "failed_files": [
+    "k96_d28.v"
+   ]
+  },
+  {
+   "tag": "failsearch.bmc",
+   "mode": "bmc",
+   "depth": 82,
+   "status": "TIMEOUT",
+   "rc": "TIMEOUT",
+   "seconds": 1075.7,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "cover",
+   "mode": "cover",
+   "depth": 218,
+   "status": "TIMEOUT",
+   "rc": "TIMEOUT",
+   "seconds": 1198.7,
+   "failed_lines": [],
+   "failed_files": []
+  }
+ ],
+ "name": "eth_tx_fcs",
+ "program": "sw/programs/eth_tx_fcs.pasm",
+ "header": "8",
+ "header_assumed": true,
+ "engine_config": {
+  "clkdiv": 0,
+  "out_base": 0,
+  "set_base": 0,
+  "side_base": 0,
+  "out_count": 1,
+  "set_count": 1,
+  "diff": true,
+  "out_right": true,
+  "autopull": true,
+  "timeout": 65535,
+  "y": 11,
+  "crc_out": true,
+  "crc32": true,
+  "crc_fcs": true,
+  "crc_poly": 1217,
+  "crc_poly_x": 7607
+ },
+ "wall_seconds": 3600.0,
+ "ok": false,
+ "not_ok_because": [
+  "no proof",
+  "a cover was not reached"
+ ]
+}

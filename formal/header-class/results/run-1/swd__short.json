@@ -1,0 +1,76 @@
+{
+ "job": "swd__short",
+ "verdict": "WITNESS",
+ "k": null,
+ "why": "data moved a pin opportunity (claim-only BMC, depth <= 134 clocks)",
+ "engines": [
+  {
+   "engine": 0,
+   "program": "swd__short",
+   "config": {
+    "clkdiv": 0,
+    "out_base": 1,
+    "set_base": 1,
+    "in_base": 1,
+    "set_count": 1,
+    "side_base": 8,
+    "out_right": true,
+    "in_right": true,
+    "autopull": true,
+    "autopush": true
+   },
+   "data_regs": [
+    "x",
+    "y",
+    "crc"
+   ],
+   "tool_cfg": "autopull at 16, autopush at 16, pins: IN_BASE 1 OUT_BASE 1 OUT_COUNT 1 JMP_PIN 0 DIFF 0 LINE_EN 0, SAME HEADER: 0:6",
+   "tool_flagged": true,
+   "tool_flags": [
+    "Y"
+   ],
+   "words": 13
+  }
+ ],
+ "script_writes": 12,
+ "env_mask": 0,
+ "cex_vcd": "swd__short/witness.bmc.vcd",
+ "harness_sha256": "afa2d00e56f538a9353a7b2527b18629e83c8e2cce7530d81205c0f0550ab67a",
+ "harness": "swd__short/witness.v",
+ "dropped_helpers": [],
+ "solver_seconds": 8.5,
+ "steps": [
+  {
+   "tag": "witness.bmc",
+   "mode": "bmc",
+   "depth": 134,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 8.5,
+   "failed_lines": [
+    109
+   ],
+   "failed_files": [
+    "witness.v"
+   ]
+  }
+ ],
+ "name": "swd__short",
+ "program": "sw/programs/swd.pasm",
+ "header": "0:6",
+ "header_assumed": true,
+ "engine_config": {
+  "clkdiv": 0,
+  "out_base": 1,
+  "set_base": 1,
+  "in_base": 1,
+  "set_count": 1,
+  "side_base": 8,
+  "out_right": true,
+  "in_right": true,
+  "autopull": true,
+  "autopush": true
+ },
+ "wall_seconds": 9.8,
+ "ok": true
+}

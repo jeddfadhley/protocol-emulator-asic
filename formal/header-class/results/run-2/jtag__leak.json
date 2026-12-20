@@ -1,0 +1,74 @@
+{
+ "job": "jtag__leak",
+ "verdict": "WITNESS",
+ "k": null,
+ "why": "data moved a pin opportunity (claim-only BMC, depth <= 134 clocks)",
+ "engines": [
+  {
+   "engine": 0,
+   "program": "jtag__leak",
+   "config": {
+    "clkdiv": 1,
+    "out_base": 9,
+    "out_count": 2,
+    "side_base": 8,
+    "in_base": 8,
+    "out_right": true,
+    "in_right": true,
+    "autopull": true,
+    "autopush": true
+   },
+   "data_regs": [
+    "x",
+    "y",
+    "crc"
+   ],
+   "tool_cfg": "autopull at 16, autopush at 16, pins: IN_BASE 8 OUT_BASE 9 OUT_COUNT 2 JMP_PIN 0 DIFF 0 LINE_EN 0, SAME HEADER: 0:16",
+   "tool_flagged": true,
+   "tool_flags": [
+    "Y"
+   ],
+   "words": 10
+  }
+ ],
+ "script_writes": 12,
+ "env_mask": 0,
+ "cex_vcd": "jtag__leak/witness.bmc.vcd",
+ "harness_sha256": "c16a42e34e43b48f3939bd06bfb7a4345db20fe8bfcb6cb5e7981bf040711bfb",
+ "harness": "jtag__leak/witness.v",
+ "dropped_helpers": [],
+ "solver_seconds": 14.6,
+ "steps": [
+  {
+   "tag": "witness.bmc",
+   "mode": "bmc",
+   "depth": 134,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 14.6,
+   "failed_lines": [
+    106
+   ],
+   "failed_files": [
+    "witness.v"
+   ]
+  }
+ ],
+ "name": "jtag__leak",
+ "program": "formal/header-class/controls/jtag_leak.pasm",
+ "header": "0",
+ "header_assumed": true,
+ "engine_config": {
+  "clkdiv": 1,
+  "out_base": 9,
+  "out_count": 2,
+  "side_base": 8,
+  "in_base": 8,
+  "out_right": true,
+  "in_right": true,
+  "autopull": true,
+  "autopush": true
+ },
+ "wall_seconds": 16.2,
+ "ok": true
+}

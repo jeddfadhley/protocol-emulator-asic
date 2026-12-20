@@ -1,0 +1,68 @@
+COUNTED RUN {'yosys': 'Yosys 0.69+post (git sha1 143eb14f9cc55d6f8927e68523b0c9d2166ed02c, Release, AppleClang clang++ 16.0.0.16000026)', 'yices': 'Yices 2.7.0'}
+  witness.bmc: bmc depth 134: FAILED (11 s) failed lines [103]
+== jtag__noheader: ok (WITNESS, data moved a pin opportunity (claim-only BMC, depth <= 134 clocks); cover None; 12.4 s)
+  witness.bmc: bmc depth 134: FAILED (14 s) failed lines [106]
+== jtag__leak: ok (WITNESS, data moved a pin opportunity (claim-only BMC, depth <= 134 clocks); cover None; 15.0 s)
+  witness.bmc: bmc depth 134: FAILED (8 s) failed lines [109]
+== swd__noheader: ok (WITNESS, data moved a pin opportunity (claim-only BMC, depth <= 134 clocks); cover None; 9.6 s)
+  witness.bmc: bmc depth 134: FAILED (11 s) failed lines [112]
+== swd__leak: ok (WITNESS, data moved a pin opportunity (claim-only BMC, depth <= 134 clocks); cover None; 12.4 s)
+  witness.bmc: bmc depth 134: FAILED (8 s) failed lines [109]
+== swd__short: ok (WITNESS, data moved a pin opportunity (claim-only BMC, depth <= 134 clocks); cover None; 9.8 s)
+  witness.bmc: bmc depth 134: FAILED (11 s) failed lines [114, 113]
+== eth_tx__noheader: ok (WITNESS, data moved a pin opportunity (claim-only BMC, depth <= 134 clocks); cover None; 12.4 s)
+  witness.bmc: bmc depth 134: FAILED (10 s) failed lines [114]
+== eth_tx__leak: ok (WITNESS, data moved a pin opportunity (claim-only BMC, depth <= 134 clocks); cover None; 11.4 s)
+  witness.bmc: bmc depth 138: FAILED (18 s) failed lines [133]
+== eth_tx_fcs__noheader: ok (WITNESS, data moved a pin opportunity (claim-only BMC, depth <= 138 clocks); cover None; 19.5 s)
+  witness.bmc: bmc depth 138: FAILED (27 s) failed lines [132]
+== eth_tx_fcs__leak: ok (WITNESS, data moved a pin opportunity (claim-only BMC, depth <= 138 clocks); cover None; 28.2 s)
+  k6_d0.bmc: bmc depth 6: PASSED (1 s)
+  k6_d0.ind: ind depth 6: PASSED (4 s)
+  cover: cover depth 214: PASSED (44 s)
+== jtag: ok (PASS, k-induction closed at depth 6 half clocks; cover PASSED; 51.7 s)
+  k6_d0.bmc: bmc depth 6: PASSED (1 s)
+  k6_d0.ind: ind depth 6: PASSED (4 s)
+  cover: cover depth 214: PASSED (40 s)
+== swd: ok (PASS, k-induction closed at depth 6 half clocks; cover PASSED; 46.5 s)
+  k6_d0.bmc: bmc depth 6: PASSED (1 s)
+  k6_d0.ind: ind depth 6: PASSED (6 s)
+  cover: cover depth 214: PASSED (62 s)
+== eth_tx: ok (PASS, k-induction closed at depth 6 half clocks; cover PASSED; 70.5 s)
+  k6_d0.bmc: bmc depth 6: PASSED (1 s)
+  k6_d0.ind: ind depth 6: FAILED (5 s) failed lines [181]
+  k12_d0.bmc: bmc depth 12: PASSED (1 s)
+  k12_d0.ind: ind depth 12: FAILED (7 s) failed lines [181]
+  k12_d1.ind: ind depth 12: FAILED (7 s) failed lines [217]
+  k12_d2.ind: ind depth 12: FAILED (7 s) failed lines [228]
+  k12_d3.ind: ind depth 12: FAILED (9 s) failed lines [138]
+  k12_d4.ind: ind depth 12: FAILED (11 s) failed lines [138]
+  k12_d5.ind: ind depth 12: FAILED (11 s) failed lines [141]
+  k12_d6.ind: ind depth 12: FAILED (9 s) failed lines [138]
+  k12_d7.ind: ind depth 12: FAILED (13 s) failed lines [150]
+  k12_d8.ind: ind depth 12: FAILED (11 s) failed lines [158]
+  k12_d9.ind: ind depth 12: FAILED (9 s) failed lines [140]
+  k12_d10.ind: ind depth 12: FAILED (5 s) failed lines [140]
+  k12_d11.ind: ind depth 12: FAILED (8 s) failed lines [143]
+  k12_d12.ind: ind depth 12: FAILED (9 s) failed lines [228]
+  k12_d13.ind: ind depth 12: FAILED (10 s) failed lines [228]
+  k12_d14.ind: ind depth 12: FAILED (7 s) failed lines [195, 182]
+  k12_d16.ind: ind depth 12: FAILED (8 s) failed lines [182]
+  k12_d17.ind: ind depth 12: FAILED (5 s) failed lines [175, 174]
+  k12_d19.ind: ind depth 12: FAILED (6 s) failed lines [193]
+  k12_d20.ind: ind depth 12: FAILED (6 s) failed lines [140]
+  k12_d21.ind: ind depth 12: FAILED (5 s) failed lines [168]
+  k24_d21.bmc: bmc depth 24: PASSED (2 s)
+  k24_d21.ind: ind depth 24: FAILED (16 s) failed lines [197, 192, 179, 169]
+  k48_d21.bmc: bmc depth 48: PASSED (4 s)
+  k48_d21.ind: ind depth 48: FAILED (42 s) failed lines [191, 190]
+  k48_d23.ind: ind depth 48: FAILED (51 s) failed lines [145]
+  k48_d24.ind: ind depth 48: FAILED (31 s) failed lines [193]
+  k48_d25.ind: ind depth 48: FAILED (46 s) failed lines [166]
+  k96_d25.bmc: bmc depth 96: PASSED (485 s)
+  k96_d25.ind: ind depth 96: FAILED (204 s) failed lines [193, 189, 178]
+  k96_d28.ind: ind depth 96: FAILED (234 s) failed lines [168]
+  failsearch.bmc: bmc depth 82: TIMEOUT (1076 s)
+  cover: cover depth 218: TIMEOUT (1199 s)
+== eth_tx_fcs: NOT OK (UNKNOWN, k-induction did not close within the ladder or the time limit; claim-only BMC found no counterexample (TIMEOUT, depth 82 clocks); cover TIMEOUT; 3600.0 s)
+== NOT PASSED: 3 of 4 programs

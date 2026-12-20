@@ -1,6 +1,7 @@
 # DRAFT, exploratory: the header class and what its verdict rests on
 
-Not published and not a counted result. This is the text
+Not a counted result, and no claim on the site rests on this page. The solver result for four
+programs is separate: [RESULTS.md](../formal/header-class/RESULTS.md). This is the text
 [timing-soundness.md](timing-soundness.md) would need if the timing tool's
 `--same` option were ever used for a claim. The published page does not
 cover the option: it says OSR contents are always data, and defines data as

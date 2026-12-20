@@ -1,0 +1,36 @@
+COUNTED RUN 2 {'yosys': 'Yosys 0.69+post (git sha1 143eb14f9cc55d6f8927e68523b0c9d2166ed02c, Release, AppleClang clang++ 16.0.0.16000026)', 'yices': 'Yices 2.7.0'}
+  witness.bmc: bmc depth 134: FAILED (9 s) failed lines [109]
+== swd__noheader: ok (WITNESS, data moved a pin opportunity (claim-only BMC, depth <= 134 clocks); cover None; 10.3 s)
+  witness.bmc: bmc depth 134: FAILED (12 s) failed lines [103]
+== jtag__noheader: ok (WITNESS, data moved a pin opportunity (claim-only BMC, depth <= 134 clocks); cover None; 13.5 s)
+  witness.bmc: bmc depth 134: FAILED (12 s) failed lines [112]
+== swd__leak: ok (WITNESS, data moved a pin opportunity (claim-only BMC, depth <= 134 clocks); cover None; 13.6 s)
+  witness.bmc: bmc depth 134: FAILED (15 s) failed lines [106]
+== jtag__leak: ok (WITNESS, data moved a pin opportunity (claim-only BMC, depth <= 134 clocks); cover None; 16.2 s)
+  witness.bmc: bmc depth 134: FAILED (9 s) failed lines [109]
+== swd__short: ok (WITNESS, data moved a pin opportunity (claim-only BMC, depth <= 134 clocks); cover None; 10.0 s)
+  witness.bmc: bmc depth 134: FAILED (11 s) failed lines [114]
+== eth_tx__leak: ok (WITNESS, data moved a pin opportunity (claim-only BMC, depth <= 134 clocks); cover None; 12.1 s)
+  witness.bmc: bmc depth 134: FAILED (12 s) failed lines [114, 113]
+== eth_tx__noheader: ok (WITNESS, data moved a pin opportunity (claim-only BMC, depth <= 134 clocks); cover None; 13.1 s)
+  witness.bmc: bmc depth 138: FAILED (19 s) failed lines [133]
+== eth_tx_fcs__noheader: ok (WITNESS, data moved a pin opportunity (claim-only BMC, depth <= 138 clocks); cover None; 20.2 s)
+  witness.bmc: bmc depth 138: FAILED (22 s) failed lines [132]
+== eth_tx_fcs__leak: ok (WITNESS, data moved a pin opportunity (claim-only BMC, depth <= 138 clocks); cover None; 23.2 s)
+  k6_d0.bmc: bmc depth 6: PASSED (1 s)
+  k6_d0.bmc: bmc depth 6: PASSED (1 s)
+  k6_d0.bmc: bmc depth 6: PASSED (1 s)
+  k6_d0.bmc: bmc depth 6: PASSED (1 s)
+  k6_d0.ind: ind depth 6: PASSED (4 s)
+  k6_d0.ind: ind depth 6: PASSED (5 s)
+  k6_d0.ind: ind depth 6: PASSED (7 s)
+  k6_d0.ind: ind depth 6: PASSED (7 s)
+  cover: cover depth 214: PASSED (41 s)
+== jtag: ok (PASS, k-induction closed at depth 6 half clocks; cover PASSED; 49.2 s)
+  cover: cover depth 214: PASSED (41 s)
+== swd: ok (PASS, k-induction closed at depth 6 half clocks; cover PASSED; 49.2 s)
+  cover: cover depth 214: PASSED (64 s)
+== eth_tx: ok (PASS, k-induction closed at depth 6 half clocks; cover PASSED; 74.0 s)
+  cover: cover depth 300: PASSED (505 s)
+== eth_tx_fcs: ok (PASS, k-induction closed at depth 6 half clocks; cover PASSED; 515.9 s)
+== PASS: 4 of 4 programs

@@ -1,0 +1,59 @@
+##   0:00:00  Solver: yices
+##   0:00:00  Checking cover reachability in step 0..
+##   0:00:00  Checking cover reachability in step 1..
+##   0:00:00  Checking cover reachability in step 2..
+##   0:00:00  Checking cover reachability in step 3..
+##   0:00:00  Checking cover reachability in step 4..
+##   0:00:00  Checking cover reachability in step 5..
+##   0:00:00  Checking cover reachability in step 6..
+##   0:00:00  Checking cover reachability in step 7..
+##   0:00:00  Checking cover reachability in step 8..
+##   0:00:00  Checking cover reachability in step 9..
+##   0:00:00  Checking cover reachability in step 10..
+##   0:00:01  Checking cover reachability in step 11..
+##   0:00:01  Checking cover reachability in step 12..
+##   0:00:01  Checking cover reachability in step 13..
+##   0:00:01  Reached cover statement in step 13 at ni_prog: /private/tmp/claude-504/s/351803574267/scratchpad/wt-class/build/header-class/counted/eth_tx/cover.v:140.15-140.48 ($cover$/private/tmp/claude-504/s/351803574267/scratchpad/wt-class/build/header-class/counted/eth_tx/cover.v:140$8494)
+##   0:00:01  Writing trace to VCD file: /private/tmp/claude-504/s/351803574267/scratchpad/wt-class/build/header-class/counted/eth_tx/cover.vcd
+##   0:00:05  Checking cover reachability in step 13..
+##   0:00:05  Checking cover reachability in step 14..
+##   0:00:05  Checking cover reachability in step 15..
+##   0:00:06  Checking cover reachability in step 16..
+##   0:00:06  Checking cover reachability in step 17..
+##   0:00:06  Checking cover reachability in step 18..
+##   0:00:06  Checking cover reachability in step 19..
+##   0:00:07  Reached cover statement in step 19 at ni_prog: /private/tmp/claude-504/s/351803574267/scratchpad/wt-class/build/header-class/counted/eth_tx/cover.v:139.15-139.44 ($cover$/private/tmp/claude-504/s/351803574267/scratchpad/wt-class/build/header-class/counted/eth_tx/cover.v:139$8490)
+##   0:00:07  Writing trace to VCD file: /private/tmp/claude-504/s/351803574267/scratchpad/wt-class/build/header-class/counted/eth_tx/cover.vcd
+##   0:00:12  Checking cover reachability in step 19..
+##   0:00:13  Reached cover statement in step 19 at ni_prog: /private/tmp/claude-504/s/351803574267/scratchpad/wt-class/build/header-class/counted/eth_tx/cover.v:163.15-163.67 ($cover$/private/tmp/claude-504/s/351803574267/scratchpad/wt-class/build/header-class/counted/eth_tx/cover.v:163$8578)
+##   0:00:13  Writing trace to VCD file: /private/tmp/claude-504/s/351803574267/scratchpad/wt-class/build/header-class/counted/eth_tx/cover.vcd
+##   0:00:18  Checking cover reachability in step 19..
+##   0:00:18  Checking cover reachability in step 20..
+##   0:00:19  Checking cover reachability in step 21..
+##   0:00:19  Checking cover reachability in step 22..
+##   0:00:19  Checking cover reachability in step 23..
+##   0:00:20  Checking cover reachability in step 24..
+##   0:00:20  Checking cover reachability in step 25..
+##   0:00:21  Checking cover reachability in step 26..
+##   0:00:21  Checking cover reachability in step 27..
+##   0:00:22  Checking cover reachability in step 28..
+##   0:00:22  Checking cover reachability in step 29..
+##   0:00:23  Checking cover reachability in step 30..
+##   0:00:24  Checking cover reachability in step 31..
+##   0:00:25  Checking cover reachability in step 32..
+##   0:00:25  Checking cover reachability in step 33..
+##   0:00:26  Checking cover reachability in step 34..
+##   0:00:27  Checking cover reachability in step 35..
+##   0:00:29  Checking cover reachability in step 36..
+##   0:00:30  Checking cover reachability in step 37..
+##   0:00:31  Checking cover reachability in step 38..
+##   0:00:33  Checking cover reachability in step 39..
+##   0:00:34  Checking cover reachability in step 40..
+##   0:00:36  Checking cover reachability in step 41..
+##   0:00:38  Checking cover reachability in step 42..
+##   0:00:40  Checking cover reachability in step 43..
+##   0:00:42  Checking cover reachability in step 44..
+##   0:00:45  Checking cover reachability in step 45..
+##   0:00:48  Reached cover statement in step 45 at ni_prog: /private/tmp/claude-504/s/351803574267/scratchpad/wt-class/build/header-class/counted/eth_tx/cover.v:164.15-164.76 ($cover$/private/tmp/claude-504/s/351803574267/scratchpad/wt-class/build/header-class/counted/eth_tx/cover.v:164$8584)
+##   0:00:48  Writing trace to VCD file: /private/tmp/claude-504/s/351803574267/scratchpad/wt-class/build/header-class/counted/eth_tx/cover.vcd
+##   0:01:01  Status: PASSED

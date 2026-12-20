@@ -1,0 +1,76 @@
+{
+ "job": "swd__leak",
+ "verdict": "WITNESS",
+ "k": null,
+ "why": "data moved a pin opportunity (claim-only BMC, depth <= 134 clocks)",
+ "engines": [
+  {
+   "engine": 0,
+   "program": "swd__leak",
+   "config": {
+    "clkdiv": 0,
+    "out_base": 1,
+    "set_base": 1,
+    "in_base": 1,
+    "set_count": 1,
+    "side_base": 8,
+    "out_right": true,
+    "in_right": true,
+    "autopull": true,
+    "autopush": true
+   },
+   "data_regs": [
+    "x",
+    "y",
+    "crc"
+   ],
+   "tool_cfg": "autopull at 16, autopush at 16, pins: IN_BASE 1 OUT_BASE 1 OUT_COUNT 1 JMP_PIN 0 DIFF 0 LINE_EN 0, SAME HEADER: 0:7",
+   "tool_flagged": true,
+   "tool_flags": [
+    "Y"
+   ],
+   "words": 16
+  }
+ ],
+ "script_writes": 12,
+ "env_mask": 0,
+ "cex_vcd": "swd__leak/witness.bmc.vcd",
+ "harness_sha256": "5fd43c7ed872fdb88fc6b1c564a1f4ee7ec4ff585a378db9af4854dee38878c3",
+ "harness": "swd__leak/witness.v",
+ "dropped_helpers": [],
+ "solver_seconds": 11.2,
+ "steps": [
+  {
+   "tag": "witness.bmc",
+   "mode": "bmc",
+   "depth": 134,
+   "status": "FAILED",
+   "rc": 1,
+   "seconds": 11.2,
+   "failed_lines": [
+    112
+   ],
+   "failed_files": [
+    "witness.v"
+   ]
+  }
+ ],
+ "name": "swd__leak",
+ "program": "formal/header-class/controls/swd_leak.pasm",
+ "header": "0:7",
+ "header_assumed": true,
+ "engine_config": {
+  "clkdiv": 0,
+  "out_base": 1,
+  "set_base": 1,
+  "in_base": 1,
+  "set_count": 1,
+  "side_base": 8,
+  "out_right": true,
+  "in_right": true,
+  "autopull": true,
+  "autopush": true
+ },
+ "wall_seconds": 12.4,
+ "ok": true
+}

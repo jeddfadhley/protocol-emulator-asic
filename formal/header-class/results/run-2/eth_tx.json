@@ -1,0 +1,96 @@
+{
+ "job": "eth_tx",
+ "verdict": "PASS",
+ "k": 6,
+ "why": "k-induction closed at depth 6 half clocks",
+ "engines": [
+  {
+   "engine": 0,
+   "program": "eth_tx",
+   "config": {
+    "clkdiv": 0,
+    "out_base": 0,
+    "set_base": 0,
+    "side_base": 0,
+    "out_count": 1,
+    "set_count": 1,
+    "diff": true,
+    "out_right": true,
+    "autopull": true,
+    "timeout": 65535,
+    "crc_init": 11,
+    "y": 11
+   },
+   "data_regs": [
+    "x",
+    "y",
+    "crc"
+   ],
+   "tool_cfg": "autopull at 16, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 1 LINE_EN 0, SAME HEADER: 1:16",
+   "tool_flagged": false,
+   "tool_flags": [],
+   "words": 16
+  }
+ ],
+ "script_writes": 12,
+ "env_mask": 0,
+ "harness_sha256": "1715e4b40b2467756832c1730c8a62ea17da6255cdd910fb78d2f4055c474c94",
+ "harness": "eth_tx/k6_d0.v",
+ "dropped_helpers": [],
+ "dropped_not_inductive": [],
+ "cover": "PASSED",
+ "solver_seconds": 71.3,
+ "steps": [
+  {
+   "tag": "k6_d0.bmc",
+   "mode": "bmc",
+   "depth": 6,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 0.6,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k6_d0.ind",
+   "mode": "ind",
+   "depth": 6,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 6.9,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "cover",
+   "mode": "cover",
+   "depth": 214,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 63.7,
+   "failed_lines": [],
+   "failed_files": []
+  }
+ ],
+ "name": "eth_tx",
+ "program": "sw/programs/eth_tx.pasm",
+ "header": "1",
+ "header_assumed": true,
+ "engine_config": {
+  "clkdiv": 0,
+  "out_base": 0,
+  "set_base": 0,
+  "side_base": 0,
+  "out_count": 1,
+  "set_count": 1,
+  "diff": true,
+  "out_right": true,
+  "autopull": true,
+  "timeout": 65535,
+  "crc_init": 11,
+  "y": 11
+ },
+ "wall_seconds": 74.0,
+ "ok": true,
+ "not_ok_because": []
+}
