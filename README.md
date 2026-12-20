@@ -1,6 +1,6 @@
 # Chronium
 
-Chronium is one chip that speaks many hardware protocols, designed for fabrication on Tiny Tapeout. Each protocol is a short program, so a new protocol costs a new program, not a new chip.
+Chronium is one chip that speaks many hardware protocols, designed for fabrication on Tiny Tapeout. Each protocol is one or more short programs, so a new protocol costs new programs, not a new chip.
 
 ## Judges: start here
 
@@ -16,12 +16,12 @@ Most protocols are defined by their timing. The other end reads the wire at set 
 <!-- scorecard: generated from docs/site/sitenums.py SCORECARD by tools/check_numbers.py --write; do not edit -->
 | Result | What it counts |
 |---|---|
-| **65 of 68** | **Blind test (Round 5).** AI agents wrote senders for all 68 sigrok decoders from the manual. Each had to meet timing limits. [Evidence](stranger/ROUND5-RESULTS.md) |
+| **65 of 68** | **Blind test (Round 5).** AI agents wrote senders for 68 sigrok signal decoders from the manual and task sheets, within timing limits. [Evidence](stranger/ROUND5-RESULTS.md) |
 | **27 of 30** | **Invented protocols.** Claude agents passed 27 of 30 protocols invented after the design froze. GPT agents passed 23. [Evidence](stranger/INVENTED-RESULTS.md) |
-| **9 protocols** | **Real devices.** All nine exchanged data with another device. Several needed reruns, including PS/2. [Evidence](docs/lab-2026-12-14.md) |
+| **9 protocols** | **Real devices.** All nine exchanged data with another device. Several needed reruns, and PS/2 still counts as a failure. [Evidence](docs/lab-2026-12-14.md) |
 | **17 of 48** | **Timing guarantee.** Each instruction’s length is proved, waits aside. In these 17 pin-driving programs, data can’t move a pin change. [Evidence](docs/verification.md#pin-timing-is-fixed-by-the-program) |
 | **247 of 247** | **Board against model.** Test runs of shipped programs and earlier blind hand-ins matched the model on every FPGA clock. [Evidence](test/board/2026-12-15-board-all/README.md) |
-| **72 programs** | **Programs shipped.** They cover 27 protocols. Each protocol is a program, not a circuit. [Evidence](docs/new-protocols.md#every-program-with-its-size) |
+| **72 programs** | **Programs shipped.** They cover 27 protocols. Each protocol is code, not a circuit. [Evidence](docs/new-protocols.md#every-program-with-its-size) |
 | **67 of 68** | **Earlier rounds, open book.** Decoders that accepted a transmitter, across five earlier rounds. Those agents could read the decoder source. [Evidence](docs/verification.md#blind-tests-rounds-and-counts) |
 <!-- scorecard slots, filled only when merged:  -->
 <!-- scorecard:end -->
@@ -30,7 +30,7 @@ Most protocols are defined by their timing. The other end reads the wire at set 
 
 ![Block diagram: a host talks SPI to the chip; three engine slices, each with a program SRAM, an engine, a CRC unit and a line decoder, share the pins, a packet RAM with DMA and a multiply-accumulate unit](docs/figures/v5-block-diagram.svg)
 
-Chronium targets IHP's 130 nm process and fills 8 × 4 tiles of a Tiny Tapeout chip. It has no protocol peripherals, such as a UART or an Ethernet block. Its one fixed interface is the SPI port the host uses ([`src/pe_spi.v`](src/pe_spi.v)). Three small engines switch and sample pins on counted ticks. Each runs from its own 512-word program memory, and a host loads programs and data over SPI. Each engine has its own line decoder for NRZI, Manchester and bit unstuffing. The RTL is that of lock commit `05ab685`.
+Chronium targets IHP's 130 nm process and fills 8 × 4 tiles of a Tiny Tapeout chip. It has no protocol peripherals, such as a UART or an Ethernet block. Its one fixed interface is the SPI port the host uses ([`src/pe_spi.v`](src/pe_spi.v)). Three small engines switch and sample pins on counted ticks. Each runs from its own 512-word program memory, and a host loads programs and data over SPI. Each engine has its own line decoder, which recovers bits from NRZI and Manchester signals and removes stuffed bits. The hardware design was frozen at commit `05ab685`.
 
 ## Try it in two minutes
 
@@ -39,13 +39,13 @@ Chronium targets IHP's 130 nm process and fills 8 × 4 tiles of a Tiny Tapeout c
 
 The write-up lists six checks, each one command with its expected output. On clean Ubuntu 24.04 machines the first five took [15 to 23 minutes](docs/repro-check.md) in all, setup included. [Check it yourself](docs/writeup.md#check-it-yourself)
 
-One command reruns the main checks from a fresh clone on macOS or Ubuntu 24.04, or in a [Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1).
+In a [Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1), one command reruns the main checks. On Ubuntu 24.04, install the [native tools](test/README.md#running-the-checks-locally) first. On macOS, run the simulations in the Codespace.
 
 ```bash
 python3.12 -m venv .venv && . .venv/bin/activate && pip install -r test/requirements.txt && ./reproduce.sh -j4
 ```
 
-The quick run takes 30–45 minutes on four cores. [Tools, longer runs and single checks](test/README.md#reproduce)
+I estimate the quick run at 30–45 minutes on four cores. [Tools, longer runs and single checks](test/README.md#reproduce)
 
 ## Limits
 

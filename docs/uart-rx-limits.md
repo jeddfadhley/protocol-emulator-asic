@@ -35,9 +35,9 @@ is a FAIL. In one 1 MiB run, every byte arrived correctly. But 4 stray bytes and
 
 | | What it shows |
 |---|---|
-| Measured | The published run: 4 stray bytes and 1 overflow at 1,562,500 Bd. Two earlier runs that evening also had stray bytes, at 115,741 and 231,481 Bd. Cold starts: 9 of 9 runs clean. |
+| Measured | The published run: 4 stray bytes and 1 overflow at 1,562,500 Bd. Before a harness fix that evening, a 115,741 Bd run went wrong partway through, and the next rate inherited its stray byte. Cold starts: 9 of 9 runs clean. |
 | Modelled | Six lows of 40 to 80 ns on the receive pin, before the first block, give the same 4 stray bytes and 1 overflow. |
-| Inferred | A floating pin can't be the whole cause. In two earlier runs, stray bytes came mid-run, when the sender should have been holding the line high. |
+| Inferred | A floating pin may not be the whole cause. In that earlier 115,741 Bd run, the stray byte came mid-run, while the sender was driving the line. |
 
 The likely cause is glitches on that pin. This is likely, not proven. Nobody
 captured the pin during the run.
