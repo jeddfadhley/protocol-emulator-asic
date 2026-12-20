@@ -164,7 +164,7 @@ class Harness(C._Ctx):
                "  always @(*) cover (started && c_two && c_chg && c_eq && c_diff && c_both);  // in a later message with another header",
                "`endif"]
         if self.break_cover:
-            cov.append("  always @(*) if (cyc == 7'd100) assume (1'b0);  // self-test: an empty harness must not pass")
+            cov.append("  always @(*) assume (d_a == d_b);  // self-test: with no payload difference at all, the covers must fail")
         lines = text.split("\n")
         end = len(lines) - 1 - lines[::-1].index("endmodule")
         lines[end:end] = cov
