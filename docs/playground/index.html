@@ -2795,8 +2795,15 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
       if (example.pinSet) host.write(P.A_PIN_SET, example.pinSet);
       this.progs.forEach((p, e) => {
         if (!p) return;
+        // v5: 512 words in 64-word pages; addresses 64+ are registers, so a longer
+        // program goes in page by page, then page 0 again (docs/site/load.js store, sw/pemu/host.py)
         host.write(P.A_IMEM_SEL, 1 << e);
-        p.code.forEach((w, i) => host.write(i, w));
+        const paged = p.code.length > P.IMEM_WORDS;
+        for (let q = 0; q < p.code.length; q += P.IMEM_WORDS) {
+          if (paged) host.write(P.A_IMEM_PAGE, q / P.IMEM_WORDS);
+          p.code.slice(q, q + P.IMEM_WORDS).forEach((w, i) => host.write(i, w));
+        }
+        if (paged) host.write(P.A_IMEM_PAGE, 0);
         banked(e, () => configWrites(e, p, this.cfgs[e]).forEach(([a, v]) => host.write(a, v)));
       });
       if (example.setup) example.setup(host, inputs, this);
@@ -3441,13 +3448,15 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
 
   // Step 2: one run per byte, the same program each time: `src` and `cfg`
   // are the editor's (the stock uart_tx by default). Returns the traces and
-  // whether every edge of every run lies on the bit grid of run 0.
+  // whether every edge of every run lies on the bit grid of run 0. Every run
+  // must start with a falling edge (the start bit): no signal checks nothing.
   function overlay(bytes, div = 3, src = DATA.programs.uart_tx, cfg = null) {
     const runs = bytes.map((b) => {
       const ex = uartExample({ div, bytes: [b], rx: false });
       const s = new PL.Session(ex, [src, ""], [cfg || ex.engines[0].cfg, {}], {});
       s.run(ex.clocks({}));
-      return { byte: b, trace: s.trace, session: s, edges: s.trace.edges(TX).filter(([t]) => t > 0).map(([t]) => t) };
+      const e = s.trace.edges(TX).filter(([t]) => t > 0);
+      return { byte: b, trace: s.trace, session: s, edges: e.map(([t]) => t), fall: e.length > 0 && e[0][1] === 0 };
     });
     const cpb = 8 * (div + 1);
     const t0 = runs[0].edges[0];
@@ -3457,15 +3466,26 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
     const sameStart = runs.every((r) => r.edges[0] === t0);
     const onGrid = times.every((t) => (t - t0) % cpb === 0 && t - t0 <= 9 * cpb);
     const count = runs.reduce((n, r) => n + r.edges.length, 0);
-    return { runs, t0, cpb, times, sameStart, onGrid, ok: sameStart && onGrid, count };
+    const empty = runs.some((r) => !r.edges.length), started = runs.every((r) => r.fall);
+    return { runs, t0, cpb, times, sameStart, onGrid, empty, started, ok: !empty && started && sameStart && onGrid, count };
   }
 
-  // Step 3: the shortest gap between TX edges is one bit.
+  // Step 3: the shortest gap between TX edges. One bit only when some bit
+  // differs from the next: the reader's text may not have one ("0" has no
+  // single-bit run), so the page measures CAL, whose bits alternate.
+  const CAL = 0x55;
   function bitClocks(tr) {
     const e = tr.edges(TX).filter(([t]) => t > 0).map(([t]) => t);
     let best = Infinity;
     for (let i = 1; i < e.length; i++) best = Math.min(best, e[i] - e[i - 1]);
     return best === Infinity ? null : best;
+  }
+  // One bit, in clocks, of the editor's program sending CAL on its own (null: no two edges).
+  function calBitClocks(div = 3, src = DATA.programs.uart_tx, cfg = null) {
+    const ex = uartExample({ div, bytes: [CAL], rx: false });
+    const s = new PL.Session(ex, [src, ""], [Object.assign({}, cfg || ex.engines[0].cfg, { clkdiv: div }), {}], {});
+    s.run(ex.clocks({}));
+    return bitClocks(s.trace);
   }
   const baud = (div) => PL.CLK_HZ / (8 * (div + 1));
 
@@ -3522,7 +3542,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
   ];
 
   const api = { STEPS, TX, SCK, MOSI, LED, BLINK, BLINK_TARGET, SPI_BYTES, uartExample, dualExample, blinkExample,
-    decodeSpi, runRecorded, instructionEdges, instructions, gloss, anatomy, overlay, bitClocks, baud,
+    decodeSpi, runRecorded, instructionEdges, instructions, gloss, anatomy, overlay, bitClocks, calBitClocks, CAL, baud,
     independence, blinkPeriod, bytesOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PEMU_TOUR = api;
@@ -3544,6 +3564,8 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
 // that differ with no such edge are reported (writesMoved) but the verdict
 // stays "held". The line responsible is the instruction running on the
 // first tick where the two engines' program counters or stall states part.
+// The pins a wait (or an armed `wake pin`) reads are the environment, not data
+// (docs/timing-soundness.md): both runs get the same random levels on them.
 (function (root) {
   "use strict";
   const P = root.PEMU || require("./pemu.js");
@@ -3554,7 +3576,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
   const CFG = { out_base: 8, out_count: 1, set_base: 8, set_count: 1, side_base: 9,
     in_base: 15, jmp_pin: 15, out_right: true, x: 7 };
   const SETUP = "Engine 0 · out and set on pin 8 · side-set on pin 9 · input and jmp pin 15 · X = 7 at start. " +
-    "Data: 256 random FIFO words, and random input levels every 32 ticks.";
+    "Data: 256 random FIFO words, and random input levels every 32 ticks. Pins that a wait reads get the same levels in both runs.";
 
   const PRESETS = [
     { id: "uart", title: "UART (try it)",
@@ -3583,12 +3605,29 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
     return false;
   }
 
+  // The pins a wait reads (wait gpio, wait pin, wait edge, and JMP_PIN for an armed `wake pin`).
+  function waitPins(prog, cfg = CFG) {
+    const c = PL.cfgOf(cfg), pins = new Set();
+    prog.code.forEach((w) => {
+      const op = w >> 13, src = (w >> 5) & 3, idx = w & 15;
+      if (op === 1 && src === 0) pins.add(idx);
+      else if (op === 1 && src === 1) pins.add((c.in_base + idx) & 15);
+      else if (op === 1 && src === 3) pins.add((c.in_base + (idx & 7)) & 15);
+      else if (op === 7 && ((w >> 5) & 7) === 5 && (w & 15) === 6) pins.add(c.jmp_pin & 15);
+    });
+    return [...pins].sort((a, b) => a - b);
+  }
+  const ENV_SEED = 0x5eed;   // the outside levels on the pins waits read: one draw, used by both runs
+
   // One run of `source` with the random data drawn from `seed`. `cfg`: the engine settings
-  // (CFG unless a preset gives its own, as the playground's ?preset=dare-flagged does).
-  function runOnce(source, seed, clocks = CLOCKS, cfg = CFG) {
-    const r = rng(seed);
+  // (CFG unless a preset gives its own, as the playground's ?preset=dare-flagged does). `held`: the
+  // input pins whose levels come from ENV_SEED instead (the pins waits read), the same in every run.
+  function runOnce(source, seed, clocks = CLOCKS, cfg = CFG, held = []) {
+    const r = rng(seed), env = rng(ENV_SEED);
+    const mask = held.reduce((m, p) => (p >= 8 ? m | 1 << (p - 8) : m), 0);   // ui_in is pins 8-15
     const words = Array.from({ length: 256 }, () => Math.floor(r() * 65536));
-    const ui = Array.from({ length: Math.ceil(clocks / 32) + 64 }, () => Math.floor(r() * 256));
+    const ui = Array.from({ length: Math.ceil(clocks / 32) + 64 },
+      () => (Math.floor(r() * 256) & ~mask) | (Math.floor(env() * 256) & mask));
     const ex = {
       engines: [{}, null], drain: [true, false],
       setup: (h) => h.send(0, words),
@@ -3618,10 +3657,11 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
   // own engine settings and the pins whose edges it shows (CFG and PINS otherwise).
   function dare(source, seeds = [1, 2], clocks = CLOCKS, opts = {}) {
     const cfg = opts.cfg || CFG, pins = opts.pins || PINS;
-    let a, b;
+    let a, b, held;
     try {
-      a = runOnce(source, seeds[0], clocks, cfg);
-      b = runOnce(source, seeds[1], clocks, cfg);
+      held = waitPins(P.assemble(source, "engine 0"), cfg);
+      a = runOnce(source, seeds[0], clocks, cfg, held);
+      b = runOnce(source, seeds[1], clocks, cfg, held);
     } catch (exc) {
       if (exc instanceof P.AsmError) return { kind: "error", line: exc.line || null, text: exc.message };
       throw exc;
@@ -3644,7 +3684,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
     const out = {
       kind: off === null ? "held" : "moved", writesMoved: off === null ? moved : null, clocks, writes: a.writes.length, edges: [ea.length, eb.length], differ,
       parted, line, text: line ? sourceLine(source, line) : "", moved,
-      edge: off ? { tick: off[0], pin: off[1], run: off[2] + 1 } : null,
+      edge: off ? { tick: off[0], pin: off[1], run: off[2] + 1 } : null, held,
       traces: [a.trace, b.trace],
     };
     // A data-dependent branch whose two paths take equal time (WS2812): reported, not counted.
@@ -3652,7 +3692,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
     return out;
   }
 
-  const api = { CLOCKS, PINS, CFG, SETUP, PRESETS, dare, runOnce, writesPins };
+  const api = { CLOCKS, PINS, CFG, SETUP, PRESETS, dare, runOnce, writesPins, waitPins };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PEMU_DARE = api;
 })(typeof window !== "undefined" ? window : globalThis);
@@ -4018,7 +4058,8 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
 
   const state = { ex: null, engine: 0, sources: [], cfgs: [], inputs: {}, session: null,
     result: null, view: [0, 1], audio: null, running: false,
-    hl: null, overlay: null, selLine: null };   // the tour's highlights
+    hl: null, overlay: null, selLine: null,   // the tour's highlights
+    rev: 0 };   // bumped on every change to the program, settings, inputs or run: a verify result is for one rev
 
   // ------------------------------------------------------------ time units
   function timeText(clocks) {
@@ -4050,7 +4091,9 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
 
   function selectExample(id) {
     endTour();
-    loadExample(PL.EXAMPLES.find((e) => e.id === id) || PL.EXAMPLES[0]);
+    const ex = PL.EXAMPLES.find((e) => e.id === id) || PL.EXAMPLES[0];
+    loadExample(ex);
+    state.shown = "ex:" + ex.id;
   }
 
   // ------------------------------------------------------------ presets (presets.js): ?preset=NAME
@@ -4119,6 +4162,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
         syncScroll();
       }
     } else loadExample(p);
+    state.shown = "preset:" + id;
     return true;
   }
 
@@ -4132,6 +4176,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
     state.inputs = Object.fromEntries((ex.inputs || []).map((i) => [i.id, i.value]));
     state.engine = 0;
     state.session = null; state.result = null; state.audio = null;
+    verifyChanged(true);
     $("summary").textContent = ex.summary;
     $("note").textContent = ex.note || "";
     const inputs = $("inputs");
@@ -4144,13 +4189,13 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
         f = document.createElement("select");
         inp.options.forEach(([v, label]) => { const o = document.createElement("option"); o.value = v; o.textContent = label; f.appendChild(o); });
         f.id = "in-" + inp.id; f.value = inp.value;
-        f.onchange = () => { state.inputs[inp.id] = f.value; run(); };
+        f.onchange = () => { state.inputs[inp.id] = f.value; verifyChanged(true); run(); };
       } else {
         f = document.createElement("input");
         f.id = "in-" + inp.id; f.value = inp.value; f.spellcheck = false;
         f.style.width = Math.max(16, inp.value.length + 4) + "ch";
       }
-      f.oninput = () => { state.inputs[inp.id] = f.value; };
+      f.oninput = () => { state.inputs[inp.id] = f.value; verifyChanged(true); };
       f.onkeydown = (e) => { if (e.key === "Enter") run(); };
       l.appendChild(f);
       inputs.appendChild(l);
@@ -4322,7 +4367,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
       const f = document.createElement("input");
       f.type = "number"; f.min = lo; f.max = hi; f.value = k === "out_count" || k.endsWith("thresh") ? (c[k] || 16) : c[k];
       f.id = `cfg-${k}`;
-      f.onchange = () => { c[k] = Math.max(lo, Math.min(hi, parseInt(f.value, 10) || 0)); f.value = c[k]; renderTiming(); };
+      f.onchange = () => { c[k] = Math.max(lo, Math.min(hi, parseInt(f.value, 10) || 0)); f.value = c[k]; verifyChanged(true); renderTiming(); };
       l.appendChild(f);
       box.appendChild(l);
     });
@@ -4331,7 +4376,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
       l.className = "check";
       const f = document.createElement("input");
       f.type = "checkbox"; f.checked = !!c[k]; f.id = `cfg-${k}`;
-      f.onchange = () => { c[k] = f.checked; renderTiming(); };
+      f.onchange = () => { c[k] = f.checked; verifyChanged(true); renderTiming(); };
       l.append(f, label);
       box.appendChild(l);
     });
@@ -4351,6 +4396,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
   function newSession() {
     const s = new PL.Session(state.ex, state.sources, state.cfgs, state.inputs);
     state.session = s;
+    verifyChanged(false);
     return s;
   }
 
@@ -4398,6 +4444,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
     const s = state.session;
     const e = s.progs[0] ? 0 : 1;
     s.run(ticks * (s.cfgs[e].clkdiv + 1));
+    verifyChanged(false);
     finishRun(`Now at clock ${fmt(s.length)} (${timeText(s.length)})`);
     const span = state.view[1] - state.view[0];
     if (s.length > state.view[1]) state.view = [Math.max(0, s.length - span * 0.85), s.length + span * 0.15];
@@ -4985,6 +5032,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
       catch (err) { res("This program does not assemble: " + err.message); return; }
       const a = tour.anat, cpb = 8 * (a.div + 1);
       state.session = a.session;
+      verifyChanged(false);
       state.view = [a.t0 - 1.5 * cpb, a.t0 + 10.5 * cpb];
       const ctl = $("tour-ctl");
       ctl.innerHTML = "";
@@ -5005,16 +5053,19 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
       state.overlay = { pin: T.TX, traces: ov.runs.slice(1).map((r) => r.trace), grid: { t0: ov.t0, step: ov.cpb, n: 10, ticks: 8 } };
       state.result.marks = [];
       state.view = [ov.t0 - 1.2 * ov.cpb, ov.t0 + 10.6 * ov.cpb];
-      res(`<span class="${ov.ok ? "ok" : ""}">${ov.ok ? "✓ " : "✗ "}${ov.runs.length} runs, ${ov.count} edges: ${ov.ok ? "every one on the 8-tick grid" : "some edges are off the grid"}.</span>` +
+      const why = ov.empty ? "" : ov.ok ? "every one on the 8-tick grid" : !ov.started ? "some runs do not begin with a start bit" : "some edges are off the grid";
+      res((ov.empty ? "<span>✗ The transmitter produced no signal. I cannot check its timing.</span>"
+        : `<span class="${ov.ok ? "ok" : ""}">${ov.ok ? "✓ " : "✗ "}${ov.runs.length} runs, ${ov.count} edges: ${why}.</span>`) +
         `<div class="chips">${ov.runs.map((r) => `<span title="${r.byte.toString(2).padStart(8, "0")}">0x${hex2(r.byte)}</span>`).join("")}</div>`, ov.ok);
       drawWave();
     } else if (st.id === "speed") {
-      const div = s.cfgs[0].clkdiv, bits = T.bitClocks(s.trace), want = 8 * (div + 1);
+      // measured on a run of 0x55, whose bits alternate: the reader's text may repeat bits ("0")
+      const div = s.cfgs[0].clkdiv, bits = T.calBitClocks(div, state.sources[0], state.cfgs[0]), want = 8 * (div + 1);
       const got = (state.result.text && state.result.text.value) || "";
       const ok = bits === want && got === state.inputs.text;
       res(`One tick = ${div + 1} clock${div ? "s" : ""} = ${timeText(div + 1)}. One bit = 8 ticks = ${timeText(want)}.<br>` +
         `<b>${fmt(Math.round(T.baud(div)))} baud</b> (bits per second).<br>` +
-        `<span class="${ok ? "ok" : ""}">${ok ? "✓" : "✗"} Measured on the pin: ${bits === null ? "no" : fmt(bits)} clocks per bit; engine 1 read back “${got}”.</span>`, ok);
+        `<span class="${ok ? "ok" : ""}">${ok ? "✓" : "✗"} Measured on the pin, sending 0x${hex2(T.CAL)} (its bits alternate): ${bits === null ? "no" : fmt(bits)} clocks per bit; engine 1 read back “${got}”.</span>`, ok);
     } else if (st.id === "two") {
       const ind = T.independence(state.inputs.text || "Hi", state.sources, state.cfgs);
       res(`<span class="${ind.same ? "ok" : ""}">${ind.same ? "✓ All" : "✗ Not all"} ${ind.edges} serial edges fall on the same clocks as when engine 1 sat idle.</span><br>` +
@@ -5212,6 +5263,65 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
     document.title = "presettest " + (out.ok ? "ok" : "FAILED");
   }
 
+  // ?routetest: page anchors (#verify, #content), Back and Forward keep the reader's edited program;
+  // an example's name still loads it. A verify result is taken down by an edit, a reply for an older
+  // version is not shown, and Stop while Python loads gives the button back (sw/tests/test_playground.py).
+  async function routetest() {
+    const ta = $("code"), out = { checks: [] }, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const go = async (f) => { f(); for (let k = 0; k < 10; k++) await wait(30); };
+    const check = (name, ok, extra) => out.checks.push(Object.assign({ name, ok: !!ok }, extra || {}));
+    ta.value += "\n; edited by routetest"; ta.dispatchEvent(new Event("input"));
+    const edited = ta.value, ex0 = state.ex.id;
+    check("edited", ta.value.endsWith("; edited by routetest"), { ex: ex0 });
+    await go(() => { location.hash = "verify"; });
+    check("#verify", ta.value === edited && state.ex.id === ex0);
+    await go(() => { location.hash = "content"; });
+    check("#content", ta.value === edited && state.ex.id === ex0);
+    await go(() => history.back());
+    check("back", location.hash === "#verify" && ta.value === edited);
+    await go(() => history.forward());
+    check("forward", location.hash === "#content" && ta.value === edited);
+    // the address the program came from (Back, in a browser): the same program, still edited
+    await go(() => { history.pushState(null, "", location.pathname + location.search); dispatchEvent(new PopStateEvent("popstate")); });
+    check("its own address", ta.value === edited && state.ex.id === ex0);
+    await go(() => { location.hash = "leds"; });
+    check("#leds loads", state.ex.id === "leds" && ta.value !== edited);
+    // a verify result, then an edit: the result goes, and says why
+    run(); await wait(50);
+    renderVerify({ match: true, asm: [], setup: 10, clocks: state.session.length + 10, total: state.session.length + 10, reads: 0, digests: 1 }, state.session);
+    const shown = /Same on every clock/.test($("verify-result").textContent);
+    ta.value += "\n"; ta.dispatchEvent(new Event("input"));
+    check("edit clears result", shown && $("verify-result").textContent === CHANGED, { text: $("verify-result").textContent });
+    run(); await wait(50);
+    check("run clears note", $("verify-result").textContent === "");
+    // Python that never finishes loading: Stop gives the button back, and a late reply is not shown
+    const RealWorker = window.Worker;
+    window.Worker = class { postMessage() {} terminate() {} };
+    const p = verifyRun(false);
+    await wait(30);
+    const busy = $("verify-run").disabled;
+    $("verify-stop").click();
+    await Promise.race([p, wait(2000)]);
+    check("stop while loading", busy && !$("verify-run").disabled && $("verify-stop").hidden, { status: $("verify-status").textContent });
+    window.Worker = RealWorker;
+    // a reply for an older version: dropped
+    stopPython();
+    V.ready = Promise.resolve(); V.info = { python: "x", pyodide: "y" };
+    V.worker = { postMessage: (m) => setTimeout(() => {
+      ta.value += "\n"; ta.dispatchEvent(new Event("input")); run();
+      V.pending[m.id].resolve({ ms: 1, result: { match: true, asm: [], setup: 10, clocks: 20, total: 20, reads: 0, digests: 1, compared: 20 } });
+    }, 20), terminate() {} };
+    await verifyRun(false);
+    check("stale reply dropped", !/Same on every clock/.test($("verify-result").textContent) && $("verify-status").textContent === CHANGED);
+    V.worker = null; V.ready = null; V.info = null;
+    out.ok = out.checks.every((c) => c.ok);
+    const pre = document.createElement("pre");
+    pre.id = "routetest";
+    pre.textContent = JSON.stringify(out);
+    document.body.appendChild(pre);
+    document.title = "routetest " + (out.ok ? "ok" : "FAILED");
+  }
+
   // ------------------------------------------------------------ start
   // ------------------------------------------------------------ dare
   // The dare's engine settings and shown pins: its own (CFG, PINS) unless a preset (presets.js DARES) gives others.
@@ -5317,6 +5427,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
     if (V.ready) return V.ready;
     const sec = $("verify");
     V.ready = new Promise((resolve, reject) => {
+      V.readyReject = reject;   // Stop while Python is still loading settles this promise too
       if (!/^https?:$/.test(location.protocol)) {
         reject(new Error("this needs the page served over http(s), as on the published site"));
         return;
@@ -5328,7 +5439,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
       w.onmessage = (e) => {
         const m = e.data;
         if (m.type === "stage") { vSay(m.text + "…"); vMeter(m.pct / 100); }
-        else if (m.type === "ready") { V.info = m; vSay(`Python ${m.python} (Pyodide ${m.pyodide}) ready.`); vMeter(null); resolve(); }
+        else if (m.type === "ready") { V.info = m; V.readyReject = null; vSay(`Python ${m.python} (Pyodide ${m.pyodide}) ready.`); vMeter(null); resolve(); }
         else if (m.type === "progress") { if (V.onProgress) V.onProgress(m.clocks); }
         else if (m.id === undefined) reject(new Error(m.text || "the worker stopped"));
         else {
@@ -5345,6 +5456,8 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
     return V.ready;
   }
   function stopPython() {
+    const r = V.readyReject; V.readyReject = null;
+    if (r) r(new Error("stopped"));
     if (V.worker) V.worker.terminate();
     V.worker = null; V.ready = null; V.info = null;
     const p = V.pending; V.pending = {};
@@ -5392,7 +5505,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
     let same = a.n === b.n && a.length === b.length;
     for (let i = 0; same && i < a.n; i++) same = a.times[i] === b.times[i] && a.vals[i] === b.vals[i];
     if (!same) { vSay("This run changed since it was drawn (inputs edited?): press Run, then verify."); return; }
-    const req = again.record();
+    const req = again.record(), rev = state.rev;
     const n = Math.min(req.clocks, cap || Infinity);
     res.innerHTML = ""; res.className = "vresult";
     $("verify-run").disabled = true; $("verify-stop").hidden = false;
@@ -5401,6 +5514,9 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
       vSay(`Replaying ${fmt(n)} clocks on the Python model…`); vMeter(0);
       V.onProgress = (k) => { vMeter(k / n); vSay(`Replaying on the Python model: clock ${fmt(k)} of ${fmt(n)}…`); };
       const m = await ask({ type: "replay", req });
+      if (rev !== state.rev || state.session !== s) {   // edited, rerun or stepped while Python replayed: not this version
+        vMeter(null); vSay(CHANGED); return;
+      }
       V.rate = m.result.compared / Math.max(1, m.ms) * 1000;
       vMeter(null);
       vSay(`Replayed in ${(m.ms / 1000).toFixed(1)} s on Python ${V.info.python} (Pyodide ${V.info.pyodide}).`);
@@ -5414,6 +5530,17 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
     }
   }
 
+  // A verify result belongs to the run it replayed. Any change (program, settings, inputs, example,
+  // a new run or more steps) takes it down; an edit says why, a new run just clears it.
+  const CHANGED = "The program or inputs changed. Run again to check this version.";
+  function verifyChanged(edited) {
+    state.rev++;
+    state.vmark = null;
+    const res = $("verify-result");
+    if (!res || !res.innerHTML) return;
+    res.className = "vresult";
+    res.innerHTML = edited ? `<p class="note">${CHANGED}</p>` : "";
+  }
   function renderVerify(r, s) {
     const res = $("verify-result"), rev = $("verify").dataset.rev;
     const model = rev ? `<a href="${REPO}/blob/${rev}/sw/pemu/model.py" target="_blank" rel="noopener"><code>sw/pemu/model.py</code></a> at <code>${esc(rev)}</code>`
@@ -5421,6 +5548,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
     const many = (k, one, more) => `${fmt(k)} ${k === 1 ? one : more}`;
     const setup = r.setup, part = r.clocks < r.total;
     const asm = r.asm.filter(Boolean), badAsm = asm.filter((x) => !x.same).map((x) => `engine ${x.engine}`);
+    const badLoad = asm.filter((x) => x.loaded === false).map((x) => `engine ${x.engine}`);
     const range = (part ? `The first ${fmt(r.clocks)} of ${fmt(r.total)} clocks from reset` : `All ${fmt(r.clocks)} clocks from reset`)
       + ` (${fmt(setup)} of setup, then ${part ? fmt(r.clocks - setup) + " of" : ""} the ${fmt(s.length)} shown)`;
     const checks = `every pin's value and output enable (<code>pin_out</code>, <code>pin_oe</code>) on every clock`
@@ -5456,6 +5584,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
       res.innerHTML = `<b class="head">The models differ</b>`
         + (where ? `<p>${where}</p>` : "")
         + (badAsm.length ? `<p>The two assemblers gave different words for ${badAsm.join(", ")}.</p>` : "")
+        + (badLoad.length ? `<p>The Python model's instruction memory does not hold the assembled words for ${badLoad.join(", ")}.</p>` : "")
         + how
         + (state.vmark ? '<div class="vbar"><button class="btn" id="verify-show">Show it on the pins</button></div>' : "");
       if (state.vmark) $("verify-show").onclick = () => {
@@ -5479,6 +5608,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
     ta.addEventListener("input", () => {
       state.sources[state.engine] = ta.value;
       state.session = null;
+      verifyChanged(true);
       buildTabs();
       document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.id === "tab-" + state.engine)));
       refreshEditor();
@@ -5508,12 +5638,19 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
     setupDare();
     setupVerify();
     buildTryStrip();
+    // Only a tour step, an example's name or (with no #) a preset loads a program. Any other #anchor
+    // (#verify, #content, #dare) leaves the reader's program as it is; so does coming Back or Forward to
+    // the address of the program already loaded. The default example loads only when nothing is loaded.
     const route = () => {
       const h = (location.hash || "").slice(1);
       const preset = new URLSearchParams(location.search).get("preset");
-      if (!h && preset && loadPreset(preset)) return;
       const m = /^tour(?:-(\d+))?$/.exec(h);
-      if (m) showTour(m[1] ? parseInt(m[1], 10) : 1); else selectExample(h);
+      const same = (key) => key === state.shown && tour.step < 0;
+      if (m) { showTour(m[1] ? parseInt(m[1], 10) : 1); state.shown = null; }
+      else if (!h && preset && PR.find(preset)) { if (!same("preset:" + preset)) loadPreset(preset); }
+      else if (!h && preset && PR.ALIASES[preset]) { if (!same("ex:" + PR.ALIASES[preset])) loadPreset(preset); }
+      else if (!h || PL.EXAMPLES.some((e) => e.id === h)) { if (!same("ex:" + (h || PL.EXAMPLES[0].id))) selectExample(h); }
+      else if (!state.ex) selectExample("");
       if (h === "dare") $("dare").scrollIntoView();
     };
     // Back or Forward can fire both events for one move: route each address once.
@@ -5531,6 +5668,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
     if (/[?&]selftest\b/.test(location.search)) selftest();
     if (/[?&]editortest\b/.test(location.search)) editortest();
     if (/[?&]presettest\b/.test(location.search)) presettest();
+    if (/[?&]routetest\b/.test(location.search)) routetest();
   }
   init();
 })();

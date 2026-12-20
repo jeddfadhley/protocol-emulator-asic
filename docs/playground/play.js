@@ -123,8 +123,15 @@
       if (example.pinSet) host.write(P.A_PIN_SET, example.pinSet);
       this.progs.forEach((p, e) => {
         if (!p) return;
+        // v5: 512 words in 64-word pages; addresses 64+ are registers, so a longer
+        // program goes in page by page, then page 0 again (docs/site/load.js store, sw/pemu/host.py)
         host.write(P.A_IMEM_SEL, 1 << e);
-        p.code.forEach((w, i) => host.write(i, w));
+        const paged = p.code.length > P.IMEM_WORDS;
+        for (let q = 0; q < p.code.length; q += P.IMEM_WORDS) {
+          if (paged) host.write(P.A_IMEM_PAGE, q / P.IMEM_WORDS);
+          p.code.slice(q, q + P.IMEM_WORDS).forEach((w, i) => host.write(i, w));
+        }
+        if (paged) host.write(P.A_IMEM_PAGE, 0);
         banked(e, () => configWrites(e, p, this.cfgs[e]).forEach(([a, v]) => host.write(a, v)));
       });
       if (example.setup) example.setup(host, inputs, this);

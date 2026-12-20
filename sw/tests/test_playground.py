@@ -269,6 +269,9 @@ def test_dare_verdicts():
     # write ticks differ, but no pin ever changes: not "moved"
     assert out["noEdge"]["kind"] == "held" and out["noEdge"]["edge"] is None
     assert out["noEdge"]["writesMoved"] is not None
+    # the pins a wait reads are the same in both runs: a wait on an outside pin moves no edge
+    assert out["waitOutside"]["kind"] == "held" and out["waitHeld"] == [15]
+    assert out["jmpOutside"]["kind"] == "moved"
 
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")
@@ -346,6 +349,10 @@ def test_tour_steps():
     for s in out["speed"]:
         assert s["bitClocks"] == 8 * (s["div"] + 1) and s["text"] == "Hi", s
         assert abs(s["baud"] - 50e6 / (8 * (s["div"] + 1))) < 1e-6
+    z = out["speedZero"]
+    assert z["text"] == "0" and z["textGap"] == 64 and z["cal"] == 32 and z["cal53"] == 432, z
+    assert out["dataEmpty"] == {"ok": False, "empty": True, "count": 0}
+    assert out["dataStock"] == {"started": True, "empty": False}
     # 4: engine 1 on SPI does not move a single UART edge
     assert out["two"]["same"] and out["two"]["edges"] > 0 and out["two"]["spi"] == out["two"]["sent"]
     # the overlay and two-engine checks use the editor's program and divider
@@ -412,6 +419,36 @@ def test_editor_overlay_in_headless_chrome(tmp_path):
 
 
 @pytest.mark.skipif(_chrome() is None, reason="Chrome is not installed")
+def test_routes_and_verify_state_in_headless_chrome(tmp_path):
+    """?routetest, served over http (Verify needs it): #verify, #content, Back and Forward keep an edited
+    program (a preset and an example); an example's name still loads it; an edit takes a verify result
+    down; a reply for an older version is not shown; Stop while Python loads gives the button back."""
+    import functools
+    import http.server
+    import threading
+    shutil.copy(os.path.join(ROOT, "docs", "playground", "index.html"), tmp_path / "index.html")
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(tmp_path))
+    handler.log_message = lambda *a: None
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        for n, query in enumerate(["?preset=maple&routetest", "?routetest#uart"]):
+            r = subprocess.run([_chrome(), "--headless=new", "--disable-gpu", "--no-sandbox",
+                                f"--user-data-dir={tmp_path / f'profile-{n}'}", "--virtual-time-budget=20000",
+                                "--dump-dom", f"http://127.0.0.1:{srv.server_port}/index.html{query}"],
+                               capture_output=True, text=True, timeout=300)
+            m = re.search(r'<pre id="routetest">(.*?)</pre>', r.stdout)
+            assert m, r.stdout[-2000:] + r.stderr[-2000:]
+            out = json.loads(html.unescape(m.group(1)))
+            assert out["ok"], (query, out)
+            assert [c["name"] for c in out["checks"]] == ["edited", "#verify", "#content", "back", "forward",
+                                                          "its own address", "#leds loads", "edit clears result",
+                                                          "run clears note", "stop while loading", "stale reply dropped"]
+    finally:
+        srv.shutdown()
+
+
+@pytest.mark.skipif(_chrome() is None, reason="Chrome is not installed")
 def test_presets_in_headless_chrome(tmp_path):
     """The built page in headless Chrome: ?presettest loads every preset as its link does and
     writes what the page then shows (decoded output, the dare's verdict and traces)."""
@@ -470,3 +507,30 @@ def test_verify_with_the_real_model():
     rec["asm"][0]["code"][1] ^= 1
     out = json.loads(verify_run.replay(json.dumps(rec)))
     assert not out["match"] and out["first"] is None and not out["asm"][0]["same"]
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_long_programs_load_page_by_page():
+    """A program over 64 words goes in page by page (addresses 64+ are registers): the words in each
+    engine's instruction memory are the assembled words, in pemu.js and, replayed, in the Python model."""
+    import sys
+    sys.path.insert(0, os.path.join(ROOT, "docs", "playground"))
+    import verify_run
+    from pemu.host import A_IMEM_PAGE
+    r = subprocess.run([NODE, os.path.join(ROOT, "docs", "playground", "check_load.js")],
+                       capture_output=True, text=True, timeout=300)
+    assert r.returncode == 0, r.stderr
+    got = json.loads(r.stdout)
+    assert sorted({k.split("/")[0] for k in got}) == ["usb_ls_hid", "w512", "w64", "w65"]
+    for name, x in got.items():
+        assert x["differ"] == 0, name
+        out = json.loads(verify_run.replay(json.dumps(x["rec"])))
+        assert out["match"], (name, out["first"])
+        e = int(name.split("/")[1])
+        assert out["asm"][e]["loaded"] and out["asm"][e]["words"] == x["words"], name
+    assert got["usb_ls_hid/0"]["words"] == 363 and got["w512/2"]["words"] == 512
+    # the old loader (no page writes): the replay reports the memory as not holding the program
+    rec = json.loads(json.dumps(got["w65/0"]["rec"]))
+    rec["ops"] = [op for op in rec["ops"] if not (op[2] & 1 and op[3] == A_IMEM_PAGE)]
+    out = json.loads(verify_run.replay(json.dumps(rec)))
+    assert not out["match"] and out["asm"][0]["loaded"] is False
