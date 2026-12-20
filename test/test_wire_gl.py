@@ -17,7 +17,9 @@ delay_ns is the time from the last rising clock edge to each of the first 400
 output changes: 0 on the RTL, and different at each corner on the gates, which
 shows that the delays were applied.
 
-Output: WIRE_OUT/<name>.<rtl|typ|slow|fast>.json, .pins.gz, .host.json.gz.
+Output: WIRE_OUT/<name>.<rtl|typ|slow|fast>.json, .pins.gz, .host.json.gz; the
+.json is written last and in one step, so a stopped run leaves none. On the
+gates, WIRE_RTL is the folder of the hand-in's RTL run.
 GLP_SELFTEST=<clock> flips one model pin there; the run must then fail.
 """
 import gzip
@@ -82,13 +84,13 @@ async def test_wire_gl(dut):
     name, wdir, seed, out = (os.environ[k] for k in ("WIRE", "WIRE_DIR", "WIRE_SEED", "WIRE_OUT"))
     gates = os.environ.get("GATES") == "yes"
     level = os.environ["WIRE_CORNER"] if gates else "rtl"
-    base = os.path.join(out, name)
+    base, rtl = os.path.join(out, name), os.path.join(os.environ.get("WIRE_RTL", out), name)
     spec = importlib.util.spec_from_file_location(f"attempt_{name}", os.path.join(wdir, name, "attempt.py"))
     att = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(att)
     key = getattr(att, "SEED_KEY", name)
 
-    b = WireBench(dut, _read(base + ".bus.json.gz") if gates else None)
+    b = WireBench(dut, _read(rtl + ".bus.json.gz") if gates else None)
     await b.start_clock()
     t0, rep, why = time.time(), None, None
     try:
@@ -106,7 +108,7 @@ async def test_wire_gl(dut):
     _dump(f"{base}.{level}.host.json.gz", b.host)
     vs_rtl = None
     if gates:
-        rt, host = read_rle(base + ".rtl.pins.gz"), _read(base + ".rtl.host.json.gz")
+        rt, host = read_rle(rtl + ".rtl.pins.gz"), _read(rtl + ".rtl.host.json.gz")
         vs_rtl = {"pins_equal": rt == b.pins, "host_reads_equal": host == b.host,
                   "rtl_clocks": len(rt), "host_reads": len(host),
                   "first_difference": next((i for i, (p, q) in enumerate(zip(rt, b.pins)) if p != q), None)}
@@ -122,7 +124,10 @@ async def test_wire_gl(dut):
            "first_mismatch": b.mismatch, "vs_rtl": vs_rtl,
            "delay_ns": [min(b.delays), max(b.delays)] if b.delays else None,
            "wall_s": round(wall, 1), "report": rep}
-    with open(f"{base}.{level}.json", "w") as f:
+    with open(f"{base}.{level}.tmp", "w") as f:
         json.dump(res, f, indent=1, default=str)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(f"{base}.{level}.tmp", f"{base}.{level}.json")
     dut._log.info("wire_gl %s", json.dumps({k: v for k, v in res.items() if k != "report"}, default=str))
     assert ok, f"{name} {level}: {why or b.mismatch or vs_rtl}"
