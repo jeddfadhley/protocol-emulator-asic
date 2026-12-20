@@ -6,7 +6,8 @@ Positions: SRAMs and pins from the signed-off DEF (exact), logic blocks from doc
 import json
 from html import escape
 
-from components import DOCS, read_json
+from components import DOCS, REPO, REV, read_json
+from sitenums import N
 
 RUN = "https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342849016"
 ASSETS = [f"media/render/tour/pemu-v5-tour{i}.webp" for i in range(7)] + [
@@ -25,32 +26,37 @@ def stops():
     a = lambda *k: f"{mm2(rows, *k)[0]:.3f} mm²"
     p = lambda *k: f"{mm2(rows, *k)[1]:.1f}%"
     chip = lambda key, label: f'<span class="chip" style="--c:{COL[key]}"></span>{label}'
+    # Owner OK, 20 Dec: every stop says what the part lets a program do. The last field is its record, as a small link.
+    rec = lambda path, label: f'<a href="{REPO}/blob/{REV}/{path}">{label}</a>'
     return [
         (0, [], "The whole block",
-         "Chronium’s signed-off layout, with the metal layers pulled apart. Orange carries power, blue, pink and purple "
-         "carry signals, and the four pale blocks are memories.",
-         "Sign-off run 48342849016; layer heights exaggerated"),
+         "This is Chronium, with its metal layers pulled apart. Orange carries power, and blue, pink and purple carry signals. "
+         "<b>How do you teach it a new protocol?</b> Keep scrolling.",
+         f'<a href="{RUN}">Sign-off run</a>'),
         (1, ["pins"], "Pins",
-         f"All 43 signal pins ({chip('pins', 'marked')}) enter along the back edge. "
-         "Tiny Tapeout’s multiplexer connects them to the chip’s pads.",
-         "Pin positions: DEF (exact)"),
+         f"Signals come and go through these 43 pins ({chip('pins', 'marked')}). "
+         "<b>Each new protocol picks the pins it needs</b>, so nothing on the chip gets rewired.",
+         rec("docs/info.md", "The pins")),
         (2, ["engine0", "engine1", "engine2"], "Three engines",
-         f"Each engine runs its own program, and all three share the pins. The squares show {chip('engine0', 'Engine 0')}, "
-         f"{chip('engine1', 'Engine 1')} and {chip('engine2', 'Engine 2')}, about {p('engine0')} of the block each.",
-         "Approximate: squares where one engine owns 40% of the cell area, from netlist matching"),
+         f"{chip('engine0', 'Engine 0')}, {chip('engine1', 'Engine 1')} and {chip('engine2', 'Engine 2')} each run their own program. "
+         "<b>On an FPGA, I reloaded one 20 times</b> while the other two kept sending UART and SPI.",
+         rec("test/board/2026-12-14-lab/swap3/README.md", "The reload test")),
         (3, ["imem0", "imem1", "imem2"], "Program memories",
-         f"Each engine reads its program from its own memory ({chip('sram', 'outlined')}) of 512 words × 16 bits.",
-         "SRAM positions: DEF (exact)"),
+         f"<b>This is where a new protocol goes.</b> Each engine has its own memory ({chip('sram', 'outlined')}) with room for 512 instructions. "
+         "Load different ones and it speaks something else.",
+         '<a href="results.html#invented">30 protocols it had never seen</a>'),
         (4, ["pram", "dma"], "Packet RAM and DMA",
-         f"The taller block is the packet RAM. The three engines share it through the DMA unit ({chip('dma', 'squares')}).",
-         "SRAM: DEF (exact). DMA squares: approximate"),
+         f"Whole messages wait in the taller memory, and the DMA unit ({chip('dma', 'squares')}) hands them out, so an engine doesn’t wait for the host. "
+         f"<b>That took one board test from {N['round7d']} to {N['round8']}.</b>",
+         '<a href="results.html#board-rounds">The board tests</a>'),
         (5, ["mac", "crc", "line", "spi"], "Shared helpers",
-         f"All three engines share one {chip('mac', 'multiply-accumulate unit')}, and each has a {chip('crc', 'CRC unit')} and a "
-         f"{chip('line', 'line decoder')}. The host loads programs through the {chip('spi', 'SPI port')}.",
-         "Approximate: squares where one block owns 40% of the cell area"),
+         f"Each engine has a {chip('crc', 'CRC unit')} for checksums. <b>An AI agent used one to do XOR</b>, which Chronium has no instruction for. "
+         f"There’s also a {chip('mac', 'multiplier')}, {chip('line', 'line decoders')} and the {chip('spi', 'SPI port')} that loads programs.",
+         '<a href="writeup.html#a-checksum-it-has-no-instruction-for">How the agent did it</a>'),
         (6, [], "Up close",
-         "About 500 µm across. Orange straps carry power, and the posts under them take it down to the cells.",
-         "Close-up of the signed-off GDS"),
+         "You’re looking at about half a millimetre. The orange straps bring power down to the cells. "
+         "<b>None of this changes when you load a new protocol.</b>",
+         '<a href="playground/index.html">Load one yourself</a>'),
     ]
 
 
@@ -104,21 +110,21 @@ def tour_page(viewer):
                      f'<p class="n">{n + 1} / {len(stops())}</p><h2>{escape(title)}</h2><p>{text}</p>'
                      f'<img class="still-static" src="media/render/tour/pemu-v5-tour{k}.webp" width="1280" height="960" loading="lazy" '
                      f'alt="Pixel-art render of the layout: {escape(title.lower())}">'
-                     f'<p class="src">{escape(note)}</p></div></section>')
+                     f'<p class="src">{note}</p></div></section>')
     links = (f'<a href="figures/v5-area.json">Area data</a> · <a href="figures/measure_v5_area.py">Area script</a> · '
              f'<a href="figures/v5-floorplan.json">Block positions</a> · <a href="figures/floorplan_v5.py">Position script</a> · '
              f'<a href="{RUN}">Sign-off run</a>' + (' · <a href="viewer.html">3D layout viewer, GDS and OASIS</a>' if viewer else ''))
     config = json.dumps({"w": w, "h": h, "stills": stills}, separators=(",", ":"))
     return (
         '<div class="doc"><div class="doc-main"><header class="doc-head"><h1>Layout tour</h1>'
-        '<p class="lead">Scroll through Chronium’s signed-off layout, from the whole block down to the wiring.</p></header></div></div>'
+        '<p class="lead">Scroll through the signed-off layout to see what each part lets a program do. No chip has been made yet.</p></header></div></div>'
         '<script>document.documentElement.classList.add("tour-js")</script>'
         f'<div class="tour" id="tour"><div class="stage" aria-hidden="true"><div class="world" style="width:{w}px;height:{h}px">{imgs}'
         f'<svg viewBox="0 0 {w} {h}" width="{w}" height="{h}"><rect class="dim" x="-2000" y="-2000" width="4400" height="4200"/>'
         f'{overlays(cam, plan)}</svg></div></div>'
         f'<div class="steps">{"".join(steps)}</div>'
         f'<script type="application/json" id="tour-cam">{config}</script></div>'
-        '<div class="doc"><div class="doc-main tour-end"><p>Pixel-art renders of the signed-off GDS, with the layers pulled apart. '
+        '<div class="doc"><div class="doc-main tour-end"><p>Pixel-art renders of the signed-off GDS, with the layers pulled apart and their heights exaggerated. '
         'SRAM and pin positions come from the routed DEF. Logic positions are approximate: synthesis flattened the design, '
-        'so each cell is assigned to a block by tracing its signals, the same method as the area figures. '
+        'so each cell is assigned to a block by tracing its signals, the same method as the area figures. A square is coloured where one block owns 40% of its cell area. '
         f'Areas are cell footprints from the GDS.</p><p>{links}</p><p>Just for fun: <a href="art.html">the chip as vaporwave art</a>.</p></div></div>')
