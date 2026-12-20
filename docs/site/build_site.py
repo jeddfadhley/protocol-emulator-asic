@@ -239,7 +239,7 @@ def report(src, components, front=False, local_links=None):
 REFERENCE_NOTES = {
     "isa": "Engines, registers, instruction encoding and timing rules.",
     "programming": "The assembler, a worked UART transmitter and the host side.",
-    "new-protocols": "Every firmware program with its size in instruction words.",
+    "new-protocols": "Every shipped program with its size in instruction words.",
     "verification": "Formal proofs, random tests, outside tests and their records.",
     "info": "Pin assignments for the Tiny Tapeout tile.",
     "ai-usage": "How AI tools were used and what checked their work.",

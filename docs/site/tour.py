@@ -46,8 +46,8 @@ def stops():
          "Load different ones and it speaks something else.",
          '<a href="results.html#invented">30 protocols it had never seen</a>'),
         (4, ["pram", "dma"], "Packet RAM and DMA",
-         f"Whole messages wait in the taller memory, and the DMA unit ({chip('dma', 'squares')}) hands them out, so an engine doesn’t wait for the host. "
-         f"<b>Fed this way, {N['round8']} earlier blind programs worked on the FPGA.</b>",
+         f"Whole messages wait in the taller memory, and the DMA unit ({chip('dma', 'squares')}) hands them out, so an engine needn’t ask the host for each word. "
+         f"<b>Fed this way, {N['round8']} earlier blind programs worked on the FPGA</b>, against {N['round6'].split()[0]}, {N['round7c'].split()[0]} and {N['round7d'].split()[0]} fed word by word in Rounds 6, 7c and 7d.",
          '<a href="results.html#board-rounds">The board tests</a>'),
         (5, ["mac", "crc", "line", "spi"], "Helpers",
          f"Each engine has a {chip('crc', 'CRC unit')} for checksums. <b>An AI agent used one to do XOR</b>, which Chronium has no instruction for. "

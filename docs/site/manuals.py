@@ -57,7 +57,7 @@ def manuals(render):
     docs["new-protocols"] = ('<header class="extra-title"><h1>Firmware protocol catalogue</h1></header>'
                              '<article class="manual" id="every-program-with-its-size"><p>'
                              + source("docs/new-protocols.md#every-program-with-its-size", "Inventory and program sizes")
-                             + '</p>' + render(table) + '</article>')
+                             + '</p><p>The blind tests’ programs, including the 30 invented protocols, are listed on <a href="results.html">Results</a>.</p>' + render(table) + '</article>')
     pin_table = excerpt((DOCS / "info.md").read_text(), "### Pins").replace(" (v4)", "")
     specs = {
         "ethernet": ("Ethernet firmware", excerpt((DOCS / "ethernet.md").read_text(),

@@ -312,8 +312,8 @@ def evidence_plain():
          "Multiply-unit instructions, outside circuits that echo an output, the SPI serial path, the memories, and anything below the RTL."),
         ("Programs the timing tool accepts, proved with no hand-written setup.",
          f"The {t('certify-unresolved')} unresolved programs, and other pin maps, clock dividers and engines."),
-        ("These shipped programs send exactly the signal their protocol requires, for any data.",
-         "Runs longer than two frames, and the other programs."),
+        ("Eight shipped programs send or read the right signal for any data, within each check’s limits.",
+         "Runs longer than two frames, Ethernet frames beyond 18 bits, and the other programs."),
         ("Data moved no pin change in any short program variant the tool passed.",
          f"Longer programs, and the {t('enum-incomplete')} variants the tool could not finish."),
         ("The hardware design (RTL) and the Python model ran side by side and never disagreed.",
@@ -328,7 +328,7 @@ def evidence_plain():
          "Clock speed, which rests on static timing analysis."),
         ("Transmitters by fresh AI agents passed every judge in Round 5, in simulation.",
          f"Real devices, and {t('round5-controls-weak')} deliberately altered copies that were wrong but passed."),
-        ("The board’s answer to an input always landed within one clock.",
+        ("The board’s answers to an input fell in a band one clock wide, about 82 ns after it.",
          "Data independence, which the proof covers, and program writes, when 8 of 20,000 edges came one clock later."),
         ("At the guaranteed clock, every path in the layout settles in time under my own constraints.",
          "Faster clocks, real pad loads, and input hold, which is negative if an input changes at the clock edge."),
@@ -365,7 +365,7 @@ LINE = [("Model and RTL", "Lockstep against the model", lambda: t("long-clocks")
         ("Outside judges and board", "FPGA board (Basys 3)", lambda: t("reflex-band"), "")]
 # The name on the map and the card, in the write-up's words (owner OK, 20 Dec); the key above is the record's name for it.
 LINE_NAME = {"Lockstep against the model": "Same as the model on every clock", "Chip tests over SPI": "Whole-chip tests",
-             "Mutation testing": "Bugs planted on purpose", "Firmware proofs (bounded)": "Programs proved to send the right signal",
+             "Mutation testing": "Bugs planted on purpose", "Firmware proofs (bounded)": "Programs proved to send or read the right signal",
              "Timing tool (exhaustive check)": "The timing tool, tested", "Pad-timing proof (induction)": "Data can’t move a pin change",
              "Accepted programs, tried by a solver": "Programs the tool accepts", "Taint rule, every program": "The rule, proved on the whole chip",
              "Per-program proofs": "17 programs, each proved", "Gates equal RTL; gate-level simulation": "Gates match the design",
@@ -485,7 +485,7 @@ def verification_limits():
              ("Timing guarantee", f"{N['timing-fixed']} of {N['timing-writers']}", f"Only programs whose branches and waits ignore the data. The tool flags the other {N['timing-flagged']}."),
              ("Outside the proof", "Memories", "It also skips the multiply unit, the SPI port’s timing, glitches and pad delays."),
              ("Unresolved proofs", f"{N['certify-unresolved']} of {accepted}", "The solver couldn’t settle these programs. It found none of them wrong."),
-             ("The blind test", "Simulated", "Round 5’s programs never ran on a board. 37 earlier ones did."),
+             ("The blind test", "Simulated", "Round 5 ran in simulation. sigrok read 37 earlier transmitters from the board’s pins."),
              ("Fast UART receive", "4 stray bytes", f"At {N['uart-rx-fail-rate']}, the message arrived with four extra bytes."),
              ("Clock", N["run-clock"], "Faster may not work. At 60 MHz, one slow-corner check misses by 0.101 ns."),
              ("Host writes", f"{N['spi-write-clocks']} clocks", "One write over SPI is too slow to feed two earlier blind programs, FlexRay and LFAST."),
@@ -585,11 +585,11 @@ def guarantee_split():
         yes, no = [p for p in progs if p in carry], [p for p in progs if p in flagged]
         return (f'<li class="iv-t{"" if yes else " gs-no"}"><b>{name}</b>'
                 + (f'<span class="iv-r s-pass">Fixed<i class="fx-mk" aria-hidden="true"></i></span><span class="iv-i">{code(yes)}</span>' if yes else "")
-                + (f'<span class="gs-f">Data can move an edge</span><span class="iv-i">{code(no)}</span>' if no else "") + '</li>')
+                + (f'<span class="gs-f">Flagged by the timing tool</span><span class="iv-i">{code(no)}</span>' if no else "") + '</li>')
     assert int(N["timing-flagged"]) == len(flagged)
     return (f'<p>Think of two copies of a program sending different messages. If their pin changes can only land on the same ticks, whatever the messages are, the program has the guarantee. '
             f'{len(carry)} of my {len(carry) + len(flagged)} programs that drive pins have it.</p>'
-            f'<p>In the other {len(flagged)}, data can move a pin change, mostly because the job needs it to. The timing tool names each line. '
+            f'<p>The timing tool flags the other {len(flagged)} and names each line. In most, the data, a length or another device sets the timing. A flag alone doesn’t show that an edge moved. '
             f'The tool itself is tested, not proved. {source("docs/timing-table.md", "Every program, with the reason")}</p>'
             '<p class="grid-note">My programs for the nine competition protocols:</p>'
             '<figure class="fx gs"><ol class="iv-c">' + "".join(tile(*r) for r in named) + '</ol></figure>'
@@ -618,7 +618,7 @@ def verification_page(render):
                    'gates, layout and board, each checked against the one before">'
                    '</figure>' + phone_flow(LADDER, "ladder"))
     hook += '<p class="judges-link"><a href="writeup.html#check-it-yourself">Run six checks yourself</a></p>'
-    return doc("Verification", "How do I know the chip does what I say? Each step is checked against the one before, from a model of the manual to a real board. No chip has been made yet.", hook,
+    return doc("Verification", "How do I know the chip does what I say? Each step is checked against the one before, from a model of the manual to the layout. An FPGA board then ran the design against the model. No chip has been made yet.", hook,
                [("evidence", "What each check shows"), ("guarantee", "Which programs carry the guarantee"), ("on-the-board", "On the FPGA board"), ("the-chip", "The chip"), ("limits", "Limits")],
             chapter("evidence", "What each check shows", evidence_table())
             + chapter("guarantee", "Which programs carry the guarantee", guarantee_split())
@@ -644,9 +644,9 @@ BLIND_ICONS = ["M2 5h12v9h-12zM3 6v7h10v-7zM1 2h14v3h-14zM2 3v1h12v-1zM6 8h4v1h-
 
 def blind_steps():
     """How a Round 5 attempt runs, as four cards: very short text; the earlier rounds’ rules are in their own section."""
-    cards = [("A fresh start", "A new agent gets the manual, the tools and a one-page task sheet. No example programs."),
+    cards = [("A fresh start", "A new agent gets the manual, the tools and a task sheet. None of my program files."),
              ("It writes a program", "One transmitter, for one sigrok decoder, in Chronium’s assembly."),
-             ("Three judges", "The model runs it, sigrok reads its pins, and the simulated hardware runs it again."),
+             ("Four checks", "The model runs it, sigrok reads its pins, limits are checked, and the simulated hardware reruns it."),
              (f"{t('round5')} pass", "Only first submissions count, and the host can’t help.")]
     for _, say in cards:
         assert len(say.split()) <= 18, say
@@ -801,7 +801,7 @@ def rounds():
              source("stranger/INVENTED-RESULTS.md", "Record")),
             ("Receivers", f'{N["receive-pass"]} of {N["receive-drawn"]}', "Reading a protocol instead of sending it. Eight decoders, drawn at random.", "34731412",
              source("stranger/RECEIVE-RESULTS.md", "Record")),
-            ("Receivers, GPT", N["xvendor-b"], f'A different AI family. A literal reading of the rules gives {N["xvendor-b-literal"]}.', "34834612",
+            ("Receivers, GPT", N["xvendor-b"], f'Counting name lookups as help gives {N["xvendor-b-literal"].split()[0]}, or {N["xvendor-b-literal-rc6"].split()[0]} with one test voided.', "34834612",
              source("stranger/XVENDOR-RESULTS.md", "Record"))]
     # Rounds 6, 7c, 7d and 8 reran earlier attempts on a board: they add no decoder to the count. Round 6 had one judge of two;
     # 7c and 7d had both (docs/lab-2026-12-14.md, "Blind transmitters").
@@ -830,7 +830,7 @@ def rounds():
             f'<h3 id="earlier-rounds">Earlier rounds, open book</h3>{group(cards)}'
             f'<p class="rounds-sum">{total} = {t("blind-counted")} counted. ir_irmp, the 68th target, passed in a follow-up and is not counted.</p>'
             f'<h3 id="board-rounds">The earlier programs, on the FPGA board</h3>'
-            '<p class="grid-note">A board pass needs two judges, not Round 5’s three. They are the stand-in, which runs sigrok’s decoders locally, and sigrok-cli 0.7.2 on GitHub.</p>'
+            '<p class="grid-note">A board pass needs two judges to read the recording. They are the stand-in, which runs sigrok’s decoders locally, and sigrok-cli 0.7.2 on GitHub.</p>'
             f'{group(board)}'
             '<p class="rounds-sum">These reran earlier attempts, so they add nothing to the counts above.</p>')
 
@@ -894,7 +894,8 @@ def results_page():
             + chapter("invented", "30 invented protocols",
                     '<p>Could the agents have remembered those 68? To find out, Claude agents invented new protocols after I froze the design. A public draw picked 30. '
                     'A fresh Claude agent and a fresh GPT agent tried each one.</p>'
-                    + invented_grid("Every attempt gave the right messages. Orange means the host built a lookup table for the program. Some names repeat because the inventors worked separately."))
+                    + invented_grid("Every attempt gave the right messages. Orange means the host built a lookup table for the program. "
+                                   f"All {N['invented-gl'].split()[0]} also passed on the layout’s simulated gates, with cell delays only. Some names repeat because the inventors worked separately."))
             + chapter("how-it-works", "How the tests work",
                     '<p class="grid-note">These are the steps of Round 5, the test of all 68 decoders at the top of this page. ' + source("stranger/ROUND5-PREREG.md", "Round 5 rules") + ' · '
                     + source("stranger/INVENTED-PREREG.md", "Rules for the invented protocols") + '</p>' + blind_steps())

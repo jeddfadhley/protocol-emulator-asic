@@ -116,7 +116,8 @@ def round5_grid(caption=""):
             f'<div class="r5-bar">{_bar(n, total, tick=pred, tick_label=f"I predicted {pred}")}</div></div>')
     out = ('<div class="fx-out" aria-live="polite" hidden></div>'
            '<p class="fx-hint" hidden>Pick a tile to see how it went.</p>')
-    why = '<p class="fx-why"><b>Why it matters:</b> a new protocol costs a new program, not a new chip.</p>'
+    why = (f'<p class="fx-why"><b>Why it matters:</b> {68 - int(N["blind-shipped"])} of these targets had no program of mine, '
+           'and the agents never saw my program files.</p>')
     cap = f"<figcaption>{caption}</figcaption>" if caption else ""
     return (f'<figure class="fx fx-r5" data-fx>{head}<a class="sr-only fx-skip" href="#r5-after">Skip the 68 decoders</a>'
             f'<div class="r5-groups">{"".join(groups)}</div>{out}{why}{cap}</figure><span id="r5-after"></span>')
@@ -180,7 +181,7 @@ def invented_grid(caption=""):
     cap = f"<figcaption>{caption}</figcaption>" if caption else ""
     return (f'<figure class="fx fx-r5 fx-iv" data-fx><div class="iv-head">{bars}</div>{"".join(groups)}'
             '<div class="fx-out" aria-live="polite" hidden></div><p class="fx-hint" hidden>Pick a protocol to see its idea and both programs.</p>'
-            f'<p class="fx-why"><b>Why it matters:</b> the agents couldn’t have remembered these, and the chip’s design was already frozen.</p>{cap}</figure>')
+            f'<p class="fx-why"><b>Why it matters:</b> a reviewer checked that none copied a published protocol, and the chip’s design was already frozen.</p>{cap}</figure>')
 
 
 def tests_bars(rows):
