@@ -4,6 +4,7 @@
 import re
 import sys
 from pathlib import Path
+import numpy as np
 from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
@@ -103,24 +104,25 @@ def city():
     return im
 
 
-def ship():
-    im, d = new()
-    d.polygon([(61, 12), (61, 66), (20, 66)], fill=1)
-    d.polygon([(75, 18), (75, 66), (108, 66)], fill=1)
-    for y in (28, 42, 55):
-        d.line((16, y, 112, y), fill=0)
-    d.rectangle((67, 5, 69, 72), fill=1)
-    d.polygon([(70, 4), (87, 8), (70, 12)], fill=1)
-    d.polygon([(11, 72), (117, 72), (101, 87), (26, 87)], fill=1)
-    for x in (36, 50, 64, 78, 92):
-        d.ellipse((x, 76, x + 4, 80), fill=0)
-    for x in range(W):
-        y = 91 + (0, 1, 2, 2, 1, 0, 0, 0)[x // 2 % 8]
-        d.rectangle((x, y, x, y + 1), fill=1)
-    d.ellipse((6, 6, 22, 22), fill=1)
-    for gx, gy in ((100, 14), (112, 24)):                                     # two gulls
-        d.line([(gx - 5, gy - 2), (gx - 2, gy - 4), (gx, gy), (gx + 2, gy - 4), (gx + 5, gy - 2)], fill=1)
-    return im
+def rocket():
+    """A striped planet, and a rocket beside its tower. The same picture as in the film."""
+    a = np.zeros((H, W), bool); y, x = np.mgrid[0:H, 0:W]
+    a |= (x - 41) ** 2 + (y - 43) ** 2 <= 39.5 ** 2                        # the planet
+    for r0, r1 in ((15, 23), (34, 41), (52, 61), (70, 76)):                # dark bands, like Jupiter's, with a thin bright rim
+        a[r0:r1] &= ((x - 41) ** 2 + (y - 43) ** 2 > 38 ** 2)[r0:r1]
+    cx = 98.5                                                              # the rocket: straight sides
+    nose = (y >= 6) & (y < 22) & (abs(x - cx) <= 7.5 * np.sqrt(np.clip((y - 5) / 17, 0, 1)))
+    body = (y >= 22) & (y < 78) & (abs(x - cx) <= 7.5)
+    a |= nose | body
+    a &= ~((np.hypot(x - cx, y - 31) <= 4) & (np.hypot(x - cx, y - 31) > 2.2))  # window
+    for r in (21, 42, 66): a[r:r + 1, 91:107] = False                       # bands
+    for k in range(12): a[68 + k, 88 - k // 2:91] = True; a[68 + k, 107:110 + k // 2] = True   # fins
+    a[80:84, 94:104] = True
+    a[14:88, 115:117] = True; a[14:88, 123:125] = True                       # the tower
+    for r in range(14, 88, 8): a[r:r + 2, 115:125] = True
+    a[88:90, 2:126] = True                                                # the ground
+    for sx, sy in ((84, 10), (87, 40), (111, 8), (4, 8), (84, 60), (121, 6)): a[sy, sx] = True
+    return Image.fromarray(a.astype(np.uint8) * 255).convert("1")
 
 
 def chronium():
@@ -150,7 +152,7 @@ def pack(im):
 
 
 if __name__ == "__main__":
-    art = {"city": city(), "ship": ship(), "chronium": chronium()}
+    art = {"city": city(), "rocket": rocket(), "chronium": chronium()}
     packed = {**{k: pack(v) for k, v in art.items()}, **LOGOS}
     assert all(len(v) == W * H // 4 for v in packed.values())
     line = "const ART = {" + ", ".join(f'"{k}": "{v}"' for k, v in packed.items()) + "};"
