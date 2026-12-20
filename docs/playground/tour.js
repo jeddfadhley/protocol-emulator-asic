@@ -158,13 +158,15 @@
 
   // Step 2: one run per byte, the same program each time: `src` and `cfg`
   // are the editor's (the stock uart_tx by default). Returns the traces and
-  // whether every edge of every run lies on the bit grid of run 0.
+  // whether every edge of every run lies on the bit grid of run 0. Every run
+  // must start with a falling edge (the start bit): no signal checks nothing.
   function overlay(bytes, div = 3, src = DATA.programs.uart_tx, cfg = null) {
     const runs = bytes.map((b) => {
       const ex = uartExample({ div, bytes: [b], rx: false });
       const s = new PL.Session(ex, [src, ""], [cfg || ex.engines[0].cfg, {}], {});
       s.run(ex.clocks({}));
-      return { byte: b, trace: s.trace, session: s, edges: s.trace.edges(TX).filter(([t]) => t > 0).map(([t]) => t) };
+      const e = s.trace.edges(TX).filter(([t]) => t > 0);
+      return { byte: b, trace: s.trace, session: s, edges: e.map(([t]) => t), fall: e.length > 0 && e[0][1] === 0 };
     });
     const cpb = 8 * (div + 1);
     const t0 = runs[0].edges[0];
@@ -174,15 +176,26 @@
     const sameStart = runs.every((r) => r.edges[0] === t0);
     const onGrid = times.every((t) => (t - t0) % cpb === 0 && t - t0 <= 9 * cpb);
     const count = runs.reduce((n, r) => n + r.edges.length, 0);
-    return { runs, t0, cpb, times, sameStart, onGrid, ok: sameStart && onGrid, count };
+    const empty = runs.some((r) => !r.edges.length), started = runs.every((r) => r.fall);
+    return { runs, t0, cpb, times, sameStart, onGrid, empty, started, ok: !empty && started && sameStart && onGrid, count };
   }
 
-  // Step 3: the shortest gap between TX edges is one bit.
+  // Step 3: the shortest gap between TX edges. One bit only when some bit
+  // differs from the next: the reader's text may not have one ("0" has no
+  // single-bit run), so the page measures CAL, whose bits alternate.
+  const CAL = 0x55;
   function bitClocks(tr) {
     const e = tr.edges(TX).filter(([t]) => t > 0).map(([t]) => t);
     let best = Infinity;
     for (let i = 1; i < e.length; i++) best = Math.min(best, e[i] - e[i - 1]);
     return best === Infinity ? null : best;
+  }
+  // One bit, in clocks, of the editor's program sending CAL on its own (null: no two edges).
+  function calBitClocks(div = 3, src = DATA.programs.uart_tx, cfg = null) {
+    const ex = uartExample({ div, bytes: [CAL], rx: false });
+    const s = new PL.Session(ex, [src, ""], [Object.assign({}, cfg || ex.engines[0].cfg, { clkdiv: div }), {}], {});
+    s.run(ex.clocks({}));
+    return bitClocks(s.trace);
   }
   const baud = (div) => PL.CLK_HZ / (8 * (div + 1));
 
@@ -239,7 +252,7 @@
   ];
 
   const api = { STEPS, TX, SCK, MOSI, LED, BLINK, BLINK_TARGET, SPI_BYTES, uartExample, dualExample, blinkExample,
-    decodeSpi, runRecorded, instructionEdges, instructions, gloss, anatomy, overlay, bitClocks, baud,
+    decodeSpi, runRecorded, instructionEdges, instructions, gloss, anatomy, overlay, bitClocks, calBitClocks, CAL, baud,
     independence, blinkPeriod, bytesOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PEMU_TOUR = api;
