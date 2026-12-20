@@ -1,10 +1,10 @@
 # Why Chronium?
 
-Chronium is the chip I designed for the Jane Street × Tiny Tapeout competition. A protocol is the set of rules two devices use to talk, and Chronium learns a new one when you load a short program. In simulation, senders for **65 of 68** signal decoders passed, more than the 50 I’d predicted. No chip has been made yet.
+Chronium is the chip I designed for the Jane Street × Tiny Tapeout competition. A protocol is the set of rules two devices use to talk, and Chronium learns a new one when you load a short program. In simulation, senders for **65 of 68** signal decoders passed, more than the 50 I’d predicted. On 30 protocols invented after I froze the design, Claude agents passed 27 and GPT agents passed 23. No chip has been made yet.
 
 <!-- video -->
 
-Picture a chip sending text to a computer down one wire. Send an `A` and you get an `A`, but send a `7` and you get a `w` with no warning. In simulation, the reader misreads 37 of the 256 possible bytes. Try it below. Send the `7`, find the slow path and fix it. Then check your fix with Chronium’s timing tool.
+Picture a chip sending text to a computer down one wire. Send an `A` and you get an `A`, but send a `7` and you get a `w` with no warning. In simulation, the reader misreads 37 of the 256 possible bytes. Try it below. Send the `7`, find the slow path and fix it. Then see how Chronium avoids it.
 
 <!-- play -->
 
@@ -49,15 +49,17 @@ The host, the computer that loads the program, could pass on each message’s fi
 <!-- round5-grid -->
 *Of the 68 transmitters, 65 passed (green). Two failed in hardware simulation (pink crosses) and one needed host help (orange plus).*
 
+The `spi` program that failed was a blind submission, separate from the SPI program that ships with the project.
+
 The agents might have remembered published protocols. After I froze the design, Claude sessions unfamiliar with Chronium [invented new ones](writeup.md#protocols-nobody-had-published), including TURNSTILE. [Claude’s sender](../stranger/f04b-inv-claude/turnstile_tx.pasm) and [GPT’s](../stranger/f04b-inv-gpt/NOTES.md) both passed.
 
-Of the 30 protocols picked in a public draw, Claude agents passed 27 and GPT agents passed 23. Both passed all 15 sending tasks.
+Of the 30 protocols picked in a public draw, Claude agents passed 27 and GPT agents passed 23. Both passed all 15 sending tasks. The other ten attempts were receivers that read the right messages, but their host computers built lookup tables for them.
 
 Send [a CAN frame](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=can) or [LED colours](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=ws2812), then load the Sega Dreamcast’s [Maple Bus](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=maple) program into the same simulated chip.
 
 ## How do I know it keeps time?
 
-Each instruction that completes takes exactly the time written beside it, plus any waiting. That’s [proved for one engine](verification.md#pin-timing-is-fixed-by-the-program), a small processor that runs a pin program. [A second proof](writeup.md#how-the-proof-works) covers pin writes. If no branch or wait depends on the data, the data can’t change when a pin write happens. Of the 48 shipped programs that drive pins, 17 follow that rule.
+Each instruction that completes takes exactly the time written beside it, plus any waiting. That’s [proved for one engine](verification.md#pin-timing-is-fixed-by-the-program), a small processor that runs a pin program. [A second proof](writeup.md#how-the-proof-works) covers pin writes. If no branch or wait depends on the data, the data can’t change when a pin write happens. Of the 48 shipped programs that drive pins, 17 follow that rule. In most of the others, the data, a length or another device sets the timing.
 
 Agents deliberately weakened the proof’s rules and assumptions. A maths tool called a solver [caught **53 of 53** such changes](writeup.md#would-it-notice-a-fault).
 
