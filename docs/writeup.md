@@ -12,7 +12,7 @@ No chip has been made yet, so I tested with real devices on an FPGA, a reprogram
 
 ## What do people use today?
 
-On most chips each protocol has a fixed circuit that keeps time but can’t learn another protocol. You can teach a processor new protocols by changing its firmware, the code it runs. But if the data picks a longer path, a UART bit can arrive late.
+On most chips each protocol has a fixed circuit that keeps time but can’t learn another protocol. You can teach a processor new protocols by changing its firmware, the code it runs. But if the data picks a longer path, a UART bit can arrive late. Trading systems need steady timing too: [one FPGA design for market data](https://www.doc.ic.ac.uk/~wl/papers/09/hoti09dt.pdf) kept a constant delay, while software added a variable one.
 
 ![UART signals in the Python model. Above, some edges miss the dashed lines. Below, every edge falls on a line.](figures/wu-claim.svg)
 
@@ -375,7 +375,6 @@ The fixed layout passed, though the simulation can’t say how long the dip woul
 *The metal layers are lifted to show the memories.*
 
 <!-- src: info.yaml, docs/isa.md -->
-The four large memory blocks [occupy 17.8% of the core](verification.md#records-behind-the-write-up). <!-- src: docs/verification.md, docs/site/sitenums.py -->
 
 <a id="what-is-claimed-and-how-it-is-checked"></a>
 
@@ -452,7 +451,7 @@ Claude Fable reviewed claims and proposed designs, while OpenAI’s GPT contribu
 
 ## Check it yourself
 
-The [Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1) has the tools to run these checks from the repository root. Check 2 reruns an older one-engine proof. The whole-chip proof takes hours.
+The [Codespace](https://codespaces.new/jeddfadhley/protocol-emulator-asic?quickstart=1) has the tools to run these checks from the repository root.
 
 | Check | Run | You should see |
 | --- | --- | --- |
