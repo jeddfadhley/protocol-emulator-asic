@@ -56,7 +56,7 @@ This is a host tool. It does not change the assembler's output.
 import math
 import random
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from .asm import OP_IN, OP_JMP, OP_JMP_HI, OP_MOV, OP_OUT, OP_PUSHPULL, OP_SET, OP_WAIT, disassemble
 
@@ -198,8 +198,14 @@ class Cfg:
     diff: bool = None
     line_en: bool = None    # LINECFG.EN (None: unknown, taken as on)
     rx_pin: int = None      # LINECFG.RX_PIN (None: any pin)
+    # EXPLORATORY, opt-in (`--same`): host words held equal in the two copies, a weaker claim.
+    # ((word index of the instruction that takes the TX word, first bits out, value or None), ...)
+    header: tuple = ()
 
     def __post_init__(self):
+        for pc, n, v in self.header:
+            if not 1 <= n <= 16 or v is not None and not (n == 16 and 0 <= v <= M16):
+                raise ValueError(f"a header holds 1..16 bits of a word, or one 16-bit value, not {n} bits, {v}")
         # the register field holds 0 for 16 (as the hardware reads it)
         for f in ("pull_thresh", "push_thresh"):
             v = getattr(self, f)
@@ -243,6 +249,8 @@ class Cfg:
         pm = [f"{f.upper()} {int(getattr(self, f))}" for f in PIN_FIELDS if getattr(self, f) is not None]
         if pm:
             parts.append("pins: " + " ".join(pm))
+        if self.header:
+            parts.append("SAME HEADER: " + " ".join(f"{pc}:{n}" if v is None else f"{pc}={v}" for pc, n, v in self.header))
         return ", ".join(parts) or "defaults"
 
 
@@ -266,6 +274,30 @@ def parse_cfg(text):
     return Cfg(**kw)
 
 
+def parse_header(prog, cfg, text):
+    """'0,5:7,9=31' -> cfg with those header words held equal (EXPLORATORY). Each item is the program
+    word index of an instruction that takes a TX word (a blocking `pull`, or an `out` under
+    autopull), with how many of the bits that leave the OSR first are equal (default 16), or the value the word always has."""
+    hdr = {}
+    for item in filter(None, (t.strip() for t in text.split(","))):
+        item, _, v = item.partition("=")
+        pc, _, n = item.partition(":")
+        pc, n, v = int(pc, 0), int(n, 0) if n else 16, int(v, 0) if v else None
+        w = prog.code[pc] if 0 <= pc < len(prog.code) else 0
+        pull = w >> 13 == OP_PUSHPULL and w & 128 and not w & 16 and w & 32
+        if not (pull or (w >> 13 == OP_OUT and cfg.autopull)):
+            raise ValueError(f"word {pc} is not a blocking `pull` or an autopulling `out`, so it names no host word")
+        if pc in hdr:
+            raise ValueError(f"word {pc} given twice")
+        hdr[pc] = (pc, n, v)
+    return replace(cfg, header=tuple(sorted(hdr.values())))
+
+
+def _held(cfg, pc):
+    """(bits, value) of the host word taken at pc that the header holds equal."""
+    return next(((n, v) for p, n, v in cfg.header if p == pc), (0, None))
+
+
 def shipped_cfgs(name):
     return [Cfg(**c) for c in SHIPPED_CONFIG.get(name, [dict()])]
 
@@ -277,6 +309,8 @@ def shipped_cfgs(name):
 # a FIFO access (`_needs`); a data `skip` that cancels an `out` gives the two
 # copies different counts, and the two-copy pass follows both. wake: the
 # condition armed by `wake` (0 = none, else 32 | code).
+# With cfg.header (exploratory) the state has an 11th entry, eq: how many of the
+# bits that leave the OSR next are known to be equal in both copies.
 
 # mput commands whose value changes how long the MAC is busy, or who owns it
 # (docs/isa.md section 8.3: CFG, BIAS value[0], RUN n, GIVE)
@@ -429,6 +463,7 @@ def _needs(prog, cfg):
             if d in live and not srcs <= live:
                 live |= srcs
                 changed = True
+    oc = oc or bool(cfg.header)    # the OSR count says which bits of a header word are left
     _NEEDS[key] = (oc, ic, "crc" in live, "x" in live, "y" in live, "isr" in live)
     return _NEEDS[key]
 
@@ -439,7 +474,8 @@ def next_pc(prog, pc):
 
 def step_info(prog, cfg, s):
     """What the instruction at state s does (one evaluation)."""
-    pc, x, y, crc, oc, ic, annul, page, isr, wake = s
+    pc, x, y, crc, oc, ic, annul, page, isr, wake = s[:10]
+    eq = s[10] if len(s) > 10 else 0
     if pc >= len(prog.code):
         return Info("off")
     w = prog.code[pc]
@@ -451,9 +487,10 @@ def step_info(prog, cfg, s):
 
     need_oc, need_ic, need_crc, need_x, need_y, need_isr = _needs(prog, cfg)
 
-    def st(pc=npc, x=x, y=y, crc=crc, oc=oc, ic=ic, annul=0, page=0, isr=isr, wake=0):
-        return (pc, x if need_x else "X0", y if need_y else "Y0", crc if need_crc else "C0",
-                oc if need_oc else 16, ic if need_ic else 0, annul, page, isr if need_isr else 0, wake)
+    def st(pc=npc, x=x, y=y, crc=crc, oc=oc, ic=ic, annul=0, page=0, isr=isr, wake=0, eq=eq):
+        s = (pc, x if need_x else "X0", y if need_y else "Y0", crc if need_crc else "C0",
+             oc if need_oc else 16, ic if need_ic else 0, annul, page, isr if need_isr else 0, wake)
+        return s + (eq,) if cfg.header else s
 
     def normal(succs, fork=None, why="", acts=()):
         return Info("normal", w, dly, side, own, succs, fork, why, acts=tuple(acts))
@@ -528,10 +565,14 @@ def step_info(prog, cfg, s):
         ncnt = min((0 if pulls else oc) + n, 16)
         ncrc = D if cfg.crc_out and n == 1 else crc
         kw = dict(oc=ncnt, crc=ncrc)
+        left, val = _held(cfg, pc) if pulls else (eq, None)   # header bits still at the front of the OSR
+        kw["eq"] = max(left - n, 0)
+        # every bit read is a header bit: equal in both copies (and known, if the header gives a value)
+        v = (val if val is not None and n == 16 else HOST) if left >= n else D
         if dst == 1:
-            kw["x"] = D
+            kw["x"] = v
         elif dst == 2:
-            kw["y"] = D
+            kw["y"] = v
         elif dst == 6:
             kw["ic"] = n
             kw["isr"] = D
@@ -548,7 +589,7 @@ def step_info(prog, cfg, s):
     if op == OP_PUSHPULL and w & 16:  # mput / mget
         if w & 128:
             dst = (w >> 5) & 3
-            kw = [dict(x=D), dict(y=D), dict(ic=16, isr=D), dict(oc=0)][dst]
+            kw = [dict(x=D), dict(y=D), dict(ic=16, isr=D), dict(oc=0, eq=0)][dst]
             return anchor([st(**kw)], "the MAC (mget)")
         cmd = w & 15
         val = [x, y, "TIME", isr][(w >> 5) & 3] if cmd in MAC_TIMING_CMDS else 0
@@ -560,8 +601,8 @@ def step_info(prog, cfg, s):
             if ifc and oc < cfg.pull_thresh:
                 return normal([st()])
             if block:
-                return anchor([st(oc=0)], "TX FIFO word (pull)", acts=[("tx",)])
-            return normal([st(oc=0)], acts=[("tx",)])
+                return anchor([st(oc=0, eq=_held(cfg, pc)[0])], "TX FIFO word (pull)", acts=[("tx",)])
+            return normal([st(oc=0, eq=0)], acts=[("tx",)])
         if ifc and ic < cfg.push_thresh:
             return normal([st()])
         if block:
@@ -570,7 +611,8 @@ def step_info(prog, cfg, s):
 
     if op == OP_MOV:
         dst, mop, src = (w >> 5) & 7, (w >> 3) & 3, w & 7
-        v = [D, x, y, 0, crc, D, isr, D][src]
+        # the whole OSR is equal in both copies when every bit left in it is a header bit (zeros shift in)
+        v = [D, x, y, 0, crc, D, isr, HOST if eq and eq + oc >= 16 else D][src]
         if src == 4 and cfg.crc_fcs:   # the source CRC reads bitrev16(~V)
             v = int(f"{~v & M16:016b}"[::-1], 2) if isinstance(v, int) else _h(v)
         if mop == 1:
@@ -594,7 +636,7 @@ def step_info(prog, cfg, s):
         if dst == 6:
             return normal([st(ic=0, isr=v)])
         if dst == 7:
-            return normal([st(oc=0)])
+            return normal([st(oc=0, eq=0)])
         return normal([st()])
 
     # SET
@@ -700,6 +742,8 @@ class Result:
     states: int = 0
     decisions: dict = field(default_factory=dict)  # pc -> (kind, why) of every non-constant decision
     complete: bool = True
+    data_decisions: set = field(default_factory=set)   # pcs of decisions that can read data
+    takes: dict = field(default_factory=dict)      # pc of a reachable TX FIFO read -> header bits it holds equal
 
     @property
     def flagged(self):
@@ -731,7 +775,8 @@ def anchor_text(prog, aid):
 def initial_state(cfg=None):
     cfg = cfg or Cfg()
     host = lambda v, sym: sym if v is None else v
-    return (0, host(cfg.x, "X0"), host(cfg.y, "Y0"), host(cfg.crc, "C0"), 16, 0, 0, 0, 0, 0)
+    return (0, host(cfg.x, "X0"), host(cfg.y, "Y0"), host(cfg.crc, "C0"), 16, 0, 0, 0, 0, 0) + (
+        (0,) if cfg.header else ())
 
 
 def analyse(prog, cfg=None):
@@ -755,6 +800,12 @@ def analyse(prog, cfg=None):
         inf = info(s)
         if inf.fork:
             res.decisions[s[0]] = (inf.fork, inf.why)
+            if inf.fork == "data":
+                res.data_decisions.add(s[0])
+        if inf.wake and inf.wake[0] == "data" or inf.kind == "anchor" and len(inf.succs) > 1:
+            res.data_decisions.add(s[0])
+        if ("tx",) in inf.acts:
+            res.takes[s[0]] = _held(cfg, s[0])[0]
         if inf.kind == "off":
             continue
         nxt = list(inf.succs)
@@ -780,6 +831,10 @@ def analyse(prog, cfg=None):
         # what runs there is whatever instruction memory holds: no guarantee for any data
         _flag(res, prog, set(), pc, f"nothing (it can go to word {off}, past the last word)",
               "the engine then runs whatever instruction memory holds there, so no timing is guaranteed")
+
+    if cfg.header and res.writes_pins and all(n == 16 for n in res.takes.values()):
+        _flag(res, prog, set(), cfg.header[0][0], "nothing the header leaves free",
+              "every host word the program can take is held equal, so the claim would be empty")
 
     _feedback(prog, cfg, res, seen)
 
@@ -1248,6 +1303,8 @@ def _flags(prog, cfg, res, info, div=None):
         return done, ([(inf.trap, 0, k)] if inf.trap else [])
 
     c0 = (initial_state(cfg), 0, zero)
+    # While the copies differ, no OSR bit counts as equal: a data decision can shift one OSR only.
+    unequal = (lambda c: ((c[0][:10] + (0,),) + c[1:])) if cfg.header else (lambda c: c)
     start = (c0, c0)
     seen = {start}
     todo = [(start, None)]
@@ -1356,6 +1413,8 @@ def _flags(prog, cfg, res, info, div=None):
             # a CRC_FCS read) are not known to be equal, even with equal symbols, so
             # they stay two copies. Equal k means equal values (same base, same
             # decrements), so a merge is exact.
+            if w is not None:
+                t, u = unequal(t), unequal(u)
             merge = t == u and (w is None or None not in t[2])
             if merge:
                 t = u = (t[0], t[1], zero)
@@ -1517,6 +1576,17 @@ def report(res, title=None):
         # The search stopped at its state limit: nothing above is a guarantee, and the program
         # does not qualify (it counts as flagged in the table and the CLI exits non-zero).
         out.append(f"; {INCOMPLETE}")
+    elif res.writes_pins and not res.flags and res.cfg.header:
+        out.append("; EXPLORATORY, A WEAKER CLAIM. Not flagged only between runs whose header is the same:")
+        for pc, n, v in res.cfg.header:
+            out.append(f";   line {_line(prog, pc)} `{prog.lines[pc][1]}`: "
+                       + (f"always {v}, in" if v is not None else "all 16 bits of" if n == 16 else f"the first {n} bits out of") + " every word it takes")
+        free = [f"line {_line(prog, pc)} `{prog.lines[pc][1]}`" for pc, n in sorted(res.takes.items()) if not n]
+        out.append("; a different header can move every edge. Free: the other bits of those words, and the words "
+                   "taken by " + (", ".join(free) or "no other line"))
+        out.append("; " + ("no decision reads data" if not res.data_decisions else
+                           "some decisions still read data (equal-time arms), so Theorem P does not cover it"))
+        out.append("; Not proved, not counted: docs/timing-soundness-header-DRAFT.md")
     elif res.writes_pins and not res.flags:
         out.append(f"; not flagged ({res.cfg.text()}): data cannot move a pin write to another tick; "
                    "it chooses only the values written and, through a `skip`, whether a listed write happens. "
@@ -1663,6 +1733,10 @@ def main(argv=None):
     ap.add_argument("--doc", metavar="FILE", help="write the table for every program in sw/programs")
     ap.add_argument("--config", help="timing config, e.g. 'autopull,pull_thresh=8' "
                     "(default: the shipped program's config, else all off)")
+    ap.add_argument("--same", metavar="WORD[:BITS|=VALUE],...",
+                    help="EXPLORATORY, a weaker claim: hold these header words equal in both runs. WORD is the "
+                         "program word index of the `pull` (or autopulling `out`) that takes the host word, BITS "
+                         "how many of the first bits out are equal (default 16), VALUE the word's one value")
     ap.add_argument("--check", type=int, default=0, metavar="N",
                     help="also run the model with random data for N seeds and compare")
     ap.add_argument("--certify", action="store_true",
@@ -1688,6 +1762,8 @@ def main(argv=None):
         return 1
     try:
         cfgs = [parse_cfg(args.config)] if args.config is not None else shipped_cfgs(prog.name)
+        if args.same is not None:
+            cfgs = [parse_header(prog, c, args.same) for c in cfgs]
     except ValueError as exc:
         # a configuration the tool does not model: no verdict at all
         print(f"; INCOMPLETE: no guarantee (configuration not modelled: {exc})")

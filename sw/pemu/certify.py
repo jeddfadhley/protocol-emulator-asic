@@ -44,6 +44,7 @@ FORMAL = os.path.join(ROOT, "formal")
 
 from . import timing as T                                       # noqa: E402
 from .asm import OP_PUSHPULL, OP_SET, OP_WAIT, AsmError          # noqa: E402
+from .host import EngineConfig                                  # noqa: E402
 
 # The fixed pin map of every derived job (RULES.md, "The derived job").
 # Outputs on the bidirectional pads (chip pins 0-7: uio, PIN_OE set to 0xFF
@@ -201,6 +202,17 @@ class _Ctx:
         gen.tool_cfg = lambda kw, data: tc if kw is job["engines"][0][2] else orig_cfg(kw, data)
         self.unset = unset
         prove.R.gen = self                                      # Runner.harness calls gen.build
+        self.header = tc.header                                 # EXPLORATORY (--same): empty by default
+        self.out_right = EngineConfig(**job["engines"][0][2]).out_right
+        if tc.header:
+            inv = gen2.inv
+            orig_inv = getattr(inv, "_orig_invariants", None) or inv.invariants
+            inv._orig_invariants = orig_inv
+
+            def invariants(j, meta):
+                decl, out = orig_inv(j, meta)
+                return decl, out + (header_helpers(gen, prog, tc, self.out_right) if j == name else [])
+            inv.invariants = invariants
 
     runner = None
 
@@ -210,7 +222,52 @@ class _Ctx:
         # build here also drops those (a no-op for every other harness run.py builds)
         drop = sorted(set(drop) | set(self.runner.drop if self.runner else ()))
         text, meta = self.gen2.build(job, drop)
-        return equal_free_patch(text, meta, self.unset)
+        text, meta = equal_free_patch(text, meta, self.unset)
+        return (header_patch(text, meta, self.prog, self.header, self.out_right) if self.header else (text, meta))
+
+
+# ---- EXPLORATORY: the header class (--same; pemu.header_class). Off unless asked for. ----
+
+def _first_out(n, right):
+    """The mask of the first n bits that leave the OSR."""
+    return (1 << n) - 1 if right else 0xFFFF & ~((1 << (16 - n)) - 1)
+
+
+def header_patch(text, meta, prog, header, right):
+    """Assume that the TX words chip a takes at a declared instruction agree with chip b's on the
+    declared bits. This restricts the host's data, and nothing about the program's decisions."""
+    ins = ["  // EXPLORATORY header class: the declared host words are the same in both chips"]
+    for pc, n, v in header:
+        take = f"started && a_e0_tick && a_e0_delay == 5'd0 && !a_e0_annul && a_e0_pc == 9'd{pc} && a_e0_tx_count != 3'd0"
+        if prog.code[pc] >> 13 != OP_PUSHPULL:      # an `out` takes a word only when it autopulls
+            take += " && a_e0_osr_cnt >= ((a_e0_shiftcfg[11:8] == 4'd0) ? 5'd16 : {1'b0, a_e0_shiftcfg[11:8]})"
+        same = f"((a_e0_tx_head ^ b_e0_tx_head) & 16'h{_first_out(n, right):04x}) == 16'h0"
+        if v is not None:
+            same = f"a_e0_tx_head == 16'h{v:04x} && b_e0_tx_head == 16'h{v:04x}"
+        ins.append(f"  always @(*) if ({take}) assume ({same});")
+    lines = text.split("\n")
+    end = len(lines) - 1 - lines[::-1].index("endmodule")
+    lines[end:end] = ins                             # after every assertion: line numbers do not move
+    meta["header"] = [list(h) for h in header]
+    return "\n".join(lines), meta
+
+
+def header_helpers(gen, prog, cfg, right):
+    """Helpers (asserted, never assumed): at each program word where the tool knows header bits are
+    still in the OSR, they agree in both chips, and the bit count is one the tool can reach."""
+    seen, _ = gen.reachable(prog, cfg)
+    out = []
+    for pc in range(len(prog.code)):
+        here = [s for s in seen if s[0] == pc]
+        eq = min((s[10] for s in here), default=0)
+        if eq:
+            out.append((f"h_n2_hdr_osr_pc{pc}", f"((a_e0_osr ^ b_e0_osr) & 16'h{_first_out(eq, right):04x}) == 16'h0",
+                        f"a_e0_pc == 9'd{pc}"))
+        counts = sorted({s[4] for s in here})
+        if here and len(counts) < 17:
+            out.append((f"h_n2_hdr_cnt_pc{pc}", " || ".join(f"a_e0_osr_cnt == 5'd{c}" for c in counts),
+                        f"a_e0_pc == 9'd{pc}"))
+    return out
 
 
 def equal_free_patch(text, meta, unset):
@@ -388,6 +445,8 @@ def main(argv=None):
     ap.add_argument("--list", action="store_true", help="list every accepted (file, config); JSON with --json")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--cfg-index", type=int, help="only this one of the program's configurations (see --list)")
+    ap.add_argument("--same", help="EXPLORATORY, a weaker claim: hold these header words equal in both chips "
+                                   "(pemu.timing --same)")
     ap.add_argument("--force", action="store_true", help="negative controls only: prove a program the tool flags")
     a = ap.parse_args(argv)
     per_chip = tuple(filter(None, a.data.split(",")))
@@ -412,6 +471,8 @@ def main(argv=None):
             rc = 1
             continue
         cfgs = [T.parse_cfg(a.config)] if a.config is not None else configs(f, prog)
+        if a.same is not None:
+            cfgs = [T.parse_header(prog, c, a.same) for c in cfgs]
         for i, cfg in enumerate(cfgs):
             if a.cfg_index is not None and i != a.cfg_index:
                 continue
