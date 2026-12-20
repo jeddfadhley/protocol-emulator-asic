@@ -39,13 +39,13 @@ Why not let the host drive the pins? Its software can pause for other work. An e
 The host sets the number of whole chip clocks per **tick**. <!-- src: docs/isa.md 2.1 -->
 Each program step, or **instruction**, takes one tick plus any wait and any delay in square brackets. <!-- src: docs/isa.md 2.1 -->
 
-How does the engine know when it’s sent a byte? It counts bits. **X and Y** are small stores called registers, often used as counters. I’ll use **X**. <!-- src: docs/isa.md Overview -->
+How does the engine know when it’s sent a byte? It counts bits. **X and Y** are small stores called registers. I’ll count in **X**. <!-- src: docs/isa.md Overview -->
 
 While **X** counts, the output **shift register** feeds the pin one bit at a time. It holds a group of bits called a word. Another shift register collects incoming bits. <!-- src: docs/programming.md, The model in one paragraph -->
 
 Where does the next word wait? The host queues up to four words in a **FIFO**. The first word in comes out first. <!-- src: docs/programming.md, "The TX FIFO holds 4 words" -->
 
-I’ll use four [instructions borrowed from PIO](isa.md#overview).
+I’ll use four [instructions](isa.md#overview).
 
 | Instruction | What it does | Ticks |
 |---|---|---|
@@ -153,7 +153,7 @@ The agent [used the chip’s CRC checksum unit](../stranger/maple_bus-r5/handin.
 The manual lists only standard checksums, so it [worked out the setting](../stranger/maple_bus-r5/NOTES.md). <!-- src: stranger/maple_bus-r5/NOTES.md, "isa.md §2.3 ... I worked it out" -->
 
 The unit shifts its register left. It XORs the bit that falls off the top with the incoming bit, and a setting called the polynomial says where the result goes back in. <!-- src: docs/isa.md 2.3 -->
-With x⁸ + 1 it goes back only at the bottom. After eight shifts, every old bit has been XORed with its partner in the new byte.
+The agent’s polynomial, x⁸ + 1, sends it to the bottom alone. After eight shifts, every old bit has been XORed with its partner in the new byte.
 
 An [earlier agent](../stranger/maple_bus/maple_tx.pasm) used the same trick. Feed its message in below. <!-- src: docs/site/maple-frame.json -->
 
@@ -206,7 +206,7 @@ On sigrok’s decoders:
 - **The SPI and Wiegand programs failed.** They needed pins that start high. The agents [switched that on](../stranger/ROUND5-DEVIATIONS.md) in a way only the Python model allowed. <!-- src: stranger/ROUND5-DEVIATIONS.md, 8 -->
 - **AVR PDI needed host help.** The host turned each command’s name into its code. <!-- src: stranger/results-round5/review.md, avr_pdi -->
 
-On the invented protocols, a separate test:
+On the invented protocols:
 
 - **Ten attempts needed host help.** Their hosts built lookup tables, such as one for a check digit. <!-- src: stranger/INVENTED-RESULTS.md, Shared misses -->
 
@@ -223,7 +223,7 @@ After the final freeze, [five more programs](new-protocols.md#spi-modes-1-to-3-a
 
 What keeps the UART sender on time? **No branch or wait depends on the data.** The jump tests only `X`.
 
-Doesn’t `pull` wait for data? It waits for a byte to arrive. The byte’s value makes no difference.
+Doesn’t `pull` wait for data? It waits for a byte to arrive, whatever its value.
 
 For longer programs, the assembler has a tool. Here are four senders. Can you beat it?
 
@@ -231,7 +231,7 @@ For longer programs, the assembler has a tool. Here are four senders. Can you be
 
 How does the tool know? It compares two copies sending different bits, tick by tick. When only one of them writes the pin, it names the line that split them. <!-- src: docs/site/how/make_tool.py runs the timing tool on all four -->
 
-It also lists when each pin write can happen. Here’s the list for Chronium’s sender. Can you find the stop bit?
+It also lists when each pin write can happen. Here’s Chronium’s sender. Can you find the stop bit?
 
 ```
 ; timing: uart_tx (6 words; config: X = 7)
@@ -341,7 +341,7 @@ In a rerun (Round 8), whole messages waited on the chip, and sigrok [decoded **3
 
 ### The pin that dipped
 
-I told the chip to hold a pin high, then reset it. At a reset the chip lets go of its pins, and a pull-up resistor keeps this one high. So it should never go low.
+I told the chip to hold a pin high, then reset it. A pull-up resistor keeps the released pin high, so it should never go low.
 
 In the design, it didn’t. In a simulation of the layout’s gates, [it did](verification.md#3-two-bugs-found-by-verification). It was the same test, so what changed? <!-- src: docs/verification.md, section 3 -->
 
