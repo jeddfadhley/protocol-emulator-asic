@@ -275,13 +275,15 @@ Say the copies are in step now, on the same line at the same tick. Can you choos
 
 <!-- proof-break -->
 
-If you follow the rule, you can’t. A maths tool called a **solver** checked that the copies stay in step whatever comes next, as long as the program follows the rule. It used the chip’s real hardware design and every possible value of the data. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+If you follow the rule, you can’t. A maths tool called a **solver** checked that the copies stay in step whatever comes next. It used the chip’s real hardware design and every possible value of the data. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
-Think of dominoes. If the copies match now, they match on the next clock, and then the next. Starting from one matching clock, the solver could try states the real chip never reaches. So I had it [look back over the last four](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md). Pins can change on either clock edge, so a second run checked every half clock. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, criteria 2 and 3 (k = 4 clocks, 8 half clocks) and the k = 1 FAIL row; k = 2 also passed -->
+Think of dominoes. If the copies match now, they match on the next clock, and then the next.
+
+But the solver may start the copies in any matching state, even one no real run reaches. Two cars side by side in one photo might be overtaking. Side by side in four photos running, they’re travelling together. So I had it [start from four matching clocks in a row](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md). From one, the proof failed. Pins can change on either clock edge, so a second run checked every half clock. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, criteria 2 and 3 (k = 4 clocks, 8 half clocks) and the k = 1 FAIL row; k = 2 also passed -->
 
 Notice we never said which program. So **one proof covers every program that follows the rule**. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
-The domino step is called k-induction. I ran it on the Verilog with Yosys and the Yices solver. The method is borrowed. [ct-verif](https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/almeida) compares two copies to check that secret data can’t change how software runs. [UPEC](https://arxiv.org/abs/2108.01979) does it for processors. I pointed it at a different question: when do the pins change? <!-- src: formal/oblivious-chip-loop/run.sh; docs/verification-details.md, Prior work -->
+The domino step is called k-induction. I ran it on the Verilog with Yosys and the Yices solver. The method is borrowed. [ct-verif](https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/almeida) compares two copies to check that secret data can’t change how software runs. [UPEC](https://arxiv.org/abs/2108.01979) does it for processors. My question was different: when do the pins change? <!-- src: formal/oblivious-chip-loop/run.sh; docs/verification-details.md, Prior work -->
 
 ### Would it notice a fault?
 
