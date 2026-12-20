@@ -36,7 +36,7 @@ I call each pin processor an **engine**. A host computer loads programs over SPI
 
 Why not let the host drive the pins? Its software can pause for other work. An engine only runs its pin program. <!-- src: docs/programming.md, The model in one paragraph -->
 
-The host sets the number of whole chip clocks per **tick**. <!-- src: docs/isa.md 2.1 -->
+An engine steps once per **tick**, a whole number of chip clocks that the host sets. <!-- src: docs/isa.md 2.1 -->
 Each program step, or **instruction**, takes one tick plus any wait and any delay in square brackets. <!-- src: docs/isa.md 2.1 -->
 
 How does the engine know when it’s sent a byte? It counts bits. **X and Y** are small stores called registers. I’ll count in **X**. <!-- src: docs/isa.md Overview -->
@@ -59,7 +59,7 @@ I’ll use four [instructions](isa.md#overview).
 
 ![The host loads programs over SPI. Engines have their own checksum units and line decoders. They share pins, packet memory and a multiply unit.](figures/v5-block-diagram.svg)
 
-*Direct memory access (DMA) feeds messages from packet memory so the engine needn’t wait for the host between bytes.*
+*Direct memory access (DMA) feeds an engine from packet memory, so it needn’t wait for the host. A line decoder finds the bits in an incoming signal. Multiply-add multiplies and totals numbers.* <!-- src: docs/isa.md Overview, 2.6 and 8 -->
 
 <a id="counting-out-a-byte"></a>
 
