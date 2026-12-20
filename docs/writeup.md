@@ -45,7 +45,7 @@ While **X** counts, the output **shift register** feeds the pin one bit at a tim
 
 Where does the next word wait? The host queues up to four words in a **FIFO**. The first word in comes out first. <!-- src: docs/programming.md, "The TX FIFO holds 4 words" -->
 
-I’ll use four [instructions](isa.md#overview).
+I’ll use four [instructions borrowed from PIO](isa.md#overview).
 
 | Instruction | What it does | Ticks |
 |---|---|---|
@@ -248,7 +248,7 @@ It also lists when each pin write can happen. Here’s Chronium’s sender. Can 
 
 Which do you trust for what?
 
-- **The tool** names the lines where data can move a pin write, in any program. It’s tested, not proved, and passes your balanced sender.
+- **The tool** names the lines where data can move a pin write. It’s tested, not proved, and passes your balanced sender.
 - **The rule** is stricter. A skip counts as a branch, so your balanced sender breaks it.
 - **The proof** below is the guarantee, if you keep the rule.
 
