@@ -3551,6 +3551,8 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
 // that differ with no such edge are reported (writesMoved) but the verdict
 // stays "held". The line responsible is the instruction running on the
 // first tick where the two engines' program counters or stall states part.
+// The pins a wait (or an armed `wake pin`) reads are the environment, not data
+// (docs/timing-soundness.md): both runs get the same random levels on them.
 (function (root) {
   "use strict";
   const P = root.PEMU || require("./pemu.js");
@@ -3561,7 +3563,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
   const CFG = { out_base: 8, out_count: 1, set_base: 8, set_count: 1, side_base: 9,
     in_base: 15, jmp_pin: 15, out_right: true, x: 7 };
   const SETUP = "Engine 0 · out and set on pin 8 · side-set on pin 9 · input and jmp pin 15 · X = 7 at start. " +
-    "Data: 256 random FIFO words, and random input levels every 32 ticks.";
+    "Data: 256 random FIFO words, and random input levels every 32 ticks. Pins that a wait reads get the same levels in both runs.";
 
   const PRESETS = [
     { id: "uart", title: "UART (try it)",
@@ -3590,12 +3592,29 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
     return false;
   }
 
+  // The pins a wait reads (wait gpio, wait pin, wait edge, and JMP_PIN for an armed `wake pin`).
+  function waitPins(prog, cfg = CFG) {
+    const c = PL.cfgOf(cfg), pins = new Set();
+    prog.code.forEach((w) => {
+      const op = w >> 13, src = (w >> 5) & 3, idx = w & 15;
+      if (op === 1 && src === 0) pins.add(idx);
+      else if (op === 1 && src === 1) pins.add((c.in_base + idx) & 15);
+      else if (op === 1 && src === 3) pins.add((c.in_base + (idx & 7)) & 15);
+      else if (op === 7 && ((w >> 5) & 7) === 5 && (w & 15) === 6) pins.add(c.jmp_pin & 15);
+    });
+    return [...pins].sort((a, b) => a - b);
+  }
+  const ENV_SEED = 0x5eed;   // the outside levels on the pins waits read: one draw, used by both runs
+
   // One run of `source` with the random data drawn from `seed`. `cfg`: the engine settings
-  // (CFG unless a preset gives its own, as the playground's ?preset=dare-flagged does).
-  function runOnce(source, seed, clocks = CLOCKS, cfg = CFG) {
-    const r = rng(seed);
+  // (CFG unless a preset gives its own, as the playground's ?preset=dare-flagged does). `held`: the
+  // input pins whose levels come from ENV_SEED instead (the pins waits read), the same in every run.
+  function runOnce(source, seed, clocks = CLOCKS, cfg = CFG, held = []) {
+    const r = rng(seed), env = rng(ENV_SEED);
+    const mask = held.reduce((m, p) => (p >= 8 ? m | 1 << (p - 8) : m), 0);   // ui_in is pins 8-15
     const words = Array.from({ length: 256 }, () => Math.floor(r() * 65536));
-    const ui = Array.from({ length: Math.ceil(clocks / 32) + 64 }, () => Math.floor(r() * 256));
+    const ui = Array.from({ length: Math.ceil(clocks / 32) + 64 },
+      () => (Math.floor(r() * 256) & ~mask) | (Math.floor(env() * 256) & mask));
     const ex = {
       engines: [{}, null], drain: [true, false],
       setup: (h) => h.send(0, words),
@@ -3625,10 +3644,11 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
   // own engine settings and the pins whose edges it shows (CFG and PINS otherwise).
   function dare(source, seeds = [1, 2], clocks = CLOCKS, opts = {}) {
     const cfg = opts.cfg || CFG, pins = opts.pins || PINS;
-    let a, b;
+    let a, b, held;
     try {
-      a = runOnce(source, seeds[0], clocks, cfg);
-      b = runOnce(source, seeds[1], clocks, cfg);
+      held = waitPins(P.assemble(source, "engine 0"), cfg);
+      a = runOnce(source, seeds[0], clocks, cfg, held);
+      b = runOnce(source, seeds[1], clocks, cfg, held);
     } catch (exc) {
       if (exc instanceof P.AsmError) return { kind: "error", line: exc.line || null, text: exc.message };
       throw exc;
@@ -3651,7 +3671,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
     const out = {
       kind: off === null ? "held" : "moved", writesMoved: off === null ? moved : null, clocks, writes: a.writes.length, edges: [ea.length, eb.length], differ,
       parted, line, text: line ? sourceLine(source, line) : "", moved,
-      edge: off ? { tick: off[0], pin: off[1], run: off[2] + 1 } : null,
+      edge: off ? { tick: off[0], pin: off[1], run: off[2] + 1 } : null, held,
       traces: [a.trace, b.trace],
     };
     // A data-dependent branch whose two paths take equal time (WS2812): reported, not counted.
@@ -3659,7 +3679,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
     return out;
   }
 
-  const api = { CLOCKS, PINS, CFG, SETUP, PRESETS, dare, runOnce, writesPins };
+  const api = { CLOCKS, PINS, CFG, SETUP, PRESETS, dare, runOnce, writesPins, waitPins };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PEMU_DARE = api;
 })(typeof window !== "undefined" ? window : globalThis);
