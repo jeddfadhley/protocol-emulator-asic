@@ -372,7 +372,7 @@ def ladder(d):
                 f"the assembler lists every tick where a pin may change. I then sent random data: of {t('timing-edges')} edges, none fell off the list. "
                 + source("docs/timing-table.md", "Timing table"))),
         ("The gates match the design",
-         versus("the gate netlist is trusted to the synthesis tool.",
+         versus("the gate netlist, the list of gates and wires, is trusted to the synthesis tool.",
                 f"a tool compares the routed gates with the design at {t('eq-points')} points. All are equal. {run('eq-run', 'Equivalence run')}")),
         ("The layout matches too",
          versus("the layout is compared with the netlist it was drawn from.",

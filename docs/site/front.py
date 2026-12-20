@@ -59,7 +59,7 @@ def phone_flow(steps, cls=""):
 
 
 LADDER = [("Model", "the spec, in Python, from the manual"), ("RTL", "Verilog; matches the model every clock"),
-          ("Gates", "routed netlist; 2,813 of 2,813 points equal"), ("Layout", "routed chip; read back from the GDS and proved equal to the RTL"),
+          ("Gates", "the gates and wires after routing; 2,813 of 2,813 points equal"), ("Layout", "routed chip; read back from the layout file (GDS) and proved equal to the RTL"),
           ("Board", "Basys 3 FPGA; self-tests pass; 14 Dec: 13 passes, 13 failures, all published")]
 HOW_IT_RUNS = [("Host", "computer or microcontroller"), ("SPI, 4 pins", "loads the programs once"),
                ("Chronium", "engines 0, 1 and 2 each run their own program"), ("20 pins", "to the device or wire (UART, USB, ...)")]
@@ -305,7 +305,7 @@ def evidence_detail():
 def evidence_plain():
     return [
         ("If the program takes the same path for any data, data can’t move a pin change.",
-         f"The {t('timing-flagged')} programs flagged by the assembler, pad delay, glitches, SPI MISO and the memories."),
+         f"The {t('timing-flagged')} programs flagged by the assembler, delay in the pin circuits (pads), glitches, SPI MISO and the memories."),
         (f"Qualifying programs proved end to end, {t('ni-all-unknown')} of them in a declared follow-up.",
          "Which programs qualify comes from the tested, unproved timing tool."),
         ("One proof covers every program where no branch or wait depends on the data.",
@@ -476,7 +476,7 @@ python3 test/stranger_rtl.py test1 test2        # blind draws on the RTL
 
 
 def verification_limits():
-    extra = ('<ul class="limits"><li>Timed gate level leaves out three long bit-error-rate tests; the SRAM macros run untimed (Icarus cannot read their SDF entries). '
+    extra = ('<ul class="limits"><li>Timed gate level leaves out three long bit-error-rate tests; the SRAM memory blocks run untimed, because the simulator, Icarus, cannot read their entries in the delay file (SDF). '
              + run("gl-timed-run", "Timed run") + '</li><li>' + escape(SOAK2_LIMIT) + '</li><li>The board replay of every shipped program ran on an FPGA board, not the chip. It was one board and one run, with a player and recorder added to the bitstream.</li><li>The lockstep test is only as good as the model, which was written from the same specification.</li></ul>')
     # Owner, 20 Dec: "holy wall of text". One short card a limit; the full wording (sitenums.LIMITS) is in the fold.
     solved, accepted = N["certify-proved"].split(" of ")
@@ -493,7 +493,9 @@ def verification_limits():
     for _, _, say in cards:
         assert len(say.split()) <= 18, say
     grid = '<ol class="rounds">' + "".join(f'<li><span class="lab">{a}</span><b class="big">{b}</b><p>{escape(c)}</p></li>' for a, b, c in cards) + '</ol>'
-    return (grid + '<details class="blind-rules"><summary>Every limit in full</summary>' + limits_list() + extra + '</details>'
+    return (grid + '<details class="blind-rules"><summary>Every limit in full</summary>'
+            '<p>Two terms below. Slack is the time a signal has to spare. A two-flop synchroniser is two flip-flops in a row that line an outside signal up with the chip’s clock.</p>'
+            + limits_list() + extra + '</details>'
             + '<p><a href="results.html#draws-on-the-chip">FlexRay and LFAST on the chip</a> · '
             + source("docs/verification.md", "Full verification records") + '</p>')
 
@@ -531,7 +533,7 @@ def bridge_figure(width):
              f'<li><span class="lab">{odd}Predicted start</span><span class="big">1 clock late</span>'
              f'<p class="say">The predicted start was one clock late.</p></li>')
     return (f'<figure class="brc" id="bridge"><div class="brc-grid">{chip}<ol class="brc-cards">{cards}</ol></div>'
-            f'<figcaption><b>Bridge.</b> DMX512 in, WS2812 out, on the FPGA board. This probe measured timing only. '
+            f'<figcaption><b>Bridge.</b> One engine receives DMX512 lighting data and a second sends it on as WS2812 LED data, on the FPGA board. This probe measured timing only. '
             f'<a href="figures/board-bridge.svg">Bridge chart</a></figcaption></figure>')
 
 
@@ -542,18 +544,18 @@ def on_the_board():
     probe = rev_source("board-probe-rev", "docs/board-probe.md", "Probe method and wiring")
     fix = f'<a href="{REPO}/commit/{N["vga-fix-rev"]}">fix</a>'
     return f'''<p>An FPGA is a chip you can rewire. Mine, a Basys 3 board, runs the same design as the layout at 50 MHz. It is the closest I can get before silicon.</p>
-<p id="lab-14-dec"><b>Real devices and blind transmitters, 14 December.</b> I declared each run before it started and published every result: {t("lab14-record-pass")} passes and {t("lab14-record-fail")} failures. Earlier blind transmitters ran on the board again with both judges: {t("round7c")} passed in Round 7c, the result of record, and {t("round7d")} in Round 7d, a partial rerun that ran {t("round7d-ran")}. <a href="bench.html">The test matrix</a> · <a href="{REPO}/blob/{REV}/docs/lab-2026-12-14.md">Lab record</a> · <a href="results.html#round-7">Rounds 7c and 7d</a></p>
+<p id="lab-14-dec"><b>Real devices and blind transmitters, 14 December.</b> I declared each run before it started and published every result: {t("lab14-record-pass")} passes and {t("lab14-record-fail")} failures. Earlier blind transmitters ran on the board again, and a pass needed both judges, two separate runs of sigrok. {t("round7c")} passed in Round 7c, the first complete run and the one that stands. {t("round7d")} passed in Round 7d, a partial rerun that ran {t("round7d-ran")}. <a href="bench.html">The test matrix</a> · <a href="{REPO}/blob/{REV}/docs/lab-2026-12-14.md">Lab record</a> · <a href="results.html#round-7">Rounds 7c and 7d</a></p>
 <p><b>A Mac as the USB host, 10 December.</b> That evening the board ran the shipped keyboard program on a Mac’s USB port. The Mac enumerated it at low speed, listed it as a keyboard and took every key report of the 530 characters it typed. One engine did the wire protocol and every timed answer. Python on the same Mac chose the descriptors and the key codes. Two runs, one Mac. <a href="writeup.html#usb-keyboard">Picture and clip</a> · <a href="{REPO}/blob/main/test/board/2026-12-10-usb-keyboard-mac-session/README.md">Records</a></p>
 <p id="lab-devices"><b>A lab scope, 10 December.</b> I tested the board in a university lab with a Rohde &amp; Schwarz RTB2004 oscilloscope and four real devices. An SGTL5000 audio codec and an RP2040’s I²C block answered over I²C, and an lwIP network stack answered 10 of 10 pings over 10 Mbit/s Ethernet frames. This is an FPGA, not silicon, and the scope numbers come from single captures and screenshots, not statistics. <a href="writeup.html#a-scope-and-real-devices-10-december">Device tests in the write-up</a> · <a href="{REPO}/blob/main/docs/verification.md#lab-session-10-december-every-result">Every result with its weak point</a> · <a href="{REPO}/tree/main/test/board/2026-12-10-lab">Data and logs</a></p>
 {scope_figure("grid")}
 {scope_figure("zoom")}
-<p><b>Reflex.</b> Predicted: a band one clock (20 ns) wide whatever the host does. Measured: {t("reflex-none", w(b["none"]))} with no traffic, {t("reflex-hammer", w(b["hammer"]))} under heavy host traffic. Each width is fitted to 5,000 or more edges. While the host rewrote program memory, 8 of 20,000 edges came one clock later, as the proof allows. This test measures the delay from an input to its answer, not whether data moves an edge. On the lab scope the band was 20.8 ns wide in all three traffic cases, read from screenshots (about ±2 ns, no event count). {source("docs/board-probe.md", "Method and data")}</p>
+<p><b>Reflex.</b> Reflex is a short program that answers an input edge with an output edge. Predicted: a band one clock (20 ns) wide whatever the host does. Measured: {t("reflex-none", w(b["none"]))} with no traffic, {t("reflex-hammer", w(b["hammer"]))} under heavy host traffic. Each width is fitted to 5,000 or more edges. While the host rewrote program memory, 8 of 20,000 edges came one clock later, as the proof allows. This test measures the delay from an input to its answer, not whether data moves an edge. On the lab scope the band was 20.8 ns wide in all three traffic cases, read from screenshots (about ±2 ns, no event count). {source("docs/board-probe.md", "Method and data")}</p>
 {scope_figure("reflex")}
 {bridge_figure(t("bridge-width", w(b["bridge"])))}
 <details class="blind-rules"><summary>Self-tests, long runs and captures</summary><p>The same chip RTL as the layout runs on a Basys 3 FPGA board at 50 MHz. {t("board-bringup", "The host reads the chip ID (0x5045) and the clock (50.000 MHz), and every on-chip self-test passes: UART loopback, record and replay (24 edges, every interval exact), USB loopback and Ethernet loopback.")} {run("fpga-run", "Bitstream build")}</p>
 <p>Timing was measured with a XIAO RP2040 whose PIO samples the pins every 5 ns. It is a sampled edge timer: it reports whole samples of a logic level, not voltages or rise times. {probe}</p>
 <div class="tw"><table class="stack"><thead><tr><th>Test on the board</th><th>Result</th></tr></thead><tbody>
-<tr><td data-label="Test">Bit-error test through the on-chip loopback, PRBS-7 and PRBS-15 at 142 kbit/s</td><td data-label="Result">{t("board-bert", "131 million bits, 0 errors")}</td></tr>
+<tr><td data-label="Test">Bit-error test through the on-chip loopback, with the standard pseudo-random bit patterns PRBS-7 and PRBS-15, at 142 kbit/s</td><td data-label="Result">{t("board-bert", "131 million bits, 0 errors")}</td></tr>
 <tr><td data-label="Test">Two overnight soaks, 9-10 and 11 December: three engines in lockstep with the model, and a bit-error test through the on-chip loopback</td><td data-label="Result">{t("soak-ticks")} and {t("soak2-ticks")} lockstep ticks, {t("soak2-mismatches")} mismatches. {t("soak-bert-bits")} and {t("soak2-bert-bits")} bits, {t("soak2-bert-errors")} errors. Lost USB replies: {t("soak-reruns")}, then {t("soak2-reruns")}. {source("docs/board-soak.md", "First")} · {source("docs/board-soak-2026-12-11.md", "Second")}</td></tr>
 <tr><td data-label="Test">Every program on the board, 15 December: the test inputs of each shipped program and each blind hand-in before Round 5 played into the board at {t("run-clock")}, every output change recorded with its clock number and compared with the model's trace</td><td data-label="Result">{t("boardall-units")} units match the model, {t("boardall-diffs")} differences. One blind hand-in was left out before the run because it does not load. {source("test/board/2026-12-15-board-all/README.md", "Witness")} · {source("test/board/declarations/2026-12-15-board-all.md", "Declaration")}</td></tr>
 <tr><td data-label="Test">Glitch test: the UART receiver hit with glitches, compared with the prediction from its program</td><td data-label="Result">{t("board-xray", "0 of 20,153 cells differ")}</td></tr>
@@ -602,7 +604,7 @@ def the_chip():
     """The chip at a glance (moved here from the write-up's opening, judge panel round 2)."""
     rows = [("Process and size", f"IHP 130 nm (SG13CMOS5L), Tiny Tapeout {t('tile')}"),
             ("Inside", "3 programmable engines, 16-bit instructions, 512 words of program memory each"),
-            ("Clock", f"{t('run-clock')} guaranteed, and the firmware assumes it. Worst setup slack {t('sdc-50-worst')}. <a href=\"#limits\">Faster clocks</a>"),
+            ("Clock", f"{t('run-clock')} guaranteed, and the firmware assumes it. The slowest path has {t('sdc-50-worst')} to spare, its worst setup slack. <a href=\"#limits\">Faster clocks</a>"),
             ("Status", "layout passes Tiny Tapeout's flow checks; the same RTL runs on a Basys 3 FPGA board")]
     return ('<div class="tw"><table class="stack"><tbody>' + "".join(f'<tr><th scope="row">{a}</th><td data-label="{a}">{b}</td></tr>' for a, b in rows)
             + '</tbody></table></div>')
