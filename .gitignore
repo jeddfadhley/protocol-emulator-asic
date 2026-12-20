@@ -27,3 +27,4 @@ test/stranger_out/
 .venv/
 evidence/
 test/gl_claim_out/
+test/wire_gl_out/
