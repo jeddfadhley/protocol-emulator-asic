@@ -430,7 +430,7 @@ def main(output, viewer_dir=None):
     for f in sorted((DOCS / "media/chip3d").iterdir()):
         (out / "media/chip3d").mkdir(parents=True, exist_ok=True)
         shutil.copyfile(f, out / "media/chip3d" / f.name)
-    for name in ["chip3d.js", "play.js", "play.css", "how/how.js", "how/how.css", "how/proof.js", "how/proof.css", "how/tool.js", "how/dial.js", "vendor/three-chip.min.js", "vendor/three-LICENSE.txt", "vendor/SHA256SUMS", "report.js", "nav.js", "report.css", "transition.css", "extras.css", "art.css", "art.js", "tour.js", "tour.css", "scrolly.js", "scrolly.css", "results.js", "results.css", "sumfigs.js", "sumfigs.css", "bench.css", "margins.js", "scrolly_branchy.pasm", "maple-frame.json", "og-keepstime.jpg", "favicon.svg",
+    for name in ["chip3d.js", "play.js", "play.css", "load.js", "load.css", "how/how.js", "how/how.css", "how/proof.js", "how/proof.css", "how/tool.js", "how/dial.js", "vendor/three-chip.min.js", "vendor/three-LICENSE.txt", "vendor/SHA256SUMS", "report.js", "nav.js", "report.css", "transition.css", "extras.css", "art.css", "art.js", "tour.js", "tour.css", "scrolly.js", "scrolly.css", "results.js", "results.css", "sumfigs.js", "sumfigs.css", "bench.css", "margins.js", "scrolly_branchy.pasm", "maple-frame.json", "og-keepstime.jpg", "favicon.svg",
                  "vapor.css", "vapor.js", *vapor.ASSETS,
                  "favicon.ico", "favicon-32.png", "apple-touch-icon.png", "fonts/chronium-pixel.ttf",
                  "brand/mark.svg", "brand/favicon-16.png"]:
@@ -464,7 +464,7 @@ def main(output, viewer_dir=None):
     (out / "bench.html").write_text(page("Real devices, 14 December · Chronium", bench_page(doc, chapter, stat), "bench.html", ["report.js", "margins.js"],
         styles=["bench.css"], description="The 14 December test matrix on the Basys 3: every row declared before it ran, every run published, FAILs included."))
     (out / "demos.html").write_text(page("Demos · Chronium", demos_page(), "demos.html",
-        ["report.js", "midi/band-smooth-grooves.js", "midi/band-viz.js", "demos.js", "margins.js"],
+        ["report.js", "midi/band-smooth-grooves.js", "midi/band-viz.js", "demos.js", "margins.js", "playground/pemu.js", "load.js"], styles=["load.css"],
         description="Chronium's demos: VGA video, a band on ten pins, and the FPGA board with a codec, a USB host, a scope and a network stack."))
     (out / "listen.html").write_text(page("Audio demo · Chronium", report(DOCS / "listen.md", {}), "listen.html", ["report.js"],
         description="Hear Smooth Grooves and follow the ten simulated output pins in the piano roll.", styles=["extras.css"]))
