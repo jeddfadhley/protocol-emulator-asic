@@ -272,7 +272,7 @@
     {
       id: "maple",
       title: "Maple Bus",
-      summary: "The Dreamcast controller bus. The shipped transmitter works out the XOR checksum with the CRC unit.",
+      summary: "The Dreamcast controller bus. An agent wrote this transmitter in an earlier blind test. It uses the CRC unit to work out the XOR checksum.",
       engines: [{ source: DATA.stranger.maple_tx, cfg: { clkdiv: 4, set_base: 8, set_count: 1, out_base: 9, out_count: 1,
         crc_out: true, crc_poly: 0x0100 } }, null],
       pinSet: 1 << 8 | 1 << 9,

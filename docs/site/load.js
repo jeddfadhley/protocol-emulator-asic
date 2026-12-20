@@ -256,7 +256,8 @@ function result() {
   r.className = "load-result" + (done ? same() ? " ok" : " no" : "");
   r.innerHTML = !done ? "Reading" : same() ? `<i aria-hidden="true"></i>Read back correctly` : `Not read back: ${got.error || "different text"}`;
   const us = (sent.runs[sent.runs.length - 1][1] - sent.runs[1][1]) / 50;
-  $("time").textContent = `Simulated. On a 50 MHz chip this message would take ${Math.round(us)} millionths of a second.`;
+  // first to last signal change, not the message length (a final stop bit or idle time adds to it)
+  $("time").textContent = `At 50 MHz, the first and last signal changes are ${us.toFixed(2)} microseconds apart in the model.`;
 }
 function draw() { drawZoom(); drawAll(); tiles(); }
 function cells() { const pc = now === Infinity ? -1 : sent.pcs[Math.floor(now)]; if (pc !== lit) { lit = pc; const r = document.getElementById("load-pc"); r.setAttribute("x", pc < 0 ? -20 : pc % 16 * 16 - 1); r.setAttribute("y", pc < 0 ? 0 : (pc >> 4) * 7 - 1); } }

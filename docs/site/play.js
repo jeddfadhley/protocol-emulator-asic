@@ -487,7 +487,7 @@ openFor(location.hash, true);
 root.playTest = { S, F, setByte, problems, MBAD,
   still() {
     const b = 0x37;
-    return `<div class="play-fig">${hookWave(b, false)}<div class="play-cards">${resultCards(b)}</div><p class="play-cap play-on">${sayHook(b)}</p><p class="play-cap">The small marks along the bottom are one tick apart. An edge is a change of level on the wire. The stop bit is the high level that ends each byte, and the reader checks it.</p>`
+    return `<div class="play-fig">${hookWave(b, false)}<div class="play-cards">${resultCards(b)}</div><p class="play-cap play-on">${sayHook(b)}</p><p class="play-cap">A tick is one step of the sender’s clock, and the small marks along the bottom are one tick apart. An edge is a change of level on the wire. The stop bit is the high level that ends each byte, and the reader checks it.</p>`
       + `<div class="play-hunt"><div class="play-side"><p class="play-say">Each square is one of the 256 possible bytes, showing its character if it has one. A tick or cross alone is a byte with no printable character.</p><p class="play-say" style="color:var(--p-text)"><span class="play-pix play-bad">${F.bad} of 256</span> bytes arrive wrong.</p>`
       + `<p class="play-legend"><span><i style="background:var(--p-ok)"></i>arrived as sent</span><span><i style="background:var(--p-fail)"></i>misread</span></p></div>`
       + `<div class="play-map" role="img" aria-label="All 256 bytes: ${F.bad} misread.">` + Array.from({ length: 256 }, (_, i) => `<span class="${isBad("branching", i) ? "play-no" : "play-ok"}${printable(i) ? " play-ch" : ""}">${printable(i) ? chr(i) : ""}</span>`).join("") + `</div></div></div>`;
@@ -557,7 +557,7 @@ function draw() {
   $("play-ts-w").innerHTML = wave(760, false, st, late, st[0].from) + wave(330, true, st, late, st[0].from);
   $("play-ts-play").textContent = timer ? "Stop" : calm ? "Next step" : "Play the message";
   result(byte, late === null ? byte : null, "It follows the dial and writes down a 1 or a 0 for each step.", "");
-  if (late !== null) $("play-ts-say").textContent = "Every step should come at the same pace. This one didn’t, so the whole message is thrown away.";
+  if (late !== null) $("play-ts-say").textContent = "This step came 20 clocks late, so the gap before it lasts 70. The reader accepts at most 57, so it throws the whole message away.";
 }
 const stop = () => { clearInterval(timer); timer = null; };
 const next = () => { at = (at || 0) + 1; if (at > M.length) { stop(); at = null; } draw(); };

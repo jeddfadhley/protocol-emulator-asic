@@ -127,11 +127,11 @@ LIMITS = [
     # Program qualification comes from the assembler. The ni-all run tests the qualifying set separately.
     "The timing proof covers digital edges at the pads, not pad delay, glitches, the SPI MISO pin or the memories, and only programs whose branches and waits do not depend on the data. Which shipped programs qualify comes from the tested, unproved timing tool (17 of the 48 programs that drive pins), and all 17 are proved end to end: 9 in the first counted run and 8 in a declared follow-up that added helper invariants, themselves proved.",
     # Numbers from N (round7c, round7d and their -new counts), filled in after N below.
-    "The blind transmitters were judged in simulation, apart from 37 rerun on an FPGA board. There both judges passed {round7c} in Round 7c, the result of record, and {round7d} in the partial rerun 7d, which ran {round7d-ran}. Of the 26 new targets among the 37, {round7c-new} passed in 7c and {round7d-new} in 7d. Fed from packet RAM by DMA in Round 8, {round8} decoded. Those 37 came from earlier rounds, whose agents could read the decoder source. Round 5's agents could not.",
+    "The blind transmitters were judged in simulation, apart from 37 rerun on an FPGA board. There one judge decoded {round6} in Round 6, and both judges passed {round7c} in Round 7c, the result of record, and {round7d} in the partial rerun 7d, which ran {round7d-ran}. Of the 26 new targets among the 37, {round7c-new} passed in 7c and {round7d-new} in 7d. Fed from packet RAM by DMA in Round 8, {round8} decoded. Those 37 came from earlier rounds, whose agents could read the decoder source. Round 5's agents could not.",
     # Fable site review, 16 Dec: the proofs carry their limits here too (docs/certify-results.md). Since 18 Dec the whole-chip
     # proof has the pad loop and the line decoders (formal/oblivious-chip-loop/RESULTS-2026-12-18.md, "What it does not
     # support"), and the tool's per-word check is bound to its rule (formal/rule-binding/RESULTS-2026-12-18.md).
-    "The proof for every program leaves out the multiply unit's instructions, the SPI port's serial timing and output, the memories, and anything below the RTL. It covers pins that read back the chip's own outputs, inside the chip or over a straight wire from an output to its own input, but not outside circuits that echo an output. For every instruction word, the toolchain's check matches the proved rule. Its code for whole programs is tested, not proved. Each per-program certificate uses one pin map, clock divider 0 and one engine. Of the 77 programs the timing tool accepts, {certify-unresolved} are unresolved: {certify-timeout} ran out of solver time and {certify-cover} proofs closed without completing their check that the program moves a pin, so they could be empty. None is refuted.",
+    "The proof for every program leaves out the multiply unit's instructions, the SPI port's serial timing and output, the memories, and anything below the RTL. It covers pins that read back the chip's own outputs, inside the chip or over a straight wire from an output to its own input, but not outside circuits that echo an output. For every instruction word, the toolchain's check matches the proved rule. Its code for whole programs is tested, not proved. Each per-program certificate uses one pin map, clock divider 0 and one engine. Of the 77 programs the timing tool accepted on 16 Dec, {certify-unresolved} are unresolved: {certify-timeout} ran out of solver time and {certify-cover} proofs closed without completing their check that the program moves a pin, so they could be empty. None is refuted.",
     "Through SPI a register write takes 204 clocks, too slow to feed the blind FlexRay attempt and test 1's LFAST attempt as written. A later LFAST attempt that makes no host reads passes on the RTL.",
     # Fix round 3 after judge round 8 (judge 2): 50 MHz is the guaranteed clock; what misses above it is said here, in Limits.
     "The guaranteed clock is 50 MHz. Under our own timing constraints, 60 MHz passes with 5 ns pads at a 50% duty cycle (+0.733 ns) and misses by 0.101 ns at the slow corner when the clock is high for 55% of the period (a local run, signoff/sta-60mhz-local.txt). 66 MHz passes with 4 ns pad delays and misses by up to 0.8 ns with 5 ns pads, on falling-edge-to-pad paths. Those are setup checks. Worst input hold slack is {input-hold}, if an input changes exactly at the clock edge. Every data input enters a two-flop synchroniser, so that change lands at most one clock early.",
@@ -609,6 +609,9 @@ N["invented-rtl"], = _grab(_inv, r"\*\*(\d+ of \d+) PASS\*\*, model and RTL equa
 N["invented-rtl-run"], = _grab(_inv, r"invented\.yaml run \[(\d+)\]")
 N["invented-gl"], N["invented-gl-runs"] = _grab("stranger/INVENTED-GATELEVEL-RESULTS.md", r"\*\*(\d+ of \d+) hand-ins pass on the signed-off layout's gates, (\d+ of \d+) runs")
 N["invented-pool"], N["invented-drawn"] = _grab(_inv, r"pool sealed \((\d+) eligible.*?drand round \d+; (\d+) entered", re.S)
+# The envelope every invented protocol fits (stranger/INVENTED-PREREG.md, "The envelope"): GPT fact audit, 20 Dec.
+N["invented-max-bits"], = _grab("stranger/INVENTED-PREREG.md", r"at most (\d+) payload bits")
+N["invented-min-gap"], = _grab("stranger/INVENTED-PREREG.md", r"no wire changes twice within (\d+ ns)")
 # Coverage sweep (sw/tests/sweep-protocols/record): 10,000 random variants of one parametrised program, not protocols.
 _sw = "sw/tests/sweep-protocols/record/"
 _v, _ok, _bad, _inf = _grab(_sw + "REPORT.md", r"Variants: (\d+)\. PASS (\d+), FAIL (\d+), INFEASIBLE (\d+)")
@@ -919,6 +922,8 @@ WRITEUP_NUM_CONTEXT = {
     "invented-shared-predicted": r"predict",
     "invented-drawn": r"invented|drew|drawn|draw",
     "invented-pool": r"invented|sealed|published",
+    "invented-max-bits": r"bits",
+    "invented-min-gap": r"between changes|twice",
     "invented-rtl": r"Verilog|RTL|clock for clock",
     "invented-gl": r"gates|layout",
     "invented-gl-runs": r"gate-level|gates",
@@ -1255,7 +1260,7 @@ SOURCES = {
 # a slot is never shown on a page and states no result.
 SCORECARD = [
     dict(key="round5", head="Blind test (Round 5)",
-         say=f"AI agents wrote senders for all 68 sigrok decoders from the manual. Each had to meet timing limits.",
+         say=f"AI agents wrote senders for 68 sigrok signal decoders from the manual and task sheets, within timing limits.",
          # Red team, 15 Dec: the caveats travel with the headline. stranger/ROUND5-RESULTS.md (judged three days after the
          # schedule; ac97, microwire and swd passed judge 4 in the labelled rerun 49498730089 after a harness fault) and
          # stranger/ROUND5-PREREG.md ("Every session is a fresh Claude Code session ... Claude Opus 5.5").
@@ -1266,11 +1271,11 @@ SCORECARD = [
     # Owner OK, 20 Dec: the invented protocols lead with Round 5 (stranger/INVENTED-RESULTS.md).
     dict(key="invented-claude", head="Invented protocols",
          say=f"Claude agents passed {N['invented-claude'].split()[0]} of 30 protocols invented after the design froze. GPT agents passed {N['invented-gpt'].split()[0]}.",
-         basis=(f"In simulation, on the model and the RTL. The other ten attempts passed with host help. Predicted {N['invented-claude-predicted']} "
+         basis=(f"In simulation, on the model and the RTL. One-way protocols. Every sender passed. The other ten attempts, all receivers, passed with host help. Predicted {N['invented-claude-predicted']} "
                 f"and {N['invented-gpt-predicted']}. Claude agents invented the protocols and reviewed the hand-ins."),
          link="stranger/INVENTED-RESULTS.md", slots=[]),
     dict(key="brief-board", head="Real devices",
-         say="All nine exchanged data with another device. Several needed reruns, including PS/2.",
+         say="All nine exchanged data with another device. Several needed reruns, and PS/2 still counts as a failure.",
          # Red team, 15 Dec (docs/lab-2026-12-14.md): PS/2 as BRIEF_PS2; JTAG's BYPASS check passed only as a new row with
          # the host tool changed to 8-cycle commands; the Ethernet peer was a XIAO running our eth_pico firmware (lwIP).
          basis=("PS/2's first counted run failed; its pass came on a partly allowed rerun. JTAG passed after a host-tool change. "
@@ -1287,20 +1292,20 @@ SCORECARD = [
     dict(key="boardall-units", head="Board against model",
          # Owner, 18 Dec: board-all merged (6a3dd08a); declaration test/board/declarations/2026-12-15-board-all.md.
          say="Test runs of shipped programs and earlier blind hand-ins matched the model on every FPGA clock.",
-         basis=("Basys 3 at 50 MHz, not the chip. One more unit was left out by a rule declared before the run. "
+         basis=("Basys 3 at 50 MHz, not the chip. One more unit was left out and two long runs cut short, as declared. "
                 f"Output pins, enables and MISO compared on every clock: "
                 f"{N['boardall-diffs']} differences."),
          link="test/board/2026-12-15-board-all/README.md", slots=[]),
     dict(key="programs", head="Programs shipped", big=f"{N['programs']} programs",
-         say=f"They cover {N['protocols']} protocols. Each protocol is a program, not a circuit.",
+         say=f"They cover {N['protocols']} protocols. Each protocol is code, not a circuit.",
          basis=f"Files in sw/programs: {N['programs-gl']} full programs and 4 shortened variants. {N['timing-writers']} of them drive pins.",
          link="docs/new-protocols.md#every-program-with-its-size", slots=[]),
     dict(key="blind-counted", head="Earlier rounds, open book",
          # Red team, 15 Dec: not one round and not a hidden test. Tests 1 and 2, the sweep and Rounds 3 and 4 summed, with
          # Round 4's second attempts, on the model, decoder source readable (stranger/README.md); 18 already had a program.
          say="Decoders that accepted a transmitter, across five earlier rounds. Those agents could read the decoder source.",
-         basis=(f"Five rounds, on the Python model. {N['blind-shipped']} already had a program. {N['blind-first']} passed first time, "
-                f"{N['blind-second']} on a second attempt. New decoders: {N['blind-new-pass']}, {N['rtl-new-pass']} on the RTL. "
+         basis=(f"On the Python model. {N['blind-shipped']} already had a program. {N['blind-first']} passed first time, "
+                f"{N['blind-second']} on a second attempt. New decoders: {N['blind-new-pass']} on the model, {N['rtl-new-pass']} on both. "
                 "The 68th needed a rig fix and is uncounted."),
          link="docs/verification.md#blind-tests-rounds-and-counts", slots=[]),
 ]
