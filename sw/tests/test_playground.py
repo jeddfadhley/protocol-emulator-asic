@@ -412,6 +412,36 @@ def test_editor_overlay_in_headless_chrome(tmp_path):
 
 
 @pytest.mark.skipif(_chrome() is None, reason="Chrome is not installed")
+def test_routes_and_verify_state_in_headless_chrome(tmp_path):
+    """?routetest, served over http (Verify needs it): #verify, #content, Back and Forward keep an edited
+    program (a preset and an example); an example's name still loads it; an edit takes a verify result
+    down; a reply for an older version is not shown; Stop while Python loads gives the button back."""
+    import functools
+    import http.server
+    import threading
+    shutil.copy(os.path.join(ROOT, "docs", "playground", "index.html"), tmp_path / "index.html")
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(tmp_path))
+    handler.log_message = lambda *a: None
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        for n, query in enumerate(["?preset=maple&routetest", "?routetest#uart"]):
+            r = subprocess.run([_chrome(), "--headless=new", "--disable-gpu", "--no-sandbox",
+                                f"--user-data-dir={tmp_path / f'profile-{n}'}", "--virtual-time-budget=20000",
+                                "--dump-dom", f"http://127.0.0.1:{srv.server_port}/index.html{query}"],
+                               capture_output=True, text=True, timeout=300)
+            m = re.search(r'<pre id="routetest">(.*?)</pre>', r.stdout)
+            assert m, r.stdout[-2000:] + r.stderr[-2000:]
+            out = json.loads(html.unescape(m.group(1)))
+            assert out["ok"], (query, out)
+            assert [c["name"] for c in out["checks"]] == ["edited", "#verify", "#content", "back", "forward",
+                                                          "its own address", "#leds loads", "edit clears result",
+                                                          "run clears note", "stop while loading", "stale reply dropped"]
+    finally:
+        srv.shutdown()
+
+
+@pytest.mark.skipif(_chrome() is None, reason="Chrome is not installed")
 def test_presets_in_headless_chrome(tmp_path):
     """The built page in headless Chrome: ?presettest loads every preset as its link does and
     writes what the page then shows (decoded output, the dare's verdict and traces)."""
