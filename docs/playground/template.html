@@ -1507,16 +1507,19 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
       state.overlay = { pin: T.TX, traces: ov.runs.slice(1).map((r) => r.trace), grid: { t0: ov.t0, step: ov.cpb, n: 10, ticks: 8 } };
       state.result.marks = [];
       state.view = [ov.t0 - 1.2 * ov.cpb, ov.t0 + 10.6 * ov.cpb];
-      res(`<span class="${ov.ok ? "ok" : ""}">${ov.ok ? "✓ " : "✗ "}${ov.runs.length} runs, ${ov.count} edges: ${ov.ok ? "every one on the 8-tick grid" : "some edges are off the grid"}.</span>` +
+      const why = ov.empty ? "" : ov.ok ? "every one on the 8-tick grid" : !ov.started ? "some runs do not begin with a start bit" : "some edges are off the grid";
+      res((ov.empty ? "<span>✗ The transmitter produced no signal. I cannot check its timing.</span>"
+        : `<span class="${ov.ok ? "ok" : ""}">${ov.ok ? "✓ " : "✗ "}${ov.runs.length} runs, ${ov.count} edges: ${why}.</span>`) +
         `<div class="chips">${ov.runs.map((r) => `<span title="${r.byte.toString(2).padStart(8, "0")}">0x${hex2(r.byte)}</span>`).join("")}</div>`, ov.ok);
       drawWave();
     } else if (st.id === "speed") {
-      const div = s.cfgs[0].clkdiv, bits = T.bitClocks(s.trace), want = 8 * (div + 1);
+      // measured on a run of 0x55, whose bits alternate: the reader's text may repeat bits ("0")
+      const div = s.cfgs[0].clkdiv, bits = T.calBitClocks(div, state.sources[0], state.cfgs[0]), want = 8 * (div + 1);
       const got = (state.result.text && state.result.text.value) || "";
       const ok = bits === want && got === state.inputs.text;
       res(`One tick = ${div + 1} clock${div ? "s" : ""} = ${timeText(div + 1)}. One bit = 8 ticks = ${timeText(want)}.<br>` +
         `<b>${fmt(Math.round(T.baud(div)))} baud</b> (bits per second).<br>` +
-        `<span class="${ok ? "ok" : ""}">${ok ? "✓" : "✗"} Measured on the pin: ${bits === null ? "no" : fmt(bits)} clocks per bit; engine 1 read back “${got}”.</span>`, ok);
+        `<span class="${ok ? "ok" : ""}">${ok ? "✓" : "✗"} Measured on the pin, sending 0x${hex2(T.CAL)} (its bits alternate): ${bits === null ? "no" : fmt(bits)} clocks per bit; engine 1 read back “${got}”.</span>`, ok);
     } else if (st.id === "two") {
       const ind = T.independence(state.inputs.text || "Hi", state.sources, state.cfgs);
       res(`<span class="${ind.same ? "ok" : ""}">${ind.same ? "✓ All" : "✗ Not all"} ${ind.edges} serial edges fall on the same clocks as when engine 1 sat idle.</span><br>` +

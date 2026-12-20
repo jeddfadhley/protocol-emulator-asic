@@ -349,6 +349,10 @@ def test_tour_steps():
     for s in out["speed"]:
         assert s["bitClocks"] == 8 * (s["div"] + 1) and s["text"] == "Hi", s
         assert abs(s["baud"] - 50e6 / (8 * (s["div"] + 1))) < 1e-6
+    z = out["speedZero"]
+    assert z["text"] == "0" and z["textGap"] == 64 and z["cal"] == 32 and z["cal53"] == 432, z
+    assert out["dataEmpty"] == {"ok": False, "empty": True, "count": 0}
+    assert out["dataStock"] == {"started": True, "empty": False}
     # 4: engine 1 on SPI does not move a single UART edge
     assert out["two"]["same"] and out["two"]["edges"] > 0 and out["two"]["spi"] == out["two"]["sent"]
     # the overlay and two-engine checks use the editor's program and divider

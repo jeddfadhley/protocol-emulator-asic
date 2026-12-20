@@ -53,6 +53,18 @@ out.speed = [0, 3, 53, 433].map((div) => {
   return { div, bitClocks: T.bitClocks(s.trace), baud: T.baud(div), text: ex.decode(s).text.value };
 });
 
+// 3b (GPT review 20 Dec): text "0" repeats bits, so its shortest gap is two bits; the calibration
+// byte 0x55 gives one bit. A transmitter that sends nothing does not pass the grid check.
+out.speedZero = (() => {
+  const ex = T.uartExample({ div: 3, text: "0" });
+  const s = run(ex, { text: "0" });
+  return { textGap: T.bitClocks(s.trace), cal: T.calBitClocks(3, DATA.programs.uart_tx, ex.engines[0].cfg),
+    cal53: T.calBitClocks(53), text: ex.decode(s).text.value };
+})();
+const ovN = T.overlay([0x00, 0x55], 3, ".program quiet\n    nop\n");
+out.dataEmpty = { ok: ovN.ok, empty: ovN.empty, count: ovN.count };
+out.dataStock = { started: ov.started, empty: ov.empty };
+
 // 4: two engines
 const ind = T.independence("Hi");
 out.two = { same: ind.same, edges: ind.edges, spi: ind.spi, sent: T.SPI_BYTES };
