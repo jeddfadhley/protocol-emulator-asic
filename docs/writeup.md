@@ -246,12 +246,11 @@ It also lists when each pin write can happen. Here’s Chronium’s sender. Can 
 ```
 <!-- src: output of (cd sw && python3 -m pemu.asm --timing programs/uart_tx.pasm), run in the worktree 19 Dec -->
 
-The tool and the rule aren’t the same:
+Which do you trust for what?
 
-- **The tool** asks whether data can move a pin write. It passes your balanced sender. It’s tested, not proved.
-- **The rule** is stricter: no branch or wait on the data at all. A skip counts as a branch. Your balanced sender breaks it, so the proof below doesn’t cover it.
-
-[17 of the 48 shipped programs](ni-all2-results.md) that drive pins pass both. For the rest, the tool still lists every pin write and names the lines where the data can move one.
+- **The tool** names the lines where data can move a pin write, in any program. It’s tested, not proved, and passes your balanced sender.
+- **The rule** is stricter. A skip counts as a branch, so your balanced sender breaks it.
+- **The proof** below is the guarantee, if you keep the rule.
 
 TURNSTILE is flagged, and should be. Its extra steps depend on the message, so some messages take longer. The tool names the line just after those five, which counts the 0s: <!-- src: pemu.asm --timing on stranger/f04b-inv-claude/turnstile_tx.pasm; stranger/inv/f04b/SPEC.md -->
 
@@ -298,7 +297,7 @@ The proof covers the chip’s digital design, including its line decoders.
 - It leaves out layout delays, the memories, the multiply unit and the host’s SPI timing. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 - An output may feed back only by a direct wire to its matching input. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
-That proof is about the rule. To check my own programs, the solver also [proved timing separately](ni-all2-results.md) for all 17 that qualify, including [UART transmit](ni-all-results.md).
+The solver also [proved timing separately](ni-all2-results.md) for my 17 programs that qualify, including [UART transmit](ni-all-results.md).
 
 <a id="named-protocols"></a>
 <a id="the-nine-protocols-in-the-brief"></a>
