@@ -168,9 +168,14 @@ def invented_grid(caption=""):
                 assert (ROOT / f"stranger/{k}-inv-{who.lower()}").is_dir()
             idea_s = idea[0].upper() + idea[1:]
             helped = "" if res == ["PASS", "PASS"] else " The host built a lookup table, so I don’t count that as a pass."
-            detail = (f'<p class="fx-h"><b>{escape(name)}</b> {"".join(says)}</p><p>{escape(idea_s)}.{helped} '
-                      f'<a href="{REPO}/blob/{REV}/stranger/inv/{k}/SPEC.md">The rules →</a> {" · ".join(links)}</p>')
-            tiles.append(f'<li>{_item("iv-t", detail, f"<b>{escape(name)}</b><span class=iv-i>{escape(idea_s)}</span><span class=iv-m>{marks}</span>", label=f"{name}: {idea}. " + ", ".join(label))}</li>')
+            detail = f'<p class="fx-h"><b>{escape(name)}</b> {"".join(says)}</p><p>{escape(idea_s)}.{helped}</p>'
+            # The tile opens in place (details/summary) to its rules and both programs, so each tile's links come
+            # right after it for the keyboard and without the script, and pointing at another tile never moves them.
+            inner = f"<b>{escape(name)}</b><span class=iv-i>{escape(idea_s)}</span><span class=iv-m>{marks}</span>"
+            aria = escape(f"{name}: {idea}. " + ", ".join(label) + ". Open for the rules and both programs.", quote=True)
+            more = f'<a href="{REPO}/blob/{REV}/stranger/inv/{k}/SPEC.md">The rules</a> · {" · ".join(links)}'
+            tiles.append(f'<li><details class="iv-x"><summary class="fx-i iv-t" data-d="{escape(detail, quote=True)}" aria-label="{aria}">'
+                         f'{inner}</summary><p class="iv-l">{more}</p></details></li>')
         assert len(tiles) == 15
         full = [sum(INVENTED_ROWS[k][i] == "PASS" for k in INVENTED if INVENTED_ROWS[k][0] == way) for i in (1, 2)]
         groups.append(f'<section class="iv-g"><p class="r5-t"><svg class="r5-ic" viewBox="0 0 16 16" width="24" height="24" shape-rendering="crispEdges" fill="{colour}" aria-hidden="true"><path fill-rule="evenodd" d="{icons[way]}"/></svg>'
@@ -179,7 +184,7 @@ def invented_grid(caption=""):
                    for who, v in (("Claude", "claude"), ("GPT", "gpt")))
     cap = f"<figcaption>{caption}</figcaption>" if caption else ""
     return (f'<figure class="fx fx-r5 fx-iv" data-fx><div class="iv-head">{bars}</div>{"".join(groups)}'
-            '<div class="fx-out" aria-live="polite" hidden></div><p class="fx-hint" hidden>Pick a protocol to see its idea and both programs.</p>'
+            '<div class="fx-out" aria-live="polite" hidden></div><p class="fx-hint" hidden>Pick a protocol to see its idea. Open it for its rules and both programs.</p>'
             f'<p class="fx-why"><b>Why it matters:</b> the agents couldn’t have remembered these, and the chip’s design was already frozen.</p>{cap}</figure>')
 
 
