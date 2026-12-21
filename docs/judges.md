@@ -14,7 +14,7 @@ Flexibility is the competition’s main question, so I invented a protocol to te
 
 SQUISH isn’t meant to be practical. That makes it a good test. No program for it existed, and it needs a running count, a limit check and timing set by the data.
 
-Fresh Claude and GPT agents that had never seen Chronium each got the manual and the tools. Each wrote a sender or a receiver, and handed in once. [All four passed](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-RESULTS.md) in simulation, on the chip model and on its hardware design. I had predicted both senders and one receiver would pass.
+Fresh Claude and GPT agents that had never seen Chronium each got the manual and the tools. Each wrote a transmitter or a receiver, and handed in once. [All four passed](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-RESULTS.md) in simulation, on the chip model and on its hardware design. I had predicted both transmitters and one receiver would pass.
 
 The judge allowed each symbol 20 ns either way, one tick of the chip’s 50 MHz clock. It rejected every deliberately broken or damaged signal. An AI reviewer found no host help.
 
@@ -22,11 +22,11 @@ Four programs for one protocol make a case, not a rate. My text left 11 cases op
 
 **SQUISH’s data sets its timing by design, so Chronium’s timing proof doesn’t cover it.** UART and SPI need timing that doesn’t depend on the data. Here is what goes wrong when it does.
 
-Take UART, a protocol everyone knows. The sender pulls the wire low for a start bit. Then come eight data bits, lowest first, and a high stop bit. The reader looks at set times, once per bit.
+Take UART, a protocol everyone knows. The transmitter pulls the wire low for a start bit. Then come eight data bits, lowest first, and a high stop bit. The receiver looks at set times, once per bit.
 
-Send an `A` through a sender written the usual way and you get an `A`. Send a `7` and you get a `w`, with no warning. In simulation, the reader misreads 37 of the 256 possible bytes.
+Send an `A` through a transmitter written the usual way and you get an `A`. Send a `7` and you get a `w`, with no warning. In simulation, the receiver misreads 37 of the 256 possible bytes.
 
-The sender branches, taking one path for a 1 and another for a 0. Each 1 takes an extra tick of the clock to jump over the code for a 0. The delays add up until the reader sees the previous bit again. **If the data picks the path, it can pick the time too.**
+The transmitter branches, taking one path for a 1 and another for a 0. Each 1 takes an extra tick of the clock to jump over the code for a 0. The delays add up until the receiver sees the previous bit again. **If the data picks the path, it can pick the time too.**
 
 Change a five to a four to hold the wire high for one tick less. Now every byte arrives intact. But each new protocol needs a new program with its own paths to count.
 
@@ -34,9 +34,9 @@ Chronium’s UART program takes the same path for a 1 and a 0. It copies the bit
 
 One path isn’t my idea. A pin engine in a popular microcontroller can send UART this way, and [Chronium’s engine grew out of it](writeup.md#what-do-people-use-today). On top of it, I built a check.
 
-Chronium’s timing tool points to the line at fault in the original sender and passes your fix. **That’s timing you can check before you send.** For each of the 17 shipped programs the tool passes, a separate solver [proved the answer right](certify-results.md).
+Chronium’s timing tool points to the line at fault in the original transmitter and passes your fix. **That’s timing you can check before you send.** For each of the 17 shipped programs the tool passes, a separate solver [proved the answer right](certify-results.md).
 
-The fault can also hide. I tried the original sender at 14 ticks per bit, and all 256 bytes arrived intact. A reader whose clock runs 2% fast looks a little earlier and misreads 36.
+The fault can also hide. I tried the original transmitter at 14 ticks per bit, and all 256 bytes arrived intact. A receiver whose clock runs 2% fast looks a little earlier and misreads 36.
 
 <!-- /play -->
 
@@ -55,9 +55,9 @@ The fault can also hide. I tried the original sender at 14 ticks per bit, and al
 
 ## That was one protocol. Here are 68 more
 
-To see what else Chronium could send, I used sigrok, an open-source toolkit for reading recorded signals. AI agents wrote senders for all 68 raw signal decoders in the version I used. Each agent got the manual, the tools and a task sheet for one decoder.
+To see what else Chronium could send, I used sigrok, an open-source toolkit for reading recorded signals. AI agents wrote transmitters for all 68 raw signal decoders in the version I used. Each agent got the manual, the tools and a task sheet for one decoder.
 
-The host is the computer that loads the program. It could pass on each message’s fields, but do no protocol work. To pass, each sender’s messages had to reach sigrok within timing limits, in simulation.
+The host is the computer that loads the program. It could pass on each message’s fields, but do no protocol work. To pass, each transmitter’s messages had to reach sigrok within timing limits, in simulation.
 
 <!-- round5-grid -->
 *Of the 68 transmitters, 65 passed (green). Two failed in hardware simulation (pink crosses) and one needed host help (orange plus).*
