@@ -15,8 +15,8 @@ one = "set pins, 1      [4]"
 assert src.count(one) == 1
 fixed = src.replace(one, "set pins, 1      [3]")
 longer = fixed.replace("    set pins, 1      [3]", "    mov x, x\n    set pins, 1      [3]")
-SENDERS = [("The faulty sender", src), ("Your fix: 5 to 4", fixed), ("Add one more line", longer),
-           ("Chronium’s sender", (REPO / "sw/programs/uart_tx.pasm").read_text())]
+SENDERS = [("The faulty transmitter", src), ("Your fix: 5 to 4", fixed), ("Add one more line", longer),
+           ("Chronium’s transmitter", (REPO / "sw/programs/uart_tx.pasm").read_text())]
 
 
 def listing(text):

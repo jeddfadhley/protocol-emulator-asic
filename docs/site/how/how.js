@@ -81,7 +81,7 @@ const FIG = {
       y: "Y is a second counter. This UART program does not use it.",
     };
     const SUB = { fifo: "bytes waiting to go", osr: "the byte being sent", pins: "the wire outside", mem: "the list of instructions", line: "what it’s doing now", x: "counts the bits", y: "spare, not used here" };
-    const USES = [[/^pull/, ["fifo", "osr"], "takes the byte out of the queue and puts it in the shift register."], [/^set pins, 0/, ["pins"], "pulls the pin low. This is the start bit, which tells the reader a byte is coming."],
+    const USES = [[/^pull/, ["fifo", "osr"], "takes the byte out of the queue and puts it in the shift register."], [/^set pins, 0/, ["pins"], "pulls the pin low. This is the start bit, which tells the receiver a byte is coming."],
       [/^out pins/, ["osr", "pins"], null], [/^jmp x--/, ["x"], null],
       [/^set pins, 1/, ["pins"], "sets the pin high. This is the stop bit, which ends the byte."], [/^set x/, ["x"], "puts the counter back to 7, ready for the next byte."]];
     const S = { k: 0, sel: null };
@@ -191,7 +191,7 @@ const FIG = {
         { kind: "label", text: `COPY A SENDS ${hex(a)}, ${who}`, textN: `COPY A SENDS ${hex(a)}`, col }, { kind: "lines", owner: f.oa }, { kind: "writes", ticks: f.wa }, { kind: "pin", edges: f.ea, byte: a, col },
         { kind: "label", text: `COPY B SENDS ${hex(b)}, ${who}`, textN: `COPY B SENDS ${hex(b)}`, col }, { kind: "lines", owner: f.ob }, { kind: "writes", ticks: f.wb }, { kind: "pin", edges: f.eb, byte: b, col },
         { kind: "label", text: "SAME PROGRAM LINE ON THIS TICK?", textN: "SAME LINE ON THIS TICK?", col: C.dim }, { kind: "same", flags: f.same }],
-        label: `Two copies of the ${br ? "branching sender" : "Chronium UART program"} send ${hex(a)} and ${hex(b)}, from the model's recording. `
+        label: `Two copies of the ${br ? "branching transmitter" : "Chronium UART program"} send ${hex(a)} and ${hex(b)}, from the model's recording. `
           + (f.lineDiff ? `They run different lines on ${f.lineDiff} ticks, first on tick ${f.part}.` : `They run the same line on every tick and write the pin on the same ${f.wa.length} ticks.`) });
     }
     function stats(a, b, br) {
