@@ -5,23 +5,26 @@
   const PL = root.PEMU_PLAY || require("./play.js");
   const PIN = 8;
   const PRESETS = {
-    "UART-like": { idle: 1, start: 0, startTicks: 8, high0: 1, low0: 7, high1: 7, low1: 1,
+    "UART-like": { idle: 1, start: 0, startTicks: 8, shape: "level", bitTicks: 8,
       order: "lowest", bits: 8, parity: "none", stop: 1, stopTicks: 8, gap: 0 },
-    "pulse width (like WS2812)": { idle: 0, start: 0, startTicks: 6, high0: 3, low0: 7, high1: 7, low1: 3,
+    "pulse width (like WS2812)": { idle: 0, start: 0, startTicks: 6, shape: "pulse", high0: 3, low0: 7, high1: 7, low1: 3,
       order: "highest", bits: 8, parity: "none", stop: 0, stopTicks: 6, gap: 2 },
-    "pulse distance (like NEC IR)": { idle: 0, start: 1, startTicks: 16, high0: 2, low0: 2, high1: 2, low1: 6,
+    "pulse distance (like NEC IR)": { idle: 0, start: 1, startTicks: 16, shape: "pulse", high0: 2, low0: 2, high1: 2, low1: 6,
       order: "lowest", bits: 8, parity: "none", stop: 1, stopTicks: 2, gap: 8 },
   };
 
   function validate(d, text) {
     const between = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
-    if (![d.high0, d.low0, d.high1, d.low1, d.startTicks, d.stopTicks].every(n => between(n, 1, 32)))
+    if (d.shape !== undefined && !["level", "pulse"].includes(d.shape))
+      throw Error("Choose a bit shape from the menu.");
+    const lengths = d.shape === "level" ? [d.bitTicks] : [d.high0, d.low0, d.high1, d.low1];
+    if (![...lengths, d.startTicks, d.stopTicks].every(n => between(n, 1, 32)))
       throw Error("Use whole lengths from 1 to 32 ticks.");
     if (!between(d.gap, 0, 32)) throw Error("Use a gap from 0 to 32 whole ticks.");
     if (![d.idle, d.start, d.stop].every(v => v === 0 || v === 1) || !between(d.bits, 5, 8)
         || !["lowest", "highest"].includes(d.order) || !["even", "odd", "none"].includes(d.parity))
       throw Error("Choose a level, bit count, order and parity from the menus.");
-    if (d.high0 === d.high1 && d.low0 === d.low1)
+    if (d.shape !== "level" && d.high0 === d.high1 && d.low0 === d.low1)
       throw Error("The receiver cannot tell 0 from 1. Change a high or low length.");
     if (!text.length || text.length > 16 || /[^\x00-\x7f]/.test(text))
       throw Error("Type 1 to 16 ASCII characters. Try Hi!");
@@ -44,13 +47,18 @@
     return out;
   }
 
-  // Equal totals give three intervals: always high, selected by data, always low.
-  // One FIFO word per frame: high prefix, one selector per bit, then the
+  // Equal pulse totals give three intervals: high, selected by data, low.
+  // Level bits need only the data interval. One FIFO word per frame:
+  // optional high prefix, one selector per bit, then the
   // next start level. On the last word that level is idle. Autopull then
   // stalls at the top of the loop without touching the pin.
   function fixed(d, data) {
-    const hi = Math.min(d.high0, d.high1), lo = Math.min(d.low0, d.low1);
-    const middle = Math.abs(d.high0 - d.high1), count = data[0].length;
+    const pulse = d.shape !== "level";
+    const hi = pulse ? Math.min(d.high0, d.high1) : 0;
+    const lo = pulse ? Math.min(d.low0, d.low1) : 0;
+    const middle = pulse ? Math.abs(d.high0 - d.high1) : d.bitTicks;
+    const invert = Number(pulse && d.high0 > d.high1);
+    const prefix = Number(pulse), count = data[0].length;
     const lines = [".program one_wire", "; Engine 0 drives pin 8. Each delay adds ticks."];
     function set(level, ticks, what) {
       if (ticks) lines.push(`    set pins, ${level} [${ticks - 1}]  ; ${what}`);
@@ -59,19 +67,20 @@
     set(d.start, d.startTicks, "start");
     lines.push(".wrap_target");
     for (let i = 0; i < count; ++i) {
-      lines.push(`    ${i ? "set pins, 1" : "out pins, 1"} [${hi - 1}]  ; ${i === d.bits ? "parity" : "bit " + (i + 1)} starts high`);
-      lines.push(`    out pins, 1 [${middle - 1}]  ; stay high for a ${Number(d.high1 > d.high0)}`);
+      const label = i === d.bits ? "parity" : "bit " + (i + 1);
+      if (pulse) lines.push(`    ${i ? "set pins, 1" : "out pins, 1"} [${hi - 1}]  ; ${label} starts high`);
+      lines.push(`    out pins, 1 [${middle - 1}]  ; ${pulse ? "stay high for a " + (1 - invert) : label}`);
       set(0, lo, "end low");
     }
     set(d.stop, d.stopTicks, "stop");
     set(d.idle, d.gap, "gap");
     lines.push(`    out pins, 1 [${d.startTicks - 1}]  ; next start or idle`, ".wrap");
     const words = data.map((bits, i) => {
-      let word = 1;
-      bits.forEach((b, k) => { word |= (b ^ Number(d.high0 > d.high1)) << (k + 1); });
-      return word | (i + 1 === data.length ? d.idle : d.start) << (count + 1);
+      let word = prefix;
+      bits.forEach((b, k) => { word |= (b ^ invert) << (k + prefix); });
+      return word | (i + 1 === data.length ? d.idle : d.start) << (count + prefix);
     });
-    return {lines, words, cfg: {out_base: PIN, set_base: PIN, set_count: 1, pull_thresh: count + 2}};
+    return {lines, words, cfg: {out_base: PIN, set_base: PIN, set_count: 1, pull_thresh: count + prefix + 1}};
   }
 
   // Unequal totals need different paths. Each nibble selects a routine
@@ -116,7 +125,7 @@
   function compile(d, text) {
     validate(d, text);
     const data = frames(d, text);
-    const totals = [d.high0 + d.low0, d.high1 + d.low1];
+    const totals = d.shape === "level" ? [d.bitTicks, d.bitTicks] : [d.high0 + d.low0, d.high1 + d.low1];
     const timing = totals[0] === totals[1] ? "fixed" : "variable";
     const {lines, words, cfg} = (timing === "fixed" ? fixed : variable)(d, data);
     let ticks = 8; // four idle clocks at each end, including enable
@@ -126,7 +135,7 @@
     }
     const engine = {source: lines.join("\n") + "\n", cfg: PL.cfgOf({...cfg, out_right: true, autopull: true})};
     return {
-      id: "custom", timing, words, engines: [engine], pins: [[PIN, "Pin 8"]], pinSet: d.idle << PIN,
+      id: "custom", timing, totals, words, engines: [engine], pins: [[PIN, "Pin 8"]], pinSet: d.idle << PIN,
       summary: "Engine 0 sends your message on pin 8. Change the message or design in the builder above.",
       note: "The builder packs your message into packet memory. The chip feeds those words to the program as it runs.",
       setup(h) { h.ramWrite(0, words); h.dmaWide(0, 0, words.length); },
@@ -148,7 +157,8 @@
     const idle = String(d.idle).repeat(4);
     const start = String(d.start).repeat(d.startTicks);
     const tail = String(d.stop).repeat(d.stopTicks) + String(d.idle).repeat(d.gap);
-    const shapes = [0, 1].map(b => "1".repeat(d["high" + b]) + "0".repeat(d["low" + b]));
+    const shapes = [0, 1].map(b => d.shape === "level" ? String(b).repeat(d.bitTicks)
+      : "1".repeat(d["high" + b]) + "0".repeat(d["low" + b]));
     const width = d.bits + Number(d.parity !== "none");
     let at = 4, text = "";
     const marks = [];
@@ -162,11 +172,12 @@
         at += start.length;
         let chunk = 0, ones = 0;
         for (let i = 0; i < width; i++) {
-          // Low pulses can merge with the stop, gap and start. Look up to
-          // the next guaranteed high, or match the exact end of capture.
           const last = i === width - 1;
           const b = shapes.findIndex(shape => {
             if (!wire.startsWith(shape, at)) return false;
+            if (shapes[0].length === shapes[1].length) return true;
+            // Variable low pulses can merge with the stop, gap and start.
+            // Look up to the next high, or match the exact end of capture.
             const next = at + shape.length;
             if (!last) return wire[next] === "1";
             return (next + tail.length + start.length + 4 < wire.length && wire.startsWith(tail + start + "1", next))
@@ -179,6 +190,7 @@
         }
         if (d.parity !== "none" && ones % 2 !== Number(d.parity === "odd")) return fail();
         value = d.order === "lowest" ? value | (chunk << (part * d.bits)) : (value << d.bits) | chunk;
+        if (!wire.startsWith(tail, at)) return fail();
         at += tail.length;
       }
       if (value > 127) return fail();

@@ -1,6 +1,6 @@
 <title>Chronium playground</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Type a message and change the pulses to see how one wire carries text.">
+<meta name="description" content="Type a message and change the signal to see how one wire carries text.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&amp;family=Archivo+Narrow:wght@600&amp;family=JetBrains+Mono:wght@400;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;display=swap">
@@ -363,7 +363,8 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
 .play-title a, #build-program summary { color: #C9A0FF; font-size: 15px; cursor: pointer; }
 #advanced { margin-top: 32px; border-top: 1px solid var(--rule); padding-top: 20px; }
 .builder-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px 20px; font-size: 15px; }
-.builder-grid label { display: grid; gap: 4px; min-width: 0; align-content: end; }
+.builder-grid label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; align-content: end; }
+.builder-grid [hidden] { display: none; }
 .builder-grid .build-field { font-weight: 600; }
 .builder-grid small { float: right; font-weight: 400; color: #C4BDCE; }
 .builder-grid input, .builder-grid select { background: var(--code-bg); border: 1px solid #5A5362; padding: 6px 8px;
@@ -372,10 +373,12 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
 .builder-grid header { color: #1A0A12; font-size: 13px; font-weight: 600; }
 .builder-grid p { margin: 12px 0 0; font-size: 14px; color: #CDC6D6; }
 .builder-grid .section { padding: 14px 17px; }
-.pulse-grid { display: grid; grid-template-columns: auto 1fr 1fr auto; gap: 8px 16px; align-items: center; }
+.bit-shape { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; }
+.pulse-grid { display: grid; grid-template-columns: auto repeat(2, minmax(0, 1fr)) auto; gap: 8px 16px; align-items: center; margin-top: 12px; }
 .pulse-grid strong { font: bold 20px var(--font-mono); color: var(--model); }
 .pulse-grid span { font: 14px var(--font-mono); }
 .build-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+#build-output .wave { overflow-x: auto; }
 #build-decoded { font: 600 18px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ok); }
 #build-decoded.bad { color: var(--bad); }
 #build-timing { font-size: 14px; margin-top: 10px; }
@@ -384,12 +387,21 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
 #build-words { overflow-wrap: anywhere; font-size: 13px; }
 #build-open { margin-top: 14px; white-space: normal; }
 @media (max-width: 960px) {
-  .builder-grid { grid-template-columns: minmax(0, 1fr); }
-  #build-output { grid-row: 3; }
+  .builder-grid { display: flex; flex-direction: column; }
+  .builder-grid > * { min-width: 0; width: 100%; }
+  #build-controls { order: 1; }
 }
 @media (max-width: 520px) {
+  .wrap { min-width: 0; width: 100%; }
+  .top .brand, .top .brand > *, .play-title > *, .builder-grid header > * {
+    min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere;
+  }
+  .builder-grid { overflow-wrap: anywhere; }
   .builder-grid .section { padding: 12px; }
-  .build-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bit-shape, .build-fields { grid-template-columns: minmax(0, 1fr); }
+  .build-fields label, #build-level {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; gap: 8px;
+  }
   .pulse-grid { gap: 8px; font-size: 13px; }
   .pulse-grid span { font-size: 12px; }
 }
@@ -399,7 +411,7 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
   <header class="top">
     <div class="brand">
       <h1>Chronium playground</h1>
-      <p>Type a message and change the pulses to see how one wire carries text.</p>
+      <p>Type a message and change the signal to see how one wire carries text.</p>
     </div>
     <nav aria-label="Site"><a href="../index.html">Chronium home</a><a href="../reference.html">Reference</a><a href="#how">How it works</a><a href="https://github.com/jeddfadhley/protocol-emulator-asic">GitHub</a></nav>
   </header>
@@ -419,7 +431,14 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
       <section class="panel" id="build-controls" aria-label="Signal settings">
         <header><h2>Signal settings</h2><span>1 tick = 20 ns</span></header>
         <div class="section">
-          <div class="pulse-grid">
+          <div class="bit-shape">
+            <label>Bit shape<select name="shape">
+              <option value="level">Level for the whole bit</option>
+              <option value="pulse">Pulse: high part then low part</option>
+            </select></label>
+            <label id="build-level">Ticks per bit<input type="number" name="bitTicks" min="1" max="32"></label>
+          </div>
+          <div class="pulse-grid" id="build-pulse" hidden>
             <b>Bit</b><b>High ticks</b><b>Low ticks</b><b>Total</b>
             <strong>0</strong>
             <input aria-label="High ticks for 0" type="number" name="high0" min="1" max="32">
@@ -1540,14 +1559,19 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
     function update() {
       const d = {};
       for (const f of fields) d[f.name] = f.type === "number" ? f.valueAsNumber :
-        ["order", "parity"].includes(f.name) ? f.value : Number(f.value);
+        ["shape", "order", "parity"].includes(f.name) ? f.value : Number(f.value);
       const text = message.value, out = $("build-decoded");
       $("build-count").textContent = `${text.length} / 16 ASCII characters`;
-      const totals = [d.high0 + d.low0, d.high1 + d.low1];
-      totals.forEach((n, b) => { $("total" + b).textContent = Number.isInteger(n) ? n + " ticks" : "–"; });
-      $("build-hint").textContent = preset.value === "UART-like"
-        ? "This borrows the start and stop markers from UART. Here each bit goes high, then low, so a regular UART receiver may misread it."
+      const level = d.shape === "level";
+      $("build-level").hidden = !level;
+      $("build-pulse").hidden = level;
+      $("build-hint").textContent = level
+        ? "A 0 stays low and a 1 stays high for the whole bit. Set the bit length to 1–32 ticks."
         : "Each bit goes high, then low. Set each part to 1–32 ticks.";
+      if (!level) for (const b of [0, 1]) {
+        const n = d["high" + b] + d["low" + b];
+        $("total" + b).textContent = Number.isInteger(n) ? n + " ticks" : "–";
+      }
       $("build-frame").textContent = (d.bits < 7
         ? "ASCII needs seven bits, so each letter uses two frames. Each frame has its own markers and gap."
         : "Each character starts and ends with a marker. The wire rests at the idle level during the gap.")
@@ -1564,9 +1588,10 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
         $("build-results").hidden = false;
         $("build-cursor").textContent = "Drag to explore the signal";
         wave.fitView(true);
+        const [zero, one] = ex.totals;
         $("build-verdict").textContent = ex.timing === "fixed"
-          ? `Fixed timing. Both bits take ${totals[0]} ticks. The message cannot change when an edge is possible. It chooses which edges appear.`
-          : `A 0 takes ${totals[0]} ticks. A 1 takes ${totals[1]} ticks. The message’s bits change edge times. This is normal for pulse-width codes.`;
+          ? `Fixed timing. Both bits take ${zero} ${zero === 1 ? "tick" : "ticks"}. The message cannot change when an edge is possible. It chooses which edges appear.`
+          : `A 0 takes ${zero} ticks. A 1 takes ${one} ticks. The message’s bits change edge times.`;
         $("build-source").textContent = ex.engines[0].source;
         $("build-words").textContent = ex.words.map(w => hex(w)).join(" ");
         builderTiming();
@@ -1579,7 +1604,9 @@ details.how-fold .how { margin-top: 12px; padding-top: 14px; }
       }
     }
     preset.onchange = () => {
-      for (const f of fields) f.value = B.PRESETS[preset.value][f.name];
+      // Give the other shape usable lengths if the reader switches to it.
+      const design = {bitTicks: 8, high0: 1, low0: 7, high1: 7, low1: 1, ...B.PRESETS[preset.value]};
+      for (const f of fields) f.value = design[f.name];
       update();
     };
     controls.oninput = () => { preset.value = ""; update(); };
