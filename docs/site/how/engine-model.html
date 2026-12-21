@@ -4,6 +4,7 @@
 <p>Follow the byte. It starts in the queue, moves to the shift register, then goes out of the pin one bit at a time. Tap any part to see what it does.</p>
 <noscript><p class="how-jsnote">This figure needs JavaScript to respond. Below is a still of the engine about to send a byte.</p></noscript>
 <div class="how-still"><div class="how-fig"><div class="how-engine"><button type="button" class="how-part" data-part="fifo" aria-pressed="false"><span class="how-lab">Queue (FIFO)</span><span class="how-sub">bytes waiting to go</span><span class="how-val">7 <span class="how-small">= 00110111</span></span></button><button type="button" class="how-part" data-part="osr" aria-pressed="false"><span class="how-lab">Shift register</span><span class="how-sub">the byte being sent</span><span class="how-bits" aria-label="low eight bits 00000000, 0 sent"><i class="">0</i><i class="">0</i><i class="">0</i><i class="">0</i><i class="">0</i><i class="">0</i><i class="">0</i><i class="">0</i></span></button><button type="button" class="how-part" data-part="pins" aria-pressed="false"><span class="how-lab">Pin</span><span class="how-sub">the wire outside</span><span class="how-val">high</span></button><button type="button" class="how-part how-half" data-part="mem" aria-pressed="false"><span class="how-lab">Program memory</span><span class="how-sub">the list of instructions</span><span class="how-mem"><b>pull</b>set pins, 0 [7]
+<span class="how-label">bitloop:</span>
 out pins, 1
 jmp x--, bitloop [6]
 set pins, 1 [5]

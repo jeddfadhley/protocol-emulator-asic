@@ -62,8 +62,10 @@ function chart(o) {
   return `<svg class="${n ? "how-n" : "how-w"}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(o.label || "")}" shape-rendering="crispEdges">${g.join("")}${s.join("")}</svg>`;
 }
 const both = o => chart(Object.assign({}, o, { narrow: false })) + chart(Object.assign({}, o, { narrow: true }));
+// The recorded program has no label lines; the loop's label goes back in where the source has it (owner, 21 Dec).
+const LABEL = r => r.text === "out pins, 1" ? "bitloop:" : "";
 function listing(prog, hot, marks) {
-  return prog.map(r => `<span class="how-ln${r.addr === hot ? " how-hot" : ""}">${marks ? `<i class="how-mk" style="background:${LINE[r.addr % LINE.length]}"></i>` : ""}${esc(r.text)}</span>`).join("");
+  return prog.map(r => (LABEL(r) ? `<span class="how-ln how-label">${LABEL(r)}</span>` : "") + `<span class="how-ln${r.addr === hot ? " how-hot" : ""}">${marks ? `<i class="how-mk" style="background:${LINE[r.addr % LINE.length]}"></i>` : ""}${esc(r.text)}</span>`).join("");
 }
 const U = D.uart, OWN = U.all.owners[0], WRITES = U.write_ticks;
 
@@ -96,7 +98,7 @@ const FIG = {
       const part = (p, label, val, cls) => `<button type="button" class="how-part${cls || ""}${lit(p)}" data-part="${p}" aria-pressed="${sel === p}"><span class="how-lab">${label}</span><span class="how-sub">${SUB[p]}</span>${val}</button>`;
       const low = e.osr & 0xFF, loaded = e.cnt < 16 || k > 0;
       const bits = Array.from({ length: 8 }, (_, i) => { const b = 7 - i; return `<i class="${i < Math.min(8, e.cnt) && loaded ? "how-gone" : ""}${b === 0 && loaded && e.cnt < 8 ? " how-nextbit" : ""}">${low >> b & 1}</i>`; }).join("");
-      const mem = U.program.map(r => r.addr === shown ? `<b>${esc(r.text)}</b>` : esc(r.text) + "\n").join("");
+      const mem = U.program.map(r => (LABEL(r) ? `<span class="how-label">${LABEL(r)}</span>\n` : "") + (r.addr === shown ? `<b>${esc(r.text)}</b>` : esc(r.text) + "\n")).join("");
       return `<div class="how-engine">`
         + part("fifo", "Queue (FIFO)", `<span class="how-val">${e.fifo ? `${chr(run.byte)} <span class="how-small">= ${run.byte.toString(2).padStart(8, "0")}</span>` : "empty"}</span>`)
         + part("osr", "Shift register", `<span class="how-bits" aria-label="low eight bits ${low.toString(2).padStart(8, "0")}, ${Math.min(8, loaded ? e.cnt : 0)} sent">${bits}</span>`)
