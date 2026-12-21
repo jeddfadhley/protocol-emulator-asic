@@ -23,7 +23,7 @@
   <p class="play-say">They passed in simulation, on the chip model and on its hardware design. I had predicted both transmitters and one receiver would pass.</p>
 </div>
 <p><a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-RESULTS.md">The judge</a> allowed each symbol 20 ns either way, one tick of the chip’s 50 MHz clock. It rejected every deliberately broken or damaged signal. An AI reviewer found no host help.</p>
-<p>Four programs for one protocol make a case, not a rate. My text left 11 cases open, and Claude agents <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-DEVIATIONS.md">settled them</a> in the <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/inv-squish/SPEC.md">full rules</a>. I haven’t confirmed one yet: a message whose last data symbol hits 8 or 16 must end with a snap. I know the chip, so SQUISH could suit it without my meaning it to.</p>
+<p>Four programs for one protocol make a case, not a rate. My text left 11 cases open, and Claude agents <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-DEVIATIONS.md">settled them</a> in the <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/inv-squish/SPEC.md">full rules</a>. One of them I’ve since confirmed: a message whose last data symbol hits 8 or 16 ends with a snap. I know the chip, so SQUISH could suit it without my meaning it to.</p>
 <p><b>SQUISH’s data sets its timing by design, so Chronium’s timing proof doesn’t cover it.</b> UART and SPI need timing that doesn’t depend on the data. The next steps show what goes wrong when it does.</p>
 </div>
 

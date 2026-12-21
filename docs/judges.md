@@ -18,7 +18,7 @@ Fresh Claude and GPT agents that had never seen Chronium each got the manual and
 
 The judge allowed each symbol 20 ns either way, one tick of the chip’s 50 MHz clock. It rejected every deliberately broken or damaged signal. An AI reviewer found no host help.
 
-Four programs for one protocol make a case, not a rate. My text left 11 cases open, and Claude agents [settled them](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-DEVIATIONS.md) in the full rules. I haven’t confirmed one yet: a message whose last data symbol hits 8 or 16 must end with a snap. I know the chip, so SQUISH could suit it without my meaning it to.
+Four programs for one protocol make a case, not a rate. My text left 11 cases open, and Claude agents [settled them](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-DEVIATIONS.md) in the full rules. One of them I’ve since confirmed: a message whose last data symbol hits 8 or 16 ends with a snap. I know the chip, so SQUISH could suit it without my meaning it to.
 
 **SQUISH’s data sets its timing by design, so Chronium’s timing proof doesn’t cover it.** UART and SPI need timing that doesn’t depend on the data. Here is what goes wrong when it does.
 

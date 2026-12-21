@@ -98,8 +98,11 @@ def scorecard_html(compact=False):
         tail = (f'<p class="say">{escape(e["say"])} {ev}</p>' if compact else
                 f'<p class="say">{escape(e["say"])}</p><p class="basis">{escape(e["basis"])} {ev}</p>')
         return f'<div class="stat"><p class="lab">{escape(e["head"])}</p><p class="big">{t(e["key"], e["big"])}</p>{tail}</div>'
-    items = "".join(card(e) for e in SCORECARD)
-    return f'<section class="scoreline scorecard" id="scorecard" aria-label="Scorecard">{items}</section>'
+    # the landing shows five (owner, 21 Dec: "drop it to 5"); Results and the README keep all of them
+    LANDING_SKIP = {"programs", "blind-counted"}
+    items = "".join(card(e) for e in SCORECARD if not (compact and e["key"] in LANDING_SKIP))
+    five = " five" if compact else ""
+    return f'<section class="scoreline scorecard{five}" id="scorecard" aria-label="Scorecard">{items}</section>'
 
 
 def next_page(url, label):
