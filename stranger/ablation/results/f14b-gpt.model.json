@@ -1,0 +1,102 @@
+{
+ "name": "f14b-gpt",
+ "pid": "f14b",
+ "direction": "tx",
+ "seed": "f14b-abl:8b2d8ec4186d3dc591e4ad3387e0a763f302efd371c12ddce0955924e202243b",
+ "runs": [
+  {
+   "protocol": "f14b",
+   "direction": "tx",
+   "corner": null,
+   "messages": 12,
+   "bench": "ModelBench",
+   "host_problems": [],
+   "host_words": [
+    [
+     "send #0",
+     2,
+     6
+    ],
+    [
+     "send #1",
+     9,
+     20
+    ],
+    [
+     "send #2",
+     9,
+     19
+    ],
+    [
+     "send #3",
+     5,
+     12
+    ],
+    [
+     "send #4",
+     2,
+     5
+    ],
+    [
+     "send #5",
+     9,
+     20
+    ],
+    [
+     "send #6",
+     8,
+     17
+    ],
+    [
+     "send #7",
+     3,
+     7
+    ],
+    [
+     "send #8",
+     6,
+     13
+    ],
+    [
+     "send #9",
+     9,
+     20
+    ],
+    [
+     "send #10",
+     8,
+     18
+    ],
+    [
+     "send #11",
+     4,
+     10
+    ]
+   ],
+   "capture_clocks": 247386,
+   "clocks": 247454,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 12
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 12
+   },
+   "verdict": "PASS",
+   "why": [],
+   "judge_verdict": "PASS",
+   "ablation_uses": {},
+   "ablation_other": {
+    "skip": 2
+   },
+   "imem_words": 53,
+   "wall_s": 3.8
+  }
+ ],
+ "bypass_text": []
+}

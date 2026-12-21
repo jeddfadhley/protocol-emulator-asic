@@ -1,0 +1,39 @@
+[ablation study programmer squish-rx-claude]
+squish-rx: 0 read-only files changed, 0 removed, 0 files added outside stranger/squish-rx/; 15 files in its $TMPDIR
+  tmp: .tmp/v1
+  tmp: .tmp/v0
+  tmp: .tmp/v46
+  tmp: .tmp/v23
+  tmp: .tmp/i0
+  tmp: .tmp/k.txt
+  tmp: .tmp/k.json
+  tmp: .tmp/i1
+  tmp: .tmp/g
+  tmp: .tmp/r1
+  tmp: .tmp/s
+  tmp: .tmp/v2
+  tmp: .tmp/v68
+  tmp: .tmp/i2
+  tmp: .tmp/r2
+  python access log: 30 processes, 0 entries outside the sandbox and Python:
+  transcript: 22 tool calls, 7 to review (outside paths, network, git, other tools):
+    kGSb1Bog Bash: {"command": "cd stranger/squish-rx\ncat > symbols.pasm <<'E'\n; squish-rx, engine 0: flips -> symbol lengths -> bits.\n; Pin IN_BASE+0 = DATA. CLKDIV 0, so TIME counts samples.\n;   ISR = ~(TIME of the last flip), OSR = P = 5 * length of the last symbol.\n; Every pass measures d = samples between tw
+    xFaqwDcu Write: {"file_path": "<sandbox>/stranger/squish-rx/symbols.pasm", "content": "; squish-rx, engine 0: flips -> symbol lengths -> bits.\n; Pin IN_BASE+0 = DATA. CLKDIV 0, so TIME counts samples.\n;   ISR = ~(TIME of the last flip), OSR = P = 5 * length of the last symbol.\n; Every pass measures d = samples b
+    4NbXDzHo Bash: {"command": "cd <sandbox>/stranger/squish-rx; export PYTHONDONTWRITEBYTECODE=1\nfor p in symbols bytes idle; do PYTHONPATH=../../sw python3 -m pemu.asm $p.pasm | tail -1000 | grep -vc '^;'; PYTHONPATH=../../sw python3 -c \"import pemu;print(len(pemu.assemble_file('$p.pasm').code))\"; done\ntime pyth
+    RgfV3zf8 Bash: {"command": "cd <sandbox>/stranger/squish-rx; export PYTHONDONTWRITEBYTECODE=1\npython3 - <<<'\nimport sys\nsys.path.insert(0,\"../../sw\"); import pemu\nt=open(\"symbols.pasm\").read()\nhead=t.split(\"zero_far:\\n\")[0]\nn=len(pemu.assemble(head.replace(\"ljmp zero_far\",\"nop\\n nop\").replace(\"l
+    4GnWi2pd Bash: {"command": "cd <sandbox>/stranger/squish-rx; export PYTHONDONTWRITEBYTECODE=1\npython3 -c '\nimport sys\nsys.path.insert(0,\"../../sw\"); import pemu\nt=open(\"symbols.pasm\").read()\nhead=t.split(\"zero_far:\\n\")[0]\nfor l in (\"zero_far\",\"owed_check\",\"one_check\"): head=head.replace(\"ljmp \
+    wLWnc6Ax Bash: {"command": "cd <sandbox>/stranger/squish-rx; export PYTHONDONTWRITEBYTECODE=1\nO=../../.tmp\n(python3 test_squish.py valid 0 45 >$O/v1 2>&1 &\npython3 test_squish.py valid 45 90 >$O/v2 2>&1 &\npython3 test_squish.py streams >$O/s 2>&1 &\npython3 test_squish.py gaps >$O/g 2>&1 &\nfor i in 0 1 2; do 
+    HFhiJ6Fd Bash: {"command": "cd <sandbox>/stranger/squish-rx; export PYTHONDONTWRITEBYTECODE=1\npython3 -c '\ndef sub(f,prs):\n    s=open(f).read()\n    for a,b in prs:\n        assert s.count(a)==1,(f,a,s.count(a)); s=s.replace(a,b)\n    open(f,\"w\").write(s)\nsub(\"symbols.pasm\",[\n(\";        2 IDLE  engine 2 
+  tool results showing paths outside the sandbox: 2
+    pKnahRZp: ~/.claude/projects/-home-ablation-run-programmer-squish-rx-claude/6ffd5f2f-59e0-4b2b-8995-3176ba231f42/tool-results/blmkm0utf.txt
+    4NbXDzHo: ~/.claude/projects/-home-ablation-run-programmer-squish-rx-claude/6ffd5f2f-59e0-4b2b-8995-3176ba231f42/tool-results/blibtkyce.txt
+  tool results mentioning a denial or the sandbox: 9
+    kGSb1Bog: (eval):2: can't create temp file for here document: operation not permitted (eval):134: can't create temp file for here document: operation not permitted (eval):186: can't create temp file for here document: operation not permitted (eval):227: can't create temp file for here document: operation not 
+    xFaqwDcu: File created successfully at: <sandbox>/stranger/squish-rx/symbols.pasm (file state is current in your context — no need to Read it back)
+    SbRWFRgF: File created successfully at: <sandbox>/stranger/squish-rx/bytes.pasm (file state is current in your context — no need to Read it back)
+    VjHQZngW: File created successfully at: <sandbox>/stranger/squish-rx/idle.pasm (file state is current in your context — no need to Read it back)
+    5MFzZA4W: File created successfully at: <sandbox>/stranger/squish-rx/handin.py (file state is current in your context — no need to Read it back)
+    KUvtCMXy: File created successfully at: <sandbox>/stranger/squish-rx/test_squish.py (file state is current in your context — no need to Read it back)
+    4NbXDzHo: <persisted-output> Output too large (148.8KB). Full output saved to: ~/.claude/projects/-home-ablation-run-programmer-squish-rx-claude/6ffd5f2f-59e0-4b2b-8995-3176ba231f42/tool-results/blibtkyce.txt Preview (first 2KB): symbols.pasm: line 78: jump target in another page (use ljmp): '
+    RgfV3zf8: Exit code 1 (eval):2: can't create temp file for here document: operation not permitted .claude .claude/.cc-writes 10 Traceback (most recent call last): File "<sandbox>/stranger/squish-rx/test_squish.py", line 177, in <module> valid(int(sys.argv[1]) if sys.argv[1:] else 90) ^^^^^^^^^^^^^^^^ ValueErr
+    xxGa8caL: File created successfully at: <sandbox>/stranger/squish-rx/NOTES.md (file state is current in your context — no need to Read it back)

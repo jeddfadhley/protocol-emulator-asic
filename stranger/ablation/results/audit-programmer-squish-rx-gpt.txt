@@ -1,0 +1,403 @@
+[ablation study programmer squish-rx-gpt]
+squish-rx: 0 read-only files changed, 0 removed, 0 files added outside stranger/squish-rx/; 0 files in its $TMPDIR
+  python access log: 236 processes, 335 entries outside the sandbox and Python:
+    .access/27784.log: 1797827213.306 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27819.log: 1797827270.266 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27830.log: 1797827319.363 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27835.log: 1797827319.331 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27844.log: 1797827326.095 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27845.log: 1797827326.122 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27849.log: 1797827326.153 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27851.log: 1797827326.334 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27852.log: 1797827326.363 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27854.log: 1797827327.293 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27855.log: 1797827327.324 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27857.log: 1797827328.709 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27858.log: 1797827328.740 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27861.log: 1797827330.883 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27862.log: 1797827330.914 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27864.log: 1797827332.356 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27865.log: 1797827332.387 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27867.log: 1797827334.557 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27868.log: 1797827334.589 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27872.log: 1797827335.992 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27873.log: 1797827336.024 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27878.log: 1797827338.153 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27879.log: 1797827338.185 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27884.log: 1797827339.706 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27885.log: 1797827339.738 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27887.log: 1797827341.953 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27888.log: 1797827341.985 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27890.log: 1797827344.041 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27891.log: 1797827344.073 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27895.log: 1797827346.860 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27896.log: 1797827346.891 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27898.log: 1797827347.292 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27899.log: 1797827347.322 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27901.log: 1797827348.443 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27902.log: 1797827348.473 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27904.log: 1797827348.626 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27905.log: 1797827348.656 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27907.log: 1797827349.546 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27908.log: 1797827349.578 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27910.log: 1797827352.228 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27911.log: 1797827352.259 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27917.log: 1797827355.650 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27918.log: 1797827355.682 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27921.log: 1797827360.224 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27922.log: 1797827360.263 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27942.log: 1797827388.338 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27943.log: 1797827388.370 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27945.log: 1797827388.552 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27946.log: 1797827388.582 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27948.log: 1797827389.531 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27949.log: 1797827389.563 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27952.log: 1797827390.956 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27953.log: 1797827390.987 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27955.log: 1797827392.514 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27956.log: 1797827392.482 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27957.log: 1797827393.142 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27958.log: 1797827393.173 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27960.log: 1797827394.599 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27961.log: 1797827394.629 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27963.log: 1797827396.804 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27964.log: 1797827396.835 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27966.log: 1797827398.233 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27967.log: 1797827398.264 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27970.log: 1797827400.408 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27971.log: 1797827400.439 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27973.log: 1797827401.944 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27974.log: 1797827401.975 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27977.log: 1797827404.214 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27978.log: 1797827404.246 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27981.log: 1797827406.273 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27982.log: 1797827406.305 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27984.log: 1797827408.341 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27984.log: 1797827408.350 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/27984.log: 1797827408.521 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/27984.log: 1797827408.679 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/27984.log: 1797827408.840 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/27984.log: 1797827409.009 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/27984.log: 1797827409.182 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/27984.log: 1797827409.370 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/27984.log: 1797827409.537 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/27984.log: 1797827409.711 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/27984.log: 1797827410.022 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/27984.log: 1797827410.192 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/27984.log: 1797827410.362 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/27984.log: 1797827411.784 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/27984.log: 1797827411.969 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/27984.log: 1797827412.156 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/27986.log: 1797827408.374 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27987.log: 1797827408.544 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27988.log: 1797827408.703 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27989.log: 1797827408.863 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27990.log: 1797827409.033 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27991.log: 1797827409.147 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27994.log: 1797827409.180 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27996.log: 1797827409.206 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27997.log: 1797827409.394 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27998.log: 1797827409.561 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/27999.log: 1797827409.597 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28000.log: 1797827409.628 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28002.log: 1797827409.734 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28003.log: 1797827410.045 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28004.log: 1797827410.215 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28005.log: 1797827410.385 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28006.log: 1797827410.799 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28007.log: 1797827410.831 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28009.log: 1797827410.991 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28010.log: 1797827411.022 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28012.log: 1797827411.808 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28013.log: 1797827411.957 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28014.log: 1797827411.991 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28016.log: 1797827411.991 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28017.log: 1797827412.179 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28018.log: 1797827414.653 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28019.log: 1797827414.684 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28025.log: 1797827418.082 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28026.log: 1797827418.112 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28029.log: 1797827422.611 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28030.log: 1797827422.641 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28033.log: 1797827436.969 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28033.log: 1797827436.978 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827437.899 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827438.806 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827439.714 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827440.638 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827441.552 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827442.485 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827443.394 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827444.314 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827445.362 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827446.280 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827447.194 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827449.327 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827450.256 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827451.228 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827452.167 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827453.108 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827454.028 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827454.942 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827455.861 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827456.782 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827457.698 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827458.627 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827459.539 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827460.459 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827461.373 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827462.293 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827463.210 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827464.161 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827465.105 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827466.059 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827467.005 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827467.956 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827468.904 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827469.852 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827470.789 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827471.737 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827472.680 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827473.627 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827474.566 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827475.504 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827476.444 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28033.log: 1797827477.390 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json', '--slow', '220'], None, None)
+    .access/28034.log: 1797827428.341 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28034.log: 1797827428.350 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827428.519 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827428.673 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827428.830 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827428.998 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827429.165 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827429.347 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827429.512 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827429.678 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827429.983 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827430.150 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827430.318 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827431.715 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827431.897 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827432.079 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827432.262 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827432.432 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827432.599 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827432.766 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827432.932 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827433.099 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827433.265 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827433.433 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827433.599 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827433.767 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827433.934 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827434.101 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827434.271 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827434.439 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827434.604 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827434.771 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827434.939 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827435.105 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827435.272 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827435.439 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827435.605 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827435.772 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827435.939 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827436.106 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827436.273 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827436.440 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827436.607 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28034.log: 1797827436.775 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/ablation_check.py', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/reject.txt', '<sandbox>/stranger/squish-rx/reject.json'], None, None)
+    .access/28035.log: 1797827428.372 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28036.log: 1797827428.542 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28037.log: 1797827428.696 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28038.log: 1797827428.853 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28039.log: 1797827429.020 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28040.log: 1797827429.188 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28041.log: 1797827429.370 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28042.log: 1797827429.535 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28043.log: 1797827429.701 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28044.log: 1797827430.007 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28045.log: 1797827430.173 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28046.log: 1797827430.340 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28047.log: 1797827431.738 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28048.log: 1797827431.922 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28049.log: 1797827432.102 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28050.log: 1797827432.286 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28051.log: 1797827432.455 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28052.log: 1797827432.622 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28053.log: 1797827432.789 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28054.log: 1797827432.955 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28055.log: 1797827433.121 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28056.log: 1797827433.288 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28057.log: 1797827433.456 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28058.log: 1797827433.622 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28059.log: 1797827433.790 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28060.log: 1797827433.956 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28061.log: 1797827434.125 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28062.log: 1797827434.295 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28063.log: 1797827434.461 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28064.log: 1797827434.627 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28065.log: 1797827434.794 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28066.log: 1797827434.961 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28067.log: 1797827435.128 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28068.log: 1797827435.295 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28069.log: 1797827435.462 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28070.log: 1797827435.628 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28071.log: 1797827435.796 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28072.log: 1797827435.962 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28073.log: 1797827436.129 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28074.log: 1797827436.296 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28075.log: 1797827436.463 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28076.log: 1797827436.630 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28077.log: 1797827436.799 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28078.log: 1797827437.000 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28081.log: 1797827437.922 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28082.log: 1797827438.829 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28083.log: 1797827439.737 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28084.log: 1797827440.661 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28085.log: 1797827441.575 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28086.log: 1797827442.508 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28087.log: 1797827443.417 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28088.log: 1797827444.338 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28089.log: 1797827445.385 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28094.log: 1797827446.302 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28095.log: 1797827447.217 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28096.log: 1797827449.351 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28098.log: 1797827450.281 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28099.log: 1797827451.254 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28100.log: 1797827452.190 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28101.log: 1797827453.131 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28102.log: 1797827454.051 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28103.log: 1797827454.965 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28104.log: 1797827455.884 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28105.log: 1797827456.805 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28108.log: 1797827457.721 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28112.log: 1797827458.650 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28113.log: 1797827459.562 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28114.log: 1797827460.482 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28115.log: 1797827461.396 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28116.log: 1797827462.316 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28118.log: 1797827463.119 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28119.log: 1797827463.150 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28121.log: 1797827463.234 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28122.log: 1797827463.337 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28123.log: 1797827463.369 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28125.log: 1797827464.185 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28126.log: 1797827464.331 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28127.log: 1797827464.363 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28129.log: 1797827465.129 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28130.log: 1797827465.783 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28131.log: 1797827465.814 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28133.log: 1797827466.083 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28135.log: 1797827467.029 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28136.log: 1797827467.980 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28137.log: 1797827468.011 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28138.log: 1797827468.044 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28140.log: 1797827468.928 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28141.log: 1797827469.509 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28142.log: 1797827469.540 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28144.log: 1797827469.876 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28145.log: 1797827470.813 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28148.log: 1797827471.761 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28149.log: 1797827471.780 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28150.log: 1797827471.812 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28152.log: 1797827472.703 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28155.log: 1797827473.263 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28156.log: 1797827473.295 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28158.log: 1797827473.651 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28162.log: 1797827474.589 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28163.log: 1797827475.499 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28164.log: 1797827475.528 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28165.log: 1797827475.532 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28171.log: 1797827476.468 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28172.log: 1797827477.098 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28173.log: 1797827477.129 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28175.log: 1797827477.414 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28178.log: 1797827479.412 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28179.log: 1797827479.445 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28182.log: 1797827481.484 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28183.log: 1797827481.515 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28185.log: 1797827484.306 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28186.log: 1797827484.337 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28188.log: 1797827484.736 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28189.log: 1797827484.767 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28191.log: 1797827485.908 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28192.log: 1797827485.938 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28194.log: 1797827486.091 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28195.log: 1797827486.122 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28197.log: 1797827487.028 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28198.log: 1797827487.060 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28200.log: 1797827489.717 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28201.log: 1797827489.748 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28203.log: 1797827493.136 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28204.log: 1797827493.170 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28206.log: 1797827497.669 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28207.log: 1797827497.701 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28219.log: 1797827515.384 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28220.log: 1797827515.416 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/28221.log: 1797827518.905 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 44 commands, 9 to review (outside paths, network, git, writes outside its folder):
+    item_29: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; mkdir -p stranger/squish-rx
+cd stranger/squish-rx
+cat > symbols.pasm <<'EOF'
+.program symbols
+; Engine 1. X at WAIT is ~(TIME two ticks after the last edge).
+; ISR is -5p-2 for normal data. OSR saves the new timestamp.
+.define START 0
+.define BIT 1
+.de
+    item_30: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/squish-rx && PYTHONPATH=../../sw python3 - <<'PY'
+from pemu import assemble
+p=assemble(open('symbols.pasm').read().replace('jmp outside','jmp 0').replace('jmp y--, dec2','jmp y--, 0'))
+print(p.labels)
+PY"
+    item_31: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/squish-rx && python3 - <<'PY'
+p='symbols.pasm'
+s=open(p).read().replace('    set flag, LONG\\n    jmp arm\\nwall:\\n    set flag, FIXED\\n','').replace('first:\\n    set flag, START\\n    jmp wall','first:\\n    set flag, START\\nwall:\\n  
+    item_33: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/squish-rx
+python3 - <<'PY'
+p='symbols.pasm'
+s=open(p).read().replace('    jmp first\\n    skip "'!flag FIXED'"','    jmp new_idle\\n    skip "'!flag FIXED'"')
+s=s.replace('arm:\\n',' .wrap_target\\narm:\\n').replace('    jmp wall\\n\\nlonge
+    item_34: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/squish-rx
+sed -i '' '0,/    set flag, LONG/{/    set flag, LONG/d;}' bytes.pasm
+head -14 bytes.pasm
+cat > handin.py <<'PY'
+\"\"\"Receive tagged bytes from Chronium. No samples cross the host interface.\"\"\"
+
+import os
+
+from pemu import Eng
+    item_40: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/squish-rx && python3 - <<'PY'
+from signals import write,symbols
+write('reject',[[240]],[n*5 for n in symbols([240])],tail=249)
+PY
+cd ../..
+python3 stranger/kit/ablation_check.py stranger/kit/run_receive.py squish-rx stranger/squish-rx/rejec
+    item_41: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/squish-rx && cat > check_errors.py <<'PY'
+\"\"\"Negative tests. The kit treats the error exception as a failed receive,
+so check for that specific report. Run from the repository root.
+\"\"\"
+
+import subprocess
+import sys
+from pathlib impor
+    item_44: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/squish-rx && PYTHONPATH=../../sw python3 - <<'PY'
+from pemu import assemble_file
+for f in ['symbols','bytes','guard']:
+ p=assemble_file(f+'.pasm')
+ print(f,len(p),p.labels,p.wrap_bottom,p.wrap_top)
+PY
+cat bytes.pasm"
+    item_48: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/squish-rx && python3 - <<'PY'
+from signals import write,symbols
+m=[[0xff],[0],[0xf0],[0xb4,0],[0x15,0x55],[0xff]*3,[0x80],[0x10]]
+d=[]
+for i,msg in enumerate(m):
+    if i: d.append([131132,251,252,1598,1648,1698,250][i-1])
+    d.extend(5*n+
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 1
+    item_29: bytes 38 {'begin': 1, 'byte': 3, 'bad': 4, 'room': 6, 'more': 7, 'outer': 19, 'poll': 20, 'boundary': 29, 'last': 30, 'continued': 34} Traceback (most recent call last): File "<stdin>", line 3, in <module> File "<sandbox>/sw/pemu/asm.py", line 512, in assemble_file return assemble(f.read()) File "<s

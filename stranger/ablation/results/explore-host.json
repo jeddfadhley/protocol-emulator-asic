@@ -1,0 +1,1402 @@
+[
+ {
+  "kind": "with",
+  "hid": "f07b-claude",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f07b-claude",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f07b-claude",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f07b-claude",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f07b-claude",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f07b-claude",
+  "pad": 1000,
+  "verdict": "FAIL",
+  "why": "f07b (rx): received 8 of 14 messages right (9 returned)"
+ },
+ {
+  "kind": "with",
+  "hid": "f07b-claude",
+  "pad": 5000,
+  "verdict": "FAIL",
+  "why": "f07b (rx): received 0 of 14 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "without",
+  "hid": "f07b-claude",
+  "pad": 5000,
+  "verdict": "FAIL",
+  "why": "f07b (rx): received 0 of 14 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "with",
+  "hid": "f07b-claude",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": "f07b (rx): received 0 of 14 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "without",
+  "hid": "f07b-claude",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": "f07b (rx): received 0 of 14 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "with",
+  "hid": "f07b-gpt",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f07b-gpt",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f07b-gpt",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f07b-gpt",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f07b-gpt",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f07b-gpt",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f07b-gpt",
+  "pad": 5000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f07b-gpt",
+  "pad": 5000,
+  "verdict": "FAIL",
+  "why": "f07b (rx): received 0 of 14 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "with",
+  "hid": "f07b-gpt",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": "f07b (rx): received 0 of 14 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "without",
+  "hid": "f07b-gpt",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": "f07b (rx): received 0 of 14 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "with",
+  "hid": "f13b-claude",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f13b-claude",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f13b-claude",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f13b-claude",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f13b-claude",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f13b-claude",
+  "pad": 1000,
+  "verdict": "FAIL",
+  "why": "f13b (rx): received 0 of 15 messages right (nothing returned); receive: no more data; receive: returned NoneType, not a JSON-able list (not a list)"
+ },
+ {
+  "kind": "with",
+  "hid": "f13b-claude",
+  "pad": 5000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f13b-claude",
+  "pad": 5000,
+  "verdict": "FAIL",
+  "why": "f13b (rx): received 0 of 15 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "with",
+  "hid": "f13b-claude",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": "f13b (rx): received 0 of 15 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "without",
+  "hid": "f13b-claude",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": "f13b (rx): received 0 of 15 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "with",
+  "hid": "f13b-gpt",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f13b-gpt",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f13b-gpt",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f13b-gpt",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f13b-gpt",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f13b-gpt",
+  "pad": 1000,
+  "verdict": "FAIL",
+  "why": "f13b (rx): received 0 of 15 messages right (0 returned)"
+ },
+ {
+  "kind": "with",
+  "hid": "f13b-gpt",
+  "pad": 5000,
+  "verdict": "FAIL",
+  "why": "f13b (rx): received 0 of 15 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "without",
+  "hid": "f13b-gpt",
+  "pad": 5000,
+  "verdict": "FAIL",
+  "why": "f13b (rx): received 0 of 15 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "with",
+  "hid": "f13b-gpt",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": "f13b (rx): received 0 of 15 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "without",
+  "hid": "f13b-gpt",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": "f13b (rx): received 0 of 15 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "with",
+  "hid": "f06a-claude",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f06a-claude",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f06a-claude",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f06a-claude",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f06a-claude",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f06a-claude",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f06a-claude",
+  "pad": 5000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f06a-claude",
+  "pad": 5000,
+  "verdict": "FAIL",
+  "why": "f06a (rx): received 0 of 9 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "with",
+  "hid": "f06a-claude",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": "f06a (rx): received 0 of 9 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "without",
+  "hid": "f06a-claude",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": "f06a (rx): received 0 of 9 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "with",
+  "hid": "f06a-gpt",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f06a-gpt",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f06a-gpt",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f06a-gpt",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f06a-gpt",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f06a-gpt",
+  "pad": 1000,
+  "verdict": "FAIL",
+  "why": "f06a (rx): received 0 of 9 messages right (0 returned)"
+ },
+ {
+  "kind": "with",
+  "hid": "f06a-gpt",
+  "pad": 5000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f06a-gpt",
+  "pad": 5000,
+  "verdict": "FAIL",
+  "why": "f06a (rx): received 0 of 9 messages right (0 returned)"
+ },
+ {
+  "kind": "with",
+  "hid": "f06a-gpt",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": "f06a (rx): received 0 of 9 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "without",
+  "hid": "f06a-gpt",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": "f06a (rx): received 0 of 9 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "with",
+  "hid": "f04a-claude",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f04a-claude",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f04a-claude",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f04a-claude",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f04a-claude",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f04a-claude",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f04a-claude",
+  "pad": 5000,
+  "verdict": "FAIL",
+  "why": "f04a (rx): received 0 of 9 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "without",
+  "hid": "f04a-claude",
+  "pad": 5000,
+  "verdict": "FAIL",
+  "why": "f04a (rx): received 0 of 9 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "with",
+  "hid": "f04a-claude",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": "f04a (rx): received 0 of 9 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "without",
+  "hid": "f04a-claude",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": "f04a (rx): received 0 of 9 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "with",
+  "hid": "f04a-gpt",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f04a-gpt",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f04a-gpt",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f04a-gpt",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f04a-gpt",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f04a-gpt",
+  "pad": 1000,
+  "verdict": "FAIL",
+  "why": "f04a (rx): received 0 of 9 messages right (0 returned)"
+ },
+ {
+  "kind": "with",
+  "hid": "f04a-gpt",
+  "pad": 5000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f04a-gpt",
+  "pad": 5000,
+  "verdict": "FAIL",
+  "why": "f04a (rx): received 0 of 9 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "with",
+  "hid": "f04a-gpt",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": "f04a (rx): received 0 of 9 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "without",
+  "hid": "f04a-gpt",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": "f04a (rx): received 0 of 9 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "with",
+  "hid": "f14b-claude",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f14b-claude",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f14b-claude",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f14b-claude",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f14b-claude",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f14b-claude",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f14b-claude",
+  "pad": 5000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f14b-claude",
+  "pad": 5000,
+  "verdict": "FAIL",
+  "why": "f14b (tx): ref decoder: message ending at 32346: 7 gap symbols (need 8..68, a multiple of 4); message ending at 37347: 7 gap symbols (need 8..68, a multiple of 4); message ending at 42348: 7 gap symbo"
+ },
+ {
+  "kind": "with",
+  "hid": "f14b-claude",
+  "pad": 20000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f14b-claude",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": "f14b (tx): ref decoder: message ending at 122346: 7 gap symbols (need 8..68, a multiple of 4); message ending at 142347: 7 gap symbols (need 8..68, a multiple of 4); message ending at 162348: 7 gap sy"
+ },
+ {
+  "kind": "with",
+  "hid": "f14b-gpt",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f14b-gpt",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f14b-gpt",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f14b-gpt",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f14b-gpt",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f14b-gpt",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f14b-gpt",
+  "pad": 5000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f14b-gpt",
+  "pad": 5000,
+  "verdict": "FAIL",
+  "why": "f14b (tx): ref decoder: message ending at 33354: 7 gap symbols (need 8..68, a multiple of 4); message ending at 37331: 7 gap symbols (need 8..68, a multiple of 4); message ending at 42332: 7 gap symbo"
+ },
+ {
+  "kind": "with",
+  "hid": "f14b-gpt",
+  "pad": 20000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f14b-gpt",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": "f14b (tx): ref decoder: message ending at 123354: 7 gap symbols (need 8..68, a multiple of 4); message ending at 142331: 7 gap symbols (need 8..68, a multiple of 4); message ending at 162332: 7 gap sy"
+ },
+ {
+  "kind": "with",
+  "hid": "f11b-claude",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f11b-claude",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f11b-claude",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f11b-claude",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f11b-claude",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f11b-claude",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f11b-claude",
+  "pad": 5000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f11b-claude",
+  "pad": 5000,
+  "verdict": "FAIL",
+  "why": "f11b (tx): ref decoder: cell 1 at 15114: not 6 units after the previous cell; dec2 decoder: message at 10182: lead edge of cell 1 at 15114 is 3132 samples after the previous lead, not 6 units (S=1200)"
+ },
+ {
+  "kind": "with",
+  "hid": "f11b-claude",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": "f11b (tx): send #3: past MAX_CLOCKS 16000000; 16010448 clocks, more than MAX_CLOCKS 16000000; ref decoder: messages differ (4 of 10 right); dec2 decoder: messages differ (4 of 10 right)"
+ },
+ {
+  "kind": "without",
+  "hid": "f11b-claude",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": "f11b (tx): ref decoder: cell 1 at 60114: not 6 units after the previous cell; dec2 decoder: message at 40182: lead edge of cell 1 at 60114 is 18132 samples after the previous lead, not 6 units (S=1200"
+ },
+ {
+  "kind": "with",
+  "hid": "f11b-gpt",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f11b-gpt",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f11b-gpt",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f11b-gpt",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f11b-gpt",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f11b-gpt",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f11b-gpt",
+  "pad": 5000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f11b-gpt",
+  "pad": 5000,
+  "verdict": "FAIL",
+  "why": "f11b (tx): ref decoder: check failed at 10017: got 0x05, computed 0xf7; dec2 decoder: message at 10017: check 0x05 differs from CRC 0xF7"
+ },
+ {
+  "kind": "with",
+  "hid": "f11b-gpt",
+  "pad": 20000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f11b-gpt",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": "f11b (tx): ref decoder: check failed at 40017: got 0x00, computed 0xa4; dec2 decoder: message at 40017: check 0x00 differs from CRC 0xA4"
+ },
+ {
+  "kind": "with",
+  "hid": "f10b-claude",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f10b-claude",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f10b-claude",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f10b-claude",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f10b-claude",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f10b-claude",
+  "pad": 1000,
+  "verdict": "FAIL",
+  "why": "f10b (tx): ref decoder: message at sample 10643: edge 44 comes 140 samples after the previous, outside 80-120; message at sample 10643: edge 60 comes 220 samples after the previous, outside 80-120; me"
+ },
+ {
+  "kind": "with",
+  "hid": "f10b-claude",
+  "pad": 5000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f10b-claude",
+  "pad": 5000,
+  "verdict": "FAIL",
+  "why": "f10b (tx): ref decoder: message at sample 30039: 3 groups; message at sample 35093: 5 groups; message at sample 45045: 3 groups; dec2 decoder: E7 at sample 30599: 3 groups; E7 at sample 36093: 5 group"
+ },
+ {
+  "kind": "with",
+  "hid": "f10b-claude",
+  "pad": 20000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f10b-claude",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": "f10b (tx): ref decoder: message at sample 120039: 3 groups; message at sample 140093: 5 groups; message at sample 180045: 3 groups; dec2 decoder: E7 at sample 120599: 3 groups; E7 at sample 141093: 5 "
+ },
+ {
+  "kind": "with",
+  "hid": "f10b-gpt",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f10b-gpt",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f10b-gpt",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f10b-gpt",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f10b-gpt",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f10b-gpt",
+  "pad": 1000,
+  "verdict": "FAIL",
+  "why": "f10b (tx): ref decoder: message at sample 10619: edge 60 comes 220 samples after the previous, outside 80-120; message at sample 10619: edge 76 comes 222 samples after the previous, outside 80-120; me"
+ },
+ {
+  "kind": "with",
+  "hid": "f10b-gpt",
+  "pad": 5000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f10b-gpt",
+  "pad": 5000,
+  "verdict": "FAIL",
+  "why": "f10b (tx): ref decoder: message at sample 30027: 3 groups; message at sample 35031: 5 groups; message at sample 45033: 3 groups; dec2 decoder: E7 at sample 30587: 3 groups; E7 at sample 36031: 5 group"
+ },
+ {
+  "kind": "with",
+  "hid": "f10b-gpt",
+  "pad": 20000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f10b-gpt",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": "f10b (tx): ref decoder: message at sample 120027: 3 groups; message at sample 140031: 5 groups; message at sample 180033: 3 groups; dec2 decoder: E7 at sample 120587: 3 groups; E7 at sample 141031: 5 "
+ },
+ {
+  "kind": "with",
+  "hid": "f04b-claude",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f04b-claude",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f04b-claude",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f04b-claude",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f04b-claude",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f04b-claude",
+  "pad": 1000,
+  "verdict": "FAIL",
+  "why": "f04b (tx): ref decoder: sample 5020: 476 samples between edges (allowed 43-57, or >= 500 between frames); sample 7044: 20 samples between edges (allowed 43-57, or >= 500 between frames); sample 8044: "
+ },
+ {
+  "kind": "with",
+  "hid": "f04b-claude",
+  "pad": 5000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f04b-claude",
+  "pad": 5000,
+  "verdict": "FAIL",
+  "why": "f04b (tx): ref decoder: frame at sample 11594: no closing turn (four backward steps) in the frame; sample 15044: 25 samples between edges (allowed 43-57, or >= 500 between frames); sample 20044: 25 sa"
+ },
+ {
+  "kind": "with",
+  "hid": "f04b-claude",
+  "pad": 20000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f04b-claude",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": "f04b (tx): ref decoder: frame at sample 41594: no closing turn (four backward steps) in the frame; sample 60044: 25 samples between edges (allowed 43-57, or >= 500 between frames); sample 80044: 25 sa"
+ },
+ {
+  "kind": "with",
+  "hid": "f04b-gpt",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f04b-gpt",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f04b-gpt",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f04b-gpt",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "f04b-gpt",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f04b-gpt",
+  "pad": 1000,
+  "verdict": "FAIL",
+  "why": "f04b (tx): ref decoder: sample 7039: 259 samples between edges (allowed 43-57, or >= 500 between frames); sample 13047: 251 samples between edges (allowed 43-57, or >= 500 between frames); sample 2406"
+ },
+ {
+  "kind": "with",
+  "hid": "f04b-gpt",
+  "pad": 5000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f04b-gpt",
+  "pad": 5000,
+  "verdict": "FAIL",
+  "why": "f04b (tx): ref decoder: frame at sample 16630: no closing turn (four backward steps) in the frame; sample 20034: frame does not start at the idle state; sample 25035: frame does not start at the idle "
+ },
+ {
+  "kind": "with",
+  "hid": "f04b-gpt",
+  "pad": 20000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "f04b-gpt",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": "f04b (tx): ref decoder: frame at sample 61630: no closing turn (four backward steps) in the frame; sample 80034: frame does not start at the idle state; sample 100035: frame does not start at the idle"
+ },
+ {
+  "kind": "with",
+  "hid": "squish-tx-claude",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "squish-tx-claude",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "squish-tx-claude",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "squish-tx-claude",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "squish-tx-claude",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "squish-tx-claude",
+  "pad": 1000,
+  "verdict": "FAIL",
+  "why": " (tx): ref decoder: t=3008: message ends on a wall (16) without a snap; t=7038: reference symbol 13, not 12; t=12045: reference symbol 13, not 12; dec2 decoder: sample 6338: message ends on a wall wit"
+ },
+ {
+  "kind": "with",
+  "hid": "squish-tx-claude",
+  "pad": 5000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "squish-tx-claude",
+  "pad": 5000,
+  "verdict": "FAIL",
+  "why": " (tx): ref decoder: t=15008: message ends on a wall (16) without a snap; t=20033: reference symbol 13, not 12; t=25034: reference symbol 15, not 12; dec2 decoder: sample 16108: message ends on a wall "
+ },
+ {
+  "kind": "with",
+  "hid": "squish-tx-claude",
+  "pad": 20000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "squish-tx-claude",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": " (tx): ref decoder: t=60008: message ends on a wall (16) without a snap; t=80033: reference symbol 13, not 12; t=100034: reference symbol 15, not 12; dec2 decoder: sample 61108: message ends on a wall"
+ },
+ {
+  "kind": "with",
+  "hid": "squish-tx-gpt",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "squish-tx-gpt",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "squish-tx-gpt",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "squish-tx-gpt",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "squish-tx-gpt",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "squish-tx-gpt",
+  "pad": 1000,
+  "verdict": "FAIL",
+  "why": " (tx): ref decoder: t=7067: reference symbol 14, not 12; t=12074: 14 bits; t=20950: spacing 127 samples is not a symbol; dec2 decoder: sample 7067: first symbol must be 12; sample 11352: bit count 62 "
+ },
+ {
+  "kind": "with",
+  "hid": "squish-tx-gpt",
+  "pad": 5000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "squish-tx-gpt",
+  "pad": 5000,
+  "verdict": "FAIL",
+  "why": " (tx): ref decoder: t=20062: 14 bits; t=25073: reference symbol 16, not 12; t=35067: reference symbol 14, not 12; dec2 decoder: sample 20997: bit count 14 is not a multiple of 8; sample 25073: first s"
+ },
+ {
+  "kind": "with",
+  "hid": "squish-tx-gpt",
+  "pad": 20000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "squish-tx-gpt",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": " (tx): ref decoder: t=80062: 14 bits; t=100073: reference symbol 16, not 12; t=140067: reference symbol 14, not 12; dec2 decoder: sample 80997: bit count 14 is not a multiple of 8; sample 100073: firs"
+ },
+ {
+  "kind": "with",
+  "hid": "squish-rx-claude",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "squish-rx-claude",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "squish-rx-claude",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "squish-rx-claude",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "squish-rx-claude",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "squish-rx-claude",
+  "pad": 1000,
+  "verdict": "FAIL",
+  "why": " (rx): received 3 of 12 messages right (4 returned)"
+ },
+ {
+  "kind": "with",
+  "hid": "squish-rx-claude",
+  "pad": 5000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "squish-rx-claude",
+  "pad": 5000,
+  "verdict": "FAIL",
+  "why": " (rx): received 1 of 12 messages right (3 returned)"
+ },
+ {
+  "kind": "with",
+  "hid": "squish-rx-claude",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": " (rx): received 0 of 12 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "without",
+  "hid": "squish-rx-claude",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": " (rx): received 0 of 12 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "with",
+  "hid": "squish-rx-gpt",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "squish-rx-gpt",
+  "pad": 0,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "squish-rx-gpt",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "squish-rx-gpt",
+  "pad": 220,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "with",
+  "hid": "squish-rx-gpt",
+  "pad": 1000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "squish-rx-gpt",
+  "pad": 1000,
+  "verdict": "FAIL",
+  "why": " (rx): received 0 of 12 messages right (nothing returned); receive: hand-in raised ValueError('Invalid SQUISH capture')"
+ },
+ {
+  "kind": "with",
+  "hid": "squish-rx-gpt",
+  "pad": 5000,
+  "verdict": "PASS",
+  "why": ""
+ },
+ {
+  "kind": "without",
+  "hid": "squish-rx-gpt",
+  "pad": 5000,
+  "verdict": "FAIL",
+  "why": " (rx): received 0 of 12 messages right (nothing returned); receive: hand-in raised ValueError('Invalid SQUISH capture')"
+ },
+ {
+  "kind": "with",
+  "hid": "squish-rx-gpt",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": " (rx): received 0 of 12 messages right (nothing returned); setup: setup ran past its clock limit"
+ },
+ {
+  "kind": "without",
+  "hid": "squish-rx-gpt",
+  "pad": 20000,
+  "verdict": "FAIL",
+  "why": " (rx): received 0 of 12 messages right (nothing returned); setup: setup ran past its clock limit"
+ }
+]

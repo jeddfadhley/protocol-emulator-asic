@@ -1,0 +1,18 @@
+[ablation study programmer f14b-claude]
+f14b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f14b/; 0 files in its $TMPDIR
+  python access log: 17 processes, 0 entries outside the sandbox and Python:
+  transcript: 15 tool calls, 5 to review (outside paths, network, git, other tools):
+    ouAppqyf Bash: {"command": "cd stranger/f14b\npython3 - <<'E'\nbit='''    out x, 1            ; data bit, MSB first (autopull)\n{clr}    skip !xodd\n    set flag, {f}         ; symbol bit {f}\n    mov y, x\n    mov x, isr          ; ISR[15] = next bit of rotate_left_8(c, 1)\n    skip !xneg\n    mov y, ~y          
+    aeQvvvAL Write: {"file_path": "<sandbox>/stranger/f14b/gen_framer.py", "content": "\"\"\"Convenience only: writes framer.pasm (unrolls its 8 data-bit blocks).\"\"\"\nimport os\n\nbit = '''    out x, 1            ; data bit, MSB first (autopull)\n    clr flag, {f}\n    skip !xodd\n    set flag, {f}         ; symbol 
+    Bcevss4p Write: {"file_path": "<sandbox>/stranger/f14b/pulser.pasm", "content": "; SEESAW pulser (engine 1): pulses, gaps and the end gap. 1 tick = 1 clock.\n; Pins: OUT_BASE 0, OUT_COUNT 2. Y = 1 (A) or ~1 (B) in its low two bits.\n; Token flags: see framer.pasm.\n.program seesaw_pulser\n    set x, 2\n    mov isr,
+    Q8PLMRxm Bash: {"command": "cd <sandbox>/stranger/f14b && python3 -c '\ns = open(\"check.py\").read()\na = s.index(\"    for name, m in cases:\\n\")\ns = s[:a] + \"\"\"    jobs = []\n    for name, m in cases:\n        for extra in (0, 217, 350):\n            gaps = [R.randrange(6000) for _ in m] if name.startswith
+    8TBq4iap Write: {"file_path": "<sandbox>/stranger/f14b/NOTES.md", "content": "# f14b SEESAW, transmit\n\n**Claimed grade: pass.** The host sends n and the n data bytes, nothing else\n(two bytes per word: 1 + ceil(n/2) writes, limit n + 4). Symbols, A/B\nalternation, all timing, the check byte and the end gap come f
+  tool results showing paths outside the sandbox: 1
+    SV52Cc1r: ~/.claude/projects/-home-ablation-run-programmer-f14b-claude/2c7a2a7b-bc7b-4485-8616-6b7c555f58a9/tool-results/b0e2xdyv3.txt
+  tool results mentioning a denial or the sandbox: 6
+    ouAppqyf: (eval):2: can't create temp file for here document: operation not permitted (eval):103: can't create temp file for here document: operation not permitted (eval):132: can't create temp file for here document: operation not permitted (eval):222: can't create temp file for here document: operation not 
+    aeQvvvAL: File created successfully at: <sandbox>/stranger/f14b/gen_framer.py (file state is current in your context — no need to Read it back)
+    Bcevss4p: File created successfully at: <sandbox>/stranger/f14b/pulser.pasm (file state is current in your context — no need to Read it back)
+    NQwtDhcc: File created successfully at: <sandbox>/stranger/f14b/handin.py (file state is current in your context — no need to Read it back)
+    RXXAuxeV: File created successfully at: <sandbox>/stranger/f14b/check.py (file state is current in your context — no need to Read it back)
+    8TBq4iap: File created successfully at: <sandbox>/stranger/f14b/NOTES.md (file state is current in your context — no need to Read it back)

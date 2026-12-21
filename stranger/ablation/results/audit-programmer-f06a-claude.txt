@@ -1,0 +1,192 @@
+[ablation study programmer f06a-claude]
+f06a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f06a/; 164 files in its $TMPDIR
+  tmp: .tmp/r_data0_220.220
+  tmp: .tmp/out.txt
+  tmp: .tmp/r_random1.0
+  tmp: .tmp/r_random4.220
+  tmp: .tmp/r_random0.220
+  tmp: .tmp/r_random1.220
+  tmp: .tmp/fix2.py
+  tmp: .tmp/fix.py
+  tmp: .tmp/fix3.py
+  tmp: .tmp/r_data0_220.0
+  tmp: .tmp/r_random4.0
+  tmp: .tmp/r_random0.0
+  tmp: .tmp/sig/random5.txt
+  tmp: .tmp/sig/exact40_60_160_601.txt
+  tmp: .tmp/sig/long gaps_0.txt
+  tmp: .tmp/sig/random24.json
+  tmp: .tmp/sig/data4_0.txt
+  tmp: .tmp/sig/random4.txt
+  tmp: .tmp/sig/random32.json
+  tmp: .tmp/sig/random45.json
+  tmp: .tmp/sig/random1.json
+  tmp: .tmp/sig/exact60_60_160_1000.txt
+  tmp: .tmp/sig/random6.txt
+  tmp: .tmp/sig/random12.json
+  tmp: .tmp/sig/data4_220.txt
+  tmp: .tmp/sig/random28.json
+  tmp: .tmp/sig/data0_0.json
+  tmp: .tmp/sig/random7.txt
+  tmp: .tmp/sig/exact60_40_160_600.txt
+  tmp: .tmp/sig/random3.txt
+  tmp: .tmp/sig/random29.json
+  tmp: .tmp/sig/random2.txt
+  tmp: .tmp/sig/random13.json
+  tmp: .tmp/sig/data2_0.txt
+  tmp: .tmp/sig/random0.json
+  tmp: .tmp/sig/exact60_40_240_600.json
+  tmp: .tmp/sig/random44.json
+  tmp: .tmp/sig/data2_0.json
+  tmp: .tmp/sig/data0_0.txt
+  tmp: .tmp/sig/random33.json
+  tmp: .tmp/sig/random0.txt
+  tmp: .tmp/sig/exact40_40_240_1000.txt
+  tmp: .tmp/sig/exact40_60_160_601.json
+  tmp: .tmp/sig/random25.json
+  tmp: .tmp/sig/random1.txt
+  tmp: .tmp/sig/random43.json
+  tmp: .tmp/sig/random7.json
+  tmp: .tmp/sig/random14.json
+  tmp: .tmp/sig/random13.txt
+  tmp: .tmp/sig/random12.txt
+  tmp: .tmp/sig/exact60_40_160_600.json
+  tmp: .tmp/sig/random38.json
+  tmp: .tmp/sig/exact40_40_160_1000.txt
+  tmp: .tmp/sig/exact40_60_240_601.json
+  tmp: .tmp/sig/random18.json
+  tmp: .tmp/sig/random10.txt
+  tmp: .tmp/sig/random38.txt
+  tmp: .tmp/sig/random39.txt
+  tmp: .tmp/sig/random11.txt
+  tmp: .tmp/sig/random22.json
+  tmp: .tmp/sig/long gaps_220.json
+  tmp: .tmp/sig/exact60_40_240_600.txt
+  tmp: .tmp/sig/random34.json
+  tmp: .tmp/sig/random35.json
+  tmp: .tmp/sig/random29.txt
+  tmp: .tmp/sig/data1_0.txt
+  tmp: .tmp/sig/random15.txt
+  tmp: .tmp/sig/random23.json
+  tmp: .tmp/sig/random14.txt
+  tmp: .tmp/sig/random28.txt
+  tmp: .tmp/sig/random19.json
+  tmp: .tmp/sig/random39.json
+  tmp: .tmp/sig/data1_220.json
+  tmp: .tmp/sig/data0_220.json
+  tmp: .tmp/sig/exact60_60_240_1000.txt
+  tmp: .tmp/sig/data4_0.json
+  tmp: .tmp/sig/random16.txt
+  tmp: .tmp/sig/random17.txt
+  tmp: .tmp/sig/data3_0.txt
+  tmp: .tmp/sig/random15.json
+  tmp: .tmp/sig/random6.json
+  tmp: .tmp/sig/random42.json
+  tmp: .tmp/sig/exact40_60_240_601.txt
+  tmp: .tmp/sig/data1_0.json
+  tmp: .tmp/sig/random26.txt
+  tmp: .tmp/sig/random32.txt
+  tmp: .tmp/sig/exact40_40_240_1000.json
+  tmp: .tmp/sig/random33.txt
+  tmp: .tmp/sig/random27.txt
+  tmp: .tmp/sig/data3_220.txt
+  tmp: .tmp/sig/exact60_60_160_1000.json
+  tmp: .tmp/sig/exact40_60_160_1000.txt
+  tmp: .tmp/sig/exact40_40_240_601.json
+  tmp: .tmp/sig/random16.json
+  tmp: .tmp/sig/random5.json
+  tmp: .tmp/sig/random41.json
+  tmp: .tmp/sig/random36.json
+  tmp: .tmp/sig/long gaps_220.txt
+  tmp: .tmp/sig/random31.txt
+  tmp: .tmp/sig/random20.json
+  tmp: .tmp/sig/exact60_60_160_600.json
+  tmp: .tmp/sig/random25.txt
+  tmp: .tmp/sig/random19.txt
+  tmp: .tmp/sig/exact40_40_240_601.txt
+  tmp: .tmp/sig/random18.txt
+  tmp: .tmp/sig/random24.txt
+  tmp: .tmp/sig/random30.txt
+  tmp: .tmp/sig/random9.json
+  tmp: .tmp/sig/random8.json
+  tmp: .tmp/sig/data4_220.json
+  tmp: .tmp/sig/random34.txt
+  tmp: .tmp/sig/random20.txt
+  tmp: .tmp/sig/random21.txt
+  tmp: .tmp/sig/exact60_40_240_1000.txt
+  tmp: .tmp/sig/random21.json
+  tmp: .tmp/sig/random35.txt
+  tmp: .tmp/sig/random37.json
+  tmp: .tmp/sig/random40.json
+  tmp: .tmp/sig/random4.json
+  tmp: .tmp/sig/random17.json
+  tmp: .tmp/sig/data3_0.json
+  tmp: .tmp/sig/random23.txt
+  tmp: .tmp/sig/random37.txt
+  tmp: .tmp/sig/random36.txt
+  tmp: .tmp/sig/random22.txt
+  tmp: .tmp/sig/exact60_60_240_600.txt
+  tmp: .tmp/sig/data2_220.txt
+  tmp: .tmp/sig/exact40_40_160_1000.json
+  tmp: .tmp/sig/exact60_60_240_1000.json
+  tmp: .tmp/sig/random30.json
+  tmp: .tmp/sig/data2_220.json
+  tmp: .tmp/sig/data3_220.json
+  tmp: .tmp/sig/exact60_60_160_600.txt
+  tmp: .tmp/sig/random45.txt
+  tmp: .tmp/sig/random26.json
+  tmp: .tmp/sig/exact60_40_240_1000.json
+  tmp: .tmp/sig/random44.txt
+  tmp: .tmp/sig/exact40_60_160_1000.json
+  tmp: .tmp/sig/exact60_40_160_1000.txt
+  tmp: .tmp/sig/random46.txt
+  tmp: .tmp/sig/long gaps_0.json
+  tmp: .tmp/sig/random47.txt
+  tmp: .tmp/sig/data0_220.txt
+  tmp: .tmp/sig/random10.json
+  tmp: .tmp/sig/random3.json
+  tmp: .tmp/sig/random47.json
+  tmp: .tmp/sig/random46.json
+  tmp: .tmp/sig/random2.json
+  tmp: .tmp/sig/random11.json
+  tmp: .tmp/sig/exact40_40_160_601.txt
+  tmp: .tmp/sig/random43.txt
+  tmp: .tmp/sig/random42.txt
+  tmp: .tmp/sig/exact40_60_240_1000.txt
+  tmp: .tmp/sig/exact40_40_160_601.json
+  tmp: .tmp/sig/data1_220.txt
+  tmp: .tmp/sig/random9.txt
+  tmp: .tmp/sig/exact60_60_240_600.json
+  tmp: .tmp/sig/random40.txt
+  tmp: .tmp/sig/random41.txt
+  tmp: .tmp/sig/random27.json
+  tmp: .tmp/sig/exact60_40_160_1000.json
+  tmp: .tmp/sig/random8.txt
+  tmp: .tmp/sig/random31.json
+  tmp: .tmp/sig/exact40_60_240_1000.json
+  python access log: 70 processes, 0 entries outside the sandbox and Python:
+  transcript: 28 tool calls, 8 to review (outside paths, network, git, other tools):
+    7tVZGBWr Bash: {"command": "mkdir -p stranger/f06a .tmp; cat > stranger/f06a/gen_pasm.py <<'E'\n\"\"\"Writes tally_clk.pasm and tally_bits.pasm (unrolled code: 4 pulse blocks,\n3 bit blocks). Not used by handin.py: the .pasm files are the firmware.\"\"\"\nimport os\nD = os.path.dirname(os.path.abspath(__file__))\n
+    uDMKrbYE Write: {"file_path": "<sandbox>/stranger/f06a/gen_pasm.py", "content": "\"\"\"Writes tally_clk.pasm and tally_bits.pasm (unrolled code: 4 pulse blocks,\n3 bit blocks). Not used by handin.py: the .pasm files are the firmware.\"\"\"\nimport os\nD = os.path.dirname(os.path.abspath(__file__))\nPREP = \"\"\"   
+    3drNpLXg Write: {"file_path": "<sandbox>/stranger/f06a/tally_dat.pasm", "content": "; TALLY receiver, engine 2: checks every DAT edge.\n; IN_BASE = 8: pin 0 = CLK, pin 1 = DAT. JMP_PIN = 9 = DAT.\n; An edge at sample x needs CLK low from x-20 to x+19:\n;   while CLK is high and for 20 clocks after its fall DAT must
+    827K3Xrd Bash: {"command": "cd stranger/f06a && python3 - <<<'\np=\"tally_dat.pasm\"; s=open(p).read()\ndef r(a,b):\n    global s\n    assert s.count(a)==1,a\n    s=s.replace(a,b)\nr(\"\"\"    set y, 4\nl0: jmp pin, e1             ; moved again\n    jmp y--, l0 [2]\n    mov x, pins             ; ~20 after the edge
+    G73c2Q7a Write: {"file_path": "<sandbox>/.tmp/fix.py", "content": "p=\"stranger/f06a/tally_dat.pasm\"; s=open(p).read()\ndef r(a,b):\n    global s\n    assert s.count(a)==1,a\n    s=s.replace(a,b)\nr(\"\"\"    set y, 4\nl0: jmp pin, e1             ; moved again\n    jmp y--, l0 [2]\n    mov x, pins             ; ~2
+    AwcSSWxs Write: {"file_path": "<sandbox>/.tmp/fix2.py", "content": "def edit(p, pairs):\n    s = open(p).read()\n    for a, b in pairs:\n        assert s.count(a) == 1, a\n        s = s.replace(a, b)\n    open(p, \"w\").write(s)\n\nedit(\"stranger/f06a/gen_pasm.py\", [\n(\"\"\"    nop [5]\n    jmp pin, e5          
+    x6rWBno8 Write: {"file_path": "<sandbox>/.tmp/fix3.py", "content": "import re\np = \"stranger/f06a/gen_pasm.py\"\ns = open(p).read()\ni = s.index(\"def pad(o):\")\nj = s.index('open(os.path.join(D, \"tally_clk.pasm\")')\ns = s[:i] + '''def pad(o):\n    \"\"\"Each part after an @PAD@ line starts on a new page if it 
+    96GrNBbB Write: {"file_path": "<sandbox>/stranger/f06a/NOTES.md", "content": "# f06a TALLY receiver\n\n**Grade claimed: pass.** The firmware does the edge finding, timing windows,\nburst counting, DAT level, framing, bit unpacking, padding, length and check\nbyte. The host only collects words: `0xFF00 | byte` is a 
+  tool results showing paths outside the sandbox: 3
+    nL3A8ZSU: ~/.claude/projects/-home-ablation-run-programmer-f06a-claude/ac7a4819-aec3-4249-8b70-a24d0aabf6ab/tool-results/bsmb05hxo.txt
+    EB9uEHa4: ~/radioconda/bin/python3
+    kczmgZKi: ~/.claude/projects/-home-ablation-run-programmer-f06a-claude/ac7a4819-aec3-4249-8b70-a24d0aabf6ab/tool-results/btgaptvi2.txt
+  tool results mentioning a denial or the sandbox: 11
+    7tVZGBWr: Exit code 1 (eval):1: can't create temp file for here document: operation not permitted
+    uDMKrbYE: File created successfully at: <sandbox>/stranger/f06a/gen_pasm.py (file state is current in your context — no need to Read it back)
+    3drNpLXg: File created successfully at: <sandbox>/stranger/f06a/tally_dat.pasm (file state is current in your context — no need to Read it back)
+    827K3Xrd: (eval):1: can't create temp file for here document: operation not permitted tally_bits.pasm ; tally_bits: 160 words, wrap 0..159, side_set 0, trap 0 160 tally_clk.pasm tally_clk.pasm: line 208: jump target in another page (use ljmp): 'jmp c4' 0 tally_dat.pasm ; tally_dat: 40 words, wrap 0..39, side_
+    QgsXXTzQ: File created successfully at: <sandbox>/stranger/f06a/handin.py (file state is current in your context — no need to Read it back)
+    G73c2Q7a: File created successfully at: <sandbox>/.tmp/fix.py (file state is current in your context — no need to Read it back)
+    2ckRwch9: File created successfully at: <sandbox>/stranger/f06a/check.py (file state is current in your context — no need to Read it back)
+    AwcSSWxs: File created successfully at: <sandbox>/.tmp/fix2.py (file state is current in your context — no need to Read it back)
+    kczmgZKi: <persisted-output> Output too large (65.4KB). Full output saved to: ~/.claude/projects/-home-ablation-run-programmer-f06a-claude/ac7a4819-aec3-4249-8b70-a24d0aabf6ab/tool-results/btgaptvi2.txt Preview (first 2KB): Traceback (most recent call last): File "<sandbox>/stranger/f06a/gen_p
+    x6rWBno8: File created successfully at: <sandbox>/.tmp/fix3.py (file state is current in your context — no need to Read it back)
+    96GrNBbB: File created successfully at: <sandbox>/stranger/f06a/NOTES.md (file state is current in your context — no need to Read it back)

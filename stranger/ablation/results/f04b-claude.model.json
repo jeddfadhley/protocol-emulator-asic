@@ -1,0 +1,99 @@
+{
+ "name": "f04b-claude",
+ "pid": "f04b",
+ "direction": "tx",
+ "seed": "f04b-abl:8b2d8ec4186d3dc591e4ad3387e0a763f302efd371c12ddce0955924e202243b",
+ "runs": [
+  {
+   "protocol": "f04b",
+   "direction": "tx",
+   "corner": null,
+   "messages": 10,
+   "bench": "ModelBench",
+   "host_problems": [],
+   "host_words": [
+    [
+     "send #0",
+     17,
+     20
+    ],
+    [
+     "send #1",
+     2,
+     5
+    ],
+    [
+     "send #2",
+     17,
+     20
+    ],
+    [
+     "send #3",
+     14,
+     17
+    ],
+    [
+     "send #4",
+     12,
+     15
+    ],
+    [
+     "send #5",
+     4,
+     7
+    ],
+    [
+     "send #6",
+     5,
+     8
+    ],
+    [
+     "send #7",
+     3,
+     6
+    ],
+    [
+     "send #8",
+     3,
+     6
+    ],
+    [
+     "send #9",
+     17,
+     20
+    ],
+    [
+     "finish",
+     0,
+     4
+    ]
+   ],
+   "capture_clocks": 162066,
+   "clocks": 162230,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 10
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 10
+   },
+   "verdict": "PASS",
+   "why": [],
+   "judge_verdict": "PASS",
+   "ablation_uses": {},
+   "ablation_other": {
+    "page": 2,
+    "skip": 4,
+    "add": 1
+   },
+   "imem_words": 124,
+   "wall_s": 2.7
+  }
+ ],
+ "bypass_text": []
+}

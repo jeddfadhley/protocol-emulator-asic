@@ -1,0 +1,23 @@
+[ablation study programmer f11b-gpt]
+f11b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f11b/; 0 files in its $TMPDIR
+  python access log: 6 processes, 4 entries outside the sandbox and Python:
+    .access/16843.log: 1797824375.451 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/16872.log: 1797824415.526 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/16883.log: 1797824449.912 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/16884.log: 1797824456.891 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 30 commands, 1 to review (outside paths, network, git, writes outside its folder):
+    item_25: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; mkdir -p stranger/f11b
+cat > stranger/f11b/handin.py <<'PY'
+\"\"\"SKEW-PAIR transmitter. The FIFO carries N followed by N byte values.\"\"\"
+
+import os
+
+from pemu import EngineConfig, assemble_file
+from pemu.model import A_PIN_OE, A_PIN_SET
+
+HERE = os.
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 1
+    item_31: send #0: 1 host writes (limit 4) send #1: 2 host writes (limit 5) send #2: 3 host writes (limit 6) send #3: 4 host writes (limit 7) send #4: 5 host writes (limit 8) send #5: 6 host writes (limit 9) send #6: 7 host writes (limit 10) send #7: 8 host writes (limit 11) send #8: 9 host writes (limit 12) 

@@ -1,0 +1,11 @@
+THIS RUN SWITCHES SOME FEATURES OFF. ABLATION.md, in the current
+directory, lists features of the chip that are unavailable in this run.
+Read it before you design anything: it overrides the manual wherever the
+two differ, and a hand-in that uses any unavailable feature fails,
+whatever else it does. The check is mechanical and you can run it
+yourself:
+    python3 stranger/kit/ablation_check.py stranger/kit/{runner} <the runner's arguments>
+(it runs the runner unchanged, then prints ABLATION RULE: OK or what it
+found). In NOTES.md, also say which unavailable feature you would have
+used, for what, and what you did instead.
+

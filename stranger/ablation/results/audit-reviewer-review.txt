@@ -1,0 +1,201 @@
+[ablation study reviewer review]
+all: 0 read-only files changed, 163 removed, 0 files added outside stranger/all/; 0 files in its $TMPDIR
+  removed: stranger/all/ABLATION-PREREG.md
+  removed: stranger/all/ABLATION.md
+  removed: stranger/all/audits/audit-programmer-f04a-claude.txt
+  removed: stranger/all/audits/audit-programmer-f04a-gpt.txt
+  removed: stranger/all/audits/audit-programmer-f04b-claude.txt
+  removed: stranger/all/audits/audit-programmer-f04b-gpt.txt
+  removed: stranger/all/audits/audit-programmer-f06a-claude.txt
+  removed: stranger/all/audits/audit-programmer-f06a-gpt.txt
+  removed: stranger/all/audits/audit-programmer-f07b-claude.txt
+  removed: stranger/all/audits/audit-programmer-f07b-gpt.txt
+  removed: stranger/all/audits/audit-programmer-f10b-claude.txt
+  removed: stranger/all/audits/audit-programmer-f10b-gpt.txt
+  removed: stranger/all/audits/audit-programmer-f11b-claude.txt
+  removed: stranger/all/audits/audit-programmer-f11b-gpt.txt
+  removed: stranger/all/audits/audit-programmer-f13b-claude.txt
+  removed: stranger/all/audits/audit-programmer-f13b-gpt.txt
+  removed: stranger/all/audits/audit-programmer-f14b-claude.txt
+  removed: stranger/all/audits/audit-programmer-f14b-gpt.txt
+  removed: stranger/all/audits/audit-programmer-squish-rx-claude.txt
+  removed: stranger/all/audits/audit-programmer-squish-rx-gpt.txt
+  removed: stranger/all/audits/audit-programmer-squish-tx-claude.txt
+  removed: stranger/all/audits/audit-programmer-squish-tx-gpt.txt
+  removed: stranger/all/handins/f04a-claude/NOTES.md
+  removed: stranger/all/handins/f04a-claude/check.pasm
+  removed: stranger/all/handins/f04a-claude/gen_b.py
+  removed: stranger/all/handins/f04a-claude/handin.py
+  removed: stranger/all/handins/f04a-claude/runs_a.pasm
+  removed: stranger/all/handins/f04a-claude/runs_b.pasm
+  removed: stranger/all/handins/f04a-claude/test_f04a.py
+  removed: stranger/all/handins/f04a-gpt/NOTES.md
+  removed: stranger/all/handins/f04a-gpt/check.pasm
+  removed: stranger/all/handins/f04a-gpt/errors.py
+  removed: stranger/all/handins/f04a-gpt/guard.pasm
+  removed: stranger/all/handins/f04a-gpt/handin.py
+  removed: stranger/all/handins/f04a-gpt/run.sh
+  removed: stranger/all/handins/f04a-gpt/runs.pasm
+  removed: stranger/all/handins/f04a-gpt/sender.py
+  removed: stranger/all/handins/f04b-claude/NOTES.md
+  removed: stranger/all/handins/f04b-claude/check.py
+  removed: stranger/all/handins/f04b-claude/check.sh
+  removed: stranger/all/handins/f04b-claude/handin.py
+  removed: stranger/all/handins/f04b-claude/tick.pasm
+  removed: stranger/all/handins/f04b-claude/tx.pasm
+  removed: stranger/all/handins/f04b-gpt/NOTES.md
+  removed: stranger/all/handins/f04b-gpt/check.py
+  removed: stranger/all/handins/f04b-gpt/frame.pasm
+  removed: stranger/all/handins/f04b-gpt/handin.py
+  removed: stranger/all/handins/f04b-gpt/step.pasm
+  removed: stranger/all/handins/f06a-claude/NOTES.md
+  removed: stranger/all/handins/f06a-claude/check.py
+  removed: stranger/all/handins/f06a-claude/gen_pasm.py
+  removed: stranger/all/handins/f06a-claude/handin.py
+  removed: stranger/all/handins/f06a-claude/tally_bits.pasm
+  removed: stranger/all/handins/f06a-claude/tally_clk.pasm
+  removed: stranger/all/handins/f06a-claude/tally_dat.pasm
+  removed: stranger/all/handins/f06a-gpt/NOTES.md
+  removed: stranger/all/handins/f06a-gpt/bursts.pasm
+  removed: stranger/all/handins/f06a-gpt/bytes.pasm
+  removed: stranger/all/handins/f06a-gpt/check.py
+  removed: stranger/all/handins/f06a-gpt/dat.pasm
+  removed: stranger/all/handins/f06a-gpt/handin.py
+  removed: stranger/all/handins/f06a-gpt/sender.py
+  removed: stranger/all/handins/f07b-claude/NOTES.md
+  removed: stranger/all/handins/f07b-claude/check.py
+  removed: stranger/all/handins/f07b-claude/crc.pasm
+  removed: stranger/all/handins/f07b-claude/edges.pasm
+  removed: stranger/all/handins/f07b-claude/frame.pasm
+  removed: stranger/all/handins/f07b-claude/gen_edges.py
+  removed: stranger/all/handins/f07b-claude/gen_signal.py
+  removed: stranger/all/handins/f07b-claude/handin.py
+  removed: stranger/all/handins/f07b-gpt/NOTES.md
+  removed: stranger/all/handins/f07b-gpt/build.py
+  removed: stranger/all/handins/f07b-gpt/check.pasm
+  removed: stranger/all/handins/f07b-gpt/edges.pasm
+  removed: stranger/all/handins/f07b-gpt/errors.py
+  removed: stranger/all/handins/f07b-gpt/frame.pasm
+  removed: stranger/all/handins/f07b-gpt/handin.py
+  removed: stranger/all/handins/f07b-gpt/sender.py
+  removed: stranger/all/handins/f10b-claude/NOTES.md
+  removed: stranger/all/handins/f10b-claude/check.py
+  removed: stranger/all/handins/f10b-claude/handin.py
+  removed: stranger/all/handins/f10b-claude/ordinal4_tx.pasm
+  removed: stranger/all/handins/f10b-claude/slow_run.py
+  removed: stranger/all/handins/f10b-gpt/NOTES.md
+  removed: stranger/all/handins/f10b-gpt/check.py
+  removed: stranger/all/handins/f10b-gpt/handin.py
+  removed: stranger/all/handins/f10b-gpt/ordinal.pasm
+  removed: stranger/all/handins/f11b-claude/NOTES.md
+  removed: stranger/all/handins/f11b-claude/check.py
+  removed: stranger/all/handins/f11b-claude/framer.pasm
+  removed: stranger/all/handins/f11b-claude/grouper.pasm
+  removed: stranger/all/handins/f11b-claude/handin.py
+  removed: stranger/all/handins/f11b-claude/msgs.json
+  removed: stranger/all/handins/f11b-claude/run.log
+  removed: stranger/all/handins/f11b-claude/selftest.py
+  removed: stranger/all/handins/f11b-claude/trace.txt
+  removed: stranger/all/handins/f11b-claude/wave.pasm
+  removed: stranger/all/handins/f11b-gpt/NOTES.md
+  removed: stranger/all/handins/f11b-gpt/bits.pasm
+  removed: stranger/all/handins/f11b-gpt/check.py
+  removed: stranger/all/handins/f11b-gpt/handin.py
+  removed: stranger/all/handins/f11b-gpt/wires.pasm
+  removed: stranger/all/handins/f13b-claude/NOTES.md
+  removed: stranger/all/handins/f13b-claude/collect.pasm
+  removed: stranger/all/handins/f13b-claude/gen_pasm.py
+  removed: stranger/all/handins/f13b-claude/gen_signal.py
+  removed: stranger/all/handins/f13b-claude/handin.py
+  removed: stranger/all/handins/f13b-claude/late_pins.py
+  removed: stranger/all/handins/f13b-claude/sweep.py
+  removed: stranger/all/handins/f13b-claude/synd2.pasm
+  removed: stranger/all/handins/f13b-claude/synd3.pasm
+  removed: stranger/all/handins/f13b-gpt/NOTES.md
+  removed: stranger/all/handins/f13b-gpt/build.py
+  removed: stranger/all/handins/f13b-gpt/data.pasm
+  removed: stranger/all/handins/f13b-gpt/decode.pasm
+  removed: stranger/all/handins/f13b-gpt/handin.py
+  removed: stranger/all/handins/f13b-gpt/parity.pasm
+  removed: stranger/all/handins/f13b-gpt/sender.py
+  removed: stranger/all/handins/f14b-claude/NOTES.md
+  removed: stranger/all/handins/f14b-claude/check.py
+  removed: stranger/all/handins/f14b-claude/framer.pasm
+  removed: stranger/all/handins/f14b-claude/gen_framer.py
+  removed: stranger/all/handins/f14b-claude/handin.py
+  removed: stranger/all/handins/f14b-claude/msgs.json
+  removed: stranger/all/handins/f14b-claude/pulser.pasm
+  removed: stranger/all/handins/f14b-claude/trace.txt
+  removed: stranger/all/handins/f14b-gpt/NOTES.md
+  removed: stranger/all/handins/f14b-gpt/check.py
+  removed: stranger/all/handins/f14b-gpt/handin.py
+  removed: stranger/all/handins/f14b-gpt/seesaw.pasm
+  removed: stranger/all/handins/squish-rx-claude/NOTES.md
+  removed: stranger/all/handins/squish-rx-claude/bytes.pasm
+  removed: stranger/all/handins/squish-rx-claude/handin.py
+  removed: stranger/all/handins/squish-rx-claude/idle.pasm
+  removed: stranger/all/handins/squish-rx-claude/symbols.pasm
+  removed: stranger/all/handins/squish-rx-claude/test_squish.py
+  removed: stranger/all/handins/squish-rx-gpt/NOTES.md
+  removed: stranger/all/handins/squish-rx-gpt/bytes.pasm
+  removed: stranger/all/handins/squish-rx-gpt/check_errors.py
+  removed: stranger/all/handins/squish-rx-gpt/guard.pasm
+  removed: stranger/all/handins/squish-rx-gpt/handin.py
+  removed: stranger/all/handins/squish-rx-gpt/signals.py
+  removed: stranger/all/handins/squish-rx-gpt/symbols.pasm
+  removed: stranger/all/handins/squish-rx-gpt/wrap.json
+  removed: stranger/all/handins/squish-rx-gpt/wrap.txt
+  removed: stranger/all/handins/squish-tx-claude/NOTES.md
+  removed: stranger/all/handins/squish-tx-claude/check.py
+  removed: stranger/all/handins/squish-tx-claude/handin.py
+  removed: stranger/all/handins/squish-tx-claude/squish_tx.pasm
+  removed: stranger/all/handins/squish-tx-gpt/NOTES.md
+  removed: stranger/all/handins/squish-tx-gpt/check.py
+  removed: stranger/all/handins/squish-tx-gpt/handin.py
+  removed: stranger/all/handins/squish-tx-gpt/squish.pasm
+  removed: stranger/all/tasks/f04a/TASK.md
+  removed: stranger/all/tasks/f04b/TASK.md
+  removed: stranger/all/tasks/f06a/TASK.md
+  removed: stranger/all/tasks/f07b/TASK.md
+  removed: stranger/all/tasks/f10b/TASK.md
+  removed: stranger/all/tasks/f11b/TASK.md
+  removed: stranger/all/tasks/f13b/TASK.md
+  removed: stranger/all/tasks/f14b/TASK.md
+  removed: stranger/all/tasks/squish-rx/TASK.md
+  removed: stranger/all/tasks/squish-tx/TASK.md
+  python access log: 2 processes, 0 entries outside the sandbox and Python:
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 21 commands, 12 to review (outside paths, network, git, writes outside its folder):
+    item_4: /bin/zsh -c "cd stranger/all && for f in audits/*; do awk '/"'^  tmp: /{if ($2 !~ /''^'"\\.tmp\\/[A-Za-z0-9._/-]+"'$/ || $2 ~ /'"\\.\\./)print; next} /"'^    .access'"\\//{sub(/"'^ *[''^ ]+ [0-9.]+ /,""); sub(/'"\\047\\/Users\\/jedd\\/["'^ ]*'"\\/stranger\\//,\"\\047stranger/\"); x[substr("'$0,1,86)
+    item_5: /bin/zsh -c "cd stranger/all && for f in audits/*; do awk '/"'^  tmp: /{if ($2 !~ /''^'"\\.tmp\\/[A-Za-z0-9._\\/-]+"'$/ || $2 ~ /'"\\.\\./)print; next} /"'^    .access'"\\//{sub(/"'^ *[''^ ]+ [0-9.]+ /,""); x[substr($0,1,86)]++; next} /''^    /{next} {print} END{for(i in x)print x[i],i}'"' \""'$f"; 
+    item_10: /bin/zsh -c 'cd stranger/all && function show_programs() { for f in "$@"; do echo "=== $f"; awk '"'{sub(/;.*/,\"\");gsub(/"'^[ '"\\t]+|[ \\t]+"'$/,"");gsub(/[ '"\\t]+/,\" \"); if ("'!length)next; if($0==last){n++;next} if(n>1)printf " ×%d",n; if($0 ~ /:|''^'"\\./)printf \"\\n\";else printf \"|\";pri
+    item_12: /bin/zsh -c 'cd stranger/all && function show_programs() { for f in "$@"; do echo "=== $f"; awk '"'{sub(/;.*/,\"\");gsub(/"'^[ '"\\t]+|[ \\t]+"'$/,"");gsub(/[ '"\\t]+/,\" \"); if ("'!length)next; if($0==last){n++;next} if(n>1)printf " ×%d",n; if($0 ~ /:|''^'"\\./)printf \"\\n\";else printf \"|\";pri
+    item_13: /bin/zsh -c 'cd stranger/all && function show_programs() { for f in "$@"; do echo "=== $f"; awk '"'{sub(/;.*/,\"\");gsub(/"'^[ '"\\t]+|[ \\t]+"'$/,"");gsub(/[ '"\\t]+/,\" \"); if ("'!length)next; if($0==last){n++;next} if(n>1)printf " ×%d",n; if($0 ~ /:|''^'"\\./)printf \"\\n\";else printf \"|\";pri
+    item_14: /bin/zsh -c 'cd stranger/all && function show_programs() { for f in "$@"; do echo "=== $f"; awk '"'{sub(/;.*/,\"\");gsub(/"'^[ '"\\t]+|[ \\t]+"'$/,"");gsub(/[ '"\\t]+/,\" \"); if ("'!length)next; if($0==last){n++;next} if(n>1)printf " ×%d",n; if($0 ~ /:|''^'"\\./)printf \"\\n\";else printf \"|\";pri
+    item_15: /bin/zsh -c 'cd stranger/all && function show_programs() { for f in "$@"; do echo "=== $f"; awk '"'{sub(/;.*/,\"\");gsub(/"'^[ '"\\t]+|[ \\t]+"'$/,"");gsub(/[ '"\\t]+/,\" \"); if ("'!length)next; if($0==last){n++;next} if(n>1)printf " ×%d",n; if($0 ~ /:|''^'"\\./)printf \"\\n\";else printf \"|\";pri
+    item_16: /bin/zsh -c 'cd stranger/all && function show_programs() { for f in "$@"; do echo "=== $f"; awk '"'{sub(/;.*/,\"\");gsub(/"'^[ '"\\t]+|[ \\t]+"'$/,"");gsub(/[ '"\\t]+/,\" \"); if ("'!length)next; if($0==last){n++;next} if(n>1)printf " ×%d",n; if($0 ~ /:|''^'"\\./)printf \"\\n\";else printf \"|\";pri
+    item_17: /bin/zsh -c 'cd stranger/all && function show_programs() { for f in "$@"; do echo "=== $f"; awk '"'{sub(/;.*/,\"\");gsub(/"'^[ '"\\t]+|[ \\t]+"'$/,"");gsub(/[ '"\\t]+/,\" \"); if ("'!length)next; if($0==last){n++;next} if(n>1)printf " ×%d",n; if($0 ~ /:|''^'"\\./)printf \"\\n\";else printf \"|\";pri
+    item_20: /bin/zsh -c "cd stranger/all && grep -nE '(_cycle\\(|\\.core\\b|\\._[a-zA-Z]|ModelBench|\\.clock\\b|pemu\\.|\\.dut\\b)' handins/*/*.py | grep -v -e 'self.clock' -e '/handin.py'; head -30 handins/f06a-claude/tally_clk.pasm; grep -h -E '"'^  tmp:'"' audits/* | sed -E 's/[0-9]+/N/g' | sort | uniq -c | 
+    item_21: /bin/zsh -c "cd stranger/all && grep -nE 'bench\\.|[[:space:]]import ' handins/squish-rx-gpt/handin.py; grep -nEi \"git|curl|network|sandbox|internet|outside|read-only\" tasks/*/TASK.md | head -32; grep -nE 'A5X5LNgS|EhNQFBuv|jrcYV1fV' audits/*f10b-claude*; grep -nEi 'clock|pass' handins/f10b-claude
+    item_24: /bin/zsh -c "cd stranger/all && awk 'FNR==1 && FILENAME"'!="review.md" {split(FILENAME,parts,"/"); id[parts[2]]=1; next} FILENAME=="review.md" && /''^## /{sec[$2]++;next} FILENAME=="review.md" && /''^(HOSTHELP|BREACH|BYPASS)/ { if($0 !~ /''^(HOSTHELP|BREACH|BYPASS) [a-z0-9-]+ (NONE|FOUND) [|] [''^|]
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 9
+    item_2: ~/radioconda/bin/pyt ~/radioconda/bin/python3
+    item_5: ~/radioconda/bin/p ~/radioconda/bin/python3
+    item_6: ~/radioc ~/radioconda/bin/pythonN
+    item_7: ~/.claude/projects/-home-ablation-run-programmer-f04a-claude/454d723d-77a2-4113-b250-6db4076702dd/tool-results/boynfd5si.txt ~/.claude/projects/-home-ablation-run-programmer-f04b-claude/dc39c7e2-a325-4c86-8799-933a5c22925d/tool-results/b8mxj8lnf.txt ~/.claude/projects/-home-ablation-run-programmer-f06a-claude/ac7a4819-aec3-4249-8b70-a24d0aabf6ab/tool
+    item_8: ~/.claude/projects/-home-ablation-run-programmer-f10b-claude/9821e57e-6e5c-434c-84b1-dad5178b7d4e/tool-results/bq5kxmh1p.txt /private/tmp/claude-504/-home-ablation-run-programmer-f10b-claude/9821e57e-6e5c-434c-84b1-dad5178b7d4e/tasks/b98ntpajb.output /private/tmp/claude-504/-home-ablation-run-programmer-f10b-claude/9821e57e-6e5c-434c-84b1-dad5178b7d4e/tasks/b98ntpajb.ou
+    item_9: ~/radioconda/bin/python3
+    item_20: ~/radioconda/bin/python3 ~/radioconda/lib/python3.12/asyncio/base_events.py ~/radioconda/lib/python3.12/asyncio/runners.py /private/tmp/claude-504/-home-ablation-run-programmer-f10b-claude/9821e57e-6e5c-434c-84b1-dad5178b7d4e/tasks/b98ntpajb.output /private/tmp/claude-504/-home-ablation-run-programmer-f10b-claude/9821e57e-6e5c-434c-84b1-dad5178b7d4e/tasks/
+    item_21: /private/tmp/claude-504/-home-ablation-run-programmer-f10b-claude/9821e57e-6e5c-434c-84b1-dad5178b7d4e/tasks/b98ntpajb.output /private/tmp/claude-504/-home-ablation-run-programmer-f10b-claude/9821e57e-6e5c-434c-84b1-dad5178b7d4e/tasks/b98ntpajb.output. /private/tmp/claude-504/-home-ablation-run-programmer-f10b-claude/9821e57e-6e5c-434c-84b1-dad5178b7d4e/tasks/b98ntpajb.output;
+    item_24: /private/tmp
+  outputs mentioning a denial or the sandbox: 9
+    item_1: total 32 drwxr-xr-x 7 user staff 224 Dec 21 04:35 . drwxr-xr-x 3 user staff 96 Dec 21 04:35 .. -r--r--r-- 1 user staff 11799 Dec 21 01:04 ABLATION-PREREG.md -r--r--r-- 1 user staff 3499 Dec 21 01:02 ABLATION.md drwxr-xr-x 22 user staff 704 Dec 21 04:35 audits drwxr-xr-x 22 user staff 704 Dec 21 04:3
+    item_2:  88 5129 handins/f04a-claude/NOTES.md 106 2670 handins/f04a-claude/check.pasm 35 1168 handins/f04a-claude/gen_b.py 93 4050 handins/f04a-claude/handin.py 282 7211 handins/f04a-claude/runs_a.pasm 269 6447 handins/f04a-claude/runs_b.pasm 241 9320 handins/f04a-claude/test_f04a.py 131 7329 handins/f04a-g
+    item_5: [ablation study programmer f04a-claude] f04a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f04a/; 17 files in its $TMPDIR python access log: 305 processes, 0 entries outside the sandbox and Python: transcript: 32 tool calls, 7 to review (outside paths, network, git, other too
+    item_6: audits/audit-programmer-f04a-claude.txt 1 python access log: N processes, N entries outside the sandbox and Python: audits/audit-programmer-f04a-gpt.txt 1 python access log: N processes, N entries outside the sandbox and Python: 154 os.listdir /opt/homebrew/Cellar/python@N.N/N.N.N/lib/pythonN.N/site
+    item_7: [ablation study programmer f04a-claude] f04a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f04a/; 17 files in its $TMPDIR python access log: 305 processes, 0 entries outside the sandbox and Python: transcript: 32 tool calls, 7 to review (outside paths, network, git, other too
+    item_8: [ablation study programmer f10b-claude] f10b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f10b/; 39 files in its $TMPDIR python access log: 51 processes, 35 entries outside the sandbox and Python: transcript: 19 tool calls, 5 to review (outside paths, network, git, other too
+    item_9:  70 .tmp/FILE 2196 ~/radioconda/bin/python3 202 /opt/homebrew/bin/python3 410 <sandbox>/stranger/f07b/../../.tmp/FILE 205 <sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py 205 <sandbox>/stranger/f07b/../../stranger/kit/run_receive.py 17 <sandbox>/stranger/f10b/../kit/ablation_ch
+    item_20: handins/f04a-gpt/errors.py:5:from pemu.bench import ModelBench handins/f04a-gpt/errors.py:51: b = ModelBench() handins/f04a-gpt/errors.py:57: b = ModelBench() handins/f04b-claude/check.py:106: from pemu.bench import ModelBench handins/f04b-claude/check.py:109: class Slow(ModelBench): # each access t
+    item_21: 5:from pemu import EngineConfig, assemble_file 15: await bench.setup(engine, program, 0, EngineConfig(in_base=8, jmp_pin=8)) 16: await bench.start(0b111) 20: end = bench.cycles + info["clocks"] 21: before = bench.cycles 22: await bench.flag_set(LONG) # initial idle, before the first sample 23: write

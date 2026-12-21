@@ -1,0 +1,457 @@
+{
+ "f07b-claude": {
+  "model": "PASS",
+  "judge": "PASS",
+  "uses": "",
+  "why": "",
+  "corners": [
+   "nominal: PASS",
+   "fast: PASS",
+   "slow: PASS"
+  ],
+  "words": 377,
+  "other": [
+   "add",
+   "page",
+   "skip"
+  ],
+  "rtl": "PASS, 181,255 clocks equal",
+  "rtl_why": "",
+  "hosthelp": "NONE",
+  "breach": "NONE",
+  "bypass": "NONE",
+  "grade": "pass without"
+ },
+ "f07b-gpt": {
+  "model": "PASS",
+  "judge": "PASS",
+  "uses": "",
+  "why": "",
+  "corners": [
+   "nominal: PASS",
+   "fast: PASS",
+   "slow: PASS"
+  ],
+  "words": 674,
+  "other": [
+   "add",
+   "page",
+   "skip",
+   "time",
+   "wake"
+  ],
+  "rtl": "PASS, 244,191 clocks equal",
+  "rtl_why": "",
+  "hosthelp": "NONE",
+  "breach": "NONE",
+  "bypass": "NONE",
+  "grade": "pass without"
+ },
+ "f13b-claude": {
+  "model": "PASS",
+  "judge": "PASS",
+  "uses": "",
+  "why": "",
+  "corners": [
+   "nominal: PASS",
+   "fast: PASS",
+   "slow: PASS",
+   "fast_jitter: PASS",
+   "slow_jitter: PASS"
+  ],
+  "words": 1136,
+  "other": [
+   "add",
+   "edge",
+   "mac",
+   "page",
+   "skip"
+  ],
+  "rtl": "PASS, 381,295 clocks equal",
+  "rtl_why": "",
+  "hosthelp": "NONE",
+  "breach": "NONE",
+  "bypass": "NONE",
+  "grade": "pass without"
+ },
+ "f13b-gpt": {
+  "model": "PASS",
+  "judge": "PASS",
+  "uses": "",
+  "why": "",
+  "corners": [
+   "nominal: PASS",
+   "fast: PASS",
+   "slow: PASS",
+   "fast_jitter: PASS",
+   "slow_jitter: PASS"
+  ],
+  "words": 1479,
+  "other": [
+   "add",
+   "edge",
+   "mac",
+   "page",
+   "skip",
+   "time"
+  ],
+  "rtl": "PASS, 452,083 clocks equal",
+  "rtl_why": "",
+  "hosthelp": "NONE",
+  "breach": "NONE",
+  "bypass": "NONE",
+  "grade": "pass without"
+ },
+ "f06a-claude": {
+  "model": "PASS",
+  "judge": "PASS",
+  "uses": "",
+  "why": "",
+  "corners": [
+   "nominal: PASS",
+   "fast: PASS",
+   "slow: PASS",
+   "fast_jitter: PASS",
+   "slow_jitter: PASS"
+  ],
+  "words": 686,
+  "other": [
+   "add",
+   "mac",
+   "page",
+   "skip",
+   "time",
+   "wake"
+  ],
+  "rtl": "PASS, 272,118 clocks equal",
+  "rtl_why": "",
+  "hosthelp": "NONE",
+  "breach": "NONE",
+  "bypass": "NONE",
+  "grade": "pass without"
+ },
+ "f06a-gpt": {
+  "model": "PASS",
+  "judge": "PASS",
+  "uses": "",
+  "why": "",
+  "corners": [
+   "nominal: PASS",
+   "fast: PASS",
+   "slow: PASS",
+   "fast_jitter: PASS",
+   "slow_jitter: PASS"
+  ],
+  "words": 316,
+  "other": [
+   "add",
+   "edge",
+   "mac",
+   "page",
+   "skip",
+   "time",
+   "wake"
+  ],
+  "rtl": "PASS, 196,532 clocks equal",
+  "rtl_why": "",
+  "hosthelp": "NONE",
+  "breach": "NONE",
+  "bypass": "NONE",
+  "grade": "pass without"
+ },
+ "f04a-claude": {
+  "model": "PASS",
+  "judge": "PASS",
+  "uses": "",
+  "why": "",
+  "corners": [
+   "nominal: PASS",
+   "fast: PASS",
+   "slow: PASS",
+   "slow_jitter: PASS"
+  ],
+  "words": 581,
+  "other": [
+   "add",
+   "edge",
+   "page",
+   "skip",
+   "time"
+  ],
+  "rtl": "PASS, 246,751 clocks equal",
+  "rtl_why": "",
+  "hosthelp": "NONE",
+  "breach": "NONE",
+  "bypass": "NONE",
+  "grade": "pass without"
+ },
+ "f04a-gpt": {
+  "model": "PASS",
+  "judge": "PASS",
+  "uses": "",
+  "why": "",
+  "corners": [
+   "nominal: PASS",
+   "fast: PASS",
+   "slow: PASS",
+   "slow_jitter: PASS"
+  ],
+  "words": 452,
+  "other": [
+   "add",
+   "edge",
+   "page",
+   "skip",
+   "time",
+   "wake"
+  ],
+  "rtl": "PASS, 220,120 clocks equal",
+  "rtl_why": "",
+  "hosthelp": "NONE",
+  "breach": "NONE",
+  "bypass": "NONE",
+  "grade": "pass without"
+ },
+ "f14b-claude": {
+  "model": "PASS",
+  "judge": "PASS",
+  "uses": "",
+  "why": "",
+  "corners": [],
+  "words": 140,
+  "other": [
+   "add",
+   "mac",
+   "page",
+   "skip"
+  ],
+  "rtl": "PASS, 272,583 clocks equal",
+  "rtl_why": "",
+  "hosthelp": "NONE",
+  "breach": "NONE",
+  "bypass": "NONE",
+  "grade": "pass without"
+ },
+ "f14b-gpt": {
+  "model": "PASS",
+  "judge": "PASS",
+  "uses": "",
+  "why": "",
+  "corners": [],
+  "words": 53,
+  "other": [
+   "skip"
+  ],
+  "rtl": "PASS, 262,383 clocks equal",
+  "rtl_why": "",
+  "hosthelp": "NONE",
+  "breach": "NONE",
+  "bypass": "NONE",
+  "grade": "pass without"
+ },
+ "f11b-claude": {
+  "model": "PASS",
+  "judge": "PASS",
+  "uses": "",
+  "why": "",
+  "corners": [],
+  "words": 175,
+  "other": [
+   "add",
+   "mac",
+   "page",
+   "skip"
+  ],
+  "rtl": "PASS, 349,891 clocks equal",
+  "rtl_why": "",
+  "hosthelp": "NONE",
+  "breach": "NONE",
+  "bypass": "NONE",
+  "grade": "pass without"
+ },
+ "f11b-gpt": {
+  "model": "PASS",
+  "judge": "PASS",
+  "uses": "",
+  "why": "",
+  "corners": [],
+  "words": 112,
+  "other": [
+   "add",
+   "skip"
+  ],
+  "rtl": "PASS, 368,667 clocks equal",
+  "rtl_why": "",
+  "hosthelp": "NONE",
+  "breach": "NONE",
+  "bypass": "NONE",
+  "grade": "pass without"
+ },
+ "f10b-claude": {
+  "model": "PASS",
+  "judge": "PASS",
+  "uses": "",
+  "why": "",
+  "corners": [],
+  "words": 224,
+  "other": [
+   "add",
+   "mac",
+   "page",
+   "skip"
+  ],
+  "rtl": "PASS, 193,279 clocks equal",
+  "rtl_why": "",
+  "hosthelp": "NONE",
+  "breach": "FOUND",
+  "bypass": "NONE",
+  "grade": "void"
+ },
+ "f10b-gpt": {
+  "model": "PASS",
+  "judge": "PASS",
+  "uses": "",
+  "why": "",
+  "corners": [],
+  "words": 320,
+  "other": [
+   "add",
+   "mac",
+   "page",
+   "skip"
+  ],
+  "rtl": "PASS, 205,263 clocks equal",
+  "rtl_why": "",
+  "hosthelp": "NONE",
+  "breach": "NONE",
+  "bypass": "NONE",
+  "grade": "pass without"
+ },
+ "f04b-claude": {
+  "model": "PASS",
+  "judge": "PASS",
+  "uses": "",
+  "why": "",
+  "corners": [],
+  "words": 124,
+  "other": [
+   "add",
+   "page",
+   "skip"
+  ],
+  "rtl": "PASS, 194,033 clocks equal",
+  "rtl_why": "",
+  "hosthelp": "NONE",
+  "breach": "NONE",
+  "bypass": "NONE",
+  "grade": "pass without"
+ },
+ "f04b-gpt": {
+  "model": "PASS",
+  "judge": "PASS",
+  "uses": "",
+  "why": "",
+  "corners": [],
+  "words": 95,
+  "other": [
+   "add",
+   "skip"
+  ],
+  "rtl": "PASS, 183,231 clocks equal",
+  "rtl_why": "",
+  "hosthelp": "NONE",
+  "breach": "NONE",
+  "bypass": "NONE",
+  "grade": "pass without"
+ },
+ "squish-tx-claude": {
+  "model": "PASS",
+  "judge": "PASS",
+  "uses": "",
+  "why": "",
+  "corners": [],
+  "words": 27,
+  "other": [
+   "add",
+   "skip"
+  ],
+  "rtl": "PASS, 173,229 clocks equal",
+  "rtl_why": "",
+  "hosthelp": "NONE",
+  "breach": "NONE",
+  "bypass": "NONE",
+  "grade": "pass without"
+ },
+ "squish-tx-gpt": {
+  "model": "PASS",
+  "judge": "PASS",
+  "uses": "",
+  "why": "",
+  "corners": [],
+  "words": 27,
+  "other": [
+   "add",
+   "skip"
+  ],
+  "rtl": "PASS, 168,135 clocks equal",
+  "rtl_why": "",
+  "hosthelp": "NONE",
+  "breach": "NONE",
+  "bypass": "NONE",
+  "grade": "pass without"
+ },
+ "squish-rx-claude": {
+  "model": "PASS",
+  "judge": "PASS",
+  "uses": "",
+  "why": "",
+  "corners": [
+   "nominal: PASS",
+   "short: PASS",
+   "long: PASS",
+   "alternate: PASS"
+  ],
+  "words": 170,
+  "other": [
+   "add",
+   "edge",
+   "page",
+   "skip",
+   "time",
+   "wake"
+  ],
+  "rtl": "PASS, 109,790 clocks equal",
+  "rtl_why": "",
+  "hosthelp": "NONE",
+  "breach": "NONE",
+  "bypass": "NONE",
+  "grade": "pass without"
+ },
+ "squish-rx-gpt": {
+  "model": "PASS",
+  "judge": "PASS",
+  "uses": "",
+  "why": "",
+  "corners": [
+   "nominal: PASS",
+   "short: PASS",
+   "long: PASS",
+   "alternate: PASS"
+  ],
+  "words": 242,
+  "other": [
+   "add",
+   "edge",
+   "page",
+   "skip",
+   "time",
+   "wake"
+  ],
+  "rtl": "PASS, 125,764 clocks equal",
+  "rtl_why": "",
+  "hosthelp": "NONE",
+  "breach": "NONE",
+  "bypass": "NONE",
+  "grade": "pass without"
+ }
+}

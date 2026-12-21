@@ -1,0 +1,100 @@
+{
+ "name": "f11b-claude",
+ "pid": "f11b",
+ "direction": "tx",
+ "seed": "f11b-abl:8b2d8ec4186d3dc591e4ad3387e0a763f302efd371c12ddce0955924e202243b",
+ "runs": [
+  {
+   "protocol": "f11b",
+   "direction": "tx",
+   "corner": null,
+   "messages": 10,
+   "bench": "ModelBench",
+   "host_problems": [],
+   "host_words": [
+    [
+     "send #0",
+     14,
+     17
+    ],
+    [
+     "send #1",
+     16,
+     19
+    ],
+    [
+     "send #2",
+     16,
+     19
+    ],
+    [
+     "send #3",
+     5,
+     8
+    ],
+    [
+     "send #4",
+     12,
+     15
+    ],
+    [
+     "send #5",
+     1,
+     4
+    ],
+    [
+     "send #6",
+     5,
+     8
+    ],
+    [
+     "send #7",
+     14,
+     17
+    ],
+    [
+     "send #8",
+     3,
+     6
+    ],
+    [
+     "send #9",
+     8,
+     11
+    ],
+    [
+     "finish",
+     0,
+     4
+    ]
+   ],
+   "capture_clocks": 304112,
+   "clocks": 304334,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 10
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 10
+   },
+   "verdict": "PASS",
+   "why": [],
+   "judge_verdict": "PASS",
+   "ablation_uses": {},
+   "ablation_other": {
+    "mac": 4,
+    "add": 17,
+    "skip": 26,
+    "page": 1
+   },
+   "imem_words": 175,
+   "wall_s": 6.1
+  }
+ ],
+ "bypass_text": []
+}

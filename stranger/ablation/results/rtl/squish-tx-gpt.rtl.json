@@ -1,0 +1,109 @@
+{
+ "protocol": "squish-tx-gpt",
+ "level": "rtl",
+ "seed": "squish-tx-abl:8b2d8ec4186d3dc591e4ad3387e0a763f302efd371c12ddce0955924e202243b",
+ "clocks": 168135,
+ "wall_s": 11.3,
+ "sim": "verilator",
+ "verdict": "PASS",
+ "why": null,
+ "lockstep": {
+  "clocks_compared": 168135,
+  "reads_compared": 446,
+  "match": true,
+  "first_mismatch": null
+ },
+ "report": {
+  "protocol": "",
+  "direction": "tx",
+  "corner": null,
+  "messages": 12,
+  "bench": "StrangerBench",
+  "host_problems": [],
+  "host_words": [
+   [
+    "send #0",
+    9,
+    20
+   ],
+   [
+    "send #1",
+    8,
+    17
+   ],
+   [
+    "send #2",
+    6,
+    14
+   ],
+   [
+    "send #3",
+    2,
+    6
+   ],
+   [
+    "send #4",
+    7,
+    15
+   ],
+   [
+    "send #5",
+    7,
+    15
+   ],
+   [
+    "send #6",
+    2,
+    5
+   ],
+   [
+    "send #7",
+    8,
+    18
+   ],
+   [
+    "send #8",
+    9,
+    20
+   ],
+   [
+    "send #9",
+    4,
+    10
+   ],
+   [
+    "send #10",
+    4,
+    9
+   ],
+   [
+    "send #11",
+    4,
+    10
+   ]
+  ],
+  "capture_clocks": 159772,
+  "clocks": 168135,
+  "ref": {
+   "accepts": true,
+   "exact": true,
+   "problems": [],
+   "matched": 12
+  },
+  "dec2": {
+   "accepts": true,
+   "exact": true,
+   "problems": [],
+   "matched": 12
+  },
+  "verdict": "PASS",
+  "why": [],
+  "judge_verdict": "PASS",
+  "ablation_uses": {},
+  "ablation_other": {
+   "skip": 2,
+   "add": 1
+  },
+  "imem_words": 27
+ }
+}

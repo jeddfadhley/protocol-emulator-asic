@@ -1,0 +1,30 @@
+[ablation study programmer squish-tx-gpt]
+squish-tx: 0 read-only files changed, 0 removed, 0 files added outside stranger/squish-tx/; 0 files in its $TMPDIR
+  python access log: 3 processes, 0 entries outside the sandbox and Python:
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 10 commands, 2 to review (outside paths, network, git, writes outside its folder):
+    item_7: /bin/zsh -c "mkdir -p stranger/squish-tx
+cat > stranger/squish-tx/handin.py <<'PY'
+\"\"\"Feed SQUISH messages to engine 0 as a byte count and big-endian words.\"\"\"
+
+import os
+
+from pemu import EngineConfig, assemble_file
+from pemu.model import A_PIN_OE
+
+
+async def setup(bench):
+    here = os.path.
+    item_13: /bin/zsh -c "cat > stranger/squish-tx/NOTES.md <<'MD'
+# SQUISH transmitter
+
+I claim **pass** for all messages of 1–16 bytes. Engine 0 runs
+"'`squish.pasm`, **27 instructions** as counted by the ablation checker.
+The other engines are unused.
+
+## Host and FIFO
+
+I treated the list length as part of th
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 0

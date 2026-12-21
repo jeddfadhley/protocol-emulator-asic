@@ -1,0 +1,41 @@
+[ablation study programmer f06a-gpt]
+f06a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f06a/; 0 files in its $TMPDIR
+  python access log: 2 processes, 0 entries outside the sandbox and Python:
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 83 commands, 4 to review (outside paths, network, git, writes outside its folder):
+    item_28: /bin/zsh -c "mkdir -p stranger/f06a
+cat > stranger/f06a/bursts.pasm <<'EOF'
+.program bursts
+; Engine 1. CLK is GPIO 8, DAT is IN_BASE. Right-shifting OUT.
+; ISR = 2*(pulses-1) + DAT, plus 16 for a start burst.
+; Flags 2..0 = symbol, 3 = ready, 4 = end, 5 = reject, 6 = busy.
+first:
+    wait 1 gpio 8
+
+    item_34: /bin/zsh -c "cat > stranger/f06a/bursts.pasm <<'EOF'
+.program bursts
+; Engine 1. CLK is JMP_PIN (8), DAT is IN_BASE (9).
+; ISR = 2*(pulse count - 1) + DAT, plus 16 for a start burst.
+; Flags 2..0 = symbol, 3 = ready, 4 = end, 5 = reject, 6 = busy.
+first:
+    wait 1 gpio 8
+    mov osr, ~time
+    set 
+    item_38: /bin/zsh -c "export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=sw; python3 - <<'PY'
+p='stranger/f06a/bursts.pasm'
+s=open(p).read().replace('    ljmp first','    jmp pin, reject [13]  ; fall + 572\\n    jmp pin, reject [12]  ; +586\\n    jmp pin, reject       ; +599, wrap to first')
+open(p,'w').write(s)
+PY
+    item_61: /bin/zsh -c "export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=sw; sed -i '' 's/jmp pin, reject \\[18\\]/jmp pin, reject [19]  ; +579/' stranger/f06a/bursts.pasm
+sed -i '' '/    clr flag, 4/d' stranger/f06a/bytes.pasm
+python3 - <<'PY'
+p='stranger/f06a/handin.py'
+s=open(p).read().replace('    await bench.w
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 5
+    item_36: Traceback (most recent call last): File "<stdin>", line 2, in <module> File "<sandbox>/sw/pemu/asm.py", line 512, in assemble_file return assemble(f.read()) ^^^^^^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", line 197, in assemble raise AsmError(f"line {lineno}: {exc}: '{text}'") from None pemu.asm.
+    item_38: Traceback (most recent call last): File "<stdin>", line 2, in <module> File "<sandbox>/sw/pemu/asm.py", line 512, in assemble_file return assemble(f.read()) ^^^^^^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", line 197, in assemble raise AsmError(f"line {lineno}: {exc}: '{text}'") from None pemu.asm.
+    item_59: Traceback (most recent call last): File "<stdin>", line 5, in <module> File "<sandbox>/sw/pemu/asm.py", line 197, in assemble raise AsmError(f"line {lineno}: {exc}: '{text}'") from None pemu.asm.AsmError: line 164: jump target in another page (use ljmp): 'jmp long_gap' 
+    item_77: Traceback (most recent call last): File "<stdin>", line 49, in <module> File "<sandbox>/sw/pemu/asm.py", line 197, in assemble raise AsmError(f"line {lineno}: {exc}: '{text}'") from None pemu.asm.AsmError: line 5: jump target in another page (use ljmp): 'jmp pin, bad' 
+    item_79: Traceback (most recent call last): File "<stdin>", line 16, in <module> File "<sandbox>/sw/pemu/asm.py", line 197, in assemble raise AsmError(f"line {lineno}: {exc}: '{text}'") from None pemu.asm.AsmError: line 94: jump target in another page (use ljmp): 'jmp listen' 

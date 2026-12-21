@@ -1,0 +1,678 @@
+[ablation study programmer f07b-claude]
+f07b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f07b/; 446 files in its $TMPDIR
+  tmp: .tmp/short2_204.txt
+  tmp: .tmp/fast2_0.json
+  tmp: .tmp/limit1502_0.txt
+  tmp: .tmp/zeros1_204.txt
+  tmp: .tmp/ff1_204.txt
+  tmp: .tmp/fast21_204.txt
+  tmp: .tmp/err6_204.txt
+  tmp: .tmp/rand22_0.txt
+  tmp: .tmp/rand20_220.json
+  tmp: .tmp/rand21_220.json
+  tmp: .tmp/short3_0.txt
+  tmp: .tmp/patch.py
+  tmp: .tmp/fast11_220.json
+  tmp: .tmp/zeros20_220.txt
+  tmp: .tmp/fast10_220.json
+  tmp: .tmp/zeros22_204.json
+  tmp: .tmp/rand11_220.txt
+  tmp: .tmp/err9_0.txt
+  tmp: .tmp/fast20_0.txt
+  tmp: .tmp/err3_220.txt
+  tmp: .tmp/slow10_220.txt
+  tmp: .tmp/zeros22_0.txt
+  tmp: .tmp/fast3_220.txt
+  tmp: .tmp/slow2_0.json
+  tmp: .tmp/short20_220.json
+  tmp: .tmp/short21_220.json
+  tmp: .tmp/zeros22_0.json
+  tmp: .tmp/slow1_220.txt
+  tmp: .tmp/rand2_204.txt
+  tmp: .tmp/short22_220.txt
+  tmp: .tmp/rand2_0.json
+  tmp: .tmp/limit1502_0.json
+  tmp: .tmp/slow11_0.json
+  tmp: .tmp/fast12_220.txt
+  tmp: .tmp/zeros20_0.txt
+  tmp: .tmp/limit300_204.txt
+  tmp: .tmp/zeros2_204.json
+  tmp: .tmp/zeros3_204.json
+  tmp: .tmp/fast22_0.txt
+  tmp: .tmp/rand3_220.json
+  tmp: .tmp/rand2_220.json
+  tmp: .tmp/limit1503_220.txt
+  tmp: .tmp/limit1503_204.json
+  tmp: .tmp/err12_204.txt
+  tmp: .tmp/rand20_0.txt
+  tmp: .tmp/limit1502_204.json
+  tmp: .tmp/slow1_204.json
+  tmp: .tmp/slow0_204.json
+  tmp: .tmp/short1_0.txt
+  tmp: .tmp/err2_0.json
+  tmp: .tmp/zeros2_0.json
+  tmp: .tmp/limit3020_0.json
+  tmp: .tmp/rand12_0.json
+  tmp: .tmp/limit1500_0.txt
+  tmp: .tmp/err0_220.json
+  tmp: .tmp/err1_220.json
+  tmp: .tmp/rand22_204.txt
+  tmp: .tmp/slow1_0.txt
+  tmp: .tmp/rand3_204.txt
+  tmp: .tmp/limit1500_0.json
+  tmp: .tmp/slow0_220.txt
+  tmp: .tmp/slow13_0.json
+  tmp: .tmp/zeros1_220.json
+  tmp: .tmp/limit301_204.txt
+  tmp: .tmp/zeros0_220.json
+  tmp: .tmp/rand0_0.json
+  tmp: .tmp/fast13_220.txt
+  tmp: .tmp/s1.txt
+  tmp: .tmp/slow2_220.json
+  tmp: .tmp/slow3_220.json
+  tmp: .tmp/zeros0_0.json
+  tmp: .tmp/err0_0.json
+  tmp: .tmp/limit1500_220.json
+  tmp: .tmp/limit1501_220.json
+  tmp: .tmp/rand0_204.json
+  tmp: .tmp/rand1_204.json
+  tmp: .tmp/err13_204.txt
+  tmp: .tmp/limit1502_220.txt
+  tmp: .tmp/limit3022_0.json
+  tmp: .tmp/rand10_0.json
+  tmp: .tmp/err3_204.json
+  tmp: .tmp/err2_204.json
+  tmp: .tmp/limit303_0.txt
+  tmp: .tmp/ff0_204.txt
+  tmp: .tmp/err7_204.txt
+  tmp: .tmp/fast20_204.txt
+  tmp: .tmp/short3_204.txt
+  tmp: .tmp/zeros0_204.txt
+  tmp: .tmp/limit301_0.txt
+  tmp: .tmp/fast12_204.json
+  tmp: .tmp/fast13_204.json
+  tmp: .tmp/limit3022_220.txt
+  tmp: .tmp/limit3021_0.txt
+  tmp: .tmp/zeros21_220.txt
+  tmp: .tmp/fast0_0.json
+  tmp: .tmp/s2.txt
+  tmp: .tmp/rand22_204.json
+  tmp: .tmp/zeros20_0.json
+  tmp: .tmp/err2_220.txt
+  tmp: .tmp/slow11_220.txt
+  tmp: .tmp/zeros21_220.json
+  tmp: .tmp/fast21_0.json
+  tmp: .tmp/zeros20_220.json
+  tmp: .tmp/err9_204.json
+  tmp: .tmp/err8_204.json
+  tmp: .tmp/slow0_0.json
+  tmp: .tmp/rand10_220.txt
+  tmp: .tmp/short22_204.json
+  tmp: .tmp/slow3_0.txt
+  tmp: .tmp/fast2_220.txt
+  tmp: .tmp/limit303_204.json
+  tmp: .tmp/limit302_204.json
+  tmp: .tmp/zeros21_0.txt
+  tmp: .tmp/err8_0.json
+  tmp: .tmp/limit303_204.txt
+  tmp: .tmp/fast11_220.txt
+  tmp: .tmp/short21_220.txt
+  tmp: .tmp/rand1_204.txt
+  tmp: .tmp/err12_220.json
+  tmp: .tmp/err13_220.json
+  tmp: .tmp/slow2_220.txt
+  tmp: .tmp/err4_0.json
+  tmp: .tmp/rand21_204.txt
+  tmp: .tmp/fast21_204.json
+  tmp: .tmp/fast20_204.json
+  tmp: .tmp/err9_220.txt
+  tmp: .tmp/rand22_0.json
+  tmp: .tmp/rand10_204.json
+  tmp: .tmp/ff3_220.json
+  tmp: .tmp/rand11_204.json
+  tmp: .tmp/ff2_220.json
+  tmp: .tmp/limit1501_0.txt
+  tmp: .tmp/short0_0.txt
+  tmp: .tmp/limit1500_220.txt
+  tmp: .tmp/slow13_220.json
+  tmp: .tmp/err11_204.txt
+  tmp: .tmp/slow12_220.json
+  tmp: .tmp/rand21_0.txt
+  tmp: .tmp/err4_204.json
+  tmp: .tmp/err5_204.json
+  tmp: .tmp/short2_0.txt
+  tmp: .tmp/limit3021_220.json
+  tmp: .tmp/limit3020_220.json
+  tmp: .tmp/limit3020_220.txt
+  tmp: .tmp/fast2_220.json
+  tmp: .tmp/fast3_220.json
+  tmp: .tmp/short0_220.json
+  tmp: .tmp/short1_220.json
+  tmp: .tmp/fast22_204.txt
+  tmp: .tmp/err5_204.txt
+  tmp: .tmp/ff2_204.txt
+  tmp: .tmp/zeros2_204.txt
+  tmp: .tmp/limit1503_0.txt
+  tmp: .tmp/short1_204.txt
+  tmp: .tmp/short22_0.json
+  tmp: .tmp/fast0_220.txt
+  tmp: .tmp/fast13_0.json
+  tmp: .tmp/err8_0.txt
+  tmp: .tmp/slow13_220.txt
+  tmp: .tmp/short1_0.json
+  tmp: .tmp/fast21_0.txt
+  tmp: .tmp/ff2_0.json
+  tmp: .tmp/err13_0.json
+  tmp: .tmp/err0_220.txt
+  tmp: .tmp/rand12_220.txt
+  tmp: .tmp/limit300_0.json
+  tmp: .tmp/fast1_204.json
+  tmp: .tmp/fast0_204.json
+  tmp: .tmp/limit3021_220.txt
+  tmp: .tmp/zeros22_220.txt
+  tmp: .tmp/limit3022_204.json
+  tmp: .tmp/limit3020_0.txt
+  tmp: .tmp/zeros3_204.txt
+  tmp: .tmp/short0_204.txt
+  tmp: .tmp/limit300_0.txt
+  tmp: .tmp/err4_204.txt
+  tmp: .tmp/short3_204.json
+  tmp: .tmp/short2_204.json
+  tmp: .tmp/ff3_204.txt
+  tmp: .tmp/fast1_220.txt
+  tmp: .tmp/limit302_0.json
+  tmp: .tmp/ff0_0.json
+  tmp: .tmp/err11_0.json
+  tmp: .tmp/short3_0.json
+  tmp: .tmp/slow2_0.txt
+  tmp: .tmp/rand13_220.txt
+  tmp: .tmp/fast11_0.json
+  tmp: .tmp/short20_0.json
+  tmp: .tmp/example.json
+  tmp: .tmp/slow12_220.txt
+  tmp: .tmp/err1_220.txt
+  tmp: .tmp/fast10_220.txt
+  tmp: .tmp/err6_0.json
+  tmp: .tmp/limit302_204.txt
+  tmp: .tmp/limit300_220.json
+  tmp: .tmp/limit301_220.json
+  tmp: .tmp/slow3_220.txt
+  tmp: .tmp/err11_204.json
+  tmp: .tmp/err10_204.json
+  tmp: .tmp/slow0_0.txt
+  tmp: .tmp/rand0_204.txt
+  tmp: .tmp/short20_220.txt
+  tmp: .tmp/ff0_204.json
+  tmp: .tmp/rand13_220.json
+  tmp: .tmp/ff1_204.json
+  tmp: .tmp/limit302_0.txt
+  tmp: .tmp/rand12_220.json
+  tmp: .tmp/rand20_204.txt
+  tmp: .tmp/fast22_220.json
+  tmp: .tmp/err8_220.txt
+  tmp: .tmp/err10_204.txt
+  tmp: .tmp/rand20_0.json
+  tmp: .tmp/err7_220.json
+  tmp: .tmp/limit1501_220.txt
+  tmp: .tmp/err6_220.json
+  tmp: .tmp/slow10_204.json
+  tmp: .tmp/slow11_204.json
+  tmp: .tmp/limit3022_0.txt
+  tmp: .tmp/fast10_204.txt
+  tmp: .tmp/limit302_220.txt
+  tmp: .tmp/fast11_204.json
+  tmp: .tmp/slow3_204.txt
+  tmp: .tmp/fast10_204.json
+  tmp: .tmp/err2_0.txt
+  tmp: .tmp/limit3021_0.json
+  tmp: .tmp/rand13_0.json
+  tmp: .tmp/rand20_204.json
+  tmp: .tmp/rand21_204.json
+  tmp: .tmp/err3_0.json
+  tmp: .tmp/zeros3_0.json
+  tmp: .tmp/short20_204.txt
+  tmp: .tmp/rand0_220.txt
+  tmp: .tmp/rand3_0.json
+  tmp: .tmp/rand20_220.txt
+  tmp: .tmp/zeros22_220.json
+  tmp: .tmp/err8_204.txt
+  tmp: .tmp/limit1501_204.txt
+  tmp: .tmp/short20_204.json
+  tmp: .tmp/short21_204.json
+  tmp: .tmp/err10_220.txt
+  tmp: .tmp/slow10_0.json
+  tmp: .tmp/limit1503_0.json
+  tmp: .tmp/zeros22_204.txt
+  tmp: .tmp/limit3021_204.txt
+  tmp: .tmp/zeros3_220.txt
+  tmp: .tmp/zeros2_220.json
+  tmp: .tmp/short0_220.txt
+  tmp: .tmp/zeros3_220.json
+  tmp: .tmp/slow3_0.json
+  tmp: .tmp/err4_220.txt
+  tmp: .tmp/ff3_220.txt
+  tmp: .tmp/fast22_0.json
+  tmp: .tmp/fast1_204.txt
+  tmp: .tmp/slow1_220.json
+  tmp: .tmp/slow0_220.json
+  tmp: .tmp/rand3_204.json
+  tmp: .tmp/rand2_204.json
+  tmp: .tmp/fast3_0.json
+  tmp: .tmp/limit1503_220.json
+  tmp: .tmp/limit1502_220.json
+  tmp: .tmp/err0_0.txt
+  tmp: .tmp/example.py
+  tmp: .tmp/err0_204.json
+  tmp: .tmp/rand13_204.txt
+  tmp: .tmp/err1_204.json
+  tmp: .tmp/slow12_204.txt
+  tmp: .tmp/err1_204.txt
+  tmp: .tmp/slow1_0.json
+  tmp: .tmp/limit3020_204.txt
+  tmp: .tmp/err4_0.txt
+  tmp: .tmp/fast20_0.json
+  tmp: .tmp/rand2_0.txt
+  tmp: .tmp/zeros21_0.json
+  tmp: .tmp/err5_220.txt
+  tmp: .tmp/fast22_220.txt
+  tmp: .tmp/ff2_220.txt
+  tmp: .tmp/zeros1_204.json
+  tmp: .tmp/zeros0_204.json
+  tmp: .tmp/err12_0.txt
+  tmp: .tmp/zeros2_220.txt
+  tmp: .tmp/short1_220.txt
+  tmp: .tmp/fast10_0.txt
+  tmp: .tmp/fast2_0.txt
+  tmp: .tmp/limit1500_204.json
+  tmp: .tmp/limit1501_204.json
+  tmp: .tmp/rand0_220.json
+  tmp: .tmp/rand1_220.json
+  tmp: .tmp/ff1_0.txt
+  tmp: .tmp/rand12_0.txt
+  tmp: .tmp/slow10_0.txt
+  tmp: .tmp/slow2_204.json
+  tmp: .tmp/slow3_204.json
+  tmp: .tmp/fast0_204.txt
+  tmp: .tmp/slow13_204.txt
+  tmp: .tmp/fast1_0.json
+  tmp: .tmp/short21_0.txt
+  tmp: .tmp/zeros2_0.txt
+  tmp: .tmp/err0_204.txt
+  tmp: .tmp/rand12_204.txt
+  tmp: .tmp/err3_220.json
+  tmp: .tmp/err2_220.json
+  tmp: .tmp/zeros0_0.txt
+  tmp: .tmp/rand11_0.json
+  tmp: .tmp/zeros1_0.json
+  tmp: .tmp/limit303_220.txt
+  tmp: .tmp/err1_0.json
+  tmp: .tmp/fast11_204.txt
+  tmp: .tmp/ff3_0.txt
+  tmp: .tmp/rand10_0.txt
+  tmp: .tmp/rand1_220.txt
+  tmp: .tmp/short21_204.txt
+  tmp: .tmp/rand22_220.json
+  tmp: .tmp/fast0_0.txt
+  tmp: .tmp/fast12_220.json
+  tmp: .tmp/fast13_220.json
+  tmp: .tmp/example.txt
+  tmp: .tmp/slow12_0.txt
+  tmp: .tmp/slow2_204.txt
+  tmp: .tmp/zeros21_204.json
+  tmp: .tmp/slow12_0.json
+  tmp: .tmp/zeros20_204.json
+  tmp: .tmp/err9_220.json
+  tmp: .tmp/rand21_220.txt
+  tmp: .tmp/err8_220.json
+  tmp: .tmp/err9_204.txt
+  tmp: .tmp/limit1501_0.json
+  tmp: .tmp/fast12_0.txt
+  tmp: .tmp/err10_0.txt
+  tmp: .tmp/err6_0.txt
+  tmp: .tmp/err11_220.txt
+  tmp: .tmp/rand1_0.json
+  tmp: .tmp/rand0_0.txt
+  tmp: .tmp/limit1500_204.txt
+  tmp: .tmp/short22_220.json
+  tmp: .tmp/ff0_220.txt
+  tmp: .tmp/fast12_0.json
+  tmp: .tmp/fast20_220.txt
+  tmp: .tmp/err7_220.txt
+  tmp: .tmp/short3_220.txt
+  tmp: .tmp/limit303_220.json
+  tmp: .tmp/limit302_220.json
+  tmp: .tmp/zeros0_220.txt
+  tmp: .tmp/limit301_0.json
+  tmp: .tmp/err12_204.json
+  tmp: .tmp/err13_204.json
+  tmp: .tmp/zeros21_204.txt
+  tmp: .tmp/limit3022_204.txt
+  tmp: .tmp/short0_0.json
+  tmp: .tmp/ff3_0.json
+  tmp: .tmp/err12_0.json
+  tmp: .tmp/err2_204.txt
+  tmp: .tmp/h0.py
+  tmp: .tmp/rand10_220.json
+  tmp: .tmp/ff3_204.json
+  tmp: .tmp/slow11_204.txt
+  tmp: .tmp/rand11_220.json
+  tmp: .tmp/ff2_204.json
+  tmp: .tmp/fast21_220.json
+  tmp: .tmp/fast20_220.json
+  tmp: .tmp/rand10_204.txt
+  tmp: .tmp/slow13_204.json
+  tmp: .tmp/slow12_204.json
+  tmp: .tmp/err4_220.json
+  tmp: .tmp/err5_220.json
+  tmp: .tmp/err1_0.txt
+  tmp: .tmp/fast2_204.txt
+  tmp: .tmp/sweep.txt
+  tmp: .tmp/err3_0.txt
+  tmp: .tmp/rand3_220.txt
+  tmp: .tmp/fast2_204.json
+  tmp: .tmp/fast3_204.json
+  tmp: .tmp/limit3021_204.json
+  tmp: .tmp/slow0_204.txt
+  tmp: .tmp/limit3020_204.json
+  tmp: .tmp/limit301_220.txt
+  tmp: .tmp/short0_204.json
+  tmp: .tmp/short1_204.json
+  tmp: .tmp/fast13_204.txt
+  tmp: .tmp/err9_0.json
+  tmp: .tmp/limit1502_204.txt
+  tmp: .tmp/err13_220.txt
+  tmp: .tmp/err5_0.json
+  tmp: .tmp/slow1_204.txt
+  tmp: .tmp/limit3022_220.json
+  tmp: .tmp/slow13_0.txt
+  tmp: .tmp/short22_204.txt
+  tmp: .tmp/fast1_220.json
+  tmp: .tmp/rand2_220.txt
+  tmp: .tmp/rand11_0.txt
+  tmp: .tmp/fast0_220.json
+  tmp: .tmp/ff2_0.txt
+  tmp: .tmp/fast1_0.txt
+  tmp: .tmp/short3_220.json
+  tmp: .tmp/fast12_204.txt
+  tmp: .tmp/short2_220.json
+  tmp: .tmp/zeros1_0.txt
+  tmp: .tmp/short22_0.txt
+  tmp: .tmp/limit300_220.txt
+  tmp: .tmp/rand21_0.json
+  tmp: .tmp/rand1_0.txt
+  tmp: .tmp/err12_220.txt
+  tmp: .tmp/limit1503_204.txt
+  tmp: .tmp/err7_0.json
+  tmp: .tmp/err7_0.txt
+  tmp: .tmp/fast13_0.txt
+  tmp: .tmp/err11_0.txt
+  tmp: .tmp/rand22_220.txt
+  tmp: .tmp/err13_0.txt
+  tmp: .tmp/short2_220.txt
+  tmp: .tmp/ff1_0.json
+  tmp: .tmp/err10_0.json
+  tmp: .tmp/zeros1_220.txt
+  tmp: .tmp/limit300_204.json
+  tmp: .tmp/short2_0.json
+  tmp: .tmp/fast11_0.txt
+  tmp: .tmp/limit301_204.json
+  tmp: .tmp/limit303_0.json
+  tmp: .tmp/ff1_220.txt
+  tmp: .tmp/err6_220.txt
+  tmp: .tmp/fast21_220.txt
+  tmp: .tmp/rand3_0.txt
+  tmp: .tmp/short21_0.json
+  tmp: .tmp/fast10_0.json
+  tmp: .tmp/err5_0.txt
+  tmp: .tmp/zeros20_204.txt
+  tmp: .tmp/err11_220.json
+  tmp: .tmp/err10_220.json
+  tmp: .tmp/rand11_204.txt
+  tmp: .tmp/fast22_204.json
+  tmp: .tmp/ff0_220.json
+  tmp: .tmp/rand13_204.json
+  tmp: .tmp/ff1_220.json
+  tmp: .tmp/rand12_204.json
+  tmp: .tmp/err3_204.txt
+  tmp: .tmp/zeros3_0.txt
+  tmp: .tmp/slow10_204.txt
+  tmp: .tmp/short20_0.txt
+  tmp: .tmp/slow11_0.txt
+  tmp: .tmp/fast3_204.txt
+  tmp: .tmp/fast3_0.txt
+  tmp: .tmp/err7_204.json
+  tmp: .tmp/err6_204.json
+  tmp: .tmp/slow10_220.json
+  tmp: .tmp/rand13_0.txt
+  tmp: .tmp/slow11_220.json
+  tmp: .tmp/ff0_0.txt
+  python access log: 241 processes, 205 entries outside the sandbox and Python:
+    .access/90595.log: 1797816400.493 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/rand0_0.txt', '<sandbox>/stranger/f07b/../../.tmp/rand0_0.json', '--slow', '0'], None, None)
+    .access/90595.log: 1797816400.505 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast0_0.txt', '<sandbox>/stranger/f07b/../../.tmp/fast0_0.json', '--slow', '0'], None, None)
+    .access/90595.log: 1797816400.510 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/rand0_220.txt', '<sandbox>/stranger/f07b/../../.tmp/rand0_220.json', '--slow', '220'], None, None)
+    .access/90595.log: 1797816400.519 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast0_204.txt', '<sandbox>/stranger/f07b/../../.tmp/fast0_204.json', '--slow', '204'], None, None)
+    .access/90595.log: 1797816400.522 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/slow0_0.txt', '<sandbox>/stranger/f07b/../../.tmp/slow0_0.json', '--slow', '0'], None, None)
+    .access/90595.log: 1797816402.438 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/slow0_220.txt', '<sandbox>/stranger/f07b/../../.tmp/slow0_220.json', '--slow', '220'], None, None)
+    .access/90595.log: 1797816404.772 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/short0_0.txt', '<sandbox>/stranger/f07b/../../.tmp/short0_0.json', '--slow', '0'], None, None)
+    .access/90595.log: 1797816404.933 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/short0_204.txt', '<sandbox>/stranger/f07b/../../.tmp/short0_204.json', '--slow', '204'], None, None)
+    .access/90595.log: 1797816405.079 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/short0_220.txt', '<sandbox>/stranger/f07b/../../.tmp/short0_220.json', '--slow', '220'], None, None)
+    .access/90595.log: 1797816406.970 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/zeros0_0.txt', '<sandbox>/stranger/f07b/../../.tmp/zeros0_0.json', '--slow', '0'], None, None)
+    .access/90595.log: 1797816406.990 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/zeros0_204.txt', '<sandbox>/stranger/f07b/../../.tmp/zeros0_204.json', '--slow', '204'], None, None)
+    .access/90595.log: 1797816407.156 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/zeros0_220.txt', '<sandbox>/stranger/f07b/../../.tmp/zeros0_220.json', '--slow', '220'], None, None)
+    .access/90595.log: 1797816407.246 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/ff0_0.txt', '<sandbox>/stranger/f07b/../../.tmp/ff0_0.json', '--slow', '0'], None, None)
+    .access/90595.log: 1797816407.559 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/ff0_204.txt', '<sandbox>/stranger/f07b/../../.tmp/ff0_204.json', '--slow', '204'], None, None)
+    .access/90595.log: 1797816407.575 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/ff0_220.txt', '<sandbox>/stranger/f07b/../../.tmp/ff0_220.json', '--slow', '220'], None, None)
+    .access/90595.log: 1797816409.470 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit300_0.txt', '<sandbox>/stranger/f07b/../../.tmp/limit300_0.json', '--slow', '0'], None, None)
+    .access/90595.log: 1797816409.692 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit300_204.txt', '<sandbox>/stranger/f07b/../../.tmp/limit300_204.json', '--slow', '204'], None, Non
+    .access/90595.log: 1797816411.045 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit300_220.txt', '<sandbox>/stranger/f07b/../../.tmp/limit300_220.json', '--slow', '220'], None, Non
+    .access/90595.log: 1797816411.787 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit1500_0.txt', '<sandbox>/stranger/f07b/../../.tmp/limit1500_0.json', '--slow', '0'], None, None)
+    .access/90595.log: 1797816413.617 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit1500_204.txt', '<sandbox>/stranger/f07b/../../.tmp/limit1500_204.json', '--slow', '204'], None, N
+    .access/90595.log: 1797816413.705 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit1500_220.txt', '<sandbox>/stranger/f07b/../../.tmp/limit1500_220.json', '--slow', '220'], None, N
+    .access/90595.log: 1797816414.292 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err0_0.txt', '<sandbox>/stranger/f07b/../../.tmp/err0_0.json', '--slow', '0'], None, None)
+    .access/90595.log: 1797816415.552 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err0_204.txt', '<sandbox>/stranger/f07b/../../.tmp/err0_204.json', '--slow', '204'], None, None)
+    .access/90595.log: 1797816415.739 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err0_220.txt', '<sandbox>/stranger/f07b/../../.tmp/err0_220.json', '--slow', '220'], None, None)
+    .access/90665.log: 1797816436.870 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err1_220.txt', '<sandbox>/stranger/f07b/../../.tmp/err1_220.json', '--slow', '220'], None, None)
+    .access/90665.log: 1797816436.872 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err2_204.txt', '<sandbox>/stranger/f07b/../../.tmp/err2_204.json', '--slow', '204'], None, None)
+    .access/90665.log: 1797816436.874 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err2_0.txt', '<sandbox>/stranger/f07b/../../.tmp/err2_0.json', '--slow', '0'], None, None)
+    .access/90665.log: 1797816437.893 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err2_220.txt', '<sandbox>/stranger/f07b/../../.tmp/err2_220.json', '--slow', '220'], None, None)
+    .access/90665.log: 1797816437.930 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err3_0.txt', '<sandbox>/stranger/f07b/../../.tmp/err3_0.json', '--slow', '0'], None, None)
+    .access/90665.log: 1797816438.365 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err3_204.txt', '<sandbox>/stranger/f07b/../../.tmp/err3_204.json', '--slow', '204'], None, None)
+    .access/90665.log: 1797816439.160 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err3_220.txt', '<sandbox>/stranger/f07b/../../.tmp/err3_220.json', '--slow', '220'], None, None)
+    .access/90665.log: 1797816439.204 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err4_0.txt', '<sandbox>/stranger/f07b/../../.tmp/err4_0.json', '--slow', '0'], None, None)
+    .access/90665.log: 1797816439.297 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err4_204.txt', '<sandbox>/stranger/f07b/../../.tmp/err4_204.json', '--slow', '204'], None, None)
+    .access/90665.log: 1797816439.604 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err4_220.txt', '<sandbox>/stranger/f07b/../../.tmp/err4_220.json', '--slow', '220'], None, None)
+    .access/90665.log: 1797816439.661 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err5_0.txt', '<sandbox>/stranger/f07b/../../.tmp/err5_0.json', '--slow', '0'], None, None)
+    .access/90665.log: 1797816439.715 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err5_204.txt', '<sandbox>/stranger/f07b/../../.tmp/err5_204.json', '--slow', '204'], None, None)
+    .access/90665.log: 1797816440.290 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err5_220.txt', '<sandbox>/stranger/f07b/../../.tmp/err5_220.json', '--slow', '220'], None, None)
+    .access/90665.log: 1797816440.883 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err6_0.txt', '<sandbox>/stranger/f07b/../../.tmp/err6_0.json', '--slow', '0'], None, None)
+    .access/90665.log: 1797816440.981 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err6_204.txt', '<sandbox>/stranger/f07b/../../.tmp/err6_204.json', '--slow', '204'], None, None)
+    .access/90665.log: 1797816441.334 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err6_220.txt', '<sandbox>/stranger/f07b/../../.tmp/err6_220.json', '--slow', '220'], None, None)
+    .access/90665.log: 1797816442.198 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err7_0.txt', '<sandbox>/stranger/f07b/../../.tmp/err7_0.json', '--slow', '0'], None, None)
+    .access/90665.log: 1797816442.312 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err7_204.txt', '<sandbox>/stranger/f07b/../../.tmp/err7_204.json', '--slow', '204'], None, None)
+    .access/90665.log: 1797816442.336 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err7_220.txt', '<sandbox>/stranger/f07b/../../.tmp/err7_220.json', '--slow', '220'], None, None)
+    .access/90665.log: 1797816442.609 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err8_0.txt', '<sandbox>/stranger/f07b/../../.tmp/err8_0.json', '--slow', '0'], None, None)
+    .access/90665.log: 1797816442.677 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err8_204.txt', '<sandbox>/stranger/f07b/../../.tmp/err8_204.json', '--slow', '204'], None, None)
+    .access/90665.log: 1797816442.973 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err8_220.txt', '<sandbox>/stranger/f07b/../../.tmp/err8_220.json', '--slow', '220'], None, None)
+    .access/90665.log: 1797816443.722 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err9_0.txt', '<sandbox>/stranger/f07b/../../.tmp/err9_0.json', '--slow', '0'], None, None)
+    .access/90665.log: 1797816444.080 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err9_204.txt', '<sandbox>/stranger/f07b/../../.tmp/err9_204.json', '--slow', '204'], None, None)
+    .access/90665.log: 1797816444.545 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err9_220.txt', '<sandbox>/stranger/f07b/../../.tmp/err9_220.json', '--slow', '220'], None, None)
+    .access/90733.log: 1797816452.602 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast1_0.txt', '<sandbox>/stranger/f07b/../../.tmp/fast1_0.json', '--slow', '0'], None, None)
+    .access/90733.log: 1797816452.607 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/slow1_204.txt', '<sandbox>/stranger/f07b/../../.tmp/slow1_204.json', '--slow', '204'], None, None)
+    .access/90733.log: 1797816452.608 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast1_220.txt', '<sandbox>/stranger/f07b/../../.tmp/fast1_220.json', '--slow', '220'], None, None)
+    .access/90733.log: 1797816452.610 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/slow1_0.txt', '<sandbox>/stranger/f07b/../../.tmp/slow1_0.json', '--slow', '0'], None, None)
+    .access/90733.log: 1797816452.616 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/rand1_0.txt', '<sandbox>/stranger/f07b/../../.tmp/rand1_0.json', '--slow', '0'], None, None)
+    .access/90733.log: 1797816455.678 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/slow1_220.txt', '<sandbox>/stranger/f07b/../../.tmp/slow1_220.json', '--slow', '220'], None, None)
+    .access/90733.log: 1797816456.065 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/short1_0.txt', '<sandbox>/stranger/f07b/../../.tmp/short1_0.json', '--slow', '0'], None, None)
+    .access/90733.log: 1797816456.127 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/short1_204.txt', '<sandbox>/stranger/f07b/../../.tmp/short1_204.json', '--slow', '204'], None, None)
+    .access/90733.log: 1797816458.021 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/short1_220.txt', '<sandbox>/stranger/f07b/../../.tmp/short1_220.json', '--slow', '220'], None, None)
+    .access/90733.log: 1797816458.147 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/zeros1_0.txt', '<sandbox>/stranger/f07b/../../.tmp/zeros1_0.json', '--slow', '0'], None, None)
+    .access/90733.log: 1797816458.355 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/zeros1_204.txt', '<sandbox>/stranger/f07b/../../.tmp/zeros1_204.json', '--slow', '204'], None, None)
+    .access/90733.log: 1797816458.366 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/zeros1_220.txt', '<sandbox>/stranger/f07b/../../.tmp/zeros1_220.json', '--slow', '220'], None, None)
+    .access/90733.log: 1797816458.561 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/ff1_0.txt', '<sandbox>/stranger/f07b/../../.tmp/ff1_0.json', '--slow', '0'], None, None)
+    .access/90733.log: 1797816458.809 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/ff1_204.txt', '<sandbox>/stranger/f07b/../../.tmp/ff1_204.json', '--slow', '204'], None, None)
+    .access/90733.log: 1797816460.514 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/ff1_220.txt', '<sandbox>/stranger/f07b/../../.tmp/ff1_220.json', '--slow', '220'], None, None)
+    .access/90733.log: 1797816460.931 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit301_0.txt', '<sandbox>/stranger/f07b/../../.tmp/limit301_0.json', '--slow', '0'], None, None)
+    .access/90733.log: 1797816461.576 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit301_204.txt', '<sandbox>/stranger/f07b/../../.tmp/limit301_204.json', '--slow', '204'], None, Non
+    .access/90733.log: 1797816462.647 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit301_220.txt', '<sandbox>/stranger/f07b/../../.tmp/limit301_220.json', '--slow', '220'], None, Non
+    .access/90733.log: 1797816463.073 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit1501_0.txt', '<sandbox>/stranger/f07b/../../.tmp/limit1501_0.json', '--slow', '0'], None, None)
+    .access/90733.log: 1797816463.616 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit1501_204.txt', '<sandbox>/stranger/f07b/../../.tmp/limit1501_204.json', '--slow', '204'], None, N
+    .access/90733.log: 1797816463.810 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit1501_220.txt', '<sandbox>/stranger/f07b/../../.tmp/limit1501_220.json', '--slow', '220'], None, N
+    .access/90733.log: 1797816466.482 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/rand2_0.txt', '<sandbox>/stranger/f07b/../../.tmp/rand2_0.json', '--slow', '0'], None, None)
+    .access/90733.log: 1797816467.445 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/rand2_204.txt', '<sandbox>/stranger/f07b/../../.tmp/rand2_204.json', '--slow', '204'], None, None)
+    .access/90733.log: 1797816468.117 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/rand2_220.txt', '<sandbox>/stranger/f07b/../../.tmp/rand2_220.json', '--slow', '220'], None, None)
+    .access/90733.log: 1797816468.737 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast2_0.txt', '<sandbox>/stranger/f07b/../../.tmp/fast2_0.json', '--slow', '0'], None, None)
+    .access/90733.log: 1797816470.511 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast2_204.txt', '<sandbox>/stranger/f07b/../../.tmp/fast2_204.json', '--slow', '204'], None, None)
+    .access/90733.log: 1797816470.536 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast2_220.txt', '<sandbox>/stranger/f07b/../../.tmp/fast2_220.json', '--slow', '220'], None, None)
+    .access/90733.log: 1797816471.796 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/slow2_0.txt', '<sandbox>/stranger/f07b/../../.tmp/slow2_0.json', '--slow', '0'], None, None)
+    .access/90733.log: 1797816472.166 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/slow2_204.txt', '<sandbox>/stranger/f07b/../../.tmp/slow2_204.json', '--slow', '204'], None, None)
+    .access/90733.log: 1797816472.801 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/slow2_220.txt', '<sandbox>/stranger/f07b/../../.tmp/slow2_220.json', '--slow', '220'], None, None)
+    .access/90733.log: 1797816473.187 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/short2_0.txt', '<sandbox>/stranger/f07b/../../.tmp/short2_0.json', '--slow', '0'], None, None)
+    .access/90733.log: 1797816473.576 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/short2_204.txt', '<sandbox>/stranger/f07b/../../.tmp/short2_204.json', '--slow', '204'], None, None)
+    .access/90733.log: 1797816474.202 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/short2_220.txt', '<sandbox>/stranger/f07b/../../.tmp/short2_220.json', '--slow', '220'], None, None)
+    .access/90733.log: 1797816475.056 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/zeros2_0.txt', '<sandbox>/stranger/f07b/../../.tmp/zeros2_0.json', '--slow', '0'], None, None)
+    .access/90733.log: 1797816475.523 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/zeros2_204.txt', '<sandbox>/stranger/f07b/../../.tmp/zeros2_204.json', '--slow', '204'], None, None)
+    .access/90733.log: 1797816476.182 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/zeros2_220.txt', '<sandbox>/stranger/f07b/../../.tmp/zeros2_220.json', '--slow', '220'], None, None)
+    .access/90733.log: 1797816476.264 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/ff2_0.txt', '<sandbox>/stranger/f07b/../../.tmp/ff2_0.json', '--slow', '0'], None, None)
+    .access/90733.log: 1797816477.931 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/ff2_204.txt', '<sandbox>/stranger/f07b/../../.tmp/ff2_204.json', '--slow', '204'], None, None)
+    .access/90733.log: 1797816478.497 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/ff2_220.txt', '<sandbox>/stranger/f07b/../../.tmp/ff2_220.json', '--slow', '220'], None, None)
+    .access/90733.log: 1797816478.742 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit302_0.txt', '<sandbox>/stranger/f07b/../../.tmp/limit302_0.json', '--slow', '0'], None, None)
+    .access/90733.log: 1797816478.907 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit302_204.txt', '<sandbox>/stranger/f07b/../../.tmp/limit302_204.json', '--slow', '204'], None, Non
+    .access/90733.log: 1797816479.272 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit302_220.txt', '<sandbox>/stranger/f07b/../../.tmp/limit302_220.json', '--slow', '220'], None, Non
+    .access/90733.log: 1797816480.785 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit1502_0.txt', '<sandbox>/stranger/f07b/../../.tmp/limit1502_0.json', '--slow', '0'], None, None)
+    .access/90733.log: 1797816481.173 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit1502_204.txt', '<sandbox>/stranger/f07b/../../.tmp/limit1502_204.json', '--slow', '204'], None, N
+    .access/90733.log: 1797816481.893 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit1502_220.txt', '<sandbox>/stranger/f07b/../../.tmp/limit1502_220.json', '--slow', '220'], None, N
+    .access/90733.log: 1797816482.290 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/rand3_0.txt', '<sandbox>/stranger/f07b/../../.tmp/rand3_0.json', '--slow', '0'], None, None)
+    .access/90733.log: 1797816482.759 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/rand3_204.txt', '<sandbox>/stranger/f07b/../../.tmp/rand3_204.json', '--slow', '204'], None, None)
+    .access/90733.log: 1797816483.344 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/rand3_220.txt', '<sandbox>/stranger/f07b/../../.tmp/rand3_220.json', '--slow', '220'], None, None)
+    .access/90733.log: 1797816484.007 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast3_0.txt', '<sandbox>/stranger/f07b/../../.tmp/fast3_0.json', '--slow', '0'], None, None)
+    .access/90733.log: 1797816484.057 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast3_204.txt', '<sandbox>/stranger/f07b/../../.tmp/fast3_204.json', '--slow', '204'], None, None)
+    .access/90733.log: 1797816485.449 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast3_220.txt', '<sandbox>/stranger/f07b/../../.tmp/fast3_220.json', '--slow', '220'], None, None)
+    .access/90733.log: 1797816486.069 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/slow3_0.txt', '<sandbox>/stranger/f07b/../../.tmp/slow3_0.json', '--slow', '0'], None, None)
+    .access/90733.log: 1797816486.169 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/slow3_204.txt', '<sandbox>/stranger/f07b/../../.tmp/slow3_204.json', '--slow', '204'], None, None)
+    .access/90733.log: 1797816486.413 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/slow3_220.txt', '<sandbox>/stranger/f07b/../../.tmp/slow3_220.json', '--slow', '220'], None, None)
+    .access/90733.log: 1797816487.141 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/short3_0.txt', '<sandbox>/stranger/f07b/../../.tmp/short3_0.json', '--slow', '0'], None, None)
+    .access/90733.log: 1797816487.205 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/short3_204.txt', '<sandbox>/stranger/f07b/../../.tmp/short3_204.json', '--slow', '204'], None, None)
+    .access/90733.log: 1797816487.301 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/short3_220.txt', '<sandbox>/stranger/f07b/../../.tmp/short3_220.json', '--slow', '220'], None, None)
+    .access/90733.log: 1797816488.449 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/zeros3_0.txt', '<sandbox>/stranger/f07b/../../.tmp/zeros3_0.json', '--slow', '0'], None, None)
+    .access/90733.log: 1797816488.809 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/zeros3_204.txt', '<sandbox>/stranger/f07b/../../.tmp/zeros3_204.json', '--slow', '204'], None, None)
+    .access/90733.log: 1797816489.106 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/zeros3_220.txt', '<sandbox>/stranger/f07b/../../.tmp/zeros3_220.json', '--slow', '220'], None, None)
+    .access/90733.log: 1797816490.262 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/ff3_0.txt', '<sandbox>/stranger/f07b/../../.tmp/ff3_0.json', '--slow', '0'], None, None)
+    .access/90733.log: 1797816490.575 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/ff3_204.txt', '<sandbox>/stranger/f07b/../../.tmp/ff3_204.json', '--slow', '204'], None, None)
+    .access/90733.log: 1797816490.623 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/ff3_220.txt', '<sandbox>/stranger/f07b/../../.tmp/ff3_220.json', '--slow', '220'], None, None)
+    .access/90733.log: 1797816490.778 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit303_0.txt', '<sandbox>/stranger/f07b/../../.tmp/limit303_0.json', '--slow', '0'], None, None)
+    .access/90733.log: 1797816490.848 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit303_204.txt', '<sandbox>/stranger/f07b/../../.tmp/limit303_204.json', '--slow', '204'], None, Non
+    .access/90733.log: 1797816491.090 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit303_220.txt', '<sandbox>/stranger/f07b/../../.tmp/limit303_220.json', '--slow', '220'], None, Non
+    .access/90733.log: 1797816492.456 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit1503_0.txt', '<sandbox>/stranger/f07b/../../.tmp/limit1503_0.json', '--slow', '0'], None, None)
+    .access/90733.log: 1797816492.475 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit1503_204.txt', '<sandbox>/stranger/f07b/../../.tmp/limit1503_204.json', '--slow', '204'], None, N
+    .access/90733.log: 1797816493.019 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit1503_220.txt', '<sandbox>/stranger/f07b/../../.tmp/limit1503_220.json', '--slow', '220'], None, N
+    .access/90915.log: 1797816507.420 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/rand10_0.txt', '<sandbox>/stranger/f07b/../../.tmp/rand10_0.json', '--slow', '0'], None, None)
+    .access/90915.log: 1797816508.496 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast10_204.txt', '<sandbox>/stranger/f07b/../../.tmp/fast10_204.json', '--slow', '204'], None, None)
+    .access/90915.log: 1797816509.240 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast10_220.txt', '<sandbox>/stranger/f07b/../../.tmp/fast10_220.json', '--slow', '220'], None, None)
+    .access/90915.log: 1797816509.734 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/slow10_0.txt', '<sandbox>/stranger/f07b/../../.tmp/slow10_0.json', '--slow', '0'], None, None)
+    .access/90915.log: 1797816509.826 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/slow10_204.txt', '<sandbox>/stranger/f07b/../../.tmp/slow10_204.json', '--slow', '204'], None, None)
+    .access/90915.log: 1797816511.545 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/slow10_220.txt', '<sandbox>/stranger/f07b/../../.tmp/slow10_220.json', '--slow', '220'], None, None)
+    .access/90915.log: 1797816511.691 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err10_0.txt', '<sandbox>/stranger/f07b/../../.tmp/err10_0.json', '--slow', '0'], None, None)
+    .access/90915.log: 1797816512.397 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err10_204.txt', '<sandbox>/stranger/f07b/../../.tmp/err10_204.json', '--slow', '204'], None, None)
+    .access/90915.log: 1797816513.049 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err10_220.txt', '<sandbox>/stranger/f07b/../../.tmp/err10_220.json', '--slow', '220'], None, None)
+    .access/90915.log: 1797816513.379 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/rand11_0.txt', '<sandbox>/stranger/f07b/../../.tmp/rand11_0.json', '--slow', '0'], None, None)
+    .access/90915.log: 1797816514.863 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/rand11_204.txt', '<sandbox>/stranger/f07b/../../.tmp/rand11_204.json', '--slow', '204'], None, None)
+    .access/90915.log: 1797816514.941 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/rand11_220.txt', '<sandbox>/stranger/f07b/../../.tmp/rand11_220.json', '--slow', '220'], None, None)
+    .access/90915.log: 1797816515.351 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast11_0.txt', '<sandbox>/stranger/f07b/../../.tmp/fast11_0.json', '--slow', '0'], None, None)
+    .access/90915.log: 1797816516.128 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast11_204.txt', '<sandbox>/stranger/f07b/../../.tmp/fast11_204.json', '--slow', '204'], None, None)
+    .access/90915.log: 1797816516.570 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast11_220.txt', '<sandbox>/stranger/f07b/../../.tmp/fast11_220.json', '--slow', '220'], None, None)
+    .access/90915.log: 1797816518.159 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/slow11_0.txt', '<sandbox>/stranger/f07b/../../.tmp/slow11_0.json', '--slow', '0'], None, None)
+    .access/90915.log: 1797816518.495 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/slow11_204.txt', '<sandbox>/stranger/f07b/../../.tmp/slow11_204.json', '--slow', '204'], None, None)
+    .access/90915.log: 1797816519.434 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/slow11_220.txt', '<sandbox>/stranger/f07b/../../.tmp/slow11_220.json', '--slow', '220'], None, None)
+    .access/90915.log: 1797816519.728 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err11_0.txt', '<sandbox>/stranger/f07b/../../.tmp/err11_0.json', '--slow', '0'], None, None)
+    .access/90915.log: 1797816520.188 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err11_204.txt', '<sandbox>/stranger/f07b/../../.tmp/err11_204.json', '--slow', '204'], None, None)
+    .access/90915.log: 1797816521.695 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err11_220.txt', '<sandbox>/stranger/f07b/../../.tmp/err11_220.json', '--slow', '220'], None, None)
+    .access/90915.log: 1797816521.887 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/rand12_0.txt', '<sandbox>/stranger/f07b/../../.tmp/rand12_0.json', '--slow', '0'], None, None)
+    .access/90915.log: 1797816523.011 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/rand12_204.txt', '<sandbox>/stranger/f07b/../../.tmp/rand12_204.json', '--slow', '204'], None, None)
+    .access/90915.log: 1797816523.958 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/rand12_220.txt', '<sandbox>/stranger/f07b/../../.tmp/rand12_220.json', '--slow', '220'], None, None)
+    .access/90915.log: 1797816524.356 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast12_0.txt', '<sandbox>/stranger/f07b/../../.tmp/fast12_0.json', '--slow', '0'], None, None)
+    .access/90915.log: 1797816525.509 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast12_204.txt', '<sandbox>/stranger/f07b/../../.tmp/fast12_204.json', '--slow', '204'], None, None)
+    .access/90915.log: 1797816526.272 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast12_220.txt', '<sandbox>/stranger/f07b/../../.tmp/fast12_220.json', '--slow', '220'], None, None)
+    .access/90915.log: 1797816527.306 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/slow12_0.txt', '<sandbox>/stranger/f07b/../../.tmp/slow12_0.json', '--slow', '0'], None, None)
+    .access/90915.log: 1797816528.476 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/slow12_204.txt', '<sandbox>/stranger/f07b/../../.tmp/slow12_204.json', '--slow', '204'], None, None)
+    .access/90915.log: 1797816529.317 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/slow12_220.txt', '<sandbox>/stranger/f07b/../../.tmp/slow12_220.json', '--slow', '220'], None, None)
+    .access/90915.log: 1797816529.431 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err12_0.txt', '<sandbox>/stranger/f07b/../../.tmp/err12_0.json', '--slow', '0'], None, None)
+    .access/90915.log: 1797816530.220 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err12_204.txt', '<sandbox>/stranger/f07b/../../.tmp/err12_204.json', '--slow', '204'], None, None)
+    .access/90915.log: 1797816531.360 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err12_220.txt', '<sandbox>/stranger/f07b/../../.tmp/err12_220.json', '--slow', '220'], None, None)
+    .access/90915.log: 1797816532.541 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/rand13_0.txt', '<sandbox>/stranger/f07b/../../.tmp/rand13_0.json', '--slow', '0'], None, None)
+    .access/90915.log: 1797816533.342 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/rand13_204.txt', '<sandbox>/stranger/f07b/../../.tmp/rand13_204.json', '--slow', '204'], None, None)
+    .access/90915.log: 1797816533.965 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/rand13_220.txt', '<sandbox>/stranger/f07b/../../.tmp/rand13_220.json', '--slow', '220'], None, None)
+    .access/90915.log: 1797816534.098 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast13_0.txt', '<sandbox>/stranger/f07b/../../.tmp/fast13_0.json', '--slow', '0'], None, None)
+    .access/90915.log: 1797816535.266 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast13_204.txt', '<sandbox>/stranger/f07b/../../.tmp/fast13_204.json', '--slow', '204'], None, None)
+    .access/90915.log: 1797816536.668 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast13_220.txt', '<sandbox>/stranger/f07b/../../.tmp/fast13_220.json', '--slow', '220'], None, None)
+    .access/90915.log: 1797816536.878 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/slow13_0.txt', '<sandbox>/stranger/f07b/../../.tmp/slow13_0.json', '--slow', '0'], None, None)
+    .access/90915.log: 1797816537.517 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/slow13_204.txt', '<sandbox>/stranger/f07b/../../.tmp/slow13_204.json', '--slow', '204'], None, None)
+    .access/90915.log: 1797816539.176 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/slow13_220.txt', '<sandbox>/stranger/f07b/../../.tmp/slow13_220.json', '--slow', '220'], None, None)
+    .access/90915.log: 1797816539.962 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err13_0.txt', '<sandbox>/stranger/f07b/../../.tmp/err13_0.json', '--slow', '0'], None, None)
+    .access/90915.log: 1797816541.550 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err13_204.txt', '<sandbox>/stranger/f07b/../../.tmp/err13_204.json', '--slow', '204'], None, None)
+    .access/90915.log: 1797816541.684 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/err13_220.txt', '<sandbox>/stranger/f07b/../../.tmp/err13_220.json', '--slow', '220'], None, None)
+    .access/91030.log: 1797816545.918 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/rand20_204.txt', '<sandbox>/stranger/f07b/../../.tmp/rand20_204.json', '--slow', '204'], None, None)
+    .access/91030.log: 1797816548.681 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast20_204.txt', '<sandbox>/stranger/f07b/../../.tmp/fast20_204.json', '--slow', '204'], None, None)
+    .access/91030.log: 1797816549.555 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast20_220.txt', '<sandbox>/stranger/f07b/../../.tmp/fast20_220.json', '--slow', '220'], None, None)
+    .access/91030.log: 1797816551.256 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/zeros20_0.txt', '<sandbox>/stranger/f07b/../../.tmp/zeros20_0.json', '--slow', '0'], None, None)
+    .access/91030.log: 1797816551.349 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/zeros20_204.txt', '<sandbox>/stranger/f07b/../../.tmp/zeros20_204.json', '--slow', '204'], None, None)
+    .access/91030.log: 1797816553.091 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/zeros20_220.txt', '<sandbox>/stranger/f07b/../../.tmp/zeros20_220.json', '--slow', '220'], None, None)
+    .access/91030.log: 1797816553.173 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/short20_0.txt', '<sandbox>/stranger/f07b/../../.tmp/short20_0.json', '--slow', '0'], None, None)
+    .access/91030.log: 1797816553.922 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/short20_204.txt', '<sandbox>/stranger/f07b/../../.tmp/short20_204.json', '--slow', '204'], None, None)
+    .access/91030.log: 1797816554.685 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/short20_220.txt', '<sandbox>/stranger/f07b/../../.tmp/short20_220.json', '--slow', '220'], None, None)
+    .access/91030.log: 1797816554.752 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit3020_0.txt', '<sandbox>/stranger/f07b/../../.tmp/limit3020_0.json', '--slow', '0'], None, None)
+    .access/91030.log: 1797816555.930 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit3020_204.txt', '<sandbox>/stranger/f07b/../../.tmp/limit3020_204.json', '--slow', '204'], None, N
+    .access/91030.log: 1797816556.301 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit3020_220.txt', '<sandbox>/stranger/f07b/../../.tmp/limit3020_220.json', '--slow', '220'], None, N
+    .access/91030.log: 1797816557.024 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/rand21_0.txt', '<sandbox>/stranger/f07b/../../.tmp/rand21_0.json', '--slow', '0'], None, None)
+    .access/91030.log: 1797816557.892 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/rand21_204.txt', '<sandbox>/stranger/f07b/../../.tmp/rand21_204.json', '--slow', '204'], None, None)
+    .access/91030.log: 1797816558.715 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/rand21_220.txt', '<sandbox>/stranger/f07b/../../.tmp/rand21_220.json', '--slow', '220'], None, None)
+    .access/91030.log: 1797816558.892 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast21_0.txt', '<sandbox>/stranger/f07b/../../.tmp/fast21_0.json', '--slow', '0'], None, None)
+    .access/91030.log: 1797816559.154 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast21_204.txt', '<sandbox>/stranger/f07b/../../.tmp/fast21_204.json', '--slow', '204'], None, None)
+    .access/91030.log: 1797816560.219 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast21_220.txt', '<sandbox>/stranger/f07b/../../.tmp/fast21_220.json', '--slow', '220'], None, None)
+    .access/91030.log: 1797816561.200 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/zeros21_0.txt', '<sandbox>/stranger/f07b/../../.tmp/zeros21_0.json', '--slow', '0'], None, None)
+    .access/91030.log: 1797816562.026 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/zeros21_204.txt', '<sandbox>/stranger/f07b/../../.tmp/zeros21_204.json', '--slow', '204'], None, None)
+    .access/91030.log: 1797816562.135 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/zeros21_220.txt', '<sandbox>/stranger/f07b/../../.tmp/zeros21_220.json', '--slow', '220'], None, None)
+    .access/91030.log: 1797816563.329 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/short21_0.txt', '<sandbox>/stranger/f07b/../../.tmp/short21_0.json', '--slow', '0'], None, None)
+    .access/91030.log: 1797816563.337 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/short21_204.txt', '<sandbox>/stranger/f07b/../../.tmp/short21_204.json', '--slow', '204'], None, None)
+    .access/91030.log: 1797816564.719 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/short21_220.txt', '<sandbox>/stranger/f07b/../../.tmp/short21_220.json', '--slow', '220'], None, None)
+    .access/91030.log: 1797816565.775 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit3021_0.txt', '<sandbox>/stranger/f07b/../../.tmp/limit3021_0.json', '--slow', '0'], None, None)
+    .access/91030.log: 1797816566.098 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit3021_204.txt', '<sandbox>/stranger/f07b/../../.tmp/limit3021_204.json', '--slow', '204'], None, N
+    .access/91030.log: 1797816566.192 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit3021_220.txt', '<sandbox>/stranger/f07b/../../.tmp/limit3021_220.json', '--slow', '220'], None, N
+    .access/91030.log: 1797816566.958 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/rand22_0.txt', '<sandbox>/stranger/f07b/../../.tmp/rand22_0.json', '--slow', '0'], None, None)
+    .access/91030.log: 1797816567.713 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/rand22_204.txt', '<sandbox>/stranger/f07b/../../.tmp/rand22_204.json', '--slow', '204'], None, None)
+    .access/91030.log: 1797816568.920 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/rand22_220.txt', '<sandbox>/stranger/f07b/../../.tmp/rand22_220.json', '--slow', '220'], None, None)
+    .access/91030.log: 1797816568.952 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast22_0.txt', '<sandbox>/stranger/f07b/../../.tmp/fast22_0.json', '--slow', '0'], None, None)
+    .access/91030.log: 1797816569.112 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast22_204.txt', '<sandbox>/stranger/f07b/../../.tmp/fast22_204.json', '--slow', '204'], None, None)
+    .access/91030.log: 1797816570.661 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/fast22_220.txt', '<sandbox>/stranger/f07b/../../.tmp/fast22_220.json', '--slow', '220'], None, None)
+    .access/91030.log: 1797816571.374 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/zeros22_0.txt', '<sandbox>/stranger/f07b/../../.tmp/zeros22_0.json', '--slow', '0'], None, None)
+    .access/91030.log: 1797816572.298 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/zeros22_204.txt', '<sandbox>/stranger/f07b/../../.tmp/zeros22_204.json', '--slow', '204'], None, None)
+    .access/91030.log: 1797816572.523 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/zeros22_220.txt', '<sandbox>/stranger/f07b/../../.tmp/zeros22_220.json', '--slow', '220'], None, None)
+    .access/91030.log: 1797816572.954 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/short22_0.txt', '<sandbox>/stranger/f07b/../../.tmp/short22_0.json', '--slow', '0'], None, None)
+    .access/91030.log: 1797816573.849 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/short22_204.txt', '<sandbox>/stranger/f07b/../../.tmp/short22_204.json', '--slow', '204'], None, None)
+    .access/91030.log: 1797816574.078 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/short22_220.txt', '<sandbox>/stranger/f07b/../../.tmp/short22_220.json', '--slow', '220'], None, None)
+    .access/91030.log: 1797816575.325 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit3022_0.txt', '<sandbox>/stranger/f07b/../../.tmp/limit3022_0.json', '--slow', '0'], None, None)
+    .access/91030.log: 1797816575.616 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit3022_204.txt', '<sandbox>/stranger/f07b/../../.tmp/limit3022_204.json', '--slow', '204'], None, N
+    .access/91030.log: 1797816576.151 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f07b/../../stranger/kit/ablation_check.py', '<sandbox>/stranger/f07b/../../stranger/kit/run_receive.py', 'f07b', '<sandbox>/stranger/f07b/../../.tmp/limit3022_220.txt', '<sandbox>/stranger/f07b/../../.tmp/limit3022_220.json', '--slow', '220'], None, N
+  transcript: 31 tool calls, 5 to review (outside paths, network, git, other tools):
+    KLGvGLcY Bash: {"command": "mkdir -p .tmp; cd stranger/f07b\ncat > gen_edges.py <<'E'\n\"\"\"Writes edges.pasm (the edge finder is one small loop repeated per wire state).\nDevelopment tool only; handin.py loads the finished edges.pasm.\"\"\"\nimport os\no=[]; n=[0]\ndef L(s, c=\"\"):\n    o.append(f\"    {s:<26}\
+    R5vPG47K Write: {"file_path": "<sandbox>/stranger/f07b/gen_edges.py", "content": "\"\"\"Writes edges.pasm (the edge finder is one small loop repeated per wire state).\nDevelopment tool only; handin.py loads the finished edges.pasm.\"\"\"\nimport os\n\no = []\nn = [0]\n\n\ndef L(s, c=\"\"):\n    o.append(f\"    {s:<
+    qjigMbPY Bash: {"command": "cd stranger/f07b && python3 gen_edges.py; python3 ../../.tmp/h0.py"}
+    9qw9hV6S Write: {"file_path": "<sandbox>/stranger/f07b/frame.pasm", "content": "; SEESAW framing and packing (engine 0).\n;\n; Input: flag 2 = event; pins 0-4 = count-1 of a finished burst; pin 5\n; (JMP_PIN) = silence, pin 6 = a wire was not 0 then; flag 3 = C right.\n; Output words (never 0, so the host can tell 
+    fPoZRWYG Bash: {"command": "time python3 stranger/f07b/check.py 1-3 rand fast slow short zeros ff limit30 limit150 > .tmp/sweep.txt 2>&1; grep -v '^ok' .tmp/sweep.txt | cut -c1-600 | tail -20; grep -c '^ok' .tmp/sweep.txt; for f in edges crc frame; do (cd sw; python3 -m pemu.asm ../stranger/f07b/$f.pasm >/dev/null
+  tool results showing paths outside the sandbox: 1
+    yBd7u3Ji: ~/.claude/projects/-home-ablation-run-programmer-f07b-claude/eef4ab1d-6bd7-4a04-9666-a4a6ec8621f0/tool-results/blwwb3fx5.txt
+  tool results mentioning a denial or the sandbox: 15
+    KLGvGLcY: Exit code 1 (eval):2: can't create temp file for here document: operation not permitted (eval):76: can't create temp file for here document: operation not permitted
+    R5vPG47K: File created successfully at: <sandbox>/stranger/f07b/gen_edges.py (file state is current in your context — no need to Read it back)
+    hNEQYM3J: File created successfully at: <sandbox>/.tmp/h0.py (file state is current in your context — no need to Read it back)
+    GKw7aoJ2: File created successfully at: <sandbox>/stranger/f07b/crc.pasm (file state is current in your context — no need to Read it back)
+    9qw9hV6S: File created successfully at: <sandbox>/stranger/f07b/frame.pasm (file state is current in your context — no need to Read it back)
+    ddLY2d2s: File created successfully at: <sandbox>/stranger/f07b/handin.py (file state is current in your context — no need to Read it back)
+    kWyiMhRZ: File created successfully at: <sandbox>/stranger/f07b/gen_signal.py (file state is current in your context — no need to Read it back)
+    cdBBRbCq: File created successfully at: <sandbox>/stranger/f07b/check.py (file state is current in your context — no need to Read it back)
+    37WfQirF: 10 (eval):1: can't create temp file for here document: operation not permitted [0, 1, 0, 1, 1, 3, 1, 2, 0, 0, 1, 0, 0, 5, 5, 2, 3, 0, 2, 4] Traceback (most recent call last): File "<sandbox>/stranger/f07b/check.py", line 29, in <module> jobs = [(s, m, slow) for s in range(int(sys.argv[1])) for m in 
+    f9ZPWAq3: File created successfully at: <sandbox>/.tmp/patch.py (file state is current in your context — no need to Read it back)
+    mFV9F6ZY: File created successfully at: <sandbox>/.tmp/example.txt (file state is current in your context — no need to Read it back)
+    B59DMwoo: File created successfully at: <sandbox>/.tmp/example.py (file state is current in your context — no need to Read it back)
+    AofMxcjq: File created successfully at: <sandbox>/stranger/f07b/NOTES.md (file state is current in your context — no need to Read it back)
+    Li5SRKi4: The file <sandbox>/stranger/f07b/NOTES.md has been updated successfully. (file state is current in your context — no need to Read it back)
+    odALYBLy: The file <sandbox>/stranger/f07b/NOTES.md has been updated successfully. (file state is current in your context — no need to Read it back)

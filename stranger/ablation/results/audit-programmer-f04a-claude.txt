@@ -1,0 +1,43 @@
+[ablation study programmer f04a-claude]
+f04a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f04a/; 17 files in its $TMPDIR
+  tmp: .tmp/idle.txt
+  tmp: .tmp/edit.py
+  tmp: .tmp/c.hex
+  tmp: .tmp/runs_b.hex
+  tmp: .tmp/runs_a.hex
+  tmp: .tmp/s3/SIGNAL.txt
+  tmp: .tmp/s3/MSGS.json
+  tmp: .tmp/s1/SIGNAL.txt
+  tmp: .tmp/s1/MSGS.json
+  tmp: .tmp/s0/SIGNAL.txt
+  tmp: .tmp/s0/MSGS.json
+  tmp: .tmp/s9/SIGNAL.txt
+  tmp: .tmp/s9/MSGS.json
+  tmp: .tmp/s200/SIGNAL.txt
+  tmp: .tmp/s200/MSGS.json
+  tmp: .tmp/s14/SIGNAL.txt
+  tmp: .tmp/s14/MSGS.json
+  python access log: 305 processes, 0 entries outside the sandbox and Python:
+  transcript: 32 tool calls, 7 to review (outside paths, network, git, other tools):
+    fcG7emiB Bash: {"command": "mkdir -p .tmp; cd stranger/f04a\ncat > runs_a.pasm <<'E'\n; QUARUN receiver, engine 0: run slicer, framer, and store for payload words 0-3.\n; (runs_b.pasm, engine 2, is this program with the flag writes replaced by nop\n;  and the half test inverted: it stores words 4-7. gen_b.py makes
+    McYHSeBi Write: {"file_path": "<sandbox>/stranger/f04a/runs_a.pasm", "content": "; QUARUN receiver, engine 0: run slicer, framer, and store for payload words 0-3.\n; (runs_b.pasm, engine 2, is this program with the flag writes replaced by nop\n;  and the half test inverted: it stores words 4-7. gen_b.py makes it.)\
+    h7GbNTAK Bash: {"command": "cat > /dev/null </dev/null; python3 - <<<'\nimport re\np=\"runs_a.pasm\"; s=open(p).read()\ns=s.replace(\"\"\"    jmp err_t [9]           ; T+10; both ways take the delay: T+20\n\"\"\",\"\"\"    jmp err_t [10]          ; T+10..T+20 (cancelled or not)\n\"\"\")\ns=s.replace(\"ljmp err [4]
+    bGJJDpp2 Write: {"file_path": "<sandbox>/stranger/f04a/check.pasm", "content": "; QUARUN receiver, engine 1: CRC-8, message length, and the status word.\n; Takes the events of runs_a.pasm (flags 0-3, see there). OUT shifts right.\n;\n; The CRC (polynomial 0x2F, no CRC unit, no XOR): ISR keeps the LFSR's past\n; fee
+    N5sJz2G2 Write: {"file_path": "<sandbox>/.tmp/edit.py", "content": "import re\np = \"stranger/f04a/runs_a.pasm\"\ns = open(p).read()\n\n\ndef rep(a, b):\n    global s\n    assert s.count(a) == 1, a\n    s = s.replace(a, b)\n\n\nrep(\"    jmp err_t [9]           ; T+10; both ways take the delay: T+20\\n\",\n    \"  
+    yoFKe5Fj Bash: {"command": "cd ../.. && python3 .tmp/edit.py && python3 stranger/f04a/gen_b.py && for f in runs_a runs_b check; do PYTHONPATH=sw python3 -m pemu.asm stranger/f04a/$f.pasm -o .tmp/$f.hex; done; python3 stranger/f04a/test_f04a.py write 0 .tmp/s0 && time python3 stranger/kit/ablation_check.py stranger
+    1QxrHxwo Write: {"file_path": "<sandbox>/stranger/f04a/NOTES.md", "content": "# QUARUN (f04a) receiver: notes\n\n**Grade claimed: pass.** Edges, run timing, class windows, flags, stuffing, tail,\nidle, symbols to bytes, length and CRC-8 are all done in firmware. The host reads\na status word (the message's length),
+  tool results showing paths outside the sandbox: 2
+    mFkbsrCR: ~/.claude/projects/-home-ablation-run-programmer-f04a-claude/454d723d-77a2-4113-b250-6db4076702dd/tool-results/boynfd5si.txt
+    Zw6htTg9: ~/radioconda/bin/python3
+  tool results mentioning a denial or the sandbox: 11
+    fcG7emiB: (eval):2: can't create temp file for here document: operation not permitted
+    McYHSeBi: File created successfully at: <sandbox>/stranger/f04a/runs_a.pasm (file state is current in your context — no need to Read it back)
+    h7GbNTAK: Exit code 1 (eval):1: can't create temp file for here document: operation not permitted
+    fH2njSno: File created successfully at: <sandbox>/stranger/f04a/gen_b.py (file state is current in your context — no need to Read it back)
+    bGJJDpp2: File created successfully at: <sandbox>/stranger/f04a/check.pasm (file state is current in your context — no need to Read it back)
+    N5sJz2G2: File created successfully at: <sandbox>/.tmp/edit.py (file state is current in your context — no need to Read it back)
+    AwcWXdnv: File created successfully at: <sandbox>/stranger/f04a/handin.py (file state is current in your context — no need to Read it back)
+    7urH2G4q: File created successfully at: <sandbox>/stranger/f04a/test_f04a.py (file state is current in your context — no need to Read it back)
+    Zw6htTg9: Exit code 2 ~/radioconda/bin/python3: Error while finding module specification for 'pemu.asm' (ModuleNotFoundError: No module named 'pemu') python3: can't open file '<sandbox>/stranger/f04a/stranger/kit/ablation_check.py': [Errno 2] No such file or directory python3: can't open file '<sand
+    6ckfkbxW: Exit code 1 File "<sandbox>/stranger/f04a/test_f04a.py", line 221 n = len(WFRAME) IndentationError: expected an indented block after 'if' statement on line 220 python3 stranger/f04a/test_f04a.py windows 0.02s user 0.00s system 96% cpu 0.023 total Traceback (most recent call last): File "<string>", l
+    1QxrHxwo: File created successfully at: <sandbox>/stranger/f04a/NOTES.md (file state is current in your context — no need to Read it back)

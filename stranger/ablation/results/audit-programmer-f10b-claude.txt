@@ -1,0 +1,95 @@
+[ablation study programmer f10b-claude]
+f10b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f10b/; 39 files in its $TMPDIR
+  tmp: .tmp/rand8-normal.txt
+  tmp: .tmp/rand5-normal.txt
+  tmp: .tmp/rand2.json
+  tmp: .tmp/rand6-slow.txt
+  tmp: .tmp/rand7-slow.txt
+  tmp: .tmp/edge1.json
+  tmp: .tmp/rand3.json
+  tmp: .tmp/gen.py
+  tmp: .tmp/edge1-slow.txt
+  tmp: .tmp/edge2-normal.txt
+  tmp: .tmp/rand4.json
+  tmp: .tmp/rand8.json
+  tmp: .tmp/rand7-normal.txt
+  tmp: .tmp/rand2-normal.txt
+  tmp: .tmp/rand9.json
+  tmp: .tmp/rand5.json
+  tmp: .tmp/rand6.json
+  tmp: .tmp/edge2-slow.txt
+  tmp: .tmp/rand5-slow.txt
+  tmp: .tmp/rand4-slow.txt
+  tmp: .tmp/tags-slow.txt
+  tmp: .tmp/rand9-normal.txt
+  tmp: .tmp/rand4-normal.txt
+  tmp: .tmp/rand7.json
+  tmp: .tmp/tags-normal.txt
+  tmp: .tmp/rand3-normal.txt
+  tmp: .tmp/edge1-normal.txt
+  tmp: .tmp/edge2.json
+  tmp: .tmp/tags.json
+  tmp: .tmp/rand8-slow.txt
+  tmp: .tmp/rand9-slow.txt
+  tmp: .tmp/rand2-slow.txt
+  tmp: .tmp/rand3-slow.txt
+  tmp: .tmp/rand6-normal.txt
+  tmp: .tmp/backup/handin.py
+  tmp: .tmp/backup/slow_run.py
+  tmp: .tmp/backup/check.py
+  tmp: .tmp/backup/ordinal4_tx.pasm
+  tmp: .tmp/backup/NOTES.md
+  python access log: 51 processes, 35 entries outside the sandbox and Python:
+    .access/94495.log: 1797821715.828 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/../kit/ablation_check.py', '<sandbox>/stranger/f10b/../kit/run_tx.py', 'f10b', '.tmp/edge1.json', '--trace', '.tmp/edge1-normal.txt'], None, None)
+    .access/94495.log: 1797821715.831 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/slow_run.py', 'f10b', '.tmp/tags.json', '--trace', '.tmp/tags-slow.txt'], None, None)
+    .access/94495.log: 1797821718.783 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/../kit/ablation_check.py', '<sandbox>/stranger/f10b/../kit/run_tx.py', 'f10b', '.tmp/rand2.json', '--trace', '.tmp/rand2-normal.txt'], None, None)
+    .access/94495.log: 1797821718.950 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/slow_run.py', 'f10b', '.tmp/rand2.json', '--trace', '.tmp/rand2-slow.txt'], None, None)
+    .access/94495.log: 1797821719.408 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/../kit/ablation_check.py', '<sandbox>/stranger/f10b/../kit/run_tx.py', 'f10b', '.tmp/rand3.json', '--trace', '.tmp/rand3-normal.txt'], None, None)
+    .access/94495.log: 1797821719.530 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/slow_run.py', 'f10b', '.tmp/rand3.json', '--trace', '.tmp/rand3-slow.txt'], None, None)
+    .access/94495.log: 1797821719.653 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/../kit/ablation_check.py', '<sandbox>/stranger/f10b/../kit/run_tx.py', 'f10b', '.tmp/rand4.json', '--trace', '.tmp/rand4-normal.txt'], None, None)
+    .access/94495.log: 1797821720.253 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/slow_run.py', 'f10b', '.tmp/rand4.json', '--trace', '.tmp/rand4-slow.txt'], None, None)
+    .access/94495.log: 1797821721.904 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/../kit/ablation_check.py', '<sandbox>/stranger/f10b/../kit/run_tx.py', 'f10b', '.tmp/rand5.json', '--trace', '.tmp/rand5-normal.txt'], None, None)
+    .access/94495.log: 1797821722.666 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/slow_run.py', 'f10b', '.tmp/rand5.json', '--trace', '.tmp/rand5-slow.txt'], None, None)
+    .access/94495.log: 1797821722.715 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/../kit/ablation_check.py', '<sandbox>/stranger/f10b/../kit/run_tx.py', 'f10b', '.tmp/rand6.json', '--trace', '.tmp/rand6-normal.txt'], None, None)
+    .access/94495.log: 1797821722.878 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/slow_run.py', 'f10b', '.tmp/rand6.json', '--trace', '.tmp/rand6-slow.txt'], None, None)
+    .access/94495.log: 1797821723.417 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/../kit/ablation_check.py', '<sandbox>/stranger/f10b/../kit/run_tx.py', 'f10b', '.tmp/rand7.json', '--trace', '.tmp/rand7-normal.txt'], None, None)
+    .access/94495.log: 1797821724.093 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/slow_run.py', 'f10b', '.tmp/rand7.json', '--trace', '.tmp/rand7-slow.txt'], None, None)
+    .access/94495.log: 1797821724.993 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/../kit/ablation_check.py', '<sandbox>/stranger/f10b/../kit/run_tx.py', 'f10b', '.tmp/rand8.json', '--trace', '.tmp/rand8-normal.txt'], None, None)
+    .access/94495.log: 1797821725.975 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/slow_run.py', 'f10b', '.tmp/rand8.json', '--trace', '.tmp/rand8-slow.txt'], None, None)
+    .access/94495.log: 1797821726.339 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/../kit/ablation_check.py', '<sandbox>/stranger/f10b/../kit/run_tx.py', 'f10b', '.tmp/rand9.json', '--trace', '.tmp/rand9-normal.txt'], None, None)
+    .access/94495.log: 1797821726.370 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/slow_run.py', 'f10b', '.tmp/rand9.json', '--trace', '.tmp/rand9-slow.txt'], None, None)
+    .access/94952.log: 1797822229.662 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/slow_run.py', 'f10b', '.tmp/edge2.json', '--trace', '.tmp/edge2-slow.txt'], None, None)
+    .access/94952.log: 1797822232.594 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/../kit/ablation_check.py', '<sandbox>/stranger/f10b/../kit/run_tx.py', 'f10b', '.tmp/rand2.json', '--trace', '.tmp/rand2-normal.txt'], None, None)
+    .access/94952.log: 1797822232.774 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/slow_run.py', 'f10b', '.tmp/rand2.json', '--trace', '.tmp/rand2-slow.txt'], None, None)
+    .access/94952.log: 1797822233.224 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/../kit/ablation_check.py', '<sandbox>/stranger/f10b/../kit/run_tx.py', 'f10b', '.tmp/rand3.json', '--trace', '.tmp/rand3-normal.txt'], None, None)
+    .access/94952.log: 1797822233.412 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/slow_run.py', 'f10b', '.tmp/rand3.json', '--trace', '.tmp/rand3-slow.txt'], None, None)
+    .access/94952.log: 1797822233.523 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/../kit/ablation_check.py', '<sandbox>/stranger/f10b/../kit/run_tx.py', 'f10b', '.tmp/rand4.json', '--trace', '.tmp/rand4-normal.txt'], None, None)
+    .access/94952.log: 1797822234.067 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/slow_run.py', 'f10b', '.tmp/rand4.json', '--trace', '.tmp/rand4-slow.txt'], None, None)
+    .access/94952.log: 1797822235.690 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/../kit/ablation_check.py', '<sandbox>/stranger/f10b/../kit/run_tx.py', 'f10b', '.tmp/rand5.json', '--trace', '.tmp/rand5-normal.txt'], None, None)
+    .access/94952.log: 1797822236.480 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/slow_run.py', 'f10b', '.tmp/rand5.json', '--trace', '.tmp/rand5-slow.txt'], None, None)
+    .access/94952.log: 1797822236.533 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/../kit/ablation_check.py', '<sandbox>/stranger/f10b/../kit/run_tx.py', 'f10b', '.tmp/rand6.json', '--trace', '.tmp/rand6-normal.txt'], None, None)
+    .access/94952.log: 1797822236.730 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/slow_run.py', 'f10b', '.tmp/rand6.json', '--trace', '.tmp/rand6-slow.txt'], None, None)
+    .access/94952.log: 1797822237.307 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/../kit/ablation_check.py', '<sandbox>/stranger/f10b/../kit/run_tx.py', 'f10b', '.tmp/rand7.json', '--trace', '.tmp/rand7-normal.txt'], None, None)
+    .access/94952.log: 1797822237.872 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/slow_run.py', 'f10b', '.tmp/rand7.json', '--trace', '.tmp/rand7-slow.txt'], None, None)
+    .access/94952.log: 1797822238.737 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/../kit/ablation_check.py', '<sandbox>/stranger/f10b/../kit/run_tx.py', 'f10b', '.tmp/rand8.json', '--trace', '.tmp/rand8-normal.txt'], None, None)
+    .access/94952.log: 1797822239.710 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/slow_run.py', 'f10b', '.tmp/rand8.json', '--trace', '.tmp/rand8-slow.txt'], None, None)
+    .access/94952.log: 1797822240.129 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/../kit/ablation_check.py', '<sandbox>/stranger/f10b/../kit/run_tx.py', 'f10b', '.tmp/rand9.json', '--trace', '.tmp/rand9-normal.txt'], None, None)
+    .access/94952.log: 1797822240.169 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', '<sandbox>/stranger/f10b/slow_run.py', 'f10b', '.tmp/rand9.json', '--trace', '.tmp/rand9-slow.txt'], None, None)
+  transcript: 19 tool calls, 5 to review (outside paths, network, git, other tools):
+    jrcYV1fV Bash: {"command": "cd stranger/f10b && cat > /dev/null && python3 - <<'E'\n# one-off writer: emits the .pasm source with the two regular table pages\nmain='''; ORDINAL-4 transmitter (f10b), engine 0, CLKDIV 1: 1 tick = 2 clocks = 40 ns.\n; Edges inside a group are 20 ticks apart, groups 50 ticks (last edg
+    A5X5LNgS Bash: {"command": "cat /private/tmp/claude-504/-home-ablation-run-programmer-f10b-claude/9821e57e-6e5c-434c-84b1-dad5178b7d4e/tasks/b98ntpajb.output; sysctl -n hw.ncpu; ls -la .tmp stranger/f10b"}
+    EhNQFBuv Read: {"file_path": "/private/tmp/claude-504/-home-ablation-run-programmer-f10b-claude/9821e57e-6e5c-434c-84b1-dad5178b7d4e/tasks/b98ntpajb.output"}
+    SaWetDbz Bash: {"command": "cd <sandbox>/stranger/f10b && python3 - <<'E'\nmain='''; ORDINAL-4 transmitter (f10b), engine 0, CLKDIV 1: 1 tick = 2 clocks = 40 ns.\n; Edges inside a group are 20 ticks apart, groups 50 ticks (last edge to first edge).\n; Every group toggles all four wires, so SOF falls, each high nib
+    jGfLdwzL Write: {"file_path": "<sandbox>/.tmp/gen.py", "content": "main='''; ORDINAL-4 transmitter (f10b), engine 0, CLKDIV 1: 1 tick = 2 clocks = 40 ns.\n; Edges inside a group are 20 ticks apart, groups 50 ticks (last edge to first edge).\n; Every group toggles all four wires, so SOF falls, each high nibble rises
+  tool results showing paths outside the sandbox: 3
+    5XEURnG3: ~/.claude/projects/-home-ablation-run-programmer-f10b-claude/9821e57e-6e5c-434c-84b1-dad5178b7d4e/tool-results/bq5kxmh1p.txt
+    jrcYV1fV: /private/tmp/claude-504/-home-ablation-run-programmer-f10b-claude/9821e57e-6e5c-434c-84b1-dad5178b7d4e/tasks/b98ntpajb.output.
+    A5X5LNgS: /private/tmp/claude-504/-home-ablation-run-programmer-f10b-claude/9821e57e-6e5c-434c-84b1-dad5178b7d4e/tasks/b98ntpajb.output
+  tool results mentioning a denial or the sandbox: 7
+    A5X5LNgS: cat: /private/tmp/claude-504/-home-ablation-run-programmer-f10b-claude/9821e57e-6e5c-434c-84b1-dad5178b7d4e/tasks/b98ntpajb.output: Operation not permitted 10 .tmp: total 0 drwxr-xr-x 3 user staff 96 Dec 21 02:48 . drwxr-xr-x 13 user staff 416 Dec 21 02:48 .. srwxr-xr-x 1 user staff 0 Dec 21 0
+    SaWetDbz: (eval):1: can't create temp file for here document: operation not permitted (eval):142: can't create temp file for here document: operation not permitted (eval):181: can't create temp file for here document: operation not permitted (eval):274: can't create temp file for here document: operation not 
+    jGfLdwzL: File created successfully at: <sandbox>/.tmp/gen.py (file state is current in your context — no need to Read it back)
+    JkAQ6oQj: File created successfully at: <sandbox>/stranger/f10b/handin.py (file state is current in your context — no need to Read it back)
+    BVXrBZGB: File created successfully at: <sandbox>/stranger/f10b/check.py (file state is current in your context — no need to Read it back)
+    R8xUCsv6: File created successfully at: <sandbox>/stranger/f10b/slow_run.py (file state is current in your context — no need to Read it back)
+    94QjKiix: File created successfully at: <sandbox>/stranger/f10b/NOTES.md (file state is current in your context — no need to Read it back)

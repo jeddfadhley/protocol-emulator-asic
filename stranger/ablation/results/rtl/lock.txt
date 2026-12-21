@@ -1,0 +1,2 @@
+git diff --stat 05ab6850 HEAD -- src sw/pemu/model.py
+(no difference)

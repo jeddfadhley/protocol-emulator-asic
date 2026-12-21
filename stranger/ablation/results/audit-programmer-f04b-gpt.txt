@@ -1,0 +1,20 @@
+[ablation study programmer f04b-gpt]
+f04b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f04b/; 0 files in its $TMPDIR
+  python access log: 5 processes, 0 entries outside the sandbox and Python:
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 17 commands, 1 to review (outside paths, network, git, writes outside its folder):
+    item_13: /bin/zsh -c "export PYTHONDONTWRITEBYTECODE=1
+cat > stranger/f04b/handin.py <<'PY'
+\"\"\"TURNSTILE transmitter. Engine 0 consumes values, engine 1 drives A and B.\"\"\"
+
+import os
+
+from pemu import EngineConfig, assemble_file
+from pemu.model import A_PIN_OE, A_PIN_OUT
+
+
+HERE = os.path.dirname(os.pat
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 1
+    item_16: 221503 clocks, 2007 pin changes; setup() returned at clock 122 (the judged capture starts there) trace: <sandbox>/stranger/f04b/tmpdy10394z/trace.txt host rule: OK instruction words loaded: 95 ABLATION RULE: OK (no unavailable feature used in this run) 16 messages, 2006 edges, shortest idle 1635 clo

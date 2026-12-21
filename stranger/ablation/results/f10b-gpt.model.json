@@ -1,0 +1,95 @@
+{
+ "name": "f10b-gpt",
+ "pid": "f10b",
+ "direction": "tx",
+ "seed": "f10b-abl:8b2d8ec4186d3dc591e4ad3387e0a763f302efd371c12ddce0955924e202243b",
+ "runs": [
+  {
+   "protocol": "f10b",
+   "direction": "tx",
+   "corner": null,
+   "messages": 10,
+   "bench": "ModelBench",
+   "host_problems": [],
+   "host_words": [
+    [
+     "send #0",
+     1,
+     5
+    ],
+    [
+     "send #1",
+     1,
+     5
+    ],
+    [
+     "send #2",
+     2,
+     6
+    ],
+    [
+     "send #3",
+     6,
+     15
+    ],
+    [
+     "send #4",
+     2,
+     6
+    ],
+    [
+     "send #5",
+     5,
+     13
+    ],
+    [
+     "send #6",
+     1,
+     5
+    ],
+    [
+     "send #7",
+     1,
+     5
+    ],
+    [
+     "send #8",
+     9,
+     20
+    ],
+    [
+     "send #9",
+     1,
+     5
+    ]
+   ],
+   "capture_clocks": 134748,
+   "clocks": 135090,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 10
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 10
+   },
+   "verdict": "PASS",
+   "why": [],
+   "judge_verdict": "PASS",
+   "ablation_uses": {},
+   "ablation_other": {
+    "mac": 5,
+    "add": 12,
+    "page": 66,
+    "skip": 3
+   },
+   "imem_words": 320,
+   "wall_s": 2.0
+  }
+ ],
+ "bypass_text": []
+}

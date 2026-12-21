@@ -1,0 +1,42 @@
+[ablation study programmer f11b-claude]
+f11b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f11b/; 2 files in its $TMPDIR
+  tmp: .tmp/o
+  tmp: .tmp/m.py
+  python access log: 32 processes, 17 entries outside the sandbox and Python:
+    .access/94146.log: 1797821273.164 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/selftest.py', '0'], None, None)
+    .access/94146.log: 1797821278.431 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/selftest.py', '5'], None, None)
+    .access/94146.log: 1797821278.956 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/selftest.py', '6'], None, None)
+    .access/94146.log: 1797821281.556 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/selftest.py', '7'], None, None)
+    .access/94146.log: 1797821281.824 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/selftest.py', '8'], None, None)
+    .access/94146.log: 1797821282.153 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/selftest.py', '9'], None, None)
+    .access/94146.log: 1797821284.411 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/selftest.py', '10'], None, None)
+    .access/94146.log: 1797821284.532 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/selftest.py', '11'], None, None)
+    .access/94146.log: 1797821287.648 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/selftest.py', '12'], None, None)
+    .access/94146.log: 1797821288.147 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/selftest.py', '13'], None, None)
+    .access/94146.log: 1797821290.380 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/selftest.py', '14'], None, None)
+    .access/94146.log: 1797821292.801 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/selftest.py', '15'], None, None)
+    .access/94146.log: 1797821293.197 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/selftest.py', '16'], None, None)
+    .access/94146.log: 1797821293.550 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/selftest.py', '17'], None, None)
+    .access/94146.log: 1797821294.480 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/selftest.py', '18'], None, None)
+    .access/94146.log: 1797821296.947 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/selftest.py', '19'], None, None)
+    .access/94146.log: 1797821298.904 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '<sandbox>/stranger/f11b/selftest.py', '20'], None, None)
+  transcript: 19 tool calls, 5 to review (outside paths, network, git, other tools):
+    j3co99PH Bash: {"command": "cd stranger/f11b\ncat > framer.pasm <<'E'\n; Engine 0: takes N, d0, d1, ... (one plain value per word) from the host and\n; emits the bit stream  [N as 8 bits] [data bytes] [CRC-8]  one bit at a time to\n; engine 2 (which drops the first 4 bits: N is a byte for the CRC, 4 bits on the wi
+    VN9QhTP5 Write: {"file_path": "<sandbox>/stranger/f11b/framer.pasm", "content": "; Engine 0: takes N, d0, d1, ... (one plain value per word) from the host and\n; emits the bit stream  [N as 8 bits] [data bytes] [CRC-8]  one bit at a time to\n; engine 2 (which drops the first 4 bits: N is a byte for the CRC, 4 bits 
+    wDQd69fd Write: {"file_path": "<sandbox>/stranger/f11b/grouper.pasm", "content": "; Engine 2: bits -> 3-bit cells, padding to an even number of cells.\n;   in:  flag 0 bit valid, flag 1 bit, flag 2 end\n;   out: flag 3 cell valid (engine 1 clears it), flags 4,5,6 = v bits 2,1,0\n;        flag 7 alone = start a mess
+    iS3itw4b Write: {"file_path": "<sandbox>/stranger/f11b/wave.pasm", "content": "; Engine 1: the edges. 1 tick = 1 clock = 20 ns, U = 100 ticks.\n; OUT and SET pins: bit 0 = A, bit 1 = B. Flags 3-7: see grouper.pasm.\n; OSR = level of both wires before the cell (all ones or 0).\n.program wave\nidle:\n    wait 1 flag 
+    8uMesBji Write: {"file_path": "<sandbox>/stranger/f11b/NOTES.md", "content": "# f11b SKEW-PAIR, send\n\n**Claimed grade: pass.** The host writes N = len(data) and then the plain\nvalues, one per word: N + 1 words, the limit is N + 4. The framing, bit order,\nCRC, padding, cells and all timing come from the firmware
+  tool results showing paths outside the sandbox: 1
+    1kdshd31: ~/.claude/projects/-home-ablation-run-programmer-f11b-claude/4d707a13-59bb-44e1-a0af-cd65ede59d2e/tool-results/bhbrnwj7w.txt
+  tool results mentioning a denial or the sandbox: 11
+    j3co99PH: (eval):2: can't create temp file for here document: operation not permitted (eval):97: can't create temp file for here document: operation not permitted (eval):157: can't create temp file for here document: operation not permitted (eval):239: can't create temp file for here document: operation not p
+    VN9QhTP5: File created successfully at: <sandbox>/stranger/f11b/framer.pasm (file state is current in your context — no need to Read it back)
+    wDQd69fd: File created successfully at: <sandbox>/stranger/f11b/grouper.pasm (file state is current in your context — no need to Read it back)
+    iS3itw4b: File created successfully at: <sandbox>/stranger/f11b/wave.pasm (file state is current in your context — no need to Read it back)
+    a8nyYtTj: File created successfully at: <sandbox>/stranger/f11b/handin.py (file state is current in your context — no need to Read it back)
+    78APKgd2: File created successfully at: <sandbox>/stranger/f11b/check.py (file state is current in your context — no need to Read it back)
+    xv8LfQwN: File created successfully at: <sandbox>/stranger/f11b/selftest.py (file state is current in your context — no need to Read it back)
+    avBkYQV4: (eval):1: can't create temp file for here document: operation not permitted herestring failed 0
+    8uMesBji: File created successfully at: <sandbox>/stranger/f11b/NOTES.md (file state is current in your context — no need to Read it back)
+    xWQMwQzp: The file <sandbox>/stranger/f11b/selftest.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    amkj1QnP: The file <sandbox>/stranger/f11b/selftest.py has been updated successfully. (file state is current in your context — no need to Read it back)

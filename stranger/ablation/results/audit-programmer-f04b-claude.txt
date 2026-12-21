@@ -1,0 +1,71 @@
+[ablation study programmer f04b-claude]
+f04b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f04b/; 51 files in its $TMPDIR
+  tmp: .tmp/4.log
+  tmp: .tmp/14.txt
+  tmp: .tmp/5.log
+  tmp: .tmp/7.log
+  tmp: .tmp/ex.txt
+  tmp: .tmp/6.log
+  tmp: .tmp/6.json
+  tmp: .tmp/m.json
+  tmp: .tmp/2.log
+  tmp: .tmp/7.json
+  tmp: .tmp/ff.txt
+  tmp: .tmp/13.txt
+  tmp: .tmp/12.txt
+  tmp: .tmp/3.log
+  tmp: .tmp/1.log
+  tmp: .tmp/10.txt
+  tmp: .tmp/11.txt
+  tmp: .tmp/10.json
+  tmp: .tmp/1.json
+  tmp: .tmp/o.txt
+  tmp: .tmp/9.txt
+  tmp: .tmp/8.txt
+  tmp: .tmp/11.json
+  tmp: .tmp/14.log
+  tmp: .tmp/2.json
+  tmp: .tmp/t.txt
+  tmp: .tmp/5.txt
+  tmp: .tmp/4.txt
+  tmp: .tmp/12.json
+  tmp: .tmp/6.txt
+  tmp: .tmp/ex.json
+  tmp: .tmp/7.txt
+  tmp: .tmp/ex.log
+  tmp: .tmp/12.log
+  tmp: .tmp/3.txt
+  tmp: .tmp/2.txt
+  tmp: .tmp/ff.json
+  tmp: .tmp/13.log
+  tmp: .tmp/ff.log
+  tmp: .tmp/13.json
+  tmp: .tmp/11.log
+  tmp: .tmp/1.txt
+  tmp: .tmp/3.json
+  tmp: .tmp/10.log
+  tmp: .tmp/8.json
+  tmp: .tmp/4.json
+  tmp: .tmp/14.json
+  tmp: .tmp/5.json
+  tmp: .tmp/8.log
+  tmp: .tmp/9.log
+  tmp: .tmp/9.json
+  python access log: 139 processes, 0 entries outside the sandbox and Python:
+  transcript: 17 tool calls, 4 to review (outside paths, network, git, other tools):
+    6yAD2HQ8 Bash: {"command": "cd stranger/f04b\ncat > tick.pasm <<'E'\n; TURNSTILE step clock (engine 1, CLKDIV 0): event flag 0 every 50 clocks = 1 us.\n.program tick\n.wrap_target\n    set flag, 0   [31]      ; 32\n    nop           [17]      ; + 18 = 50 clocks\n.wrap\nE\npython3 - <<'E'\np0='''; TURNSTILE (f04b) 
+    2kJauamo Write: {"file_path": "<sandbox>/stranger/f04b/tx.pasm", "content": "; TURNSTILE (f04b) sender, engine 0, CLKDIV 0.\n; Host words per message: len, addr, then one word per data byte (values only).\n;\n; Pins 0-3 hold the ring A, B, ~A, ~B (idle 0b0011, bit 0 = A).\n;   F step: A' = ~B, B' = A : the ring rot
+    tDcYfn7R Write: {"file_path": "<sandbox>/stranger/f04b/handin.py", "content": "\"\"\"TURNSTILE (f04b) sender: host side. Gives the firmware len, addr and the\ndata bytes, one value per word; everything on the wires is firmware.\"\"\"\nimport os\n\nfrom pemu import EngineConfig, assemble_file\n\nHERE = os.path.dirna
+    YfdGtcvk Write: {"file_path": "<sandbox>/stranger/f04b/NOTES.md", "content": "# f04b TURNSTILE sender: notes\n\n**Claimed grade: pass.** The host pushes only values: `len(data)`, `addr`, then\none word per data byte (n + 2 words; the limit is n + 5). The firmware builds\nH, the check byte, bit order, stuffing, F/R 
+  tool results showing paths outside the sandbox: 2
+    pZW5o1f8: ~/.claude/projects/-home-ablation-run-programmer-f04b-claude/dc39c7e2-a325-4c86-8799-933a5c22925d/tool-results/b8mxj8lnf.txt
+    6yAD2HQ8: ~/radioconda/lib/python3.12/asyncio/base_events.py ~/radioconda/lib/python3.12/asyncio/runners.py
+  tool results mentioning a denial or the sandbox: 8
+    6yAD2HQ8: (eval):2: can't create temp file for here document: operation not permitted (eval):10: can't create temp file for here document: operation not permitted (eval):125: can't create temp file for here document: operation not permitted (eval):160: can't create temp file for here document: operation not p
+    BDN9UGAU: File created successfully at: <sandbox>/stranger/f04b/tick.pasm (file state is current in your context — no need to Read it back)
+    2kJauamo: File created successfully at: <sandbox>/stranger/f04b/tx.pasm (file state is current in your context — no need to Read it back)
+    tDcYfn7R: File created successfully at: <sandbox>/stranger/f04b/handin.py (file state is current in your context — no need to Read it back)
+    mYdgUMA6: File created successfully at: <sandbox>/stranger/f04b/check.py (file state is current in your context — no need to Read it back)
+    JDTu1jKZ: File created successfully at: <sandbox>/stranger/f04b/check.sh (file state is current in your context — no need to Read it back)
+    861U1qX6: The file <sandbox>/stranger/f04b/check.sh has been updated successfully. (file state is current in your context — no need to Read it back)
+    YfdGtcvk: File created successfully at: <sandbox>/stranger/f04b/NOTES.md (file state is current in your context — no need to Read it back)

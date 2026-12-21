@@ -1,0 +1,3813 @@
+[
+ {
+  "id": "f01b-claude",
+  "protocol": "f01b",
+  "family": "new line code",
+  "direction": "rx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "rx.pasm": {
+    "words": 244,
+    "features": {
+     "C": 2,
+     "T": 1,
+     "R": 1
+    },
+    "other": {
+     "page": 10,
+     "time": 24,
+     "add": 30,
+     "skip": 16,
+     "mac": 4
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA0",
+    "ram_read"
+   ],
+   "C": [
+    "crc_in=True",
+    "crc_init=",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "C": [
+    "rx.pasm: 2 word(s)",
+    "handin.py: crc_in=True, crc_init=, crc_poly="
+   ],
+   "T": [
+    "rx.pasm: 1 word(s)"
+   ],
+   "R": [
+    "rx.pasm: 1 word(s)",
+    "handin.py: A_DMA0, ram_read"
+   ]
+  },
+  "other": {
+   "page": 10,
+   "time": 24,
+   "add": 30,
+   "skip": 16,
+   "mac": 4
+  },
+  "words": 244,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f01b-gpt",
+  "protocol": "f01b",
+  "family": "new line code",
+  "direction": "rx",
+  "vendor": "gpt",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "frame.pasm": {
+    "words": 64,
+    "features": {
+     "C": 2
+    },
+    "other": {
+     "skip": 12,
+     "add": 1
+    }
+   },
+   "guard.pasm": {
+    "words": 12,
+    "features": {
+     "T": 2
+    },
+    "other": {}
+   },
+   "runs.pasm": {
+    "words": 31,
+    "features": {
+     "C": 2,
+     "T": 1
+    },
+    "other": {
+     "time": 3,
+     "edge": 1,
+     "add": 3,
+     "skip": 5
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA1",
+    "dma_wide",
+    "ram_read"
+   ],
+   "C": [
+    "crc_in=True",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "C": [
+    "frame.pasm: 2 word(s)",
+    "runs.pasm: 2 word(s)",
+    "handin.py: crc_in=True, crc_poly="
+   ],
+   "T": [
+    "guard.pasm: 2 word(s)",
+    "runs.pasm: 1 word(s)"
+   ],
+   "R": [
+    "handin.py: A_DMA1, dma_wide, ram_read"
+   ]
+  },
+  "other": {
+   "skip": 17,
+   "add": 4,
+   "time": 3,
+   "edge": 1
+  },
+  "words": 107,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f02a-claude",
+  "protocol": "f02a",
+  "family": "pulse position",
+  "direction": "rx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "hexpair_rx.pasm": {
+    "words": 256,
+    "features": {
+     "T": 1,
+     "C": 12
+    },
+    "other": {
+     "wake": 1,
+     "skip": 4,
+     "page": 22,
+     "add": 6
+    }
+   },
+   "hexpair_win.pasm": {
+    "words": 84,
+    "features": {
+     "C": 8
+    },
+    "other": {
+     "time": 3,
+     "skip": 14,
+     "add": 24,
+     "page": 1
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA0",
+    "dma_wide",
+    "ram_read"
+   ],
+   "C": [
+    "crc_out=True",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "T": [
+    "hexpair_rx.pasm: 1 word(s)"
+   ],
+   "C": [
+    "hexpair_rx.pasm: 12 word(s)",
+    "hexpair_win.pasm: 8 word(s)",
+    "handin.py: crc_out=True, crc_poly="
+   ],
+   "R": [
+    "handin.py: A_DMA0, dma_wide, ram_read"
+   ]
+  },
+  "other": {
+   "wake": 1,
+   "skip": 18,
+   "page": 23,
+   "add": 30,
+   "time": 3
+  },
+  "words": 340,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f02a-gpt",
+  "protocol": "f02a",
+  "family": "pulse position",
+  "direction": "rx",
+  "vendor": "gpt",
+  "grade": "pass with host help",
+  "round": "invented",
+  "programs": {
+   "minimum.pasm": {
+    "words": 6,
+    "features": {
+     "T": 1
+    },
+    "other": {}
+   },
+   "pairs.pasm": {
+    "words": 81,
+    "features": {
+     "C": 6
+    },
+    "other": {
+     "skip": 9,
+     "add": 15,
+     "page": 2
+    }
+   },
+   "slots.pasm": {
+    "words": 61,
+    "features": {
+     "T": 1,
+     "C": 1,
+     "R": 4
+    },
+    "other": {
+     "mac": 6,
+     "time": 3,
+     "add": 4,
+     "skip": 9
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA1",
+    "dma_wide",
+    "ram_read",
+    "ram_write"
+   ],
+   "C": [
+    "crc_init=",
+    "crc_out=True",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "T": [
+    "minimum.pasm: 1 word(s)",
+    "slots.pasm: 1 word(s)"
+   ],
+   "C": [
+    "pairs.pasm: 6 word(s)",
+    "slots.pasm: 1 word(s)",
+    "handin.py: crc_init=, crc_out=True, crc_poly="
+   ],
+   "R": [
+    "slots.pasm: 4 word(s)",
+    "handin.py: A_DMA1, dma_wide, ram_read, ram_write"
+   ]
+  },
+  "other": {
+   "skip": 18,
+   "add": 19,
+   "page": 2,
+   "mac": 6,
+   "time": 3
+  },
+  "words": 148,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f02b-claude",
+  "protocol": "f02b",
+  "family": "pulse position",
+  "direction": "tx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "ratiostrobe.pasm": {
+    "words": 74,
+    "features": {
+     "C": 5
+    },
+    "other": {
+     "wake": 1,
+     "skip": 2,
+     "page": 3
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "C": [
+    "crc_init=",
+    "crc_init_x=",
+    "crc_out=True",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "C": [
+    "ratiostrobe.pasm: 5 word(s)",
+    "handin.py: crc_init=, crc_init_x=, crc_out=True, crc_poly="
+   ]
+  },
+  "other": {
+   "wake": 1,
+   "skip": 2,
+   "page": 3
+  },
+  "words": 74,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f02b-gpt",
+  "protocol": "f02b",
+  "family": "pulse position",
+  "direction": "tx",
+  "vendor": "gpt",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "tx.pasm": {
+    "words": 58,
+    "features": {
+     "C": 2
+    },
+    "other": {
+     "add": 2,
+     "skip": 1
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    ".dma(",
+    "ram_write"
+   ],
+   "C": [
+    "crc_out=True",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "C": [
+    "tx.pasm: 2 word(s)",
+    "handin.py: crc_out=True, crc_poly="
+   ],
+   "R": [
+    "handin.py: .dma(, ram_write"
+   ]
+  },
+  "other": {
+   "add": 2,
+   "skip": 1
+  },
+  "words": 58,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f03a-claude",
+  "protocol": "f03a",
+  "family": "pulse width alphabet",
+  "direction": "rx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "rx.pasm": {
+    "words": 363,
+    "features": {
+     "T": 13,
+     "C": 2
+    },
+    "other": {
+     "page": 21,
+     "skip": 3,
+     "add": 1
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA0",
+    "dma_wide",
+    "ram_read"
+   ],
+   "C": [
+    "crc_in=True",
+    "crc_init=",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "T": [
+    "rx.pasm: 13 word(s)"
+   ],
+   "C": [
+    "rx.pasm: 2 word(s)",
+    "handin.py: crc_in=True, crc_init=, crc_poly="
+   ],
+   "R": [
+    "handin.py: A_DMA0, dma_wide, ram_read"
+   ]
+  },
+  "other": {
+   "page": 21,
+   "skip": 3,
+   "add": 1
+  },
+  "words": 363,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f03a-gpt",
+  "protocol": "f03a",
+  "family": "pulse width alphabet",
+  "direction": "rx",
+  "vendor": "gpt",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "bytes.pasm": {
+    "words": 76,
+    "features": {
+     "C": 8
+    },
+    "other": {
+     "wake": 1,
+     "skip": 10,
+     "add": 6,
+     "page": 3
+    }
+   },
+   "guard.pasm": {
+    "words": 68,
+    "features": {
+     "T": 64
+    },
+    "other": {}
+   },
+   "runs.pasm": {
+    "words": 56,
+    "features": {
+     "T": 2,
+     "C": 1
+    },
+    "other": {
+     "skip": 7,
+     "time": 5,
+     "add": 7,
+     "edge": 1
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA1",
+    "dma_wide",
+    "ram_read"
+   ],
+   "C": [
+    "crc_in=True",
+    "crc_init=",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "C": [
+    "bytes.pasm: 8 word(s)",
+    "runs.pasm: 1 word(s)",
+    "handin.py: crc_in=True, crc_init=, crc_poly="
+   ],
+   "T": [
+    "guard.pasm: 64 word(s)",
+    "runs.pasm: 2 word(s)"
+   ],
+   "R": [
+    "handin.py: A_DMA1, dma_wide, ram_read"
+   ]
+  },
+  "other": {
+   "wake": 1,
+   "skip": 17,
+   "add": 13,
+   "page": 3,
+   "time": 5,
+   "edge": 1
+  },
+  "words": 200,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f03b-claude",
+  "protocol": "f03b",
+  "family": "pulse width alphabet",
+  "direction": "rx",
+  "vendor": "claude",
+  "grade": "pass with host help",
+  "round": "invented",
+  "programs": {
+   "tessera_rx.pasm": {
+    "words": 178,
+    "features": {
+     "C": 17,
+     "R": 15,
+     "T": 4
+    },
+    "other": {
+     "page": 6,
+     "edge": 1,
+     "time": 5,
+     "mac": 8,
+     "add": 8,
+     "skip": 2
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_RAM_DATA"
+   ],
+   "L": [
+    "BITINC",
+    "LINECFG",
+    "ext_writes"
+   ]
+  },
+  "uses": {
+   "C": [
+    "tessera_rx.pasm: 17 word(s)"
+   ],
+   "R": [
+    "tessera_rx.pasm: 15 word(s)",
+    "handin.py: A_RAM_DATA"
+   ],
+   "T": [
+    "tessera_rx.pasm: 4 word(s)"
+   ],
+   "L": [
+    "handin.py: BITINC, LINECFG, ext_writes"
+   ]
+  },
+  "other": {
+   "page": 6,
+   "edge": 1,
+   "time": 5,
+   "mac": 8,
+   "add": 8,
+   "skip": 2
+  },
+  "words": 178,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "f03b-gpt",
+  "protocol": "f03b",
+  "family": "pulse width alphabet",
+  "direction": "rx",
+  "vendor": "gpt",
+  "grade": "pass with host help",
+  "round": "invented",
+  "programs": {
+   "fields.pasm": {
+    "words": 64,
+    "features": {
+     "C": 11
+    },
+    "other": {
+     "wake": 1,
+     "skip": 9,
+     "add": 3
+    }
+   },
+   "guard.pasm": {
+    "words": 50,
+    "features": {},
+    "other": {}
+   },
+   "timing.pasm": {
+    "words": 60,
+    "features": {
+     "T": 4,
+     "C": 7,
+     "R": 2
+    },
+    "other": {
+     "time": 8,
+     "add": 9,
+     "skip": 7
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA1",
+    "dma_wide",
+    "ram_read",
+    "ram_write"
+   ],
+   "C": [
+    "crc_init_x="
+   ]
+  },
+  "uses": {
+   "C": [
+    "fields.pasm: 11 word(s)",
+    "timing.pasm: 7 word(s)",
+    "handin.py: crc_init_x="
+   ],
+   "T": [
+    "timing.pasm: 4 word(s)"
+   ],
+   "R": [
+    "timing.pasm: 2 word(s)",
+    "handin.py: A_DMA1, dma_wide, ram_read, ram_write"
+   ]
+  },
+  "other": {
+   "wake": 1,
+   "skip": 16,
+   "add": 12,
+   "time": 8
+  },
+  "words": 174,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "f04a-claude",
+  "protocol": "f04a",
+  "family": "framing with stuffing",
+  "direction": "rx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "quarun_rx.pasm": {
+    "words": 512,
+    "features": {
+     "C": 2,
+     "T": 2,
+     "R": 1
+    },
+    "other": {
+     "mac": 6,
+     "time": 12,
+     "page": 27,
+     "skip": 2,
+     "add": 8,
+     "edge": 5
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA0",
+    "dma_wide",
+    "ram_read"
+   ],
+   "C": [
+    "crc_in=True",
+    "crc_init=",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "C": [
+    "quarun_rx.pasm: 2 word(s)",
+    "handin.py: crc_in=True, crc_init=, crc_poly="
+   ],
+   "T": [
+    "quarun_rx.pasm: 2 word(s)"
+   ],
+   "R": [
+    "quarun_rx.pasm: 1 word(s)",
+    "handin.py: A_DMA0, dma_wide, ram_read"
+   ]
+  },
+  "other": {
+   "mac": 6,
+   "time": 12,
+   "page": 27,
+   "skip": 2,
+   "add": 8,
+   "edge": 5
+  },
+  "words": 512,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f04a-gpt",
+  "protocol": "f04a",
+  "family": "framing with stuffing",
+  "direction": "rx",
+  "vendor": "gpt",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "frame.pasm": {
+    "words": 82,
+    "features": {
+     "T": 6,
+     "C": 2
+    },
+    "other": {
+     "skip": 15,
+     "page": 2
+    }
+   },
+   "guard.pasm": {
+    "words": 91,
+    "features": {
+     "T": 84
+    },
+    "other": {
+     "page": 1
+    }
+   },
+   "runs.pasm": {
+    "words": 52,
+    "features": {
+     "C": 3,
+     "T": 1
+    },
+    "other": {
+     "skip": 7,
+     "time": 5,
+     "add": 5,
+     "edge": 1
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA1",
+    "dma_wide",
+    "ram_read"
+   ],
+   "C": [
+    "crc_in=True",
+    "crc_init=",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "T": [
+    "frame.pasm: 6 word(s)",
+    "guard.pasm: 84 word(s)",
+    "runs.pasm: 1 word(s)"
+   ],
+   "C": [
+    "frame.pasm: 2 word(s)",
+    "runs.pasm: 3 word(s)",
+    "handin.py: crc_in=True, crc_init=, crc_poly="
+   ],
+   "R": [
+    "handin.py: A_DMA1, dma_wide, ram_read"
+   ]
+  },
+  "other": {
+   "skip": 22,
+   "page": 3,
+   "time": 5,
+   "add": 5,
+   "edge": 1
+  },
+  "words": 225,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f04b-claude",
+  "protocol": "f04b",
+  "family": "framing with stuffing",
+  "direction": "tx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "turnstile_tx.pasm": {
+    "words": 92,
+    "features": {
+     "C": 11
+    },
+    "other": {
+     "page": 3,
+     "skip": 4,
+     "add": 6
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA0",
+    "dma_word",
+    "ram_write"
+   ]
+  },
+  "uses": {
+   "C": [
+    "turnstile_tx.pasm: 11 word(s)"
+   ],
+   "R": [
+    "handin.py: A_DMA0, dma_word, ram_write"
+   ]
+  },
+  "other": {
+   "page": 3,
+   "skip": 4,
+   "add": 6
+  },
+  "words": 92,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "f04b-gpt",
+  "protocol": "f04b",
+  "family": "framing with stuffing",
+  "direction": "tx",
+  "vendor": "gpt",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "frame.pasm": {
+    "words": 64,
+    "features": {
+     "C": 12
+    },
+    "other": {
+     "skip": 4,
+     "add": 1
+    }
+   },
+   "step.pasm": {
+    "words": 28,
+    "features": {},
+    "other": {
+     "skip": 4
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    ".dma(",
+    "ram_write"
+   ]
+  },
+  "uses": {
+   "C": [
+    "frame.pasm: 12 word(s)"
+   ],
+   "R": [
+    "handin.py: .dma(, ram_write"
+   ]
+  },
+  "other": {
+   "skip": 8,
+   "add": 1
+  },
+  "words": 92,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "f05a-claude",
+  "protocol": "f05a",
+  "family": "odd check",
+  "direction": "tx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "gapquad.pasm": {
+    "words": 59,
+    "features": {
+     "C": 6
+    },
+    "other": {
+     "add": 10,
+     "skip": 6
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    ".dma(",
+    "ram_write"
+   ],
+   "C": [
+    "crc_init="
+   ]
+  },
+  "uses": {
+   "C": [
+    "gapquad.pasm: 6 word(s)",
+    "handin.py: crc_init="
+   ],
+   "R": [
+    "handin.py: .dma(, ram_write"
+   ]
+  },
+  "other": {
+   "add": 10,
+   "skip": 6
+  },
+  "words": 59,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "f05a-gpt",
+  "protocol": "f05a",
+  "family": "odd check",
+  "direction": "tx",
+  "vendor": "gpt",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "gapquad.pasm": {
+    "words": 46,
+    "features": {
+     "C": 3
+    },
+    "other": {
+     "add": 4,
+     "skip": 3
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    ".dma(",
+    "ram_write"
+   ]
+  },
+  "uses": {
+   "C": [
+    "gapquad.pasm: 3 word(s)"
+   ],
+   "R": [
+    "handin.py: .dma(, ram_write"
+   ]
+  },
+  "other": {
+   "add": 4,
+   "skip": 3
+  },
+  "words": 46,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "f05b-claude",
+  "protocol": "f05b",
+  "family": "odd check",
+  "direction": "rx",
+  "vendor": "claude",
+  "grade": "pass with host help",
+  "round": "invented",
+  "programs": {
+   "rx_crc.pasm": {
+    "words": 14,
+    "features": {
+     "R": 2,
+     "C": 1
+    },
+    "other": {
+     "wake": 1,
+     "skip": 2,
+     "add": 1
+    }
+   },
+   "rx_edges.pasm": {
+    "words": 58,
+    "features": {
+     "T": 4
+    },
+    "other": {
+     "wake": 5,
+     "time": 2,
+     "add": 1,
+     "skip": 1
+    }
+   },
+   "rx_frame.pasm": {
+    "words": 64,
+    "features": {
+     "C": 2
+    },
+    "other": {
+     "skip": 9,
+     "wake": 2
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA1",
+    "A_RAM_DATA",
+    "ram_write"
+   ],
+   "C": [
+    "crc_init="
+   ]
+  },
+  "uses": {
+   "R": [
+    "rx_crc.pasm: 2 word(s)",
+    "handin.py: A_DMA1, A_RAM_DATA, ram_write"
+   ],
+   "C": [
+    "rx_crc.pasm: 1 word(s)",
+    "rx_frame.pasm: 2 word(s)",
+    "handin.py: crc_init="
+   ],
+   "T": [
+    "rx_edges.pasm: 4 word(s)"
+   ]
+  },
+  "other": {
+   "wake": 8,
+   "skip": 12,
+   "add": 2,
+   "time": 2
+  },
+  "words": 136,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "f05b-gpt",
+  "protocol": "f05b",
+  "family": "odd check",
+  "direction": "rx",
+  "vendor": "gpt",
+  "grade": "pass with host help",
+  "round": "invented",
+  "programs": {
+   "frame.pasm": {
+    "words": 94,
+    "features": {
+     "C": 4,
+     "T": 4,
+     "R": 2
+    },
+    "other": {
+     "skip": 12,
+     "add": 1,
+     "page": 4
+    }
+   },
+   "rail.pasm": {
+    "error": "AsmError(\"line 17: bad number or unknown symbol 'ME': 'set flag, ME [4]'\")"
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_RAM_DATA",
+    "dma_wide",
+    "ram_write"
+   ],
+   "C": [
+    "crc_init=",
+    "crc_init_x="
+   ],
+   "L": [
+    "ext_writes"
+   ]
+  },
+  "uses": {
+   "C": [
+    "frame.pasm: 4 word(s)",
+    "handin.py: crc_init=, crc_init_x="
+   ],
+   "T": [
+    "frame.pasm: 4 word(s)"
+   ],
+   "R": [
+    "frame.pasm: 2 word(s)",
+    "handin.py: A_RAM_DATA, dma_wide, ram_write"
+   ],
+   "L": [
+    "handin.py: ext_writes"
+   ]
+  },
+  "other": {
+   "skip": 12,
+   "add": 1,
+   "page": 4
+  },
+  "words": 94,
+  "inline_or_generated_program": true,
+  "crc_feed": false
+ },
+ {
+  "id": "f06a-claude",
+  "protocol": "f06a",
+  "family": "clock and data, new clocking",
+  "direction": "rx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "tally_e0.pasm": {
+    "words": 61,
+    "features": {
+     "C": 5,
+     "T": 2
+    },
+    "other": {
+     "time": 7,
+     "skip": 7,
+     "add": 6
+    }
+   },
+   "tally_e1.pasm": {
+    "words": 152,
+    "features": {
+     "C": 13
+    },
+    "other": {
+     "page": 12,
+     "skip": 15,
+     "add": 3
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA1",
+    "A_RAM_DATA"
+   ],
+   "C": [
+    "R_CRC",
+    "crc_init=",
+    "crc_init_x=",
+    "crc_out=True",
+    "crc_poly="
+   ],
+   "L": [
+    "ext_writes"
+   ]
+  },
+  "uses": {
+   "C": [
+    "tally_e0.pasm: 5 word(s)",
+    "tally_e1.pasm: 13 word(s)",
+    "handin.py: R_CRC, crc_init=, crc_init_x=, crc_out=True, crc_poly="
+   ],
+   "T": [
+    "tally_e0.pasm: 2 word(s)"
+   ],
+   "R": [
+    "handin.py: A_DMA1, A_RAM_DATA"
+   ],
+   "L": [
+    "handin.py: ext_writes"
+   ]
+  },
+  "other": {
+   "time": 7,
+   "skip": 22,
+   "add": 9,
+   "page": 12
+  },
+  "words": 213,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f06a-gpt",
+  "protocol": "f06a",
+  "family": "clock and data, new clocking",
+  "direction": "rx",
+  "vendor": "gpt",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "clock.pasm": {
+    "words": 106,
+    "features": {
+     "T": 3,
+     "C": 4
+    },
+    "other": {
+     "page": 4,
+     "skip": 14,
+     "add": 12,
+     "time": 8
+    }
+   },
+   "data.pasm": {
+    "words": 10,
+    "features": {
+     "T": 1
+    },
+    "other": {
+     "edge": 2,
+     "skip": 1,
+     "wake": 1
+    }
+   },
+   "frame.pasm": {
+    "words": 109,
+    "features": {
+     "C": 12
+    },
+    "other": {
+     "page": 4,
+     "skip": 13,
+     "wake": 1
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA1",
+    "dma_wide",
+    "ram_read"
+   ],
+   "C": [
+    "crc_init=",
+    "crc_init_x=",
+    "crc_out=True",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "T": [
+    "clock.pasm: 3 word(s)",
+    "data.pasm: 1 word(s)"
+   ],
+   "C": [
+    "clock.pasm: 4 word(s)",
+    "frame.pasm: 12 word(s)",
+    "handin.py: crc_init=, crc_init_x=, crc_out=True, crc_poly="
+   ],
+   "R": [
+    "handin.py: A_DMA1, dma_wide, ram_read"
+   ]
+  },
+  "other": {
+   "page": 8,
+   "skip": 28,
+   "add": 12,
+   "time": 8,
+   "edge": 2,
+   "wake": 2
+  },
+  "words": 225,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f07a-claude",
+  "protocol": "f07a",
+  "family": "clockless two-wire",
+  "direction": "tx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "tx_main.pasm": {
+    "words": 101,
+    "features": {
+     "C": 4
+    },
+    "other": {
+     "add": 4,
+     "skip": 8,
+     "page": 3
+    }
+   },
+   "tx_wire_p.pasm": {
+    "words": 7,
+    "features": {},
+    "other": {
+     "wake": 1
+    }
+   },
+   "tx_wire_q.pasm": {
+    "words": 5,
+    "features": {},
+    "other": {
+     "wake": 1
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "C": [
+    "crc_init=",
+    "crc_out=True",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "C": [
+    "tx_main.pasm: 4 word(s)",
+    "handin.py: crc_init=, crc_out=True, crc_poly="
+   ]
+  },
+  "other": {
+   "add": 4,
+   "skip": 8,
+   "page": 3,
+   "wake": 2
+  },
+  "words": 113,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f07a-gpt",
+  "protocol": "f07a",
+  "family": "clockless two-wire",
+  "direction": "tx",
+  "vendor": "gpt",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "tritoggle.pasm": {
+    "words": 81,
+    "features": {
+     "C": 2
+    },
+    "other": {
+     "add": 8,
+     "skip": 6,
+     "page": 1
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "C": [
+    "crc_out=True",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "C": [
+    "tritoggle.pasm: 2 word(s)",
+    "handin.py: crc_out=True, crc_poly="
+   ]
+  },
+  "other": {
+   "add": 8,
+   "skip": 6,
+   "page": 1
+  },
+  "words": 81,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f07b-claude",
+  "protocol": "f07b",
+  "family": "clockless two-wire",
+  "direction": "rx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "seesaw_rx.pasm": {
+    "words": 444,
+    "features": {
+     "C": 2,
+     "T": 50
+    },
+    "other": {
+     "add": 2,
+     "wake": 52,
+     "edge": 52,
+     "skip": 1,
+     "page": 100
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA0",
+    "dma_wide",
+    "ram_read"
+   ],
+   "C": [
+    "crc_in=True",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "C": [
+    "seesaw_rx.pasm: 2 word(s)",
+    "handin.py: crc_in=True, crc_poly="
+   ],
+   "T": [
+    "seesaw_rx.pasm: 50 word(s)"
+   ],
+   "R": [
+    "handin.py: A_DMA0, dma_wide, ram_read"
+   ]
+  },
+  "other": {
+   "add": 2,
+   "wake": 52,
+   "edge": 52,
+   "skip": 1,
+   "page": 100
+  },
+  "words": 444,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f07b-gpt",
+  "protocol": "f07b",
+  "family": "clockless two-wire",
+  "direction": "rx",
+  "vendor": "gpt",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "bursts.pasm": {
+    "words": 104,
+    "features": {
+     "T": 1,
+     "C": 3
+    },
+    "other": {
+     "skip": 22,
+     "add": 3,
+     "page": 8
+    }
+   },
+   "edges.pasm": {
+    "words": 128,
+    "features": {
+     "T": 4,
+     "C": 1
+    },
+    "other": {
+     "page": 5,
+     "wake": 8,
+     "time": 2,
+     "add": 2,
+     "skip": 7
+    }
+   },
+   "frame.pasm": {
+    "words": 63,
+    "features": {
+     "R": 5,
+     "C": 2
+    },
+    "other": {
+     "skip": 8,
+     "add": 2
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA0",
+    "A_RAM_DATA",
+    "dma_wide",
+    "ram_write"
+   ],
+   "C": [
+    "crc_in=True",
+    "crc_init=",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "T": [
+    "bursts.pasm: 1 word(s)",
+    "edges.pasm: 4 word(s)"
+   ],
+   "C": [
+    "bursts.pasm: 3 word(s)",
+    "edges.pasm: 1 word(s)",
+    "frame.pasm: 2 word(s)",
+    "handin.py: crc_in=True, crc_init=, crc_poly="
+   ],
+   "R": [
+    "frame.pasm: 5 word(s)",
+    "handin.py: A_DMA0, A_RAM_DATA, dma_wide, ram_write"
+   ]
+  },
+  "other": {
+   "skip": 37,
+   "add": 7,
+   "page": 13,
+   "wake": 8,
+   "time": 2
+  },
+  "words": 295,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f08a-claude",
+  "protocol": "f08a",
+  "family": "parallel with strobe",
+  "direction": "rx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "check.pasm": {
+    "words": 53,
+    "features": {
+     "C": 6,
+     "T": 1
+    },
+    "other": {
+     "add": 12
+    }
+   },
+   "edge.pasm": {
+    "words": 25,
+    "features": {
+     "C": 7
+    },
+    "other": {
+     "add": 4,
+     "time": 1,
+     "skip": 2
+    }
+   },
+   "words.pasm": {
+    "words": 99,
+    "features": {
+     "C": 6,
+     "T": 1
+    },
+    "other": {
+     "page": 2,
+     "skip": 3,
+     "add": 1
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA0",
+    "dma_wide",
+    "ram_read"
+   ],
+   "C": [
+    "crc_init_x=",
+    "crc_out=True",
+    "crc_poly="
+   ],
+   "L": [
+    "BITINC",
+    "LINECFG",
+    "ext_writes"
+   ]
+  },
+  "uses": {
+   "C": [
+    "check.pasm: 6 word(s)",
+    "edge.pasm: 7 word(s)",
+    "words.pasm: 6 word(s)",
+    "handin.py: crc_init_x=, crc_out=True, crc_poly="
+   ],
+   "T": [
+    "check.pasm: 1 word(s)",
+    "words.pasm: 1 word(s)"
+   ],
+   "R": [
+    "handin.py: A_DMA0, dma_wide, ram_read"
+   ],
+   "L": [
+    "handin.py: BITINC, LINECFG, ext_writes"
+   ]
+  },
+  "other": {
+   "add": 17,
+   "time": 1,
+   "skip": 5,
+   "page": 2
+  },
+  "words": 177,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f08a-gpt",
+  "protocol": "f08a",
+  "family": "parallel with strobe",
+  "direction": "rx",
+  "vendor": "gpt",
+  "grade": "pass with host help",
+  "round": "invented",
+  "programs": {
+   "edges.pasm": {
+    "words": 512,
+    "features": {},
+    "other": {
+     "page": 25
+    }
+   },
+   "receive.pasm": {
+    "words": 127,
+    "features": {
+     "C": 18,
+     "R": 5,
+     "T": 1
+    },
+    "other": {
+     "wake": 1,
+     "skip": 8,
+     "time": 2,
+     "add": 6,
+     "page": 1,
+     "mac": 3
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA1",
+    "A_RAM_DATA",
+    "dma_wide",
+    "ram_write"
+   ],
+   "L": [
+    "ext_writes"
+   ]
+  },
+  "uses": {
+   "C": [
+    "receive.pasm: 18 word(s)"
+   ],
+   "R": [
+    "receive.pasm: 5 word(s)",
+    "handin.py: A_DMA1, A_RAM_DATA, dma_wide, ram_write"
+   ],
+   "T": [
+    "receive.pasm: 1 word(s)"
+   ],
+   "L": [
+    "handin.py: ext_writes"
+   ]
+  },
+  "other": {
+   "page": 26,
+   "wake": 1,
+   "skip": 8,
+   "time": 2,
+   "add": 6,
+   "mac": 3
+  },
+  "words": 639,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "f08b-claude",
+  "protocol": "f08b",
+  "family": "parallel with strobe",
+  "direction": "tx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "swl4_tx.pasm": {
+    "words": 51,
+    "features": {
+     "C": 2
+    },
+    "other": {
+     "add": 2,
+     "skip": 2
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA0",
+    "dma_word",
+    "ram_write"
+   ],
+   "C": [
+    "crc_in=True",
+    "crc_init=",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "C": [
+    "swl4_tx.pasm: 2 word(s)",
+    "handin.py: crc_in=True, crc_init=, crc_poly="
+   ],
+   "R": [
+    "handin.py: A_DMA0, dma_word, ram_write"
+   ]
+  },
+  "other": {
+   "add": 2,
+   "skip": 2
+  },
+  "words": 51,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f08b-gpt",
+  "protocol": "f08b",
+  "family": "parallel with strobe",
+  "direction": "tx",
+  "vendor": "gpt",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "swl4.pasm": {
+    "words": 37,
+    "features": {
+     "C": 2
+    },
+    "other": {
+     "skip": 2
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_RAM_DATA",
+    "dma_wide"
+   ],
+   "C": [
+    "crc_out=True",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "C": [
+    "swl4.pasm: 2 word(s)",
+    "handin.py: crc_out=True, crc_poly="
+   ],
+   "R": [
+    "handin.py: A_RAM_DATA, dma_wide"
+   ]
+  },
+  "other": {
+   "skip": 2
+  },
+  "words": 37,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f09a-claude",
+  "protocol": "f09a",
+  "family": "run-length self-clocking",
+  "direction": "tx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "ninepair_tx.pasm": {
+    "words": 126,
+    "features": {
+     "C": 15
+    },
+    "other": {
+     "page": 4,
+     "skip": 7,
+     "add": 4
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {},
+  "uses": {
+   "C": [
+    "ninepair_tx.pasm: 15 word(s)"
+   ]
+  },
+  "other": {
+   "page": 4,
+   "skip": 7,
+   "add": 4
+  },
+  "words": 126,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "f09a-gpt",
+  "protocol": "f09a",
+  "family": "run-length self-clocking",
+  "direction": "tx",
+  "vendor": "gpt",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "ninepair.pasm": {
+    "words": 90,
+    "features": {
+     "C": 14
+    },
+    "other": {
+     "skip": 5,
+     "add": 4,
+     "page": 2
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    ".dma(",
+    "ram_write"
+   ]
+  },
+  "uses": {
+   "C": [
+    "ninepair.pasm: 14 word(s)"
+   ],
+   "R": [
+    "handin.py: .dma(, ram_write"
+   ]
+  },
+  "other": {
+   "skip": 5,
+   "add": 4,
+   "page": 2
+  },
+  "words": 90,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "f09b-claude",
+  "protocol": "f09b",
+  "family": "run-length self-clocking",
+  "direction": "tx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "triwalk.pasm": {
+    "words": 127,
+    "features": {
+     "C": 4
+    },
+    "other": {
+     "page": 4,
+     "skip": 3
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA0",
+    "dma_word",
+    "ram_write"
+   ],
+   "C": [
+    "crc_init=",
+    "crc_out=True",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "C": [
+    "triwalk.pasm: 4 word(s)",
+    "handin.py: crc_init=, crc_out=True, crc_poly="
+   ],
+   "R": [
+    "handin.py: A_DMA0, dma_word, ram_write"
+   ]
+  },
+  "other": {
+   "page": 4,
+   "skip": 3
+  },
+  "words": 127,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f09b-gpt",
+  "protocol": "f09b",
+  "family": "run-length self-clocking",
+  "direction": "tx",
+  "vendor": "gpt",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "triwalk.pasm": {
+    "words": 55,
+    "features": {
+     "C": 2
+    },
+    "other": {
+     "skip": 5,
+     "add": 3
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    ".dma(",
+    "ram_write"
+   ],
+   "C": [
+    "crc_out=True",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "C": [
+    "triwalk.pasm: 2 word(s)",
+    "handin.py: crc_out=True, crc_poly="
+   ],
+   "R": [
+    "handin.py: .dma(, ram_write"
+   ]
+  },
+  "other": {
+   "skip": 5,
+   "add": 3
+  },
+  "words": 55,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f10b-claude",
+  "protocol": "f10b",
+  "family": "multi-wire state",
+  "direction": "tx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "f10b.pasm": {
+    "words": 384,
+    "features": {
+     "C": 3
+    },
+    "other": {
+     "mac": 6,
+     "page": 38,
+     "add": 11,
+     "skip": 1
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA0",
+    "ram_write"
+   ]
+  },
+  "uses": {
+   "C": [
+    "f10b.pasm: 3 word(s)"
+   ],
+   "R": [
+    "handin.py: A_DMA0, ram_write"
+   ]
+  },
+  "other": {
+   "mac": 6,
+   "page": 38,
+   "add": 11,
+   "skip": 1
+  },
+  "words": 384,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "f10b-gpt",
+  "protocol": "f10b",
+  "family": "multi-wire state",
+  "direction": "tx",
+  "vendor": "gpt",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "ordinal.pasm": {
+    "words": 192,
+    "features": {
+     "C": 7
+    },
+    "other": {
+     "mac": 12,
+     "skip": 3,
+     "add": 7,
+     "page": 3
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    ".dma(",
+    "ram_write"
+   ]
+  },
+  "uses": {
+   "C": [
+    "ordinal.pasm: 7 word(s)"
+   ],
+   "R": [
+    "handin.py: .dma(, ram_write"
+   ]
+  },
+  "other": {
+   "mac": 12,
+   "skip": 3,
+   "add": 7,
+   "page": 3
+  },
+  "words": 192,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "f11a-claude",
+  "protocol": "f11a",
+  "family": "announced rate",
+  "direction": "rx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "rx.pasm": {
+    "words": 127,
+    "features": {
+     "C": 8,
+     "T": 1
+    },
+    "other": {
+     "time": 5,
+     "add": 21,
+     "page": 3,
+     "skip": 10,
+     "wake": 1,
+     "edge": 1
+    }
+   },
+   "stair.pasm": {
+    "words": 162,
+    "features": {
+     "C": 13,
+     "R": 6
+    },
+    "other": {
+     "time": 9,
+     "add": 17,
+     "mac": 46,
+     "skip": 10
+    }
+   },
+   "win.pasm": {
+    "words": 103,
+    "features": {
+     "C": 7
+    },
+    "other": {
+     "time": 5,
+     "add": 20,
+     "page": 2,
+     "edge": 1,
+     "skip": 10
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA0",
+    "dma_wide",
+    "ram_read"
+   ],
+   "C": [
+    "crc_in=True",
+    "crc_init=",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "C": [
+    "rx.pasm: 8 word(s)",
+    "stair.pasm: 13 word(s)",
+    "win.pasm: 7 word(s)",
+    "handin.py: crc_in=True, crc_init=, crc_poly="
+   ],
+   "T": [
+    "rx.pasm: 1 word(s)"
+   ],
+   "R": [
+    "stair.pasm: 6 word(s)",
+    "handin.py: A_DMA0, dma_wide, ram_read"
+   ]
+  },
+  "other": {
+   "time": 19,
+   "add": 58,
+   "page": 5,
+   "skip": 30,
+   "wake": 1,
+   "edge": 2,
+   "mac": 46
+  },
+  "words": 392,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f11a-gpt",
+  "protocol": "f11a",
+  "family": "announced rate",
+  "direction": "rx",
+  "vendor": "gpt",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "high.pasm": {
+    "words": 6,
+    "features": {
+     "T": 1
+    },
+    "other": {}
+   },
+   "low.pasm": {
+    "words": 13,
+    "features": {
+     "T": 1
+    },
+    "other": {
+     "skip": 1
+    }
+   },
+   "receive.pasm": {
+    "words": 311,
+    "features": {
+     "R": 26,
+     "C": 9,
+     "T": 6
+    },
+    "other": {
+     "time": 12,
+     "add": 70,
+     "page": 11,
+     "skip": 14,
+     "edge": 1,
+     "mac": 18
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA0",
+    "dma_wide",
+    "ram_read",
+    "ram_write"
+   ],
+   "C": [
+    "crc_in=True",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "T": [
+    "high.pasm: 1 word(s)",
+    "low.pasm: 1 word(s)",
+    "receive.pasm: 6 word(s)"
+   ],
+   "R": [
+    "receive.pasm: 26 word(s)",
+    "handin.py: A_DMA0, dma_wide, ram_read, ram_write"
+   ],
+   "C": [
+    "receive.pasm: 9 word(s)",
+    "handin.py: crc_in=True, crc_poly="
+   ]
+  },
+  "other": {
+   "skip": 15,
+   "time": 12,
+   "add": 70,
+   "page": 11,
+   "edge": 1,
+   "mac": 18
+  },
+  "words": 330,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f11b-claude",
+  "protocol": "f11b",
+  "family": "announced rate",
+  "direction": "tx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "skewpair.pasm": {
+    "words": 178,
+    "features": {
+     "C": 3
+    },
+    "other": {
+     "page": 4,
+     "skip": 10
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA0",
+    "A_RAM_DATA",
+    "dma_word"
+   ],
+   "C": [
+    "crc_init=",
+    "crc_out=True",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "C": [
+    "skewpair.pasm: 3 word(s)",
+    "handin.py: crc_init=, crc_out=True, crc_poly="
+   ],
+   "R": [
+    "handin.py: A_DMA0, A_RAM_DATA, dma_word"
+   ]
+  },
+  "other": {
+   "page": 4,
+   "skip": 10
+  },
+  "words": 178,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f11b-gpt",
+  "protocol": "f11b",
+  "family": "announced rate",
+  "direction": "tx",
+  "vendor": "gpt",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "bits.pasm": {
+    "words": 32,
+    "features": {
+     "C": 2
+    },
+    "other": {
+     "skip": 2
+    }
+   },
+   "wires.pasm": {
+    "words": 44,
+    "features": {},
+    "other": {
+     "skip": 9
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    ".dma(",
+    "ram_write"
+   ],
+   "C": [
+    "crc_out=True",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "C": [
+    "bits.pasm: 2 word(s)",
+    "handin.py: crc_out=True, crc_poly="
+   ],
+   "R": [
+    "handin.py: .dma(, ram_write"
+   ]
+  },
+  "other": {
+   "skip": 11
+  },
+  "words": 76,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f12a-claude",
+  "protocol": "f12a",
+  "family": "time-slotted channels",
+  "direction": "tx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "abacus_tx.pasm": {
+    "words": 54,
+    "features": {
+     "C": 13
+    },
+    "other": {
+     "add": 4,
+     "skip": 2
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA0",
+    "ram_write"
+   ]
+  },
+  "uses": {
+   "C": [
+    "abacus_tx.pasm: 13 word(s)"
+   ],
+   "R": [
+    "handin.py: A_DMA0, ram_write"
+   ]
+  },
+  "other": {
+   "add": 4,
+   "skip": 2
+  },
+  "words": 54,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "f12a-gpt",
+  "protocol": "f12a",
+  "family": "time-slotted channels",
+  "direction": "tx",
+  "vendor": "gpt",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "abacus.pasm": {
+    "words": 40,
+    "features": {},
+    "other": {
+     "add": 3,
+     "skip": 2
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {},
+  "uses": {},
+  "other": {
+   "add": 3,
+   "skip": 2
+  },
+  "words": 40,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "f12b-claude",
+  "protocol": "f12b",
+  "family": "time-slotted channels",
+  "direction": "tx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "plaid_tx.pasm": {
+    "words": 64,
+    "features": {
+     "R": 6,
+     "C": 11
+    },
+    "other": {
+     "add": 6
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "C": [
+    "crc_out=True",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "R": [
+    "plaid_tx.pasm: 6 word(s)"
+   ],
+   "C": [
+    "plaid_tx.pasm: 11 word(s)",
+    "handin.py: crc_out=True, crc_poly="
+   ]
+  },
+  "other": {
+   "add": 6
+  },
+  "words": 64,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f12b-gpt",
+  "protocol": "f12b",
+  "family": "time-slotted channels",
+  "direction": "tx",
+  "vendor": "gpt",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "plaid.pasm": {
+    "words": 47,
+    "features": {
+     "R": 9,
+     "C": 4
+    },
+    "other": {
+     "add": 1
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "C": [
+    "crc_out=True",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "R": [
+    "plaid.pasm: 9 word(s)"
+   ],
+   "C": [
+    "plaid.pasm: 4 word(s)",
+    "handin.py: crc_out=True, crc_poly="
+   ]
+  },
+  "other": {
+   "add": 1
+  },
+  "words": 47,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f13a-claude",
+  "protocol": "f13a",
+  "family": "error-correcting on the wire",
+  "direction": "rx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "decode.pasm": {
+    "words": 472,
+    "features": {
+     "C": 26,
+     "R": 49
+    },
+    "other": {
+     "page": 25,
+     "skip": 6,
+     "mac": 3,
+     "add": 29
+    }
+   },
+   "edges.pasm": {
+    "words": 168,
+    "features": {
+     "C": 4,
+     "T": 1
+    },
+    "other": {
+     "edge": 1,
+     "time": 3,
+     "add": 2,
+     "page": 38,
+     "skip": 8
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    ".dma(",
+    "A_DMA1",
+    "A_RAM_DATA",
+    "dma_wide",
+    "ram_write"
+   ]
+  },
+  "uses": {
+   "C": [
+    "decode.pasm: 26 word(s)",
+    "edges.pasm: 4 word(s)"
+   ],
+   "R": [
+    "decode.pasm: 49 word(s)",
+    "handin.py: .dma(, A_DMA1, A_RAM_DATA, dma_wide, ram_write"
+   ],
+   "T": [
+    "edges.pasm: 1 word(s)"
+   ]
+  },
+  "other": {
+   "page": 63,
+   "skip": 14,
+   "mac": 3,
+   "add": 31,
+   "edge": 1,
+   "time": 3
+  },
+  "words": 640,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "f13a-gpt",
+  "protocol": "f13a",
+  "family": "error-correcting on the wire",
+  "direction": "rx",
+  "vendor": "gpt",
+  "grade": "pass with host help",
+  "round": "invented",
+  "programs": {
+   "blocks.pasm": {
+    "words": 98,
+    "features": {
+     "R": 19,
+     "C": 8
+    },
+    "other": {
+     "skip": 4,
+     "mac": 5,
+     "add": 8,
+     "page": 1
+    }
+   },
+   "guard.pasm": {
+    "words": 84,
+    "features": {},
+    "other": {
+     "page": 1
+    }
+   },
+   "runs.pasm": {
+    "words": 76,
+    "features": {
+     "T": 2,
+     "C": 5
+    },
+    "other": {
+     "page": 2,
+     "time": 4,
+     "edge": 1,
+     "add": 9,
+     "skip": 8
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    ".dma(",
+    "A_DMA1",
+    "dma_wide",
+    "ram_read",
+    "ram_write"
+   ],
+   "C": [
+    "crc_init=",
+    "crc_init_x="
+   ]
+  },
+  "uses": {
+   "R": [
+    "blocks.pasm: 19 word(s)",
+    "handin.py: .dma(, A_DMA1, dma_wide, ram_read, ram_write"
+   ],
+   "C": [
+    "blocks.pasm: 8 word(s)",
+    "runs.pasm: 5 word(s)",
+    "handin.py: crc_init=, crc_init_x="
+   ],
+   "T": [
+    "runs.pasm: 2 word(s)"
+   ]
+  },
+  "other": {
+   "skip": 12,
+   "mac": 5,
+   "add": 17,
+   "page": 4,
+   "time": 4,
+   "edge": 1
+  },
+  "words": 258,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "f13b-claude",
+  "protocol": "f13b",
+  "family": "error-correcting on the wire",
+  "direction": "rx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "weave8_rx.pasm": {
+    "words": 280,
+    "features": {
+     "T": 7,
+     "R": 22,
+     "C": 23
+    },
+    "other": {
+     "page": 10,
+     "skip": 8,
+     "add": 14
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA0",
+    "A_RAM_DATA"
+   ]
+  },
+  "uses": {
+   "T": [
+    "weave8_rx.pasm: 7 word(s)"
+   ],
+   "R": [
+    "weave8_rx.pasm: 22 word(s)",
+    "handin.py: A_DMA0, A_RAM_DATA"
+   ],
+   "C": [
+    "weave8_rx.pasm: 23 word(s)"
+   ]
+  },
+  "other": {
+   "page": 10,
+   "skip": 8,
+   "add": 14
+  },
+  "words": 280,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "f13b-gpt",
+  "protocol": "f13b",
+  "family": "error-correcting on the wire",
+  "direction": "rx",
+  "vendor": "gpt",
+  "grade": "pass with host help",
+  "round": "invented",
+  "programs": {
+   "guard.pasm": {
+    "words": 12,
+    "features": {},
+    "other": {
+     "wake": 1,
+     "edge": 1,
+     "skip": 2
+    }
+   },
+   "spacing.pasm": {
+    "words": 26,
+    "features": {
+     "T": 1
+    },
+    "other": {
+     "skip": 2
+    }
+   },
+   "weave.pasm": {
+    "words": 93,
+    "features": {
+     "R": 20,
+     "C": 14
+    },
+    "other": {
+     "skip": 3,
+     "add": 9,
+     "page": 1
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA0",
+    "dma_wide",
+    "ram_read",
+    "ram_write"
+   ],
+   "C": [
+    "crc_init="
+   ],
+   "L": [
+    "ext_writes"
+   ]
+  },
+  "uses": {
+   "T": [
+    "spacing.pasm: 1 word(s)"
+   ],
+   "R": [
+    "weave.pasm: 20 word(s)",
+    "handin.py: A_DMA0, dma_wide, ram_read, ram_write"
+   ],
+   "C": [
+    "weave.pasm: 14 word(s)",
+    "handin.py: crc_init="
+   ],
+   "L": [
+    "handin.py: ext_writes"
+   ]
+  },
+  "other": {
+   "wake": 1,
+   "edge": 1,
+   "skip": 7,
+   "add": 9,
+   "page": 1
+  },
+  "words": 131,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "f14b-claude",
+  "protocol": "f14b",
+  "family": "gap semantics",
+  "direction": "tx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "seesaw_tx.pasm": {
+    "words": 53,
+    "features": {
+     "C": 2
+    },
+    "other": {
+     "add": 5
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    ".dma(",
+    "ram_write"
+   ],
+   "C": [
+    "crc_init=",
+    "crc_out=True",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "C": [
+    "seesaw_tx.pasm: 2 word(s)",
+    "handin.py: crc_init=, crc_out=True, crc_poly="
+   ],
+   "R": [
+    "handin.py: .dma(, ram_write"
+   ]
+  },
+  "other": {
+   "add": 5
+  },
+  "words": 53,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f14b-gpt",
+  "protocol": "f14b",
+  "family": "gap semantics",
+  "direction": "tx",
+  "vendor": "gpt",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "seesaw.pasm": {
+    "words": 40,
+    "features": {
+     "C": 2
+    },
+    "other": {
+     "add": 1
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    ".dma(",
+    "ram_write"
+   ],
+   "C": [
+    "crc_out=True",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "C": [
+    "seesaw.pasm: 2 word(s)",
+    "handin.py: crc_out=True, crc_poly="
+   ],
+   "R": [
+    "handin.py: .dma(, ram_write"
+   ]
+  },
+  "other": {
+   "add": 1
+  },
+  "words": 40,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f15a-claude",
+  "protocol": "f15a",
+  "family": "edge direction",
+  "direction": "rx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "turnstile_rx.pasm": {
+    "words": 110,
+    "features": {
+     "C": 9,
+     "T": 1
+    },
+    "other": {
+     "skip": 9,
+     "page": 1,
+     "time": 3,
+     "edge": 1,
+     "add": 7
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA0",
+    "dma_wide",
+    "ram_read"
+   ],
+   "C": [
+    "crc_in=True",
+    "crc_init=",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "C": [
+    "turnstile_rx.pasm: 9 word(s)",
+    "handin.py: crc_in=True, crc_init=, crc_poly="
+   ],
+   "T": [
+    "turnstile_rx.pasm: 1 word(s)"
+   ],
+   "R": [
+    "handin.py: A_DMA0, dma_wide, ram_read"
+   ]
+  },
+  "other": {
+   "skip": 9,
+   "page": 1,
+   "time": 3,
+   "edge": 1,
+   "add": 7
+  },
+  "words": 110,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f15a-gpt",
+  "protocol": "f15a",
+  "family": "edge direction",
+  "direction": "rx",
+  "vendor": "gpt",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "bytes.pasm": {
+    "words": 55,
+    "features": {
+     "C": 2
+    },
+    "other": {
+     "wake": 1,
+     "skip": 6
+    }
+   },
+   "edges.pasm": {
+    "words": 48,
+    "features": {
+     "T": 1,
+     "C": 1
+    },
+    "other": {
+     "time": 3,
+     "skip": 6,
+     "edge": 1,
+     "add": 4
+    }
+   },
+   "guard.pasm": {
+    "words": 9,
+    "features": {
+     "T": 2
+    },
+    "other": {}
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA1",
+    "dma_wide",
+    "ram_read"
+   ],
+   "C": [
+    "crc_init=",
+    "crc_out=True",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "C": [
+    "bytes.pasm: 2 word(s)",
+    "edges.pasm: 1 word(s)",
+    "handin.py: crc_init=, crc_out=True, crc_poly="
+   ],
+   "T": [
+    "edges.pasm: 1 word(s)",
+    "guard.pasm: 2 word(s)"
+   ],
+   "R": [
+    "handin.py: A_DMA1, dma_wide, ram_read"
+   ]
+  },
+  "other": {
+   "wake": 1,
+   "skip": 12,
+   "time": 3,
+   "edge": 1,
+   "add": 4
+  },
+  "words": 112,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f15b-claude",
+  "protocol": "f15b",
+  "family": "edge direction",
+  "direction": "tx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "stairwalk_tx.pasm": {
+    "words": 60,
+    "features": {
+     "R": 1,
+     "C": 4
+    },
+    "other": {
+     "mac": 5,
+     "skip": 3
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    ".dma(",
+    "ram_write"
+   ]
+  },
+  "uses": {
+   "R": [
+    "stairwalk_tx.pasm: 1 word(s)",
+    "handin.py: .dma(, ram_write"
+   ],
+   "C": [
+    "stairwalk_tx.pasm: 4 word(s)"
+   ]
+  },
+  "other": {
+   "mac": 5,
+   "skip": 3
+  },
+  "words": 60,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "f15b-gpt",
+  "protocol": "f15b",
+  "family": "edge direction",
+  "direction": "tx",
+  "vendor": "gpt",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "stairwalk.pasm": {
+    "words": 47,
+    "features": {
+     "C": 2,
+     "R": 2
+    },
+    "other": {
+     "mac": 5,
+     "add": 1,
+     "skip": 2
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "ram_write"
+   ]
+  },
+  "uses": {
+   "C": [
+    "stairwalk.pasm: 2 word(s)"
+   ],
+   "R": [
+    "stairwalk.pasm: 2 word(s)",
+    "handin.py: ram_write"
+   ]
+  },
+  "other": {
+   "mac": 5,
+   "add": 1,
+   "skip": 2
+  },
+  "words": 47,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "f16a-claude",
+  "protocol": "f16a",
+  "family": "prefix-code symbols",
+  "direction": "tx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "tessera_tx.pasm": {
+    "words": 125,
+    "features": {
+     "C": 6
+    },
+    "other": {
+     "add": 2,
+     "page": 3,
+     "skip": 7
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    ".dma(",
+    "A_DMA0",
+    "A_RAM_DATA"
+   ],
+   "C": [
+    "crc_init=",
+    "crc_out=True",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "C": [
+    "tessera_tx.pasm: 6 word(s)",
+    "handin.py: crc_init=, crc_out=True, crc_poly="
+   ],
+   "R": [
+    "handin.py: .dma(, A_DMA0, A_RAM_DATA"
+   ]
+  },
+  "other": {
+   "add": 2,
+   "page": 3,
+   "skip": 7
+  },
+  "words": 125,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f16a-gpt",
+  "protocol": "f16a",
+  "family": "prefix-code symbols",
+  "direction": "tx",
+  "vendor": "gpt",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "bits.pasm": {
+    "words": 35,
+    "features": {
+     "C": 2
+    },
+    "other": {
+     "skip": 2
+    }
+   },
+   "line.pasm": {
+    "words": 35,
+    "features": {},
+    "other": {
+     "skip": 6
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    ".dma(",
+    "ram_write"
+   ],
+   "C": [
+    "crc_out=True",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "C": [
+    "bits.pasm: 2 word(s)",
+    "handin.py: crc_out=True, crc_poly="
+   ],
+   "R": [
+    "handin.py: .dma(, ram_write"
+   ]
+  },
+  "other": {
+   "skip": 8
+  },
+  "words": 70,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f17a-claude",
+  "protocol": "f17a",
+  "family": "ratio coding",
+  "direction": "rx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "seesaw_rx.pasm": {
+    "words": 62,
+    "features": {
+     "C": 8,
+     "T": 1
+    },
+    "other": {
+     "time": 5,
+     "add": 5,
+     "skip": 5
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA0",
+    "dma_wide",
+    "ram_read"
+   ],
+   "C": [
+    "crc_in=True",
+    "crc_init=",
+    "crc_out=True",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "C": [
+    "seesaw_rx.pasm: 8 word(s)",
+    "handin.py: crc_in=True, crc_init=, crc_out=True, crc_poly="
+   ],
+   "T": [
+    "seesaw_rx.pasm: 1 word(s)"
+   ],
+   "R": [
+    "handin.py: A_DMA0, dma_wide, ram_read"
+   ]
+  },
+  "other": {
+   "time": 5,
+   "add": 5,
+   "skip": 5
+  },
+  "words": 62,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f17a-gpt",
+  "protocol": "f17a",
+  "family": "ratio coding",
+  "direction": "rx",
+  "vendor": "gpt",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "frame.pasm": {
+    "words": 63,
+    "features": {
+     "C": 5,
+     "T": 2
+    },
+    "other": {
+     "skip": 8,
+     "wake": 1,
+     "time": 2,
+     "add": 2
+    }
+   },
+   "guard.pasm": {
+    "words": 10,
+    "features": {
+     "T": 2
+    },
+    "other": {}
+   },
+   "measure.pasm": {
+    "words": 86,
+    "features": {
+     "C": 4,
+     "T": 3
+    },
+    "other": {
+     "page": 4,
+     "skip": 6,
+     "add": 22,
+     "time": 5
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA1",
+    "dma_wide",
+    "ram_read"
+   ],
+   "C": [
+    "crc_init_x=",
+    "crc_out=True",
+    "crc_poly="
+   ]
+  },
+  "uses": {
+   "C": [
+    "frame.pasm: 5 word(s)",
+    "measure.pasm: 4 word(s)",
+    "handin.py: crc_init_x=, crc_out=True, crc_poly="
+   ],
+   "T": [
+    "frame.pasm: 2 word(s)",
+    "guard.pasm: 2 word(s)",
+    "measure.pasm: 3 word(s)"
+   ],
+   "R": [
+    "handin.py: A_DMA1, dma_wide, ram_read"
+   ]
+  },
+  "other": {
+   "skip": 14,
+   "wake": 1,
+   "time": 7,
+   "add": 24,
+   "page": 4
+  },
+  "words": 159,
+  "inline_or_generated_program": false,
+  "crc_feed": true
+ },
+ {
+  "id": "f17b-claude",
+  "protocol": "f17b",
+  "family": "ratio coding",
+  "direction": "tx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "notch_tx.pasm": {
+    "words": 109,
+    "features": {
+     "C": 8
+    },
+    "other": {
+     "add": 12,
+     "skip": 3,
+     "page": 2
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {},
+  "uses": {
+   "C": [
+    "notch_tx.pasm: 8 word(s)"
+   ]
+  },
+  "other": {
+   "add": 12,
+   "skip": 3,
+   "page": 2
+  },
+  "words": 109,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "f17b-gpt",
+  "protocol": "f17b",
+  "family": "ratio coding",
+  "direction": "tx",
+  "vendor": "gpt",
+  "grade": "pass",
+  "round": "invented",
+  "programs": {
+   "notch.pasm": {
+    "words": 59,
+    "features": {
+     "C": 8
+    },
+    "other": {
+     "add": 6,
+     "skip": 5
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    ".dma(",
+    "ram_write"
+   ]
+  },
+  "uses": {
+   "C": [
+    "notch.pasm: 8 word(s)"
+   ],
+   "R": [
+    "handin.py: .dma(, ram_write"
+   ]
+  },
+  "other": {
+   "add": 6,
+   "skip": 5
+  },
+  "words": 59,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "f18b-claude",
+  "protocol": "f18b",
+  "family": "pulse counting",
+  "direction": "rx",
+  "vendor": "claude",
+  "grade": "pass with host help",
+  "round": "invented",
+  "programs": {
+   "glitch_watch.pasm": {
+    "words": 15,
+    "features": {
+     "T": 2
+    },
+    "other": {
+     "wake": 4,
+     "edge": 4
+    }
+   },
+   "seesaw_rx.pasm": {
+    "words": 304,
+    "features": {
+     "C": 28,
+     "R": 8,
+     "T": 3
+    },
+    "other": {
+     "wake": 8,
+     "time": 14,
+     "add": 26,
+     "skip": 30,
+     "page": 13
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA0",
+    "A_RAM_DATA",
+    "ram_read"
+   ]
+  },
+  "uses": {
+   "T": [
+    "glitch_watch.pasm: 2 word(s)",
+    "seesaw_rx.pasm: 3 word(s)"
+   ],
+   "C": [
+    "seesaw_rx.pasm: 28 word(s)"
+   ],
+   "R": [
+    "seesaw_rx.pasm: 8 word(s)",
+    "handin.py: A_DMA0, A_RAM_DATA, ram_read"
+   ]
+  },
+  "other": {
+   "wake": 12,
+   "edge": 4,
+   "time": 14,
+   "add": 26,
+   "skip": 30,
+   "page": 13
+  },
+  "words": 319,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "f18b-gpt",
+  "protocol": "f18b",
+  "family": "pulse counting",
+  "direction": "rx",
+  "vendor": "gpt",
+  "grade": "pass with host help",
+  "round": "invented",
+  "programs": {
+   "guard.pasm": {
+    "words": 88,
+    "features": {
+     "T": 1
+    },
+    "other": {
+     "page": 1
+    }
+   },
+   "seesaw.pasm": {
+    "words": 126,
+    "features": {
+     "R": 7,
+     "C": 3,
+     "T": 1
+    },
+    "other": {
+     "mac": 4,
+     "skip": 11,
+     "add": 7,
+     "wake": 5,
+     "time": 5,
+     "page": 7
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA0",
+    "dma_wide",
+    "ram_read",
+    "ram_write"
+   ],
+   "C": [
+    "crc_init="
+   ]
+  },
+  "uses": {
+   "T": [
+    "guard.pasm: 1 word(s)",
+    "seesaw.pasm: 1 word(s)"
+   ],
+   "R": [
+    "seesaw.pasm: 7 word(s)",
+    "handin.py: A_DMA0, dma_wide, ram_read, ram_write"
+   ],
+   "C": [
+    "seesaw.pasm: 3 word(s)",
+    "handin.py: crc_init="
+   ]
+  },
+  "other": {
+   "page": 8,
+   "mac": 4,
+   "skip": 11,
+   "add": 7,
+   "wake": 5,
+   "time": 5
+  },
+  "words": 214,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "squish-tx-claude",
+  "protocol": "squish-tx",
+  "family": "owner-invented",
+  "direction": "tx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "squish",
+  "programs": {
+   "squish_tx.pasm": {
+    "words": 37,
+    "features": {
+     "C": 3
+    },
+    "other": {
+     "skip": 2,
+     "add": 2
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    ".dma(",
+    "ram_write"
+   ]
+  },
+  "uses": {
+   "C": [
+    "squish_tx.pasm: 3 word(s)"
+   ],
+   "R": [
+    "handin.py: .dma(, ram_write"
+   ]
+  },
+  "other": {
+   "skip": 2,
+   "add": 2
+  },
+  "words": 37,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "squish-tx-gpt",
+  "protocol": "squish-tx",
+  "family": "owner-invented",
+  "direction": "tx",
+  "vendor": "gpt",
+  "grade": "pass",
+  "round": "squish",
+  "programs": {
+   "squish.pasm": {
+    "words": 29,
+    "features": {},
+    "other": {
+     "skip": 1,
+     "add": 2
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    ".dma(",
+    "ram_write"
+   ]
+  },
+  "uses": {
+   "R": [
+    "handin.py: .dma(, ram_write"
+   ]
+  },
+  "other": {
+   "skip": 1,
+   "add": 2
+  },
+  "words": 29,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "squish-rx-claude",
+  "protocol": "squish-rx",
+  "family": "owner-invented",
+  "direction": "rx",
+  "vendor": "claude",
+  "grade": "pass",
+  "round": "squish",
+  "programs": {
+   "build_table.pasm": {
+    "words": 30,
+    "features": {
+     "R": 11
+    },
+    "other": {}
+   },
+   "rx.pasm": {
+    "words": 95,
+    "features": {
+     "R": 8,
+     "C": 3,
+     "T": 3
+    },
+    "other": {
+     "edge": 4,
+     "time": 3,
+     "add": 1,
+     "skip": 3,
+     "page": 2
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA0",
+    "A_RAM_DATA",
+    "dma_wide"
+   ]
+  },
+  "uses": {
+   "R": [
+    "build_table.pasm: 11 word(s)",
+    "rx.pasm: 8 word(s)",
+    "handin.py: A_DMA0, A_RAM_DATA, dma_wide"
+   ],
+   "C": [
+    "rx.pasm: 3 word(s)"
+   ],
+   "T": [
+    "rx.pasm: 3 word(s)"
+   ]
+  },
+  "other": {
+   "edge": 4,
+   "time": 3,
+   "add": 1,
+   "skip": 3,
+   "page": 2
+  },
+  "words": 125,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ },
+ {
+  "id": "squish-rx-gpt",
+  "protocol": "squish-rx",
+  "family": "owner-invented",
+  "direction": "rx",
+  "vendor": "gpt",
+  "grade": "pass",
+  "round": "squish",
+  "programs": {
+   "bytes.pasm": {
+    "words": 27,
+    "features": {
+     "C": 1
+    },
+    "other": {
+     "wake": 1,
+     "skip": 4
+    }
+   },
+   "runt.pasm": {
+    "words": 8,
+    "features": {
+     "T": 2
+    },
+    "other": {}
+   },
+   "symbols.pasm": {
+    "words": 81,
+    "features": {
+     "C": 8,
+     "T": 1
+    },
+    "other": {
+     "add": 10,
+     "edge": 2,
+     "skip": 9,
+     "time": 3,
+     "page": 2
+    }
+   }
+  },
+  "unused_pasm": [],
+  "host": {
+   "R": [
+    "A_DMA1",
+    "dma_wide",
+    "ram_read"
+   ],
+   "C": [
+    "crc_init="
+   ]
+  },
+  "uses": {
+   "C": [
+    "bytes.pasm: 1 word(s)",
+    "symbols.pasm: 8 word(s)",
+    "handin.py: crc_init="
+   ],
+   "T": [
+    "runt.pasm: 2 word(s)",
+    "symbols.pasm: 1 word(s)"
+   ],
+   "R": [
+    "handin.py: A_DMA1, dma_wide, ram_read"
+   ]
+  },
+  "other": {
+   "wake": 1,
+   "skip": 13,
+   "add": 10,
+   "edge": 2,
+   "time": 3,
+   "page": 2
+  },
+  "words": 116,
+  "inline_or_generated_program": false,
+  "crc_feed": false
+ }
+]

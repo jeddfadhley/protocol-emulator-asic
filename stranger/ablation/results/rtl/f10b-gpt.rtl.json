@@ -1,0 +1,101 @@
+{
+ "protocol": "f10b-gpt",
+ "level": "rtl",
+ "seed": "f10b-abl:8b2d8ec4186d3dc591e4ad3387e0a763f302efd371c12ddce0955924e202243b",
+ "clocks": 205263,
+ "wall_s": 13.1,
+ "sim": "verilator",
+ "verdict": "PASS",
+ "why": null,
+ "lockstep": {
+  "clocks_compared": 205263,
+  "reads_compared": 290,
+  "match": true,
+  "first_mismatch": null
+ },
+ "report": {
+  "protocol": "f10b",
+  "direction": "tx",
+  "corner": null,
+  "messages": 10,
+  "bench": "StrangerBench",
+  "host_problems": [],
+  "host_words": [
+   [
+    "send #0",
+    1,
+    5
+   ],
+   [
+    "send #1",
+    1,
+    5
+   ],
+   [
+    "send #2",
+    2,
+    6
+   ],
+   [
+    "send #3",
+    6,
+    15
+   ],
+   [
+    "send #4",
+    2,
+    6
+   ],
+   [
+    "send #5",
+    5,
+    13
+   ],
+   [
+    "send #6",
+    1,
+    5
+   ],
+   [
+    "send #7",
+    1,
+    5
+   ],
+   [
+    "send #8",
+    9,
+    20
+   ],
+   [
+    "send #9",
+    1,
+    5
+   ]
+  ],
+  "capture_clocks": 135496,
+  "clocks": 205263,
+  "ref": {
+   "accepts": true,
+   "exact": true,
+   "problems": [],
+   "matched": 10
+  },
+  "dec2": {
+   "accepts": true,
+   "exact": true,
+   "problems": [],
+   "matched": 10
+  },
+  "verdict": "PASS",
+  "why": [],
+  "judge_verdict": "PASS",
+  "ablation_uses": {},
+  "ablation_other": {
+   "mac": 5,
+   "add": 12,
+   "page": 66,
+   "skip": 3
+  },
+  "imem_words": 320
+ }
+}

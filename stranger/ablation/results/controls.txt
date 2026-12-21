@@ -1,0 +1,6 @@
+ok  f09a-claude: judge PASS; rule C (expected a use)
+ok  f05a-gpt: judge PASS; rule CR (expected a use)
+ok  f17a-claude: judge PASS; rule CRT (expected a use)
+ok  squish-rx-gpt: judge PASS; rule CRT (expected a use)
+ok  f12a-gpt: judge PASS; rule clean (expected clean)
+rule controls: all as expected

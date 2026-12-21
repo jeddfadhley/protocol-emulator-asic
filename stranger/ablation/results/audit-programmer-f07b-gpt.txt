@@ -1,0 +1,36 @@
+[ablation study programmer f07b-gpt]
+f07b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f07b/; 0 files in its $TMPDIR
+  python access log: 3 processes, 1 entries outside the sandbox and Python:
+    .access/90572.log: 1797816389.692 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 64 commands, 4 to review (outside paths, network, git, writes outside its folder):
+    item_42: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=sw; cat > stranger/f07b/build.py <<'PY'
+\"\"\"Rebuild the .pasm sources with python3 stranger/f07b/build.py.
+
+Only a development aid. Expand repeated states and pad pages explicitly.
+\"\"\"
+from pathlib import Path
+
+HERE = Path(__file__).reso
+    item_44: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=sw; cat >> stranger/f07b/build.py <<'PY'
+
+
+def frame():
+    p = Source()
+    p.add(\"\"\"
+    .program frame
+    ; Engine 0. Start before the first A burst. X counts nibbles
+    ; remaining, OSR counts pair bits, ISR assembles two bytes.
+    
+    item_60: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=sw; python3 - <<'PY'
+p='stranger/f07b/build.py'
+s=open(p).read().replace('OSR counts pair bits','OSR counts byte bits')
+s=s[:s.index('    ; Host format.')] + \"\"\"    ; Each byte triggers this path. X bit 1 distinguishes high
+    ; and low b
+    item_72: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=sw; cat > stranger/f07b/NOTES.md <<'END'
+# SEESAW receiver
+
+**Claimed grade — pass** for the specified sender, all tags and payload lengths. The host drains engine 0, unpacks its record format and returns the records marked good by firmware. 
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 0

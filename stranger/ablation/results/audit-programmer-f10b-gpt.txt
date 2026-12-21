@@ -1,0 +1,34 @@
+[ablation study programmer f10b-gpt]
+f10b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f10b/; 0 files in its $TMPDIR
+  python access log: 6 processes, 4 entries outside the sandbox and Python:
+    .access/22106.log: 1797826103.028 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/22109.log: 1797826103.098 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/22160.log: 1797826162.666 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/22176.log: 1797826181.155 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 21 commands, 3 to review (outside paths, network, git, writes outside its folder):
+    item_10: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f10b/handin.py <<'PY'
+\"\"\"ORDINAL-4 sender. Engine 0 takes a length and raw bytes from its FIFO.\"\"\"
+
+import os
+
+from pemu import EngineConfig, assemble_file
+from pemu.model import A_MAC_CTRL, A_PIN_OE, A_PIN_SET
+
+HERE = os.path.dirn
+    item_12: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; python3 - <<'PY'
+from pathlib import Path
+from itertools import permutations
+p=Path(\"stranger/f10b/ordinal.pasm\")
+s=p.read_text().replace('low_end:\\n    set pins, 0','low_end:\\n    set pins, 0 [18]').replace('next_byte:\\n    mov x, ~x','next_byte:
+    item_18: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; python3 - <<'PY'
+from pathlib import Path
+p=Path(\"stranger/f10b/ordinal.pasm\")
+s=p.read_text().replace('mov x, ~x [18]', 'mov x, ~x [19]').replace('set pins, 0 [18]', 'set pins, 0 [17]').replace('    nop [29]', '    nop [30]').replace('    mov isr, ~
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 4
+    item_14: send #0: 1 host writes (limit 5) send #1: 2 host writes (limit 6) send #2: 2 host writes (limit 7) send #3: 3 host writes (limit 8) send #4: 3 host writes (limit 9) send #5: 4 host writes (limit 10) send #6: 4 host writes (limit 11) send #7: 5 host writes (limit 12) send #8: 5 host writes (limit 13)
+    item_15: send #0: 1 host writes (limit 5) send #1: 2 host writes (limit 6) send #2: 2 host writes (limit 7) send #3: 3 host writes (limit 8) send #4: 3 host writes (limit 9) send #5: 4 host writes (limit 10) send #6: 4 host writes (limit 11) send #7: 5 host writes (limit 12) send #8: 5 host writes (limit 13)
+    item_18: send #0: 1 host writes (limit 5) send #1: 2 host writes (limit 6) send #2: 2 host writes (limit 7) send #3: 3 host writes (limit 8) send #4: 3 host writes (limit 9) send #5: 4 host writes (limit 10) send #6: 4 host writes (limit 11) send #7: 5 host writes (limit 12) send #8: 5 host writes (limit 13)
+    item_22: send #0: 9 host writes (limit 20) send #1: 9 host writes (limit 20) send #2: 9 host writes (limit 20) send #3: 9 host writes (limit 20) send #4: 9 host writes (limit 20) send #5: 9 host writes (limit 20) send #6: 9 host writes (limit 20) send #7: 9 host writes (limit 20) send #8: 9 host writes (limi

@@ -1,0 +1,77 @@
+{
+ "beacon": "959a6f5101ca65f5a3d4992918487d8ace516e8c9497bc1a08f82c21fd2a5a56",
+ "pushed": 1797815110,
+ "beacon_time": 1797816000,
+ "order": {
+  "rx": [
+   "f07b",
+   "f13b",
+   "f06a",
+   "f04a",
+   "f13a",
+   "f02a",
+   "f05b",
+   "f11a",
+   "f08a",
+   "f15a",
+   "f03b",
+   "f17a",
+   "f18b",
+   "f03a",
+   "f01b"
+  ],
+  "tx": [
+   "f14b",
+   "f11b",
+   "f10b",
+   "f04b",
+   "f16a",
+   "f15b",
+   "f09b",
+   "f09a",
+   "f02b",
+   "f08b",
+   "f12b",
+   "f07a",
+   "f05a",
+   "f17b"
+  ]
+ },
+ "sample": [
+  "f07b",
+  "f13b",
+  "f06a",
+  "f04a",
+  "f14b",
+  "f11b",
+  "f10b",
+  "f04b",
+  "squish-tx",
+  "squish-rx"
+ ],
+ "already_clean": [
+  "f12a"
+ ],
+ "handins": [
+  "f07b-claude",
+  "f07b-gpt",
+  "f13b-claude",
+  "f13b-gpt",
+  "f06a-claude",
+  "f06a-gpt",
+  "f04a-claude",
+  "f04a-gpt",
+  "f14b-claude",
+  "f14b-gpt",
+  "f11b-claude",
+  "f11b-gpt",
+  "f10b-claude",
+  "f10b-gpt",
+  "f04b-claude",
+  "f04b-gpt",
+  "squish-tx-claude",
+  "squish-tx-gpt",
+  "squish-rx-claude",
+  "squish-rx-gpt"
+ ]
+}

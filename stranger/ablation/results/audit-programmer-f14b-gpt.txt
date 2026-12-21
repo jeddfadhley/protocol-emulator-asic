@@ -1,0 +1,22 @@
+[ablation study programmer f14b-gpt]
+f14b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f14b/; 0 files in its $TMPDIR
+  python access log: 4 processes, 2 entries outside the sandbox and Python:
+    .access/16563.log: 1797823989.537 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/16573.log: 1797824009.646 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 16 commands, 1 to review (outside paths, network, git, writes outside its folder):
+    item_11: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1
+mkdir -p stranger/f14b
+cat > stranger/f14b/handin.py <<'PY'
+\"\"\"SEESAW transmitter. Engine 0 takes a byte count and packed byte pairs.\"\"\"
+
+import os
+
+from pemu import EngineConfig, assemble_file
+from pemu.model import A_PIN_OE, A_PIN_OUT
+
+
+async de
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 0

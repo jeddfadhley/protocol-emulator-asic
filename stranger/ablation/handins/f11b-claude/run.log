@@ -1,0 +1,16 @@
+send #0: 2 host writes (limit 5)
+send #1: 1 host writes (limit 4)
+send #2: 16 host writes (limit 19)
+send #3: 4 host writes (limit 7)
+send #4: 2 host writes (limit 5)
+send #5: 9 host writes (limit 12)
+send #6: 15 host writes (limit 18)
+send #7: 3 host writes (limit 6)
+send #8: 1 host writes (limit 4)
+send #9: 16 host writes (limit 19)
+finish: 0 host writes (limit 4)
+262975 clocks, 445 pin changes; setup() returned at clock 222 (the judged capture starts there)
+trace: stranger/f11b/trace.txt
+host rule: OK
+instruction words loaded: 175
+ABLATION RULE: OK (no unavailable feature used in this run)

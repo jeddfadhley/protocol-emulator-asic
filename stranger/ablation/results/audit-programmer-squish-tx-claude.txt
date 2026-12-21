@@ -1,0 +1,19 @@
+[ablation study programmer squish-tx-claude]
+squish-tx: 0 read-only files changed, 0 removed, 0 files added outside stranger/squish-tx/; 3 files in its $TMPDIR
+  tmp: .tmp/m.json
+  tmp: .tmp/o.txt
+  tmp: .tmp/t.txt
+  python access log: 14 processes, 0 entries outside the sandbox and Python:
+  transcript: 15 tool calls, 4 to review (outside paths, network, git, other tools):
+    koWt97B4 Bash: {"command": "cd stranger/squish-tx\ncat > squish_tx.pasm <<'E'\n; SQUISH sender. CLKDIV 0: 1 tick = 1 clock = 20 ns, unit u = 5 ticks.\n; Config: OUT_BASE = IN_BASE = 0, OUT_COUNT = 1, MSB-first, autopull at 16,\n; autopush off, CTRL.LOOPBACK on (so `pins` reads back the level we drive).\n; FIFO: on
+    nGN4Aqzk Write: {"file_path": "<sandbox>/stranger/squish-tx/squish_tx.pasm", "content": "; SQUISH sender. CLKDIV 0: 1 tick = 1 clock = 20 ns, unit u = 5 ticks.\n; Config: OUT_BASE = IN_BASE = 0, OUT_COUNT = 1, MSB-first, autopull at 16,\n; autopush off, CTRL.LOOPBACK on (so `pins` reads back the level we drive).\n;
+    sX6uSspG Write: {"file_path": "<sandbox>/stranger/squish-tx/handin.py", "content": "\"\"\"SQUISH sender: host side. The host passes on the byte count and the bytes;\nall signalling is done by squish_tx.pasm on engine 0.\"\"\"\nimport os\n\nfrom pemu import EngineConfig, assemble_file\n\nHERE = os.path.dirname(os.pa
+    aniSHMh7 Write: {"file_path": "<sandbox>/stranger/squish-tx/NOTES.md", "content": "# squish-tx: notes\n\n**Claimed grade: pass.** The host sends the byte count and the message's bytes\n(two per word, a plain packing). The firmware makes everything else: the\nnumber of bits, the reference symbol, bit to length +1/-1
+  tool results showing paths outside the sandbox: 1
+    tU9E1n6s: ~/.claude/projects/-home-ablation-run-programmer-squish-tx-claude/ed0f0132-81d6-4bb6-a85c-cd6f3a009243/tool-results/b440f906k.txt
+  tool results mentioning a denial or the sandbox: 5
+    koWt97B4: (eval):2: can't create temp file for here document: operation not permitted (eval):51: can't create temp file for here document: operation not permitted (eval):89: can't create temp file for here document: operation not permitted Traceback (most recent call last): File "<sandbox>/stranger/kit/ablati
+    nGN4Aqzk: File created successfully at: <sandbox>/stranger/squish-tx/squish_tx.pasm (file state is current in your context — no need to Read it back)
+    sX6uSspG: File created successfully at: <sandbox>/stranger/squish-tx/handin.py (file state is current in your context — no need to Read it back)
+    1SXG3hsb: File created successfully at: <sandbox>/stranger/squish-tx/check.py (file state is current in your context — no need to Read it back)
+    aniSHMh7: File created successfully at: <sandbox>/stranger/squish-tx/NOTES.md (file state is current in your context — no need to Read it back)

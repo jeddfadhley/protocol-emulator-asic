@@ -1,0 +1,108 @@
+{
+ "name": "squish-tx-claude",
+ "pid": "squish-tx",
+ "direction": "tx",
+ "seed": "squish-tx-abl:8b2d8ec4186d3dc591e4ad3387e0a763f302efd371c12ddce0955924e202243b",
+ "runs": [
+  {
+   "protocol": "",
+   "direction": "tx",
+   "corner": null,
+   "messages": 12,
+   "bench": "ModelBench",
+   "host_problems": [],
+   "host_words": [
+    [
+     "send #0",
+     9,
+     20
+    ],
+    [
+     "send #1",
+     8,
+     17
+    ],
+    [
+     "send #2",
+     6,
+     14
+    ],
+    [
+     "send #3",
+     2,
+     6
+    ],
+    [
+     "send #4",
+     7,
+     15
+    ],
+    [
+     "send #5",
+     7,
+     15
+    ],
+    [
+     "send #6",
+     2,
+     5
+    ],
+    [
+     "send #7",
+     8,
+     18
+    ],
+    [
+     "send #8",
+     9,
+     20
+    ],
+    [
+     "send #9",
+     4,
+     10
+    ],
+    [
+     "send #10",
+     4,
+     9
+    ],
+    [
+     "send #11",
+     4,
+     10
+    ],
+    [
+     "finish",
+     0,
+     4
+    ]
+   ],
+   "capture_clocks": 163680,
+   "clocks": 163732,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 12
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 12
+   },
+   "verdict": "PASS",
+   "why": [],
+   "judge_verdict": "PASS",
+   "ablation_uses": {},
+   "ablation_other": {
+    "skip": 2,
+    "add": 1
+   },
+   "imem_words": 27,
+   "wall_s": 2.6
+  }
+ ],
+ "bypass_text": []
+}
