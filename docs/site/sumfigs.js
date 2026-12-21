@@ -10,7 +10,7 @@
     else if (hint) hint.hidden = false;
     let touch = false, sel = null;
     // Round 5: 68 tiles are taller than a screen, so the details open beside the picked tile (owner, 21 Dec).
-    const pop = fig.classList.contains("fx-r5");
+    const pop = !!fig.querySelector(".r5-groups");
     const hide = () => { if (pop) { out.hidden = true; if (sel) sel.classList.remove("sel"); sel = null; } };
     const place = item => {
       const f = fig.getBoundingClientRect(), t = item.getBoundingClientRect();
