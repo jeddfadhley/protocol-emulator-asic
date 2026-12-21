@@ -45,6 +45,16 @@ WHY_VIDEO_CAPTION = "The story in 9 minutes"
 # these sentences verbatim. STORY_CLAIM stays as the long form in info.yaml, docs/info.md and the playground.
 LANDING_IS = "Load a short program over SPI to change the protocol. Three engines can run at once."
 CLAIM_ONE = "Data cannot move a pin change to another clock tick."
+# The one statement of what the timing proofs cover (owner OK 21 Dec, after mock judge J1: "one precise theorem box,
+# reused verbatim on every page"). Pages that state the guarantee use THEOREM word for word: generated pages take it from
+# here, and tools/selfcheck.py checks the markdown pages (THEOREM_PAGES) contain it. Labels as docs/verification.md:
+# the per-program proofs (ni-proved-total), the whole-chip rule proof (b3-controls) and the pad proof (pad-neg-caught).
+THEOREM_CLAIM = "Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin change to another clock tick."
+THEOREM_BASIS = ("Given fixed host commands and inputs, solvers proved this for each, UART transmit and SPI controller included, "
+                 "and by the whole-chip rule and pad proofs.")
+THEOREM = THEOREM_CLAIM + " " + THEOREM_BASIS
+THEOREM_PAGES = ["docs/writeup.md", "docs/judges.md", "README.md"]
+assert all(len(s.split()) <= 25 for s in (THEOREM_CLAIM, THEOREM_BASIS)), "THEOREM: two sentences of 25 words at most"
 # Owner decision, 11 Dec: the tagline stays, with one line under it that states the condition. The judges page uses the
 # same sentence.
 INFO_CONDITION = ("For programs whose branches and waits ignore the data, a solver proves that d" + CLAIM_ONE[1:])
@@ -868,7 +878,7 @@ WRITEUP_NUM_SKIP = ["Check it yourself"]  # run word for word by tools/readme_li
 WRITEUP_NUM_CONTEXT = {
     # Timing and programs.
     "timing-writers": r"programs|drive pins|pin-driving",
-    "timing-fixed": r"qualif|guarantee|pad proof",
+    "timing-fixed": r"qualif|guarantee|pad proof|never branch",
     "timing-flagged": r"flagged",
     "ni-all-pass": r"proved|end to end|qualif",
     "ni-all-unknown": r"inconclusive|solver limit|follow-up|the other",

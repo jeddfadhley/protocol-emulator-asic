@@ -603,6 +603,11 @@ def main(argv=None):
             bad.append(f"{rel}: does not contain sitenums.STORY_SENTENCE verbatim")
         if STORY_CONDITION not in text:
             bad.append(f"{rel}: does not contain sitenums.STORY_CONDITION (the claim's condition) verbatim")
+    # The one statement of what the timing proofs cover (sitenums.THEOREM, owner OK 21 Dec): word for word on each page.
+    from sitenums import THEOREM, THEOREM_PAGES
+    for rel in THEOREM_PAGES:
+        if THEOREM not in re.sub(r"\s+", " ", plain((ROOT / rel).read_text())):
+            bad.append(f"{rel}: does not state sitenums.THEOREM word for word")
     # What the guarantee covers today (owner, 10 Dec, headline option A): one sentence, driven by docs/timing-table.md,
     # right after the claim's condition on the README and write-up (the landing page builds it from sitenums).
     if str(len(QUALIFYING)) != str(N["timing-fixed"]):

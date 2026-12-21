@@ -72,7 +72,7 @@ Send [a CAN frame](https://jeddfadhley.github.io/protocol-emulator-asic/playgrou
 
 ## How do I know it keeps time?
 
-Each instruction that completes takes exactly the time written beside it, plus any waiting. That’s [proved for one engine](verification.md#pin-timing-is-fixed-by-the-program), a small processor that runs a pin program. [A second proof](writeup.md#how-the-proof-works) covers pin writes. If no branch or wait depends on the data, the data can’t change when a pin write happens. Of the 48 shipped programs that drive pins, 17 follow that rule. UART sending and the SPI controller are among them. In most of the others, the data, a length or another device sets the timing. For those, the tool still lists every pin write and shows where data could move one.
+Each instruction that completes takes exactly the time written beside it, plus any waiting. That’s [proved for one engine](verification.md#pin-timing-is-fixed-by-the-program), a small processor that runs a pin program. Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin change to another clock tick. Given fixed host commands and inputs, solvers proved this for each, UART transmit and SPI controller included, and by the whole-chip rule and pad proofs. [How the proof works](writeup.md#how-the-proof-works) · [What it leaves out](writeup.md#limits). In most of the other programs, the data, a length or another device sets the timing. For those, the tool still lists every pin write and shows where data could move one.
 
 Agents deliberately weakened the proof’s rules and assumptions. A maths tool called a solver [caught **53 of 53** such changes](writeup.md#would-it-notice-a-fault).
 

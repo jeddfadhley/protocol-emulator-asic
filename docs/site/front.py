@@ -12,7 +12,7 @@ from components import DOCS, REPO, REV, draw_results, maple, maple_figure, playg
 from results import signatures
 from sumfigs import invented_grid, blind_flow, block_diagram, replay_bars, round5_grid, tests_bars
 from scrolly import scrolly
-from sitenums import SCORECARD, COUNT_ENUM, COUNT_GL60, COUNT_GLWIRES, COUNT_SOAK2, SOAK2_LIMIT, LANDING_CONDITION, WHO_AGENTS, WHO_HAD, CLAIM_HOST, CLAIM_ONE, CLAIM_SCOPE, COUNT_DECODERS, COUNT_MUTATION, COUNT_TESTS, LANDING_IS, QUALIFYING, STORY_CLAIM, BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, COVERED_SENTENCE, LIMITS, MEASUREMENT, N, STORY_CONDITION, LANDING_WHAT, STORY_LINE, STORY_SENTENCE, STORY_SHORT, IR_SUMMARY, TIMING_ABOVE, TIMING_CLAIM, run, t
+from sitenums import SCORECARD, COUNT_ENUM, COUNT_GL60, COUNT_GLWIRES, COUNT_SOAK2, SOAK2_LIMIT, LANDING_CONDITION, THEOREM, WHO_AGENTS, WHO_HAD, CLAIM_HOST, CLAIM_ONE, CLAIM_SCOPE, COUNT_DECODERS, COUNT_MUTATION, COUNT_TESTS, LANDING_IS, QUALIFYING, STORY_CLAIM, BLIND_HEADLINE, BLIND_RTL, BLIND_SUBLINE, COVERED_SENTENCE, LIMITS, MEASUREMENT, N, STORY_CONDITION, LANDING_WHAT, STORY_LINE, STORY_SENTENCE, STORY_SHORT, IR_SUMMARY, TIMING_ABOVE, TIMING_CLAIM, run, t
 
 bridge_source = source  # the bridge is on the lock commit
 
@@ -119,7 +119,7 @@ def hero():
 <p class="desc">{escape(LANDING_WHAT)}</p>
 <p class="lede">{escape(LANDING_IS)}</p>
 <p class="hero-learn">After I froze the design, AI agents invented new protocols. Other agents wrote Chronium programs for them from the manual. <a href="results.html#invented">See all 30 →</a></p>
-<p class="hero-limits">{escape(LANDING_CONDITION)} <a href="writeup.html#what-it-leaves-out">What the proof leaves out →</a></p>
+<p class="hero-limits">{escape(THEOREM)} <a href="writeup.html#limits">What it leaves out →</a></p>
 <p class="hero-actions"><a class="pix-btn" href="writeup.html">Read the write-up</a>
 <a class="pix-btn secondary" href="playground/index.html">Playground</a></p>
 <p class="hero-status">FPGA · No silicon yet · <a href="judges.html">Why Chronium? →</a></p></div>
@@ -921,7 +921,7 @@ def results_page():
     maple_after = f'''<p>The decoder recovered 24 of 24 payload bytes across six frames with no warnings. The functional gate-level trace matched the RTL for all {t("gl-clocks")} clocks. {source("stranger/results-rule8/test2/maple_bus.rtl.json", "RTL result")} · {source("stranger/maple_bus/NOTES.md", "The agent’s notes")}</p>'''
     under = (f'<p class="grid-note">The 68 are {t("blind-split")}. {t("blind-new")} were new to the chip; {t("blind-shipped")} are protocols it already ships, '
              f'rewritten in Round 3 with the chip’s own programs for them withheld. Each trace is a decoder’s pins in its judged run on the reference model. '
-             f'Passing sigrok is not the timing guarantee. Of the {t("timing-writers")} shipped programs that drive pins, {t("timing-fixed")} carry it and the timing tool flags {t("timing-flagged")}. <a href="verification.html#guarantee">Which ones</a>. <a href="{REPO}/blob/main/docs/site/results_trace.py">How the traces were recorded</a></p>')
+             f'Passing sigrok is not the timing guarantee. {escape(THEOREM)} <a href="verification.html#guarantee">Which ones</a> · <a href="writeup.html#limits">What it leaves out</a>. <a href="{REPO}/blob/main/docs/site/results_trace.py">How the traces were recorded</a></p>')
     summary = f"""<p class="grid-note"><b>The table below is not Round 5.</b> It covers earlier, easier rounds, where agents could read sigrok’s code.</p>
 <div class="tw decoder-summary"><table>
 <caption>Earlier open-book rounds: transmitters decoded by sigrok</caption>

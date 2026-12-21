@@ -6,7 +6,7 @@ Chronium is a chip that learns a new protocol when you load a new program. It ha
 
 With the manual, the tools and a task sheet each, AI agents new to Chronium wrote transmitters for sigrok’s 68 signal decoders. In simulation, **65 of 68** passed a blind test. On 30 protocols invented after I froze the design, Claude agents [passed 27](#protocols-nobody-had-published) and GPT agents passed 23. <!-- src: stranger/ROUND5-RESULTS.md, stranger/INVENTED-RESULTS.md -->
 
-A new program also has to keep time. [A solver proved](verification.md#pin-timing-is-fixed-by-the-program) that **each instruction that completes takes exactly the time written beside it, plus any waiting.** That proof checks one engine. [A second proof](#what-it-leaves-out) covers pin changes on the whole chip. Its rule fits **17 of 48** shipped pin programs, UART transmit and the SPI controller among them. <!-- src: docs/timing-table.md; docs/verification.md, "Pin timing is fixed by the program" (one engine: ISA conformance; whole chip: the rule proof; UART transmit and the SPI controller qualify) -->
+It also keeps time. Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin change to another clock tick. Given fixed host commands and inputs, solvers proved this for each, UART transmit and SPI controller included, and by the whole-chip rule and pad proofs. [The proofs](verification.md#pin-timing-is-fixed-by-the-program) · [What it leaves out](#limits) <!-- src: docs/timing-table.md; docs/verification.md, "Pin timing is fixed by the program" (one engine: ISA conformance; whole chip: the rule proof; UART transmit and the SPI controller qualify) -->
 
 No chip has been made yet, so I tested with real devices on an FPGA, a reprogrammable chip.
 
@@ -31,7 +31,7 @@ On a Pico, the main processor often works out checksums and handles missing repl
 ## What’s inside an engine?
 
 A host computer loads programs over a serial link called SPI, then starts the engines.
-An engine runs only its pin program, whatever the host’s software does. <!-- src: docs/programming.md, The model in one paragraph -->
+The host’s software can pause for other work, but an engine only runs its pin program. <!-- src: docs/programming.md, The model in one paragraph -->
 
 The host decides how many chip clocks go into one **tick**. <!-- src: docs/isa.md 2.1 -->
 Each step, or **instruction**, takes one tick plus any waiting and any delay in square brackets. <!-- src: docs/isa.md 2.1 -->
@@ -312,7 +312,7 @@ Another board timed every UART byte and SPI clock period. Each interval [stayed 
 
 ### When the host fell behind
 
-Fed one word at a time, earlier transmitters decoded at most [27 of 37, in Round 7d](lab-2026-12-14.md#round-7d). Many ran out of data. <!-- src: docs/lab-2026-12-14.md, stranger/ROUND6B-RESULTS.md -->
+Fed one word at a time, earlier transmitters decoded at most [27 of 37, in Round 7d](lab-2026-12-14.md#round-7d). <!-- src: docs/lab-2026-12-14.md, stranger/ROUND6B-RESULTS.md -->
 
 In Round 8 I reran them with whole messages waiting on the chip, and sigrok [decoded **36 of 37**](../stranger/ROUND6B-RESULTS.md). Two of those passes ran on a rescaled clock. <!-- src: stranger/ROUND6B-RESULTS.md, docs/verification.md -->
 
@@ -357,7 +357,7 @@ The fixed layout passed, though the simulation can’t say how long the dip woul
 
 With the four additions off, fresh agents [reprogrammed a sample of the invented protocols](../stranger/ABLATION-RESULTS.md). All 20 programs passed, though one is void for a sandbox breach. <!-- src: stranger/ABLATION-RESULTS.md -->
 They were about twice as long and still used non-PIO features such as `skip`, the timer and more than 32 instructions. <!-- src: stranger/ABLATION-RESULTS.md, "It is not a stock-PIO result" -->
-With a slower host, in an exploratory test, 7 of 20 passed, against 20 of 20 with the additions. <!-- src: stranger/ABLATION-RESULTS.md, "Exploratory: a slower host" (1,000 clocks per host access) -->
+In an exploratory slower-host test, 7 of 20 passed, against 20 of 20 with the additions. <!-- src: stranger/ABLATION-RESULTS.md, "Exploratory: a slower host" (1,000 clocks per host access) -->
 
 <a id="hardware-and-area"></a>
 
