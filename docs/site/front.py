@@ -118,6 +118,22 @@ def hero():
 {why_video(flourish=True)}</div>'''   # owner, 21 Dec: the video sits in the first screen; the timing figure left the front page (it is in the write-up and the video)
 
 
+def scope_point():
+    """The two real oscilloscope screens from the 10 Dec lab session, as saved on the scope (cropped to the trace area),
+    in place of the layout animation now that the turnable layout sits at the top (owner, 21 Dec: "put the hard evidence
+    down at the bottom"). Facts: docs/verification.md, lab session rows 3 and 6; test/board/2026-12-10-lab/README.md."""
+    lab = "https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/test/board/2026-12-10-lab/scope/"
+    def one(name, scr, alt, say):
+        return (f'<figure class="home-scope"><a href="{lab}{scr}.PNG"><img src="media/board/scope-{name}-{scr}.webp" width="1146" '
+                f'height="528" loading="lazy" decoding="async" alt="{alt}"></a><figcaption><p>{say}</p></figcaption></figure>')
+    return ('<div class="home-scopes">'
+            + one("tone", "SCR14", "Oscilloscope screen, 1 ms per division: a tone program's edges at irregular positions.",
+                  "A tone program the timing tool flags, 1 ms per square. Its edges follow the notes, so they land anywhere.")
+            + one("uart", "SCR12", "Oscilloscope screen, 20 µs per division, infinite persistence: UART edges stacked on evenly spaced lines.",
+                  "Chronium’s UART, 20 µs per square, every pass kept on screen. Every edge lands on lines 8.64 µs apart, nothing between.")
+            + '<p class="home-scopes-cap">The FPGA board on the oscilloscope’s own screens, 10 December. <a href="verification.html#lab-devices">Every lab result →</a></p></div>')
+
+
 def usb_point():
     return ('<figure class="home-usb"><a href="writeup.html#usb-keyboard">'
             '<img src="media/board/usb-keyboard-mac-textedit.png" width="908" height="666" loading="lazy" decoding="async" '
@@ -159,7 +175,7 @@ def protocol_row():
     return f'''<section class="proto" id="protocols"><h2>From layout to FPGA</h2>
 <p>The {t("programs")} programs include four shortened variants and span {t("protocols")} protocols.
 <a href="new-protocols.html#every-program-with-its-size">Browse the firmware →</a></p>
-<div class="hardware">{layout_band()}{usb_point()}</div></section>'''
+<div class="hardware">{scope_point()}{usb_point()}</div></section>'''
 
 
 def limits_list():
@@ -714,15 +730,22 @@ CHIP3D_HONEST = "The live view is the whole v5-final layout, drawn from its GDS,
 
 
 def chip_mini():
-    """The front page's 3D layout under the video (owner, 21 Dec): the write-up's chip3d view with all its controls
-    (lift, layers, regions, look, reset), starting in the pixel look. One #chip3d per page: the front page has no other."""
-    still = ('<img src="media/render/pemu-v5-pixel-exploded-hero-1280.png" width="1280" height="720" alt="Pixel-art render '
-             'of the signed-off layout, drawn from the GDS: metal layers lifted above the cells and the four memory blocks.">')
-    html = chip_figure(still, 'The signed-off layout, drawn from the GDS. <a href="tour.html">Take the layout tour →</a>')
-    for a, b in (('class="chip3d wu-chip3d"', 'class="chip3d wv-chip"'), (f'data-look="{CHIP3D_LOOK}"', 'data-look="pixel"')):
-        assert html.count(a) == 1, a
-        html = html.replace(a, b)
-    return html
+    """The front page's small 3D layout under the video (owner, 21 Dec): the write-up's chip3d.js view in the pixel look
+    with no layer buttons, just drag to turn it. The pixel render is the still until three.js loads (and stays under
+    reduced motion, Save-Data or no WebGL2). One #chip3d per page: the front page has no other."""
+    colours = " ".join(f"{k}:{v}" for k, v in CHIP3D_COLOURS.items())
+    still = ('<img class="chip3d-still" src="media/render/pemu-v5-pixel-exploded-hero-1280.png" width="1280" height="720" '
+             'loading="lazy" decoding="async" alt="Pixel-art render of the signed-off layout, drawn from the GDS: metal layers '
+             'lifted above the cells and the four memory blocks.">')
+    loader = ('<script>(function(){var f=document.getElementById("chip3d"),go=function(){var s=document.createElement("script");'
+              's.src="chip3d.js";document.head.appendChild(s)};if(!("IntersectionObserver"in window))return go();'
+              'var o=new IntersectionObserver(function(e){if(e.some(function(x){return x.isIntersecting})){o.disconnect();go()}},'
+              '{rootMargin:"600px"});o.observe(f)})()</script>')
+    return (f'<div class="chip3d wv-chip" id="chip3d" data-look="pixel" data-src="{CHIP3D}" data-three="vendor/three-chip.min.js" '
+            f'data-palette="{CHIP3D_PALETTE}" data-colours="{colours}" data-canvas-label="Chronium’s whole layout, drawn from its GDS file, layers lifted apart. Drag or use the arrow keys to turn it.">'
+            f'<div class="chip3d-stage">{still}</div>'
+            '<p class="wv-chip-cap">The signed-off layout, drawn from the GDS. Drag to turn it. <a href="tour.html">Take the tour →</a></p></div>'
+            f'{loader}')
 
 
 def chip_figure(img, caption):
