@@ -1676,6 +1676,18 @@ def load_shipped(path):
     return assemble_file(path)
 
 
+# Hand-written comparison, evidence in test/softserial/ (owner OK, 21 Dec 2026).
+SOFTSERIAL_NOTE = """## Compared with a software UART
+
+I ran Arduino's own SoftwareSerial library, unmodified, on a simulated 16 MHz Uno (AVR core 1.8.8, gcc 7.3, simavr).
+It sends each bit down one of two paths, and a 0 takes 3 cycles longer than a 1.
+I [sent all 256 bytes](../test/softserial/) at 115,200 baud and overlaid every edge: they fall in 38 different places.
+Every byte still arrives at a receiver that samples mid-bit, so at these speeds you would never notice.
+On the chip's model, Chronium's UART program [puts its edges in 10 places](site/uart-all-bytes.json), one per bit boundary, for every byte.
+
+"""
+
+
 def doc(paths, seeds=3, ticks=20_000):
     rows, details = [], []
     from .oblivious import data_decisions
@@ -1721,7 +1733,7 @@ def doc(paths, seeds=3, ticks=20_000):
                f"`out pc` or MAC timing value reads data, and no wait reads a pin the program writes with data.\n\n")
     table = ("| Program | Config | Kinds of wait | Write sites | Data can move a write | Model check: writes / edges / mismatches |\n"
              "|---|---|---|---|---|---|\n" + "\n".join(rows) + "\n\n")
-    return head + "\n" + summary + table + "## Per program\n\n" + "\n".join(details), totals
+    return head + "\n" + summary + table + SOFTSERIAL_NOTE + "## Per program\n\n" + "\n".join(details), totals
 
 
 def main(argv=None):

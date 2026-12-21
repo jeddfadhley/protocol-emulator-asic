@@ -141,6 +141,14 @@ instructions are anchors (`--config`).
 | [ws2812](#ws2812) | autopull at 8 | 1 | 3 | no | 7461 / 5605 / 0 |
 | [ws2812_bridge](#ws2812_bridge) | autopull at 8 | 3 | 28 | yes: line 29 | 4194 / 1790 / 0 |
 
+## Compared with a software UART
+
+I ran Arduino's own SoftwareSerial library, unmodified, on a simulated 16 MHz Uno (AVR core 1.8.8, gcc 7.3, simavr).
+It sends each bit down one of two paths, and a 0 takes 3 cycles longer than a 1.
+I [sent all 256 bytes](../test/softserial/) at 115,200 baud and overlaid every edge: they fall in 38 different places.
+Every byte still arrives at a receiver that samples mid-bit, so at these speeds you would never notice.
+On the chip's model, Chronium's UART program [puts its edges in 10 places](site/uart-all-bytes.json), one per bit boundary, for every byte.
+
 ## Per program
 
 <details id="autobaud"><summary><b>autobaud</b>: no output pins</summary>

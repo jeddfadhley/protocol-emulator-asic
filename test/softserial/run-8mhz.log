@@ -1,0 +1,371 @@
+2026-12-20T17:52:33.1496827Z ##[group]Run arduino-cli core update-index
+arduino-cli core update-index
+arduino-cli core install arduino:avr
+arduino-cli core list
+gcc -o edges tools/softserial/edges.c -lsimavr -lelf -lm
+G=$(ls -d ~/.arduino15/packages/arduino/tools/avr-gcc/*/bin); $G/avr-gcc --version | head -1
+find ~/.arduino15 -name SoftwareSerial.cpp | xargs sha256sum
+for b in 9600 57600 115200; do
+  arduino-cli compile -b arduino:avr:uno --build-property "build.extra_flags=-DBAUD=$b" --output-dir out-$b tools/softserial/sketch
+  ./edges out-$b/sketch.ino.elf > raw-$b.txt; wc -l raw-$b.txt
+  python3 tools/softserial/report.py raw-$b.txt $b
+done
+for b in 9600 57600 115200; do python3 tools/softserial/margin.py edges-$b.json 16e6 $b; done
+gcc -o edges8 tools/softserial/edges8.c -lsimavr -lelf -lm
+for b in 38400 57600 115200; do
+  arduino-cli compile -b arduino:avr:pro:cpu=8MHzatmega328 --build-property "build.extra_flags=-DBAUD=$b" --output-dir out8-$b tools/softserial/sketch
+  ./edges8 out8-$b/sketch.ino.elf > raw8-$b.txt; echo "=== 8 MHz Pro Mini"
+  python3 tools/softserial/report.py raw8-$b.txt $b 8e6 && python3 tools/softserial/margin.py edges-$b-8.json 8e6 $b
+done
+$G/avr-objdump -d -S out-9600/sketch.ino.elf | grep -n -B12 -A32 'send 1' | head -120
+shell: /usr/bin/bash -e {0}
+##[endgroup]
+
+Downloading index: library_index.tar.bz2 0 B / 4.63 MiB    0.00%
+Downloading index: library_index.tar.bz2 downloaded
+
+Downloading index: package_index.tar.bz2 0 B / 113.03 KiB    0.00%
+Downloading index: package_index.tar.bz2 downloaded
+Downloading missing tool builtin:serial-discovery@1.5.2...
+
+builtin:serial-discovery@1.5.2 0 B / 2.06 MiB    0.00%
+builtin:serial-discovery@1.5.2 downloaded
+Installing builtin:serial-discovery@1.5.2...
+Skipping tool configuration....
+builtin:serial-discovery@1.5.2 installed
+Downloading missing tool builtin:serial-monitor@0.15.0...
+
+builtin:serial-monitor@0.15.0 0 B / 2.33 MiB    0.00%
+builtin:serial-monitor@0.15.0 downloaded
+Installing builtin:serial-monitor@0.15.0...
+Skipping tool configuration....
+builtin:serial-monitor@0.15.0 installed
+Downloading missing tool builtin:ctags@5.8-arduino12...
+
+builtin:ctags@5.8-arduino12 0 B / 555.43 KiB    0.00%
+builtin:ctags@5.8-arduino12 downloaded
+Installing builtin:ctags@5.8-arduino12...
+Skipping tool configuration....
+builtin:ctags@5.8-arduino12 installed
+Downloading missing tool builtin:dfu-discovery@0.1.2...
+
+builtin:dfu-discovery@0.1.2 0 B / 1.65 MiB    0.00%
+builtin:dfu-discovery@0.1.2 downloaded
+Installing builtin:dfu-discovery@0.1.2...
+Skipping tool configuration....
+builtin:dfu-discovery@0.1.2 installed
+Downloading missing tool builtin:mdns-discovery@1.1.0...
+
+builtin:mdns-discovery@1.1.0 0 B / 3.07 MiB    0.00%
+builtin:mdns-discovery@1.1.0 downloaded
+Installing builtin:mdns-discovery@1.1.0...
+Skipping tool configuration....
+builtin:mdns-discovery@1.1.0 installed
+
+Downloading index: package_index.tar.bz2 0 B / 113.03 KiB    0.00%
+Downloading index: package_index.tar.bz2 downloaded
+Downloading packages...
+
+arduino:arduinoOTA@1.3.0 0 B / 2.59 MiB    0.00%
+arduino:arduinoOTA@1.3.0 downloaded
+
+arduino:avr-gcc@7.3.0-atmel3.6.1-arduino7 0 B / 35.89 MiB    0.00%
+arduino:avr-gcc@7.3.0-atmel3.6.1-arduino7 downloaded
+
+arduino:avrdude@8.0.0-arduino1 0 B / 1.41 MiB    0.00%
+arduino:avrdude@8.0.0-arduino1 downloaded
+
+arduino:avr@1.8.8 0 B / 6.83 MiB    0.00%
+arduino:avr@1.8.8 downloaded
+Installing arduino:arduinoOTA@1.3.0...
+Skipping tool configuration....
+arduino:arduinoOTA@1.3.0 installed
+Installing arduino:avr-gcc@7.3.0-atmel3.6.1-arduino7...
+Skipping tool configuration....
+arduino:avr-gcc@7.3.0-atmel3.6.1-arduino7 installed
+Installing arduino:avrdude@8.0.0-arduino1...
+Skipping tool configuration....
+arduino:avrdude@8.0.0-arduino1 installed
+Installing platform arduino:avr@1.8.8...
+Skipping platform configuration....
+Platform arduino:avr@1.8.8 installed
+ID          Installed Latest Name
+arduino:avr 1.8.8     1.8.8  Arduino AVR Boards
+
+avr-gcc (GCC) 7.3.0
+f49b152375ede361c7475ac9a83d9fa23bef7f3c9c58c46ca036b1aa85cd65b0  ~/.arduino15/packages/arduino/hardware/avr/1.8.8/libraries/SoftwareSerial/src/SoftwareSerial.cpp
+Sketch uses 2384 bytes (7%) of program storage space. Maximum is 32256 bytes.
+Global variables use 126 bytes (6%) of dynamic memory, leaving 1922 bytes for local variables. Maximum is 2048 bytes.
+1411 raw-9600.txt
+baud 9600 ideal bit 1666.67 frames 256
+slot 0: 1 places, 0..0 spread 0 
+slot 1: 1 places, 1662..1662 spread 0 
+slot 2: 1 places, 3332..3332 spread 0 {'ones=0,to=1': [3332], 'ones=1,to=0': [3332]}
+slot 3: 2 places, 4999..5002 spread 3 {'ones=0,to=1': [5002], 'ones=1,to=0': [5002], 'ones=1,to=1': [4999], 'ones=2,to=0': [4999]}
+slot 4: 3 places, 6666..6672 spread 6 
+slot 5: 4 places, 8333..8342 spread 9 
+slot 6: 5 places, 10000..10012 spread 12 
+slot 7: 6 places, 11667..11682 spread 15 
+slot 8: 7 places, 13334..13352 spread 18 {'ones=0,to=1': [13352], 'ones=1,to=0': [13352], 'ones=1,to=1': [13349], 'ones=2,to=0': [13349], 'ones=2,to=1': [13346], 'ones=3,to=0': [13346], 'ones=3,to=1': [13343], 'ones=4,to=0': [13343], 'ones=4,to=1': [13340], 'ones=5,to=0': [13340], 'ones=5,to=1': [13337], 'ones=6,to=0': [13337], 'ones=6,to=1': [13334], 'ones=7,to=0': [13334]}
+slot 9: 8 places, 15001..15022 spread 21 {'ones=0,to=1': [15022], 'ones=1,to=1': [15019], 'ones=2,to=1': [15016], 'ones=3,to=1': [15013], 'ones=4,to=1': [15010], 'ones=5,to=1': [15007], 'ones=6,to=1': [15004], 'ones=7,to=1': [15001]}
+different edge places, all bytes: 38
+bytes a mid-bit reader gets wrong: 0
+Sketch uses 2384 bytes (7%) of program storage space. Maximum is 32256 bytes.
+Global variables use 126 bytes (6%) of dynamic memory, leaving 1922 bytes for local variables. Maximum is 2048 bytes.
+1411 raw-57600.txt
+baud 57600 ideal bit 277.78 frames 256
+slot 0: 1 places, 0..0 spread 0 
+slot 1: 1 places, 274..274 spread 0 
+slot 2: 1 places, 556..556 spread 0 {'ones=0,to=1': [556], 'ones=1,to=0': [556]}
+slot 3: 2 places, 835..838 spread 3 {'ones=0,to=1': [838], 'ones=1,to=0': [838], 'ones=1,to=1': [835], 'ones=2,to=0': [835]}
+slot 4: 3 places, 1114..1120 spread 6 
+slot 5: 4 places, 1393..1402 spread 9 
+slot 6: 5 places, 1672..1684 spread 12 
+slot 7: 6 places, 1951..1966 spread 15 
+slot 8: 7 places, 2230..2248 spread 18 {'ones=0,to=1': [2248], 'ones=1,to=0': [2248], 'ones=1,to=1': [2245], 'ones=2,to=0': [2245], 'ones=2,to=1': [2242], 'ones=3,to=0': [2242], 'ones=3,to=1': [2239], 'ones=4,to=0': [2239], 'ones=4,to=1': [2236], 'ones=5,to=0': [2236], 'ones=5,to=1': [2233], 'ones=6,to=0': [2233], 'ones=6,to=1': [2230], 'ones=7,to=0': [2230]}
+slot 9: 8 places, 2509..2530 spread 21 {'ones=0,to=1': [2530], 'ones=1,to=1': [2527], 'ones=2,to=1': [2524], 'ones=3,to=1': [2521], 'ones=4,to=1': [2518], 'ones=5,to=1': [2515], 'ones=6,to=1': [2512], 'ones=7,to=1': [2509]}
+different edge places, all bytes: 38
+bytes a mid-bit reader gets wrong: 0
+Sketch uses 2384 bytes (7%) of program storage space. Maximum is 32256 bytes.
+Global variables use 126 bytes (6%) of dynamic memory, leaving 1922 bytes for local variables. Maximum is 2048 bytes.
+1411 raw-115200.txt
+baud 115200 ideal bit 138.89 frames 256
+slot 0: 1 places, 0..0 spread 0 
+slot 1: 1 places, 134..134 spread 0 
+slot 2: 1 places, 276..276 spread 0 {'ones=0,to=1': [276], 'ones=1,to=0': [276]}
+slot 3: 2 places, 415..418 spread 3 {'ones=0,to=1': [418], 'ones=1,to=0': [418], 'ones=1,to=1': [415], 'ones=2,to=0': [415]}
+slot 4: 3 places, 554..560 spread 6 
+slot 5: 4 places, 693..702 spread 9 
+slot 6: 5 places, 832..844 spread 12 
+slot 7: 6 places, 971..986 spread 15 
+slot 8: 7 places, 1110..1128 spread 18 {'ones=0,to=1': [1128], 'ones=1,to=0': [1128], 'ones=1,to=1': [1125], 'ones=2,to=0': [1125], 'ones=2,to=1': [1122], 'ones=3,to=0': [1122], 'ones=3,to=1': [1119], 'ones=4,to=0': [1119], 'ones=4,to=1': [1116], 'ones=5,to=0': [1116], 'ones=5,to=1': [1113], 'ones=6,to=0': [1113], 'ones=6,to=1': [1110], 'ones=7,to=0': [1110]}
+slot 9: 8 places, 1249..1270 spread 21 {'ones=0,to=1': [1270], 'ones=1,to=1': [1267], 'ones=2,to=1': [1264], 'ones=3,to=1': [1261], 'ones=4,to=1': [1258], 'ones=5,to=1': [1255], 'ones=6,to=1': [1252], 'ones=7,to=1': [1249]}
+different edge places, all bytes: 38
+bytes a mid-bit reader gets wrong: 0
+MARGIN exact receiver misreads 0 []
+MARGIN receiver offsets with no error: (-5.1, 5.8)
+MARGIN -5%: 0 wrong
+MARGIN -4%: 0 wrong
+MARGIN -3%: 0 wrong
+MARGIN -2%: 0 wrong
+MARGIN -1%: 0 wrong
+MARGIN +0%: 0 wrong
+MARGIN +1%: 0 wrong
+MARGIN +2%: 0 wrong
+MARGIN +3%: 0 wrong
+MARGIN +4%: 0 wrong
+MARGIN +5%: 0 wrong
+MARGIN exact receiver misreads 0 []
+MARGIN receiver offsets with no error: (-4.1, 6.2)
+MARGIN -5%: 135 wrong, 0-bits in them 1..8
+MARGIN -4%: 0 wrong
+MARGIN -3%: 0 wrong
+MARGIN -2%: 0 wrong
+MARGIN -1%: 0 wrong
+MARGIN +0%: 0 wrong
+MARGIN +1%: 0 wrong
+MARGIN +2%: 0 wrong
+MARGIN +3%: 0 wrong
+MARGIN +4%: 0 wrong
+MARGIN +5%: 0 wrong
+MARGIN exact receiver misreads 0 []
+MARGIN receiver offsets with no error: (-3.7, 5.7)
+MARGIN -5%: 142 wrong, 0-bits in them 3..8
+MARGIN -4%: 8 wrong, 0-bits in them 7..8
+MARGIN -3%: 0 wrong
+MARGIN -2%: 0 wrong
+MARGIN -1%: 0 wrong
+MARGIN +0%: 0 wrong
+MARGIN +1%: 0 wrong
+MARGIN +2%: 0 wrong
+MARGIN +3%: 0 wrong
+MARGIN +4%: 0 wrong
+MARGIN +5%: 0 wrong
+Sketch uses 2384 bytes (7%) of program storage space. Maximum is 30720 bytes.
+Global variables use 126 bytes (6%) of dynamic memory, leaving 1922 bytes for local variables. Maximum is 2048 bytes.
+=== 8 MHz Pro Mini
+baud 38400 ideal bit 208.33 frames 256
+slot 0: 1 places, 0..0 spread 0 
+slot 1: 1 places, 206..206 spread 0 
+slot 2: 1 places, 420..420 spread 0 {'ones=0,to=1': [420], 'ones=1,to=0': [420]}
+slot 3: 2 places, 631..634 spread 3 {'ones=0,to=1': [634], 'ones=1,to=0': [634], 'ones=1,to=1': [631], 'ones=2,to=0': [631]}
+slot 4: 3 places, 842..848 spread 6 
+slot 5: 4 places, 1053..1062 spread 9 
+slot 6: 5 places, 1264..1276 spread 12 
+slot 7: 6 places, 1475..1490 spread 15 
+slot 8: 7 places, 1686..1704 spread 18 {'ones=0,to=1': [1704], 'ones=1,to=0': [1704], 'ones=1,to=1': [1701], 'ones=2,to=0': [1701], 'ones=2,to=1': [1698], 'ones=3,to=0': [1698], 'ones=3,to=1': [1695], 'ones=4,to=0': [1695], 'ones=4,to=1': [1692], 'ones=5,to=0': [1692], 'ones=5,to=1': [1689], 'ones=6,to=0': [1689], 'ones=6,to=1': [1686], 'ones=7,to=0': [1686]}
+slot 9: 8 places, 1897..1918 spread 21 {'ones=0,to=1': [1918], 'ones=1,to=1': [1915], 'ones=2,to=1': [1912], 'ones=3,to=1': [1909], 'ones=4,to=1': [1906], 'ones=5,to=1': [1903], 'ones=6,to=1': [1900], 'ones=7,to=1': [1897]}
+different edge places, all bytes: 38
+bytes a mid-bit reader gets wrong: 0
+MARGIN exact receiver misreads 0 []
+MARGIN receiver offsets with no error: (-3.0, 7.1)
+MARGIN -5%: 198 wrong, 0-bits in them 1..8
+MARGIN -4%: 127 wrong, 0-bits in them 3..8
+MARGIN -3%: 0 wrong
+MARGIN -2%: 0 wrong
+MARGIN -1%: 0 wrong
+MARGIN +0%: 0 wrong
+MARGIN +1%: 0 wrong
+MARGIN +2%: 0 wrong
+MARGIN +3%: 0 wrong
+MARGIN +4%: 0 wrong
+MARGIN +5%: 0 wrong
+Sketch uses 2384 bytes (7%) of program storage space. Maximum is 30720 bytes.
+Global variables use 126 bytes (6%) of dynamic memory, leaving 1922 bytes for local variables. Maximum is 2048 bytes.
+=== 8 MHz Pro Mini
+baud 57600 ideal bit 138.89 frames 256
+slot 0: 1 places, 0..0 spread 0 
+slot 1: 1 places, 134..134 spread 0 
+slot 2: 1 places, 276..276 spread 0 {'ones=0,to=1': [276], 'ones=1,to=0': [276]}
+slot 3: 2 places, 415..418 spread 3 {'ones=0,to=1': [418], 'ones=1,to=0': [418], 'ones=1,to=1': [415], 'ones=2,to=0': [415]}
+slot 4: 3 places, 554..560 spread 6 
+slot 5: 4 places, 693..702 spread 9 
+slot 6: 5 places, 832..844 spread 12 
+slot 7: 6 places, 971..986 spread 15 
+slot 8: 7 places, 1110..1128 spread 18 {'ones=0,to=1': [1128], 'ones=1,to=0': [1128], 'ones=1,to=1': [1125], 'ones=2,to=0': [1125], 'ones=2,to=1': [1122], 'ones=3,to=0': [1122], 'ones=3,to=1': [1119], 'ones=4,to=0': [1119], 'ones=4,to=1': [1116], 'ones=5,to=0': [1116], 'ones=5,to=1': [1113], 'ones=6,to=0': [1113], 'ones=6,to=1': [1110], 'ones=7,to=0': [1110]}
+slot 9: 8 places, 1249..1270 spread 21 {'ones=0,to=1': [1270], 'ones=1,to=1': [1267], 'ones=2,to=1': [1264], 'ones=3,to=1': [1261], 'ones=4,to=1': [1258], 'ones=5,to=1': [1255], 'ones=6,to=1': [1252], 'ones=7,to=1': [1249]}
+different edge places, all bytes: 38
+bytes a mid-bit reader gets wrong: 0
+MARGIN exact receiver misreads 0 []
+MARGIN receiver offsets with no error: (-3.7, 5.7)
+MARGIN -5%: 142 wrong, 0-bits in them 3..8
+MARGIN -4%: 8 wrong, 0-bits in them 7..8
+MARGIN -3%: 0 wrong
+MARGIN -2%: 0 wrong
+MARGIN -1%: 0 wrong
+MARGIN +0%: 0 wrong
+MARGIN +1%: 0 wrong
+MARGIN +2%: 0 wrong
+MARGIN +3%: 0 wrong
+MARGIN +4%: 0 wrong
+MARGIN +5%: 0 wrong
+Sketch uses 2380 bytes (7%) of program storage space. Maximum is 30720 bytes.
+Global variables use 126 bytes (6%) of dynamic memory, leaving 1922 bytes for local variables. Maximum is 2048 bytes.
+=== 8 MHz Pro Mini
+baud 115200 ideal bit 69.44 frames 256
+slot 0: 1 places, 0..0 spread 0 
+slot 1: 1 places, 66..66 spread 0 
+slot 2: 1 places, 140..140 spread 0 {'ones=0,to=1': [140], 'ones=1,to=0': [140]}
+slot 3: 2 places, 211..214 spread 3 {'ones=0,to=1': [214], 'ones=1,to=0': [214], 'ones=1,to=1': [211], 'ones=2,to=0': [211]}
+slot 4: 3 places, 282..288 spread 6 
+slot 5: 4 places, 353..362 spread 9 
+slot 6: 5 places, 424..436 spread 12 
+slot 7: 6 places, 495..510 spread 15 
+slot 8: 7 places, 566..584 spread 18 {'ones=0,to=1': [584], 'ones=1,to=0': [584], 'ones=1,to=1': [581], 'ones=2,to=0': [581], 'ones=2,to=1': [578], 'ones=3,to=0': [578], 'ones=3,to=1': [575], 'ones=4,to=0': [575], 'ones=4,to=1': [572], 'ones=5,to=0': [572], 'ones=5,to=1': [569], 'ones=6,to=0': [569], 'ones=6,to=1': [566], 'ones=7,to=0': [566]}
+slot 9: 8 places, 637..658 spread 21 {'ones=0,to=1': [658], 'ones=1,to=1': [655], 'ones=2,to=1': [652], 'ones=3,to=1': [649], 'ones=4,to=1': [646], 'ones=5,to=1': [643], 'ones=6,to=1': [640], 'ones=7,to=1': [637]}
+different edge places, all bytes: 38
+bytes a mid-bit reader gets wrong: 0
+MARGIN exact receiver misreads 0 []
+MARGIN receiver offsets with no error: (-0.2, 7.9)
+MARGIN -5%: 235 wrong, 0-bits in them 1..8
+MARGIN -4%: 218 wrong, 0-bits in them 1..8
+MARGIN -3%: 175 wrong, 0-bits in them 2..8
+MARGIN -2%: 71 wrong, 0-bits in them 5..8
+MARGIN -1%: 8 wrong, 0-bits in them 7..8
+MARGIN +0%: 0 wrong
+MARGIN +1%: 0 wrong
+MARGIN +2%: 0 wrong
+MARGIN +3%: 0 wrong
+MARGIN +4%: 0 wrong
+MARGIN +5%: 0 wrong
+476- 2bc:	e7 01       	movw	r28, r14
+477- 2be:	21 97       	sbiw	r28, 0x01	; 1
+478- 2c0:	f1 f7       	brne	.-4      	; 0x2be <_ZN14SoftwareSerial5writeEh+0x6a>
+479- 2c2:	28 e0       	ldi	r18, 0x08	; 8
+480-  tunedDelay(delay);
+481-
+482-  // Write each of the 8 bits
+483-  for (uint8_t i = 8; i > 0; --i)
+484-  {
+485-    if (b & 1) // choose bit
+486- 2c4:	46 2f       	mov	r20, r22
+487- 2c6:	50 e0       	ldi	r21, 0x00	; 0
+488:      *reg |= reg_mask; // send 1
+489- 2c8:	30 81       	ld	r19, Z
+490-  tunedDelay(delay);
+491-
+492-  // Write each of the 8 bits
+493-  for (uint8_t i = 8; i > 0; --i)
+494-  {
+495-    if (b & 1) // choose bit
+496- 2ca:	60 ff       	sbrs	r22, 0
+497- 2cc:	1a c0       	rjmp	.+52     	; 0x302 <_ZN14SoftwareSerial5writeEh+0xae>
+498:      *reg |= reg_mask; // send 1
+499- 2ce:	38 2b       	or	r19, r24
+500-    else
+501-      *reg &= inv_mask; // send 0
+502- 2d0:	30 83       	st	Z, r19
+503- 2d2:	e7 01       	movw	r28, r14
+504- 2d4:	21 97       	sbiw	r28, 0x01	; 1
+505- 2d6:	f1 f7       	brne	.-4      	; 0x2d4 <_ZN14SoftwareSerial5writeEh+0x80>
+506-
+507-    tunedDelay(delay);
+508-    b >>= 1;
+509- 2d8:	ba 01       	movw	r22, r20
+510- 2da:	75 95       	asr	r23
+511- 2dc:	67 95       	ror	r22
+512- 2de:	21 50       	subi	r18, 0x01	; 1
+513-    *reg &= inv_mask;
+514-
+515-  tunedDelay(delay);
+516-
+517-  // Write each of the 8 bits
+518-  for (uint8_t i = 8; i > 0; --i)
+519- 2e0:	89 f7       	brne	.-30     	; 0x2c4 <_ZN14SoftwareSerial5writeEh+0x70>
+520-    tunedDelay(delay);
+521-    b >>= 1;
+522-  }
+523-
+524-  // restore pin to natural state
+525-  if (inv)
+526- 2e2:	11 23       	and	r17, r17
+527- 2e4:	81 f0       	breq	.+32     	; 0x306 <_ZN14SoftwareSerial5writeEh+0xb2>
+528-    *reg &= inv_mask;
+529- 2e6:	80 81       	ld	r24, Z
+530- 2e8:	89 23       	and	r24, r25
+--
+547- 2fc:	c1 cf       	rjmp	.-126    	; 0x280 <_ZN14SoftwareSerial5writeEh+0x2c>
+548-
+549-  // Write the start bit
+550-  if (inv)
+551-    *reg |= reg_mask;
+552-  else
+553-    *reg &= inv_mask;
+554- 2fe:	29 23       	and	r18, r25
+555- 300:	dc cf       	rjmp	.-72     	; 0x2ba <_ZN14SoftwareSerial5writeEh+0x66>
+556-  for (uint8_t i = 8; i > 0; --i)
+557-  {
+558-    if (b & 1) // choose bit
+559:      *reg |= reg_mask; // send 1
+560-    else
+561-      *reg &= inv_mask; // send 0
+562- 302:	39 23       	and	r19, r25
+563- 304:	e5 cf       	rjmp	.-54     	; 0x2d0 <_ZN14SoftwareSerial5writeEh+0x7c>
+564-
+565-  // restore pin to natural state
+566-  if (inv)
+567-    *reg &= inv_mask;
+568-  else
+569-    *reg |= reg_mask;
+570- 306:	90 81       	ld	r25, Z
+571- 308:	89 2b       	or	r24, r25
+572- 30a:	ef cf       	rjmp	.-34     	; 0x2ea <_ZN14SoftwareSerial5writeEh+0x96>
+573-
+574-0000030c <_ZN14SoftwareSerial9availableEv>:
+575-  return d;
+576-}
+577-
+578-int SoftwareSerial::available()
+579-{
+580-  if (!isListening())
+581- 30c:	20 91 54 01 	lds	r18, 0x0154	; 0x800154 <_ZN14SoftwareSerial13active_objectE>
+582- 310:	30 91 55 01 	lds	r19, 0x0155	; 0x800155 <_ZN14SoftwareSerial13active_objectE+0x1>
+583- 314:	28 17       	cp	r18, r24
+584- 316:	39 07       	cpc	r19, r25
+585- 318:	61 f4       	brne	.+24     	; 0x332 <_ZN14SoftwareSerial9availableEv+0x26>
+586-    return 0;
+587-
+588-  return ((unsigned int)(_receive_buffer_tail + _SS_MAX_RX_BUFF - _receive_buffer_head)) % _SS_MAX_RX_BUFF;
+589- 31a:	80 91 53 01 	lds	r24, 0x0153	; 0x800153 <_ZN14SoftwareSerial20_receive_buffer_tailE>
+590- 31e:	20 91 52 01 	lds	r18, 0x0152	; 0x800152 <_ZN14SoftwareSerial20_receive_buffer_headE>
+591- 322:	90 e0       	ldi	r25, 0x00	; 0
