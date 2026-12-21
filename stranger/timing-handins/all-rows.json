@@ -1,0 +1,5150 @@
+[
+ {
+  "round": "INV",
+  "name": "f01b-inv-claude",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 16, CRC_IN, X = 0, Y = 0, CRC = 65535, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f01b-inv-gpt",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0",
+   "E1: CRC_IN, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E2: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f02a-inv-claude",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: PUSH_THRESH 5, CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f02a-inv-gpt",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 10486, Y = 20, CRC = 52, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0",
+   "E1: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E2: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f02b-inv-claude",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "other: ljmp: X"
+  ],
+  "reasons": [
+   "E0 line 67 `ljmp !x, docheck    side 1`: ljmp: X",
+   "E0 line 65 `ljmp !x, endframe   side 1`: ljmp: X"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: PULL_THRESH 12, CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f02b-inv-gpt",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 72 `jmp y--, next_word`: jmp on a data value (Y)",
+   "E0 line 36 `jmp !y, check`: jmp on a data value (Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f03a-inv-claude",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [
+   "analysis incomplete"
+  ],
+  "reasons": [
+   "analysis incomplete (state limit)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 8, CRC_IN, X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f03a-inv-gpt",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 65496, Y = 0, CRC = 65358, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0",
+   "E1: CRC_IN, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E2: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f03b-inv-claude",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: PULL_THRESH 12, X = 800, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f03b-inv-gpt",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [
+   "analysis incomplete"
+  ],
+  "reasons": [
+   "analysis incomplete (state limit)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 65350, Y = 65454, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0",
+   "E1: PULL_THRESH 6, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E2: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f04a-inv-claude",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 8, CRC_IN, X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f04a-inv-gpt",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 65495, Y = 0, CRC = 65488, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0",
+   "E1: CRC_IN, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0",
+   "E2: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f04b-inv-claude",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)",
+   "other: ljmp: Y"
+  ],
+  "reasons": [
+   "E0 line 62 `ljmp !y, gap`: ljmp: Y",
+   "E0 line 49 `skip !xodd`: skip on a data value (X)",
+   "E0 line 47 `skip xneg`: skip on a data value (X)",
+   "E0 line 30 `skip !xodd`: skip on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: PULL_THRESH 8, X = 13107, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 2 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f04b-inv-gpt",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": false,
+  "certs": [
+   [
+    "1",
+    "stranger/f04b-inv-gpt/step.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: PULL_THRESH 8, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f05a-inv-claude",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "analysis incomplete"
+  ],
+  "reasons": [
+   "analysis incomplete (state limit)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 251, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f05a-inv-gpt",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "analysis incomplete"
+  ],
+  "reasons": [
+   "analysis incomplete (state limit)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f05b-inv-claude",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [
+   "computed jump from data"
+  ],
+  "reasons": [
+   "E0 line 98 `mov pc, osr`: computed jump from data (mov/out pc)",
+   "E0 line 98 `mov pc, osr`: computed jump from data (mov/out pc)",
+   "E0 line 98 `mov pc, osr`: computed jump from data (mov/out pc)",
+   "E0 line 98 `mov pc, osr`: computed jump from data (mov/out pc)",
+   "E0 line 98 `mov pc, osr`: computed jump from data (mov/out pc)",
+   "E0 line 98 `mov pc, osr`: computed jump from data (mov/out pc)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 9 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 1, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0",
+   "E2: X = 128, Y = 255, CRC = 255, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f05b-inv-gpt",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 12 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 0, pins: IN_BASE 9 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 12 DIFF 0",
+   "E2: X = 0, Y = 0, CRC = 256, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f06a-inv-claude",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 81, Y = 0, CRC = 65498, pins: IN_BASE 9 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0",
+   "E1: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f06a-inv-gpt",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 160, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 9 DIFF 0",
+   "E1: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 9 DIFF 0",
+   "E2: X = 0, Y = 0, CRC = 0, pins: IN_BASE 9 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f07a-inv-claude",
+  "dir": "tx",
+  "cls": "pin engines pass, helper engine flagged",
+  "capture": "ok",
+  "coarse": [
+   "computed jump from data"
+  ],
+  "reasons": [
+   "E0 line 45 `mov pc, isr`: computed jump from data (mov/out pc)",
+   "E0 line 45 `mov pc, isr`: computed jump from data (mov/out pc)",
+   "E0 line 45 `mov pc, isr`: computed jump from data (mov/out pc)",
+   "E0 line 45 `mov pc, isr`: computed jump from data (mov/out pc)",
+   "E0 line 45 `mov pc, isr`: computed jump from data (mov/out pc)",
+   "E0 line 45 `mov pc, isr`: computed jump from data (mov/out pc)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [
+   [
+    "1",
+    "stranger/f07a-inv-claude/tx_wire_p.pasm",
+    "UNKNOWN",
+    false,
+    "defaults",
+    true
+   ],
+   [
+    "2",
+    "stranger/f07a-inv-claude/tx_wire_q.pasm",
+    "UNKNOWN",
+    false,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: autopull at 16, CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E2: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 1 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f07a-inv-gpt",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "analysis incomplete"
+  ],
+  "reasons": [
+   "analysis incomplete (state limit)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 2 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f07b-inv-claude",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [
+   "analysis incomplete"
+  ],
+  "reasons": [
+   "analysis incomplete (state limit)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 8, CRC_IN, X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 9 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f07b-inv-gpt",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 1, Y = 0, CRC = 482, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 9 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 1, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E2: CRC_IN, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f08a-inv-claude",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [
+   "analysis incomplete"
+  ],
+  "reasons": [
+   "analysis incomplete (state limit)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: PUSH_THRESH 12, CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 14 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E1: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 14 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E2: X = 0, Y = 0, CRC = 0, pins: IN_BASE 14 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f08a-inv-gpt",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f08b-inv-claude",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 58 `jmp y--, prep`: jmp on a data value (Y)",
+   "E0 line 45 `jmp !x, short`: jmp on a data value (X)",
+   "E0 line 71 `jmp y--, prep`: jmp on a data value (Y)",
+   "E0 line 38 `skip x!=y`: skip on a data value (X and Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, CRC_IN, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 1 OUT_COUNT 3 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f08b-inv-gpt",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 39 `jmp y--, next_byte`: jmp on a data value (Y)",
+   "E0 line 16 `jmp !y, check_byte`: jmp on a data value (Y)",
+   "E0 line 32 `skip xneg`: skip on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: PULL_THRESH 8, CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 1 OUT_COUNT 3 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f09a-inv-claude",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "analysis incomplete"
+  ],
+  "reasons": [
+   "analysis incomplete (state limit)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f09a-inv-gpt",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "computed jump from data"
+  ],
+  "reasons": [
+   "E0 line 60 `mov pc, isr`: computed jump from data (mov/out pc)",
+   "E0 line 60 `mov pc, isr`: computed jump from data (mov/out pc)",
+   "E0 line 60 `mov pc, isr`: computed jump from data (mov/out pc)",
+   "E0 line 60 `mov pc, isr`: computed jump from data (mov/out pc)",
+   "E0 line 60 `mov pc, isr`: computed jump from data (mov/out pc)",
+   "E0 line 60 `mov pc, isr`: computed jump from data (mov/out pc)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f09b-inv-claude",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 112 `jmp y--, Mbit_1 [0]`: jmp on a data value (Y)",
+   "E0 line 139 `jmp y--, Mbit_2 [6]`: jmp on a data value (Y)",
+   "E0 line 85 `jmp y--, Mbit_0 [0]`: jmp on a data value (Y)",
+   "E0 line 81 `skip !xneg`: skip on a data value (X)",
+   "E0 line 80 `jmp !x, Crc_0`: jmp on a data value (X)",
+   "E0 line 121 `jmp !x, M_2_e0`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: CRC_OUT, X = 0, Y = 0, CRC = 23040, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f09b-inv-gpt",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "analysis incomplete"
+  ],
+  "reasons": [
+   "analysis incomplete (state limit)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f10b-inv-claude",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "analysis incomplete"
+  ],
+  "reasons": [
+   "analysis incomplete (state limit)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 4 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f10b-inv-gpt",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "analysis incomplete"
+  ],
+  "reasons": [
+   "analysis incomplete (state limit)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f11a-inv-claude",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: PUSH_THRESH 8, CRC_IN, X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E2: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f11a-inv-gpt",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: CRC_IN, X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0",
+   "E2: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f11b-inv-claude",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 207 `jmp x--, olp2 [2]`: jmp on a data value (X)",
+   "E0 line 203 `jmp !x, onext`: jmp on a data value (X)",
+   "E0 line 194 `jmp x--, olp1 [2]`: jmp on a data value (X)",
+   "E0 line 190 `jmp !x, olag`: jmp on a data value (X)",
+   "E0 line 138 `jmp x--, elp2 [2]`: jmp on a data value (X)",
+   "E0 line 134 `jmp !x, enext`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: PULL_THRESH 8, CRC_OUT, X = 0, Y = 0, CRC = 65280, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 2 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f11b-inv-gpt",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": false,
+  "certs": [
+   [
+    "1",
+    "stranger/f11b-inv-gpt/wires.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 2 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f12a-inv-claude",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 40 `jmp x--, d3 [24]`: jmp on a data value (X)",
+   "E0 line 55 `skip !xneg`: skip on a data value (X)",
+   "E0 line 64 `skip !xodd`: skip on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f12a-inv-gpt",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 51 `jmp x--, check_hold [24]`: jmp on a data value (X)",
+   "E0 line 32 `jmp x--, hold      [24]`: jmp on a data value (X)",
+   "E0 line 19 `jmp x--, count     [24]`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f12b-inv-claude",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 51 `jmp x--, Rmore      side 1`: jmp on a data value (X)",
+   "E0 line 37 `jmp y--, Dcont      side 1`: jmp on a data value (Y)",
+   "E0 line 36 `jmp !y, Dlast       side 1`: jmp on a data value (Y)",
+   "E0 line 89 `jmp y--, Lch        side 0`: jmp on a data value (Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 1 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f12b-inv-gpt",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "analysis incomplete"
+  ],
+  "reasons": [
+   "analysis incomplete (state limit)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 1 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f13a-inv-claude",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [
+   "analysis incomplete"
+  ],
+  "reasons": [
+   "analysis incomplete (state limit)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f13a-inv-gpt",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 16, X = 0, Y = 0, CRC = 65476, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E2: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f13b-inv-claude",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 9 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f13b-inv-gpt",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: PULL_THRESH 6, X = 0, Y = 0, CRC = 1, pins: IN_BASE 9 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 12 DIFF 0",
+   "E2: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 12 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f14b-inv-claude",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 26 `jmp y--, more`: jmp on a data value (Y)",
+   "E0 line 52 `jmp !x, pb`: jmp on a data value (X)",
+   "E0 line 71 `jmp !x, pa`: jmp on a data value (X)",
+   "E0 line 29 `jmp !y, check`: jmp on a data value (Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 2 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f14b-inv-gpt",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 15 `jmp y--, prepare`: jmp on a data value (Y)",
+   "E0 line 25 `jmp !y, check_byte`: jmp on a data value (Y)",
+   "E0 line 56 `jmp !x, half_done`: jmp on a data value (X)",
+   "E0 line 52 `jmp !x, b_low`: jmp on a data value (X)",
+   "E0 line 45 `jmp !x, pulse_b`: jmp on a data value (X)",
+   "E0 line 41 `jmp !x, a_low`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: PULL_THRESH 8, CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f15a-inv-claude",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: CRC_IN, X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f15a-inv-gpt",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 65488, CRC = 65496, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0",
+   "E1: PULL_THRESH 8, CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E2: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f15b-inv-claude",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "analysis incomplete"
+  ],
+  "reasons": [
+   "analysis incomplete (state limit)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 2, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 2 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f15b-inv-gpt",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "analysis incomplete"
+  ],
+  "reasons": [
+   "analysis incomplete (state limit)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 2 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f16a-inv-claude",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 97 `skip x!=y`: skip on a data value (X and Y)",
+   "E0 line 150 `skip !xneg`: skip on a data value (X)",
+   "E0 line 122 `jmp !x, g1`: jmp on a data value (X)",
+   "E0 line 145 `skip !xneg`: skip on a data value (X)",
+   "E0 line 115 `skip x!=y`: skip on a data value (X and Y)",
+   "E0 line 113 `jmp !x, d110`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, CRC_OUT, X = 0, Y = 0, CRC = 23120, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f16a-inv-gpt",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": false,
+  "certs": [
+   [
+    "1",
+    "stranger/f16a-inv-gpt/line.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f17a-inv-claude",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: PULL_THRESH 8, autopush at 9, CRC_IN, CRC_OUT, X = 0, Y = 0, CRC = 42240, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f17a-inv-gpt",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0",
+   "E1: PULL_THRESH 8, CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E2: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f17b-inv-claude",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 98 `skip !xneg`: skip on a data value (X)",
+   "E0 line 97 `jmp !x, bchk`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f17b-inv-gpt",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 63 `jmp y--, next_data`: jmp on a data value (Y)",
+   "E0 line 61 `skip !xneg`: skip on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: PULL_THRESH 8, X = 0, Y = 0, CRC = 0, pins: IN_BASE 1 OUT_BASE 1 OUT_COUNT 1 JMP_PIN 1 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f18b-inv-claude",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 9 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 9 DIFF 0"
+  ]
+ },
+ {
+  "round": "INV",
+  "name": "f18b-inv-gpt",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [
+   "analysis incomplete"
+  ],
+  "reasons": [
+   "analysis incomplete (state limit)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 1, Y = 0, CRC = 256, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 9 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0",
+   "E2: X = 0, Y = 0, CRC = 0, pins: IN_BASE 9 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 9 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "ac97",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/ac97/ac97_out.pasm",
+    "PASS",
+    true,
+    "defaults",
+    false
+   ]
+  ],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 238, CRC = 0, pins: IN_BASE 0 OUT_BASE 10 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "am230x",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "wait on own data-driven pin"
+  ],
+  "reasons": [
+   "E1 line 11 `wait 0 pin 0`: waits on a pin it also drives with data (shared or bidirectional line)",
+   "E1 line 12 `wait 1 pin 0         [14]`: waits on a pin it also drives with data (shared or bidirectional line)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [
+   [
+    "0",
+    "stranger/am230x/am230x_ctrl.pasm",
+    "PASS",
+    false,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "aud",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "analysis incomplete"
+  ],
+  "reasons": [
+   "analysis incomplete (state limit)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 10 OUT_COUNT 4 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "avr_pdi",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 20 `skip !xneg          side 1`: skip on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "caliper",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/caliper/caliper_tx.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 9 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "can",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "branch/skip on input pin",
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 33 `jmp pin, D1eq`: jmp on an input pin (reads the line and reacts)",
+   "E0 line 51 `jmp pin, D0ch`: jmp on an input pin (reads the line and reacts)",
+   "E0 line 43 `jmp x--, D1go2`: jmp on a data value (X)",
+   "E0 line 35 `jmp x--, D1go`: jmp on a data value (X)",
+   "E0 line 55 `jmp x--, D0go2`: jmp on a data value (X)",
+   "E0 line 77 `jmp x--, S0go`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "cec",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 19 `jmp !x, bits`: jmp on a data value (X)",
+   "E0 line 44 `skip !xodd`: skip on a data value (X)",
+   "E0 line 31 `jmp !x, zero`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "cjtag",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 61 `jmp x--, pkt_t0     side 0`: jmp on a data value (X)",
+   "E0 line 46 `jmp !y, dr          side 0`: jmp on a data value (Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 1 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "counter",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 14 `jmp x--, toggle     side 1`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "dali",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/dali/dali_tx.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 12 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "dcf77",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/dcf77/dcf77_tx.pasm",
+    "PASS",
+    false,
+    "defaults",
+    false
+   ]
+  ],
+  "cfgs": [
+   "E0: autopull at 16, CRC_OUT, X = 20, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "dsi",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/dsi/dsi_tx.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 12 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "em4100",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 50 `jmp !x, nextrow`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "em4305",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": false,
+  "certs": [
+   [
+    "0",
+    "stranger/em4305/em4305_mod.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E1: PULL_THRESH 8, CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "flexray",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "CRC32 not modelled by the tool",
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 72 `jmp !x, crc`: jmp on a data value (X)",
+   "CRC32 not modelled by the tool"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [
+   [
+    "1",
+    "stranger/flexray/flexray_hcrc.pasm",
+    "PASS",
+    true,
+    "defaults",
+    false
+   ]
+  ],
+  "cfgs": [
+   "E0: PULL_THRESH 8, CRC_OUT, X = 0, Y = 58934, CRC = 0, pins: IN_BASE 3 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E1: CRC_OUT, X = 0, Y = 832, CRC = 832, pins: IN_BASE 0 OUT_BASE 1 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "graycode",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "computed jump from data"
+  ],
+  "reasons": [
+   "E0 line 51 `mov pc, isr`: computed jump from data (mov/out pc)",
+   "E0 line 51 `mov pc, isr`: computed jump from data (mov/out pc)",
+   "E0 line 51 `mov pc, isr`: computed jump from data (mov/out pc)",
+   "E0 line 51 `mov pc, isr`: computed jump from data (mov/out pc)",
+   "E0 line 51 `mov pc, isr`: computed jump from data (mov/out pc)",
+   "E0 line 51 `mov pc, isr`: computed jump from data (mov/out pc)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "guess_bitrate",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 19 `jmp x--, dly`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: PULL_THRESH 10, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "i2c",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 48 `jmp x--, held       side 0`: jmp on a data value (X)",
+   "E0 line 29 `jmp x--, byte       side 1`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "i2s",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/i2s/i2s_tx.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 14, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 10 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "ieee488",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "wait on own data-driven pin"
+  ],
+  "reasons": [
+   "E0 line 33 `wait 1 gpio 8       side 1`: waits on a pin it also drives with data (shared or bidirectional line)",
+   "E0 line 34 `wait 1 gpio 9       side 0`: waits on a pin it also drives with data (shared or bidirectional line)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 11 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "ir_nec",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 84 `jmp !x, z3`: jmp on a data value (X)",
+   "E0 line 73 `jmp !x, z2`: jmp on a data value (X)",
+   "E0 line 61 `jmp !x, z1`: jmp on a data value (X)",
+   "E0 line 50 `jmp !x, z0`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "ir_rc5",
+  "dir": "tx",
+  "cls": "no capture",
+  "capture": "error",
+  "coarse": null,
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": null,
+  "certs": null,
+  "cfgs": null
+ },
+ {
+  "round": "R1",
+  "name": "ir_rc6",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": false,
+  "certs": [
+   [
+    "0",
+    "stranger/ir_rc6/rc6_tx.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 12 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "ir_sirc",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 27 `jmp y--, bitloop`: jmp on a data value (Y)",
+   "E0 line 23 `jmp !x, zero`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "jitter",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 13 `jmp x--, dly    side 1`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "jtag",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 45 `jmp x--, shift   side 1`: jmp on a data value (X)",
+   "E0 line 33 `jmp !y, capture  side 0 [1]`: jmp on a data value (Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, autopush at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 9 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "lfast",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 35 `jmp x--, bitloop`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "lpc",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 26 `jmp x--, addr        side 1 [3]`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 4 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "maple_bus",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 48 `jmp y--, word`: jmp on a data value (Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 9 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "mcs48",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/mcs48/mcs48_fetch.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 12 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "mdio",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/mdio/mdio_master.pasm",
+    "PASS",
+    true,
+    "defaults",
+    false
+   ]
+  ],
+  "cfgs": [
+   "E0: autopush at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 1 OUT_BASE 1 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "microwire",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 20 `jmp x--, bit    side 3 [1]`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 10 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "miller",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 24 `jmp y--, conta`: jmp on a data value (Y)",
+   "E0 line 34 `jmp y--, contb`: jmp on a data value (Y)",
+   "E0 line 38 `jmp x--, xbit`: jmp on a data value (X)",
+   "E0 line 28 `jmp !x, zbit`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 12 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "morse",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 30 `jmp !y, wgap    [31]`: jmp on a data value (Y)",
+   "E0 line 28 `jmp !y, lgap    [29]`: jmp on a data value (Y)",
+   "E0 line 26 `jmp x--, elem   [1]`: jmp on a data value (X)",
+   "E0 line 21 `jmp !y, dit     [11]`: jmp on a data value (Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "numbers_and_state",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/numbers_and_state/parallel_tx.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 14 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "onewire_link",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "branch/skip on input pin",
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 44 `jmp pin, nopres`: jmp on an input pin (reads the line and reacts)",
+   "E0 line 32 `jmp !x, data`: jmp on a data value (X)",
+   "E0 line 100 `jmp !y, ozero`: jmp on a data value (Y)",
+   "E0 line 81 `jmp !y, nzero`: jmp on a data value (Y)",
+   "E0 line 70 `skip x!=y`: skip on a data value (X and Y)",
+   "E0 line 62 `skip x!=y`: skip on a data value (X and Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "ook",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 33 `jmp x--, bit`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "parallel",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 15 `jmp x--, byte   side 3 [1]`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 8 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "pjdl",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 12 `skip !xodd`: skip on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 12 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "ps2",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/ps2/ps2_dev_tx.pasm",
+    "PASS",
+    true,
+    "defaults",
+    false
+   ]
+  ],
+  "cfgs": [
+   "E0: CRC_OUT, X = 32768, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 9 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "pwm",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 15 `jmp y--, lo`: jmp on a data value (Y)",
+   "E0 line 13 `jmp x--, hi`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "qi",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 64 `skip !xodd`: skip on a data value (X)",
+   "E0 line 63 `jmp !x, endpkt`: jmp on a data value (X)",
+   "E0 line 37 `jmp !x, zero`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: PULL_THRESH 8, CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "rc_encode",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 15 `jmp !x, zero`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 12, X = 0, Y = 23, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "rgb_led_ws281x",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 23 `jmp !x, byte`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 127, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "sae_j1850_vpw",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 51 `jmp x--, as`: jmp on a data value (X)",
+   "E0 line 40 `jmp !x, ps`: jmp on a data value (X)",
+   "E0 line 62 `jmp !x, eof`: jmp on a data value (X)",
+   "E0 line 60 `jmp y--, nextbyte`: jmp on a data value (Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: PULL_THRESH 8, CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "sda2506",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/sda2506/sda2506_ctrl.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 10 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "sdcard_sd",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "branch/skip on input pin",
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 66 `jmp x--, rbit       side 1`: jmp on a data value (X)",
+   "E0 line 59 `jmp pin, hunt       side 1 [D]`: jmp on an input pin (reads the line and reacts)",
+   "E0 line 52 `jmp !y, tail0       side 0`: jmp on a data value (Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 16, CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "sdq",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 12 `jmp !x, bits`: jmp on a data value (X)",
+   "E0 line 21 `jmp !x, zero`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 9, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 12 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "seven_segment",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "computed jump from data"
+  ],
+  "reasons": [
+   "E0 line 20 `mov pc, x`: computed jump from data (mov/out pc)",
+   "E0 line 20 `mov pc, x`: computed jump from data (mov/out pc)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 7 OUT_COUNT 7 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "signature",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 18 `jmp x--, bit    side 0  [1]`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 11 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "sle44xx",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/sle44xx/sle44xx_cmd.pasm",
+    "PASS",
+    true,
+    "defaults",
+    false
+   ]
+  ],
+  "cfgs": [
+   "E0: autopull at 8, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 10 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "spdif",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 27 `jmp !x, isB`: jmp on a data value (X)",
+   "E0 line 31 `jmp x--, store       [3]`: jmp on a data value (X)",
+   "E0 line 29 `skip !xodd`: skip on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "spi",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 18 `jmp x--, bit        side 1`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 10 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "st7735",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 21 `jmp !x, idle        side 0`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 10 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "stepper_motor",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 22 `jmp x--, step`: jmp on a data value (X)",
+   "E0 line 21 `jmp y--, lo`: jmp on a data value (Y)",
+   "E0 line 18 `jmp y--, hi`: jmp on a data value (Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 9 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "swd",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 57 `jmp x!=y, notrd     side 1`: jmp on a data value (X and Y)",
+   "E0 line 67 `jmp x!=y, notok     side 1`: jmp on a data value (X and Y)",
+   "E0 line 89 `skip xodd           side 0`: skip on a data value (X)",
+   "E0 line 87 `skip xodd           side 0`: skip on a data value (X)",
+   "E0 line 85 `skip x!=y           side 1`: skip on a data value (X and Y)",
+   "E0 line 82 `skip x!=y           side 1`: skip on a data value (X and Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, autopush at 16, CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "swim",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "analysis incomplete",
+   "branch/skip on input pin",
+   "jmp/skip on data (FIFO word, count or length)",
+   "wait on own data-driven pin"
+  ],
+  "reasons": [
+   "analysis incomplete (state limit)",
+   "E0 line 19 `wait 0 pin 0`: waits on a pin it also drives with data (shared or bidirectional line)",
+   "E0 line 40 `wait 0 pin 0`: waits on a pin it also drives with data (shared or bidirectional line)",
+   "E0 line 20 `wait 1 pin 0`: waits on a pin it also drives with data (shared or bidirectional line)",
+   "E0 line 43 `wait 1 pin 0`: waits on a pin it also drives with data (shared or bidirectional line)",
+   "E0 line 47 `wait 1 pin 0    [11]`: waits on a pin it also drives with data (shared or bidirectional line)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [
+   [
+    "1",
+    "stranger/swim/swim_entry.pasm",
+    "PASS",
+    false,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E1: X = 3, Y = 3, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E0: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "t55xx",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 40 `jmp y--, bitloop side 0`: jmp on a data value (Y)",
+   "E0 line 26 `jmp !x, zero    side 0`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "tdm_audio",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/tdm_audio/tdm_tx.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "timing",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 20 `jmp x--, down`: jmp on a data value (X)",
+   "E0 line 14 `jmp x--, up`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 65531, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "tlc5620",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/tlc5620/tlc5620.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 9 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "uart",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/uart/uart_tx.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "usb_power_delivery",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "computed jump from data"
+  ],
+  "reasons": [
+   "E1 line 31 `mov pc, x`: computed jump from data (mov/out pc)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [
+   [
+    "0",
+    "stranger/usb_power_delivery/pd_bmc.pasm",
+    "UNKNOWN",
+    false,
+    "defaults",
+    false
+   ]
+  ],
+  "cfgs": [
+   "E0: PULL_THRESH 6, X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "usb_signalling",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "computed jump from data",
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 92 `out pc, 1`: computed jump from data (mov/out pc)",
+   "E0 line 102 `jmp y--, bitloop [19]`: jmp on a data value (Y)",
+   "E0 line 89 `jmp !y, phase_end`: jmp on a data value (Y)",
+   "E0 line 101 `jmp !y, crcblk`: jmp on a data value (Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, CRC_OUT, X = 0, Y = 0, CRC = 65535, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 2 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "wiegand",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 33 `jmp x--, scan`: jmp on a data value (X)",
+   "E0 line 73 `jmp !y, po1`: jmp on a data value (Y)",
+   "E0 line 71 `jmp x--, half2`: jmp on a data value (X)",
+   "E0 line 63 `jmp !y, z2`: jmp on a data value (Y)",
+   "E0 line 56 `jmp x--, half1`: jmp on a data value (X)",
+   "E0 line 48 `jmp !y, z1`: jmp on a data value (Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "xy2-100",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/xy2-100/xy2_tx.pasm",
+    "PASS",
+    true,
+    "defaults",
+    false
+   ]
+  ],
+  "cfgs": [
+   "E0: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R1",
+  "name": "z80",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "computed jump from data"
+  ],
+  "reasons": [
+   "E0 line 15 `out pc, 3`: computed jump from data (mov/out pc)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 11, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 7 OUT_COUNT 8 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R4",
+  "name": "cjtag-r4",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 85 `jmp y--, data       side 1 [1]`: jmp on a data value (Y)",
+   "E0 line 79 `skip x>=y           side 0`: skip on a data value (X and Y)",
+   "E0 line 74 `skip x==y           side 0`: skip on a data value (X and Y)",
+   "E0 line 70 `jmp x--, hdr        side 1 [1]`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R4",
+  "name": "ir_irmp-r4",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 28 `jmp !x, zero`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R4",
+  "name": "ir_rc5-r4",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/ir_rc5-r4/rc5_tx.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 12 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R4",
+  "name": "jitter-r4",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 11 `jmp x--, dly`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R4",
+  "name": "pjdl-r4",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 16 `jmp !x, byte`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 12 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R4",
+  "name": "qi-r4",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 65 `jmp !x, more`: jmp on a data value (X)",
+   "E0 line 44 `skip !xodd`: skip on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: PULL_THRESH 8, CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R4",
+  "name": "st7735-r4",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/st7735-r4/st7735_tx.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 10 OUT_COUNT 2 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R4",
+  "name": "swim-r4",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)",
+   "wait on own data-driven pin"
+  ],
+  "reasons": [
+   "E0 line 56 `wait 0 pin 0`: waits on a pin it also drives with data (shared or bidirectional line)",
+   "E0 line 57 `wait 1 pin 0`: waits on a pin it also drives with data (shared or bidirectional line)",
+   "E0 line 77 `wait 0 pin 0`: waits on a pin it also drives with data (shared or bidirectional line)",
+   "E0 line 78 `wait 1 pin 0    [3]`: waits on a pin it also drives with data (shared or bidirectional line)",
+   "E0 line 71 `jmp y--, bit`: jmp on a data value (Y)",
+   "E0 line 52 `jmp y--, l2     [3]`: jmp on a data value (Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "ac97-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 288 `jmp !x, 62                   side 0`: jmp on a data value (X)",
+   "E0 line 271 `skip !xneg                   side 0`: skip on a data value (X)",
+   "E0 line 261 `skip !xneg                   side 0`: skip on a data value (X)",
+   "E0 line 252 `skip !xneg                   side 0`: skip on a data value (X)",
+   "E0 line 241 `skip !xneg                   side 0`: skip on a data value (X)",
+   "E0 line 232 `skip !xneg                   side 0`: skip on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 9 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "am230x-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 60 `jmp !x, zero [1]`: jmp on a data value (X)",
+   "E0 line 20 `skip xneg`: skip on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "aud-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E1 line 40 `skip x==y           side 1`: skip on a data value (X and Y)",
+   "E1 line 58 `skip x==y           side 1`: skip on a data value (X and Y)",
+   "E1 line 51 `skip x!=y           side 1`: skip on a data value (X and Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [
+   [
+    "0",
+    "stranger/aud-r5/audck.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 10 OUT_COUNT 4 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "avr_pdi-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "analysis incomplete"
+  ],
+  "reasons": [
+   "analysis incomplete (state limit)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [
+   [
+    "1",
+    "stranger/avr_pdi-r5/pdi_clk.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: PULL_THRESH 8, CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "caliper-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 38 `jmp x--, gap        side 0 [1]`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 9 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "can-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 185 `jmp !y, st0_2`: jmp on a data value (Y)",
+   "E0 line 180 `jmp !y, st1_2`: jmp on a data value (Y)",
+   "E0 line 206 `jmp x--, dbyte`: jmp on a data value (X)",
+   "E0 line 100 `jmp !y, st0_1`: jmp on a data value (Y)",
+   "E0 line 95 `jmp !y, st1_1`: jmp on a data value (Y)",
+   "E0 line 30 `jmp !x, bsof`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "cec-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 55 `jmp !y, eof`: jmp on a data value (Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "cjtag-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 137 `jmp y--, shift      side 1`: jmp on a data value (Y)",
+   "E0 line 130 `jmp !y, last        side 1`: jmp on a data value (Y)",
+   "E0 line 101 `jmp !x, dr          side 0`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "counter-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 14 `jmp x--, loop   side 0b10 [1]`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "dali-r5",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": false,
+  "certs": [
+   [
+    "0",
+    "stranger/dali-r5/dali_tx.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "dcf77-r5",
+  "dir": "tx",
+  "cls": "pin engines pass, helper engine flagged",
+  "capture": "ok",
+  "coarse": [
+   "analysis incomplete"
+  ],
+  "reasons": [
+   "analysis incomplete (state limit)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [
+   [
+    "0",
+    "stranger/dcf77-r5/dcf77_mark.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E1: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "dsi-r5",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": false,
+  "certs": [
+   [
+    "0",
+    "stranger/dsi-r5/dsi_tx.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "em4100-r5",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": false,
+  "certs": [
+   [
+    "0",
+    "stranger/em4100-r5/em4100.pasm",
+    "UNKNOWN",
+    false,
+    "defaults",
+    false
+   ]
+  ],
+  "cfgs": [
+   "E0: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "em4305-r5",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": false,
+  "certs": [
+   [
+    "0",
+    "stranger/em4305-r5/carrier.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E1: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "flexray-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "CRC32 not modelled by the tool",
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 187 `jmp !y, fin`: jmp on a data value (Y)",
+   "E0 line 147 `jmp x--, dloop`: jmp on a data value (X)",
+   "CRC32 not modelled by the tool"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [
+   [
+    "1",
+    "stranger/flexray-r5/flexray_hcrc.pasm",
+    "PASS",
+    false,
+    "defaults",
+    false
+   ]
+  ],
+  "cfgs": [
+   "E0: CRC_IN, CRC_OUT, X = 0, Y = 0, CRC = 65244, pins: IN_BASE 8 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E1: CRC_IN, X = 0, Y = 0, CRC = 832, pins: IN_BASE 8 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "graycode-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 22 `jmp x--, step3`: jmp on a data value (X)",
+   "E0 line 76 `jmp x--, step2`: jmp on a data value (X)",
+   "E0 line 58 `jmp x--, step1`: jmp on a data value (X)",
+   "E0 line 40 `jmp x--, step0`: jmp on a data value (X)",
+   "E0 line 38 `jmp !y, fwd1`: jmp on a data value (Y)",
+   "E0 line 44 `jmp x--, step2`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 2 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "guess_bitrate-r5",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/guess_bitrate-r5/midi_tx.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 7, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "i2c-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 32 `jmp y--, bit     side 0`: jmp on a data value (Y)",
+   "E0 line 27 `jmp !y, last     side 1`: jmp on a data value (Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 1 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "i2s-r5",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/i2s-r5/i2s_tx.pasm",
+    "PASS",
+    true,
+    "defaults",
+    false
+   ]
+  ],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 10 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "ieee488-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 44 `jmp !x, data        side 1`: jmp on a data value (X)",
+   "E0 line 28 `jmp !x, data        side 1`: jmp on a data value (X)",
+   "E0 line 66 `jmp !y, done        side 1`: jmp on a data value (Y)",
+   "E0 line 49 `jmp !y, done        side 1`: jmp on a data value (Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 5 OUT_COUNT 8 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "ir_irmp-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 71 `jmp !x, idle       side 1`: jmp on a data value (X)",
+   "E0 line 69 `jmp x--, wt        side 1`: jmp on a data value (X)",
+   "E0 line 45 `jmp !x, z2         side 1 [15]`: jmp on a data value (X)",
+   "E0 line 36 `jmp !x, z1         side 1 [15]`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "ir_nec-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 104 `jmp !x, idle`: jmp on a data value (X)",
+   "E0 line 68 `jmp !x, tail`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "ir_rc5-r5",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": false,
+  "certs": [
+   [
+    "0",
+    "stranger/ir_rc5-r5/rc5_tx.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "ir_rc6-r5",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": false,
+  "certs": [
+   [
+    "0",
+    "stranger/ir_rc6-r5/rc6_tx.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "ir_sirc-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 22 `skip x!=y`: skip on a data value (X and Y)",
+   "E0 line 20 `skip x==y`: skip on a data value (X and Y)",
+   "E0 line 73 `jmp !x, e_sp`: jmp on a data value (X)",
+   "E0 line 62 `jmp x!=y, done`: jmp on a data value (X and Y)",
+   "E0 line 55 `jmp !x, a_sp`: jmp on a data value (X)",
+   "E0 line 40 `jmp !x, c_sp`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "jitter-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "analysis incomplete",
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 24 `jmp !y, R1`: jmp on a data value (Y)",
+   "E0 line 23 `jmp x--, L1`: jmp on a data value (X)",
+   "E0 line 33 `jmp !y, F1`: jmp on a data value (Y)",
+   "E0 line 32 `jmp x--, L2`: jmp on a data value (X)",
+   "E1 line 17 `jmp !y, R1`: jmp on a data value (Y)",
+   "E1 line 16 `jmp x--, L1`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E1: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E2: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "jtag-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 33 `jmp x--, sh         side 0b01 [2]`: jmp on a data value (X)",
+   "E0 line 31 `jmp !x, last        side 0b00`: jmp on a data value (X)",
+   "E0 line 22 `jmp !y, dr          side 0b11 [2]`: jmp on a data value (Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 10 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "lfast-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 68 `jmp x--, data`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "lpc-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 18 `jmp !x, ready    side 1`: jmp on a data value (X)",
+   "E0 line 30 `jmp !x, io_ct    side 3`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 4 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "maple_bus-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 67 `jmp y--, oh      [5]`: jmp on a data value (Y)",
+   "E0 line 65 `jmp !y, onw`: jmp on a data value (Y)",
+   "E0 line 50 `jmp !x, em0`: jmp on a data value (X)",
+   "E0 line 36 `jmp !x, s0`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 2 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "mcs48-r5",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/mcs48-r5/mcs48_fetch.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 14 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "mdio-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 48 `jmp !y, write       side 1 [4]`: jmp on a data value (Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "microwire-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "computed jump from data",
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 26 `out pc, 4       side 0`: computed jump from data (mov/out pc)",
+   "E0 line 120 `jmp x--, rw     side 0`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 10 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "miller-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "analysis incomplete"
+  ],
+  "reasons": [
+   "analysis incomplete (state limit)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: PULL_THRESH 8, CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "morse-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "computed jump from data",
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 36 `jmp !y, up`: jmp on a data value (Y)",
+   "E0 line 34 `jmp !x, chend`: jmp on a data value (X)",
+   "E0 line 15 `jmp !y, tab_b`: jmp on a data value (Y)",
+   "E0 line 24 `mov pc, x`: computed jump from data (mov/out pc)",
+   "E0 line 12 `jmp !y, tab_a`: jmp on a data value (Y)",
+   "E0 line 21 `mov pc, x`: computed jump from data (mov/out pc)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "numbers_and_state-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 17 `jmp x--, wloop    side 0`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 9 OUT_COUNT 6 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "onewire_link-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 23 `jmp x--, bitloop    side 0`: jmp on a data value (X)",
+   "E0 line 21 `jmp !y, zero        side 1`: jmp on a data value (Y)",
+   "E0 line 27 `jmp x--, bitloop    side 0`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "ook-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 53 `jmp !x, csum`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "parallel-r5",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": false,
+  "obl_ok": true,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 8 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "pjdl-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 34 `jmp y--, byte`: jmp on a data value (Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "ps2-r5",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": false,
+  "certs": [
+   [
+    "0",
+    "stranger/ps2-r5/ps2_dev_tx.pasm",
+    "PASS",
+    false,
+    "defaults",
+    false
+   ]
+  ],
+  "cfgs": [
+   "E0: PULL_THRESH 8, X = 0, Y = 1, CRC = 0, pins: IN_BASE 0 OUT_BASE 1 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "pwm-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 28 `jmp !x, newmsg`: jmp on a data value (X)",
+   "E0 line 54 `jmp x!=y, lbody`: jmp on a data value (X and Y)",
+   "E0 line 57 `jmp x--, lchk    [18]`: jmp on a data value (X)",
+   "E0 line 46 `jmp x--, hl      [9]`: jmp on a data value (X)",
+   "E0 line 36 `jmp x--, hl      [18]`: jmp on a data value (X)",
+   "E0 line 35 `jmp !x, fall`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "qi-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 88 `jmp !y, checksum`: jmp on a data value (Y)",
+   "E0 line 85 `jmp !y, closing`: jmp on a data value (Y)",
+   "E0 line 69 `skip !xodd`: skip on a data value (X)",
+   "E0 line 37 `skip x>=y`: skip on a data value (X and Y)",
+   "E0 line 34 `skip x>=y`: skip on a data value (X and Y)",
+   "E0 line 31 `jmp !x, start`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: PULL_THRESH 8, CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "rc_encode-r5",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/rc_encode-r5/ev1527_tx.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "rgb_led_ws281x-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 50 `jmp y--, pixel`: jmp on a data value (Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "sae_j1850_vpw-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 50 `jmp x--, P        [7]`: jmp on a data value (X)",
+   "E0 line 44 `jmp !y, Acrc`: jmp on a data value (Y)",
+   "E0 line 72 `jmp x--, idle    [12]`: jmp on a data value (X)",
+   "E0 line 66 `jmp !x, AC       [13]`: jmp on a data value (X)",
+   "E0 line 76 `jmp x--, PC      [12]`: jmp on a data value (X)",
+   "E0 line 59 `jmp x--, PC      [10]`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: PULL_THRESH 8, CRC_OUT, X = 0, Y = 0, CRC = 65280, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "sda2506-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 13 `jmp !y, wr          side 0`: jmp on a data value (Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 9 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "sdcard_sd-r5",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/sdcard_sd-r5/sd_cmd_host.pasm",
+    "PASS",
+    true,
+    "defaults",
+    false
+   ]
+  ],
+  "cfgs": [
+   "E0: autopull at 16, CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "sdq-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 40 `jmp y--, byte`: jmp on a data value (Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: PULL_THRESH 8, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "seven_segment-r5",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/seven_segment-r5/seg7.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 8 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "signature-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 22 `jmp x--, bit        side 1`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 11 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "sle44xx-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "branch/skip on input pin",
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 89 `jmp pin, idle        side 0 [5]`: jmp on an input pin (reads the line and reacts)",
+   "E0 line 38 `jmp !x, chk3         side 0`: jmp on a data value (X)",
+   "E0 line 43 `jmp !x, isread       side 0`: jmp on a data value (X)",
+   "E0 line 50 `jmp !x, rdmain       side 0`: jmp on a data value (X)",
+   "E0 line 83 `jmp x--, rd          side 0 [4]`: jmp on a data value (X)",
+   "E0 line 78 `jmp !x, proc         side 0 [3]`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "spdif-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "CRC32 not modelled by the tool",
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 42 `jmp !x, halt`: jmp on a data value (X)",
+   "CRC32 not modelled by the tool"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: CRC_IN, X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "spi-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 16 `jmp x--, byte       side 0`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 9 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "st7735-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 23 `jmp y--, dobyte     side 0`: jmp on a data value (Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 10 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "stepper_motor-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 24 `jmp x--, step       side 0 [8]`: jmp on a data value (X)",
+   "E0 line 11 `skip xneg           side 0`: skip on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 9 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "swd-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 113 `jmp !y, wcall       side 0`: jmp on a data value (Y)",
+   "E0 line 31 `jmp !x, lreset      side 0`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "swim-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)",
+   "wait on own data-driven pin"
+  ],
+  "reasons": [
+   "E0 line 37 `wait 0 pin 0`: waits on a pin it also drives with data (shared or bidirectional line)",
+   "E0 line 38 `wait 1 pin 0 [15]`: waits on a pin it also drives with data (shared or bidirectional line)",
+   "E0 line 88 `wait 0 pin 0`: waits on a pin it also drives with data (shared or bidirectional line)",
+   "E0 line 89 `wait 1 pin 0`: waits on a pin it also drives with data (shared or bidirectional line)",
+   "E0 line 46 `jmp y--, pullf`: jmp on a data value (Y)",
+   "E0 line 32 `jmp x--, d4 [15]`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "t55xx-r5",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": false,
+  "certs": [
+   [
+    "0",
+    "stranger/t55xx-r5/carrier.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "tdm_audio-r5",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/tdm_audio-r5/tdm_tx.pasm",
+    "PASS",
+    true,
+    "defaults",
+    false
+   ]
+  ],
+  "cfgs": [
+   "E0: autopull at 16, X = 0, Y = 252, CRC = 0, pins: IN_BASE 0 OUT_BASE 10 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "timing-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 18 `jmp x--, lloop  side 0`: jmp on a data value (X)",
+   "E0 line 13 `jmp x--, hloop  side 1`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 65532, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "tlc5620-r5",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/tlc5620-r5/tlc5620.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 9 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "uart-r5",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/uart-r5/uart_tx.pasm",
+    "PASS",
+    true,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: X = 7, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "usb_power_delivery-r5",
+  "dir": "tx",
+  "cls": "pin engines pass, helper engine flagged",
+  "capture": "timeout",
+  "coarse": [
+   "CRC32 not modelled by the tool"
+  ],
+  "reasons": [
+   "CRC32 not modelled by the tool"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [
+   [
+    "1",
+    "stranger/usb_power_delivery-r5/bmc.pasm",
+    "UNKNOWN",
+    false,
+    "defaults",
+    true
+   ]
+  ],
+  "cfgs": [
+   "E0: CRC_OUT, CRC_FCS, X = 0, Y = 0, CRC = 65535, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "usb_signalling-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 31 `skip !xodd`: skip on a data value (X)",
+   "E0 line 80 `jmp !x, toggle`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopull at 8, CRC_OUT, X = 0, Y = 0, CRC = 65535, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 2 JMP_PIN 0 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "wiegand-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "timeout",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 31 `skip x!=y`: skip on a data value (X and Y)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 8 OUT_COUNT 2 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "xy2-100-r5",
+  "dir": "tx",
+  "cls": "qualifies",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": true,
+  "obl_ok": true,
+  "certs": [
+   [
+    "0",
+    "stranger/xy2-100-r5/xy2.pasm",
+    "PASS",
+    true,
+    "defaults",
+    false
+   ]
+  ],
+  "cfgs": [
+   "E0: CRC_OUT, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 10 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "R5",
+  "name": "z80-r5",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "computed jump from data"
+  ],
+  "reasons": [
+   "E0 line 30 `out pc, 3       side 0`: computed jump from data (mov/out pc)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 7 OUT_COUNT 8 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "RX",
+  "name": "ir_rc5-rx",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: PULL_THRESH 12, X = 1, Y = 1300, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "RX",
+  "name": "maple_bus-rx",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 9 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 9 DIFF 0"
+  ]
+ },
+ {
+  "round": "RX",
+  "name": "microwire-rx",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 10 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "RX",
+  "name": "sae_j1850_vpw-rx",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 8, CRC_IN, X = 0, Y = 0, CRC = 65280, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "RX",
+  "name": "sda2506-rx",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: PULL_THRESH 8, X = 0, Y = 0, CRC = 0, pins: IN_BASE 9 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 10 DIFF 0"
+  ]
+ },
+ {
+  "round": "RX",
+  "name": "st7735-rx",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 16, X = 1, Y = 0, CRC = 0, pins: IN_BASE 14 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E1: autopush at 16, X = 1, Y = 0, CRC = 2, pins: IN_BASE 14 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "RX",
+  "name": "tlc5620-rx",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 9 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 10 DIFF 0"
+  ]
+ },
+ {
+  "round": "RX",
+  "name": "usb_power_delivery-rx",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: PULL_THRESH 5, autopush at 16, X = 0, Y = 1, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "SQ",
+  "name": "squish-rx-claude",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E1: PULL_THRESH 9, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E0: PULL_THRESH 9, X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "SQ",
+  "name": "squish-rx-gpt",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 1, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E2: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "SQ",
+  "name": "squish-tx-claude",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 39 `jmp !x, done`: jmp on a data value (X)",
+   "E0 line 35 `skip x!=y`: skip on a data value (X and Y)",
+   "E0 line 32 `skip x!=y`: skip on a data value (X and Y)",
+   "E0 line 30 `jmp x--, dl [4]`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "SQ",
+  "name": "squish-tx-gpt",
+  "dir": "tx",
+  "cls": "flagged",
+  "capture": "ok",
+  "coarse": [
+   "jmp/skip on data (FIFO word, count or length)"
+  ],
+  "reasons": [
+   "E0 line 26 `jmp x--, load`: jmp on a data value (X)",
+   "E0 line 21 `jmp !y, snap`: jmp on a data value (Y)",
+   "E0 line 14 `jmp x--, hold [4]`: jmp on a data value (X)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "ac97-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": true,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 12 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "aud-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 4, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "avr_pdi-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [
+   "CRC32 not modelled by the tool",
+   "analysis incomplete"
+  ],
+  "reasons": [
+   "analysis incomplete (state limit)",
+   "CRC32 not modelled by the tool"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 9 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 9 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "caliper-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": true,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 9 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "cec-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "cjtag-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [
+   "analysis incomplete"
+  ],
+  "reasons": [
+   "analysis incomplete (state limit)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 18624, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "dcf77-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "dsi-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": true,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 8, X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "em4100-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: CRC_IN, X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "em4305-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 1500, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "flexray-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "ir_rc5-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": true,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 13, X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "ir_rc6-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "ir_sirc-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "timeout",
+  "coarse": [
+   "analysis incomplete"
+  ],
+  "reasons": [
+   "analysis incomplete (state limit)"
+  ],
+  "nomap": null,
+  "obl_ok": true,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "lfast-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [
+   "analysis incomplete"
+  ],
+  "reasons": [
+   "analysis incomplete (state limit)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 43083, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "lpc-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 10 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "maple_bus-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "microwire-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 10 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "miller-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 8, X = 65300, Y = 0, CRC = 64946, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "morse-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 1, Y = 600, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "ook-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": true,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "pjdl-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "qi-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "rc_encode-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": true,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "sae_j1850_vpw-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 8, X = 0, Y = 89, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "sda2506-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 9 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "sdq-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 8, X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "seven_segment-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "sle44xx-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 10 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 9 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "spdif-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "st7735-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [
+   "analysis incomplete"
+  ],
+  "reasons": [
+   "analysis incomplete (state limit)",
+   "analysis incomplete (state limit)"
+  ],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 12 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E[1, 2]: defaults",
+   "E1: X = 0, Y = 7, CRC = 1, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 11 DIFF 0",
+   "E2: X = 5, Y = 7, CRC = 1, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 11 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "stepper_motor-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 9 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "swim-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "t55xx-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "timeout",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": true,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "tdm_audio-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: autopush at 16, X = 0, Y = 0, CRC = 0, pins: IN_BASE 12 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+   "E1: X = 0, Y = 0, CRC = 0, pins: IN_BASE 0 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 12 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "tlc5620-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 9 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 10 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "usb_power_delivery-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 8 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 8 DIFF 0"
+  ]
+ },
+ {
+  "round": "XV",
+  "name": "xy2-100-xv",
+  "dir": "rx",
+  "cls": "no output pins",
+  "capture": "ok",
+  "coarse": [],
+  "reasons": [],
+  "nomap": null,
+  "obl_ok": false,
+  "certs": [],
+  "cfgs": [
+   "E0: X = 0, Y = 0, CRC = 0, pins: IN_BASE 10 OUT_BASE 0 OUT_COUNT 1 JMP_PIN 9 DIFF 0"
+  ]
+ }
+]

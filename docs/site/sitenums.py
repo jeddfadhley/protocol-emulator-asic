@@ -632,6 +632,10 @@ N["invented-max-bits"], = _grab("stranger/INVENTED-PREREG.md", r"at most (\d+) p
 N["invented-min-gap"], = _grab("stranger/INVENTED-PREREG.md", r"no wire changes twice within (\d+ ns)")
 # The two-way round (stranger/DUPLEX-RESULTS.md, TALLYHOP), published 21 Dec with the owner's OK: 4 hand-ins, model and RTL.
 _dx = "stranger/DUPLEX-RESULTS.md"
+# Hand-ins that carry the timing guarantee (stranger/TIMING-HANDINS-2026-12-21.md), published 21 Dec with the owner's OK.
+_th = "stranger/TIMING-HANDINS-2026-12-21.md"
+N["th-qualify"], N["th-tx"] = _grab(_th, r"\*\*Transmitters \(the hand-ins that drive pins\): (\d+) of (\d+) qualify\*\*")
+N["th-proved"], = _grab(_th, r"\*\*(\d+) of the \d+ also hold a solver certificate\*\*")
 N["duplex"], = _grab(_dx, r"\*\*(\d+ of \d+) PASS\*\*, model and RTL equal")
 N["duplex-window"] = " ".join(_grab(_dx, r"must start its reply (\d+ to \d+) us after")) + " µs"
 # The ablation study (stranger/ABLATION-RESULTS.md): the "Beyond PIO" features off; the slow host run is exploratory.
@@ -952,6 +956,9 @@ WRITEUP_NUM_CONTEXT = {
     "invented-max-bits": r"bits",
     "invented-min-gap": r"between changes|twice",
     "duplex": r"TALLYHOP|both ends|passed",
+    "th-qualify": r"pass the timing tool",
+    "th-tx": r"transmitters",
+    "th-proved": r"solver-proved",
     "ablation-handins": r"programs|hand-ins",
     "ablation-slow-without": r"slower host|exploratory",
     "pio-imem": r"instructions",
@@ -1229,6 +1236,9 @@ SOURCES = {
     "xvendor-b-range": (["stranger/XVENDOR-RESULTS.md"], "the predicted range for phase B passes"),
     "xvendor-b-literal": (["stranger/XVENDOR-RESULTS.md"], "phase B under the literal reading of host help (five name lookups count)"),
     "xvendor-b-literal-rc6": (["stranger/XVENDOR-RESULTS.md"], "phase B under the literal reading of both host help and the ir_rc6 breach"),
+    "th-qualify": (["stranger/TIMING-HANDINS-2026-12-21.md"], "agent-written transmitters that pass the timing tool at their own configuration"),
+    "th-tx": (["stranger/TIMING-HANDINS-2026-12-21.md"], "transmitters agents wrote across the test rounds"),
+    "th-proved": (["stranger/TIMING-HANDINS-2026-12-21.md"], "of those, the ones with a solver certificate at their own configuration"),
     "duplex": (["stranger/DUPLEX-RESULTS.md", "stranger/inv-duplex/results/rtl/TABLE.md"], "TALLYHOP hand-ins (two answerers, two askers, Claude and GPT) passing on the model and the RTL in lockstep, no host help"),
     "duplex-window": (["stranger/DUPLEX-RESULTS.md", "stranger/inv-duplex/SPEC.md"], "TALLYHOP's reply window after the request's last rising edge"),
     "ablation-handins": (["stranger/ABLATION-RESULTS.md", "stranger/ablation/results/TABLE.md"], "ablation hand-ins passing the judge on the model and RTL with the five features off (one graded void for a breach line)"),

@@ -1,0 +1,153 @@
+{
+ "program": "stranger/tdm_audio-r5/tdm_tx.pasm",
+ "name": "program",
+ "job": "stranger_tdm_audio_r5_tdm_tx",
+ "words": 20,
+ "code_sha256": "31a900f568804bafd72cae43cff918f7cf6b3fcc4ef1e52faaa519fc9a19fbf0",
+ "tool_cfg": "autopull at 16, X = 0, Y = 252, CRC = 0, pins: IN_BASE 0 OUT_BASE 10 OUT_COUNT 1 JMP_PIN 0 DIFF 0",
+ "tool": "accepted",
+ "concrete_cfg": "autopull at 16, X = 0, Y = 252, CRC = 0, pins: IN_BASE 0 OUT_BASE 10 OUT_COUNT 1 JMP_PIN 0 DIFF 0 LINE_EN 0",
+ "engine_config": {
+  "out_base": 10,
+  "out_count": 1,
+  "set_base": 0,
+  "set_count": 5,
+  "side_base": 6,
+  "in_base": 0,
+  "jmp_pin": 0,
+  "diff": false,
+  "autopull": true,
+  "autopush": false,
+  "pull_thresh": 0,
+  "push_thresh": 0,
+  "crc_in": false,
+  "crc_out": false,
+  "crc_fcs": false,
+  "x": 0,
+  "y": 252,
+  "crc_init": 0
+ },
+ "env_pins": [],
+ "written_pins": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  6,
+  7,
+  10
+ ],
+ "per_chip": [],
+ "equal_free": [
+  "crcpoly"
+ ],
+ "data_out": true,
+ "netlist_inputs_sha256": "0fd151b02715ecdd6b3b80f1bd0a6879a064d61b24bed193459ded74c04b61ee",
+ "verdict": "PASS",
+ "k": 6,
+ "why": "k-induction closed at depth 6 half clocks",
+ "engines": [
+  {
+   "engine": 0,
+   "program": "stranger_tdm_audio_r5_tdm_tx",
+   "config": {
+    "out_base": 10,
+    "out_count": 1,
+    "set_base": 0,
+    "set_count": 5,
+    "side_base": 6,
+    "in_base": 0,
+    "jmp_pin": 0,
+    "diff": false,
+    "autopull": true,
+    "autopush": false,
+    "pull_thresh": 0,
+    "push_thresh": 0,
+    "crc_in": false,
+    "crc_out": false,
+    "crc_fcs": false,
+    "x": 0,
+    "y": 252,
+    "crc_init": 0
+   },
+   "data_regs": [],
+   "tool_cfg": "autopull at 16, X = 0, Y = 252, CRC = 0, pins: IN_BASE 0 OUT_BASE 10 OUT_COUNT 1 JMP_PIN 0 DIFF 0 LINE_EN 0",
+   "tool_flagged": false,
+   "tool_flags": [],
+   "words": 20
+  }
+ ],
+ "script_writes": 13,
+ "env_mask": 0,
+ "harness_sha256": "4af93e249ffc5137b5f226dd87692b2076a608e791a02c8dcbae9e6bc533c43e",
+ "harness": "stranger_tdm_audio_r5_tdm_tx/k6_d0.v",
+ "dropped_helpers": [],
+ "dropped_not_inductive": [],
+ "cover": "PASSED",
+ "solver_seconds": 319.5,
+ "steps": [
+  {
+   "tag": "k6_d0.bmc",
+   "mode": "bmc",
+   "depth": 6,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 0.7,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "k6_d0.ind",
+   "mode": "ind",
+   "depth": 6,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 4.7,
+   "failed_lines": [],
+   "failed_files": []
+  },
+  {
+   "tag": "cover",
+   "mode": "cover",
+   "depth": 215,
+   "status": "PASSED",
+   "rc": 0,
+   "seconds": 314.0,
+   "failed_lines": [],
+   "failed_files": []
+  }
+ ],
+ "added_helpers_kept": [
+  "h_n2_idle",
+  "h_n2_e0_idle_pc",
+  "h_n2_e0_cfg_clkdiv",
+  "h_n2_e0_cfg_prog",
+  "h_n2_e0_cfg_pinmap",
+  "h_n2_e0_cfg_pincfg",
+  "h_n2_e0_cfg_shiftcfg",
+  "h_n2_e0_cfg_timeout",
+  "h_n2_e0_cfg_trap",
+  "h_n2_e0_no_page",
+  "h_n2_e0_no_wake",
+  "h_n2_e0_no_wait",
+  "h_n2_e0_annul_pc",
+  "h_n2_e0_pc_reach"
+ ],
+ "equal_free_writes": [
+  8
+ ],
+ "ladder": [
+  6,
+  12,
+  24,
+  48,
+  96
+ ],
+ "tools": {
+  "yosys": "Yosys 0.69+post (git sha1 143eb14f9cc55d6f8927e68523b0c9d2166ed02c, Release, AppleClang clang++ 16.0.0.16000026)",
+  "yices": "Yices 2.7.0"
+ },
+ "certified": true,
+ "wall_seconds": 322.8
+}

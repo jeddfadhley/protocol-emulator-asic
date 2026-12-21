@@ -204,15 +204,15 @@ Claude and GPT agents programmed both ends; [4 of 4 passed](../stranger/DUPLEX-R
 
 ## The rule and the timing tool
 
-In our UART transmitter, **no branch or wait depends on the data**. The jump only tests the counter `X`, and `pull` waits for a byte whatever its value.
+In our UART transmitter, **no branch or wait depends on the data**. The jump tests only the counter `X`; `pull` waits for any byte.
 
-Longer programs are harder to check by eye, so the assembler includes a timing tool. Try it on these four transmitters.
+Longer programs are hard to check by eye, so the assembler has a timing tool. Try it on these four.
 
 <!-- tool-hunt -->
 
 The tool compares two copies sending different bits, tick by tick. If one writes the pin and the other doesn’t, it names the line that split them. <!-- src: docs/site/how/make_tool.py runs the timing tool on all four -->
 
-It also lists when each pin write can happen. Can you find the stop bit in Chronium’s UART listing?
+It also lists when each pin write can happen. Find the stop bit in Chronium’s UART listing.
 
 ```
 ; timing: uart_tx (6 words; config: X = 7)
@@ -227,11 +227,13 @@ It also lists when each pin write can happen. Can you find the stop bit in Chron
 ```
 <!-- src: output of (cd sw && python3 -m pemu.asm --timing programs/uart_tx.pasm), run in the worktree 19 Dec -->
 
-**The tool** checks whether data can move a pin write. It passes your fixed transmitter from the Why page because both paths take the same time.
+**The tool** checks whether data can move a pin write. It passes your fixed Why-page transmitter: both paths take equal time.
 
 **The rule** forbids any branch or wait on data, and `skip` counts as a branch. If a program follows it, the data can’t change when the program writes to a pin. Your transmitter still branches on the bit, so the proof doesn’t cover it.
 
-[17 of the 48 shipped programs](ni-all2-results.md) that drive pins pass both checks. In most of the others, the data, a length or another device sets the timing. For those, the tool still lists every pin write and shows where data could move one. <!-- every flagged program branches or waits on data; ws2812_bridge is the one that needn’t -->
+[17 of the 48 shipped programs](ni-all2-results.md) that drive pins pass both checks. In most others, data, a length or another device sets the timing; the tool still lists every pin write and where data could move one.
+
+Of 175 agent-written transmitters, [43 pass the timing tool and 40 are solver-proved](../stranger/TIMING-HANDINS-2026-12-21.md). Most others let the message steer their timing. <!-- src: stranger/TIMING-HANDINS-2026-12-21.md, Headline --> <!-- every flagged program branches or waits on data; ws2812_bridge is the one that needn’t -->
 
 In TURNSTILE, the tool flags the line just after the five we saw. It counts 0s, and the extra steps make some messages take longer. <!-- src: pemu.asm --timing on stranger/f04b-inv-claude/turnstile_tx.pasm; stranger/inv/f04b/SPEC.md -->
 
