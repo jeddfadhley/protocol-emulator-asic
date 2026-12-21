@@ -1,0 +1,26 @@
+{
+ "protocol": "r5pwb-r5",
+ "level": "rtl",
+ "dir": "stranger",
+ "seed": "r5pwb-r5:practice",
+ "clocks": 1164003,
+ "wall_s": 142.9,
+ "sim": "verilator",
+ "cap": null,
+ "capped": false,
+ "crashed": "AssertionError('round 5: DATA not low (idle) at the start of the trace (section 1); pulse #0 at clock 0: high 189.56 us, not 40+-5, 10+-2 or 20+-2 us (section 2)')",
+ "strap": 1,
+ "pins_at_clock0": "0x7fff",
+ "expected": 0,
+ "decoded": 11,
+ "warnings": 8,
+ "verdict": "FAIL",
+ "lockstep": {
+  "clocks_compared": 1164003,
+  "reads_compared": 10912,
+  "match": true,
+  "first_mismatch": null
+ },
+ "vs_rtl": null,
+ "want": []
+}

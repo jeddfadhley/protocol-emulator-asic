@@ -1,0 +1,6 @@
+spi-r5: make exit 0
+wiegand-r5: make exit 0
+| attempt | level (simulator) | same pins as the reference model, every clock (gate level: as the RTL) | stand-in decoder on this trace | clocks | wall s |
+|---|---|---|---|---|---|
+| `spi-r5` | rtl (verilator) | yes, 190,707 clocks, 1,344 reads | PASS, 12/12 texts, 0 warnings | 190,707 | 26 |
+| `wiegand-r5` | rtl (verilator) | yes, 56,803,949 clocks, 45,758 reads | PASS, 10/10 texts, 0 warnings | 56,803,949 | 7,962 |

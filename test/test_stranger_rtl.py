@@ -41,6 +41,11 @@ the RTL and the lockstep model are then both reset with the strap
 (docs/programming.md, "Test bench"). Attempts written before the call
 existed never make it, so their results do not change.
 
+STRANGER_STRAP=1 makes that call from the bench, before the attempt starts,
+for an attempt that could not make it (Round 5's spi and wiegand hand-ins:
+stranger/ROUND5-STRAP-FOLLOWUP-PREREG.md). The result records `strap` and the
+pins at clock 0.
+
 STRANGER_SELFTEST=<clock> flips one of the model's pins at that clock, to
 show the lockstep catches it (the test must then fail).
 
@@ -256,6 +261,14 @@ async def test_stranger(dut):
     b = StrangerBench(dut, lockstep=not gates, cap=cap)
     tr = b.monitor(sigrok.Trace(b))
     await b.start_clock()
+    # STRANGER_STRAP=1 (stranger/ROUND5-STRAP-FOLLOWUP-PREREG.md): the bench
+    # itself makes the documented call bench.reset(strap=1) before clock 0,
+    # for a hand-in that asked for the strap only through the model bench's
+    # internals (bench.core.reset(strap=1)). RTL and lockstep model are both
+    # reset with the strap. Default 0: nothing changes.
+    strap = int(os.environ.get("STRANGER_STRAP", "0") or 0)
+    if strap:
+        await b.reset(strap=1)
     t0 = time.time()
     capped, crashed = False, None
     want_full = None
@@ -333,6 +346,7 @@ async def test_stranger(dut):
         "seed": f"{proto}:{beacon}", "clocks": b.cycles, "wall_s": round(wall, 1),
         "sim": os.environ.get("SIM", "icarus"), "cap": cap or None, "capped": capped,
         "crashed": crashed,
+        "strap": strap, "pins_at_clock0": f"{tr.samples[0] & 0xFFFF:#06x}" if tr.samples else None,
         "expected": len(want), "decoded": len(got), "warnings": len(bad),
         "verdict": "PASS" if decoded_ok else "FAIL",
         "lockstep": None if gates else {

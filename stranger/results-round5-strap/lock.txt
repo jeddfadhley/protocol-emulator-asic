@@ -1,0 +1,5 @@
+src/ and sw/pemu/model.py identical to 05ab6850 (05ab6850b6dcfddf8e9023e090f508e95d65de35)
+spi-r5, wiegand-r5 and their hidden tests identical to 4fa8316d (4fa8316ddd7b814c2ab538566e90a0c29938474b)
+run on cae3326d4b11130c47ade55e8762163af8f11d8c
+seed file: cd78b987276db0e8951f7c77bb2bf33a47652bcf5c0d63416cf21f46b9b9ec15
+Verilator 5.053 devel rev v5.052-654-gdd8a7d5e4 (mod)

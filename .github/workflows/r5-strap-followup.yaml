@@ -1,0 +1,148 @@
+# Round 5 strap follow-up, rerun in public (stranger/ROUND5-STRAP-FOLLOWUP-PREREG.md,
+# stranger/ROUND5-STRAP-FOLLOWUP-RESULTS.md). The first runs were private, on a home
+# runner; this workflow runs the same four simulations on GitHub's runners so that
+# anyone can check them. It changes no Round 5 verdict: Round 5 stays 65 of 68.
+#
+# spi-r5 and wiegand-r5 on the lock RTL (Verilator, the OSS CAD Suite release Round 5
+# used), each with STRANGER_STRAP=0 (control: must reproduce Round 5's FAIL) and
+# STRANGER_STRAP=1 (the follow-up). One job per simulation. A plumbing check on the
+# practice hand-in r5pwb-r5 runs first; if the strap option is broken, nothing else runs.
+# Time: wiegand-r5 is 56.8 million clocks, 4,659 s on GitHub's runners in Round 5's
+# judge 4 run; spi-r5 well under a minute.
+#
+# Run: gh workflow run r5-strap-followup.yaml
+name: r5-strap-followup
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  OSS_CAD_DATE: '2026-11-01'
+  LOCK_REF: '05ab6850'
+  HANDIN_REF: '4fa8316d'
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  plumbing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+      - run: pip install -r test/requirements.txt
+      - name: Cache OSS CAD Suite
+        id: oss
+        uses: actions/cache@v6
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-x64-${{ env.OSS_CAD_DATE }}
+      - name: Install OSS CAD Suite (Verilator)
+        if: steps.oss.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${OSS_CAD_DATE}/oss-cad-suite-linux-x64-$(echo ${OSS_CAD_DATE} | tr -d -).tgz" \
+            | tar -xz -C ~
+      - name: Lock and hand-in checks
+        run: |
+          mkdir -p out
+          git diff --stat --exit-code "$LOCK_REF" HEAD -- src sw/pemu/model.py \
+            || { echo "::error::src/ or sw/pemu/model.py differ from $LOCK_REF"; exit 1; }
+          git diff --stat --exit-code "$HANDIN_REF" HEAD -- stranger/spi-r5 stranger/wiegand-r5 \
+              stranger/r5/spi stranger/r5/wiegand \
+            || { echo "::error::a hand-in or hidden test differs from $HANDIN_REF"; exit 1; }
+          {
+            echo "src/ and sw/pemu/model.py identical to $LOCK_REF ($(git rev-parse "$LOCK_REF"))"
+            echo "spi-r5, wiegand-r5 and their hidden tests identical to $HANDIN_REF ($(git rev-parse "$HANDIN_REF"))"
+            echo "run on $(git rev-parse HEAD)"
+            echo "seed file: $(head -c 80 stranger/beacon-round5.txt)"
+            ~/oss-cad-suite/bin/verilator --version
+          } | tee out/lock.txt
+      - name: Plumbing check (practice hand-in r5pwb-r5, STRANGER_STRAP=1; not a result)
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          (cd sw && python -c "from pemu import sigrok; print(sigrok.decoders_dir())")
+          # the practice protocol is not a sigrok decoder: its own decoder dir, this step only
+          export PEMU_SIGROK_DIR=$(python stranger/round5.py practice-srd)
+          STRANGER_STRAP=1 python test/stranger_rtl.py --sim verilator --out out/plumbing r5pwb-r5 || true
+          tail -5 out/plumbing/r5pwb-r5.rtl.log
+          python - <<'EOF'
+          import json
+          r = json.load(open("out/plumbing/r5pwb-r5.rtl.json"))
+          print({k: v for k, v in r.items() if k != "want"})
+          assert r["strap"] == 1, r["strap"]
+          assert int(r["pins_at_clock0"], 16) & 0x7F00 == 0x7F00, r["pins_at_clock0"]
+          assert r["lockstep"]["match"], r["lockstep"]
+          print("PLUMBING OK")
+          EOF
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: r5-strap-plumbing
+          path: out/
+          retention-days: 90
+
+  run:
+    needs: plumbing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        handin: [spi-r5, wiegand-r5]
+        strap: ['0', '1']
+    name: ${{ matrix.handin }} strap ${{ matrix.strap }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: test/requirements.txt
+      - run: pip install -r test/requirements.txt
+      - name: Cache OSS CAD Suite
+        id: oss
+        uses: actions/cache@v6
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-x64-${{ env.OSS_CAD_DATE }}
+      - name: Install OSS CAD Suite (Verilator)
+        if: steps.oss.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${OSS_CAD_DATE}/oss-cad-suite-linux-x64-$(echo ${OSS_CAD_DATE} | tr -d -).tgz" \
+            | tar -xz -C ~
+      - name: Lock check
+        run: |
+          git diff --stat --exit-code "$LOCK_REF" HEAD -- src sw/pemu/model.py \
+            || { echo "::error::src/ or sw/pemu/model.py differ from $LOCK_REF"; exit 1; }
+          git diff --stat --exit-code "$HANDIN_REF" HEAD -- stranger/${{ matrix.handin }} \
+            || { echo "::error::the hand-in differs from $HANDIN_REF"; exit 1; }
+      - name: RTL (Verilator), lockstep with the model
+        env:
+          STRANGER_STRAP: ${{ matrix.strap }}
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          (cd sw && python -c "from pemu import sigrok; print(sigrok.decoders_dir())")
+          python test/stranger_rtl.py --sim verilator --out out/strap$STRANGER_STRAP ${{ matrix.handin }} \
+            > out-table.txt 2>&1 || true
+          mkdir -p out && mv out-table.txt out/strap$STRANGER_STRAP-${{ matrix.handin }}.txt
+          { echo "## ${{ matrix.handin }}, STRANGER_STRAP=$STRANGER_STRAP"; cat out/strap$STRANGER_STRAP-${{ matrix.handin }}.txt; } | tee -a "$GITHUB_STEP_SUMMARY"
+          tail -40 out/strap$STRANGER_STRAP/${{ matrix.handin }}.rtl.log || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: r5-strap-${{ matrix.handin }}-strap${{ matrix.strap }}
+          path: out/
+          retention-days: 90

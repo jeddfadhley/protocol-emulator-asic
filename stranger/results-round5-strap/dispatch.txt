@@ -1,0 +1,2 @@
+dispatch 1: 2026-12-21, after the pre-registration was pushed (cc3ac017)
+dispatch 2: 2026-12-21. Dispatch 1 (run 50703780828) stopped at the plumbing check before any pool hand-in ran: the practice decoder r5pwb was not on the decoder path (workflow step, not the STRANGER_STRAP option). Fixed in the workflow.

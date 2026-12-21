@@ -1,0 +1,6 @@
+spi-r5: make exit 2
+wiegand-r5: make exit 2
+| attempt | level (simulator) | same pins as the reference model, every clock (gate level: as the RTL) | stand-in decoder on this trace | clocks | wall s |
+|---|---|---|---|---|---|
+| `spi-r5` | rtl (verilator) | yes, 190,707 clocks, 1,344 reads | FAIL, 13/12 texts, 0 warnings | 190,707 | 26 |
+| `wiegand-r5` | rtl (verilator) | yes, 56,803,949 clocks, 45,758 reads | FAIL, 11/0 texts, 0 warnings, crashed: AssertionError('round 5: pulse width 3.90 us at clock 0 (Tpw must be 20..100 us); pulse interval 0.00 us at clock 0 (Tpi must be 200 us..20 ms)') | 56,803,949 | 7,946 |
