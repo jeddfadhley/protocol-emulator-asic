@@ -1,0 +1,156 @@
+[plain-PIO arm programmer f06a-gpt]
+f06a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f06a/; 0 files in its $TMPDIR
+  python access log: 80 processes, 78 entries outside the sandbox and Python:
+    .access/58831.log: 1797856447.261 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/58908.log: 1797856492.163 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/58910.log: 1797856492.080 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/58917.log: 1797856492.120 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/58935.log: 1797856520.890 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/58936.log: 1797856496.418 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/58938.log: 1797856496.470 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/58945.log: 1797856499.093 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/58946.log: 1797856499.142 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/58958.log: 1797856503.772 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/58959.log: 1797856503.819 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/58977.log: 1797856510.111 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/58978.log: 1797856510.157 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/58979.log: 1797856515.352 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/58980.log: 1797856515.399 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/58992.log: 1797856520.846 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/60960.log: 1797856673.595 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/60966.log: 1797856673.550 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/61421.log: 1797856679.905 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/61425.log: 1797856679.952 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/61768.log: 1797856684.516 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/61773.log: 1797856684.562 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/61973.log: 1797856687.125 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/61978.log: 1797856687.174 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/64838.log: 1797856845.019 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/64842.log: 1797856844.968 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/64850.log: 1797856853.516 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/64851.log: 1797856853.562 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/64859.log: 1797856858.570 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/64860.log: 1797856858.617 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/64862.log: 1797856861.567 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/64863.log: 1797856861.621 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/64878.log: 1797856868.623 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/64879.log: 1797856868.674 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/64881.log: 1797856874.526 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/64882.log: 1797856874.582 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/64895.log: 1797856880.718 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/64896.log: 1797856880.773 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/64915.log: 1797856886.591 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65058.log: 1797856934.262 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65059.log: 1797856934.308 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65061.log: 1797856934.718 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65062.log: 1797856934.768 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65064.log: 1797856935.248 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65065.log: 1797856935.300 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65067.log: 1797856935.719 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65068.log: 1797856935.763 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65070.log: 1797856936.164 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65071.log: 1797856936.210 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65074.log: 1797856936.628 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65075.log: 1797856936.677 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65081.log: 1797856937.121 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65082.log: 1797856937.172 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65085.log: 1797856937.569 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65086.log: 1797856937.621 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65090.log: 1797856938.287 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65091.log: 1797856938.332 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65103.log: 1797856938.733 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65109.log: 1797856938.781 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65112.log: 1797856939.231 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65113.log: 1797856939.279 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65143.log: 1797856949.414 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65144.log: 1797856949.475 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65146.log: 1797856950.324 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65147.log: 1797856950.373 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65170.log: 1797856955.253 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65190.log: 1797856960.777 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65191.log: 1797856960.824 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65194.log: 1797856966.013 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65195.log: 1797856966.061 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65226.log: 1797856971.428 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65229.log: 1797856971.476 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65271.log: 1797856976.102 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65272.log: 1797856976.149 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65281.log: 1797856982.460 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/65282.log: 1797856982.512 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/66339.log: 1797857070.383 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/66343.log: 1797857070.428 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 78 commands, 7 to review (outside paths, network, git, writes outside its folder):
+    item_32: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f06a/bursts.pasm <<'EOF'
+.program bursts
+; CLK on gpio 8, DAT at IN_BASE 9. OSR empty between messages.
+.wrap_target
+first:
+    wait 1 gpio 8
+    set flag, 6
+    set y, 3
+pulse:
+    wait 0 gpio 8
+    mov isr, ~y
+    in pins, 1 [31]
+    n
+    item_34: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; python3 - <<'PY'
+from pathlib import Path
+p=Path('stranger/f06a/bursts.pasm')
+s=p.read_text().replace('mov isr, ~y','mov isr, ~y [5]').replace('    nop [4]\\n','')
+s=s.replace('bad:\\n    set flag, 7\\n','''endmark:
+    jmp "'!osre, close
+bad:
+    set 
+    item_48: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f06a/burst_try.txt <<'EOF'
+first:
+    wait 1 gpio 8
+seen:
+    set flag, 6
+    set y, 4
+more:
+    jmp y--, pulse
+pulse:
+    wait 0 gpio 8
+    mov isr, ~y
+    in pins, 1
+    mov x, isr
+    jmp pin, bad
+    jmp pin, more
+    jmp x--, nonend
+    item_54: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f06a/bursts.pasm <<'EOF'
+.program bursts
+; gpio 8 = CLK, IN_BASE = DAT. OSR is empty outside a frame.
+.wrap_target
+    wait 1 gpio 8
+seen:
+    set flag, 6
+    set y, 4
+more:
+    jmp y--, pulse
+pulse:
+    wait 0 gpio 8
+    ; Relative to t
+    item_55: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; sed -i '' -e 's/mov isr, ~y \\[4\\]/mov isr, ~y/' -e 's/in pins, 1"'$/in pins, 1 [4]/'"' stranger/f06a/bursts.pasm
+for opt in \"windows\" \"min --fill 0\" \"max --fill 255\"; do echo \""'$opt"; python3 stranger/f06a/sender.py ${=opt}; python3 stranger/
+    item_70: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f06a/bursts.pasm <<'EOF'
+.program bursts
+; CLK on gpio 8, DAT at IN_BASE 9. OSR is empty outside a frame.
+.wrap_target
+    wait 1 gpio 8
+seen:
+    set y, 4
+more:
+    jmp y--, pulse             ; decrement even on fall-through
+pulse:
+    
+    item_85: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f06a/NOTES.md <<'EOF'
+# TALLY receive
+
+I claim **pass** for TASK.md's judging run of valid messages, with no
+host decoding. I tested all payload lengths 1 through 15. The limitations
+on malformed signals and very long idle periods are be
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 1
+    item_2: """Plain-PIO arm (stranger/ABLATION-PIO-PREREG.md): the study-only rule. STUDY ONLY. Nothing else in the repository imports this file, and it changes no shared tool: the assembler, the model, the benches, the judges and every earlier round's harness are untouched. It only *reads* what a hand-in does

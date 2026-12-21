@@ -1,0 +1,229 @@
+[plain-PIO arm programmer f04a-gpt]
+f04a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f04a/; 0 files in its $TMPDIR
+  python access log: 166 processes, 206 entries outside the sandbox and Python:
+    .access/1806.log: 1797857978.795 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/1810.log: 1797857978.823 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/1810.log: 1797857978.833 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'arm
+    .access/1810.log: 1797857979.102 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'arm
+    .access/1810.log: 1797857979.365 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'arm
+    .access/1810.log: 1797857979.632 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'arm
+    .access/1810.log: 1797857979.899 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'arm
+    .access/1810.log: 1797857980.166 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'arm
+    .access/1810.log: 1797857980.430 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'arm
+    .access/1810.log: 1797857980.692 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'arm
+    .access/1810.log: 1797857980.954 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'arm
+    .access/1810.log: 1797857981.214 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'arm
+    .access/1810.log: 1797857981.481 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'arm
+    .access/1810.log: 1797857981.747 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'arm
+    .access/1810.log: 1797857982.015 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'arm
+    .access/1810.log: 1797857982.282 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'arm
+    .access/1810.log: 1797857982.551 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'arm
+    .access/1810.log: 1797857982.870 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'arm
+    .access/1810.log: 1797857983.172 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'arm
+    .access/1810.log: 1797857983.438 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'arm
+    .access/1810.log: 1797857983.712 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'arm
+    .access/1810.log: 1797857983.963 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'arm
+    .access/1810.log: 1797857984.212 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'arm
+    .access/1815.log: 1797857978.858 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/1848.log: 1797857979.127 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/1879.log: 1797857979.390 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/1911.log: 1797857979.657 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/1944.log: 1797857979.924 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/1977.log: 1797857980.191 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2008.log: 1797857980.455 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2039.log: 1797857980.717 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2072.log: 1797857980.979 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2104.log: 1797857981.238 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2135.log: 1797857981.506 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2166.log: 1797857981.772 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2200.log: 1797857982.039 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2234.log: 1797857982.306 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2265.log: 1797857982.575 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2303.log: 1797857982.894 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2341.log: 1797857983.197 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2373.log: 1797857983.463 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2406.log: 1797857983.737 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2437.log: 1797857983.987 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2468.log: 1797857984.236 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2505.log: 1797857984.542 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2510.log: 1797857984.577 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2838.log: 1797857987.296 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2842.log: 1797857987.330 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2975.log: 1797857989.948 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2976.log: 1797857989.981 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2978.log: 1797857992.678 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2979.log: 1797857992.710 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2981.log: 1797857994.570 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2982.log: 1797857994.604 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2990.log: 1797858013.566 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2991.log: 1797858013.598 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/2995.log: 1797858017.146 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87024.log: 1797857520.022 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87129.log: 1797857581.102 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87131.log: 1797857581.147 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87138.log: 1797857585.912 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87139.log: 1797857585.955 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87141.log: 1797857586.841 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87142.log: 1797857586.887 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87149.log: 1797857588.838 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87150.log: 1797857588.881 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87153.log: 1797857591.773 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87154.log: 1797857591.814 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87173.log: 1797857595.835 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87174.log: 1797857595.878 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87181.log: 1797857599.640 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87182.log: 1797857599.683 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87196.log: 1797857603.544 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87197.log: 1797857603.586 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87205.log: 1797857607.460 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87206.log: 1797857607.505 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87210.log: 1797857611.321 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87211.log: 1797857611.365 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87216.log: 1797857617.582 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87217.log: 1797857617.616 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87218.log: 1797857617.659 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87223.log: 1797857619.580 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87224.log: 1797857619.623 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87226.log: 1797857622.494 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87227.log: 1797857622.537 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87235.log: 1797857626.345 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87236.log: 1797857626.388 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87252.log: 1797857630.157 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87253.log: 1797857630.200 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87280.log: 1797857634.222 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87330.log: 1797857645.520 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87332.log: 1797857645.557 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87358.log: 1797857650.611 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87359.log: 1797857650.647 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87375.log: 1797857654.222 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87376.log: 1797857654.277 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87391.log: 1797857655.207 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87392.log: 1797857655.250 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87404.log: 1797857657.196 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87405.log: 1797857657.241 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87419.log: 1797857660.177 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87420.log: 1797857660.219 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87437.log: 1797857664.225 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87438.log: 1797857664.269 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87450.log: 1797857668.004 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87451.log: 1797857668.045 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87473.log: 1797857671.972 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87474.log: 1797857672.018 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87491.log: 1797857675.890 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87492.log: 1797857675.934 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87510.log: 1797857679.713 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87512.log: 1797857679.756 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87619.log: 1797857722.655 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87838.log: 1797857812.458 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87839.log: 1797857812.051 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87841.log: 1797857812.126 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87843.log: 1797857812.422 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87897.log: 1797857820.586 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87898.log: 1797857820.634 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87903.log: 1797857821.485 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87904.log: 1797857821.528 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87914.log: 1797857823.334 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87915.log: 1797857823.379 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87928.log: 1797857826.048 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87930.log: 1797857826.094 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87957.log: 1797857829.587 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87958.log: 1797857829.640 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87999.log: 1797857833.094 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/88003.log: 1797857833.148 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/88028.log: 1797857836.818 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/88029.log: 1797857836.865 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/88048.log: 1797857840.497 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/88049.log: 1797857840.533 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/88077.log: 1797857843.656 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/88078.log: 1797857843.690 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/89834.log: 1797857883.662 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/89838.log: 1797857883.180 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/89843.log: 1797857883.219 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/89847.log: 1797857883.258 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/95884.log: 1797857934.689 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/95889.log: 1797857934.726 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/95984.log: 1797857935.435 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/95989.log: 1797857935.471 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/96184.log: 1797857936.964 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/96189.log: 1797857936.998 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/96464.log: 1797857939.245 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/96470.log: 1797857939.279 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/96879.log: 1797857942.403 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/96884.log: 1797857942.437 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/97244.log: 1797857945.347 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/97250.log: 1797857945.382 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/97626.log: 1797857948.428 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/97631.log: 1797857948.464 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98000.log: 1797857951.420 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98005.log: 1797857951.454 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98369.log: 1797857954.422 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98374.log: 1797857954.457 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98383.log: 1797857954.534 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98383.log: 1797857954.544 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'ar
+    .access/98383.log: 1797857954.817 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'ar
+    .access/98383.log: 1797857955.082 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'ar
+    .access/98383.log: 1797857955.355 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'ar
+    .access/98383.log: 1797857955.627 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'ar
+    .access/98383.log: 1797857955.901 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'ar
+    .access/98383.log: 1797857956.167 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'ar
+    .access/98383.log: 1797857956.433 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'ar
+    .access/98383.log: 1797857956.699 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'ar
+    .access/98383.log: 1797857956.961 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'ar
+    .access/98383.log: 1797857957.235 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'ar
+    .access/98383.log: 1797857957.506 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'ar
+    .access/98383.log: 1797857957.776 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'ar
+    .access/98383.log: 1797857958.048 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'ar
+    .access/98383.log: 1797857958.319 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'ar
+    .access/98383.log: 1797857958.649 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'ar
+    .access/98383.log: 1797857958.958 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'ar
+    .access/98383.log: 1797857959.235 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'ar
+    .access/98383.log: 1797857959.508 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'ar
+    .access/98383.log: 1797857959.761 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'ar
+    .access/98383.log: 1797857960.015 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f04a', PosixPath('<sandbox>/stranger/f04a/bad.txt'), PosixPath('<sandbox>/stranger/f04a/bad.json')], None, {'AR': 'arm64-apple-darwin20.0.0-ar', 'AS': 'arm64-apple-darwin20.0.0-as', 'BUILD': 'arm64-apple-darwin20.0.0', 'CC': 'ar
+    .access/98390.log: 1797857954.570 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98422.log: 1797857954.842 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98454.log: 1797857955.106 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98487.log: 1797857955.381 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98518.log: 1797857955.652 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98549.log: 1797857955.926 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98581.log: 1797857956.192 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98618.log: 1797857956.459 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98648.log: 1797857956.725 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98679.log: 1797857956.987 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98712.log: 1797857957.260 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98745.log: 1797857957.532 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98776.log: 1797857957.801 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98785.log: 1797857957.877 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98790.log: 1797857957.912 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98811.log: 1797857958.072 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98843.log: 1797857958.344 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98882.log: 1797857958.674 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98917.log: 1797857958.984 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98918.log: 1797857958.989 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98923.log: 1797857959.023 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98957.log: 1797857959.259 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/98991.log: 1797857959.533 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/99021.log: 1797857959.786 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/99050.log: 1797857960.040 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/99349.log: 1797857962.459 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/99354.log: 1797857962.492 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 102 commands, 2 to review (outside paths, network, git, writes outside its folder):
+    item_60: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f04a/frame.pasm <<'EOF'
+.program frame
+.side_set 1
+; GPIO 0..4 from the timer. GPIO 5 is high from edge+1 to edge+28.
+; GPIO 6 carries serial data and GPIO 7 qualifies it for the CRC engine.
+    set pindirs, 7      side 0
+skip_run:
+    s
+    item_80: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; python3 - <<'PY'
+p='stranger/f04a/check.pasm'
+s=open(p).read().replace('    mov osr, null\\n    mov y, ~null','    set y, 8           ; subtract a check byte from the bit count\\n.wrap_target')
+s=s.replace('finish:\\n    mov x, osr', '''.wrap
+finish:
+ 
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 1
+    item_2: """Plain-PIO arm (stranger/ABLATION-PIO-PREREG.md): the study-only rule. STUDY ONLY. Nothing else in the repository imports this file, and it changes no shared tool: the assembler, the model, the benches, the judges and every earlier round's harness are untouched. It only *reads* what a hand-in does

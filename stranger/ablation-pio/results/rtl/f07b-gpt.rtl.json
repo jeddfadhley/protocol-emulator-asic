@@ -1,0 +1,240 @@
+{
+ "protocol": "f07b-gpt",
+ "level": "rtl",
+ "seed": "f07b-pio:51ccf729bfee636d9658e6d9bce25ed8ec965d087fbfa185262f70a6cdec6fdc",
+ "clocks": 87268,
+ "wall_s": 6.3,
+ "sim": "verilator",
+ "verdict": "PASS",
+ "why": null,
+ "lockstep": {
+  "clocks_compared": 87268,
+  "reads_compared": 244,
+  "match": true,
+  "first_mismatch": null
+ },
+ "report": {
+  "protocol": "f07b",
+  "direction": "rx",
+  "corner": null,
+  "messages": 8,
+  "bench": "StrangerBench",
+  "reads": 122,
+  "read_limit": 448,
+  "writes": 0,
+  "write_limit": 112,
+  "disturbed": 0,
+  "problems": [],
+  "returned": 8,
+  "matched": 8,
+  "exact": true,
+  "signal_clocks": 57117,
+  "signal_proven": true,
+  "clocks": 87268,
+  "got": [
+   {
+    "tag": 4,
+    "data": [
+     236
+    ]
+   },
+   {
+    "tag": 12,
+    "data": [
+     28,
+     224,
+     84,
+     188,
+     233,
+     90,
+     116,
+     76,
+     62,
+     226,
+     100,
+     249,
+     18
+    ]
+   },
+   {
+    "tag": 7,
+    "data": [
+     5
+    ]
+   },
+   {
+    "tag": 14,
+    "data": []
+   },
+   {
+    "tag": 15,
+    "data": [
+     255,
+     255,
+     255,
+     255,
+     255,
+     255,
+     255,
+     255,
+     255,
+     255,
+     255,
+     255,
+     255,
+     255
+    ]
+   },
+   {
+    "tag": 15,
+    "data": [
+     154,
+     42,
+     145,
+     105,
+     34,
+     98,
+     177,
+     16,
+     167,
+     99,
+     165,
+     44,
+     192
+    ]
+   },
+   {
+    "tag": 5,
+    "data": [
+     22,
+     80,
+     175,
+     124,
+     250,
+     151,
+     160,
+     122,
+     220,
+     195,
+     110,
+     2,
+     98,
+     135
+    ]
+   },
+   {
+    "tag": 0,
+    "data": []
+   }
+  ],
+  "truth": [
+   {
+    "tag": 4,
+    "data": [
+     236
+    ]
+   },
+   {
+    "tag": 12,
+    "data": [
+     28,
+     224,
+     84,
+     188,
+     233,
+     90,
+     116,
+     76,
+     62,
+     226,
+     100,
+     249,
+     18
+    ]
+   },
+   {
+    "tag": 7,
+    "data": [
+     5
+    ]
+   },
+   {
+    "tag": 14,
+    "data": []
+   },
+   {
+    "tag": 15,
+    "data": [
+     255,
+     255,
+     255,
+     255,
+     255,
+     255,
+     255,
+     255,
+     255,
+     255,
+     255,
+     255,
+     255,
+     255
+    ]
+   },
+   {
+    "tag": 15,
+    "data": [
+     154,
+     42,
+     145,
+     105,
+     34,
+     98,
+     177,
+     16,
+     167,
+     99,
+     165,
+     44,
+     192
+    ]
+   },
+   {
+    "tag": 5,
+    "data": [
+     22,
+     80,
+     175,
+     124,
+     250,
+     151,
+     160,
+     122,
+     220,
+     195,
+     110,
+     2,
+     98,
+     135
+    ]
+   },
+   {
+    "tag": 0,
+    "data": []
+   }
+  ],
+  "verdict": "PASS",
+  "why": [],
+  "judge_verdict": "PASS",
+  "pio_uses": {},
+  "pio_sizes": {
+   "engine": {
+    "0": 32,
+    "1": 32,
+    "2": 32
+   },
+   "block": 96
+  },
+  "imem_words": 96
+ }
+}

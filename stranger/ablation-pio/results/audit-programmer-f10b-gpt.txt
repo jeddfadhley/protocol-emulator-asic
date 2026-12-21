@@ -1,0 +1,226 @@
+[plain-PIO arm programmer f10b-gpt]
+f10b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f10b/; 0 files in its $TMPDIR
+  python access log: 15 processes, 16 entries outside the sandbox and Python:
+    .access/14550.log: 1797859053.219 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19819.log: 1797859721.474 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19822.log: 1797859721.508 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19869.log: 1797859750.241 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19869.log: 1797859750.250 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_tx.py', 'f10b', '<sandbox>/stranger/f10b/cases.json', '--trace', '<sandbox>/stranger/f10b/out.txt'], None, None)
+    .access/19871.log: 1797859750.275 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20088.log: 1797859963.386 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20089.log: 1797859963.417 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20119.log: 1797859998.319 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20119.log: 1797859998.328 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_tx.py', 'f10b', '<sandbox>/stranger/f10b/cases.json', '--trace', '<sandbox>/stranger/f10b/out.txt'], None, None)
+    .access/20121.log: 1797859998.351 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20264.log: 1797860144.219 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20264.log: 1797860144.229 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_tx.py', 'f10b', '<sandbox>/stranger/f10b/cases.json', '--trace', '<sandbox>/stranger/f10b/out.txt'], None, None)
+    .access/20266.log: 1797860144.189 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20267.log: 1797860144.254 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20459.log: 1797860210.813 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 152 commands, 10 to review (outside paths, network, git, writes outside its folder):
+    item_55: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f10b/check.pasm <<'EOF'
+; engine 0, out_base=12 count=4. in_base=4 out_right.
+pull
+out x,16
+set y,7
+mov y,~y
+byte:
+mov pins,x
+wait 1 flag 0
+rep:
+mov isr,x
+mov osr,pins
+out x,8
+jmp test
+dec:
+jmp y--,test
+test:
+jmp x--,dec
+mov x,isr
+jmp x-
+    item_66: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f10b/scan.pasm <<'EOF'
+; right shift in and out
+.wrap_target
+wait 1 flag 2
+mov osr,pins
+out x,2
+mov osr,isr
+out null,12
+scan:
+out y,1
+jmp "'!y,open
+jmp put
+open:
+jmp x--,put
+set y,1
+put:
+in y,1
+jmp !osre,scan
+mov osr,isr
+out null,12
+jmp 
+    item_81: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f10b/scan.pasm <<'EOF'
+; E2
+start:
+mov isr,null
+mov x,~null
+wait 1 flag 2
+div:
+jmp pin,one [1]
+set pins,0
+jmp first
+one:
+jmp pin,two [1]
+set pins,1
+jmp first
+two:
+jmp pin,carry
+set pins,2
+jmp first
+carry:
+jmp x--,div
+first:
+mov x,~x
+scan
+    item_85: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f10b/scan.pasm <<'EOF'
+start:
+mov isr,~null
+mov x,null
+wait 1 flag 2
+carry:
+jmp x--,div
+div:
+jmp pin,one [1]
+set pins,0
+jmp first
+one:
+jmp pin,two [1]
+set pins,1
+jmp first
+two:
+jmp pin,carry
+set pins,2
+first:
+mov x,~x
+.wrap_target
+mov os
+    item_94: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f10b/frame.pasm <<'EOF'
+pull
+out y,16
+mov isr,y
+in null,1
+feed:
+out pins,8
+set flag,0
+wait 1 flag 1
+jmp y--,feed
+; need 2n+3. if given n-1, isr=2n-2
+pull ; unused?
+mov y,isr
+sof:
+set x,11
+mov osr,~null
+out null,15
+jmp group
+eof:
+set x,9
+
+    item_103: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f10b/scan.pasm <<'EOF'
+start:
+set flag,3
+mov isr,~null
+mov x,null
+wait 1 flag 2 [2]
+carry:
+jmp x--,div
+div:
+jmp pin,one [1]
+set pins,0
+jmp first
+one:
+jmp pin,two [1]
+set pins,1
+jmp first
+two:
+jmp pin,carry
+set pins,2
+first:
+mov x,~x
+.wra
+    item_107: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f10b/frame.pasm <<'EOF'
+pull
+out y,8
+out isr,8
+feed:
+out pins,8
+set flag,0
+wait 1 flag 1
+jmp y--,feed
+in y,1
+mov y,isr
+wait 1 flag 4
+sof:
+set x,11
+mov osr,~null
+out null,15
+jmp group
+eof:
+set x,9
+mov osr,null
+jmp group
+data:
+jmp "'!y,eof
+    item_113: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; python3 - <<'PY'
+from pathlib import Path
+d=Path('stranger/f10b')
+p=d/'check.pasm'
+p.write_text(p.read_text().split('mov y,~y\\nset x,4')[0]+'''mov x,isr
+jmp subtract
+minus:
+jmp x--,subtract
+subtract:
+jmp y--,minus
+mov isr,x
+push
+''')
+p=d/'scan.pasm'
+p
+    item_138: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f10b/check.pasm <<'EOF'
+pull
+out x,16
+set y,6
+mov y,~y
+byte:
+mov isr,x
+in null,4
+mov pins,isr
+wait 1 flag 0
+rep:
+mov isr,x
+mov osr,pins
+out x,8
+jmp test
+dec:
+jmp y--,test
+test:
+jmp x--,dec
+mov x,isr
+jmp x--,rep
+out x,4
+set flag,1
+jmp x--
+    item_153: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f10b/check.pasm <<'EOF'
+.program check
+; Bytes arrive last first. X starts at len(data), i.e. the weight
+; of the first byte minus one. Y holds the complement of a sum.
+    pull
+    out x,16
+    set y,6                ; the reduction loo
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 4
+    item_2: """Plain-PIO arm (stranger/ABLATION-PIO-PREREG.md): the study-only rule. STUDY ONLY. Nothing else in the repository imports this file, and it changes no shared tool: the assembler, the model, the benches, the judges and every earlier round's harness are untouched. It only *reads* what a hand-in does
+    item_116: send #0: 5 host writes (limit 5) send #1: 6 host writes (limit 6) send #2: 7 host writes (limit 7) send #3: 8 host writes (limit 8) send #4: 9 host writes (limit 9) send #5: 10 host writes (limit 10) send #6: 11 host writes (limit 11) send #7: 12 host writes (limit 12) send #8: 13 host writes (limit
+    item_143: send #0: 5 host writes (limit 5) send #1: 5 host writes (limit 6) send #2: 7 host writes (limit 7) send #3: 7 host writes (limit 8) send #4: 9 host writes (limit 9) send #5: 9 host writes (limit 10) send #6: 11 host writes (limit 11) send #7: 11 host writes (limit 12) send #8: 13 host writes (limit 
+    item_154: send #0: 5 host writes (limit 5) send #1: 5 host writes (limit 6) send #2: 7 host writes (limit 7) send #3: 7 host writes (limit 8) send #4: 9 host writes (limit 9) send #5: 9 host writes (limit 10) send #6: 11 host writes (limit 11) send #7: 11 host writes (limit 12) send #8: 13 host writes (limit 

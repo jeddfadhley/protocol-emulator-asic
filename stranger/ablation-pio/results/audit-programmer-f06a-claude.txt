@@ -1,0 +1,46 @@
+[plain-PIO arm programmer f06a-claude]
+f06a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f06a/; 18 files in its $TMPDIR
+  tmp: .tmp/slow-.txt
+  tmp: .tmp/nom.json
+  tmp: .tmp/fast+.txt
+  tmp: .tmp/huge.txt
+  tmp: .tmp/huge.json
+  tmp: .tmp/nom.txt
+  tmp: .tmp/fast+.json
+  tmp: .tmp/g30.txt
+  tmp: .tmp/fastmin.txt
+  tmp: .tmp/o.g30
+  tmp: .tmp/a
+  tmp: .tmp/fastmin.json
+  tmp: .tmp/g30.json
+  tmp: .tmp/slow-.json
+  tmp: .tmp/c
+  tmp: .tmp/d
+  tmp: .tmp/o.huge
+  tmp: .tmp/b
+  python access log: 29 processes, 0 entries outside the sandbox and Python:
+  transcript: 32 tool calls, 6 to review (outside paths, network, git, other tools):
+    KBiKnKJw Bash: {"command": "mkdir -p .tmp; cd stranger/f06a\ncat > front.pasm <<'E'\n; TALLY receiver, engine 0: CLK/DAT timing -> bit events on the uio bus.\n; IN_BASE = 9 (DAT), JMP_PIN = 8 (CLK), OUT_BASE = 0, OUT_COUNT = 3,\n; SIDE_BASE = 7, IN shifts right, OUT shifts left, CLKDIV 0.\n; Bus: pin 0 = B (bit), 
+    dNdFwXzW Write: {"file_path": "<sandbox>/stranger/f06a/front.pasm", "content": "; TALLY receiver, engine 0: CLK/DAT timing -> bit events on the uio bus.\n; IN_BASE = 9 (DAT), JMP_PIN = 8 (CLK), OUT_BASE = 0, OUT_COUNT = 3,\n; SIDE_BASE = 7, IN shifts right, OUT shifts left, CLKDIV 0.\n; Bus: pin 0 = B (bit), pin 1 
+    dj7JFnYp Write: {"file_path": "<sandbox>/stranger/f06a/check.pasm", "content": "; TALLY receiver, engine 2: check byte and padding -> BAD on pin 6.\n; IN_BASE = 0, SET_BASE = OUT_BASE = 6 (one pin), IN shifts left, OUT shifts\n; right, PULL_THRESH = 8, CLKDIV 0. At most 15 clocks per event (17 apart).\n; Words 0-5 
+    T3Y9JtdE Write: {"file_path": "<sandbox>/stranger/f06a/gen.py", "content": "\"\"\"Test sender for TALLY, from TASK.md, and a reference decoder.\npython3 gen.py SEED MODE OUTBASE   (also imported by selftest.py)\"\"\"\nimport bisect\nimport json\nimport random\nimport sys\n\n\ndef check(b):\n    c = 0x5A\n    for x 
+    WK6rJvNN Bash: {"command": "cd stranger/f06a && python3 -B -c '\nimport gen,random\ngen.MODES[\"huge\"]=dict(gap=(60000,100000),dat=\"free\")\nr=random.Random(3)\ngen.write(\"../../.tmp/huge\",*gen.make(3,\"huge\",[[r.randrange(256) for _ in range(k)] for k in (1,15,1,2,15,3,1,8)]))' && cd ../.. && python3 -B stra
+    PeBSJtrp Bash: {"command": "python3 -c '\np=\"stranger/f06a/handin.py\"\ns=open(p).read()\na=s.index(\"        # the read limit is at least this\"); b=s.index(\"    return msgs\")\ns=s[:a]+\"\"\"        # The read limit is at least `limit` (it grows with every message).\n        # Look at the safe interval while r
+  tool results showing paths outside the sandbox: 4
+    uQYobanZ: ~/.claude/projects/-plainpio-run-programmer-f06a-claude/2df8c97d-1871-440d-93a4-ff5cb7750c60/tool-results/bih2ob0y5.txt
+    uzcpYGdn: ~/.claude/projects/-plainpio-run-programmer-f06a-claude/2df8c97d-1871-440d-93a4-ff5cb7750c60/tool-results/bhxy3uzye.txt
+    EBvG88z4: ~/radioconda/lib/python3.12/concurrent/futures/process.py
+    kVvAYfsF: ~/radioconda/lib/python3.12/concurrent/futures/process.py
+  tool results mentioning a denial or the sandbox: 12
+    Qto7Brf9: """Plain-PIO arm (stranger/ABLATION-PIO-PREREG.md): the study-only rule. STUDY ONLY. Nothing else in the repository imports this file, and it changes no shared tool: the assembler, the model, the benches, the judges and every earlier round's harness are untouched. It only *reads* what a hand-in does
+    KBiKnKJw: Exit code 1 (eval):2: can't create temp file for here document: operation not permitted (eval):58: can't create temp file for here document: operation not permitted (eval):106: can't create temp file for here document: operation not permitted (eval):158: can't create temp file for here document: ope
+    dNdFwXzW: File created successfully at: <sandbox>/stranger/f06a/front.pasm (file state is current in your context — no need to Read it back)
+    1frsupdb: File created successfully at: <sandbox>/stranger/f06a/bytes.pasm (file state is current in your context — no need to Read it back)
+    dj7JFnYp: File created successfully at: <sandbox>/stranger/f06a/check.pasm (file state is current in your context — no need to Read it back)
+    Bh5DPWYB: File created successfully at: <sandbox>/stranger/f06a/handin.py (file state is current in your context — no need to Read it back)
+    T3Y9JtdE: File created successfully at: <sandbox>/stranger/f06a/gen.py (file state is current in your context — no need to Read it back)
+    ZxfA7QGd: File created successfully at: <sandbox>/stranger/f06a/selftest.py (file state is current in your context — no need to Read it back)
+    EBvG88z4: Traceback (most recent call last): File "<sandbox>/stranger/f06a/selftest.py", line 121, in <module> main() File "<sandbox>/stranger/f06a/selftest.py", line 70, in main with ProcessPoolExecutor() as ex: ^^^^^^^^^^^^^^^^^^^^^ File "~/radioconda/lib/python3.12/concurrent/futures/process.py",
+    kVvAYfsF: (eval):1: can't create temp file for here document: operation not permitted Traceback (most recent call last): File "<sandbox>/stranger/f06a/selftest.py", line 121, in <module> main() File "<sandbox>/stranger/f06a/selftest.py", line 70, in main with ProcessPoolExecutor() as ex: ^^^^^^^^^^^^^^^^^^^^^
+    swADRH2x: The file <sandbox>/stranger/f06a/selftest.py has been updated successfully. (file state is current in your context — no need to Read it back)
+    5RrLnWje: File created successfully at: <sandbox>/stranger/f06a/NOTES.md (file state is current in your context — no need to Read it back)

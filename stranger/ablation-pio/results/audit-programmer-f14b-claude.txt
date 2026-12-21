@@ -1,0 +1,19 @@
+[plain-PIO arm programmer f14b-claude]
+f14b: 0 read-only files changed, 15 removed, 0 files added outside stranger/f14b/; 0 files in its $TMPDIR
+  removed: PLAINPIO.md
+  removed: TASK.md
+  removed: docs/isa.md
+  removed: docs/programming.md
+  removed: stranger/kit/pio_check.py
+  removed: stranger/kit/pio_rule.py
+  removed: stranger/kit/run_tx.py
+  removed: stranger/kit/txcommon.py
+  removed: sw/pemu/__init__.py
+  removed: sw/pemu/asm.py
+  removed: sw/pemu/bench.py
+  removed: sw/pemu/host.py
+  removed: sw/pemu/hostapi.py
+  removed: sw/pemu/model.py
+  removed: sw/pemu/periph.py
+  python access log: 0 processes, 0 entries outside the sandbox and Python:
+  no transcript.jsonl to audit

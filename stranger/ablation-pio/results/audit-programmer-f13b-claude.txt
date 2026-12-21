@@ -1,0 +1,1061 @@
+[plain-PIO arm programmer f13b-claude]
+f13b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f13b/; 276 files in its $TMPDIR
+  tmp: .tmp/s49.json
+  tmp: .tmp/s108.json
+  tmp: .tmp/s12.txt
+  tmp: .tmp/s7.txt
+  tmp: .tmp/s24.json
+  tmp: .tmp/s6.txt
+  tmp: .tmp/s13.txt
+  tmp: .tmp/s124.json
+  tmp: .tmp/s73.json
+  tmp: .tmp/s65.json
+  tmp: .tmp/a.json
+  tmp: .tmp/s32.json
+  tmp: .tmp/s7.json
+  tmp: .tmp/s132.json
+  tmp: .tmp/s45.json
+  tmp: .tmp/s112.json
+  tmp: .tmp/s12.json
+  tmp: .tmp/s104.json
+  tmp: .tmp/s39.txt
+  tmp: .tmp/s11.txt
+  tmp: .tmp/s4.txt
+  tmp: .tmp/s53.json
+  tmp: .tmp/s128.json
+  tmp: .tmp/s5.txt
+  tmp: .tmp/s28.json
+  tmp: .tmp/s10.txt
+  tmp: .tmp/s38.txt
+  tmp: .tmp/s90.json
+  tmp: .tmp/s69.json
+  tmp: .tmp/s86.json
+  tmp: .tmp/s68.json
+  tmp: .tmp/s87.json
+  tmp: .tmp/s91.json
+  tmp: .tmp/s29.json
+  tmp: .tmp/s14.txt
+  tmp: .tmp/s28.txt
+  tmp: .tmp/s129.json
+  tmp: .tmp/s1.txt
+  tmp: .tmp/s0.txt
+  tmp: .tmp/s52.json
+  tmp: .tmp/s29.txt
+  tmp: .tmp/s15.txt
+  tmp: .tmp/s105.json
+  tmp: .tmp/s13.json
+  tmp: .tmp/s113.json
+  tmp: .tmp/s44.json
+  tmp: .tmp/s33.json
+  tmp: .tmp/s6.json
+  tmp: .tmp/s64.json
+  tmp: .tmp/s72.json
+  tmp: .tmp/s125.json
+  tmp: .tmp/s17.txt
+  tmp: .tmp/s25.json
+  tmp: .tmp/s2.txt
+  tmp: .tmp/s3.txt
+  tmp: .tmp/s16.txt
+  tmp: .tmp/s109.json
+  tmp: .tmp/s48.json
+  tmp: .tmp/s43.json
+  tmp: .tmp/s114.json
+  tmp: .tmp/s14.json
+  tmp: .tmp/s102.json
+  tmp: .tmp/s123.txt
+  tmp: .tmp/s59.txt
+  tmp: .tmp/s65.txt
+  tmp: .tmp/s71.txt
+  tmp: .tmp/s55.json
+  tmp: .tmp/s70.txt
+  tmp: .tmp/s64.txt
+  tmp: .tmp/s58.txt
+  tmp: .tmp/s79.json
+  tmp: .tmp/s122.txt
+  tmp: .tmp/s96.json
+  tmp: .tmp/s80.json
+  tmp: .tmp/dbg.py
+  tmp: .tmp/s38.json
+  tmp: .tmp/s18.json
+  tmp: .tmp/s118.json
+  tmp: .tmp/s108.txt
+  tmp: .tmp/s120.txt
+  tmp: .tmp/s72.txt
+  tmp: .tmp/s59.json
+  tmp: .tmp/s66.txt
+  tmp: .tmp/s99.txt
+  tmp: .tmp/s22.json
+  tmp: .tmp/s98.txt
+  tmp: .tmp/s67.txt
+  tmp: .tmp/s122.json
+  tmp: .tmp/s73.txt
+  tmp: .tmp/s75.json
+  tmp: .tmp/s121.txt
+  tmp: .tmp/s109.txt
+  tmp: .tmp/s63.json
+  tmp: .tmp/s34.json
+  tmp: .tmp/s1.json
+  tmp: .tmp/s35.json
+  tmp: .tmp/s0.json
+  tmp: .tmp/s62.json
+  tmp: .tmp/s125.txt
+  tmp: .tmp/s131.txt
+  tmp: .tmp/s119.txt
+  tmp: .tmp/s74.json
+  tmp: .tmp/s77.txt
+  tmp: .tmp/s123.json
+  tmp: .tmp/s63.txt
+  tmp: .tmp/s23.json
+  tmp: .tmp/s88.txt
+  tmp: .tmp/s89.txt
+  tmp: .tmp/s62.txt
+  tmp: .tmp/s58.json
+  tmp: .tmp/s76.txt
+  tmp: .tmp/z.txt
+  tmp: .tmp/s118.txt
+  tmp: .tmp/s130.txt
+  tmp: .tmp/s124.txt
+  tmp: .tmp/s119.json
+  tmp: .tmp/s19.json
+  tmp: .tmp/s39.json
+  tmp: .tmp/s81.json
+  tmp: .tmp/s132.txt
+  tmp: .tmp/s78.json
+  tmp: .tmp/s126.txt
+  tmp: .tmp/s97.json
+  tmp: .tmp/s60.txt
+  tmp: .tmp/s74.txt
+  tmp: .tmp/s48.txt
+  tmp: .tmp/s54.json
+  tmp: .tmp/s49.txt
+  tmp: .tmp/s75.txt
+  tmp: .tmp/s61.txt
+  tmp: .tmp/s127.txt
+  tmp: .tmp/s103.json
+  tmp: .tmp/s15.json
+  tmp: .tmp/s115.json
+  tmp: .tmp/s42.json
+  tmp: .tmp/s82.json
+  tmp: .tmp/s94.json
+  tmp: .tmp/s116.txt
+  tmp: .tmp/s102.txt
+  tmp: .tmp/s78.txt
+  tmp: .tmp/s44.txt
+  tmp: .tmp/s50.txt
+  tmp: .tmp/s87.txt
+  tmp: .tmp/s93.txt
+  tmp: .tmp/s57.json
+  tmp: .tmp/s92.txt
+  tmp: .tmp/s86.txt
+  tmp: .tmp/ed2.py
+  tmp: .tmp/s51.txt
+  tmp: .tmp/s45.txt
+  tmp: .tmp/s79.txt
+  tmp: .tmp/s100.json
+  tmp: .tmp/s103.txt
+  tmp: .tmp/s117.txt
+  tmp: .tmp/s16.json
+  tmp: .tmp/s116.json
+  tmp: .tmp/s41.json
+  tmp: .tmp/s36.json
+  tmp: .tmp/s3.json
+  tmp: .tmp/s61.json
+  tmp: .tmp/s129.txt
+  tmp: .tmp/s101.txt
+  tmp: .tmp/s115.txt
+  tmp: .tmp/s98.json
+  tmp: .tmp/s77.json
+  tmp: .tmp/s120.json
+  tmp: .tmp/s53.txt
+  tmp: .tmp/s47.txt
+  tmp: .tmp/s90.txt
+  tmp: .tmp/s20.json
+  tmp: .tmp/s84.txt
+  tmp: .tmp/s85.txt
+  tmp: .tmp/s91.txt
+  tmp: .tmp/s46.txt
+  tmp: .tmp/s52.txt
+  tmp: .tmp/s114.txt
+  tmp: .tmp/s100.txt
+  tmp: .tmp/a.txt
+  tmp: .tmp/s128.txt
+  tmp: .tmp/s104.txt
+  tmp: .tmp/s110.txt
+  tmp: .tmp/s56.txt
+  tmp: .tmp/s42.txt
+  tmp: .tmp/s95.txt
+  tmp: .tmp/s81.txt
+  tmp: .tmp/s80.txt
+  tmp: .tmp/s21.json
+  tmp: .tmp/s94.txt
+  tmp: .tmp/s121.json
+  tmp: .tmp/s43.txt
+  tmp: .tmp/s57.txt
+  tmp: .tmp/s99.json
+  tmp: .tmp/s76.json
+  tmp: .tmp/s111.txt
+  tmp: .tmp/s105.txt
+  tmp: .tmp/s60.json
+  tmp: .tmp/s37.json
+  tmp: .tmp/s2.json
+  tmp: .tmp/s40.json
+  tmp: .tmp/s117.json
+  tmp: .tmp/s17.json
+  tmp: .tmp/s101.json
+  tmp: .tmp/s113.txt
+  tmp: .tmp/s107.txt
+  tmp: .tmp/s41.txt
+  tmp: .tmp/s55.txt
+  tmp: .tmp/s69.txt
+  tmp: .tmp/s56.json
+  tmp: .tmp/s82.txt
+  tmp: .tmp/s96.txt
+  tmp: .tmp/s97.txt
+  tmp: .tmp/s83.txt
+  tmp: .tmp/s68.txt
+  tmp: .tmp/ed3.py
+  tmp: .tmp/s54.txt
+  tmp: .tmp/s40.txt
+  tmp: .tmp/s95.json
+  tmp: .tmp/s106.txt
+  tmp: .tmp/s112.txt
+  tmp: .tmp/s83.json
+  tmp: .tmp/s130.json
+  tmp: .tmp/s30.json
+  tmp: .tmp/s5.json
+  tmp: .tmp/s88.json
+  tmp: .tmp/s67.json
+  tmp: .tmp/s71.json
+  tmp: .tmp/s27.txt
+  tmp: .tmp/s33.txt
+  tmp: .tmp/s126.json
+  tmp: .tmp/s26.json
+  tmp: .tmp/s32.txt
+  tmp: .tmp/s26.txt
+  tmp: .tmp/s9.json
+  tmp: .tmp/s84.json
+  tmp: .tmp/s92.json
+  tmp: .tmp/s18.txt
+  tmp: .tmp/s30.txt
+  tmp: .tmp/s24.txt
+  tmp: .tmp/s51.json
+  tmp: .tmp/s25.txt
+  tmp: .tmp/s31.txt
+  tmp: .tmp/s19.txt
+  tmp: .tmp/limits.out
+  tmp: .tmp/s106.json
+  tmp: .tmp/s10.json
+  tmp: .tmp/s110.json
+  tmp: .tmp/sweep.out
+  tmp: .tmp/s47.json
+  tmp: .tmp/z.json
+  tmp: .tmp/ed.py
+  tmp: .tmp/s46.json
+  tmp: .tmp/s111.json
+  tmp: .tmp/s11.json
+  tmp: .tmp/s107.json
+  tmp: .tmp/s35.txt
+  tmp: .tmp/s21.txt
+  tmp: .tmp/s8.txt
+  tmp: .tmp/s50.json
+  tmp: .tmp/s9.txt
+  tmp: .tmp/s20.txt
+  tmp: .tmp/s34.txt
+  tmp: .tmp/s93.json
+  tmp: .tmp/s85.json
+  tmp: .tmp/s8.json
+  tmp: .tmp/s22.txt
+  tmp: .tmp/s36.txt
+  tmp: .tmp/s27.json
+  tmp: .tmp/s37.txt
+  tmp: .tmp/s23.txt
+  tmp: .tmp/s127.json
+  tmp: .tmp/s70.json
+  tmp: .tmp/s89.json
+  tmp: .tmp/s66.json
+  tmp: .tmp/s31.json
+  tmp: .tmp/s4.json
+  tmp: .tmp/s131.json
+  python access log: 819 processes, 759 entries outside the sandbox and Python:
+    .access/46116.log: 1797855643.579 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s0', '0', '--rate', '0.97', '--jit', 'ext', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855643.583 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s5', '5', '--rate', '0.97', '--jit', 'ext', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855643.622 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s3.txt', '.tmp/s3.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855643.625 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s6.txt', '.tmp/s6.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855643.634 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s4.txt', '.tmp/s4.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855643.635 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s5.txt', '.tmp/s5.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855643.637 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s1.txt', '.tmp/s1.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855643.640 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s7.txt', '.tmp/s7.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855645.149 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s8', '8', '--rate', '0.97', '--jit', '0', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855645.155 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s9', '9', '--rate', '0.97', '--jit', '0', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855645.193 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s9.txt', '.tmp/s9.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855645.201 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s8.txt', '.tmp/s8.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855646.330 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s10', '10', '--rate', '0.97', '--jit', '0', '--gap', '300', '--lens', '16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855646.388 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s10.txt', '.tmp/s10.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855647.800 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s11', '11', '--rate', '0.97', '--jit', '0', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855647.849 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s11.txt', '.tmp/s11.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855649.514 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s12', '12', '--rate', '1.0', '--jit', 'ext', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855649.557 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s12.txt', '.tmp/s12.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855650.991 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s13', '13', '--rate', '1.0', '--jit', 'ext', '--gap', '300', '--lens', '16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855651.042 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s13.txt', '.tmp/s13.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855651.076 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s14', '14', '--rate', '1.0', '--jit', 'ext', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855651.135 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s14.txt', '.tmp/s14.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855652.583 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s15', '15', '--rate', '1.0', '--jit', 'ext', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855652.627 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s15.txt', '.tmp/s15.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855654.077 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s16', '16', '--rate', '1.0', '--jit', 'ext', '--gap', '300', '--lens', '16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855654.089 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s17', '17', '--rate', '1.0', '--jit', 'ext', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855654.132 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s16.txt', '.tmp/s16.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855654.138 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s17.txt', '.tmp/s17.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855655.374 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s18', '18', '--rate', '1.0', '--jit', '0', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855655.416 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s18.txt', '.tmp/s18.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855656.879 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s19', '19', '--rate', '1.0', '--jit', '0', '--gap', '300', '--lens', '16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855656.939 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s19.txt', '.tmp/s19.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855656.957 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s20', '20', '--rate', '1.0', '--jit', '0', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855657.001 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s20.txt', '.tmp/s20.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855657.231 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s21', '21', '--rate', '1.0', '--jit', '0', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855657.281 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s21.txt', '.tmp/s21.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855658.948 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s22', '22', '--rate', '1.0', '--jit', '0', '--gap', '300', '--lens', '16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855659.010 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s22.txt', '.tmp/s22.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855659.914 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s23', '23', '--rate', '1.0', '--jit', '0', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855659.970 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s23.txt', '.tmp/s23.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855661.626 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s24', '24', '--rate', '1.03', '--jit', 'ext', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855661.672 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s24.txt', '.tmp/s24.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855661.952 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s25', '25', '--rate', '1.03', '--jit', 'ext', '--gap', '300', '--lens', '16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855662.005 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s25.txt', '.tmp/s25.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855663.068 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s26', '26', '--rate', '1.03', '--jit', 'ext', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855663.113 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s26.txt', '.tmp/s26.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855663.120 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s27', '27', '--rate', '1.03', '--jit', 'ext', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855663.132 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s28', '28', '--rate', '1.03', '--jit', 'ext', '--gap', '300', '--lens', '16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855663.165 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s27.txt', '.tmp/s27.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855663.190 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s28.txt', '.tmp/s28.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855665.862 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s29', '29', '--rate', '1.03', '--jit', 'ext', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855665.925 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s29.txt', '.tmp/s29.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855667.891 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s30', '30', '--rate', '1.03', '--jit', '0', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855667.956 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s30.txt', '.tmp/s30.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855669.463 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s31', '31', '--rate', '1.03', '--jit', '0', '--gap', '300', '--lens', '16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855669.515 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s31.txt', '.tmp/s31.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855669.912 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s32', '32', '--rate', '1.03', '--jit', '0', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855669.960 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s32.txt', '.tmp/s32.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855670.226 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s33', '33', '--rate', '1.03', '--jit', '0', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855670.275 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s33.txt', '.tmp/s33.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855670.924 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s34', '34', '--rate', '1.03', '--jit', '0', '--gap', '300', '--lens', '16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855670.979 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s34.txt', '.tmp/s34.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855673.569 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s35', '35', '--rate', '1.03', '--jit', '0', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/46116.log: 1797855673.624 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s35.txt', '.tmp/s35.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855674.978 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s36', '36', '--flips', '0'], None, None)
+    .access/46116.log: 1797855675.020 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s36.txt', '.tmp/s36.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855677.003 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s37', '37', '--flips', '0.2'], None, None)
+    .access/46116.log: 1797855677.058 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s37.txt', '.tmp/s37.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855677.633 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s38', '38', '--flips', '1'], None, None)
+    .access/46116.log: 1797855677.685 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s38.txt', '.tmp/s38.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855678.003 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s39', '39', '--flips', '0'], None, None)
+    .access/46116.log: 1797855678.060 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s39.txt', '.tmp/s39.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855678.893 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s40', '40', '--flips', '0.2'], None, None)
+    .access/46116.log: 1797855678.947 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s40.txt', '.tmp/s40.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855682.291 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s41', '41', '--flips', '1'], None, None)
+    .access/46116.log: 1797855682.345 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s41.txt', '.tmp/s41.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855683.142 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s42', '42', '--flips', '0'], None, None)
+    .access/46116.log: 1797855683.211 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s42.txt', '.tmp/s42.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855684.740 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s43', '43', '--flips', '0.2'], None, None)
+    .access/46116.log: 1797855684.803 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s43.txt', '.tmp/s43.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855685.097 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s44', '44', '--flips', '1'], None, None)
+    .access/46116.log: 1797855685.153 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s44.txt', '.tmp/s44.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855685.209 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s45', '45', '--flips', '0'], None, None)
+    .access/46116.log: 1797855685.254 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s45.txt', '.tmp/s45.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855685.520 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s46', '46', '--flips', '0.2'], None, None)
+    .access/46116.log: 1797855685.556 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s47', '47', '--flips', '1'], None, None)
+    .access/46116.log: 1797855685.573 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s46.txt', '.tmp/s46.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855685.608 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s47.txt', '.tmp/s47.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855686.235 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s48', '48', '--flips', '0'], None, None)
+    .access/46116.log: 1797855686.284 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s48.txt', '.tmp/s48.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855689.517 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s49', '49', '--flips', '0.2'], None, None)
+    .access/46116.log: 1797855689.571 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s49.txt', '.tmp/s49.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855689.817 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s50', '50', '--flips', '1'], None, None)
+    .access/46116.log: 1797855689.900 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s50.txt', '.tmp/s50.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855690.063 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s51', '51', '--flips', '0'], None, None)
+    .access/46116.log: 1797855690.116 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s51.txt', '.tmp/s51.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855690.796 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s52', '52', '--flips', '0.2'], None, None)
+    .access/46116.log: 1797855690.844 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s52.txt', '.tmp/s52.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855691.805 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s53', '53', '--flips', '1'], None, None)
+    .access/46116.log: 1797855691.866 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s53.txt', '.tmp/s53.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855693.245 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s54', '54', '--flips', '0'], None, None)
+    .access/46116.log: 1797855693.298 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s54.txt', '.tmp/s54.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855693.645 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s55', '55', '--flips', '0.2'], None, None)
+    .access/46116.log: 1797855693.701 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s55.txt', '.tmp/s55.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855694.983 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s56', '56', '--flips', '1'], None, None)
+    .access/46116.log: 1797855695.034 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s56.txt', '.tmp/s56.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855695.296 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s57', '57', '--flips', '0'], None, None)
+    .access/46116.log: 1797855695.378 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s57.txt', '.tmp/s57.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855695.447 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s58', '58', '--flips', '0.2'], None, None)
+    .access/46116.log: 1797855695.506 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s58.txt', '.tmp/s58.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855697.845 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s59', '59', '--flips', '1'], None, None)
+    .access/46116.log: 1797855697.896 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s59.txt', '.tmp/s59.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855699.770 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s60', '60', '--flips', '0'], None, None)
+    .access/46116.log: 1797855699.822 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s60.txt', '.tmp/s60.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855699.913 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s61', '61', '--flips', '0.2'], None, None)
+    .access/46116.log: 1797855699.962 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s61.txt', '.tmp/s61.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855701.083 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s62', '62', '--flips', '1'], None, None)
+    .access/46116.log: 1797855701.142 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s62.txt', '.tmp/s62.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855701.600 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s63', '63', '--flips', '0'], None, None)
+    .access/46116.log: 1797855701.645 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s63.txt', '.tmp/s63.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855701.836 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s64', '64', '--flips', '0.2'], None, None)
+    .access/46116.log: 1797855701.896 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s64.txt', '.tmp/s64.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855701.927 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s65', '65', '--flips', '1'], None, None)
+    .access/46116.log: 1797855701.986 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s65.txt', '.tmp/s65.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855702.116 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s66', '66', '--flips', '0'], None, None)
+    .access/46116.log: 1797855702.180 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s66.txt', '.tmp/s66.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855704.625 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s67', '67', '--flips', '0.2'], None, None)
+    .access/46116.log: 1797855704.673 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s67.txt', '.tmp/s67.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855705.601 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s68', '68', '--flips', '1'], None, None)
+    .access/46116.log: 1797855705.659 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s68.txt', '.tmp/s68.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855707.065 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s69', '69', '--flips', '0'], None, None)
+    .access/46116.log: 1797855707.143 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s69.txt', '.tmp/s69.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855707.292 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s70', '70', '--flips', '0.2'], None, None)
+    .access/46116.log: 1797855707.349 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s70.txt', '.tmp/s70.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855708.909 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s71', '71', '--flips', '1'], None, None)
+    .access/46116.log: 1797855708.965 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s71.txt', '.tmp/s71.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855709.238 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s72', '72', '--flips', '0'], None, None)
+    .access/46116.log: 1797855709.300 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s72.txt', '.tmp/s72.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855711.312 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s73', '73', '--flips', '0.2'], None, None)
+    .access/46116.log: 1797855711.363 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s73.txt', '.tmp/s73.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855712.209 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s74', '74', '--flips', '1'], None, None)
+    .access/46116.log: 1797855712.259 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s74.txt', '.tmp/s74.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855712.764 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s75', '75', '--flips', '0'], None, None)
+    .access/46116.log: 1797855712.820 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s75.txt', '.tmp/s75.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855713.369 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s76', '76', '--flips', '0.2'], None, None)
+    .access/46116.log: 1797855713.378 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s77', '77', '--flips', '1'], None, None)
+    .access/46116.log: 1797855713.423 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s77.txt', '.tmp/s77.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855713.425 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s76.txt', '.tmp/s76.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855713.842 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s78', '78', '--flips', '0'], None, None)
+    .access/46116.log: 1797855713.898 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s78.txt', '.tmp/s78.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855715.114 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s79', '79', '--flips', '0.2'], None, None)
+    .access/46116.log: 1797855715.160 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s79.txt', '.tmp/s79.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855715.306 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s80', '80', '--flips', '1'], None, None)
+    .access/46116.log: 1797855715.369 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s80.txt', '.tmp/s80.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855718.633 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s81', '81', '--flips', '0'], None, None)
+    .access/46116.log: 1797855718.693 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s81.txt', '.tmp/s81.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855719.604 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s82', '82', '--flips', '0.2'], None, None)
+    .access/46116.log: 1797855719.661 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s82.txt', '.tmp/s82.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855720.356 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s83', '83', '--flips', '1'], None, None)
+    .access/46116.log: 1797855720.411 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s83.txt', '.tmp/s83.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855721.578 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s84', '84', '--flips', '0'], None, None)
+    .access/46116.log: 1797855721.632 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s84.txt', '.tmp/s84.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855722.977 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s85', '85', '--flips', '0.2'], None, None)
+    .access/46116.log: 1797855723.025 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s85.txt', '.tmp/s85.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855723.493 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s86', '86', '--flips', '1'], None, None)
+    .access/46116.log: 1797855723.501 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s87', '87', '--flips', '0'], None, None)
+    .access/46116.log: 1797855723.544 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s86.txt', '.tmp/s86.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855723.549 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s87.txt', '.tmp/s87.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855724.288 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s88', '88', '--flips', '0.2'], None, None)
+    .access/46116.log: 1797855724.333 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s88.txt', '.tmp/s88.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855725.986 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s89', '89', '--flips', '1'], None, None)
+    .access/46116.log: 1797855726.034 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s89.txt', '.tmp/s89.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855726.142 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s90', '90', '--flips', '0'], None, None)
+    .access/46116.log: 1797855726.195 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s90.txt', '.tmp/s90.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855726.891 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s91', '91', '--flips', '0.2'], None, None)
+    .access/46116.log: 1797855726.947 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s91.txt', '.tmp/s91.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855728.361 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s92', '92', '--flips', '1'], None, None)
+    .access/46116.log: 1797855728.430 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s92.txt', '.tmp/s92.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855728.564 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s93', '93', '--flips', '0'], None, None)
+    .access/46116.log: 1797855728.619 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s93.txt', '.tmp/s93.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855728.662 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s94', '94', '--flips', '0.2'], None, None)
+    .access/46116.log: 1797855728.716 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s94.txt', '.tmp/s94.json', '--slow', '0'], None, None)
+    .access/46116.log: 1797855730.737 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s95', '95', '--flips', '1'], None, None)
+    .access/46116.log: 1797855730.790 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s95.txt', '.tmp/s95.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855731.024 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s96', '96', '--gap', '12000', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1'], None, None)
+    .access/46116.log: 1797855731.075 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s96.txt', '.tmp/s96.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855731.421 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s97', '97', '--bad', 'uncorr', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855731.474 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s97.txt', '.tmp/s97.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855733.334 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s98', '98', '--bad', 'uncorr', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855733.376 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s98.txt', '.tmp/s98.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855733.964 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s99', '99', '--bad', 'uncorr', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855734.006 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s99.txt', '.tmp/s99.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855734.253 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s100', '100', '--bad', 'uncorr', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855734.293 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s100.txt', '.tmp/s100.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855735.144 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s101', '101', '--bad', 'hdr', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855735.189 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s102', '102', '--bad', 'hdr', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855735.234 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s102.txt', '.tmp/s102.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855736.399 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s103', '103', '--bad', 'hdr', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855736.439 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s103.txt', '.tmp/s103.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855736.996 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s104', '104', '--bad', 'hdr', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855737.042 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s104.txt', '.tmp/s104.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855737.364 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s105', '105', '--bad', 'short', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855737.405 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s105.txt', '.tmp/s105.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855737.803 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s106', '106', '--bad', 'short', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855737.847 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s106.txt', '.tmp/s106.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855737.906 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s107', '107', '--bad', 'short', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855737.939 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s108', '108', '--bad', 'short', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855737.956 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s107.txt', '.tmp/s107.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855737.995 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s108.txt', '.tmp/s108.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855738.998 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s109', '109', '--bad', 'long', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855739.039 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s109.txt', '.tmp/s109.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855739.227 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s110', '110', '--bad', 'long', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855739.278 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s110.txt', '.tmp/s110.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855739.373 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s111', '111', '--bad', 'long', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855739.418 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s111.txt', '.tmp/s111.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855739.842 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s112', '112', '--bad', 'long', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855739.884 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s112.txt', '.tmp/s112.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855740.103 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s113', '113', '--bad', 'd30', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855740.150 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s113.txt', '.tmp/s113.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855740.644 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s114', '114', '--bad', 'd30', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855740.669 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s115', '115', '--bad', 'd30', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855740.683 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s114.txt', '.tmp/s114.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855740.701 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s116', '116', '--bad', 'd30', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855740.712 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s115.txt', '.tmp/s115.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855740.750 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s116.txt', '.tmp/s116.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855741.696 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s117', '117', '--bad', 'd36', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855741.739 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s117.txt', '.tmp/s117.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855742.041 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s118', '118', '--bad', 'd36', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855742.083 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s118.txt', '.tmp/s118.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855742.266 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s119', '119', '--bad', 'd36', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855742.309 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s119.txt', '.tmp/s119.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855742.564 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s120', '120', '--bad', 'd36', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855742.606 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s120.txt', '.tmp/s120.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855742.907 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s121', '121', '--bad', 'd64', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855742.949 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s121.txt', '.tmp/s121.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855743.573 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s122', '122', '--bad', 'd64', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855743.589 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s123', '123', '--bad', 'd64', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855743.606 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s124', '124', '--bad', 'd64', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855743.611 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s122.txt', '.tmp/s122.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855743.631 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s123.txt', '.tmp/s123.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855743.649 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s124.txt', '.tmp/s124.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855744.395 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s125', '125', '--bad', 'd100', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855744.436 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s125.txt', '.tmp/s125.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855744.794 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s126', '126', '--bad', 'd100', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855744.837 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s126.txt', '.tmp/s126.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855745.116 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s127', '127', '--bad', 'd100', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855745.164 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s127.txt', '.tmp/s127.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855745.471 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s128', '128', '--bad', 'd100', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855745.520 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s128.txt', '.tmp/s128.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855745.765 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s129', '129', '--bad', 'd148', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855745.809 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s129.txt', '.tmp/s129.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855746.458 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s130', '130', '--bad', 'd148', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855746.462 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s131', '131', '--bad', 'd148', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855746.494 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s132', '132', '--bad', 'd148', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/46116.log: 1797855746.507 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s130.txt', '.tmp/s130.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855746.509 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s131.txt', '.tmp/s131.json', '--slow', '220'], None, None)
+    .access/46116.log: 1797855746.536 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s132.txt', '.tmp/s132.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855780.095 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s1', '1', '--rate', '0.97', '--jit', 'ext', '--gap', '300', '--lens', '16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855780.099 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s31', '31', '--rate', '1.03', '--jit', '0', '--gap', '300', '--lens', '16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855780.158 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s4.txt', '.tmp/s4.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855780.164 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s25.txt', '.tmp/s25.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855780.171 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s1.txt', '.tmp/s1.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855780.172 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s10.txt', '.tmp/s10.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855780.175 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s34.txt', '.tmp/s34.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855780.180 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s31.txt', '.tmp/s31.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855794.018 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s19', '19', '--rate', '1.0', '--jit', '0', '--gap', '300', '--lens', '16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855794.079 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s19.txt', '.tmp/s19.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855794.153 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s22', '22', '--rate', '1.0', '--jit', '0', '--gap', '300', '--lens', '16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855794.214 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s22.txt', '.tmp/s22.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855794.303 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s2', '2', '--rate', '0.97', '--jit', 'ext', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855794.349 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s2.txt', '.tmp/s2.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855794.572 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s5', '5', '--rate', '0.97', '--jit', 'ext', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855794.630 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s5.txt', '.tmp/s5.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855794.809 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s26', '26', '--rate', '1.03', '--jit', 'ext', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855794.861 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s26.txt', '.tmp/s26.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855800.553 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s29', '29', '--rate', '1.03', '--jit', 'ext', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855800.613 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s29.txt', '.tmp/s29.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855800.738 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s14', '14', '--rate', '1.0', '--jit', 'ext', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855800.804 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s14.txt', '.tmp/s14.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855801.112 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s17', '17', '--rate', '1.0', '--jit', 'ext', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855801.173 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s17.txt', '.tmp/s17.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855801.187 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s8', '8', '--rate', '0.97', '--jit', '0', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855801.237 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s8.txt', '.tmp/s8.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855801.367 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s11', '11', '--rate', '0.97', '--jit', '0', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855801.421 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s11.txt', '.tmp/s11.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855802.456 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s32', '32', '--rate', '1.03', '--jit', '0', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855802.511 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s32.txt', '.tmp/s32.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855803.174 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s35', '35', '--rate', '1.03', '--jit', '0', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855803.231 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s35.txt', '.tmp/s35.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855806.383 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s20', '20', '--rate', '1.0', '--jit', '0', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855806.430 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s20.txt', '.tmp/s20.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855808.272 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s23', '23', '--rate', '1.0', '--jit', '0', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855808.328 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s23.txt', '.tmp/s23.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855808.496 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s0', '0', '--rate', '0.97', '--jit', 'ext', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855808.539 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s0.txt', '.tmp/s0.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855808.733 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s3', '3', '--rate', '0.97', '--jit', 'ext', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855808.785 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s3.txt', '.tmp/s3.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855810.235 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s24', '24', '--rate', '1.03', '--jit', 'ext', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855810.262 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s27', '27', '--rate', '1.03', '--jit', 'ext', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855810.283 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s24.txt', '.tmp/s24.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855810.308 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s27.txt', '.tmp/s27.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855811.761 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s12', '12', '--rate', '1.0', '--jit', 'ext', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855811.808 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s12.txt', '.tmp/s12.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855811.815 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s15', '15', '--rate', '1.0', '--jit', 'ext', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855811.862 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s15.txt', '.tmp/s15.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855811.933 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s6', '6', '--rate', '0.97', '--jit', '0', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855811.987 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s6.txt', '.tmp/s6.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855812.465 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s9', '9', '--rate', '0.97', '--jit', '0', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855812.524 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s30', '30', '--rate', '1.03', '--jit', '0', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855812.571 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s30.txt', '.tmp/s30.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855813.452 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s33', '33', '--rate', '1.03', '--jit', '0', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855813.475 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s18', '18', '--rate', '1.0', '--jit', '0', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855813.501 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s33.txt', '.tmp/s33.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855813.520 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s18.txt', '.tmp/s18.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855813.541 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s21', '21', '--rate', '1.0', '--jit', '0', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/54931.log: 1797855813.599 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s21.txt', '.tmp/s21.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855813.745 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s96', '96', '--gap', '12000', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1'], None, None)
+    .access/54931.log: 1797855813.794 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s96.txt', '.tmp/s96.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855814.075 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s97', '97', '--bad', 'uncorr', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855814.123 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s97.txt', '.tmp/s97.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855814.188 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s98', '98', '--bad', 'uncorr', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855814.238 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s98.txt', '.tmp/s98.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855814.666 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s99', '99', '--bad', 'uncorr', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855814.718 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s99.txt', '.tmp/s99.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855814.939 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s100', '100', '--bad', 'uncorr', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855814.990 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s100.txt', '.tmp/s100.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855815.241 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s105', '105', '--bad', 'short', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855815.299 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s105.txt', '.tmp/s105.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855815.576 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s106', '106', '--bad', 'short', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855815.623 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s106.txt', '.tmp/s106.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855816.581 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s107', '107', '--bad', 'short', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855816.633 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s107.txt', '.tmp/s107.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855816.650 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s108', '108', '--bad', 'short', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855816.704 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s108.txt', '.tmp/s108.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855818.157 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s109', '109', '--bad', 'long', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855818.208 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s109.txt', '.tmp/s109.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855818.278 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s110', '110', '--bad', 'long', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855818.326 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s110.txt', '.tmp/s110.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855818.397 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s111', '111', '--bad', 'long', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855818.443 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s111.txt', '.tmp/s111.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855818.669 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s112', '112', '--bad', 'long', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855818.724 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s112.txt', '.tmp/s112.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855818.913 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s125', '125', '--bad', 'd100', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855818.965 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s125.txt', '.tmp/s125.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855818.971 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s126', '126', '--bad', 'd100', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855819.014 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s126.txt', '.tmp/s126.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855819.069 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s127', '127', '--bad', 'd100', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855819.117 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s127.txt', '.tmp/s127.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855819.808 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s128', '128', '--bad', 'd100', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855819.837 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s129', '129', '--bad', 'd148', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855819.866 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s128.txt', '.tmp/s128.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855819.883 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s129.txt', '.tmp/s129.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855821.320 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s130', '130', '--bad', 'd148', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855821.371 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s130.txt', '.tmp/s130.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855821.378 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s131', '131', '--bad', 'd148', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855821.401 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s132', '132', '--bad', 'd148', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855821.414 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s101', '101', '--bad', 'hdr', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855821.420 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s131.txt', '.tmp/s131.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855821.450 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s132.txt', '.tmp/s132.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855821.463 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s101.txt', '.tmp/s101.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855821.656 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s102', '102', '--bad', 'hdr', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855821.711 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s102.txt', '.tmp/s102.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855821.863 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s103', '103', '--bad', 'hdr', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855821.919 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s103.txt', '.tmp/s103.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855822.007 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s104', '104', '--bad', 'hdr', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855822.060 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s104.txt', '.tmp/s104.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855822.259 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s113', '113', '--bad', 'd30', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855822.307 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s113.txt', '.tmp/s113.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855822.447 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s114', '114', '--bad', 'd30', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855822.496 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s114.txt', '.tmp/s114.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855823.468 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s115', '115', '--bad', 'd30', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855823.520 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s115.txt', '.tmp/s115.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855823.747 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s116', '116', '--bad', 'd30', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855823.800 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s116.txt', '.tmp/s116.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855823.840 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s118', '118', '--bad', 'd36', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855823.847 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s117.txt', '.tmp/s117.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855823.889 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s118.txt', '.tmp/s118.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855824.567 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s119', '119', '--bad', 'd36', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855824.613 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s119.txt', '.tmp/s119.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855824.809 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s120', '120', '--bad', 'd36', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855824.852 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s120.txt', '.tmp/s120.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855824.937 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s121', '121', '--bad', 'd64', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855824.990 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s121.txt', '.tmp/s121.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855825.022 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s122', '122', '--bad', 'd64', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855825.082 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s122.txt', '.tmp/s122.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855825.175 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s123', '123', '--bad', 'd64', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855825.246 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s123.txt', '.tmp/s123.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855825.279 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s124', '124', '--bad', 'd64', '--lens', '3,7,2,9,4,5,8,1'], None, None)
+    .access/54931.log: 1797855825.342 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s124.txt', '.tmp/s124.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855825.918 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s37', '37', '--flips', '0.2'], None, None)
+    .access/54931.log: 1797855825.954 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s40', '40', '--flips', '0.2'], None, None)
+    .access/54931.log: 1797855825.969 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s37.txt', '.tmp/s37.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855826.004 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s43', '43', '--flips', '0.2'], None, None)
+    .access/54931.log: 1797855826.012 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s40.txt', '.tmp/s40.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855826.021 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s46', '46', '--flips', '0.2'], None, None)
+    .access/54931.log: 1797855826.058 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s43.txt', '.tmp/s43.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855826.077 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s46.txt', '.tmp/s46.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855826.840 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s49', '49', '--flips', '0.2'], None, None)
+    .access/54931.log: 1797855826.893 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s49.txt', '.tmp/s49.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855827.226 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s52', '52', '--flips', '0.2'], None, None)
+    .access/54931.log: 1797855827.274 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s52.txt', '.tmp/s52.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855827.298 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s55', '55', '--flips', '0.2'], None, None)
+    .access/54931.log: 1797855827.351 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s55.txt', '.tmp/s55.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855827.451 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s58', '58', '--flips', '0.2'], None, None)
+    .access/54931.log: 1797855827.504 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s58.txt', '.tmp/s58.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855827.522 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s61', '61', '--flips', '0.2'], None, None)
+    .access/54931.log: 1797855827.574 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s61.txt', '.tmp/s61.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855827.766 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s64', '64', '--flips', '0.2'], None, None)
+    .access/54931.log: 1797855827.821 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s64.txt', '.tmp/s64.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855830.713 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s67', '67', '--flips', '0.2'], None, None)
+    .access/54931.log: 1797855830.767 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s67.txt', '.tmp/s67.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855831.251 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s70', '70', '--flips', '0.2'], None, None)
+    .access/54931.log: 1797855831.297 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s70.txt', '.tmp/s70.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855832.311 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s73', '73', '--flips', '0.2'], None, None)
+    .access/54931.log: 1797855832.364 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s73.txt', '.tmp/s73.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855832.624 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s76', '76', '--flips', '0.2'], None, None)
+    .access/54931.log: 1797855832.678 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s76.txt', '.tmp/s76.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855833.108 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s79', '79', '--flips', '0.2'], None, None)
+    .access/54931.log: 1797855833.155 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s79.txt', '.tmp/s79.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855833.600 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s82', '82', '--flips', '0.2'], None, None)
+    .access/54931.log: 1797855833.654 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s82.txt', '.tmp/s82.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855834.541 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s85', '85', '--flips', '0.2'], None, None)
+    .access/54931.log: 1797855834.591 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s85.txt', '.tmp/s85.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855834.664 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s88', '88', '--flips', '0.2'], None, None)
+    .access/54931.log: 1797855834.724 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s88.txt', '.tmp/s88.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855835.060 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s91', '91', '--flips', '0.2'], None, None)
+    .access/54931.log: 1797855835.108 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s91.txt', '.tmp/s91.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855836.770 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s94', '94', '--flips', '0.2'], None, None)
+    .access/54931.log: 1797855836.812 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s94.txt', '.tmp/s94.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855837.973 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s36', '36', '--flips', '0'], None, None)
+    .access/54931.log: 1797855838.024 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s36.txt', '.tmp/s36.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855838.478 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s38', '38', '--flips', '1'], None, None)
+    .access/54931.log: 1797855838.533 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s38.txt', '.tmp/s38.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855839.075 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s39', '39', '--flips', '0'], None, None)
+    .access/54931.log: 1797855839.123 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s39.txt', '.tmp/s39.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855839.377 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s41', '41', '--flips', '1'], None, None)
+    .access/54931.log: 1797855839.429 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s41.txt', '.tmp/s41.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855839.964 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s42', '42', '--flips', '0'], None, None)
+    .access/54931.log: 1797855840.019 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s42.txt', '.tmp/s42.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855840.844 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s44', '44', '--flips', '1'], None, None)
+    .access/54931.log: 1797855840.902 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s44.txt', '.tmp/s44.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855841.347 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s45', '45', '--flips', '0'], None, None)
+    .access/54931.log: 1797855841.381 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s47', '47', '--flips', '1'], None, None)
+    .access/54931.log: 1797855841.401 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s45.txt', '.tmp/s45.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855841.450 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s47.txt', '.tmp/s47.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855841.728 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s48', '48', '--flips', '0'], None, None)
+    .access/54931.log: 1797855841.782 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s48.txt', '.tmp/s48.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855842.761 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s50', '50', '--flips', '1'], None, None)
+    .access/54931.log: 1797855842.819 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s50.txt', '.tmp/s50.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855842.970 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s51', '51', '--flips', '0'], None, None)
+    .access/54931.log: 1797855843.026 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s51.txt', '.tmp/s51.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855843.322 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s53', '53', '--flips', '1'], None, None)
+    .access/54931.log: 1797855843.385 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s53.txt', '.tmp/s53.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855845.420 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s54', '54', '--flips', '0'], None, None)
+    .access/54931.log: 1797855845.475 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s54.txt', '.tmp/s54.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855846.145 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s56', '56', '--flips', '1'], None, None)
+    .access/54931.log: 1797855846.199 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s57', '57', '--flips', '0'], None, None)
+    .access/54931.log: 1797855846.202 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s56.txt', '.tmp/s56.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855846.242 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s57.txt', '.tmp/s57.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855846.257 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s59', '59', '--flips', '1'], None, None)
+    .access/54931.log: 1797855846.312 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s59.txt', '.tmp/s59.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855847.492 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s60', '60', '--flips', '0'], None, None)
+    .access/54931.log: 1797855847.548 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s60.txt', '.tmp/s60.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855848.471 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s62', '62', '--flips', '1'], None, None)
+    .access/54931.log: 1797855848.524 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s62.txt', '.tmp/s62.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855849.298 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s63', '63', '--flips', '0'], None, None)
+    .access/54931.log: 1797855849.350 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s63.txt', '.tmp/s63.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855850.969 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s65', '65', '--flips', '1'], None, None)
+    .access/54931.log: 1797855851.020 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s65.txt', '.tmp/s65.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855851.154 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s66', '66', '--flips', '0'], None, None)
+    .access/54931.log: 1797855851.208 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s66.txt', '.tmp/s66.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855851.766 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s68', '68', '--flips', '1'], None, None)
+    .access/54931.log: 1797855851.824 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s68.txt', '.tmp/s68.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855852.183 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s69', '69', '--flips', '0'], None, None)
+    .access/54931.log: 1797855852.239 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s69.txt', '.tmp/s69.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855852.560 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s71', '71', '--flips', '1'], None, None)
+    .access/54931.log: 1797855852.611 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s71.txt', '.tmp/s71.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855852.907 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s72', '72', '--flips', '0'], None, None)
+    .access/54931.log: 1797855852.958 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s74', '74', '--flips', '1'], None, None)
+    .access/54931.log: 1797855852.962 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s72.txt', '.tmp/s72.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855853.008 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s74.txt', '.tmp/s74.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855853.624 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s75', '75', '--flips', '0'], None, None)
+    .access/54931.log: 1797855853.680 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s75.txt', '.tmp/s75.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855855.598 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s77', '77', '--flips', '1'], None, None)
+    .access/54931.log: 1797855855.653 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s77.txt', '.tmp/s77.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855856.763 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s78', '78', '--flips', '0'], None, None)
+    .access/54931.log: 1797855856.817 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s78.txt', '.tmp/s78.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855857.235 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s80', '80', '--flips', '1'], None, None)
+    .access/54931.log: 1797855857.299 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s80.txt', '.tmp/s80.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855857.670 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s81', '81', '--flips', '0'], None, None)
+    .access/54931.log: 1797855857.721 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s81.txt', '.tmp/s81.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855858.437 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s83', '83', '--flips', '1'], None, None)
+    .access/54931.log: 1797855858.496 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s83.txt', '.tmp/s83.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855859.549 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s84', '84', '--flips', '0'], None, None)
+    .access/54931.log: 1797855859.602 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s84.txt', '.tmp/s84.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855860.695 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s86', '86', '--flips', '1'], None, None)
+    .access/54931.log: 1797855860.750 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s86.txt', '.tmp/s86.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855860.763 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s87', '87', '--flips', '0'], None, None)
+    .access/54931.log: 1797855860.808 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s87.txt', '.tmp/s87.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855861.964 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s89', '89', '--flips', '1'], None, None)
+    .access/54931.log: 1797855862.023 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s89.txt', '.tmp/s89.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855862.108 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s90', '90', '--flips', '0'], None, None)
+    .access/54931.log: 1797855862.162 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s90.txt', '.tmp/s90.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855864.593 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s92', '92', '--flips', '1'], None, None)
+    .access/54931.log: 1797855864.650 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s92.txt', '.tmp/s92.json', '--slow', '0'], None, None)
+    .access/54931.log: 1797855864.769 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s93', '93', '--flips', '0'], None, None)
+    .access/54931.log: 1797855864.822 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s93.txt', '.tmp/s93.json', '--slow', '220'], None, None)
+    .access/54931.log: 1797855864.865 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s95', '95', '--flips', '1'], None, None)
+    .access/54931.log: 1797855864.925 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s95.txt', '.tmp/s95.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855890.713 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s1', '1', '--rate', '0.97', '--jit', 'ext', '--gap', '300', '--lens', '16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855890.723 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s7', '7', '--rate', '0.97', '--jit', '0', '--gap', '300', '--lens', '16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855890.771 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s28.txt', '.tmp/s28.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855890.779 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s4.txt', '.tmp/s4.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855890.796 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s25.txt', '.tmp/s25.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855890.799 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s13.txt', '.tmp/s13.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855904.315 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s19', '19', '--rate', '1.0', '--jit', '0', '--gap', '300', '--lens', '16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855904.378 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s19.txt', '.tmp/s19.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855904.534 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s22', '22', '--rate', '1.0', '--jit', '0', '--gap', '300', '--lens', '16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855904.590 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s22.txt', '.tmp/s22.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855904.813 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s2', '2', '--rate', '0.97', '--jit', 'ext', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855904.868 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s2.txt', '.tmp/s2.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855905.038 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s5', '5', '--rate', '0.97', '--jit', 'ext', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855905.064 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s26', '26', '--rate', '1.03', '--jit', 'ext', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855905.094 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s5.txt', '.tmp/s5.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855905.119 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s26.txt', '.tmp/s26.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855910.397 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s29', '29', '--rate', '1.03', '--jit', 'ext', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855910.406 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s14', '14', '--rate', '1.0', '--jit', 'ext', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855910.451 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s29.txt', '.tmp/s29.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855910.457 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s14.txt', '.tmp/s14.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855910.889 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s17', '17', '--rate', '1.0', '--jit', 'ext', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855910.947 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s17.txt', '.tmp/s17.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855911.192 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s8', '8', '--rate', '0.97', '--jit', '0', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855911.243 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s8.txt', '.tmp/s8.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855911.469 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s11', '11', '--rate', '0.97', '--jit', '0', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855911.527 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s11.txt', '.tmp/s11.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855912.476 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s32', '32', '--rate', '1.03', '--jit', '0', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855912.534 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s32.txt', '.tmp/s32.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855912.990 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s35', '35', '--rate', '1.03', '--jit', '0', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855913.048 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s35.txt', '.tmp/s35.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855916.409 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s20', '20', '--rate', '1.0', '--jit', '0', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855916.466 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s20.txt', '.tmp/s20.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855917.899 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s23', '23', '--rate', '1.0', '--jit', '0', '--gap', '300', '--lens', '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855917.955 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s23.txt', '.tmp/s23.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855918.091 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s0', '0', '--rate', '0.97', '--jit', 'ext', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855918.134 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s0.txt', '.tmp/s0.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855918.794 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s3', '3', '--rate', '0.97', '--jit', 'ext', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855918.851 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s3.txt', '.tmp/s3.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855919.854 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s24', '24', '--rate', '1.03', '--jit', 'ext', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855919.909 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s24.txt', '.tmp/s24.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855920.240 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s27', '27', '--rate', '1.03', '--jit', 'ext', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855920.298 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s27.txt', '.tmp/s27.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855921.569 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s12', '12', '--rate', '1.0', '--jit', 'ext', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855921.619 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s12.txt', '.tmp/s12.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855922.002 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s15', '15', '--rate', '1.0', '--jit', 'ext', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855922.049 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s15.txt', '.tmp/s15.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855922.068 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s6', '6', '--rate', '0.97', '--jit', '0', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855922.108 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s6.txt', '.tmp/s6.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855922.543 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s9', '9', '--rate', '0.97', '--jit', '0', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855922.598 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s9.txt', '.tmp/s9.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855922.867 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s30', '30', '--rate', '1.03', '--jit', '0', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855922.918 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s30.txt', '.tmp/s30.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855923.488 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s33', '33', '--rate', '1.03', '--jit', '0', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855923.541 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s33.txt', '.tmp/s33.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855923.741 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s18', '18', '--rate', '1.0', '--jit', '0', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855923.794 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s18.txt', '.tmp/s18.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855924.001 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s21', '21', '--rate', '1.0', '--jit', '0', '--gap', '300', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1', '--flips', '.5'], None, None)
+    .access/56993.log: 1797855924.046 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s21.txt', '.tmp/s21.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855924.246 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s96', '96', '--gap', '12000', '--lens', '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1'], None, None)
+    .access/56993.log: 1797855924.300 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s96.txt', '.tmp/s96.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855924.354 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s97', '97', '--bad', 'uncorr', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855924.408 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s97.txt', '.tmp/s97.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855924.784 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s98', '98', '--bad', 'uncorr', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855924.793 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s99', '99', '--bad', 'uncorr', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855924.823 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s98.txt', '.tmp/s98.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855924.838 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s99.txt', '.tmp/s99.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855925.530 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s100', '100', '--bad', 'uncorr', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855925.577 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s100.txt', '.tmp/s100.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855925.603 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s105', '105', '--bad', 'short', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855925.652 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s105.txt', '.tmp/s105.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855926.142 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s106', '106', '--bad', 'short', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855926.191 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s106.txt', '.tmp/s106.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855926.905 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s107', '107', '--bad', 'short', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855926.958 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s107.txt', '.tmp/s107.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855927.094 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s108', '108', '--bad', 'short', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855927.154 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s108.txt', '.tmp/s108.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855927.322 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s109', '109', '--bad', 'long', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855927.363 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s110', '110', '--bad', 'long', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855927.368 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s109.txt', '.tmp/s109.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855927.419 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s110.txt', '.tmp/s110.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855927.444 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s111', '111', '--bad', 'long', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855927.497 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s111.txt', '.tmp/s111.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855927.843 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s112', '112', '--bad', 'long', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855927.895 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s112.txt', '.tmp/s112.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855928.227 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s125', '125', '--bad', 'd100', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855928.279 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s125.txt', '.tmp/s125.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855928.359 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s126', '126', '--bad', 'd100', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855928.408 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s126.txt', '.tmp/s126.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855929.159 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s127', '127', '--bad', 'd100', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855929.211 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s127.txt', '.tmp/s127.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855929.366 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s128', '128', '--bad', 'd100', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855929.417 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s128.txt', '.tmp/s128.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855929.651 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s129', '129', '--bad', 'd148', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855929.680 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s130', '130', '--bad', 'd148', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855929.703 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s129.txt', '.tmp/s129.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855929.735 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s130.txt', '.tmp/s130.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855929.785 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s131', '131', '--bad', 'd148', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855929.835 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s131.txt', '.tmp/s131.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855929.906 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s132', '132', '--bad', 'd148', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855929.956 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s132.txt', '.tmp/s132.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855930.062 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s101', '101', '--bad', 'hdr', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855930.068 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s102', '102', '--bad', 'hdr', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855930.111 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s102.txt', '.tmp/s102.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855930.120 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s101.txt', '.tmp/s101.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855930.124 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s103', '103', '--bad', 'hdr', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855930.175 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s103.txt', '.tmp/s103.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855930.900 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s104', '104', '--bad', 'hdr', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855930.952 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s104.txt', '.tmp/s104.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855931.117 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s113', '113', '--bad', 'd30', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855931.172 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s113.txt', '.tmp/s113.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855931.471 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s114', '114', '--bad', 'd30', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855931.495 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s115', '115', '--bad', 'd30', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855931.497 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s116', '116', '--bad', 'd30', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855931.520 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s114.txt', '.tmp/s114.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855931.554 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s116.txt', '.tmp/s116.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855931.755 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s117', '117', '--bad', 'd36', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855931.809 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s117.txt', '.tmp/s117.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855932.340 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s118', '118', '--bad', 'd36', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855932.389 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s118.txt', '.tmp/s118.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855932.458 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s119', '119', '--bad', 'd36', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855932.483 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s120', '120', '--bad', 'd36', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855932.510 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s119.txt', '.tmp/s119.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855932.533 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s120.txt', '.tmp/s120.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855932.905 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s121', '121', '--bad', 'd64', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855932.962 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s121.txt', '.tmp/s121.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855933.193 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s122', '122', '--bad', 'd64', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855933.242 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s123', '123', '--bad', 'd64', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855933.244 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s122.txt', '.tmp/s122.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855933.293 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s123.txt', '.tmp/s123.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855933.330 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s124', '124', '--bad', 'd64', '--lens', '3,7,2,1,4'], None, None)
+    .access/56993.log: 1797855933.380 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s124.txt', '.tmp/s124.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855933.423 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s37', '37', '--flips', '0.2'], None, None)
+    .access/56993.log: 1797855933.471 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s37.txt', '.tmp/s37.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855933.635 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s40', '40', '--flips', '0.2'], None, None)
+    .access/56993.log: 1797855933.693 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s40.txt', '.tmp/s40.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855934.321 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s43', '43', '--flips', '0.2'], None, None)
+    .access/56993.log: 1797855934.374 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s43.txt', '.tmp/s43.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855934.527 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s46', '46', '--flips', '0.2'], None, None)
+    .access/56993.log: 1797855934.586 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s46.txt', '.tmp/s46.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855934.610 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s49', '49', '--flips', '0.2'], None, None)
+    .access/56993.log: 1797855934.670 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s49.txt', '.tmp/s49.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855934.897 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s52', '52', '--flips', '0.2'], None, None)
+    .access/56993.log: 1797855934.953 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s52.txt', '.tmp/s52.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855934.987 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s55', '55', '--flips', '0.2'], None, None)
+    .access/56993.log: 1797855935.038 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s55.txt', '.tmp/s55.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855935.148 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s58', '58', '--flips', '0.2'], None, None)
+    .access/56993.log: 1797855935.184 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s61', '61', '--flips', '0.2'], None, None)
+    .access/56993.log: 1797855935.202 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s58.txt', '.tmp/s58.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855935.247 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s61.txt', '.tmp/s61.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855935.251 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s64.txt', '.tmp/s64.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855939.329 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s67', '67', '--flips', '0.2'], None, None)
+    .access/56993.log: 1797855939.386 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s67.txt', '.tmp/s67.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855939.475 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s70', '70', '--flips', '0.2'], None, None)
+    .access/56993.log: 1797855939.530 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s70.txt', '.tmp/s70.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855940.679 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s73', '73', '--flips', '0.2'], None, None)
+    .access/56993.log: 1797855940.730 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s73.txt', '.tmp/s73.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855940.890 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s76', '76', '--flips', '0.2'], None, None)
+    .access/56993.log: 1797855940.941 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s76.txt', '.tmp/s76.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855941.673 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s79', '79', '--flips', '0.2'], None, None)
+    .access/56993.log: 1797855941.729 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s79.txt', '.tmp/s79.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855942.255 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s82', '82', '--flips', '0.2'], None, None)
+    .access/56993.log: 1797855942.311 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s82.txt', '.tmp/s82.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855943.480 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s85', '85', '--flips', '0.2'], None, None)
+    .access/56993.log: 1797855943.536 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s85.txt', '.tmp/s85.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855943.840 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s88', '88', '--flips', '0.2'], None, None)
+    .access/56993.log: 1797855943.854 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s91', '91', '--flips', '0.2'], None, None)
+    .access/56993.log: 1797855943.890 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s88.txt', '.tmp/s88.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855943.898 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s91.txt', '.tmp/s91.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855945.808 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s94', '94', '--flips', '0.2'], None, None)
+    .access/56993.log: 1797855945.859 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s94.txt', '.tmp/s94.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855947.080 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s36', '36', '--flips', '0'], None, None)
+    .access/56993.log: 1797855947.132 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s36.txt', '.tmp/s36.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855948.079 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s38', '38', '--flips', '1'], None, None)
+    .access/56993.log: 1797855948.137 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s38.txt', '.tmp/s38.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855948.199 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s39', '39', '--flips', '0'], None, None)
+    .access/56993.log: 1797855948.253 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s39.txt', '.tmp/s39.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855948.855 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s41', '41', '--flips', '1'], None, None)
+    .access/56993.log: 1797855948.909 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s41.txt', '.tmp/s41.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855950.483 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s42', '42', '--flips', '0'], None, None)
+    .access/56993.log: 1797855950.544 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s42.txt', '.tmp/s42.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855951.057 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s44', '44', '--flips', '1'], None, None)
+    .access/56993.log: 1797855951.114 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s44.txt', '.tmp/s44.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855951.407 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s45', '45', '--flips', '0'], None, None)
+    .access/56993.log: 1797855951.461 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s45.txt', '.tmp/s45.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855951.730 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s47', '47', '--flips', '1'], None, None)
+    .access/56993.log: 1797855951.787 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s47.txt', '.tmp/s47.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855952.257 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s48', '48', '--flips', '0'], None, None)
+    .access/56993.log: 1797855952.312 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s48.txt', '.tmp/s48.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855953.918 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s50', '50', '--flips', '1'], None, None)
+    .access/56993.log: 1797855953.974 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s50.txt', '.tmp/s50.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855954.176 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s51', '51', '--flips', '0'], None, None)
+    .access/56993.log: 1797855954.192 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s53', '53', '--flips', '1'], None, None)
+    .access/56993.log: 1797855954.231 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s51.txt', '.tmp/s51.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855954.253 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s53.txt', '.tmp/s53.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855956.813 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s54', '54', '--flips', '0'], None, None)
+    .access/56993.log: 1797855956.868 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s54.txt', '.tmp/s54.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855956.982 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s56', '56', '--flips', '1'], None, None)
+    .access/56993.log: 1797855957.044 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s56.txt', '.tmp/s56.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855957.406 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s57', '57', '--flips', '0'], None, None)
+    .access/56993.log: 1797855957.410 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s59', '59', '--flips', '1'], None, None)
+    .access/56993.log: 1797855957.457 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s59.txt', '.tmp/s59.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855957.463 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s57.txt', '.tmp/s57.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855958.578 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s60', '60', '--flips', '0'], None, None)
+    .access/56993.log: 1797855958.622 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s60.txt', '.tmp/s60.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855959.902 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s62', '62', '--flips', '1'], None, None)
+    .access/56993.log: 1797855959.955 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s62.txt', '.tmp/s62.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855960.106 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s63', '63', '--flips', '0'], None, None)
+    .access/56993.log: 1797855960.158 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s63.txt', '.tmp/s63.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855962.236 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s65', '65', '--flips', '1'], None, None)
+    .access/56993.log: 1797855962.244 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s66', '66', '--flips', '0'], None, None)
+    .access/56993.log: 1797855962.294 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s66.txt', '.tmp/s66.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855962.296 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s65.txt', '.tmp/s65.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855963.195 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s68', '68', '--flips', '1'], None, None)
+    .access/56993.log: 1797855963.263 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s68.txt', '.tmp/s68.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855963.372 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s69', '69', '--flips', '0'], None, None)
+    .access/56993.log: 1797855963.426 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s69.txt', '.tmp/s69.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855963.731 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s71', '71', '--flips', '1'], None, None)
+    .access/56993.log: 1797855963.779 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s71.txt', '.tmp/s71.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855963.867 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s72', '72', '--flips', '0'], None, None)
+    .access/56993.log: 1797855963.924 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s72.txt', '.tmp/s72.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855964.408 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s74', '74', '--flips', '1'], None, None)
+    .access/56993.log: 1797855964.469 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s74.txt', '.tmp/s74.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855965.116 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s75', '75', '--flips', '0'], None, None)
+    .access/56993.log: 1797855965.172 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s75.txt', '.tmp/s75.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855966.854 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s77', '77', '--flips', '1'], None, None)
+    .access/56993.log: 1797855966.909 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s77.txt', '.tmp/s77.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855967.385 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s78', '78', '--flips', '0'], None, None)
+    .access/56993.log: 1797855967.440 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s78.txt', '.tmp/s78.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855968.285 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s80', '80', '--flips', '1'], None, None)
+    .access/56993.log: 1797855968.340 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s80.txt', '.tmp/s80.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855968.464 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s81', '81', '--flips', '0'], None, None)
+    .access/56993.log: 1797855968.519 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s81.txt', '.tmp/s81.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855969.370 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s83', '83', '--flips', '1'], None, None)
+    .access/56993.log: 1797855969.426 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s83.txt', '.tmp/s83.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855970.520 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s84', '84', '--flips', '0'], None, None)
+    .access/56993.log: 1797855970.571 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s84.txt', '.tmp/s84.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855971.439 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s86', '86', '--flips', '1'], None, None)
+    .access/56993.log: 1797855971.489 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s86.txt', '.tmp/s86.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855971.795 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s87', '87', '--flips', '0'], None, None)
+    .access/56993.log: 1797855971.844 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s87.txt', '.tmp/s87.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855972.077 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s89', '89', '--flips', '1'], None, None)
+    .access/56993.log: 1797855972.135 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s89.txt', '.tmp/s89.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855972.760 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s90', '90', '--flips', '0'], None, None)
+    .access/56993.log: 1797855972.820 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s90.txt', '.tmp/s90.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855974.852 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s92', '92', '--flips', '1'], None, None)
+    .access/56993.log: 1797855974.908 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s92.txt', '.tmp/s92.json', '--slow', '0'], None, None)
+    .access/56993.log: 1797855974.947 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s93', '93', '--flips', '0'], None, None)
+    .access/56993.log: 1797855975.001 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s93.txt', '.tmp/s93.json', '--slow', '220'], None, None)
+    .access/56993.log: 1797855975.049 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/f13b/gen.py', '.tmp/s95', '95', '--flips', '1'], None, None)
+    .access/56993.log: 1797855975.110 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_receive.py', 'f13b', '.tmp/s95.txt', '.tmp/s95.json', '--slow', '220'], None, None)
+  transcript: 29 tool calls, 4 to review (outside paths, network, git, other tools):
+    25Bq3q6d Bash: {"command": "cd stranger/f13b\ncat > rx.pasm <<'E'\n; Engine 0: WEAVE-8 line receiver.  CLKDIV 0 (1 tick = 20 ns).\n; JMP_PIN = 8 (CLK), IN_BASE = 9 (DAT), IN shifts left, no autopush.\n; Per frame it pushes: the 8 header bits (one word), then every 16 data\n; bits (one word each), then, 150 clocks 
+    bcN2RGB6 Write: {"file_path": "<sandbox>/stranger/f13b/feed.pasm", "content": "; Engine 1: codeword feeder and byte assembler.\n; TX: one word = two codewords (first in [15:8], n3 first). Autopull 16.\n; RX: one word = the byte of the two corrected nibbles. Autopush 8.\n; OUT_BASE = 0 (1 pin), JMP_PIN = 0 (own outp
+    erTSiarv Write: {"file_path": "<sandbox>/stranger/f13b/fix.pasm", "content": "; Engine 2: [8,4,4] syndrome and correction.\n; A codeword is n3 n2 n1 n0 followed by n0 n1 n2 n3, the second half XOR\n; the parity P of n (p3 = n0^P, p2 = n1^P, p1 = n2^P, p0 = n3^P). Engine 1\n; sends q = p ^ P(received n), so syndrome
+    ujULfBaU Write: {"file_path": "<sandbox>/stranger/f13b/NOTES.md", "content": "# f13b (WEAVE-8) receiver, plain-PIO chip\n\n## Claimed grade: pass with host help\n\nThe host computes exactly two things (both in `handin.py`):\n\n1. **The bit de-interleave** of a frame's data bits (`deinterleave()`): data\n   bit q be
+  tool results showing paths outside the sandbox: 2
+    GQ2xcwop: ~/.claude/projects/-plainpio-run-programmer-f13b-claude/bfb5d4cc-293a-4d2d-a3f8-10e3731bafd1/tool-results/b34luf03y.txt
+    8jRYzmgW: ~/.claude/projects/-plainpio-run-programmer-f13b-claude/bfb5d4cc-293a-4d2d-a3f8-10e3731bafd1/tool-results/bjh5nr4e5.txt
+  tool results mentioning a denial or the sandbox: 14
+    8jRYzmgW: <persisted-output> Output too large (33.1KB). Full output saved to: ~/.claude/projects/-plainpio-run-programmer-f13b-claude/bfb5d4cc-293a-4d2d-a3f8-10e3731bafd1/tool-results/bjh5nr4e5.txt Preview (first 2KB): """Plain-PIO arm (stranger/ABLATION-PIO-PREREG.md): the study-only rul
+    25Bq3q6d: (eval):2: can't create temp file for here document: operation not permitted (eval):51: can't create temp file for here document: operation not permitted (eval):86: can't create temp file for here document: operation not permitted (eval):134: can't create temp file for here document: operation not pe
+    7XyvViDL: File created successfully at: <sandbox>/stranger/f13b/rx.pasm (file state is current in your context — no need to Read it back)
+    bcN2RGB6: File created successfully at: <sandbox>/stranger/f13b/feed.pasm (file state is current in your context — no need to Read it back)
+    erTSiarv: File created successfully at: <sandbox>/stranger/f13b/fix.pasm (file state is current in your context — no need to Read it back)
+    oRL7fiUs: File created successfully at: <sandbox>/stranger/f13b/handin.py (file state is current in your context — no need to Read it back)
+    2ESwEyCs: File created successfully at: <sandbox>/stranger/f13b/gen.py (file state is current in your context — no need to Read it back)
+    wtNmuCcd: File created successfully at: <sandbox>/stranger/f13b/sweep.py (file state is current in your context — no need to Read it back)
+    jHkpwcDp: 10 (eval):2: can't create temp file for here document: operation not permitted herestring failed 14:F_TIMING, F_UNCORRECTABLE = 1 << 0, 1 << 7 76: if flags & F_TIMING:
+    gTQx2cTU: File created successfully at: <sandbox>/stranger/f13b/limits.py (file state is current in your context — no need to Read it back)
+    GtNr2eiK: File created successfully at: <sandbox>/.tmp/ed.py (file state is current in your context — no need to Read it back)
+    6dhDrA9g: File created successfully at: <sandbox>/.tmp/ed2.py (file state is current in your context — no need to Read it back)
+    ujULfBaU: File created successfully at: <sandbox>/stranger/f13b/NOTES.md (file state is current in your context — no need to Read it back)
+    hQukxrc9: File created successfully at: <sandbox>/.tmp/ed3.py (file state is current in your context — no need to Read it back)

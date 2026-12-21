@@ -1,0 +1,128 @@
+{
+ "protocol": "f04b-gpt2",
+ "level": "rtl",
+ "seed": "f04b-pio:51ccf729bfee636d9658e6d9bce25ed8ec965d087fbfa185262f70a6cdec6fdc",
+ "clocks": 219135,
+ "wall_s": 15.8,
+ "sim": "verilator",
+ "verdict": "PASS",
+ "why": null,
+ "lockstep": {
+  "clocks_compared": 219135,
+  "reads_compared": 616,
+  "match": true,
+  "first_mismatch": null
+ },
+ "report": {
+  "protocol": "f04b",
+  "direction": "tx",
+  "corner": null,
+  "messages": 15,
+  "bench": "StrangerBench",
+  "host_problems": [],
+  "host_words": [
+   [
+    "send #0",
+    14,
+    17
+   ],
+   [
+    "send #1",
+    9,
+    12
+   ],
+   [
+    "send #2",
+    16,
+    19
+   ],
+   [
+    "send #3",
+    4,
+    7
+   ],
+   [
+    "send #4",
+    8,
+    11
+   ],
+   [
+    "send #5",
+    2,
+    5
+   ],
+   [
+    "send #6",
+    2,
+    5
+   ],
+   [
+    "send #7",
+    14,
+    17
+   ],
+   [
+    "send #8",
+    7,
+    10
+   ],
+   [
+    "send #9",
+    5,
+    8
+   ],
+   [
+    "send #10",
+    8,
+    11
+   ],
+   [
+    "send #11",
+    13,
+    16
+   ],
+   [
+    "send #12",
+    9,
+    12
+   ],
+   [
+    "send #13",
+    17,
+    20
+   ],
+   [
+    "send #14",
+    12,
+    15
+   ]
+  ],
+  "capture_clocks": 191392,
+  "clocks": 219135,
+  "ref": {
+   "accepts": true,
+   "exact": true,
+   "problems": [],
+   "matched": 15
+  },
+  "dec2": {
+   "accepts": true,
+   "exact": true,
+   "problems": [],
+   "matched": 15
+  },
+  "verdict": "PASS",
+  "why": [],
+  "judge_verdict": "PASS",
+  "pio_uses": {},
+  "pio_sizes": {
+   "engine": {
+    "0": 32,
+    "1": 30,
+    "2": 32
+   },
+   "block": 94
+  },
+  "imem_words": 94
+ }
+}

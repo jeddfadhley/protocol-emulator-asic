@@ -1,0 +1,11 @@
+THIS RUN CUTS THE CHIP DOWN TO A PLAIN PIN ENGINE. PLAINPIO.md, in the
+current directory, lists what the chip has in this run and what is
+unavailable, including a limit of 32 instruction words per engine. Read it
+before you design anything: it overrides the manual wherever the two
+differ, and a hand-in that uses anything unavailable fails, whatever else
+it does. The check is mechanical and you can run it yourself:
+    python3 stranger/kit/pio_check.py stranger/kit/{runner} <the runner's arguments>
+(it runs the runner unchanged, then prints PLAIN-PIO RULE: OK or what it
+found). PLAINPIO.md also says what to aim for if a full pass does not fit,
+and what to add to NOTES.md.
+

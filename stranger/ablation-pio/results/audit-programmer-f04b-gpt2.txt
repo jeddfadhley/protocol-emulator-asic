@@ -1,0 +1,186 @@
+[plain-PIO arm programmer f04b-gpt2]
+f04b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f04b/; 0 files in its $TMPDIR
+  python access log: 19 processes, 17 entries outside the sandbox and Python:
+    .access/19766.log: 1797859707.712 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19865.log: 1797859749.428 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19867.log: 1797859749.283 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19868.log: 1797859749.362 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19879.log: 1797859763.807 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19880.log: 1797859763.779 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19883.log: 1797859772.636 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19884.log: 1797859772.664 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19895.log: 1797859786.958 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19896.log: 1797859786.990 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19898.log: 1797859798.150 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19900.log: 1797859798.122 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19923.log: 1797859837.501 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19924.log: 1797859837.576 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19925.log: 1797859837.661 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19926.log: 1797859837.726 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19930.log: 1797859839.536 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 29 commands, 8 to review (outside paths, network, git, writes outside its folder):
+    item_10: /bin/zsh -lc "cat -n <<'EOF'
+pull
+mov isr,osr
+pull
+in osr,4
+mov y,osr
+mov osr,isr
+set x,0
+send: mov pins,osr
+set flag,0
+mov isr,y
+jmp pin,neg
+mov x,~x
+mov y,osr
+jmp loop
+neg: mov osr,~osr
+out y,8
+sub: jmp x--,loop
+loop: jmp y--,sub
+jmp pin,done
+mov x,~x
+done: wait 0 flag 0 [2]
+mov y,isr
+jmp y--,more
+    item_11: /bin/zsh -lc "cat -n <<'EOF'
+pull
+mov isr,osr
+pull
+in osr,4
+mov y,osr
+mov x,isr
+mov pins,x
+set flag,0
+ack: wait 0 flag 0 [2]
+jmp y--,more
+mov pins,x
+set pins,1
+set flag,0
+wait 0 flag 0 [2]
+jmp start
+more: mov isr,x
+in x,8
+mov osr,isr
+out null,7
+out x,8
+mov isr,y
+pull
+mov pins,osr
+set flag,0
+jmp pin,
+    item_12: /bin/zsh -lc "cat -n <<'EOF'
+pull
+mov isr,osr
+pull
+in osr,4
+mov y,osr
+mov osr,isr
+set x,0
+send: mov pins,osr
+set flag,0
+mov isr,y
+jmp pin,neg
+mov x,~x
+mov y,osr
+jmp loop
+neg: mov osr,~osr
+out y,8
+sub: jmp x--,loop
+loop: jmp y--,sub
+jmp pin,done
+mov x,~x
+done: wait 0 flag 0 [2]
+mov y,isr
+jmp y--,more
+    item_13: /bin/zsh -lc "cat -n <<'EOF'
+wait 0 flag 0 side 1 [2]
+pull
+mov isr,osr
+pull
+in osr,4
+mov y,osr
+mov osr,isr
+set x,0
+send: mov pins,osr
+set flag,0
+mov isr,y
+jmp pin,neg
+mov x,~x
+mov y,osr
+jmp loop
+neg: mov osr,~osr
+out y,8
+sub: jmp x--,loop
+loop: jmp y--,sub
+jmp pin,done
+mov x,~x
+done: wait 0 flag 0 [
+    item_19: /bin/zsh -lc "cat -n <<'EOF'
+start: wait 1 flag 2
+set x,31
+gap: jmp x--,gap [24]
+set pins,2 [24]
+set pins,0 [24]
+set pins,1 [24]
+set pins,3 [13]
+next: wait 1 flag 1
+jmp pin,park
+mov osr,pins
+out null,2
+out x,1
+mov isr,pins
+mov osr,~pins
+out null,1
+in osr,1
+jmp "'!x,reverse
+mov pins,isr [13]
+jmp next
+    item_20: /bin/zsh -lc "cat -n <<'EOF'
+out isr,8
+pull
+in osr,4
+mov y,osr
+mov osr,isr
+set x,0
+send: mov pins,osr
+set flag,0
+mov isr,y
+jmp pin,neg
+mov x,~x
+out y,8
+jmp loop
+neg: mov osr,~osr
+out y,8
+sub: jmp x--,loop
+loop: jmp y--,sub
+jmp pin,done
+mov x,~x
+done: wait 0 flag 0 [2]
+mov y,isr
+jmp y--,more
+mov pins
+    item_22: /bin/zsh -lc "mkdir -p stranger/f04b
+cd stranger/f04b
+cat > handin.py <<'PY'
+\"\"\"TURNSTILE transmitter. The host supplies address, length, then raw bytes.\"\"\"
+
+import os
+
+from pemu import EngineConfig, assemble_file
+from pemu.model import A_PIN_OE, A_PIN_OUT
+
+HERE = os.path.dirname(os.path.abspa
+    item_34: /bin/zsh -lc "cat > stranger/f04b/NOTES.md <<'MD'
+# TURNSTILE sender
+
+**Claimed grade — pass.** The host sends the address and list length as two
+separate integers, then the unmodified data bytes. This takes "'`n + 2` writes
+for `n` data bytes against a limit of `n + 5`. Engine 0 builds H. All frami
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 3
+    item_2: """Plain-PIO arm (stranger/ABLATION-PIO-PREREG.md): the study-only rule. STUDY ONLY. Nothing else in the repository imports this file, and it changes no shared tool: the assembler, the model, the benches, the judges and every earlier round's harness are untouched. It only *reads* what a hand-in does
+    item_24: Traceback (most recent call last): File "<sandbox>/stranger/f04b/verify.py", line 137, in <module> verify(messages, ((int(t), int(v, 16)) for t, v in ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ (line.split() for line in f)), args.begin, args.end) ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    item_25: FFFFFRRRFFRFRRRFRRRFRRFRFRRRFFRRRRRR 36 FFFFFRRRFFRFRRRRFRRRFRFRFRRRFFRRRRRR Traceback (most recent call last): File "<sandbox>/stranger/f04b/verify.py", line 137, in <module> verify(messages, ((int(t), int(v, 16)) for t, v in ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ (line.split() for line

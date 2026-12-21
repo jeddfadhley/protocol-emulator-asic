@@ -1,0 +1,122 @@
+{
+ "name": "f10b-gpt2",
+ "pid": "f10b",
+ "direction": "tx",
+ "seed": "f10b-pio:51ccf729bfee636d9658e6d9bce25ed8ec965d087fbfa185262f70a6cdec6fdc",
+ "runs": [
+  {
+   "protocol": "f10b",
+   "direction": "tx",
+   "corner": null,
+   "messages": 15,
+   "bench": "ModelBench",
+   "host_problems": [],
+   "host_words": [
+    [
+     "send #0",
+     18,
+     20
+    ],
+    [
+     "send #1",
+     18,
+     20
+    ],
+    [
+     "send #2",
+     4,
+     5
+    ],
+    [
+     "send #3",
+     16,
+     17
+    ],
+    [
+     "send #4",
+     18,
+     20
+    ],
+    [
+     "send #5",
+     4,
+     5
+    ],
+    [
+     "send #6",
+     4,
+     5
+    ],
+    [
+     "send #7",
+     4,
+     5
+    ],
+    [
+     "send #8",
+     18,
+     20
+    ],
+    [
+     "send #9",
+     18,
+     20
+    ],
+    [
+     "send #10",
+     10,
+     12
+    ],
+    [
+     "send #11",
+     4,
+     5
+    ],
+    [
+     "send #12",
+     4,
+     5
+    ],
+    [
+     "send #13",
+     4,
+     5
+    ],
+    [
+     "send #14",
+     18,
+     20
+    ]
+   ],
+   "capture_clocks": 743617,
+   "clocks": 743803,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 15
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 15
+   },
+   "verdict": "PASS",
+   "why": [],
+   "judge_verdict": "PASS",
+   "pio_uses": {},
+   "pio_sizes": {
+    "engine": {
+     "0": 32,
+     "1": 32,
+     "2": 32
+    },
+    "block": 96
+   },
+   "imem_words": 96,
+   "wall_s": 14.3
+  }
+ ],
+ "bypass_text": []
+}

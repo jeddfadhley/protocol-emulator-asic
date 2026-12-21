@@ -1,0 +1,14 @@
+ok  clean program on three engines: rule clean, echo 0x1234, sizes {'engine': {0: 7, 1: 7, 2: 7}, 'block': 21} 
+ok  `wait 1 pin 0 timeout`: T (expected T)
+ok  `mov crc, x`: C (expected C)
+ok  `mov pins, x late`: H (expected H)
+ok  `skip x<y`: S (expected S)
+ok  `wake pin`: W (expected W)
+ok  `mov x, x + y`: A (expected A)
+ok  `mov x, time`: I (expected I)
+ok  `wait 1 edge 0`: E (expected E)
+ok  `mput mac.mula, x`: M (expected M)
+ok  `page 1`: P (expected P)
+ok  `mov pindirs, x`: N (expected N)
+ok  register cases: IMNPRZ (expected IMNPRZ), Z 3 (expected 3: address 32, reload after enable, wrap above 31)
+selftest: all as expected

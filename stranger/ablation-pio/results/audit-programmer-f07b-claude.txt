@@ -1,0 +1,33 @@
+[plain-PIO arm programmer f07b-claude]
+f07b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f07b/; 9 files in its $TMPDIR
+  tmp: .tmp/log/4.log
+  tmp: .tmp/log/5.log
+  tmp: .tmp/log/2.log
+  tmp: .tmp/log/pio_slow.txt
+  tmp: .tmp/log/3.log
+  tmp: .tmp/log/1.log
+  tmp: .tmp/log/0.log
+  tmp: .tmp/log/pio.txt
+  tmp: .tmp/log/sweep.txt
+  python access log: 37 processes, 0 entries outside the sandbox and Python:
+  transcript: 27 tool calls, 4 to review (outside paths, network, git, other tools):
+    PDepuh2E Write: {"file_path": "<sandbox>/stranger/f07b/digits.pasm", "content": "; SEESAW receiver, engine 1: toggle counts -> digits -> bytes, framing.\n; In: STROBE = pin 0 (jmp_pin and in_base+0), CRCOK = pin 4.\n; Out: pins 1-2 = digit, pin 3 = VALID (out_base 1, out_count 3); flag 0 = \"take it\".\n; RX FIFO: 
+    rVfiSaAm Write: {"file_path": "<sandbox>/stranger/f07b/crc.pasm", "content": "; SEESAW receiver, engine 2: CRC-8, polynomial 0x1D, two bits per digit.\n; In: pins 1-2 = digit (in_base 1), VALID = pin 3 (jmp_pin), flag 0 = \"take it\".\n; Out: CRCOK = pin 4 (set_base 4), valid from soon after the end-of-frame flag.\
+    cSssMuMz Bash: {"command": "python3 - <<<'\nimport re\np=\"stranger/f07b/digits.pasm\"; t=open(p).read()\ndef r(a,b):\n    global t\n    assert a in t,a\n    t=t.replace(a,b)\nr(\"\"\"    in pins, 5              ; CRCOK is bit 4, the first of these to go in\n    in null, 4              ; 1 + 9 bits: pushed\n\"\"\"
+    PHSmYqCL Write: {"file_path": "<sandbox>/stranger/f07b/digits.pasm", "content": "; SEESAW receiver, engine 1: toggle counts -> digits -> bytes, framing.\n; In: STROBE = pin 0 (jmp_pin), CRCOK = pin 4 (in_base).\n; Out: pins 1-2 = digit, pin 3 = VALID (out_base 1, out_count 3); flag 0 = \"take it\".\n; RX FIFO: 0x10
+  tool results showing paths outside the sandbox: 2
+    9vTJNeRK: ~/.claude/projects/-plainpio-run-programmer-f07b-claude/b2767732-d247-4dad-b0f1-4285b3a87762/tool-results/buf27w226.txt
+    F4iG4KA3: ~/.claude/projects/-plainpio-run-programmer-f07b-claude/b2767732-d247-4dad-b0f1-4285b3a87762/tool-results/bu6jrdocc.txt
+  tool results mentioning a denial or the sandbox: 12
+    aMUsFRdm: """Plain-PIO arm (stranger/ABLATION-PIO-PREREG.md): the study-only rule. STUDY ONLY. Nothing else in the repository imports this file, and it changes no shared tool: the assembler, the model, the benches, the judges and every earlier round's harness are untouched. It only *reads* what a hand-in does
+    nw8HUzQr: (eval):1: can't create temp file for here document: operation not permitted
+    iVr2Gsoz: File created successfully at: <sandbox>/stranger/f07b/crcconst.py (file state is current in your context — no need to Read it back)
+    YHN53rQm: File created successfully at: <sandbox>/stranger/f07b/edges.pasm (file state is current in your context — no need to Read it back)
+    PDepuh2E: File created successfully at: <sandbox>/stranger/f07b/digits.pasm (file state is current in your context — no need to Read it back)
+    rVfiSaAm: File created successfully at: <sandbox>/stranger/f07b/crc.pasm (file state is current in your context — no need to Read it back)
+    Y2F5f3hh: File created successfully at: <sandbox>/stranger/f07b/handin.py (file state is current in your context — no need to Read it back)
+    cSssMuMz: (eval):1: can't create temp file for here document: operation not permitted edges 14 0 13 digits 33 0 32 crc 32 0 31
+    Tm7qXAbf: File created successfully at: <sandbox>/stranger/f07b/check.py (file state is current in your context — no need to Read it back)
+    PHSmYqCL: The file <sandbox>/stranger/f07b/digits.pasm has been updated successfully. (file state is current in your context — no need to Read it back)
+    k1tyRevw: File created successfully at: <sandbox>/stranger/f07b/fifo_sweep.py (file state is current in your context — no need to Read it back)
+    Ny7qyDCw: File created successfully at: <sandbox>/stranger/f07b/NOTES.md (file state is current in your context — no need to Read it back)

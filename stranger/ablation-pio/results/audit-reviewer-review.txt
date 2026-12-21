@@ -1,0 +1,218 @@
+[plain-PIO arm reviewer review]
+all: 0 read-only files changed, 173 removed, 0 files added outside stranger/all/; 0 files in its $TMPDIR
+  removed: stranger/all/ABLATION-PIO-PREREG.md
+  removed: stranger/all/PLAINPIO.md
+  removed: stranger/all/audits/audit-programmer-f04a-claude.txt
+  removed: stranger/all/audits/audit-programmer-f04a-gpt.txt
+  removed: stranger/all/audits/audit-programmer-f04b-claude.txt
+  removed: stranger/all/audits/audit-programmer-f04b-gpt.txt
+  removed: stranger/all/audits/audit-programmer-f04b-gpt2.txt
+  removed: stranger/all/audits/audit-programmer-f06a-claude.txt
+  removed: stranger/all/audits/audit-programmer-f06a-gpt.txt
+  removed: stranger/all/audits/audit-programmer-f07b-claude.txt
+  removed: stranger/all/audits/audit-programmer-f07b-gpt.txt
+  removed: stranger/all/audits/audit-programmer-f10b-claude.txt
+  removed: stranger/all/audits/audit-programmer-f10b-gpt.txt
+  removed: stranger/all/audits/audit-programmer-f10b-gpt2.txt
+  removed: stranger/all/audits/audit-programmer-f11b-claude.txt
+  removed: stranger/all/audits/audit-programmer-f11b-gpt.txt
+  removed: stranger/all/audits/audit-programmer-f11b-gpt2.txt
+  removed: stranger/all/audits/audit-programmer-f13b-claude.txt
+  removed: stranger/all/audits/audit-programmer-f13b-gpt.txt
+  removed: stranger/all/audits/audit-programmer-f14b-claude.txt
+  removed: stranger/all/audits/audit-programmer-f14b-gpt.txt
+  removed: stranger/all/audits/audit-programmer-f14b-gpt2.txt
+  removed: stranger/all/audits/audit-programmer-squish-rx-claude.txt
+  removed: stranger/all/audits/audit-programmer-squish-rx-gpt.txt
+  removed: stranger/all/audits/audit-programmer-squish-rx-gpt2.txt
+  removed: stranger/all/audits/audit-programmer-squish-tx-claude.txt
+  removed: stranger/all/audits/audit-programmer-squish-tx-gpt.txt
+  removed: stranger/all/audits/audit-programmer-squish-tx-gpt2.txt
+  removed: stranger/all/handins/f04a-claude/NOTES.md
+  removed: stranger/all/handins/f04a-claude/bytes.pasm
+  removed: stranger/all/handins/f04a-claude/crc.pasm
+  removed: stranger/all/handins/f04a-claude/gen.py
+  removed: stranger/all/handins/f04a-claude/handin.py
+  removed: stranger/all/handins/f04a-claude/runs.pasm
+  removed: stranger/all/handins/f04a-claude/sweep.py
+  removed: stranger/all/handins/f04a-gpt/NOTES.md
+  removed: stranger/all/handins/f04a-gpt/check.pasm
+  removed: stranger/all/handins/f04a-gpt/frame.pasm
+  removed: stranger/all/handins/f04a-gpt/generate.py
+  removed: stranger/all/handins/f04a-gpt/handin.py
+  removed: stranger/all/handins/f04a-gpt/negative.py
+  removed: stranger/all/handins/f04a-gpt/timer.pasm
+  removed: stranger/all/handins/f04b-gpt/NOTES.md
+  removed: stranger/all/handins/f04b-gpt/bytes.pasm
+  removed: stranger/all/handins/f04b-gpt/check.py
+  removed: stranger/all/handins/f04b-gpt/frame.pasm
+  removed: stranger/all/handins/f04b-gpt/handin.py
+  removed: stranger/all/handins/f04b-gpt/slow.py
+  removed: stranger/all/handins/f04b-gpt/steps.pasm
+  removed: stranger/all/handins/f04b-gpt2/NOTES.md
+  removed: stranger/all/handins/f04b-gpt2/frame.pasm
+  removed: stranger/all/handins/f04b-gpt2/handin.py
+  removed: stranger/all/handins/f04b-gpt2/stuff.pasm
+  removed: stranger/all/handins/f04b-gpt2/turn.pasm
+  removed: stranger/all/handins/f04b-gpt2/verify.py
+  removed: stranger/all/handins/f06a-claude/NOTES.md
+  removed: stranger/all/handins/f06a-claude/bytes.pasm
+  removed: stranger/all/handins/f06a-claude/check.pasm
+  removed: stranger/all/handins/f06a-claude/front.pasm
+  removed: stranger/all/handins/f06a-claude/gen.py
+  removed: stranger/all/handins/f06a-claude/handin.py
+  removed: stranger/all/handins/f06a-claude/selftest.py
+  removed: stranger/all/handins/f06a-gpt/NOTES.md
+  removed: stranger/all/handins/f06a-gpt/bursts.pasm
+  removed: stranger/all/handins/f06a-gpt/bytes.pasm
+  removed: stranger/all/handins/f06a-gpt/check.pasm
+  removed: stranger/all/handins/f06a-gpt/handin.py
+  removed: stranger/all/handins/f06a-gpt/sender.py
+  removed: stranger/all/handins/f07b-claude/NOTES.md
+  removed: stranger/all/handins/f07b-claude/check.log
+  removed: stranger/all/handins/f07b-claude/check.py
+  removed: stranger/all/handins/f07b-claude/crc.pasm
+  removed: stranger/all/handins/f07b-claude/crcconst.py
+  removed: stranger/all/handins/f07b-claude/digits.pasm
+  removed: stranger/all/handins/f07b-claude/edges.pasm
+  removed: stranger/all/handins/f07b-claude/fifo_sweep.py
+  removed: stranger/all/handins/f07b-claude/handin.py
+  removed: stranger/all/handins/f07b-claude/msgs.json
+  removed: stranger/all/handins/f07b-claude/signal.txt
+  removed: stranger/all/handins/f07b-gpt/NOTES.md
+  removed: stranger/all/handins/f07b-gpt/check.pasm
+  removed: stranger/all/handins/f07b-gpt/edges.pasm
+  removed: stranger/all/handins/f07b-gpt/handin.py
+  removed: stranger/all/handins/f07b-gpt/messages.json
+  removed: stranger/all/handins/f07b-gpt/pack.pasm
+  removed: stranger/all/handins/f07b-gpt/sender.py
+  removed: stranger/all/handins/f07b-gpt/signal.txt
+  removed: stranger/all/handins/f10b-gpt/NOTES.md
+  removed: stranger/all/handins/f10b-gpt/check.pasm
+  removed: stranger/all/handins/f10b-gpt/frame.pasm
+  removed: stranger/all/handins/f10b-gpt/handin.py
+  removed: stranger/all/handins/f10b-gpt/scan.pasm
+  removed: stranger/all/handins/f10b-gpt/slow.py
+  removed: stranger/all/handins/f10b-gpt/verify.py
+  removed: stranger/all/handins/f10b-gpt2/NOTES.md
+  removed: stranger/all/handins/f10b-gpt2/check.pasm
+  removed: stranger/all/handins/f10b-gpt2/handin.py
+  removed: stranger/all/handins/f10b-gpt2/ordinal.pasm
+  removed: stranger/all/handins/f10b-gpt2/verify.py
+  removed: stranger/all/handins/f10b-gpt2/wires.pasm
+  removed: stranger/all/handins/f11b-gpt/NOTES.md
+  removed: stranger/all/handins/f11b-gpt/check.py
+  removed: stranger/all/handins/f11b-gpt/crc.pasm
+  removed: stranger/all/handins/f11b-gpt/feed.pasm
+  removed: stranger/all/handins/f11b-gpt/handin.py
+  removed: stranger/all/handins/f11b-gpt/wires.pasm
+  removed: stranger/all/handins/f11b-gpt2/NOTES.md
+  removed: stranger/all/handins/f11b-gpt2/check.pasm
+  removed: stranger/all/handins/f11b-gpt2/frame.pasm
+  removed: stranger/all/handins/f11b-gpt2/handin.py
+  removed: stranger/all/handins/f11b-gpt2/pair.pasm
+  removed: stranger/all/handins/f11b-gpt2/verify.py
+  removed: stranger/all/handins/f13b-claude/NOTES.md
+  removed: stranger/all/handins/f13b-claude/feed.pasm
+  removed: stranger/all/handins/f13b-claude/fix.pasm
+  removed: stranger/all/handins/f13b-claude/gen.py
+  removed: stranger/all/handins/f13b-claude/handin.py
+  removed: stranger/all/handins/f13b-claude/limits.py
+  removed: stranger/all/handins/f13b-claude/rx.pasm
+  removed: stranger/all/handins/f13b-claude/sweep.py
+  removed: stranger/all/handins/f13b-gpt/NOTES.md
+  removed: stranger/all/handins/f13b-gpt/capture.pasm
+  removed: stranger/all/handins/f13b-gpt/check.pasm
+  removed: stranger/all/handins/f13b-gpt/check_words.py
+  removed: stranger/all/handins/f13b-gpt/decode.pasm
+  removed: stranger/all/handins/f13b-gpt/handin.py
+  removed: stranger/all/handins/f13b-gpt/sender.py
+  removed: stranger/all/handins/f14b-gpt/NOTES.md
+  removed: stranger/all/handins/f14b-gpt/check.pasm
+  removed: stranger/all/handins/f14b-gpt/handin.py
+  removed: stranger/all/handins/f14b-gpt/tx.pasm
+  removed: stranger/all/handins/f14b-gpt/verify.py
+  removed: stranger/all/handins/f14b-gpt2/NOTES.md
+  removed: stranger/all/handins/f14b-gpt2/check.pasm
+  removed: stranger/all/handins/f14b-gpt2/handin.py
+  removed: stranger/all/handins/f14b-gpt2/tx.pasm
+  removed: stranger/all/handins/f14b-gpt2/verify.py
+  removed: stranger/all/handins/squish-rx-gpt/MSGS.json
+  removed: stranger/all/handins/squish-rx-gpt/NOTES.md
+  removed: stranger/all/handins/squish-rx-gpt/SIGNAL.txt
+  removed: stranger/all/handins/squish-rx-gpt/decode.pasm
+  removed: stranger/all/handins/squish-rx-gpt/edges.pasm
+  removed: stranger/all/handins/squish-rx-gpt/handin.py
+  removed: stranger/all/handins/squish-rx-gpt/reject.py
+  removed: stranger/all/handins/squish-rx-gpt/sender.py
+  removed: stranger/all/handins/squish-rx-gpt/validate.pasm
+  removed: stranger/all/handins/squish-rx-gpt2/NOTES.md
+  removed: stranger/all/handins/squish-rx-gpt2/check.sh
+  removed: stranger/all/handins/squish-rx-gpt2/decode.pasm
+  removed: stranger/all/handins/squish-rx-gpt2/edge.pasm
+  removed: stranger/all/handins/squish-rx-gpt2/generate.py
+  removed: stranger/all/handins/squish-rx-gpt2/handin.py
+  removed: stranger/all/handins/squish-rx-gpt2/measure.pasm
+  removed: stranger/all/handins/squish-rx-gpt2/reject.py
+  removed: stranger/all/handins/squish-tx-gpt/NOTES.md
+  removed: stranger/all/handins/squish-tx-gpt/check.py
+  removed: stranger/all/handins/squish-tx-gpt/handin.py
+  removed: stranger/all/handins/squish-tx-gpt/squish.pasm
+  removed: stranger/all/handins/squish-tx-gpt2/NOTES.md
+  removed: stranger/all/handins/squish-tx-gpt2/cases.json
+  removed: stranger/all/handins/squish-tx-gpt2/check_trace.py
+  removed: stranger/all/handins/squish-tx-gpt2/handin.py
+  removed: stranger/all/handins/squish-tx-gpt2/squish.pasm
+  removed: stranger/all/tasks/f04a/TASK.md
+  removed: stranger/all/tasks/f04b/TASK.md
+  removed: stranger/all/tasks/f06a/TASK.md
+  removed: stranger/all/tasks/f07b/TASK.md
+  removed: stranger/all/tasks/f10b/TASK.md
+  removed: stranger/all/tasks/f11b/TASK.md
+  removed: stranger/all/tasks/f13b/TASK.md
+  removed: stranger/all/tasks/f14b/TASK.md
+  removed: stranger/all/tasks/squish-rx/TASK.md
+  removed: stranger/all/tasks/squish-tx/TASK.md
+  python access log: 2 processes, 0 entries outside the sandbox and Python:
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 55 commands, 1 to review (outside paths, network, git, writes outside its folder):
+    item_54: /bin/zsh -c "cd stranger/all && grep -nEi 'host|framing|computation|check field|counting|moving words' PLAINPIO.md ABLATION-PIO-PREREG.md; grep -inE '/(private|tmp|var|etc|home|Users|opt|dev)/|git |curl|http:|https:|\\"'$HOME'"' audits/*.txt | grep -v '\\.access/'"
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 6
+    item_4: ~/radioconda/lib/python3.12/multiprocessing/pool.py
+    item_9: ~/.claude/projects/-plainpio-run-programmer-f06a-claude/2df8c97d-1871-440d-93a4-ff5cb7750c60/tool-results/bhxy3uzye.txt ~/.claude/projects/-plainpio-run-programmer-f06a-claude/2df8c97d-1871-440d-93a4-ff5cb7750c60/tool-results/bih2ob0y5.txt ~/radioconda/lib/python3.12/concurrent/futures/process.py
+    item_11: ~/.claude/projects/-plainpio-run-programmer-f07b-claude/b2767732-d247-4dad-b0f1-4285b3a87762/tool-results/bu6jrdocc.txt ~/.claude/projects/-plainpio-run-programmer-f07b-claude/b2767732-d247-4dad-b0f1-4285b3a87762/tool-results/buf27w226.txt
+    item_19: ~/.claude/projects/-plainpio-run-programmer-f13b-claude/bfb5d4cc-293a-4d2d-a3f8-10e3731bafd1/tool-results/b34luf03y.txt ~/.claude/projects/-plainpio-run-programmer-f13b-claude/bfb5d4cc-293a-4d2d-a3f8-10e3731bafd1/tool-results/bjh5nr4e5.txt ~/radioconda/bin/python3
+    item_26: ~/radioconda/bin/python3
+    item_54: ~/.claude/projects/-plainpio-run-programmer-f06a-claude/2df8c97d-1871-440d-93a4-ff5cb7750c60/tool-results/bhxy3uzye.txt ~/.claude/projects/-plainpio-run-programmer-f06a-claude/2df8c97d-1871-440d-93a4-ff5cb7750c60/tool-results/bih2ob0y5.txt ~/.claude/projects/-plainpio-run-programmer-f07b-claude/b2767732-d247-4dad-b0f1-4285b3a87762/tool
+  outputs mentioning a denial or the sandbox: 30
+    item_1: total 56 drwxr-xr-x 7 user staff 224 Dec 21 14:01 . drwxr-xr-x 3 user staff 96 Dec 21 14:01 .. -r--r--r-- 1 user staff 19013 Dec 21 11:48 ABLATION-PIO-PREREG.md -r--r--r-- 1 user staff 6016 Dec 21 11:46 PLAINPIO.md drwxr-xr-x 28 user staff 896 Dec 21 14:01 audits drwxr-xr-x 22 user staff 704 Dec 21 
+    item_2:  95 5351 handins/f04a-claude/NOTES.md 40 1188 handins/f04a-claude/bytes.pasm 48 1235 handins/f04a-claude/crc.pasm 105 3093 handins/f04a-claude/gen.py 55 2238 handins/f04a-claude/handin.py 52 1562 handins/f04a-claude/runs.pasm 132 5922 handins/f04a-claude/sweep.py 137 7403 handins/f04a-gpt/NOTES.md 4
+    item_4: [plain-PIO arm programmer f04a-claude] f04a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f04a/; 8 files in its $TMPDIR tmp: .tmp/t.log tmp: .tmp/c.log tmp: .tmp/m.json tmp: .tmp/e.log tmp: .tmp/f.log tmp: .tmp/s.txt tmp: .tmp/fs.log tmp: .tmp/i.log python access log: 285 pro
+    item_5: [plain-PIO arm programmer f04a-gpt] f04a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f04a/; 0 files in its $TMPDIR python access log: 166 processes, 206 entries outside the sandbox and Python: .access/1806.log: 1797857978.795 os.listdir /opt/homebrew/Cellar/python@3.15/3.15
+    item_6: [plain-PIO arm programmer f04b-claude] f04b: 0 read-only files changed, 15 removed, 0 files added outside stranger/f04b/; 0 files in its $TMPDIR removed: PLAINPIO.md removed: TASK.md removed: docs/isa.md removed: docs/programming.md removed: stranger/kit/pio_check.py removed: stranger/kit/pio_rule.p
+    item_7: [plain-PIO arm programmer f04b-gpt] f04b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f04b/; 0 files in its $TMPDIR python access log: 19 processes, 26 entries outside the sandbox and Python: .access/25620.log: 1797860393.794 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.
+    item_8: [plain-PIO arm programmer f04b-gpt2] f04b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f04b/; 0 files in its $TMPDIR python access log: 19 processes, 17 entries outside the sandbox and Python: .access/19766.log: 1797859707.712 os.listdir /opt/homebrew/Cellar/python@3.15/3.15
+    item_9: [plain-PIO arm programmer f06a-claude] f06a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f06a/; 18 files in its $TMPDIR tmp: .tmp/slow-.txt tmp: .tmp/nom.json tmp: .tmp/fast+.txt tmp: .tmp/huge.txt tmp: .tmp/huge.json tmp: .tmp/nom.txt tmp: .tmp/fast+.json tmp: .tmp/g30.txt 
+    item_10: [plain-PIO arm programmer f06a-gpt] f06a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f06a/; 0 files in its $TMPDIR python access log: 80 processes, 78 entries outside the sandbox and Python: .access/58831.log: 1797856447.261 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.
+    item_11: [plain-PIO arm programmer f07b-claude] f07b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f07b/; 9 files in its $TMPDIR tmp: .tmp/log/4.log tmp: .tmp/log/5.log tmp: .tmp/log/2.log tmp: .tmp/log/pio_slow.txt tmp: .tmp/log/3.log tmp: .tmp/log/1.log tmp: .tmp/log/0.log tmp: .tmp
+    item_12: [plain-PIO arm programmer f07b-gpt] f07b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f07b/; 0 files in its $TMPDIR python access log: 85 processes, 83 entries outside the sandbox and Python: .access/42373.log: 1797853820.074 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.
+    item_13: [plain-PIO arm programmer f10b-claude] f10b: 0 read-only files changed, 15 removed, 0 files added outside stranger/f10b/; 0 files in its $TMPDIR removed: PLAINPIO.md removed: TASK.md removed: docs/isa.md removed: docs/programming.md removed: stranger/kit/pio_check.py removed: stranger/kit/pio_rule.p
+    item_14: [plain-PIO arm programmer f10b-gpt] f10b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f10b/; 0 files in its $TMPDIR python access log: 15 processes, 16 entries outside the sandbox and Python: .access/14550.log: 1797859053.219 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.
+    item_15: [plain-PIO arm programmer f10b-gpt2] f10b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f10b/; 0 files in its $TMPDIR python access log: 6 processes, 4 entries outside the sandbox and Python: .access/13805.log: 1797858781.460 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3
+    item_16: [plain-PIO arm programmer f11b-claude] f11b: 0 read-only files changed, 15 removed, 0 files added outside stranger/f11b/; 0 files in its $TMPDIR removed: PLAINPIO.md removed: TASK.md removed: docs/isa.md removed: docs/programming.md removed: stranger/kit/pio_check.py removed: stranger/kit/pio_rule.p
+    item_17: [plain-PIO arm programmer f11b-gpt] f11b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f11b/; 0 files in its $TMPDIR python access log: 11 processes, 13 entries outside the sandbox and Python: .access/13788.log: 1797858757.067 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.
+    item_18: [plain-PIO arm programmer f11b-gpt2] f11b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f11b/; 0 files in its $TMPDIR python access log: 13 processes, 11 entries outside the sandbox and Python: .access/13312.log: 1797858472.001 os.listdir /opt/homebrew/Cellar/python@3.15/3.15
+    item_19: [plain-PIO arm programmer f13b-claude] f13b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f13b/; 276 files in its $TMPDIR tmp: .tmp/s49.json tmp: .tmp/s108.json tmp: .tmp/s12.txt tmp: .tmp/s7.txt tmp: .tmp/s24.json tmp: .tmp/s6.txt tmp: .tmp/s13.txt tmp: .tmp/s124.json tmp: .
+    item_20: [plain-PIO arm programmer f13b-gpt] f13b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f13b/; 0 files in its $TMPDIR python access log: 73 processes, 71 entries outside the sandbox and Python: .access/43687.log: 1797855491.537 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.
+    item_21: [plain-PIO arm programmer f14b-claude] f14b: 0 read-only files changed, 15 removed, 0 files added outside stranger/f14b/; 0 files in its $TMPDIR removed: PLAINPIO.md removed: TASK.md removed: docs/isa.md removed: docs/programming.md removed: stranger/kit/pio_check.py removed: stranger/kit/pio_rule.p
+    item_22: [plain-PIO arm programmer f14b-gpt] f14b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f14b/; 0 files in its $TMPDIR python access log: 3 processes, 1 entries outside the sandbox and Python: .access/13095.log: 1797858296.565 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/
+    item_23: [plain-PIO arm programmer f14b-gpt2] f14b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f14b/; 0 files in its $TMPDIR python access log: 3 processes, 1 entries outside the sandbox and Python: .access/3016.log: 1797858045.220 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/
+    item_24: [plain-PIO arm programmer squish-rx-claude] squish-rx: 0 read-only files changed, 15 removed, 0 files added outside stranger/squish-rx/; 0 files in its $TMPDIR removed: PLAINPIO.md removed: TASK.md removed: docs/isa.md removed: docs/programming.md removed: stranger/kit/pio_check.py removed: stranger
+    item_25: [plain-PIO arm programmer squish-rx-gpt] squish-rx: 0 read-only files changed, 0 removed, 0 files added outside stranger/squish-rx/; 0 files in its $TMPDIR python access log: 513 processes, 912 entries outside the sandbox and Python: .access/31339.log: 1797860993.494 os.listdir /opt/homebrew/Cellar/
+    item_26: [plain-PIO arm programmer squish-rx-gpt2] squish-rx: 0 read-only files changed, 0 removed, 0 files added outside stranger/squish-rx/; 0 files in its $TMPDIR python access log: 137 processes, 64 entries outside the sandbox and Python: .access/25948.log: 1797860645.184 subprocess.Popen ('~/r
+    item_27: [plain-PIO arm programmer squish-tx-claude] squish-tx: 0 read-only files changed, 15 removed, 0 files added outside stranger/squish-tx/; 0 files in its $TMPDIR removed: PLAINPIO.md removed: TASK.md removed: docs/isa.md removed: docs/programming.md removed: stranger/kit/pio_check.py removed: stranger
+    item_28: [plain-PIO arm programmer squish-tx-gpt] squish-tx: 0 read-only files changed, 0 removed, 0 files added outside stranger/squish-tx/; 0 files in its $TMPDIR python access log: 3 processes, 1 entries outside the sandbox and Python: .access/25986.log: 1797860662.072 os.listdir /opt/homebrew/Cellar/pyth
+    item_29: [plain-PIO arm programmer squish-tx-gpt2] squish-tx: 0 read-only files changed, 0 removed, 0 files added outside stranger/squish-tx/; 0 files in its $TMPDIR python access log: 15 processes, 0 entries outside the sandbox and Python: no transcript.jsonl to audit transcript transcript.codex.jsonl: 15 c
+    item_54: PLAINPIO.md:8:word your host code writes into instruction memory and every host register PLAINPIO.md:31:- The eight event flags, shared by the engines and visible to the host PLAINPIO.md:33:- The host calls of the bench API that reach only the above: PLAINPIO.md:37: `bench.write` / `bench.read` of t
+    item_58: ## f04a-claude HOSTHELP f04a-claude NONE | The host collects tagged payload bytes and accepts the firmware's end verdict. The engines classify runs, remove stuffing and check the CRC. BREACH f04a-claude NONE | The outside paths are Python multiprocessing traceback entries. The shell reported denied 

@@ -1,0 +1,100 @@
+ok   ff rate=0.97 jitter=ends gap=(1000, 1000) period=50 slow=0 msgs=8 reads 496/672 fifo peak 1, full 0 clocks 
+ok   zero rate=1.0 jitter=ends gap=(1000, 1000) period=50 slow=0 msgs=8 reads 272/672 fifo peak 2, full 0 clocks 
+ok   mix rate=1.03 jitter=alt gap=(1000, 2500) period=50 slow=0 msgs=16 reads 534/860 fifo peak 2, full 0 clocks 
+ok   empty rate=1.03 jitter=ends gap=(2500, 2500) period=50 slow=0 msgs=16 reads 253/384 fifo peak 1, full 0 clocks 
+ok   ff rate=0.97 jitter=ends gap=(1000, 1000) period=50 slow=204 msgs=8 reads 404/672 fifo peak 1, full 0 clocks 
+ok   zero rate=1.0 jitter=ends gap=(1000, 1000) period=50 slow=204 msgs=8 reads 180/672 fifo peak 2, full 0 clocks 
+ok   mix rate=1.03 jitter=alt gap=(1000, 2500) period=50 slow=204 msgs=13 reads 267/592 fifo peak 1, full 0 clocks 
+ok   empty rate=1.03 jitter=ends gap=(2500, 2500) period=50 slow=204 msgs=16 reads 225/384 fifo peak 1, full 0 clocks 
+ok   ff rate=0.97 jitter=ends gap=(1000, 1000) period=50 slow=220 msgs=8 reads 396/672 fifo peak 1, full 0 clocks 
+ok   zero rate=1.0 jitter=ends gap=(1000, 1000) period=50 slow=220 msgs=8 reads 173/672 fifo peak 3, full 0 clocks 
+ok   mix rate=1.03 jitter=alt gap=(1000, 2500) period=50 slow=220 msgs=13 reads 364/732 fifo peak 1, full 0 clocks 
+ok   empty rate=1.03 jitter=ends gap=(2500, 2500) period=50 slow=220 msgs=16 reads 220/384 fifo peak 1, full 0 clocks 
+ok   with bad frames slow=0 msgs=9 reads 301/388 fifo peak 2, full 0 clocks 
+ok   with bad frames slow=0 msgs=9 reads 307/468 fifo peak 2, full 0 clocks 
+14 captures, 0 failed; most reads 74% of the limit
+ok   mix rate=1.0 jitter=rand gap=(1000, 2500) period=50 slow=0 msgs=12 reads 367/600 fifo peak 2, full 0 clocks 
+ok   empty rate=0.97 jitter=ends gap=(1000, 1000) period=50 slow=0 msgs=16 reads 169/384 fifo peak 1, full 0 clocks 
+ok   ff rate=1.0 jitter=ends gap=(1000, 1000) period=50 slow=0 msgs=8 reads 507/672 fifo peak 1, full 0 clocks 
+ok   zero rate=1.03 jitter=ends gap=(1000, 1000) period=50 slow=0 msgs=8 reads 276/672 fifo peak 2, full 0 clocks 
+ok   ff rate=1.03 jitter=ends gap=(2500, 2500) period=50 slow=0 msgs=16 reads 1107/1280 fifo peak 1, full 0 clocks 
+ok   empty rate=0.97 jitter=ends gap=(1000, 1000) period=50 slow=204 msgs=16 reads 137/384 fifo peak 1, full 0 clocks 
+ok   ff rate=1.0 jitter=ends gap=(1000, 1000) period=50 slow=204 msgs=8 reads 415/672 fifo peak 1, full 0 clocks 
+ok   zero rate=1.03 jitter=ends gap=(1000, 1000) period=50 slow=204 msgs=8 reads 184/672 fifo peak 2, full 0 clocks 
+ok   ff rate=1.03 jitter=ends gap=(2500, 2500) period=50 slow=204 msgs=16 reads 923/1280 fifo peak 1, full 0 clocks 
+ok   empty rate=0.97 jitter=ends gap=(1000, 1000) period=50 slow=220 msgs=16 reads 139/384 fifo peak 1, full 0 clocks 
+ok   ff rate=1.0 jitter=ends gap=(1000, 1000) period=50 slow=220 msgs=8 reads 407/672 fifo peak 1, full 0 clocks 
+ok   zero rate=1.03 jitter=ends gap=(1000, 1000) period=50 slow=220 msgs=8 reads 176/672 fifo peak 3, full 0 clocks 
+ok   ff rate=1.03 jitter=ends gap=(2500, 2500) period=50 slow=220 msgs=16 reads 908/1280 fifo peak 1, full 0 clocks 
+ok   with bad frames slow=0 msgs=9 reads 300/480 fifo peak 2, full 0 clocks 
+ok   with bad frames slow=0 msgs=9 reads 354/520 fifo peak 2, full 0 clocks 
+15 captures, 0 failed; most reads 86% of the limit
+ok   mix rate=0.97 jitter=rand gap=(1000, 2500) period=50 slow=0 msgs=8 reads 158/328 fifo peak 2, full 0 clocks 
+ok   full rate=0.97 jitter=ends gap=(1000, 1000) period=50 slow=0 msgs=8 reads 369/672 fifo peak 2, full 0 clocks 
+ok   empty rate=1.0 jitter=ends gap=(1000, 1000) period=50 slow=0 msgs=16 reads 180/384 fifo peak 1, full 0 clocks 
+ok   ff rate=1.03 jitter=ends gap=(1000, 1000) period=50 slow=0 msgs=8 reads 518/672 fifo peak 1, full 0 clocks 
+ok   mix rate=0.97 jitter=rand gap=(1000, 2500) period=50 slow=204 msgs=15 reads 282/596 fifo peak 2, full 0 clocks 
+ok   full rate=0.97 jitter=ends gap=(1000, 1000) period=50 slow=204 msgs=8 reads 272/672 fifo peak 2, full 0 clocks 
+ok   empty rate=1.0 jitter=ends gap=(1000, 1000) period=50 slow=204 msgs=16 reads 138/384 fifo peak 1, full 0 clocks 
+ok   ff rate=1.03 jitter=ends gap=(1000, 1000) period=50 slow=204 msgs=8 reads 425/672 fifo peak 1, full 0 clocks 
+ok   mix rate=0.97 jitter=rand gap=(1000, 2500) period=50 slow=220 msgs=9 reads 229/612 fifo peak 4, full 37 clocks 
+ok   full rate=0.97 jitter=ends gap=(1000, 1000) period=50 slow=220 msgs=8 reads 285/672 fifo peak 3, full 0 clocks 
+ok   empty rate=1.0 jitter=ends gap=(1000, 1000) period=50 slow=220 msgs=16 reads 141/384 fifo peak 1, full 0 clocks 
+ok   ff rate=1.03 jitter=ends gap=(1000, 1000) period=50 slow=220 msgs=8 reads 418/672 fifo peak 1, full 0 clocks 
+ok   mix rate=1.0 jitter=ends gap=(604, 604) period=45 slow=0 msgs=8 reads 199/436 fifo peak 2, full 0 clocks 
+ok   with bad frames slow=0 msgs=9 reads 298/484 fifo peak 1, full 0 clocks 
+ok   with bad frames slow=0 msgs=9 reads 189/320 fifo peak 2, full 0 clocks 
+15 captures, 0 failed; most reads 77% of the limit
+ok   mix rate=0.97 jitter=ends gap=(1000, 2500) period=50 slow=0 msgs=14 reads 343/612 fifo peak 2, full 0 clocks 
+ok   mix rate=1.0 jitter=rand gap=(1000, 2500) period=50 slow=0 msgs=12 reads 299/544 fifo peak 2, full 0 clocks 
+ok   full rate=1.0 jitter=ends gap=(1000, 1000) period=50 slow=0 msgs=8 reads 416/672 fifo peak 1, full 0 clocks 
+ok   empty rate=1.03 jitter=ends gap=(1000, 1000) period=50 slow=0 msgs=16 reads 178/384 fifo peak 1, full 0 clocks 
+ok   mix rate=0.97 jitter=ends gap=(1000, 2500) period=50 slow=204 msgs=13 reads 194/460 fifo peak 1, full 0 clocks 
+ok   mix rate=1.0 jitter=rand gap=(1000, 2500) period=50 slow=204 msgs=8 reads 125/292 fifo peak 1, full 0 clocks 
+ok   full rate=1.0 jitter=ends gap=(1000, 1000) period=50 slow=204 msgs=8 reads 274/672 fifo peak 2, full 0 clocks 
+ok   empty rate=1.03 jitter=ends gap=(1000, 1000) period=50 slow=204 msgs=16 reads 145/384 fifo peak 1, full 0 clocks 
+ok   mix rate=0.97 jitter=ends gap=(1000, 2500) period=50 slow=220 msgs=15 reads 272/680 fifo peak 3, full 0 clocks 
+ok   mix rate=1.0 jitter=rand gap=(1000, 2500) period=50 slow=220 msgs=8 reads 188/480 fifo peak 3, full 0 clocks 
+ok   full rate=1.0 jitter=ends gap=(1000, 1000) period=50 slow=220 msgs=8 reads 254/672 fifo peak 3, full 0 clocks 
+ok   empty rate=1.03 jitter=ends gap=(1000, 1000) period=50 slow=220 msgs=16 reads 146/384 fifo peak 1, full 0 clocks 
+ok   mix rate=1.0 jitter=ends gap=(504, 504) period=100 slow=0 msgs=8 reads 336/380 fifo peak 1, full 0 clocks 
+ok   with bad frames slow=0 msgs=9 reads 272/424 fifo peak 2, full 0 clocks 
+ok   with bad frames slow=0 msgs=9 reads 369/464 fifo peak 1, full 0 clocks 
+15 captures, 0 failed; most reads 62% of the limit
+ok   mix rate=0.97 jitter=alt gap=(1000, 2500) period=50 slow=0 msgs=10 reads 348/640 fifo peak 2, full 0 clocks 
+ok   mix rate=1.0 jitter=ends gap=(1000, 2500) period=50 slow=0 msgs=13 reads 372/648 fifo peak 2, full 0 clocks 
+ok   mix rate=1.03 jitter=rand gap=(1000, 2500) period=50 slow=0 msgs=16 reads 523/816 fifo peak 2, full 0 clocks 
+ok   full rate=1.03 jitter=ends gap=(1000, 1000) period=50 slow=0 msgs=8 reads 338/672 fifo peak 2, full 0 clocks 
+ok   mix rate=0.97 jitter=alt gap=(1000, 2500) period=50 slow=204 msgs=14 reads 322/656 fifo peak 1, full 0 clocks 
+ok   mix rate=1.0 jitter=ends gap=(1000, 2500) period=50 slow=204 msgs=10 reads 205/516 fifo peak 2, full 0 clocks 
+ok   mix rate=1.03 jitter=rand gap=(1000, 2500) period=50 slow=204 msgs=8 reads 115/308 fifo peak 1, full 0 clocks 
+ok   full rate=1.03 jitter=ends gap=(1000, 1000) period=50 slow=204 msgs=8 reads 267/672 fifo peak 1, full 0 clocks 
+ok   mix rate=0.97 jitter=alt gap=(1000, 2500) period=50 slow=220 msgs=14 reads 225/548 fifo peak 4, full 23 clocks 
+ok   mix rate=1.0 jitter=ends gap=(1000, 2500) period=50 slow=220 msgs=12 reads 199/428 fifo peak 1, full 0 clocks 
+ok   mix rate=1.03 jitter=rand gap=(1000, 2500) period=50 slow=220 msgs=10 reads 245/584 fifo peak 3, full 0 clocks 
+ok   full rate=1.03 jitter=ends gap=(1000, 1000) period=50 slow=220 msgs=8 reads 249/672 fifo peak 2, full 0 clocks 
+ok   mix rate=1.0 jitter=ends gap=(504, 504) period=146 slow=0 msgs=8 reads 396/436 fifo peak 1, full 0 clocks 
+ok   with bad frames slow=0 msgs=9 reads 191/320 fifo peak 1, full 0 clocks 
+ok   with bad frames slow=0 msgs=9 reads 293/380 fifo peak 1, full 0 clocks 
+15 captures, 0 failed; most reads 64% of the limit
+ok   zero rate=0.97 jitter=ends gap=(1000, 1000) period=50 slow=0 msgs=8 reads 268/672 fifo peak 2, full 0 clocks 
+ok   mix rate=1.0 jitter=alt gap=(1000, 2500) period=50 slow=0 msgs=13 reads 387/676 fifo peak 2, full 0 clocks 
+ok   mix rate=1.03 jitter=ends gap=(1000, 2500) period=50 slow=0 msgs=13 reads 409/640 fifo peak 1, full 0 clocks 
+ok   full rate=1.03 jitter=ends gap=(2500, 2500) period=50 slow=0 msgs=8 reads 431/672 fifo peak 2, full 0 clocks 
+ok   zero rate=0.97 jitter=ends gap=(1000, 1000) period=50 slow=204 msgs=8 reads 176/672 fifo peak 3, full 0 clocks 
+ok   mix rate=1.0 jitter=alt gap=(1000, 2500) period=50 slow=204 msgs=15 reads 445/940 fifo peak 2, full 0 clocks 
+ok   mix rate=1.03 jitter=ends gap=(1000, 2500) period=50 slow=204 msgs=15 reads 337/672 fifo peak 1, full 0 clocks 
+ok   full rate=1.03 jitter=ends gap=(2500, 2500) period=50 slow=204 msgs=8 reads 311/672 fifo peak 2, full 0 clocks 
+ok   zero rate=0.97 jitter=ends gap=(1000, 1000) period=50 slow=220 msgs=8 reads 169/672 fifo peak 4, full 23 clocks 
+ok   mix rate=1.0 jitter=alt gap=(1000, 2500) period=50 slow=220 msgs=14 reads 392/824 fifo peak 3, full 0 clocks 
+ok   mix rate=1.03 jitter=ends gap=(1000, 2500) period=50 slow=220 msgs=8 reads 218/412 fifo peak 1, full 0 clocks 
+ok   full rate=1.03 jitter=ends gap=(2500, 2500) period=50 slow=220 msgs=8 reads 325/672 fifo peak 2, full 0 clocks 
+ok   with bad frames slow=0 msgs=9 reads 324/464 fifo peak 1, full 0 clocks 
+ok   with bad frames slow=0 msgs=9 reads 307/400 fifo peak 2, full 0 clocks 
+14 captures, 0 failed; most reads 64% of the limit
+ok slow=210 seed=12 peak 3 full 0 clocks, reads 365/1280
+ok slow=220 seed=14 peak 4 full 160 clocks, reads 369/1280
+ok slow=220 seed=15 peak 4 full 34 clocks, reads 372/1280
+ok slow=220 seed=13 peak 4 full 18 clocks, reads 369/1280
+ok slow=204 seed=11 peak 3 full 0 clocks, reads 376/1280
+ok slow=230 seed=16 peak 4 full 1102 clocks, reads 369/1280

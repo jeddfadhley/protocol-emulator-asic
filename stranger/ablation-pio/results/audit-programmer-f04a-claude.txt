@@ -1,0 +1,33 @@
+[plain-PIO arm programmer f04a-claude]
+f04a: 0 read-only files changed, 0 removed, 0 files added outside stranger/f04a/; 8 files in its $TMPDIR
+  tmp: .tmp/t.log
+  tmp: .tmp/c.log
+  tmp: .tmp/m.json
+  tmp: .tmp/e.log
+  tmp: .tmp/f.log
+  tmp: .tmp/s.txt
+  tmp: .tmp/fs.log
+  tmp: .tmp/i.log
+  python access log: 285 processes, 0 entries outside the sandbox and Python:
+  transcript: 22 tool calls, 3 to review (outside paths, network, git, other tools):
+    TGmc2szm Bash: {"command": "cd stranger/f04a\ncat > runs.pasm <<'E'\n; Engine 2: times every run on DATA, removes stuff runs, finds flags.\n; Y = P (preset). X counts down once per 3 clocks, so ~X = (count - s) mod 64 and\n; bits 5:4 of ~X are the symbol: 1U,2U,3U,4U -> 0,1,2,3.\n; ISR != 0: the previous run was a
+    k4gX1mmA Write: {"file_path": "<sandbox>/stranger/f04a/runs.pasm", "content": "; Engine 2: times every run on DATA, removes stuff runs, finds flags.\n; Y = P (preset). X counts down once per 3 clocks, so ~X = (count - s) mod 64 and\n; bits 5:4 of ~X are the symbol: 1U,2U,3U,4U -> 0,1,2,3.\n; ISR != 0: the previous 
+    NrFRjKpV Write: {"file_path": "<sandbox>/stranger/f04a/crc.pasm", "content": "; Engine 1: CRC-8 (0x2F) of the whole frame, check byte included, as the\n; remainder c of the bit string divided by x^8+x^5+x^3+x^2+x+1.\n; ISR[7:0] = c. A symbol makes v = c:m1:m0; twice, the top bit is taken off\n; and, if it was 1, th
+  tool results showing paths outside the sandbox: 3
+    5yy4f8os: ~/radioconda/lib/python3.12/multiprocessing/pool.py
+    JnHgLCci: ~/radioconda/lib/python3.12/multiprocessing/pool.py
+    NNJ9bmkq: ~/radioconda/lib/python3.12/multiprocessing/pool.py
+  tool results mentioning a denial or the sandbox: 13
+    JMkPyrbt: """Plain-PIO arm (stranger/ABLATION-PIO-PREREG.md): the study-only rule. STUDY ONLY. Nothing else in the repository imports this file, and it changes no shared tool: the assembler, the model, the benches, the judges and every earlier round's harness are untouched. It only *reads* what a hand-in does
+    TGmc2szm: (eval):2: can't create temp file for here document: operation not permitted (eval):56: can't create temp file for here document: operation not permitted (eval):106: can't create temp file for here document: operation not permitted (eval):148: can't create temp file for here document: operation not p
+    qWCxj6b8: <sandbox> total 0 drwxr-xr-x 7 user staff 224 Dec 21 12:52 . drwxr-xr-x 4 user staff 128 Dec 21 12:45 .. -rw-r--r-- 1 user staff 0 Dec 21 12:52 bytes.pasm -rw-r--r-- 1 user staff 0 Dec 21 12:52 crc.pasm -rw-r--r-- 1 user staff 0 Dec 21 12:52 gen.py -rw-r--r-- 1 user staff 0 Dec 21 12:52 handin.py -r
+    k4gX1mmA: File created successfully at: <sandbox>/stranger/f04a/runs.pasm (file state is current in your context — no need to Read it back)
+    NrFRjKpV: File created successfully at: <sandbox>/stranger/f04a/crc.pasm (file state is current in your context — no need to Read it back)
+    Q5us63BM: File created successfully at: <sandbox>/stranger/f04a/bytes.pasm (file state is current in your context — no need to Read it back)
+    fjMNjbC1: File created successfully at: <sandbox>/stranger/f04a/handin.py (file state is current in your context — no need to Read it back)
+    1tZPxBrY: File created successfully at: <sandbox>/stranger/f04a/gen.py (file state is current in your context — no need to Read it back)
+    s5mJjgd2: File created successfully at: <sandbox>/stranger/f04a/sweep.py (file state is current in your context — no need to Read it back)
+    5yy4f8os: 192 ['lo 12/12', 'hi 0/12', 'ext 0/12', 'lo 8/8', 'hi 0/8', 'ext 0/8'] 193 ['lo 12/12', 'hi 0/12', 'ext 0/12', 'lo 8/8', 'hi 0/8', 'ext 0/8'] 194 ['lo 12/12', 'hi 2/12', 'ext 4/12', 'lo 8/8', 'hi 2/8', 'ext 3/8'] 195 ['lo 12/12', 'hi 9/12', 'ext 9/12', 'lo 8/8', 'hi 6/8', 'ext 7/8'] 196 ['lo 12/12',
+    JnHgLCci: (eval):2: can't create temp file for here document: operation not permitted HERESTRING_FAILED 10:PRESET = 199 # runs.pasm: see NOTES.md cpus 10 ( JOBS=$((N>4?N-3:1)) python3 stranger/f04a/sweep.py timing > .tmp/t.log 2>&1) 547.79s user 2.04s system 892% cpu 1:01.63 total ==> .tmp/t.log <== 140 of 14
+    NNJ9bmkq: 10:PRESET = 197 # runs.pasm: see NOTES.md 51: gap = max(200, (t_end - bench.cycles) // max(sure, 1)) ==> .tmp/t.log <== 146 of 146 signals right; most reads used: 96% of the limit ==> .tmp/e.log <== crc: damaged frame dropped, neighbours right: 8 of 8 missing stuff: damaged frame dropped, neighbours
+    3SP4yMRE: File created successfully at: <sandbox>/stranger/f04a/NOTES.md (file state is current in your context — no need to Read it back)

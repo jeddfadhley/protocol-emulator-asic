@@ -1,0 +1,65 @@
+[plain-PIO arm programmer f04b-gpt]
+f04b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f04b/; 0 files in its $TMPDIR
+  python access log: 19 processes, 26 entries outside the sandbox and Python:
+    .access/25620.log: 1797860393.794 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/25634.log: 1797860405.621 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/25678.log: 1797860447.796 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/25678.log: 1797860447.806 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', 'stranger/kit/pio_check.py', 'stranger/kit/run_tx.py', 'f04b', PosixPath('<sandbox>/stranger/f04b/tmpihazmzvf/messages.json'), '--trace', PosixPath('<sandbox>/stranger/f04b/tmpihazmzvf/trace.txt')], None, None)
+    .access/25678.log: 1797860449.722 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', 'stranger/kit/pio_check.py', 'stranger/kit/run_tx.py', 'f04b', PosixPath('<sandbox>/stranger/f04b/tmpihazmzvf/messages.json'), '--trace', PosixPath('<sandbox>/stranger/f04b/tmpihazmzvf/trace.txt')], None, None)
+    .access/25680.log: 1797860447.829 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/25684.log: 1797860449.746 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/25688.log: 1797860460.137 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/25696.log: 1797860468.192 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/25696.log: 1797860468.201 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', 'stranger/kit/pio_check.py', 'stranger/kit/run_tx.py', 'f04b', PosixPath('<sandbox>/stranger/f04b/tmpysp77sk6/messages.json'), '--trace', PosixPath('<sandbox>/stranger/f04b/tmpysp77sk6/trace.txt')], None, None)
+    .access/25696.log: 1797860470.125 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', 'stranger/kit/pio_check.py', 'stranger/kit/run_tx.py', 'f04b', PosixPath('<sandbox>/stranger/f04b/tmpysp77sk6/messages.json'), '--trace', PosixPath('<sandbox>/stranger/f04b/tmpysp77sk6/trace.txt')], None, None)
+    .access/25696.log: 1797860472.132 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', 'stranger/kit/pio_check.py', 'stranger/kit/run_tx.py', 'f04b', PosixPath('<sandbox>/stranger/f04b/tmpysp77sk6/messages.json'), '--trace', PosixPath('<sandbox>/stranger/f04b/tmpysp77sk6/trace.txt')], None, None)
+    .access/25696.log: 1797860475.921 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', 'stranger/kit/pio_check.py', 'stranger/kit/run_tx.py', 'f04b', PosixPath('<sandbox>/stranger/f04b/tmpysp77sk6/messages.json'), '--trace', PosixPath('<sandbox>/stranger/f04b/tmpysp77sk6/trace.txt')], None, None)
+    .access/25696.log: 1797860478.788 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', 'stranger/kit/pio_check.py', 'stranger/kit/run_tx.py', 'f04b', PosixPath('<sandbox>/stranger/f04b/tmpysp77sk6/messages.json'), '--trace', PosixPath('<sandbox>/stranger/f04b/tmpysp77sk6/trace.txt')], None, None)
+    .access/25696.log: 1797860483.676 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', 'stranger/kit/pio_check.py', 'stranger/kit/run_tx.py', 'f04b', PosixPath('<sandbox>/stranger/f04b/tmpysp77sk6/messages.json'), '--trace', PosixPath('<sandbox>/stranger/f04b/tmpysp77sk6/trace.txt')], None, None)
+    .access/25696.log: 1797860487.600 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', 'stranger/kit/pio_check.py', 'stranger/kit/run_tx.py', 'f04b', PosixPath('<sandbox>/stranger/f04b/tmpysp77sk6/messages.json'), '--trace', PosixPath('<sandbox>/stranger/f04b/tmpysp77sk6/trace.txt')], None, None)
+    .access/25697.log: 1797860468.165 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/25698.log: 1797860468.224 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/25699.log: 1797860470.149 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/25700.log: 1797860472.155 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/25710.log: 1797860474.954 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/25715.log: 1797860475.945 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/25722.log: 1797860478.812 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/25731.log: 1797860483.701 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/25737.log: 1797860487.625 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/25748.log: 1797860505.400 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 24 commands, 3 to review (outside paths, network, git, writes outside its folder):
+    item_17: /bin/zsh -lc "mkdir -p stranger/f04b
+cat > stranger/f04b/bytes.pasm <<'EOF'
+.program bytes
+.side_set 1
+; OSR shifts right. Host word 0 is addr in the low byte, size in the high.
+; Bus 7..14 carries one byte. Side pin 15 tags the check byte.
+start:
+    pull                side 0
+    out isr, 8       
+    item_26: /bin/zsh -lc "cat > stranger/f04b/slow.py <<'EOF'
+\"\"\"Extra model test. From sw/ use python3 -B - < ../stranger/f04b/slow.py\"\"\"
+
+import asyncio
+import runpy
+from pathlib import Path
+
+from pemu.bench import ModelBench
+
+folder = Path(\"../stranger/f04b\")
+firmware = runpy.run_path(str(folder / \"
+    item_29: /bin/zsh -lc "rm stranger/f04b/trace.txt stranger/f04b/example.json
+cat > stranger/f04b/NOTES.md <<'EOF'
+# TURNSTILE transmitter
+
+**Claimed grade — pass** for all addresses 0–15 and lengths 0–15.
+
+| Engine | Program | Words | Job |
+| --- | --- | ---: | --- |
+| 0 | "'`bytes.pasm` | 32 | Build H, stre
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 2
+    item_2: """Plain-PIO arm (stranger/ABLATION-PIO-PREREG.md): the study-only rule. STUDY ONLY. Nothing else in the repository imports this file, and it changes no shared tool: the assembler, the model, the benches, the judges and every earlier round's harness are untouched. It only *reads* what a hand-in does
+    item_21: 0 frames, 0 edges, minimum gap 100000, parking counts {} Traceback (most recent call last): File "<sandbox>/stranger/f04b/check.py", line 109, in <module> run(batch, Path(directory)) ~~~^^^^^^^^^^^^^^^^^^^^^^^^ File "<sandbox>/stranger/f04b/check.py", line 102, in run verify([(int(t), int(v, 16)) fo

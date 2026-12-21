@@ -1,0 +1,50 @@
+[plain-PIO arm programmer f11b-gpt2]
+f11b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f11b/; 0 files in its $TMPDIR
+  python access log: 13 processes, 11 entries outside the sandbox and Python:
+    .access/13312.log: 1797858472.001 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13392.log: 1797858530.808 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13501.log: 1797858587.746 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13502.log: 1797858587.780 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13515.log: 1797858595.163 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13518.log: 1797858595.198 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13519.log: 1797858595.231 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13520.log: 1797858598.919 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13522.log: 1797858598.954 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13523.log: 1797858598.990 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13539.log: 1797858610.396 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 18 commands, 3 to review (outside paths, network, git, writes outside its folder):
+    item_14: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; mkdir -p stranger/f11b
+cd stranger/f11b
+cat > handin.py <<'PY'
+\"\"\"SKEW-PAIR transmitter. The FIFO holds one left-aligned value per word.\"\"\"
+import os
+
+from pemu import EngineConfig, assemble_file
+from pemu.model import A_PIN_OUT, A_PIN_OE
+
+
+def p
+    item_17: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f11b
+cat >> handin.py <<'PY'
+
+
+async def finish(bench):
+    # Engine 0 wraps to the blocking length pull at PC 0 after the gap.
+    while True:
+        status = await bench.status(0)
+        if status & 0x08FF == 0x0800:  # stalled, empty T
+    item_19: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/f11b && PYTHONPATH=../../sw python3 - <<'PY'
+import asyncio
+from pemu.bench import ModelBench
+import handin
+import verify
+
+class SlowBench(ModelBench):
+    async def write(self, addr, value):
+        await self.run(219)
+        await super(
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 1
+    item_2: """Plain-PIO arm (stranger/ABLATION-PIO-PREREG.md): the study-only rule. STUDY ONLY. Nothing else in the repository imports this file, and it changes no shared tool: the assembler, the model, the benches, the judges and every earlier round's harness are untouched. It only *reads* what a hand-in does

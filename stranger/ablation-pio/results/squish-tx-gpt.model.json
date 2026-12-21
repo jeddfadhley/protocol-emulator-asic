@@ -1,0 +1,107 @@
+{
+ "name": "squish-tx-gpt",
+ "pid": "squish-tx",
+ "direction": "tx",
+ "seed": "squish-tx-pio:51ccf729bfee636d9658e6d9bce25ed8ec965d087fbfa185262f70a6cdec6fdc",
+ "runs": [
+  {
+   "protocol": "",
+   "direction": "tx",
+   "corner": null,
+   "messages": 12,
+   "bench": "ModelBench",
+   "host_problems": [],
+   "host_words": [
+    [
+     "send #0",
+     7,
+     16
+    ],
+    [
+     "send #1",
+     9,
+     19
+    ],
+    [
+     "send #2",
+     9,
+     20
+    ],
+    [
+     "send #3",
+     7,
+     15
+    ],
+    [
+     "send #4",
+     8,
+     18
+    ],
+    [
+     "send #5",
+     4,
+     9
+    ],
+    [
+     "send #6",
+     3,
+     8
+    ],
+    [
+     "send #7",
+     2,
+     6
+    ],
+    [
+     "send #8",
+     3,
+     8
+    ],
+    [
+     "send #9",
+     8,
+     17
+    ],
+    [
+     "send #10",
+     2,
+     5
+    ],
+    [
+     "send #11",
+     7,
+     15
+    ]
+   ],
+   "capture_clocks": 161020,
+   "clocks": 161066,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 12
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "matched": 12
+   },
+   "verdict": "PASS",
+   "why": [],
+   "judge_verdict": "PASS",
+   "pio_uses": {},
+   "pio_sizes": {
+    "engine": {
+     "0": 29,
+     "1": 0,
+     "2": 0
+    },
+    "block": 29
+   },
+   "imem_words": 29,
+   "wall_s": 2.6
+  }
+ ],
+ "bypass_text": []
+}

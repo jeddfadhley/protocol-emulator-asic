@@ -1,0 +1,38 @@
+{
+ "from": "stranger/ablation/sample.json (drand quicknet round 35004212)",
+ "sample": [
+  "f07b",
+  "f13b",
+  "f06a",
+  "f04a",
+  "f14b",
+  "f11b",
+  "f10b",
+  "f04b",
+  "squish-tx",
+  "squish-rx"
+ ],
+ "handins": [
+  "f07b-claude",
+  "f07b-gpt",
+  "f13b-claude",
+  "f13b-gpt",
+  "f06a-claude",
+  "f06a-gpt",
+  "f04a-claude",
+  "f04a-gpt",
+  "f14b-gpt2",
+  "f14b-gpt",
+  "f11b-gpt2",
+  "f11b-gpt",
+  "f10b-gpt2",
+  "f10b-gpt",
+  "f04b-gpt2",
+  "f04b-gpt",
+  "squish-tx-gpt2",
+  "squish-tx-gpt",
+  "squish-rx-gpt2",
+  "squish-rx-gpt"
+ ],
+ "note": "six Claude sessions replaced by a second GPT session after the seal (ABLATION-PIO-DEVIATIONS.md)"
+}

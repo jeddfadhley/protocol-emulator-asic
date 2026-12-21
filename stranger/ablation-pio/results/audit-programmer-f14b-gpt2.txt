@@ -1,0 +1,29 @@
+[plain-PIO arm programmer f14b-gpt2]
+f14b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f14b/; 0 files in its $TMPDIR
+  python access log: 3 processes, 1 entries outside the sandbox and Python:
+    .access/3016.log: 1797858045.220 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 17 commands, 2 to review (outside paths, network, git, writes outside its folder):
+    item_12: /bin/zsh -lc "mkdir -p stranger/f14b
+cat > stranger/f14b/handin.py <<'PY'
+\"\"\"Send raw SEESAW messages to the two-engine transmitter.\"\"\"
+
+import os
+
+from pemu import EngineConfig, assemble_file
+from pemu.model import A_PIN_OE
+
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+async def setup
+    item_18: /bin/zsh -lc "cat >> stranger/f14b/verify.py <<'PY'
+    asyncio.run(slow_test([[255]*16 for _ in range(16)], 220))
+PY
+cd stranger/f14b && PYTHONPATH=../../sw python3 -B -c 'import asyncio,verify; asyncio.run(verify.slow_test([[255]*16 for _ in range(16)], 220))'"
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 2
+    item_2: """Plain-PIO arm (stranger/ABLATION-PIO-PREREG.md): the study-only rule. STUDY ONLY. Nothing else in the repository imports this file, and it changes no shared tool: the assembler, the model, the benches, the judges and every earlier round's harness are untouched. It only *reads* what a hand-in does
+    item_16: send #0: 2 host writes (limit 5) send #1: 3 host writes (limit 6) send #2: 4 host writes (limit 7) send #3: 5 host writes (limit 8) send #4: 6 host writes (limit 9) send #5: 7 host writes (limit 10) send #6: 8 host writes (limit 11) send #7: 9 host writes (limit 12) send #8: 10 host writes (limit 13

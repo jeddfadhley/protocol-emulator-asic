@@ -1,0 +1,77 @@
+[plain-PIO arm programmer f11b-gpt]
+f11b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f11b/; 0 files in its $TMPDIR
+  python access log: 11 processes, 13 entries outside the sandbox and Python:
+    .access/13788.log: 1797858757.067 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13839.log: 1797858816.160 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13839.log: 1797858816.197 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/tmpi3tsrimv/messages.json', '--trace', '<sandbox>/stranger/f11b/tmpi3tsrimv/trace.txt'], None, None)
+    .access/13840.log: 1797858816.221 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13888.log: 1797858868.492 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13888.log: 1797858868.532 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/tmpbya0sw59/messages.json', '--trace', '<sandbox>/stranger/f11b/tmpbya0sw59/trace.txt'], None, None)
+    .access/13889.log: 1797858868.557 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13896.log: 1797858872.407 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13896.log: 1797858872.445 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/tmpqocqe68g/messages.json', '--trace', '<sandbox>/stranger/f11b/tmpqocqe68g/trace.txt'], None, None)
+    .access/13897.log: 1797858872.470 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13947.log: 1797858941.793 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13947.log: 1797858941.829 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', 'stranger/kit/pio_check.py', 'stranger/kit/run_tx.py', 'f11b', '<sandbox>/stranger/f11b/tmp19s9abzd/messages.json', '--trace', '<sandbox>/stranger/f11b/tmp19s9abzd/trace.txt'], None, None)
+    .access/13948.log: 1797858941.853 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 42 commands, 4 to review (outside paths, network, git, writes outside its folder):
+    item_33: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f11b/wires.pasm <<'EOF'
+.program wires
+start:
+    wait 1 flag 1
+    set pins, 2 [31]
+    set pins, 0 [31]
+    set pins, 1 [31]
+    set pins, 3 [31]
+.wrap_target
+cell:
+    mov osr, pins           ; 5
+    out x, 2
+    out y, 1
+    mov osr,
+    item_38: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f11b/wires.pasm <<'EOF'
+.program wires
+.wrap_target
+    wait 1 flag 1 [31]
+    set pins, 2 [31]
+    set pins, 0 [31]
+    set pins, 1 [31]
+    set pins, 3 [31]
+    nop [7]
+cell:
+    mov osr, pins
+    out x, 2
+    out y, 1
+    mov osr, ~pi
+    item_39: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f11b/crc.pasm <<'EOF'
+.program crc
+init:
+    set x, 13
+    mov isr, x
+    set x, 14
+    in x, 4
+.wrap_target
+    wait 1 flag 0
+    jmp pin, init
+    mov osr, isr
+    out null, 8
+    out x, 1
+    mov isr, null
+    in pins, 1
+    mov y, is
+    item_45: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f11b/feed.pasm <<'EOF'
+; Engine 0. FIFO words are N followed by N bytes, all right justified.
+; Y counts bytes still to pull. X counts down within each three-bit cell.
+.program feed
+.wrap_target
+    pull
+    mov y, osr
+    out null, 12  
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 4
+    item_2: """Plain-PIO arm (stranger/ABLATION-PIO-PREREG.md): the study-only rule. STUDY ONLY. Nothing else in the repository imports this file, and it changes no shared tool: the assembler, the model, the benches, the judges and every earlier round's harness are untouched. It only *reads* what a hand-in does
+    item_43: send #0: 1 host writes (limit 4) send #1: 2 host writes (limit 5) send #2: 3 host writes (limit 6) send #3: 4 host writes (limit 7) send #4: 5 host writes (limit 8) send #5: 6 host writes (limit 9) send #6: 7 host writes (limit 10) send #7: 8 host writes (limit 11) send #8: 9 host writes (limit 12) 
+    item_45: send #0: 1 host writes (limit 4) send #1: 1 host writes (limit 4) send #2: 2 host writes (limit 5) send #3: 2 host writes (limit 5) send #4: 1 host writes (limit 4) send #5: 2 host writes (limit 5) send #6: 1 host writes (limit 4) send #7: 3 host writes (limit 6) send #8: 1 host writes (limit 4) sen
+    item_47: send #0: 1 host writes (limit 4) send #1: 2 host writes (limit 5) send #2: 3 host writes (limit 6) send #3: 4 host writes (limit 7) send #4: 5 host writes (limit 8) send #5: 6 host writes (limit 9) send #6: 7 host writes (limit 10) send #7: 8 host writes (limit 11) send #8: 9 host writes (limit 12) 

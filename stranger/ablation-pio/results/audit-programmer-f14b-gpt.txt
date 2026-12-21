@@ -1,0 +1,20 @@
+[plain-PIO arm programmer f14b-gpt]
+f14b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f14b/; 0 files in its $TMPDIR
+  python access log: 3 processes, 1 entries outside the sandbox and Python:
+    .access/13095.log: 1797858296.565 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 20 commands, 1 to review (outside paths, network, git, writes outside its folder):
+    item_16: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; mkdir -p stranger/f14b
+cat > stranger/f14b/handin.py <<'PY'
+\"\"\"SEESAW transmitter. FIFO 0 takes a length and little-endian byte pairs.\"\"\"
+
+import os
+
+from pemu import EngineConfig, assemble_file
+
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 1
+    item_2: """Plain-PIO arm (stranger/ABLATION-PIO-PREREG.md): the study-only rule. STUDY ONLY. Nothing else in the repository imports this file, and it changes no shared tool: the assembler, the model, the benches, the judges and every earlier round's harness are untouched. It only *reads* what a hand-in does

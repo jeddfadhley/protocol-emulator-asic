@@ -1,0 +1,43 @@
+[plain-PIO arm programmer squish-tx-gpt2]
+squish-tx: 0 read-only files changed, 0 removed, 0 files added outside stranger/squish-tx/; 0 files in its $TMPDIR
+  python access log: 15 processes, 0 entries outside the sandbox and Python:
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 15 commands, 3 to review (outside paths, network, git, writes outside its folder):
+    item_10: /bin/zsh -c "export PYTHONDONTWRITEBYTECODE=1
+cat > stranger/squish-tx/squish.pasm <<'EOF'
+.program squish
+    set pindirs, 1          ; drive DATA at its reset level (low)
+
+idle:
+    pull                    ; byte count, replacing any odd-byte padding
+    out isr, 16
+    in null, 3              ; I
+    item_15: /bin/zsh -c "export PYTHONDONTWRITEBYTECODE=1
+cd stranger/squish-tx
+PYTHONPATH=../../sw python3 - <<'PY'
+import asyncio
+import json
+from pemu.bench import ModelBench
+import handin
+from check_trace import check
+
+class PaddedBench(ModelBench):
+    def __init__(self, cost):
+        super().__init__()
+ 
+    item_20: /bin/zsh -c "export PYTHONDONTWRITEBYTECODE=1
+cat > stranger/squish-tx/NOTES.md <<'EOF'
+# SQUISH transmitter
+
+**Claimed grade — pass** for all 1–16 byte messages.
+
+| Program | Engine | Instruction words |
+| --- | --- | ---: |
+| "'`squish.pasm` | 0 | 27 |
+| Unused | 1 | 0 |
+| Unused | 2 | 0 |
+| Total
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 1
+    item_2: """Plain-PIO arm (stranger/ABLATION-PIO-PREREG.md): the study-only rule. STUDY ONLY. Nothing else in the repository imports this file, and it changes no shared tool: the assembler, the model, the benches, the judges and every earlier round's harness are untouched. It only *reads* what a hand-in does

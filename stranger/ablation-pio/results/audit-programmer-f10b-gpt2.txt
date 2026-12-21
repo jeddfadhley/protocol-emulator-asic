@@ -1,0 +1,31 @@
+[plain-PIO arm programmer f10b-gpt2]
+f10b: 0 read-only files changed, 0 removed, 0 files added outside stranger/f10b/; 0 files in its $TMPDIR
+  python access log: 6 processes, 4 entries outside the sandbox and Python:
+    .access/13805.log: 1797858781.460 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19210.log: 1797859176.517 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19234.log: 1797859190.266 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19264.log: 1797859204.388 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 83 commands, 2 to review (outside paths, network, git, writes outside its folder):
+    item_64: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; mkdir -p stranger/f10b
+cat > stranger/f10b/check.pasm <<'EOF'
+.program check
+; TX length of data, then packed bytes in reverse order through the tag.
+; Y = 51200 - weighted sum. Even 255 * (1+...+16) cannot exhaust it.
+start:
+    pull
+    out x, 16
+   
+    item_92: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/f10b/NOTES.md <<'EOF'
+# ORDINAL-4 transmitter
+
+**Claimed grade — pass.** All tag values and data lengths 0 through 15.
+Firmware computes the check, maps the nibbles, generates SOF and EOF, and
+times the edges. The host only supplies leng
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 4
+    item_2: """Run a runner (run_receive.py or run_tx.py) unchanged, then print what the plain-PIO rule (pio_rule.py, PLAINPIO.md) found in your hand-in. python3 stranger/kit/pio_check.py stranger/kit/run_receive.py <pid> SIGNAL.txt MSGS.json [--slow 220] python3 stranger/kit/pio_check.py stranger/kit/run_tx.py
+    item_72: send #0: 4 host writes (limit 6) send #1: 4 host writes (limit 5) send #2: 18 host writes (limit 20) send #3: 18 host writes (limit 20) send #4: 4 host writes (limit 5) send #5: 4 host writes (limit 5) send #6: 4 host writes (limit 5) send #7: 4 host writes (limit 5) send #8: 18 host writes (limit 2
+    item_85: send #0: 4 host writes (limit 6) send #1: 4 host writes (limit 5) send #2: 18 host writes (limit 20) send #3: 18 host writes (limit 20) send #4: 4 host writes (limit 5) send #5: 4 host writes (limit 5) send #6: 4 host writes (limit 5) send #7: 4 host writes (limit 5) send #8: 18 host writes (limit 2
+    item_89: 100186 clocks, 6 pin changes; setup() returned at clock 186 (the judged capture starts there) trace: <sandbox>/stranger/f10b/test.txt host rule: OK program words per engine: engine 0: 32, engine 1: 32, engine 2: 32; as one shared block: 96 PLAIN-PIO RULE: OK (nothing unavailable used in this run) 0 

@@ -1,0 +1,2 @@
+start transcript.codex.jsonl 2026-12-21T12:44:36Z
+exit 0 2026-12-21T13:02:19Z ok
