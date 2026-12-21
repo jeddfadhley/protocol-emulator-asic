@@ -959,10 +959,10 @@ def quadrant(anchor, name, line, visual, more, href):
 
 
 # "Load a new program": the program files the block runs, read unchanged from the repo at build time.
-LOAD_FROM = {"uart": "example_uart", "seesaw": "f14b-inv-claude", "ordinal": "f10b-inv-gpt"}
-LOAD_FILE = {"uart": "sw/programs/uart_tx.pasm", "seesaw": "stranger/f14b-inv-claude/seesaw_tx.pasm", "ordinal": "stranger/f10b-inv-gpt/ordinal.pasm"}
+LOAD_FROM = {"uart": "example_uart", "squish": "inv-squish/handins/squish-tx-claude", "ordinal": "f10b-inv-gpt"}
+LOAD_FILE = {"uart": "sw/programs/uart_tx.pasm", "squish": "stranger/inv-squish/handins/squish-tx-claude/squish_tx.pasm", "ordinal": "stranger/f10b-inv-gpt/ordinal.pasm"}
 LOAD_CARDS = {"uart": ("UART", "The familiar one, from Chronium’s library", "One wire. Each slice of time is one bit."),
-              "seesaw": ("SEESAW", "Invented. Program by a Claude agent", "Two wires take turns. The gap between pulses is the message."),
+              "squish": ("SQUISH", "Invented by the owner. Program by a Claude agent", "One wire flips each symbol. Longer means 1, shorter means 0."),
               "ordinal": ("ORDINAL-4", "Invented. Program by a GPT agent", "Four wires flip once each. The order they flip in is the message.")}
 
 
@@ -995,10 +995,11 @@ def load_block():
             '<p class="load-time" id="load-time"></p>'
             '<details><summary>What runs here</summary>'
             f'<p>The browser runs the chip model on three program files, unchanged: {", ".join(source(f, LOAD_CARDS[k][0]) for k, f in LOAD_FILE.items())}. The wires are its output, slowed down.</p>'
-            '<p>The computer hands over your characters, packed in pairs for ORDINAL-4, and for the invented two how many there are. Each program makes the pulses, the timing, the start and end, and SEESAW’s and ORDINAL-4’s check number.</p>'
+            '<p>The computer hands over your characters and, for the invented two, how many there are; ORDINAL-4 takes them packed in pairs. '
+            'Each program makes the edges, the timing, the start and end, and ORDINAL-4’s check number.</p>'
             '<p>ORDINAL-4 messages begin with a tag, so your opening character goes there. The reader follows the written rules for '
-            f'{source("stranger/inv/f14b/SPEC.md", "SEESAW")} and {source("stranger/inv/f10b/SPEC.md", "ORDINAL-4")}, and sees the wires alone. '
-            f'{source("stranger/INVENTED-RESULTS.md", "How the two did in the test")}</p></details></div>'
+            f'{source("stranger/inv-squish/SPEC.md", "SQUISH")} and {source("stranger/inv/f10b/SPEC.md", "ORDINAL-4")}, and sees the wires alone. '
+            f'How they did in the tests: {source("stranger/SQUISH-RESULTS.md", "SQUISH")}, {source("stranger/INVENTED-RESULTS.md", "ORDINAL-4")}.</p></details></div>'
             f'<script type="application/json" id="load-data">{data}</script></section>')
 
 

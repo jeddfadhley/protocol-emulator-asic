@@ -24,9 +24,11 @@ for(const s of J.sessions){const c=new L.Chip(),r=[];let on=null;
 const reads=J.reads.map(([id,runs,end])=>L.read(id,{runs,end}));
 process.stdout.write(JSON.stringify({out,reads:reads.map(g=>({ok:g.ok,bytes:g.bytes}))}))"""
 SOURCE = {k: v["source"] for k, v in front.load_programs().items()}
-INV = {"seesaw": "f14b", "ordinal": "f10b"}
-PINS = {"uart": (12,), "seesaw": (0, 1), "ordinal": (0, 1, 2, 3)}
-IDLE = {"uart": 1 << 12, "seesaw": 0, "ordinal": 15}
+INV = {"squish": ("", R / "stranger/inv-squish"), "ordinal": ("f10b", None)}     # (protocol id, folder) as invjudge takes them
+REF = {"squish": R / "stranger/inv-squish/ref.py", "ordinal": R / "stranger/inv/f10b/ref.py"}
+ONE_MSG = {"short_message_gap", "gap_4us"}                         # faults that need two messages; the page sends one
+PINS = {"uart": (12,), "squish": (0,), "ordinal": (0, 1, 2, 3)}
+IDLE = {"uart": 1 << 12, "squish": 0, "ordinal": 15}
 
 
 def node(**job):
@@ -54,7 +56,7 @@ def handin(name):
     return m
 
 
-HOST = {"uart": Uart, "seesaw": handin("seesaw"), "ordinal": handin("ordinal")}
+HOST = {"uart": Uart, "squish": handin("squish"), "ordinal": handin("ordinal")}
 as_msg = lambda k, b: {"tag": b[0], "data": list(b[1:])} if k == "ordinal" else list(b)
 
 
@@ -112,7 +114,7 @@ async def main(n):
             back += js["r"][0]["ok"] and js["r"][0]["bytes"] == m
             if k in INV:
                 cap = [sum((w >> p & 1) << i for i, p in enumerate(PINS[k])) for w in seen[js["r"][0]["from"]:]]
-                judges += invjudge.judge_capture(INV[k], cap, [as_msg(k, m)])[0]
+                judges += invjudge.judge_capture(INV[k][0], cap, [as_msg(k, m)], inv=INV[k][1] and str(INV[k][1]))[0]
         t = len(msgs)
         line(wave == host == back == t and (k not in INV or judges == t), f"{k}: {t} messages; waveform equal on every clock {wave}, host writes equal {host}, "
              f"read back {back}" + (f", both judges' decoders agree {judges}" if k in INV else ""))
@@ -123,22 +125,23 @@ async def main(n):
     line(ch == [list(x) for x in zip(js["times"], js["vals"])] and writes == js["writes"] and all(r["ok"] and r["bytes"] == m for r, (_, m) in zip(js["r"], sends)),
          f"one chip, {1 + sum(a[0] != b[0] for a, b in zip(sends, sends[1:]))} program loads, 60 messages: waveform equal on every clock and all read back")
     # the readers on the inventors' own signals: good ones at the edges of the timing rules, and broken ones
-    for k, f in INV.items():
-        ref = importlib.util.spec_from_file_location(f, R / f"stranger/inv/{f}/ref.py"); m = importlib.util.module_from_spec(ref); ref.loader.exec_module(m)
+    for k, (f, inv) in INV.items():
+        inv = inv and str(inv)
+        ref = importlib.util.spec_from_file_location("ref_" + k, REF[k]); m = importlib.util.module_from_spec(ref); ref.loader.exec_module(m)
         good, broken, rng = [], [], random.Random("load:ref:" + k)
         for i in range(50):
             msg = [rng.randrange(256) for _ in range(rng.randint(1, 16))]
             good.append((msg, m.encode([as_msg(k, msg)], rng, rng.choice(m.CORNERS))))
             for name, mk in m.BROKEN.items():
-                if name != "short_message_gap":                         # that fault needs two messages; the page sends one
+                if name not in ONE_MSG:
                     broken.append((msg, mk([as_msg(k, msg)], rng)))
         got = node(reads=[[k, runs_of(w, range(len(m.WIRES))), len(w)] for _, w in good + broken])["reads"]
         g = sum(r["ok"] and r["bytes"] == b for r, (b, _) in zip(got, good)); j = sum(not r["ok"] or r["bytes"] != b for r, (b, _) in zip(got[50:], broken))
-        agree = sum((r["ok"] and r["bytes"] == b) == bool(invjudge.judge_capture(f, w, [as_msg(k, b)])[0]) for r, (b, w) in zip(got, good + broken))
+        agree = sum((r["ok"] and r["bytes"] == b) == bool(invjudge.judge_capture(f, w, [as_msg(k, b)], inv=inv)[0]) for r, (b, w) in zip(got, good + broken))
         line(g == 50 and j == len(broken) and agree == len(got), f"{k} reader on the inventor's signals: 50 good, {g} read; {len(broken)} from broken senders, {j} refused; same answer as the judges on {agree} of {len(got)}")
     # damaged programs: one number changed. Either check below must be able to say no.
-    for k, old, new in [("uart", "jmp x--, bitloop [6]", "jmp x--, bitloop [5]"), ("seesaw", "jmp dlb [9]", "jmp dlb [8]"), ("seesaw", "out null, 1 ", "out null, 2 "),
-                        ("seesaw", "nop [20]", "nop [31]"), ("ordinal", "set pins,  7 [18]", "set pins,  7 [17]"), ("ordinal", "set y, 7", "set y, 6")]:
+    for k, old, new in [("uart", "jmp x--, bitloop [6]", "jmp x--, bitloop [5]"), ("squish", "jmp sym [3]", "jmp sym [2]"), ("squish", ".define Y12 6", ".define Y12 5"),
+                        ("squish", "jmp sym [14]", "jmp sym [16]"), ("ordinal", "set pins,  7 [18]", "set pins,  7 [17]"), ("ordinal", "set y, 7", "set y, 6")]:
         assert old in SOURCE[k], old
         src = {**SOURCE, k: SOURCE[k].replace(old, new, 1)}; m = list(b"HELLO"); s = {"sends": [[k, m]], "source": src}
         js = node(sessions=[s])["out"][0]

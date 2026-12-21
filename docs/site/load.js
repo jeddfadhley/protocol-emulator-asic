@@ -51,7 +51,7 @@ const dmaIdle = c => { while ((c.read(P.A_DMA0) >> 7) & 255); };
 const ram = (c, words) => { c.write(P.A_RAM_ADDR, 0); words.forEach(w => c.write(P.A_RAM_DATA, w)); c.write(P.A_DMA0, P.dmaWord(0, words.length, false)); };
 
 // ---------------------------------------------------------------- the readers
-// Each one is written from the protocol's rules (stranger/inv/<id>/TASK.md), not from the sender. It sees the wires as
+// Each one is written from the protocol's rules (the protocol's SPEC.md), not from the sender. It sees the wires as
 // runs [level, first clock, length] and returns {ok, error, bytes, chars:[{a, b, parts:[{a, b, bits, flips}]}]}.
 const bitsOf = (v, n) => v.toString(2).padStart(n, "0");
 const fail = error => ({ ok: false, error, bytes: [], chars: [] });
@@ -73,34 +73,36 @@ function readUart(runs, end) {        // one start bit (low), eight data bits wi
   return bytes.length ? { ok: true, bytes, chars } : fail("nothing sent");
 }
 
-function readSeesaw(runs) {           // f14b: pulses take turns on A and B; the gap between two pulses is two bits
-  if (!runs.length || runs[0][0] !== 0) return fail("the wires did not start low");
-  const last = runs[runs.length - 1];
-  if (last[0] !== 0 || last[2] < 1500) return fail("cut off");
-  const msgs = []; let pulses = [], gaps = [], prev = 0;
-  for (let i = 1; i < runs.length; i++) {
-    const [v, t, n] = runs[i];
-    if (v === 3) return fail("both wires high");
-    if (v) {
-      if (n < 25 || n > 55) return fail("a pulse of the wrong length");
-      if (prev) return fail("no gap between pulses");
-      if (v !== (pulses.length % 2 ? 2 : 1)) return fail("a wire out of turn");
-      pulses.push({ a: t, b: t + n });
-    } else if (n >= 1500) { msgs.push([pulses, gaps]); pulses = []; gaps = []; } else {
-      const s = [[35, 85], [110, 160], [185, 235], [260, 310]].findIndex(w => n >= w[0] && n <= w[1]);
-      if (s < 0) return fail("a gap of the wrong length");
-      gaps.push({ a: t, b: t + n, v: s, bits: bitsOf(s, 2) });
-    }
-    prev = v;
+function readSquish(runs, end) {      // stranger/inv-squish/SPEC.md: one wire flips at the end of every symbol; the length of each says a bit
+  const U = 5, GAP = 250, flips = runs.slice(1).map(r => r[1]);
+  if (!flips.length) return fail("nothing sent");
+  if (end - 1 - flips[flips.length - 1] < GAP - 1) return fail("cut off");
+  for (let j = 1; j < flips.length; j++) if (flips[j] - flips[j - 1] >= GAP) return fail("more than one message");
+  const syms = [];
+  for (let j = 1; j < flips.length; j++) {
+    const d = flips[j] - flips[j - 1], n = Math.floor(d / U + 0.5);
+    if (n < 8 || n > 16 || Math.abs(d - U * n) > 1) return fail("a flip at the wrong time");
+    syms.push({ a: flips[j - 1], b: flips[j], n });
   }
-  if (msgs.length !== 1) return fail(msgs.length ? "more than one message" : "nothing sent");
-  [pulses, gaps] = msgs[0];
-  if (gaps.length % 4 || gaps.length < 8 || gaps.length > 68) return fail("the wrong number of gaps");
-  const all = []; for (let i = 0; i < gaps.length; i += 4) all.push(gaps.slice(i, i + 4).reduce((s, g) => s * 4 + g.v, 0));
-  const bytes = all.slice(0, -1);
-  const want = bytes.reduce((c, b) => ((c << 1 | c >> 7) & 255) ^ b, bytes.length);
-  if (want !== all[bytes.length]) return fail("the check did not match");
-  return { ok: true, bytes, chars: bytes.map((_, i) => ({ a: pulses[4 * i].a - 25, b: pulses[4 * i + 4].b + 25, parts: gaps.slice(4 * i, 4 * i + 4) })) };
+  if (!syms.length) return fail("a lone flip");
+  if (syms[0].n !== 12) return fail("no reference symbol");
+  const bits = [];
+  for (let j = 1; j < syms.length; j++) {
+    const p = syms[j - 1].n, x = syms[j];
+    if (p === 8 || p === 16) { if (x.n !== 12) return fail("no snap after a wall"); }
+    else if (x.n === p + 1 || x.n === p - 1) { x.bits = x.n > p ? "1" : "0"; bits.push(x); }
+    else return fail("a symbol neither one longer nor one shorter");
+  }
+  const z = syms[syms.length - 1].n;
+  if (z === 8 || z === 16) return fail("ended on a wall");
+  if (bits.length % 8 || bits.length < 8 || bits.length > 128) return fail("the wrong number of bits");
+  const bytes = [], chars = [];
+  for (let i = 0; i < bits.length; i += 8) {
+    const g = bits.slice(i, i + 8);
+    bytes.push(parseInt(g.map(x => x.bits).join(""), 2));
+    chars.push({ a: g[0].a - 30, b: g[7].b + 30, parts: g });
+  }
+  return { ok: true, bytes, chars };
 }
 
 const ORDERS = []; for (const a of "0123") for (const b of "0123") for (const c of "0123") for (const d of "0123") if (new Set([a, b, c, d]).size === 4) ORDERS.push(a + b + c + d);
@@ -135,10 +137,10 @@ const PROGRAMS = {
     setup(c, prog) { store(c, prog); configure(c, prog, { clkdiv: 3, out_base: 12, set_base: 12, set_count: 1, out_right: 1, x: 7 }); c.write(P.A_PIN_SET, 1 << 12); c.write(P.A_CTRL, 0x11); },
     send(c, bytes) { let level = 4; for (const b of bytes) { while (level >= 4) level = (c.read(P.engineBase(0) + P.R_STATUS) >> 5) & 7; c.write(P.engineBase(0) + P.R_FIFO, b); level++; } },
   },
-  seesaw: {                           // stranger/f14b-inv-claude/handin.py
-    pins: [0, 1], idle: 0, read: readSeesaw,
-    setup(c, prog) { store(c, prog); configure(c, prog, { set_count: 2, out_count: 2, in_right: 1, crc_out: 1, crc_poly: 0x100 }); c.write(P.A_PIN_CLR, 3); c.write(P.A_PIN_OE, 3); c.write(P.A_CTRL, 0x11); c.run(8); },
-    send(c, bytes) { dmaIdle(c); ram(c, [bytes.length, ...bytes]); },
+  squish: {                           // stranger/inv-squish/handins/squish-tx-claude/handin.py (no finish(): the page waits for quiet)
+    pins: [0], idle: 0, read: readSquish,
+    setup(c, prog) { store(c, prog); configure(c, prog, {}); c.write(P.A_PIN_OUT, 0); c.write(P.A_PIN_OE, 1); c.write(P.A_CTRL, 0x11); c.run(20); },
+    send(c, bytes) { while ((c.read(P.A_DMA0) >> 7) & 255) c.run(50); ram(c, [bytes.length, ...bytes]); },
   },
   ordinal: {                          // stranger/f10b-inv-gpt/handin.py; the message's first byte goes in the protocol's tag field
     pins: [0, 1, 2, 3], idle: 15, read: readOrdinal,
@@ -184,13 +186,13 @@ const still = matchMedia("(prefers-reduced-motion: reduce)");
 const HUE = ["#9B6BFF", "#FF66B8", "#FFAA55", "#FFE45C"];
 const INFO = {
   uart: { names: ["TX"], say: "The wire holds each bit for the same time, starting from the right-hand bit." },
-  seesaw: { names: ["A", "B"], say: "The wires pulse in turn. Each gap is two bits: the longer the gap, the bigger the number." },
+  squish: { names: ["DATA"], say: "Each flip ends a symbol. One unit longer than the last is a 1, one shorter is a 0." },
   ordinal: { names: ["Q0", "Q1", "Q2", "Q3"], say: "Four wires flip once each. The order they flip in spells four bits." },
 };
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const show = b => (b === 32 ? "␣" : esc(String.fromCharCode(b)));
 const chip = new Chip();              // one chip model for the whole visit: each program is loaded over the last
-let id = "seesaw", prog = null, sent = null, got = null, text = "", sel = 0, now = Infinity, raf = 0, lit = -1, row = "";
+let id = "squish", prog = null, sent = null, got = null, text = "", sel = 0, now = Infinity, raf = 0, lit = -1, row = "";
 
 const words = () => $("text").value;
 const levels = (runs, a, b) => runs.filter(r => r[1] < b && r[1] + r[2] > a);
@@ -209,7 +211,7 @@ const path = (d, colour, w) => `<path d="${d}" fill="none" stroke="${colour}" st
 // The letter on the wires now, large.
 function drawZoom() {
   const el = $("zoom"), W = Math.max(260, el.clientWidth), c = got.chars[sel], names = INFO[id].names, n = names.length;
-  const H = 232, L = 40, R = 10, top = 14, room = 150, row = room / n, h = n === 1 ? 92 : n === 2 ? 48 : 22, live = now < c.b;
+  const H = 232, L = names.some(m => m.length > 2) ? 58 : 40, R = 10, top = 14, room = 150, row = room / n, h = n === 1 ? 92 : n === 2 ? 48 : 22, live = now < c.b;
   const x = t => Math.round(L + (t - c.a) / (c.b - c.a) * (W - L - R)), head = live ? x(Math.max(c.a, now)) : W;
   let s = `<clipPath id="load-clip"><rect x="0" y="0" width="${head}" height="${H}"/></clipPath>`, marks = "";
   names.forEach((name, i) => {
@@ -313,6 +315,6 @@ $("text").addEventListener("input", e => {
 });
 $("form").addEventListener("submit", e => { e.preventDefault(); if (words()) go(true, false); });
 $("tiles").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const i = +b.dataset.i; stop(); sel = i; draw(); cells(); result(); $("tiles").children[i].focus(); });
-pick("seesaw"); go(false); minis();
+pick("squish"); go(false); minis();
 let wide = innerWidth; addEventListener("resize", () => { if (innerWidth !== wide) { wide = innerWidth; if (!raf && got.ok) draw(); } });
 })(typeof window !== "undefined" ? window : globalThis);
