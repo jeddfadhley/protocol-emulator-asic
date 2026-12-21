@@ -71,6 +71,11 @@ def stat(big, say, sub=""):
     return f'<div class="stat"><p class="big">{big}</p>' + (f'<p class="stat-sub">{sub}</p>' if sub else '') + f'<p class="say">{say}</p></div>'
 
 
+def more_link(e):
+    """A scorecard entry's optional second link (sitenums SCORECARD "more"), e.g. the blind test's Limits."""
+    return f' · <a href="{e["more"][0]}">{escape(e["more"][1])} →</a>' if e.get("more") else ""
+
+
 def evidence_strip():
     """The Why page's first-screen evidence (owner, 20 Dec: "the evidence does come too late"): three scorecard boxes,
     the same entries and style as the landing page's compact scorecard."""
@@ -79,7 +84,7 @@ def evidence_strip():
     assert len(keep) == 3, "evidence strip: three scorecard entries"
 
     def card(e):
-        ev = f'<a href="{REPO}/blob/{REV}/{e["link"]}">Evidence →</a>'
+        ev = f'<a href="{REPO}/blob/{REV}/{e["link"]}">Evidence →</a>' + more_link(e)
         return (f'<div class="stat"><p class="lab">{escape(e["head"])}</p><p class="big">{t(e["key"], e["big"])}</p>'
                 f'<p class="say">{escape(e["say"])} {ev}</p></div>')
     return f'<section class="scoreline scorecard why-evidence" aria-label="Evidence">{"".join(card(e) for e in keep)}</section>'
@@ -89,7 +94,7 @@ def scorecard_html(compact=False):
     """The five-number scorecard (sitenums.SCORECARD), the same block on the landing and judges pages and, as markdown,
     in README.md and docs/judges.md. Each number keeps its basis in the muted line under it; the landing (compact) drops it."""
     def card(e):
-        ev = f'<a href="{REPO}/blob/{REV}/{e["link"]}">Evidence →</a>'
+        ev = f'<a href="{REPO}/blob/{REV}/{e["link"]}">Evidence →</a>' + more_link(e)
         tail = (f'<p class="say">{escape(e["say"])} {ev}</p>' if compact else
                 f'<p class="say">{escape(e["say"])}</p><p class="basis">{escape(e["basis"])} {ev}</p>')
         return f'<div class="stat"><p class="lab">{escape(e["head"])}</p><p class="big">{t(e["key"], e["big"])}</p>{tail}</div>'
@@ -110,8 +115,8 @@ def hero():
 <h1 class="pix">Chronium</h1>
 <p class="desc">{escape(LANDING_WHAT)}</p>
 <p class="lede">{escape(LANDING_IS)}</p>
-<p class="hero-learn">After I froze the design, AI agents invented new protocols. Others wrote Chronium programs for them from the manual. <a href="results.html#invented">See all 30 →</a></p>
-<p class="hero-limits">{escape(LANDING_CONDITION)}</p>
+<p class="hero-learn">After I froze the design, AI agents invented new protocols. Other agents wrote Chronium programs for them from the manual. <a href="results.html#invented">See all 30 →</a></p>
+<p class="hero-limits">{escape(LANDING_CONDITION)} <a href="writeup.html#what-it-leaves-out">What the proof leaves out →</a></p>
 <p class="hero-actions"><a class="pix-btn" href="writeup.html">Read the write-up</a>
 <a class="pix-btn secondary" href="playground/index.html">Playground</a></p>
 <p class="hero-status">FPGA · No silicon yet · <a href="judges.html">Why Chronium? →</a></p></div>
@@ -574,7 +579,7 @@ def on_the_board():
 <p id="lab-devices"><b>A lab scope, 10 December.</b> I tested the board in a university lab with a Rohde &amp; Schwarz RTB2004 oscilloscope and four real devices. An SGTL5000 audio codec and an RP2040’s I²C block answered over I²C, and an lwIP network stack answered 10 of 10 pings over 10 Mbit/s Ethernet frames. This is an FPGA, not silicon, and the scope numbers come from single captures and screenshots, not statistics. <a href="writeup.html#a-scope-and-real-devices-10-december">Device tests in the write-up</a> · <a href="{REPO}/blob/main/docs/verification.md#lab-session-10-december-every-result">Every result with its weak point</a> · <a href="{REPO}/tree/main/test/board/2026-12-10-lab">Data and logs</a></p>
 {scope_figure("grid")}
 {scope_figure("zoom")}
-<p><b>Reflex.</b> Reflex is a short program that answers an input edge with an output edge. Predicted: a band one clock (20 ns) wide whatever the host does. Measured: {t("reflex-none", w(b["none"]))} with no traffic, {t("reflex-hammer", w(b["hammer"]))} under heavy host traffic. Each width is fitted to 5,000 or more edges. While the host rewrote program memory, 8 of 20,000 edges came one clock later, as the proof allows. This test measures the delay from an input to its answer, not whether data moves an edge. On the lab scope the band was 20.8 ns wide in all three traffic cases, read from screenshots (about ±2 ns, no event count). {source("docs/board-probe.md", "Method and data")}</p>
+<p><b>Reflex.</b> Reflex is a short program that answers an input edge with an output edge. Predicted: a band one clock (20 ns) wide under host traffic. The manual names one exception: a host write to a running engine’s program memory stalls it for one clock. Measured: {t("reflex-none", w(b["none"]))} with no traffic, {t("reflex-hammer", w(b["hammer"]))} under heavy host traffic. Each width is fitted to 5,000 or more edges. While the host rewrote program memory, 8 of 20,000 edges came one clock later, as that exception allows. This test measures the delay from an input to its answer, not whether data moves an edge. On the lab scope the band was 20.8 ns wide in all three traffic cases, read from screenshots (about ±2 ns, no event count). {source("docs/board-probe.md", "Method and data")}</p>
 {scope_figure("reflex")}
 {bridge_figure(t("bridge-width", w(b["bridge"])))}
 <details class="blind-rules"><summary>Self-tests, long runs and captures</summary><p>The same chip RTL as the layout runs on a Basys 3 FPGA board at 50 MHz. {t("board-bringup", "The host reads the chip ID (0x5045) and the clock (50.000 MHz), and every on-chip self-test passes: UART loopback, record and replay (24 edges, every interval exact), USB loopback and Ethernet loopback.")} {run("fpga-run", "Bitstream build")}</p>
@@ -990,14 +995,14 @@ def load_block():
             '<span class="load-name" id="load-name"></span><p id="load-fill"></p></div>'
             '<div class="load-wires"><p class="load-now" id="load-now"></p><p class="load-say" id="load-say"></p><div id="load-zoom"></div>'
             '<span class="load-lab">The whole message</span><div id="load-all"></div></div></div>'
-            '<div class="load-foot"><span class="load-lab">Reader has</span><div class="load-out"><div class="load-tiles" id="load-tiles"></div>'
+            '<div class="load-foot"><span class="load-lab">Receiver has</span><div class="load-out"><div class="load-tiles" id="load-tiles"></div>'
             '<span class="load-result" id="load-result" role="status"></span></div></div>'
             '<p class="load-time" id="load-time"></p>'
             '<details><summary>What runs here</summary>'
             f'<p>The browser runs the chip model on three program files, unchanged: {", ".join(source(f, LOAD_CARDS[k][0]) for k, f in LOAD_FILE.items())}. The wires are its output, slowed down.</p>'
             '<p>The computer hands over your characters and, for the invented two, how many there are; ORDINAL-4 takes them packed in pairs. '
-            'Each program makes the edges, the timing, the start and end, and ORDINAL-4’s check number.</p>'
-            '<p>ORDINAL-4 messages begin with a tag, so your opening character goes there. The reader follows the written rules for '
+            'Each program makes the edges, the timing, the start and end, and ORDINAL-4’s checksum.</p>'
+            '<p>ORDINAL-4 messages begin with a tag, so your opening character goes there. The receiver follows the written rules for '
             f'{source("stranger/inv-squish/SPEC.md", "SQUISH")} and {source("stranger/inv/f10b/SPEC.md", "ORDINAL-4")}, and sees the wires alone. '
             f'How they did in the tests: {source("stranger/SQUISH-RESULTS.md", "SQUISH")}, {source("stranger/INVENTED-RESULTS.md", "ORDINAL-4")}.</p></details></div>'
             f'<script type="application/json" id="load-data">{data}</script></section>')
@@ -1095,6 +1100,10 @@ def summary_cards(markup):
             items = [f'<li><span class="lab">{who}</span><b class="big {"tool-flag" if said.startswith("Flagged") else "tool-ok"}">{said}</b>'
                      f'<p class="rc-foot"><span>Bytes misread: {n[0].lower() + n[1:]}</span></p></li>' for who, said, n in rows]
             return f'<ul class="rounds sum-cards how-flags how-tool">{"".join(items)}</ul>'
+        if heads == ["Check", "Result", "Detail"]:   # the write-up's "Will it work on the shuttle?" (harsh judges, 21 Dec, J2)
+            items = [f'<li role="row"><span class="lab" role="rowheader">{check}</span> <b class="big" role="cell">{result}</b> <p role="cell">{detail}</p></li>'
+                     for check, result, detail in rows]
+            return f'<ul class="rounds nine" role="table" aria-label="Will it work on the shuttle?">{"".join(items)}</ul>'
         if heads == ["Why the tool flags it", "Examples"]:
             items = [f'<li><b class="big">{why}</b><p>{eg}</p></li>' for why, eg in rows]
             return f'<ul class="rounds sum-cards how-flags">{"".join(items)}</ul>'

@@ -1190,6 +1190,8 @@ video[data-toggle]:focus-visible {outline-offset:-3px}
 .why-video figcaption {display:block;width:100%;max-width:none;text-align:center;margin:10px 0 0;padding:0;font:400 var(--pix-small)/1.2 var(--pix);text-transform:uppercase;letter-spacing:1px;-webkit-font-smoothing:none;color:var(--muted)}
 @media (max-width:640px) {.why-video .wv-play {width:60px;height:60px} .why-video .wv-play svg {width:29px;height:34px} }
 .why-evidence {margin:24px 0 28px}
+/* Harsh judges, 21 Dec (J1): in the Why page's 800 px column "9+ PROTOCOLS" at 34 px ran past the card's right edge. */
+@media(min-width:1001px){.report .why-evidence .stat:nth-child(-n+3) .big {font-size:26px}}
 .why-video .wv-stage .wv-frame {grid-column:2;grid-row:2;border:4px solid;border-image:linear-gradient(90deg,#9B6BFF,#FF66B8 55%,#FFAA55) 1}
 .why-video .wv-stage .wv-l {grid-column:1}
 .why-video .wv-stage .wv-r {grid-column:3}

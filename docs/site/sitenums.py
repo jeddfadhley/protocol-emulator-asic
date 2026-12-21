@@ -50,7 +50,10 @@ CLAIM_ONE = "Data cannot move a pin change to another clock tick."
 INFO_CONDITION = ("For programs whose branches and waits ignore the data, a solver proves that d" + CLAIM_ONE[1:])
 # GPT review, 19 Dec: the proof compares two runs with the same host commands and outside signals, so the landing page says so.
 # info.yaml (submission metadata) keeps the first sentence alone.
-LANDING_CONDITION = INFO_CONDITION + " The host and outside signals must stay the same."
+# Harsh judges, 21 Dec (J4: "unreadable to a non-specialist", "like fine print"): one plain sentence that keeps the
+# condition. What the two runs must share (host commands, outside signals) is on the page front.hero() links beside it,
+# the write-up's "What it leaves out".
+LANDING_CONDITION = "If a program never branches or waits on its data, a proof shows the data can’t change when its pins switch."
 # Owner decision, 11 Dec: say what the programmers had and did not have instead of "blind". stranger/README.md rule 2:
 # each could read the manual, the example programs in sw/programs/, the assembler, the model, the judge and its decoder's
 # source. So "never saw the chip's own programs" would be false. What none of them saw is a program for its own
@@ -300,6 +303,7 @@ N = {
     # 60 MHz: local run, signoff/sta-60mhz-local.txt (same container and inputs; its 66 MHz rows equal the CI run's).
     "sdc-run": 48443093657,
     "sdc-50-worst": "+1.399 ns",
+    "hold-fast": "+0.110 ns",     # lock layout, register to register, fast corner; hold repaired at the slow corner only (docs/v5-layout-notes.md, Lock layout sign-off)
     "sdc-66-miss": "0.8 ns",
     "sdc-60-tt10": "+0.733 ns",   # slow, 5 ns pads, 50% duty
     "sdc-60-miss": "0.101 ns",    # slow, 5 ns pads, 55% high: -0.101 ns
@@ -1263,36 +1267,46 @@ SOURCES = {
 # (front.scorecard_html). Each entry: the big number (an N key), a short head, one sentence, its basis (what is counted,
 # over what) and the link to the evidence. "slots" name unmerged branches whose results will update the entry once merged;
 # a slot is never shown on a page and states no result.
+_SIX = {"6": "Six"}[N["round5-controls-weak"]]   # stranger/ROUND5-CONTROLS-RESULTS.md: accepted controls that were wrong
 SCORECARD = [
     dict(key="round5", head="Blind test (Round 5)",
-         say=f"AI agents wrote senders for 68 sigrok signal decoders from the manual and task sheets, within timing limits.",
+         # Harsh judges, 21 Dec (J3): the card says who wrote the tasks and tests, and links the write-up's Limits (more=).
+         # stranger/ROUND5-PREREG.md, "Who writes what": examiner sessions wrote hidden.py and TASK.md; every session Claude Opus.
+         say="Claude agents wrote transmitters for 68 sigrok decoders from the manual. Claude also wrote the tasks and tests.",
+         more=("writeup.html#limits", "Limits"),
          # Red team, 15 Dec: the caveats travel with the headline. stranger/ROUND5-RESULTS.md (judged three days after the
          # schedule; ac97, microwire and swd passed judge 4 in the labelled rerun 49498730089 after a harness fault) and
          # stranger/ROUND5-PREREG.md ("Every session is a fresh Claude Code session ... Claude Opus 5.5").
          basis=(f"Task sheet per decoder, public random seed, no host help. Three passed the RTL judge only on a "
-                f"rerun after a harness fault. Judging ran 3 days late. Every session was Claude Opus. "
+                f"rerun after a harness fault. Judging ran 3 days late. {_SIX} wrong control copies still passed. "
                 f"Predicted {N['round5-predicted']} beforehand."),
          link="stranger/ROUND5-RESULTS.md", slots=[]),
     # Owner OK, 20 Dec: the invented protocols lead with Round 5 (stranger/INVENTED-RESULTS.md).
     dict(key="invented-claude", head="Invented protocols",
          say=f"Claude agents passed {N['invented-claude'].split()[0]} of 30 protocols invented after the design froze. GPT agents passed {N['invented-gpt'].split()[0]}.",
-         basis=(f"In simulation, on the model and the RTL. One-way protocols. Every sender passed. The other ten attempts, all receivers, passed with host help. Predicted {N['invented-claude-predicted']} "
+         basis=(f"In simulation, on the model and the RTL. One-way protocols. Every transmitter passed. The other ten attempts, all receivers, passed with host help. Predicted {N['invented-claude-predicted']} "
                 f"and {N['invented-gpt-predicted']}. Claude agents invented the protocols and reviewed the hand-ins."),
          link="stranger/INVENTED-RESULTS.md", slots=[]),
     dict(key="brief-board", head="Real devices",
-         say="All nine brief protocols met real devices, plus VGA, LEDs and MIDI. PS/2 still counts as a failure.",
+         # Harsh judges, 21 Dec (J1, J2, J3): "met real devices" read as nine passes. docs/lab-2026-12-14.md: all nine
+         # exchanged data; PS/2's result of record is the FAIL of rerun 1.
+         say="Nine brief protocols exchanged data with real devices, plus VGA, LEDs and MIDI. PS/2’s counted run failed.",
          # Red team, 15 Dec (docs/lab-2026-12-14.md): PS/2 as BRIEF_PS2; JTAG's BYPASS check passed only as a new row with
          # the host tool changed to 8-cycle commands; the Ethernet peer was a XIAO running our eth_pico firmware (lwIP).
-         basis=("PS/2's first counted run failed; its pass came on a partly allowed rerun. JTAG passed after a host-tool change. "
+         basis=("PS/2's counted run failed; its pass came on a partly allowed rerun. JTAG passed after a host-tool change. "
                 "Ethernet's peer ran our firmware over logic wires. The host did CAN CRC, stuffing, USB descriptors and Ethernet framing."),
          link="docs/lab-2026-12-14.md", slots=[]),
     dict(key="timing-fixed-of", head="Timing guarantee",
-         say="Each instruction’s length is proved, waits aside. In these 17 pin-driving programs, data can’t move a pin change.",
+         # Harsh judges, 21 Dec (J1, J3, J4, J5): beside "keeps time" the bare 17 of 48 read as a failure. The card names
+         # the brief protocols among the 17 (docs/verification.md, "Pin timing is fixed by the program": UART transmit and
+         # the SPI controller qualify, the other required protocols are flagged) and what the tool does for all 48
+         # (verification matrix, "Timing table (assembler)": it lists every pin write's tick).
+         say=f"Proved for {N['ni-proved-total'].split()[0]} programs, UART transmit and SPI controller included. The tool lists pin writes for all {N['timing-writers']}.",
          # Theorem T on the whole chip with the pad loop, 18 Dec (formal/oblivious-chip-loop/RESULTS-2026-12-18.md), and
          # certify-every-pass, 16 Dec (docs/certify-results.md).
-         basis=(f"Lengths: any program, one engine. A solver proves the pad rule and {N['ni-proved-total']} programs, {N['ni-all-unknown']} in a declared follow-up. "
-                f"{N['b3-controls']} broken versions fail. "
-                f"{N['certify-proved']} accepted programs are certified, all {N['certify-sw'].split()[0]} under sw/ included."),
+         basis=(f"Of the brief's nine, UART transmit and the SPI controller qualify. Whole-chip proof of the rule: {N['b3-controls']} broken versions fail. "
+                f"Each of the {N['ni-proved-total'].split()[0]} is proved, {N['ni-all-unknown']} in a declared follow-up. "
+                f"{N['certify-proved']} accepted programs are certified."),
          link="docs/verification.md#pin-timing-is-fixed-by-the-program", slots=[]),
     dict(key="boardall-units", head="Board against model",
          # Owner, 18 Dec: board-all merged (6a3dd08a); declaration test/board/declarations/2026-12-15-board-all.md.
@@ -1319,6 +1333,7 @@ SCORECARD_SLOTS = {  # branch -> what it may change once merged (no result is st
 }
 for _e in SCORECARD:
     _e.setdefault("big", N[_e["key"]])
+    _e.setdefault("more", None)   # (site-relative url, label): a second link on the site's card, e.g. to Limits
     assert _e["key"] in SOURCES, _e["key"]
     assert all(s in SCORECARD_SLOTS for s in _e["slots"]), _e["slots"]
     # Owner, 19 Dec: a box holds one or two short sentences, so it reads at a glance.
