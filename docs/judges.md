@@ -1,6 +1,6 @@
 # Why Chronium?
 
-Chronium is the chip I designed for the Jane Street × Tiny Tapeout competition. A protocol is the set of rules two devices use to talk, and Chronium learns a new one when you load a short program. No chip has been made yet.
+Chronium is my chip for the Jane Street × Tiny Tapeout competition. A protocol is the set of rules two devices use to talk, and Chronium learns a new one when you load a short program. No chip has been made yet.
 
 <!-- video -->
 
@@ -24,7 +24,7 @@ Four programs for one protocol make a case, not a rate. My text left 11 cases op
 
 Take UART, a protocol everyone knows. The transmitter pulls the wire low for a start bit. Then come eight data bits, lowest first, and a high stop bit. The receiver looks at set times, once per bit.
 
-I wrote a UART transmitter that branches on each bit. Send an `A` and you get an `A`. Send a `7` and you get a `w`, with no warning. In simulation, the receiver misreads 37 of the 256 possible bytes.
+Here’s a UART transmitter that branches on each bit. Send an `A` and you get an `A`. Send a `7` and you get a `w`, with no warning. In simulation, the receiver misreads 37 of the 256 possible bytes.
 
 The transmitter takes one path for a 1 and another for a 0. Each 1 takes an extra tick of the clock to jump over the code for a 0. The delays add up until the receiver sees the previous bit again. **If the data picks the path, it can pick the time too.**
 
@@ -32,7 +32,7 @@ Change a five to a four to hold the wire high for one tick less. Now every byte 
 
 Chronium’s UART program takes the same path for a 1 and a 0. It copies the bit straight to the pin where the wire connects. The bit decides whether the pin changes, and the program decides when it can.
 
-One path isn’t my idea. A pin engine in a popular microcontroller can send UART this way, and [Chronium’s engine grew out of it](writeup.md#what-do-people-use-today). On top of it, I built a check.
+One path isn’t my idea. A pin engine in a popular microcontroller can send UART this way, and [Chronium’s engine grew out of it](writeup.md#what-do-people-use-today). Chronium adds a check on top.
 
 Chronium’s timing tool points to the line at fault in the original transmitter and passes your fix. **That’s timing you can check before you send.** I compared runs with the same host commands and the same signals on pins the program waits for. For each of the 17 shipped programs the tool passes, a solver [proved that data can’t move a pin change to another tick](certify-results.md).
 
