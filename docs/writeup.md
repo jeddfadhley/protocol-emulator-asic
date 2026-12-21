@@ -119,7 +119,7 @@ If time runs out, the [engine jumps back to `start`](isa.md#22-wait-timeouts-tra
 
 Claude sessions that had never seen Chronium [invented protocols](../stranger/INVENTED-PREREG.md) after I froze the design. A public draw picked 30. <!-- src: stranger/INVENTED-PREREG.md, stranger/INVENTED-RESULTS.md -->
 
-One was [TURNSTILE](../stranger/inv/f04b/SPEC.md), the dial on the Why page. Two wires step it forward for a 1 and back for a 0. Three 0s in a row add a step forward.
+One was [TURNSTILE](../stranger/inv/f04b/SPEC.md). Two wires step it forward for a 1 and back for a 0. Three 0s in a row add a step forward.
 
 Chronium has no dial instruction, so [Claude’s program](../stranger/f04b-inv-claude/turnstile_tx.pasm) fills `isr` with a repeating `0011` pattern. The last two bits set the wires.
 
