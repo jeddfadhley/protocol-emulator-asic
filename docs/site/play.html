@@ -189,31 +189,24 @@ bitloop:
 
 <div class="play-step" id="play-0">
 <h3 class="play-h"><span class="play-no">7</span>A protocol nobody had written down</h3>
-<p>UART is a protocol everyone knows. A Claude agent invented TURNSTILE after I froze the design, so no program for it existed.</p>
-<p>TURNSTILE uses two wires to send a message. Each wire can be high or low, so together they give you four positions on a dial.</p>
-<p><b>Take one step clockwise to send a 1 or one step back to send a 0.</b> Try a few steps and watch how one wire changes each time while the other stays put.</p>
+<p>UART is a protocol everyone knows. I invented SQUISH on 20 December, long after I froze the design, so no program for it existed.</p>
+<p>SQUISH uses one wire, and the wire flips at the end of every symbol. A symbol is the time between two flips, counted in units of 100 ns.</p>
+<p><b>The first symbol is 12 units long. Each bit then makes the next symbol one unit longer for a 1, or one shorter for a 0.</b> Symbols stay between 8 and 16 units. After an 8 or a 16, the next symbol snaps back to 12 and carries no data.</p>
 <div class="play-fig play-live">
-  <div class="play-ctl"><button type="button" class="play-btn" id="play-ts-bk" style="background:#C9A0FF">Step back: 0</button><button type="button" class="play-btn" id="play-ts-fw" style="background:#FFAA55">Step forward: 1</button></div>
-  <div class="play-ts-ts"><div id="play-ts-md"></div><div aria-live="polite"><span class="play-lab">Reader has</span><p class="play-ts-got" id="play-ts-got"></p><p class="play-ts-means" id="play-ts-why"></p></div></div>
-  <div id="play-ts-mw"></div>
-  <p class="play-cap">A tall bar means the wire is high and a short one means it’s low. Pink marks the current position.</p>
+  <div class="play-ctl"><label for="play-sq-in">Send a character</label><input class="play-sq-c" id="play-sq-in" type="text" maxlength="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="7"><button type="button" class="play-chip" data-sq="55">7</button><button type="button" class="play-chip" data-sq="126">~</button><button type="button" class="play-chip" data-sq="64">@</button><button type="button" class="play-chip play-t" data-sq="rnd">Surprise me</button><button type="button" class="play-btn" id="play-sq-play">Play it</button></div>
+  <div class="play-sq-bits" id="play-sq-bits"></div>
+  <div class="play-sq-chart">
+    <span class="play-lab play-sq-y">Wire</span><div class="play-sq-wire" id="play-sq-w"></div>
+    <div class="play-sq-axis" aria-hidden="true"><span style="top:0">16</span><span style="top:25%">12</span><span style="top:50%">8</span></div>
+    <div class="play-sq-plot"><div class="play-sq-grid" aria-hidden="true"><i class="play-sq-wall" style="top:0"></i><i style="top:25%"></i><i class="play-sq-wall" style="top:50%"></i></div><div class="play-sq-cols" id="play-sq-cols" role="group" aria-label="The symbols, one column each. Arrow keys move."></div></div>
+  </div>
+  <p class="play-legend"><span><i style="background:#9B6BFF"></i>reference, 12</span><span><i style="background:#FFAA55"></i>one bit each</span><span><i style="background:#FFE45C"></i>snap after a wall at 8 or 16</span></p>
+  <div class="play-res" aria-live="polite"><span class="play-big" id="play-sq-big"></span><p class="play-say" id="play-sq-say"></p></div>
+  <p class="play-cap">Each column is one symbol, as wide and as tall as its length. They match the Claude agent’s sender, run on the chip model for all 256 bytes.</p>
 </div>
-<p>The reader only sees the wires. It can tell which way the dial turned by comparing their levels before and after each step.</p>
-<h3 class="play-h play-ts-h2">Sending a whole character</h3>
-<p>Send your <span class="play-k">7</span> again, as <code>00110111</code>. TURNSTILE starts on the right and takes one step for each bit.</p>
-<p><b>A full turn forward starts the message and a full turn back ends it.</b> The reader looks for the start only after a pause, so four 1s later on don’t confuse it. After three 0s in a row, the sender adds a step forward so the data can’t look like the ending.</p>
-<p>A label before your character says who the message is for. A check number afterwards helps the reader spot mistakes.</p>
-<div class="play-fig play-live">
-  <div class="play-ctl"><label for="play-ts-in">Send a character</label><input class="play-ts-c" id="play-ts-in" type="text" maxlength="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="7"><button type="button" class="play-btn" id="play-ts-play">Play the message</button></div>
-  <div class="play-ts-parts" id="play-ts-parts"></div>
-  <p class="play-ts-means play-ts-part" id="play-ts-ph"></p>
-  <div class="play-ts-ts"><div id="play-ts-dial"></div><div><span class="play-lab" id="play-ts-lab"></span><div class="play-ts-steps" id="play-ts-g"></div><p class="play-ts-means" id="play-ts-x"></p></div></div>
-  <div id="play-ts-w"></div>
-  <p class="play-q" style="margin-top:16px">What happens if one step is 20 clocks late? Tap a step to find out.</p>
-  <div class="play-res" aria-live="polite"><span class="play-big" id="play-ts-big"></span><p class="play-say" id="play-ts-say"></p></div>
-  <p class="play-cap">The steps and wires show only your character. They match the Claude agent’s program, recorded in simulation for all 256 bytes.</p>
-</div>
-<p>TURNSTILE’s steps come 50 clocks apart. Its reader rejects the message if a gap falls outside 43 to 57 clocks. <b>So every new program has to keep time, too.</b></p>
-<p>The timing tool flags this program, because its extra steps make some messages longer. In the sender’s own tests, every step still came 50 clocks after the last.</p>
+<p>The reader allows each symbol 20 ns either way, one tick of the chip’s 50 MHz clock. There’s no check number. <b>So a new program has to keep time, too.</b></p>
+<p>I gave the rules to fresh Claude and GPT agents that had never seen Chronium. Each got the manual and the tools, then wrote a sender or a receiver. Each agent handed in once.</p>
+<p><b>All four programs passed, sending and receiving.</b> They passed on the chip model and on its hardware design, which matched on every clock. A reviewer found no host help. Before the run, I predicted both senders and one of the two receivers would pass. The judge also rejected every deliberately broken or damaged signal.</p>
+<p>I know the chip, so SQUISH could suit it without my meaning it to. Its data sets its timing, so the timing proof doesn’t cover it, by design. Read <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/inv-squish/SPEC.md">the rules</a> and <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-RESULTS.md">the results</a>.</p>
 </div>
 </section>

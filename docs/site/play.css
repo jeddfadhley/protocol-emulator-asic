@@ -209,21 +209,46 @@
 }
 .play#play #play-0 {padding-top:0}
 .play#play .play-step#play-1 {padding-top:56px}
-.play#play input.play-ts-c {width:52px;height:44px;background:var(--p-bg);border:2px solid var(--p-stat);color:var(--p-text);font:700 24px/1 var(--p-mono);text-align:center;border-radius:0;padding:0}
-/* the TURNSTILE opening */
-.play#play .play-ts-means {font-size:16px;color:var(--p-muted)}
-.play#play .play-ts-ts {display:grid;grid-template-columns:220px 1fr;gap:28px;align-items:center;margin:8px 0 16px}
-.play#play .play-ts-steps {display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
-.play#play .play-ts-steps button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:64px;padding:0;border:0;color:#1C1920;font:700 20px/1 var(--p-mono);cursor:pointer}
-.play#play .play-ts-steps .play-ts-f {background:#FFAA55} .play#play .play-ts-steps .play-ts-b {background:#C9A0FF} .play#play .play-ts-steps .play-ts-ex {background:#FFE45C}
-.play#play .play-ts-steps .play-ts-now {background:#FF7AC8} .play#play .play-ts-steps .play-ts-late {background:#FF8095}
-@media (max-width:640px) {.play#play .play-ts-ts {grid-template-columns:1fr;gap:12px;justify-items:center} .play#play .play-ts-ts > div:last-child {width:100%}}
-.play#play .play-ts-steps svg {display:block;width:27px;height:21px;min-width:0;max-width:none;margin:0}
-.play#play #play-ts-dial svg {display:block;width:220px;height:220px;max-width:none;min-width:0}
-.play#play .play-ts-h2 {margin-top:36px}
-.play#play .play-ts-got {display:flex;gap:6px;flex-wrap:wrap;min-height:40px;align-items:center;margin:10px 0;color:var(--p-muted)}
-.play#play .play-ts-got b {font:700 20px/1 var(--p-mono);color:#1C1920;padding:9px 10px} .play#play .play-ts-got .play-ts-f {background:#FFAA55} .play#play .play-ts-got .play-ts-b {background:#C9A0FF}
-.play#play .play-ts-parts {display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0 8px}
-.play#play .play-ts-parts span {background:#3A3350;color:var(--p-text);font:700 16px/1 var(--p-mono);padding:12px 4px;text-align:center} .play#play .play-ts-parts .play-ts-now {background:#FF7AC8;color:#1C1920}
-.play#play .play-ts-part {min-height:3em;margin:0 0 8px}
-@media (max-width:640px) {.play#play .play-ts-parts span {font-size:13px}}
+/* step 7: SQUISH. Columns are buttons whose width (flex-grow) and height are the symbol's length; the wire above
+   is drawn on the same scale, so each flip sits on a column edge. Dark tiles, one colour per meaning on the top edge,
+   solid pink only on the current symbol. */
+.play#play input.play-sq-c {width:52px;height:44px;background:var(--p-bg);border:2px solid var(--p-stat);color:var(--p-text);font:700 24px/1 var(--p-mono);text-align:center;border-radius:0;padding:0}
+.play#play .play-sq-bits {display:flex;align-items:center;gap:4px;margin:4px 0 16px}
+.play#play .play-sq-bits .play-lab {margin-right:8px;text-transform:none}
+.play#play .play-sq-bits b {display:grid;place-items:center;width:28px;height:32px;background:var(--p-deep);font:700 17px/1 var(--p-mono);color:var(--p-text)}
+.play#play .play-sq-bits b.play-sq-now {background:#FF66B8;color:var(--p-ink)}
+.play#play .play-sq-chart {--sq-h:176px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px 8px;align-items:stretch}
+.play#play .play-sq-y {align-self:center;font-size:12px}
+.play#play .play-sq-wire svg {display:block;width:100%;height:32px;overflow:visible}
+.play#play .play-sq-axis {position:relative;height:var(--sq-h)}
+.play#play .play-sq-axis span {position:absolute;right:0;transform:translateY(-50%);font:400 13px/1 var(--p-pix);color:var(--p-muted);-webkit-font-smoothing:none}
+.play#play .play-sq-plot {position:relative;min-width:0}
+.play#play .play-sq-grid {position:absolute;left:0;right:0;top:0;height:var(--sq-h);pointer-events:none;z-index:1}
+.play#play .play-sq-grid i {position:absolute;left:0;right:0;border-top:2px dashed var(--p-muted);opacity:.55}
+.play#play .play-sq-grid i.play-sq-wall {border-top-color:#FFE45C;opacity:.7}
+.play#play .play-sq-cols {display:flex;align-items:stretch}
+.play#play .play-sq-cols > i {flex:0 0 0;min-width:0}
+.play#play .play-sq-cols button {flex-basis:0;flex-shrink:1;min-width:0;min-height:0;padding:0;margin:0;border:0;background:none;color:var(--p-text);display:flex;flex-direction:column;cursor:pointer}
+.play#play .play-sq-bar {display:flex;align-items:flex-end;height:var(--sq-h);padding:0 1px}
+.play#play .play-sq-bar > span {flex:1;display:flex;justify-content:center;align-items:flex-start;background:var(--p-deep);border-top:4px solid var(--sq-c,#FFAA55);padding-top:6px}
+.play#play .play-sq-bar b {position:relative;z-index:2;font:700 15px/1 var(--p-mono);color:var(--sq-c,#FFAA55);background:var(--p-deep);padding:0 2px}
+.play#play .play-sq-now .play-sq-bar b {background:#FF66B8}
+.play#play .play-sq-chart + .play-legend {margin-top:14px}
+.play#play .play-sq-cols em {display:block;padding:6px 0 0;text-align:center;font:400 12px/1 var(--p-pix);font-style:normal;color:var(--sq-c,#FFAA55);letter-spacing:.5px;-webkit-font-smoothing:none;white-space:nowrap;overflow:visible}
+.play#play .play-sq-cols .play-sq-ref {--sq-c:#9B6BFF}
+.play#play .play-sq-cols .play-sq-snap {--sq-c:#FFE45C}
+.play#play .play-sq-cols button:hover .play-sq-bar > span {background:var(--p-deep2)}
+.play#play .play-sq-cols .play-sq-now .play-sq-bar > span,.play#play .play-sq-cols .play-sq-now:hover .play-sq-bar > span {background:#FF66B8;border-top-color:#FF66B8}
+.play#play .play-sq-cols .play-sq-now .play-sq-bar b {color:var(--p-ink)}
+.play#play .play-sq-cols .play-sq-wait {opacity:.3}
+.play#play .play-sq-cols button:focus-visible {outline:3px solid var(--p-link);outline-offset:1px;position:relative;z-index:2}
+@media (max-width:700px) {
+  .play#play .play-sq-chart {--sq-h:128px;grid-template-columns:26px minmax(0,1fr);gap:8px 4px}
+  .play#play .play-sq-y {font-size:9px;letter-spacing:0}
+  .play#play .play-sq-axis span {font-size:11px}
+  .play#play .play-sq-bar {padding:0 .5px}
+  .play#play .play-sq-bar > span {border-top-width:3px;padding-top:3px}
+  .play#play .play-sq-bar b {font-size:10px;letter-spacing:-.5px}
+  .play#play .play-sq-cols em {font-size:8px;letter-spacing:-.5px}
+  .play#play .play-sq-bits b {width:24px;height:28px;font-size:15px}
+}

@@ -495,85 +495,107 @@ root.playTest = { S, F, setByte, problems, MBAD,
 } catch (e) { fail(e.message); throw e; }
 })();
 
-// ---------------------------------------------------------------- the TURNSTILE opening; docs/site/turnstile_check.py compares its steps with the chip model
+// ---------------------------------------------------------------- step 7: SQUISH, invented by the owner on 20 Dec 2026
+// The encoder is lengths() of stranger/inv-squish/ref.py, the round's reference. docs/site/squish_check.py runs this
+// file in node and compares it with ref.py for all 256 bytes and for longer messages.
 (() => {
-if (!document.getElementById("play-ts-in")) return;
-const $ = i => document.getElementById(i), show = b => b > 32 && b < 127 ? String.fromCharCode(b) : "0x" + b.toString(16).toUpperCase().padStart(2, "0");
-const COL = ["#FFAA55", "#C9A0FF", "#FFE45C", "#7FC8FF"], RED = "#FF8095";
-function result(b, got, good, late) {
-  $("play-ts-big").textContent = got === null ? "Reader refuses it" : got === b ? "Reader gets " + show(b) : show(b) + " turned into " + show(got);
-  $("play-ts-big").className = "play-big " + (got === b ? "play-good" : "play-bad"); $("play-ts-say").textContent = got === b ? good : got === null ? "That isn’t one of the codes, so the reader knows something is wrong." : late;
-}
-// one wire: flips = [time, time it should have been], lv = its level before the first flip
-function lane(x, y0, h, flips, lv, col, xe) {
-  let s = "", l = lv; const Y = v => v ? y0 - h : y0, bad = flips.some(f => f[0] !== f[1]);
-  for (const [t, g] of flips) if (t !== g) s += `<rect x="${x(g)}" y="${y0 - h - 1.5}" width="${(x(t) - x(g)).toFixed(2)}" height="${h + 3}" fill="${RED}" fill-opacity=".34"/>`;
-  for (const [, g] of flips) s += `<path d="M${x(g)} ${y0 - h - 8}V${y0 + 8}" stroke="#B4AFBB" stroke-dasharray="3 4"/>`;
-  let d = `M${x(0) - 14} ${Y(l)}`; for (const [t] of flips) { d += `H${x(t)}V${Y(1 - l)}`; l = 1 - l; }
-  return s + `<path d="${d}H${xe}" fill="none" stroke="${bad ? RED : col}" stroke-width="3"/>`;
-}
-const onChar = f => $("play-ts-in").addEventListener("input", e => { const v = [...e.target.value].pop(); if (v && v.charCodeAt(0) < 256) { e.target.value = v; f(v.charCodeAt(0)); } });
-// the whole message as steps: {f: 1 forward / 0 back, ph: which part, x: extra step}. Same sum as turnstile_check.py.
-function message(d) {
-  const st = [], add = (f, ph, x) => st.push({ f, ph, x: !!x }), rot = c => (c << 1 | c >> 7) & 255, c1 = rot(1) + d & 255; let z = 0;
-  for (let i = 0; i < 4; i++) add(1, 0);
-  [1, d, c1].forEach((b, k) => { for (let i = 0; i < 8; i++) { const v = b >> i & 1; add(v, k + 1); z = v ? 0 : z + 1; if (z === 3) { add(1, k + 1, true); z = 0; } } });
-  for (let i = 0; i < 4; i++) add(0, 4);
-  let pos = 0; const go = s => { s.from = pos; pos = pos + (s.f ? 1 : 3) & 3; s.to = pos; };
-  st.forEach(go); while (pos) { add(1, 5); go(st[st.length - 1]); }
-  return st;
-}
-const LV = [[1, 1], [0, 1], [0, 0], [1, 0]];      // dial position -> wires A, B (top, right, bottom, left)
-const PART = ["Start", "Label", "", "Check", "End"];
-const PH = ["Four steps forward make a full turn. The reader knows a message is starting.", "The label says who the message is for and how many characters are coming.", "Your character, one step for each bit.", "A sum worked out from everything so far. If the reader’s own sum is different, something went wrong.", "Four steps back make a full turn the other way. The message is over.", "A few steps forward bring the dial back to the top, ready for next time."];
-const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SQ = (() => {
+  const REF = 12, LO = 8, HI = 16, U = 5;            // U: samples of 20 ns (50 MHz) in one unit of 100 ns
+  // One message (a list of bytes) as its symbols: n = length in units; kind "ref", "bit" or "snap".
+  function symbols(msg) {
+    const out = [{ n: REF, kind: "ref" }]; let k = 0;
+    for (const b of msg) for (let i = 7; i >= 0; i--) {          // most significant bit first
+      const bit = b >> i & 1, p = out[out.length - 1].n, n = bit ? p + 1 : p - 1;
+      out.push({ n, kind: "bit", bit, k: k++ });
+      if (n === LO || n === HI) out.push({ n: REF, kind: "snap", wall: n });   // after a wall: 12, no data
+    }
+    return out;
+  }
+  const lengths = msg => symbols(msg).map(s => s.n);
+  // The flips at nominal timing, in samples from the first: one at the start, one at the end of every symbol.
+  const flips = msg => symbols(msg).reduce((a, s) => (a.push(a[a.length - 1] + U * s.n), a), [0]);
+  return { REF, LO, HI, U, symbols, lengths, flips };
+})();
+if (typeof module === "object" && module.exports) module.exports.squish = SQ;
+if (typeof document === "undefined" || !document.getElementById("play-sq-in")) return;
+
+const $ = i => document.getElementById("play-sq-" + i);
+const hex = b => "0x" + b.toString(16).toUpperCase().padStart(2, "0");
+const show = b => b > 32 && b < 127 ? String.fromCharCode(b) : b === 32 ? "space" : hex(b);
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-let byte = 55, late = null, M = message(55), at = null, timer = null;   // at = steps taken so far while playing
-const mine = () => M.filter(s => s.ph === 2), LATE = 20;
-const arrow = f => `<svg viewBox="0 0 9 7" width="27" height="21" aria-hidden="true" shape-rendering="crispEdges"${f ? "" : ' style="transform:scaleX(-1)"'}><path d="M0 2H5V0H6V1H7V2H8V3H9V4H8V5H7V6H6V7H5V5H0Z" fill="currentColor"/></svg>`;
-function dial(pos, f) {
-  const P = [[84, 8], [160, 84], [84, 160], [8, 84]]; let s = `<path d="M110 34H186V186H34V34Z" fill="none" stroke="#3A3350" stroke-width="8"/>`;
-  P.forEach(([x, y], i) => {
-    const on = i === pos; s += `<rect x="${x}" y="${y}" width="52" height="52" fill="${on ? "#FF7AC8" : "#3A3350"}"/>`;
-    LV[i].forEach((v, w) => { const h = v ? 32 : 8; s += `<rect x="${x + 10 + w * 18}" y="${y + 42 - h}" width="14" height="${h}" fill="${on ? "#1C1920" : COL[w]}"/>`; });
+const name = b => b > 32 && b < 127 ? `<b class="play-k">${esc(show(b))}</b>` : b === 32 ? "a space" : `byte ${hex(b)}`;
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const LEAD = 4;                                      // still wire drawn before the first flip and after the last, in units
+const us = n => (n / 10).toFixed(1) + " µs";
+let byte = 0x37, S = SQ.symbols([byte]), cur = null, played = null, timer = null;   // played: symbols drawn so far (null: all)
+
+function wire() {
+  const total = S.reduce((a, s) => a + s.n, 0) + 2 * LEAD, Y = v => v ? 5 : 27, upto = played === null ? S.length : played;
+  let x = LEAD, lv = 1, d = `M0 ${Y(0)}H${LEAD}V${Y(1)}`, lit = "", dash = `M${LEAD} 0V32`;
+  S.forEach((s, i) => {
+    const x0 = x; x += s.n; dash += `M${x} 0V32`;
+    if (i < upto) { d += `H${x}V${Y(1 - lv)}`; if (i === cur) lit = `M${x0} ${Y(lv)}H${x}V${Y(1 - lv)}`; lv ^= 1; }
   });
-  if (f != null) s += `<g transform="translate(110 110) scale(${f ? 5 : -5} 5) translate(-4.5 -3.5)" fill="${f ? "#FFAA55" : "#C9A0FF"}"><path d="M0 2H5V0H6V1H7V2H8V3H9V4H8V5H7V6H6V7H5V5H0Z"/></g>`;
-  return `<svg viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="Dial at position ${pos + 1} of 4: wire A ${LV[pos][0] ? "high" : "low"}, wire B ${LV[pos][1] ? "high" : "low"}." shape-rendering="crispEdges">${s}</svg>`;
+  if (upto === S.length) d += `H${total}`;
+  const at = cur === null ? "" : `<path d="M${LEAD + S.slice(0, cur + 1).reduce((a, s) => a + s.n, 0)} 0V32" stroke="#FF66B8" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
+  return `<svg viewBox="0 0 ${total} 32" preserveAspectRatio="none" role="img" aria-label="The wire for ${esc(show(byte))}: it flips ${S.length + 1} times, once at the start and once at the end of each symbol." shape-rendering="crispEdges">`
+    + `<path d="${dash}" stroke="#B4AFBB" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>`
+    + `<path d="${d}" fill="none" stroke="#FFAA55" stroke-width="3" vector-effect="non-scaling-stroke"/>`
+    + (lit ? `<path d="${lit}" fill="none" stroke="#FF66B8" stroke-width="4" vector-effect="non-scaling-stroke"/>` : "") + at + `</svg>`;
 }
-function wave(W, ph, st, late, a0) {
-  const L = ph ? 30 : 84, K = (W - L - 16) / 530, x = t => +(L + 14 + t * K).toFixed(2), A = LV[a0]; let s = "";
-  [0, 1].forEach(w => { const y = 44 + w * 44, fl = []; st.forEach((q, i) => { if (LV[q.from][w] !== LV[q.to][w]) fl.push([i * 50 + (late === i ? LATE : 0), i * 50]); });
-    s += lane(x, y, 26, fl, A[w], COL[w], W - 2) + `<text class="play-px" x="${ph ? 4 : 10}" y="${y - 8}" fill="${COL[w]}" font-size="13">${ph ? "AB"[w] : "WIRE " + "AB"[w]}</text>`; });
-  return `<svg class="${ph ? "play-n" : "play-w"}" viewBox="0 0 ${W} 104" width="${W}" height="104" role="img" aria-label="The two wires over ${st.length} steps.">${s}</svg>`;
+const tag = s => s.kind === "ref" ? "REF" : s.kind === "snap" ? "SNAP" : String(s.bit);
+function why(s, i) {
+  if (s.kind === "ref") return `Symbol 1 is the reference, 12 units or ${us(12)}. It carries no data, and the bits count from it.`;
+  if (s.kind === "snap") return `Symbol ${i + 1} snaps back to 12, because the one before hit the wall at ${s.wall}. It carries no data.`;
+  const p = S[i - 1].n, end = i === S.length - 1 ? " The flip at its end closes the message." : "";
+  return `Bit ${s.k + 1} is a ${s.bit}, so symbol ${i + 1} is one unit ${s.bit ? "longer" : "shorter"} than the ${p} before it: ${s.n} units, or ${us(s.n)}.${end}`;
 }
 function draw() {
-  const st = mine(), i0 = M.indexOf(st[0]), k = at ? at - 1 : null, cur = k === null ? null : M[k];
-  $("play-ts-dial").innerHTML = dial(cur ? cur.to : 0, cur ? cur.f : null);
-  const part = cur ? Math.min(cur.ph, 4) : 2;
-  $("play-ts-parts").innerHTML = PART.map((n, i) => `<span class="${i === part ? "play-ts-now" : ""}">${i === 2 ? esc(show(byte)) : n}</span>`).join("");
-  $("play-ts-ph").textContent = PH[cur ? cur.ph : 2]; $("play-ts-lab").textContent = "Steps for " + show(byte);
-  $("play-ts-g").innerHTML = st.map((s, i) => `<button type="button" data-i="${i}" aria-pressed="${late === i}" class="${s.x ? "play-ts-ex" : s.f ? "play-ts-f" : "play-ts-b"}${k === i0 + i ? " play-ts-now" : ""}${late === i ? " play-ts-late" : ""}" aria-label="Step ${i + 1}: ${s.x ? "extra step forward" : s.f ? "forward, 1" : "back, 0"}">${arrow(s.f)}<b>${s.x ? "+" : s.f}</b></button>`).join("");
-  $("play-ts-x").textContent = st.some(s => s.x) ? "The + is an extra step forward. Three 0s in a row always get one, so your message can’t look like the full turn back." + (st[2].x ? " (The label before this one ended in a 0.)" : "") : "The character’s last bit goes first.";
-  $("play-ts-w").innerHTML = wave(760, false, st, late, st[0].from) + wave(330, true, st, late, st[0].from);
-  $("play-ts-play").textContent = timer ? "Stop" : calm ? "Next step" : "Play the message";
-  result(byte, late === null ? byte : null, "It follows the dial and writes down a 1 or a 0 for each step.", "");
-  if (late !== null) $("play-ts-say").textContent = "This step came 20 clocks late, so the gap before it lasts 70. The reader accepts at most 57, so it throws the whole message away.";
+  const pad = `<i class="play-sq-pad" style="flex-grow:${LEAD}"></i>`, upto = played === null ? S.length : played;
+  $("cols").innerHTML = pad + S.map((s, i) => `<button type="button" data-i="${i}" tabindex="${i === (cur === null ? 0 : cur) ? 0 : -1}" aria-pressed="${i === cur}"`
+    + ` class="play-sq-${s.kind}${i === cur ? " play-sq-now" : ""}${i >= upto ? " play-sq-wait" : ""}" style="flex-grow:${s.n}"`
+    + ` aria-label="Symbol ${i + 1}: ${s.n} units, ${s.kind === "bit" ? "bit " + s.bit : s.kind === "ref" ? "the reference" : "a snap"}">`
+    + `<span class="play-sq-bar"><span style="height:${(s.n / SQ.HI * 100).toFixed(2)}%"><b>${s.n}</b></span></span><em>${tag(s)}</em></button>`).join("") + pad;
+  $("w").innerHTML = wire();
+  const c = cur === null ? null : S[cur];
+  $("bits").innerHTML = `<span class="play-lab">${esc(show(byte))} =</span>` + [...byte.toString(2).padStart(8, "0")].map((v, k) => `<b class="${c && c.kind === "bit" && c.k === k ? "play-sq-now" : ""}">${v}</b>`).join("");
+  const walls = S.filter(s => s.kind === "snap").length;
+  $("big").textContent = c ? `${c.n} units` : `${S.length} symbols, ${S.length + 1} flips`;
+  $("say").innerHTML = c ? why(c, cur)
+    : `${name(byte)} goes out leftmost bit first. ` + (walls ? `It hits a wall ${walls === 1 ? "once" : walls + " times"}, so ${walls === 1 ? "a snap follows" : "snaps follow"}.` : `It never reaches 8 or 16. Try <b class="play-k">~</b> or <b class="play-k">@</b> to hit a wall.`)
+      + ` Tap a column to see why it has that length.`;
+  $("play").textContent = timer ? "Stop" : calm.matches ? "Next symbol" : "Play it";
 }
 const stop = () => { clearInterval(timer); timer = null; };
-const next = () => { at = (at || 0) + 1; if (at > M.length) { stop(); at = null; } draw(); };
-$("play-ts-play").addEventListener("click", () => { late = null; if (calm) return next(); if (timer) { stop(); at = null; return draw(); } at = null; timer = setInterval(next, 380); next(); });
-$("play-ts-g").addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (!b) return; stop(); at = null; late = late === +b.dataset.i ? null : +b.dataset.i; draw(); $("play-ts-g").children[+b.dataset.i].focus(); });
-onChar(b => { stop(); byte = b; M = message(b); late = at = null; draw(); }); draw();
-// the dial you turn yourself
-let mp = 0, ms = [];
-function mini() {
-  const l = ms[ms.length - 1], a0 = ms.length ? ms[0].from : mp;
-  $("play-ts-md").innerHTML = dial(mp, l ? l.f : null);
-  $("play-ts-got").innerHTML = ms.length ? ms.map(s => `<b class="${s.f ? "play-ts-f" : "play-ts-b"}">${s.f}</b>`).join("") : "nothing yet";
-  if (l) { const w = LV[l.from][0] !== LV[l.to][0] ? 0 : 1; $("play-ts-why").textContent = `Wire ${"AB"[w]} went ${LV[l.to][w] ? "high" : "low"}. That’s one place ${l.f ? "forward" : "back"} round the dial, so it’s a ${l.f}.`; }
-  else $("play-ts-why").textContent = "Both wires start high.";
-  $("play-ts-mw").innerHTML = wave(760, false, ms, null, a0) + wave(330, true, ms, null, a0);
+function step() {
+  played = (played === null ? 0 : played) + 1;
+  if (played > S.length) { stop(); played = cur = null; } else cur = played - 1;
+  draw();
 }
-const turn = f => { const to = mp + (f ? 1 : 3) & 3; ms.push({ f, from: mp, to }); if (ms.length > 10) ms.shift(); mp = to; mini(); };
-$("play-ts-fw").addEventListener("click", () => turn(1)); $("play-ts-bk").addEventListener("click", () => turn(0)); mini();
+function pick(i, focus) {
+  stop(); played = null; cur = i === null ? null : Math.max(0, Math.min(S.length - 1, i)); draw();
+  if (focus && cur !== null) $("cols").querySelector(`[data-i="${cur}"]`).focus();
+}
+function send(b) { if (!(b >= 0 && b < 256)) return; stop(); byte = b; S = SQ.symbols([b]); cur = played = null; $("in").value = b > 32 && b < 127 ? show(b) : ""; draw(); }
+$("play").addEventListener("click", () => {
+  if (timer) { stop(); played = cur = null; return draw(); }
+  if (calm.matches) { if (played === null) { played = 0; } return step(); }
+  played = 0; cur = null; timer = setInterval(step, 520); step();
+});
+$("cols").addEventListener("click", e => { const t = e.target.closest("[data-i]"); if (t) pick(+t.dataset.i === cur ? null : +t.dataset.i, true); });
+$("cols").addEventListener("keydown", e => {
+  const t = e.target.closest("[data-i]"); if (!t) return;
+  const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+  if (k) { e.preventDefault(); pick(+t.dataset.i + k, true); }
+  else if (e.key === "Home" || e.key === "End") { e.preventDefault(); pick(e.key === "Home" ? 0 : S.length - 1, true); }
+});
+$("in").addEventListener("focus", () => $("in").select());
+$("in").addEventListener("input", e => { const v = [...e.target.value].pop(); if (!v) return; const c = v.codePointAt(0); e.target.value = v; if (c < 256) send(c); });
+for (const el of document.querySelectorAll("#play-0 [data-sq]")) el.addEventListener("click", () => {
+  let b = el.dataset.sq;
+  if (b === "rnd") { do { b = 33 + Math.floor(Math.random() * 94); } while (b === byte); }
+  send(+b);
+});
+calm.addEventListener && calm.addEventListener("change", () => { stop(); played = cur = null; draw(); });
+send(byte);
 })();

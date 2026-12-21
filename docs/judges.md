@@ -24,7 +24,7 @@ Chronium’s UART program takes the same path for a 1 and a 0. It copies the bit
 
 Chronium’s timing tool points to the line at fault in the original sender and passes your fix.
 
-A Claude agent invented TURNSTILE after I froze the design. Think of its two wires as a dial. Step forward for a 1 and back for a 0. Steps come 50 clocks apart. The reader rejects gaps outside 43 to 57 clocks.
+I invented SQUISH long after I froze the design. Its one wire flips at the end of every symbol. The first symbol is 12 units of 100 ns. Each bit makes the next one a unit longer for a 1 or shorter for a 0. After an 8 or a 16, it snaps back to 12.
 
 <!-- /play -->
 
@@ -51,9 +51,11 @@ The host, the computer that loads the program, could pass on each message’s fi
 
 The `spi` program that failed was a blind submission, separate from the SPI program that ships with the project.
 
-The agents might have remembered published protocols. After I froze the design, Claude sessions unfamiliar with Chronium [invented new ones](writeup.md#protocols-nobody-had-published), including TURNSTILE. [Claude’s sender](../stranger/f04b-inv-claude/turnstile_tx.pasm) and [GPT’s](../stranger/f04b-inv-gpt/NOTES.md) both passed.
+The agents might have remembered published protocols. After I froze the design, Claude sessions unfamiliar with Chronium [invented new ones](writeup.md#protocols-nobody-had-published).
 
 Of the 30 protocols picked in a public draw, Claude agents passed 27 and GPT agents passed 23. Both passed all 15 sending tasks. The other ten attempts were receivers that read the right messages, but their host computers built lookup tables for them.
+
+Later I invented [SQUISH](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/inv-squish/SPEC.md) myself. Fresh Claude and GPT agents programmed it from the manual, and [both senders and both receivers passed](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-RESULTS.md) with no host help. I know the chip, so SQUISH could suit it without my meaning it to. Its data sets its timing, so the timing proof doesn’t cover it, by design.
 
 Send [a CAN frame](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=can) or [LED colours](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=ws2812), then load the Sega Dreamcast’s [Maple Bus](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=maple) program into the same simulated chip.
 
