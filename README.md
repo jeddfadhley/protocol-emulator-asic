@@ -49,7 +49,7 @@ I estimate the quick run at 30–45 minutes on four cores. [Tools, longer runs a
 
 ## Limits
 
-There is no silicon yet. Every result comes from simulation, proofs, layout checks or the design on an FPGA. Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin change to another clock tick. Given fixed host commands and inputs, solvers proved this for each, including UART transmit and SPI controller, with proofs for the whole chip and pads. In Round 5, Claude agents wrote the task sheets, hidden tests, programs and [review of the submissions](stranger/results-round5/review.md). [sigrok decoded the signals](stranger/ROUND5-RESULTS.md).
+There is no silicon yet. Every result comes from simulation, proofs, layout checks or the design on an FPGA. Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin change to another clock tick. Given fixed host commands and inputs, solvers proved each, including UART transmit and SPI controller. Proofs cover the whole chip and pads, within stated limits. In Round 5, Claude agents wrote the task sheets, hidden tests, programs and [review of the submissions](stranger/results-round5/review.md). [sigrok decoded the signals](stranger/ROUND5-RESULTS.md).
 
 [Limits in brief](https://jeddfadhley.github.io/protocol-emulator-asic/writeup.html#limits) · [All limits](docs/verification.md#4-known-limits)
 

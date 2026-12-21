@@ -14,7 +14,7 @@ In a blind test, transmitters for **65 of 68** sigrok decoders passed. <!-- src:
 
 All three ran in simulation. No chip has been made yet, so I tested real devices on an FPGA.
 
-Chronium also keeps time. [A solver proved](verification.md#pin-timing-is-fixed-by-the-program) each completed instruction takes exactly its written time, plus any waiting. Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin change to another clock tick. Given fixed host commands and inputs, solvers proved this for each, including UART transmit and SPI controller, with proofs for the whole chip and pads. SQUISH falls outside this proof because its data sets its timing. [Limits](#limits) <!-- src: docs/timing-table.md; docs/verification.md, "Pin timing is fixed by the program" (one engine: ISA conformance; whole chip: the rule proof; UART transmit and the SPI controller qualify) -->
+Chronium also keeps time. [A solver proved](verification.md#pin-timing-is-fixed-by-the-program) each completed instruction takes exactly its written time, plus any waiting. Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin change to another clock tick. Given fixed host commands and inputs, solvers proved each, including UART transmit and SPI controller. Proofs cover the whole chip and pads, within stated limits. SQUISH falls outside this proof because its data sets its timing. [Limits](#limits) <!-- src: docs/timing-table.md; docs/verification.md, "Pin timing is fixed by the program" (one engine: ISA conformance; whole chip: the rule proof; UART transmit and the SPI controller qualify) -->
 
 ## What do people use today?
 
