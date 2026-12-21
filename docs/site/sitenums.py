@@ -627,13 +627,16 @@ N["invented-rtl"], = _grab(_inv, r"\*\*(\d+ of \d+) PASS\*\*, model and RTL equa
 N["invented-rtl-run"], = _grab(_inv, r"invented\.yaml run \[(\d+)\]")
 N["invented-gl"], N["invented-gl-runs"] = _grab("stranger/INVENTED-GATELEVEL-RESULTS.md", r"\*\*(\d+ of \d+) hand-ins pass on the signed-off layout's gates, (\d+ of \d+) runs")
 N["invented-pool"], N["invented-drawn"] = _grab(_inv, r"pool sealed \((\d+) eligible.*?drand round \d+; (\d+) entered", re.S)
+N["invented-help"], = _grab(_inv, r"other (\d+) hand-ins are graded pass with host help")
 # The envelope every invented protocol fits (stranger/INVENTED-PREREG.md, "The envelope"): GPT fact audit, 20 Dec.
+N["invented-max-wires"], = _grab("stranger/INVENTED-PREREG.md", r"Wires \| 1 to (\d+),")
 N["invented-max-bits"], = _grab("stranger/INVENTED-PREREG.md", r"at most (\d+) payload bits")
 N["invented-min-gap"], = _grab("stranger/INVENTED-PREREG.md", r"no wire changes twice within (\d+ ns)")
 # The two-way round (stranger/DUPLEX-RESULTS.md, TALLYHOP), published 21 Dec with the owner's OK: 4 hand-ins, model and RTL.
 _dx = "stranger/DUPLEX-RESULTS.md"
 # Hand-ins that carry the timing guarantee (stranger/TIMING-HANDINS-2026-12-21.md), published 21 Dec with the owner's OK.
 _th = "stranger/TIMING-HANDINS-2026-12-21.md"
+N["th-date"] = _grab(_th, r"guarantee\? \((\d+) Dec 2026\)")[0] + " December"
 N["th-qualify"], N["th-tx"] = _grab(_th, r"\*\*Transmitters \(the hand-ins that drive pins\): (\d+) of (\d+) qualify\*\*")
 N["th-proved"], = _grab(_th, r"\*\*(\d+) of the \d+ also hold a solver certificate\*\*")
 N["duplex"], = _grab(_dx, r"\*\*(\d+ of \d+) PASS\*\*, model and RTL equal")
@@ -792,6 +795,9 @@ N["eth-rate"], = _grab("docs/figures/data/nine-protocols.md", r"^\| Ethernet \|[
 for _p in ("onewire", "nec_ir", "ps2_host", "swd", "can_tx"):   # instruction counts; selfcheck matches them to the assembler
     N[f"size-{_p}"], = _grab("docs/new-protocols.md", rf"^\| \[`{_p}`\]\(\.\./sw/programs/{_p}\.pasm\) \| (\d+) \|", re.M)
 _b3 = "formal/oblivious-chip-loop/RESULTS-2026-12-18.md"
+N["b3-depth"], = _grab(_b3, r"clock: BMC depth \d+, k-induction k = (\d+) \|")
+N["b3-short-fail"], = _grab(_b3, r"clock, k-induction k = (\d+) \| FAIL")
+N["b3-short-pass"], = _grab(_b3, r"clock, k-induction k = (\d+) \| PASS")
 N["b3-controls"], = _grab(_b3, r"controls each give a counterexample from reset \|[^\n|]*\| PASS, (\d+ of \d+) \|")
 _b4 = "formal/rule-binding/RESULTS-2026-12-18.md"
 N["b4-words"], = _grab(_b4, r"PASS, ([\d,]+) of \1 words, 0 mismatches")
@@ -1237,7 +1243,8 @@ SOURCES = {
                "Round 5: 68 transmitters written blind by fresh agents, first hand-in, passing every judge (model, sigrok-cli, RTL) with no host help"),
     "round5-predicted": (["stranger/ROUND5-RESULTS.md", "stranger/ROUND5-PREREG.md"], "Round 5 passes predicted before any session (of 68)"),
     "round5-range": (["stranger/ROUND5-RESULTS.md"], "the predicted range for Round 5 passes"),
-    "round5-fail": (["stranger/ROUND5-RESULTS.md", "stranger/ROUND5-DEVIATIONS.md"], "Round 5 hand-ins graded fail (spi, wiegand: RTL harness lacks the reset-strap hook, deviation 8)"),
+    "round5-fail": (["stranger/ROUND5-RESULTS.md", "stranger/ROUND5-DEVIATIONS.md", "stranger/ROUND5-STRAP-FOLLOWUP-RESULTS.md"],
+                    "SPI and Wiegand failed in Round 5 and passed with matching reset levels in the follow-up. The grades stand."),
     "round5-hosthelp": (["stranger/ROUND5-RESULTS.md"], "Round 5 hand-ins graded pass with host help (avr_pdi)"),
     "round5-model": (["stranger/ROUND5-RESULTS.md"], "Round 5 hand-ins passing judge 1, the Python model (Verdicts table)"),
     "round5-rtl": (["stranger/ROUND5-RESULTS.md", "run 49386267443", "run 49498730089"],
@@ -1257,6 +1264,7 @@ SOURCES = {
     "xvendor-b-range": (["stranger/XVENDOR-RESULTS.md"], "the predicted range for phase B passes"),
     "xvendor-b-literal": (["stranger/XVENDOR-RESULTS.md"], "phase B under the literal reading of host help (five name lookups count)"),
     "xvendor-b-literal-rc6": (["stranger/XVENDOR-RESULTS.md"], "phase B under the literal reading of both host help and the ir_rc6 breach"),
+    "th-date": ([_th], "date of my count of agent-written transmitters"),
     "th-qualify": (["stranger/TIMING-HANDINS-2026-12-21.md"], "agent-written transmitters that pass the timing tool at their own configuration"),
     "th-tx": (["stranger/TIMING-HANDINS-2026-12-21.md"], "transmitters agents wrote across the test rounds"),
     "th-proved": (["stranger/TIMING-HANDINS-2026-12-21.md"], "of those, the ones with a solver certificate at their own configuration"),
@@ -1281,6 +1289,10 @@ SOURCES = {
     "invented-shared": (["stranger/INVENTED-RESULTS.md"], "protocols where both vendors missed a full pass (all host help)"),
     "invented-controls": (["stranger/INVENTED-RESULTS.md", "stranger/results-invented/controls.txt"], "invented-round controls rejected"),
     "invented-rtl": (["stranger/INVENTED-RESULTS.md", "run 49539663737"], "invented-round hand-ins passing on the RTL in lockstep with the model"),
+    "invented-help": ([_inv, "stranger/INVENTED-GATELEVEL-RESULTS.md"], "receivers with host help, included in the gate simulation"),
+    "invented-max-wires": (["stranger/INVENTED-PREREG.md"], "maximum wires per invented protocol"),
+    "invented-max-bits": (["stranger/INVENTED-PREREG.md"], "maximum payload bits per message"),
+    "invented-min-gap": (["stranger/INVENTED-PREREG.md"], "minimum interval between changes on the same wire"),
     "invented-gl": (["stranger/INVENTED-GATELEVEL-RESULTS.md", "stranger/results-invented-gl/TABLE.md"], "invented-round hand-ins passing on the signed-off netlist at all three corners, cell delays only"),
     "invented-gl-runs": (["stranger/INVENTED-GATELEVEL-RESULTS.md", "stranger/results-invented-gl/results.jsonl"], "gate-level runs of the invented round that passed"),
     "sweep-variants": (["sw/tests/sweep-protocols/record/REPORT.md"], "random protocol variants drawn by the coverage sweep (not protocols)"),
@@ -1320,6 +1332,9 @@ SOURCES = {
     "size-swd": (["docs/new-protocols.md", "sw/programs/swd.pasm"], "assembled instruction words of swd, written after the first freeze"),
     "size-can_tx": (["docs/new-protocols.md", "sw/programs/can_tx.pasm"], "assembled instruction words of can_tx, written after the first freeze"),
     "repro-five-minutes": (["docs/repro-check.md", "run 48473470266"], "minutes for the write-up's first five checks, clone to last check, on two clean Ubuntu 24.04 machines"),
+    "b3-depth": ([_b3], "matching clocks used for induction in the counted run"),
+    "b3-short-fail": ([_b3], "matching clocks in the unsuccessful induction step"),
+    "b3-short-pass": ([_b3], "matching clocks in the shorter successful induction step"),
     "b3-controls": (["formal/oblivious-chip-loop/RESULTS-2026-12-18.md"], "B3 controls caught in the counted run, each with a counterexample from reset"),
     "b4-words": (["formal/rule-binding/RESULTS-2026-12-18.md"], "instruction words on which the timing tool's verdict was compared with the proved rule, 0 mismatches"),
     "b4-controls": (["formal/rule-binding/RESULTS-2026-12-18.md"], "B4 negative controls caught in the counted run, none in ERROR"),
@@ -1357,7 +1372,7 @@ SCORECARD = [
     dict(key="brief-board", head="Real devices",
          # Harsh judges, 21 Dec (J1, J2, J3): "met real devices" read as nine passes. docs/lab-2026-12-14.md: all nine
          # exchanged data; PS/2's result of record is the FAIL of rerun 1.
-         say="Nine brief protocols exchanged data with real devices. PS/2’s counted run failed.",
+         say="Nine protocols the brief asks for exchanged data with real devices. PS/2’s counted run failed.",
          # Red team, 15 Dec (docs/lab-2026-12-14.md): PS/2 as BRIEF_PS2; JTAG's BYPASS check passed only as a new row with
          # the host tool changed to 8-cycle commands; the Ethernet peer was a XIAO running our eth_pico firmware (lwIP).
          basis=("PS/2's counted run failed; its pass came on a partly allowed rerun. JTAG passed after a host-tool change. "
@@ -1373,7 +1388,7 @@ SCORECARD = [
          # certify-every-pass, 16 Dec (docs/certify-results.md).
          basis=(f"Of the brief's nine, UART transmit and the SPI controller qualify. Whole-chip proof of the rule: {N['b3-controls']} broken versions fail. "
                 f"Each of the {N['ni-proved-total'].split()[0]} is proved, {N['ni-all-unknown']} in a declared follow-up. "
-                f"{N['certify-proved']} accepted programs are certified."),
+                f"{N['certify-proved']} accepted configurations are certified."),
          link="docs/verification.md#pin-timing-is-fixed-by-the-program", slots=[]),
     dict(key="boardall-units", head="Board against model",
          # Owner, 18 Dec: board-all merged (6a3dd08a); declaration test/board/declarations/2026-12-15-board-all.md.

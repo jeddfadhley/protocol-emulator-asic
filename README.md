@@ -18,7 +18,7 @@ Most protocols are defined by their timing. The other end reads the wire at set 
 |---|---|
 | **65 of 68** | **Blind test (Round 5).** Claude agents wrote transmitters for 68 sigrok decoders from the manual. Claude also wrote the tasks and tests. [Evidence](stranger/ROUND5-RESULTS.md) |
 | **27 of 30** | **Invented protocols.** Claude agents passed 27 of 30 protocols invented after the design froze. GPT agents passed 23. [Evidence](stranger/INVENTED-RESULTS.md) |
-| **9 protocols** | **Real devices.** Nine brief protocols exchanged data with real devices. PS/2’s counted run failed. [Evidence](docs/lab-2026-12-14.md) |
+| **9 protocols** | **Real devices.** Nine protocols the brief asks for exchanged data with real devices. PS/2’s counted run failed. [Evidence](docs/lab-2026-12-14.md) |
 | **17 of 48** | **Timing guarantee.** Proved for 17 programs, UART transmit and SPI controller included. The tool lists pin writes for all 48. [Evidence](docs/verification.md#pin-timing-is-fixed-by-the-program) |
 | **247 of 247** | **Board against model.** Test runs of shipped programs and earlier blind hand-ins matched the model on every FPGA clock. [Evidence](test/board/2026-12-15-board-all/README.md) |
 | **72 programs** | **Programs shipped.** They cover 27 protocols. Each protocol is code, not a circuit. [Evidence](docs/new-protocols.md#every-program-with-its-size) |
@@ -49,7 +49,7 @@ I estimate the quick run at 30–45 minutes on four cores. [Tools, longer runs a
 
 ## Limits
 
-There is no silicon yet. Every result comes from simulation, proofs, layout checks or the design on an FPGA. Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin change to another clock tick. Given fixed host commands and inputs, solvers proved this for each, including UART transmit and SPI controller, with proofs for the whole chip and pads. In Round 5, one AI family set the blind tasks, wrote the programs and judged its own work.
+There is no silicon yet. Every result comes from simulation, proofs, layout checks or the design on an FPGA. Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin change to another clock tick. Given fixed host commands and inputs, solvers proved this for each, including UART transmit and SPI controller, with proofs for the whole chip and pads. In Round 5, Claude agents wrote the task sheets, hidden tests, programs and [review of the submissions](stranger/results-round5/review.md). [sigrok decoded the signals](stranger/ROUND5-RESULTS.md).
 
 [Limits in brief](https://jeddfadhley.github.io/protocol-emulator-asic/writeup.html#limits) · [All limits](docs/verification.md#4-known-limits)
 

@@ -1155,7 +1155,6 @@ def why_video(video_id=None, flourish=False):
     import sitenums
     vid = sitenums.WHY_VIDEO_ID if video_id is None else video_id
     assert vid == "" or re.fullmatch(r"[\w-]{11}", vid), "sitenums.WHY_VIDEO_ID: a YouTube id is 11 characters"
-    cap = escape(sitenums.WHY_VIDEO_CAPTION)
     alt = "The video's opening title: the Chronium logo."
     img = f'<img src="{WHY_VIDEO_POSTER}" width="854" height="480" alt="{alt}">'
     # The play button: a right-pointing triangle drawn in whole pixels, on a square tile.
@@ -1163,8 +1162,11 @@ def why_video(video_id=None, flourish=False):
     button = (f'<span class="wv-play" aria-hidden="true"><svg viewBox="0 0 13 15" width="39" height="45" shape-rendering="crispEdges">'
               f'<g fill="#100D12">{tri}</g></svg></span>')
     if not vid:
+        caption = ""  # The poster already says “Video coming soon”.
         frame = f'<div class="wv-frame wv-soon">{img}<span class="wv-soon-label">Video coming soon</span></div>'
     else:
+        cap = escape(sitenums.WHY_VIDEO_CAPTION)
+        caption = f'<figcaption>{cap}</figcaption>'
         frame = (f'<a class="wv-frame" href="https://www.youtube.com/watch?v={vid}" data-yt="{vid}" '
                  f'aria-label="Play the video, {cap.lower()}. The YouTube player opens here.">{img}{button}</a>')
     if flourish:   # owner, 21 Dec: the round-8 vaporwave frame (pillars either side, the pixel sun on top) around the video
@@ -1172,8 +1174,8 @@ def why_video(video_id=None, flourish=False):
                  f'<i class="vf-col wv-r"></i></div>')
         # the pixel layout render beneath, its grid floor under the pillars (owner, 21 Dec: "fill out the space")
         floor = chip_mini()   # owner, 21 Dec: the turnable 3D layout under the video, in place of the still render
-        return f'<figure class="why-video wv-hero" id="video">{frame}<figcaption>{cap}</figcaption>{floor}</figure>'
-    return f'<figure class="why-video" id="video">{frame}<figcaption>{cap}</figcaption></figure>'
+        return f'<figure class="why-video wv-hero" id="video">{frame}{caption}{floor}</figure>'
+    return f'<figure class="why-video" id="video">{frame}{caption}</figure>'
 
 
 def judges_page(text=None, render=None):
