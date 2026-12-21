@@ -375,7 +375,7 @@ More room means less squeezing. Just 2 of 20 programs would fit a real PIO block
 
 <a id="what-is-claimed-and-how-it-is-checked"></a>
 
-The layout [passed Tiny Tapeout’s precheck](verification.md#records-behind-the-write-up) and its [standard timing checks at 66 MHz](signoff-extra.md#clock). The template assumes generic pin delays and one wiring model. I also tried longer pad delays and varied how long the clock stays high. <!-- src: docs/v5-layout-notes.md, docs/signoff-extra.md sections Clock and 2 -->
+The layout [passed Tiny Tapeout’s precheck](verification.md#records-behind-the-write-up) and its [standard timing checks at 66 MHz](signoff-extra.md#clock). The template assumes generic pin delays and one wiring model. I also tried longer pad delays and uneven clocks. <!-- src: docs/v5-layout-notes.md, docs/signoff-extra.md sections Clock and 2 -->
 
 With gate and wire delays at three corners, [data moved no pin edge](gl-claim.md) in the 17 qualifying programs. <!-- src: docs/gl-claim.md, Result (51 of 51; typical, slow and fast) -->
 The chip tests [passed with gate delays](verification.md#claims-evidence-rerun) at three corners and with wire delays at the typical one, minus three long error-rate tests. <!-- src: docs/verification.md, Claims, "The routed netlist runs the chip tests with cell delays"; docs/signoff-extra.md section 1 -->
