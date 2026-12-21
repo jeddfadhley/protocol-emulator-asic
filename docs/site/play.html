@@ -192,6 +192,7 @@ bitloop:
 <p>UART is a protocol everyone knows. I invented SQUISH on 20 December, long after I froze the design, so no program for it existed.</p>
 <p>SQUISH uses one wire, and the wire flips at the end of every symbol. A symbol is the time between two flips, counted in units of 100 ns.</p>
 <p><b>The first symbol is 12 units long. Each bit then makes the next symbol one unit longer for a 1, or one shorter for a 0.</b> Symbols stay between 8 and 16 units. After an 8 or a 16, the next symbol snaps back to 12 and carries no data.</p>
+<p>SQUISH isn’t meant to be practical. It’s slower than UART on the same wire, and a message’s length in time depends on its content. That makes it a good test: no program for it existed, and it needs a running count, a limit check and timing set by the data.</p>
 <div class="play-fig play-live">
   <div class="play-ctl"><label for="play-sq-in">Send a character</label><input class="play-sq-c" id="play-sq-in" type="text" maxlength="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="7"><button type="button" class="play-chip" data-sq="55">7</button><button type="button" class="play-chip" data-sq="126">~</button><button type="button" class="play-chip" data-sq="64">@</button><button type="button" class="play-chip play-t" data-sq="rnd">Surprise me</button><button type="button" class="play-btn" id="play-sq-play">Play it</button></div>
   <div class="play-sq-bits" id="play-sq-bits"></div>

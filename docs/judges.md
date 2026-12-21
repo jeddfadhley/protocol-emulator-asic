@@ -24,7 +24,7 @@ Chronium’s UART program takes the same path for a 1 and a 0. It copies the bit
 
 Chronium’s timing tool points to the line at fault in the original sender and passes your fix.
 
-I invented SQUISH long after I froze the design. Its one wire flips at the end of every symbol. The first symbol is 12 units of 100 ns. Each bit makes the next one a unit longer for a 1 or shorter for a 0. After an 8 or a 16, it snaps back to 12.
+I invented SQUISH long after I froze the design. Its one wire flips at the end of every symbol. The first symbol is 12 units of 100 ns. Each bit makes the next one a unit longer for a 1 or shorter for a 0. After an 8 or a 16, it snaps back to 12. SQUISH isn’t meant to be practical. It’s slower than UART on the same wire, and a message’s length in time depends on its content. That makes it a good test: no program for it existed, and it needs a running count, a limit check and timing set by the data.
 
 <!-- /play -->
 
