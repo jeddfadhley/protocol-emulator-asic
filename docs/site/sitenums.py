@@ -50,8 +50,7 @@ CLAIM_ONE = "Data cannot move a pin change to another clock tick."
 # here, and tools/selfcheck.py checks the markdown pages (THEOREM_PAGES) contain it. Labels as docs/verification.md:
 # the per-program proofs (ni-proved-total), the whole-chip rule proof (b3-controls) and the pad proof (pad-neg-caught).
 THEOREM_CLAIM = "Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin change to another clock tick."
-THEOREM_BASIS = ("Given fixed host commands and inputs, solvers proved this for each, UART transmit and SPI controller included, "
-                 "and by the whole-chip rule and pad proofs.")
+THEOREM_BASIS = "Given fixed host commands and inputs, solvers proved this for each, including UART transmit and SPI controller, with proofs for the whole chip and pads."
 THEOREM = THEOREM_CLAIM + " " + THEOREM_BASIS
 THEOREM_PAGES = ["docs/writeup.md", "docs/judges.md", "README.md"]
 assert all(len(s.split()) <= 25 for s in (THEOREM_CLAIM, THEOREM_BASIS)), "THEOREM: two sentences of 25 words at most"

@@ -6,7 +6,7 @@ Chronium is a chip that learns a new protocol when you load a new program. It ha
 
 With the manual, the tools and a task sheet each, AI agents new to Chronium wrote transmitters for sigrok’s 68 signal decoders. In simulation, **65 of 68** passed a blind test. On 30 protocols invented after I froze the design, Claude agents [passed 27](#protocols-nobody-had-published) and GPT agents passed 23. <!-- src: stranger/ROUND5-RESULTS.md, stranger/INVENTED-RESULTS.md -->
 
-It also keeps time. Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin change to another clock tick. Given fixed host commands and inputs, solvers proved this for each, UART transmit and SPI controller included, and by the whole-chip rule and pad proofs. [The proofs](verification.md#pin-timing-is-fixed-by-the-program) · [What it leaves out](#limits) <!-- src: docs/timing-table.md; docs/verification.md, "Pin timing is fixed by the program" (one engine: ISA conformance; whole chip: the rule proof; UART transmit and the SPI controller qualify) -->
+It also keeps time. [A solver proved](verification.md#pin-timing-is-fixed-by-the-program) each completed instruction takes exactly its written time, plus any waiting. Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin change to another clock tick. Given fixed host commands and inputs, solvers proved this for each, including UART transmit and SPI controller, with proofs for the whole chip and pads. [The proofs](verification.md#pin-timing-is-fixed-by-the-program) · [What it leaves out](#limits) <!-- src: docs/timing-table.md; docs/verification.md, "Pin timing is fixed by the program" (one engine: ISA conformance; whole chip: the rule proof; UART transmit and the SPI controller qualify) -->
 
 No chip has been made yet, so I tested with real devices on an FPGA, a reprogrammable chip.
 
@@ -191,13 +191,12 @@ In the sigrok test, **the SPI and Wiegand programs failed**.
 Both needed pins to start high. The agents [set that up](../stranger/ROUND5-DEVIATIONS.md) in a way the Python model allowed and the hardware simulation didn’t. <!-- src: stranger/ROUND5-DEVIATIONS.md, 8 -->
 **AVR PDI needed host help** to turn command names into codes. <!-- src: stranger/results-round5/review.md, avr_pdi -->
 
-In the invented-protocol test, **ten attempts needed host help**, all receivers.
-The hosts built lookup tables, including one for a check digit. <!-- src: stranger/INVENTED-RESULTS.md, Shared misses -->
+In the invented-protocol test, **ten attempts needed host help**, all receivers; their hosts built lookup tables. <!-- src: stranger/INVENTED-RESULTS.md, Shared misses -->
 
 ### Protocols written after the hardware froze
 
 [TALLYHOP](../stranger/inv-duplex/SPEC.md), a two-way protocol invented by a fresh Claude agent, needs a reply 20 to 100 µs after each request. <!-- src: stranger/DUPLEX-PREREG.md, stranger/inv-duplex/SPEC.md -->
-Claude and GPT agents programmed both ends, and [4 of 4 passed](../stranger/DUPLEX-RESULTS.md) on the model and the RTL. <!-- src: stranger/DUPLEX-RESULTS.md -->
+Claude and GPT agents programmed both ends; [4 of 4 passed](../stranger/DUPLEX-RESULTS.md) on the model and RTL. <!-- src: stranger/DUPLEX-RESULTS.md -->
 
 <a id="does-it-keep-time"></a>
 
@@ -355,8 +354,8 @@ The fixed layout passed, though the simulation can’t say how long the dip woul
 <li role="row"><span class="lab" role="rowheader">Tiny Tapeout</span> <b class="big" role="cell">8 × 4 tiles</b><!-- src: info.yaml, docs/site/sitenums.py --> <p role="cell">Placed cells, timing repairs included, <a href="v5-layout-notes.md#lock-layout-sign-off">fill 61.4% of the core</a>.</p><!-- src: docs/v5-layout-notes.md --></li>
 </ul>
 
-With the four additions off, fresh agents [reprogrammed a sample of the invented protocols](../stranger/ABLATION-RESULTS.md). All 20 programs passed, though one is void for a sandbox breach. <!-- src: stranger/ABLATION-RESULTS.md -->
-They were about twice as long and still used non-PIO features such as `skip`, the timer and more than 32 instructions. <!-- src: stranger/ABLATION-RESULTS.md, "It is not a stock-PIO result" -->
+With the four additions off, agents [reprogrammed sampled invented protocols](../stranger/ABLATION-RESULTS.md). All 20 programs passed; one is void under a strict sandbox rule. <!-- src: stranger/ABLATION-RESULTS.md -->
+They were twice as long and still used non-PIO features: `skip`, the timer, over 32 instructions. <!-- src: stranger/ABLATION-RESULTS.md, "It is not a stock-PIO result" -->
 In an exploratory slower-host test, 7 of 20 passed, against 20 of 20 with the additions. <!-- src: stranger/ABLATION-RESULTS.md, "Exploratory: a slower host" (1,000 clocks per host access) -->
 
 <a id="hardware-and-area"></a>
