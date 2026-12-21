@@ -9,12 +9,33 @@
     if (out.hidden && hint) { out.innerHTML = '<p class="fx-hint0">' + hint.textContent + "</p>"; out.hidden = false; hint.remove(); }
     else if (hint) hint.hidden = false;
     let touch = false, sel = null;
+    // Round 5: 68 tiles are taller than a screen, so the details open beside the picked tile (owner, 21 Dec).
+    const pop = fig.classList.contains("fx-r5");
+    const hide = () => { if (pop) { out.hidden = true; if (sel) sel.classList.remove("sel"); sel = null; } };
+    const place = item => {
+      const f = fig.getBoundingClientRect(), t = item.getBoundingClientRect();
+      out.classList.toggle("fx-mouse", !touch);   // a mouse passes through the box, and a click on the tile opens the program
+      out.style.left = Math.max(0, Math.min(t.left - f.left, f.width - out.offsetWidth)) + "px";
+      const below = t.bottom + 8 + out.offsetHeight <= innerHeight || t.top - 8 - out.offsetHeight < 60;
+      out.style.top = (below ? t.bottom - f.top + 8 : t.top - f.top - 8 - out.offsetHeight) + "px";
+    };
+    if (pop) {
+      const h = document.createElement("p");
+      h.className = "fx-hint"; h.textContent = out.textContent;
+      fig.querySelector(".r5-groups").before(h);
+      out.classList.add("fx-pop"); out.hidden = true;
+      fig.addEventListener("keydown", e => { if (e.key === "Escape") hide(); });
+      document.addEventListener("pointerdown", e => { if (!e.target.closest(".fx-r5 .fx-i, .fx-r5 .fx-out")) hide(); });
+      fig.querySelector(".r5-groups").addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hide(); });
+      addEventListener("resize", hide);
+    }
     const show = item => {
       if (sel) sel.classList.remove("sel");
       sel = item;
       item.classList.add("sel");
       out.innerHTML = item.dataset.d;
       out.hidden = false;
+      if (pop) place(item);
       // Block diagram: light the wires that join this block.
       if (item.dataset.k) fig.querySelectorAll(".bd-w").forEach(w => w.classList.toggle("on", w.dataset.k.split(" ").includes(item.dataset.k)));
     };

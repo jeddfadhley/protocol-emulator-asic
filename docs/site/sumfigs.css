@@ -157,6 +157,12 @@ article.judges .play#play {max-width:none;margin-top:36px}
   .report .r5-id {display:block;margin:2px 0 0}
 }
 .report .fx-r5 .fx-why {margin-top:18px}
+/* Round 5 details beside the picked tile (owner, 21 Dec: "you cant see the info about ones at the top"). */
+.report figure.fx-r5 {position:relative}
+.report .fx-r5 .fx-hint {margin:0 0 18px}
+.report .fx-r5 .fx-out.fx-pop {position:absolute;bottom:auto;z-index:5;box-sizing:border-box;width:min(360px,100%);min-height:0;border:2px solid var(--text);background:var(--card)}
+.report .fx-r5 .fx-pop .r5-id {display:block;margin:2px 0 0}
+.report .fx-r5 .fx-pop.fx-mouse {pointer-events:none}
 
 /* The 30 invented protocols (Results, 20 Dec): dark tiles; only the result is coloured. */
 .iv-head {display:grid;gap:26px;padding:20px 0 28px}
