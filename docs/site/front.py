@@ -1107,6 +1107,12 @@ def why_video(video_id=None, flourish=False):
     if flourish:   # owner, 21 Dec: the round-8 vaporwave frame (pillars either side, the pixel sun on top) around the video
         frame = (f'<div class="vf-stage wv-stage"><i class="vf-sun"></i><i class="vf-col wv-l"></i>{frame}'
                  f'<i class="vf-col wv-r"></i></div>')
+        # the pixel layout render beneath, its grid floor under the pillars (owner, 21 Dec: "fill out the space")
+        floor = ('<a class="wv-chip" href="tour.html"><img src="media/render/pemu-v5-pixel-exploded-hero-1280.png" width="1280" '
+                 'height="720" loading="lazy" decoding="async" alt="Pixel-art render of the signed-off layout, drawn from the GDS: '
+                 'metal layers lifted above the cells and the four memory blocks."></a>'
+                 '<p class="wv-chip-cap">The signed-off layout, drawn from the GDS. <a href="tour.html">Take the tour →</a></p>')
+        return f'<figure class="why-video wv-hero" id="video">{frame}<figcaption>{cap}</figcaption>{floor}</figure>'
     return f'<figure class="why-video" id="video">{frame}<figcaption>{cap}</figcaption></figure>'
 
 

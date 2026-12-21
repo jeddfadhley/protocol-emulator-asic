@@ -1193,3 +1193,11 @@ video[data-toggle]:focus-visible {outline-offset:-3px}
 .why-video .wv-stage .wv-frame {grid-column:2;grid-row:2;border:4px solid;border-image:linear-gradient(90deg,#9B6BFF,#FF66B8 55%,#FFAA55) 1}
 .why-video .wv-stage .wv-l {grid-column:1}
 .why-video .wv-stage .wv-r {grid-column:3}
+.hero > .why-video.wv-hero {align-self:start;margin:0 auto}
+.why-video .wv-stage .vf-col {grid-row:2;margin-top:0;position:relative}
+.why-video .wv-stage .vf-col::after {content:"";position:absolute;left:0;right:0;top:20px;bottom:16px;background:url("vapor/frame-vine.svg") 0 0/44px 96px repeat-y;image-rendering:pixelated}
+.why-video .wv-chip {display:block;margin:22px 0 0}
+.why-video .wv-chip img {display:block;width:100%;height:auto;margin:0;max-width:none}
+.why-video .wv-chip-cap {margin:8px 0 0;max-width:none;text-align:center;font-size:14px;color:var(--muted)}
+@media(max-width:520px){.why-video .wv-stage .vf-col::after {top:11px;bottom:9px;background-size:24px 52px}}
+.hero:has(> .wv-hero) {align-items:start}
