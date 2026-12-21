@@ -713,6 +713,25 @@ CHIP3D_FACTS = {
 CHIP3D_HONEST = "The live view is the whole v5-final layout, drawn from its GDS, with heights stretched about 20 times."
 
 
+def chip_mini():
+    """The front page's small 3D layout under the video (owner, 21 Dec): the write-up's chip3d.js view in the pixel look
+    with no layer buttons, just drag to turn it. The pixel render is the still until three.js loads (and stays under
+    reduced motion, Save-Data or no WebGL2). One #chip3d per page: the front page has no other."""
+    colours = " ".join(f"{k}:{v}" for k, v in CHIP3D_COLOURS.items())
+    still = ('<img class="chip3d-still" src="media/render/pemu-v5-pixel-exploded-hero-1280.png" width="1280" height="720" '
+             'loading="lazy" decoding="async" alt="Pixel-art render of the signed-off layout, drawn from the GDS: metal layers '
+             'lifted above the cells and the four memory blocks.">')
+    loader = ('<script>(function(){var f=document.getElementById("chip3d"),go=function(){var s=document.createElement("script");'
+              's.src="chip3d.js";document.head.appendChild(s)};if(!("IntersectionObserver"in window))return go();'
+              'var o=new IntersectionObserver(function(e){if(e.some(function(x){return x.isIntersecting})){o.disconnect();go()}},'
+              '{rootMargin:"600px"});o.observe(f)})()</script>')
+    return (f'<div class="chip3d wv-chip" id="chip3d" data-look="pixel" data-src="{CHIP3D}" data-three="vendor/three-chip.min.js" '
+            f'data-palette="{CHIP3D_PALETTE}" data-colours="{colours}" data-canvas-label="Chronium’s whole layout, drawn from its GDS file, layers lifted apart. Drag or use the arrow keys to turn it.">'
+            f'<div class="chip3d-stage">{still}</div>'
+            '<p class="wv-chip-cap">The signed-off layout, drawn from the GDS. Drag to turn it. <a href="tour.html">Take the tour →</a></p></div>'
+            f'{loader}')
+
+
 def chip_figure(img, caption):
     """The write-up's layer figure as the 3D view: the render stays as the still (first paint, reduced motion, no WebGL2,
     print), the canvas fades in over it once chip3d.js has loaded. chip3d.js itself loads only when the figure comes near
@@ -1108,10 +1127,7 @@ def why_video(video_id=None, flourish=False):
         frame = (f'<div class="vf-stage wv-stage"><i class="vf-sun"></i><i class="vf-col wv-l"></i>{frame}'
                  f'<i class="vf-col wv-r"></i></div>')
         # the pixel layout render beneath, its grid floor under the pillars (owner, 21 Dec: "fill out the space")
-        floor = ('<a class="wv-chip" href="tour.html"><img src="media/render/pemu-v5-pixel-exploded-hero-1280.png" width="1280" '
-                 'height="720" loading="lazy" decoding="async" alt="Pixel-art render of the signed-off layout, drawn from the GDS: '
-                 'metal layers lifted above the cells and the four memory blocks."></a>'
-                 '<p class="wv-chip-cap">The signed-off layout, drawn from the GDS. <a href="tour.html">Take the tour →</a></p>')
+        floor = chip_mini()   # owner, 21 Dec: the turnable 3D layout under the video, in place of the still render
         return f'<figure class="why-video wv-hero" id="video">{frame}<figcaption>{cap}</figcaption>{floor}</figure>'
     return f'<figure class="why-video" id="video">{frame}<figcaption>{cap}</figcaption></figure>'
 
