@@ -4,21 +4,25 @@ Chronium is the chip I designed for the Jane Street × Tiny Tapeout competition.
 
 <!-- video -->
 
-Try a protocol I invented after I froze the design. Then send a `7` through a faulty sender, find the slow path and see how Chronium checks timing before it sends.
+Could a chip run a protocol invented after its design was frozen? Try one below. Then watch a timing fault turn a `7` into a `w`, and see how Chronium checks for it.
 
 <!-- play -->
 
 [Try it on the site](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html).
 
-I invented [SQUISH](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/inv-squish/SPEC.md) on 20 December, long after I froze the design. Its one wire flips at the end of every symbol. The first symbol is 12 units of 100 ns. Each bit makes the next one a unit longer for a 1 or shorter for a 0. After an 8 or a 16, it snaps back to 12.
+Flexibility is the competition’s main question, so I invented a protocol to test it. [SQUISH](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/inv-squish/SPEC.md) dates from 20 December, long after I froze the design. It has one wire. Each bit makes the next gap between flips 100 ns longer for a 1, or shorter for a 0.
 
-The reader allows each symbol 20 ns either way. So a program for SQUISH needs a running count, a limit check and timing set by the data.
+SQUISH isn’t meant to be practical. That makes it a good test. No program for it existed, and it needs a running count, a limit check and timing set by the data.
 
-Fresh Claude and GPT agents that had never seen Chronium each got the manual and the tools. Each wrote a sender or a receiver, and handed in once. [All four passed](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-RESULTS.md) in simulation, with no host help. I had predicted both senders and one receiver.
+Fresh Claude and GPT agents that had never seen Chronium each got the manual and the tools. Each wrote a sender or a receiver, and handed in once. [All four passed](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-RESULTS.md) in simulation, on the chip model and on its hardware design. I had predicted both senders and one receiver would pass.
 
-Four programs for one protocol make a case, not a rate. Claude agents wrote the full rules from my text, with [11 clarifications](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-DEVIATIONS.md). I haven’t confirmed one of them yet: a message whose last data symbol hits 8 or 16 must end with a snap. An AI reviewer found no host help. I know the chip, so SQUISH could suit it without my meaning it to.
+The judge allowed each symbol 20 ns either way, one tick of the chip’s 50 MHz clock. It rejected every deliberately broken or damaged signal. An AI reviewer found no host help.
 
-A new program has to keep time too. Take UART, where the sender pulls the wire low for a start bit. Then come eight data bits, lowest first, and a high stop bit. The reader looks at set times, once per bit.
+Four programs for one protocol make a case, not a rate. My text left 11 cases open, and Claude agents [settled them](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-DEVIATIONS.md) in the full rules. I haven’t confirmed one yet: a message whose last data symbol hits 8 or 16 must end with a snap. I know the chip, so SQUISH could suit it without my meaning it to.
+
+**SQUISH’s data sets its timing by design, so Chronium’s timing proof doesn’t cover it.** Most protocols need timing that doesn’t depend on the data. Here is what goes wrong when it does.
+
+Take UART, a protocol everyone knows. The sender pulls the wire low for a start bit. Then come eight data bits, lowest first, and a high stop bit. The reader looks at set times, once per bit.
 
 Send an `A` through a sender written the usual way and you get an `A`. Send a `7` and you get a `w`, with no warning. In simulation, the reader misreads 37 of the 256 possible bytes.
 
@@ -30,7 +34,7 @@ Chronium’s UART program takes the same path for a 1 and a 0. It copies the bit
 
 One path isn’t my idea. A pin engine in a popular microcontroller can send UART this way, and [Chronium’s engine grew out of it](writeup.md#what-do-people-use-today). On top of it, I built a check.
 
-Chronium’s timing tool points to the line at fault in the original sender and passes your fix. **That’s timing you can check before you send.** For each of the 17 shipped programs the tool passes, a separate solver [proved the answer right](certify-results.md). SQUISH’s data sets its timing, so the timing proof doesn’t cover it, by design.
+Chronium’s timing tool points to the line at fault in the original sender and passes your fix. **That’s timing you can check before you send.** For each of the 17 shipped programs the tool passes, a separate solver [proved the answer right](certify-results.md).
 
 The fault can also hide. I tried the original sender at 14 ticks per bit, and all 256 bytes arrived intact. A reader whose clock runs 2% fast looks a little earlier and misreads 36.
 
