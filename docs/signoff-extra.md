@@ -160,10 +160,10 @@ Even with the worst-case source placement, the total drop is about 1 % of the
 supply. The "strap tops" model is our guess at how the Tiny Tapeout grid feeds
 the tile. It is not the real top-level layout.
 
-## Cross-check on the owner's PC
+## Cross-check on my PC
 
-The same STA and IR job was also run on the owner's self-hosted runner
+The same STA and IR job was also run on my self-hosted runner
 (private repo, run 48458627445). It used the same inputs (same sha256), the
 same LibreLane container and ubuntu:24.04 with Icarus 12.0-2build2. Its STA
-tables and IR numbers match the GitHub run digit for digit. That run was on the
-owner's self-hosted runner in a private repo; logs are available on request.
+tables and IR numbers match the GitHub run digit for digit. That run was on
+my self-hosted runner in a private repo; logs are available on request.

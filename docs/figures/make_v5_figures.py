@@ -567,12 +567,12 @@ def glance_flows():
                 s.arrow(x + 142, 89, x + 155, 89)
             x += 157
     # docs/ai-usage.md "Who did what"
-    s = Svg(236, "Who did what", "The owner decides and runs the hardware; Claude writes the code, tests, proofs and "
+    s = Svg(236, "Who did what", "I decide and run the hardware; Claude writes the code, tests, proofs and "
             "documents; GPT wrote RTL and timing fixes, part of the proof work, much of the write-up text and the "
             "cross-vendor blind-round hand-ins; tests, proofs and outside judges check it; separate reviewer agents attack "
             "the claims; results are published with run IDs.")
     s.title(16, 30, "Who did what")
-    chain(s, (("Owner", ("decides, runs", "the hardware")), ("Claude", ("writes RTL, firmware,", "tests, docs")),
+    chain(s, (("Me", ("decide, run", "the hardware")), ("Claude", ("writes RTL, firmware,", "tests, docs")),
               ("Checks", ("tests, proofs,", "outside judges")), ("Reviewer agents", ("attack the", "claims")),
               ("Published", ("with CI", "run IDs"))))
     # docs/ai-usage.md "At a glance": GPT's share, checked by the same tests and proofs

@@ -2,12 +2,12 @@
 
 ## At a glance
 
-- **AI wrote all of it.** Anthropic's Claude wrote nearly all of the RTL, model, assembler, firmware, tests, proofs and documents. OpenAI's GPT models wrote five RTL fixes, the timing restructure of the core and the engine, one layout settings change and part of the proof and evidence work, listed with their commits below. GPT (gpt-6.3-astra, through Codex) wrote much of the write-up's text from 12 December, with Claude checking its numbers; the owner edited its title, opening and problem paragraph. GPT agents also wrote hand-ins in two blind rounds (below).
-- **The owner** does not write code: they set the goal, made the decisions, ran the hardware and handled the submission.
+- **AI wrote all of it.** Anthropic's Claude wrote nearly all of the RTL, model, assembler, firmware, tests, proofs and documents. OpenAI's GPT models wrote five RTL fixes, the timing restructure of the core and the engine, one layout settings change and part of the proof and evidence work, listed with their commits below. GPT (gpt-6.3-astra, through Codex) wrote much of the write-up's text from 12 December, with Claude checking its numbers; I edited its title, opening and problem paragraph. GPT agents also wrote hand-ins in two blind rounds (below).
+- **I** don't write code: I set the goal, made the decisions, ran the hardware and handled the submission.
 - **The rule:** trust nothing without a check, preferably one the AI did not design (sigrok's decoders, the sign-off tools, the board). Separate agents reviewed the claims.
 - Examples of AI mistakes and the checks that caught them appear in the table [Where the AI was wrong](#where-the-ai-was-wrong-and-what-caught-it).
 
-![Who did what: the owner decides and runs the hardware, Claude writes the RTL, firmware, tests and docs, GPT wrote RTL and timing fixes, proof work, write-up text and blind-round hand-ins, tests and proofs check both, reviewer agents attack the claims, results are published with run IDs](figures/v5-who-did-what.svg)
+![Who did what: I decide and run the hardware, Claude writes the RTL, firmware, tests and docs, GPT wrote RTL and timing fixes, proof work, write-up text and blind-round hand-ins, tests and proofs check both, reviewer agents attack the claims, results are published with run IDs](figures/v5-who-did-what.svg)
 
 The competition allows AI tools if the write-up says how they were used.
 This page is that account. In short: AI wrote everything, a person
@@ -39,7 +39,7 @@ Two models had the main roles:
   this page. A coordinating Opus session started the other agents.
 
 **OpenAI's GPT models wrote part of the chip and its evidence.** From 7 to
-9 December the owner also ran GPT agents on separate branches. Their work
+9 December I also ran GPT agents on separate branches. Their work
 was merged only after Claude reviewed it and CI passed. What they wrote,
 and how each piece was checked:
 
@@ -87,12 +87,12 @@ section that has since been cut (`d6058e23`). Their part was direction and the t
 
 **Another vendor's AI, as an outside tester.** To answer the objection
 that Claude wrote both the chip and its tests, so they share its blind
-spots, the owner gave OpenAI's ChatGPT, in agent mode, a sealed kit: the
+spots, I gave OpenAI's ChatGPT, in agent mode, a sealed kit: the
 public spec, the assembler and a test API, but no RTL, model or tests of
 ours ([sealed/README.md](../sealed/README.md)). That was before GPT agents
 wrote any of the code above. It wrote 180 tests in two
 rounds: 60 blind (round 1), then 120 aimed at coverage areas we named,
-never at the planted bugs (round 1b). The owner ran the ChatGPT sessions
+never at the planted bugs (round 1b). I ran the ChatGPT sessions
 and brought the files back; they are fingerprinted as received and run
 unmodified. Results:
 
@@ -113,7 +113,7 @@ Their output was reviewed and rerun before anything was committed. The
 [stranger test](../stranger/README.md) uses fresh agents on purpose, as
 users who have never seen the chip.
 
-Claude explained each step in plain language, and the owner decided what to
+Claude explained each step in plain language, and I decided what to
 do next. Within that direction, Claude made the engineering choices (for
 example how to build the memories, or at which corner to sign off timing)
 and recorded the reasons in the commit messages and in
@@ -121,11 +121,11 @@ and recorded the reasons in the commit messages and in
 
 ## Costs
 
-Added 15 December 2026. The first and third figures are the owner's, not records kept in this repository.
+Added 15 December 2026. The first and third figures are mine, not records kept in this repository.
 
-- **AI: about $2,000, the owner's estimate.** All of it went through flat Claude and ChatGPT subscriptions. There were no pay-per-use API bills. A subscription keeps no per-project bill, so this is an estimate.
+- **AI: about $2,000, my estimate.** All of it went through flat Claude and ChatGPT subscriptions. There were no pay-per-use API bills. A subscription keeps no per-project bill, so this is an estimate.
 - **Blind-round sessions: about $300 at list API prices.** The recorded sessions come to $298.25 over 185 sessions (table below). This sits inside the estimate above. It is not the project total, and it was not paid: it is what Claude Code reports as `total_cost_usd`, the list-price equivalent of a subscription session.
-- **GitHub Actions: about $1,800 at list price, of which the owner paid $0.** The owner's billing page on 15 December showed $1,787.70 gross for this repository and $0.08 for the private build repository. GitHub does not charge for Actions on a public repository, and the private runs used the owner's own PCs as runners.
+- **GitHub Actions: about $1,800 at list price, of which I paid $0.** My billing page on 15 December showed $1,787.70 gross for this repository and $0.08 for the private build repository. GitHub does not charge for Actions on a public repository, and the private runs used my own PCs as runners.
 
 | Blind round | Sessions with a recorded cost | Cost (USD, list) | Record |
 |---|---:|---:|---|
@@ -242,7 +242,7 @@ happened. Each was caught by a check, not by luck.
 | The protocol autodetect called a PRBS signal UART in 40 of 40 trials | a sceptical AI reviewer feeding it signals it does not support |
 | The bit-error-rate tester's host turned one early error into about 194 phantom errors, and lost reports under slow SPI polls on the RTL | a sceptical AI reviewer; exact decode and slow-poll tests followed |
 | The X-ray's "unknown" verdict could never fire | a sceptical AI reviewer testing it on receivers outside its model family |
-| The superoptimiser's write-up called bounded or unfinished checks proofs, and the coordinating session told the owner the solver had found the UART and IrDA programs, which were hand-derived | a sceptical AI reviewer rereading the solver logs |
+| The superoptimiser's write-up called bounded or unfinished checks proofs, and the coordinating session told me the solver had found the UART and IrDA programs, which were hand-derived | a sceptical AI reviewer rereading the solver logs |
 | "What is this wire?" was described as 99-100% right, but those were simulated signals; on real public logic-analyser captures it was right on only 23.5% of windows (46.1% after fixes tuned on a separate split, with the test split run once) | an agent review asking for real captures; the documents now give both numbers |
 | The mutation script counted three SPI bugs as caught although no test ran (an unquoted test filter became a shell pipeline, and a missing results file counted as "caught"), and listed one bug twice, so "60 of 60" was really 59 distinct bugs with 3 untested | an agent review of the mutation script; build failures, skips and crashes no longer count as caught |
 | The `record` program could record a signal that was already running inverted (a race between reading the level and arming the edge wait), and replay it inverted | an agent review; the edge wait is now armed first, with a regression test at every start phase, and the affected tests re-run on the timed netlist |
@@ -268,7 +268,7 @@ SRAM timing are not included, and rest on static timing analysis
 ## What this means for the claims
 
 The architecture, the novelty claims and the documents are the AI's work,
-reviewed by the owner in plain language. The correctness claims do not rest
+reviewed by me in plain language. The correctness claims do not rest
 on that review: they rest on the model, the proofs, the mutation score, the
 gate-level and timed simulations, the CI sign-off and the FPGA board, all of
 which anyone can re-run from this repository.

@@ -633,7 +633,7 @@ N["sweep-controls"], = _grab(_sw + "ACCEPTED-CONTROL.md", r"gives (\d+ of \d+) c
 # Receive round's predicted range (stranger/RECEIVE-RESULTS.md) and the costs the owner approved on 15 Dec (docs/ai-usage.md,
 # "Costs": the AI and CI figures are the owner's; the blind-round figure rounds the recorded list-price total there).
 N["receive-range"], = _grab("stranger/RECEIVE-RESULTS.md", r"prediction: 3 of 8, range (\d+ to \d+)")
-N["cost-ai"], = _grab("docs/ai-usage.md", r"\*\*AI: about (\$[\d,]+), the owner's estimate\.\*\*")
+N["cost-ai"], = _grab("docs/ai-usage.md", r"\*\*AI: about (\$[\d,]+), my estimate\.\*\*")
 N["cost-blind-list"], = _grab("docs/ai-usage.md", r"\*\*Blind-round sessions: about (\$[\d,]+) at list API prices\.\*\*")
 N["cost-ci-list"], = _grab("docs/ai-usage.md", r"\*\*GitHub Actions: about (\$[\d,]+) at list price")
 _cost_rows = re.findall(r"^\| [^|*]+\| (\d+) \| ([\d.]+) \|", (_ROOT / "docs/ai-usage.md").read_text().split("## Costs", 1)[1].split("\n## ", 1)[0], re.M)

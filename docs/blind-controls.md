@@ -113,7 +113,7 @@ the TX FIFO faster than SPI refills it (already published for draws 1 and 2); dc
 
 Round 5's controls ran on its 68 hand-ins with Round 5's judge, which adds the hidden test's
 spec limits to the rule above. They were sealed before any control ran and run on branch
-`round5-controls` (Round 5's pre-registration had named this branch; the owner moved them so
+`round5-controls` (Round 5's pre-registration had named this branch; I moved them so
 `stranger-round5` stays as judged). Rules, prediction and deviations:
 [ROUND5-CONTROLS.md](https://github.com/jeddfadhley/protocol-emulator-asic/blob/942c0f9e/stranger/ROUND5-CONTROLS.md)
 (seal `2382952a`). Results, generated from the records of GitHub run

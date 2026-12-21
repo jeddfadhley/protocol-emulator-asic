@@ -301,7 +301,7 @@ parity or framing error, LED answer `y`, and the `.bit` is the recorded
 variant build (its SHA-256 is in `sw/pemu/ps2_bridge.py`). `run.json`
 records `bitstream_variant`: "basys-ps2-bridge variant (NOT the lock
 bitstream)", the peer ("Digilent Basys 3 PIC24 USB-HID bridge, factory
-firmware") and the keyboard model typed by the owner.
+firmware") and the keyboard model I typed.
 
 May say: "Chronium's PS/2 host read scan codes from a USB keyboard through
 the Basys 3's PS/2 bridge (Digilent PIC24 firmware); the bridge answered

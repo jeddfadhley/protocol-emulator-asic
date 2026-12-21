@@ -970,7 +970,7 @@ def quadrant(anchor, name, line, visual, more, href):
 LOAD_FROM = {"uart": "example_uart", "squish": "inv-squish/handins/squish-tx-claude", "ordinal": "f10b-inv-gpt"}
 LOAD_FILE = {"uart": "sw/programs/uart_tx.pasm", "squish": "stranger/inv-squish/handins/squish-tx-claude/squish_tx.pasm", "ordinal": "stranger/f10b-inv-gpt/ordinal.pasm"}
 LOAD_CARDS = {"uart": ("UART", "The familiar one, from Chronium’s library", "One wire. Each slice of time is one bit."),
-              "squish": ("SQUISH", "Invented by the owner. Program by a Claude agent", "One wire flips each symbol. Longer means 1, shorter means 0."),
+              "squish": ("SQUISH", "I invented it. A Claude agent wrote the program", "One wire flips each symbol. Longer means 1, shorter means 0."),
               "ordinal": ("ORDINAL-4", "Invented. Program by a GPT agent", "Four wires flip once each. The order they flip in is the message.")}
 
 
