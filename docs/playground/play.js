@@ -423,7 +423,7 @@
     {
       id: "uart",
       title: "Serial text",
-      summary: "Engine 0 sends text as a UART; engine 1 reads it back through the on-chip loopback.",
+      summary: "Engine 0 sends serial text. Engine 1 reads it through an internal connection.",
       engines: [
         { prog: "uart_tx", cfg: { clkdiv: UART_DIV, out_base: 12, set_base: 12, set_count: 1, out_right: true, x: 7 } },
         { prog: "uart_rx", cfg: { clkdiv: UART_DIV, in_base: 12, jmp_pin: 12, in_right: true } },
@@ -435,7 +435,7 @@
       clocks: (inp, cfgs) => (inp.text.length + 2) * 10 * Math.max(uartCpb(cfgs, 0), uartCpb(cfgs, 1)),
       expect: (inp) => inp.text,   // the page warns when engine 1 reads back anything else
       pins: [[12, "TX (pin 12)"]],
-      note: "Engine 0 sends text as a UART, the format of every serial port. Each byte is a low start bit, 8 data bits (least significant first) and a high stop bit. Engine 1 reads it back through the on-chip loopback, so two programs talk with no wires. 32 clocks per bit (1.56 Mbaud) so the whole message fits on screen. On the board, CLKDIV 53 gives 115,200 baud.",
+      note: "Engine 0 sends each byte with a low start bit, eight data bits from lowest to highest and a high stop bit. Engine 1 reads it through an internal connection. The example uses 32 clocks per bit (1.56 Mbaud). On the board, CLKDIV 53 gives about 115,200 baud.",
       decode(s) {
         const frames = decodeUart(s.trace, 12, uartCpb(s.cfgs, 0));
         return {
@@ -447,7 +447,7 @@
     {
       id: "leds",
       title: "RGB LEDs",
-      summary: "One wire carries colours to WS2812 LEDs: a long high pulse is a 1, a short one a 0.",
+      summary: "One wire carries colours to WS2812 LEDs. A long high pulse means 1 and a short one means 0.",
       engines: [{ prog: "ws2812", cfg: { clkdiv: 5, out_base: 13, autopull: true, pull_thresh: 8 } }, null],
       inputs: [{ id: "colors", label: "Colours (hex RGB)", value: "ff0000 ffa000 30d030 0060ff b040ff" }],
       setup: (h, inp) => {
@@ -460,7 +460,7 @@
       },
       clocks: (inp) => inp.colors.split(/[\s,]+/).filter(Boolean).slice(0, 8).length * 24 * 66 + 600,
       pins: [[13, "DIN (pin 13)"]],
-      note: "WS2812 LEDs (NeoPixels) read colours from a single wire: a long high pulse is a 1, a short one a 0, 24 bits per LED. Every bit is 11 ticks: the program drives the pin high, then writes the bit, then drives it low, on the same ticks whatever the colour. CLKDIV 5: a 120 ns tick, 1.32 µs per bit, at the design clock of 50 MHz.",
+      note: "Each WS2812 LED reads 24 bits from one wire. A long high pulse means 1. A short one means 0. Each bit takes 11 ticks. The program sets the pin high, writes the bit and sets the pin low. At 50 MHz, CLKDIV 5 gives 120 ns per tick and 1.32 µs per bit.",
       decode(s) {
         const leds = decodeWs2812(s.trace, 13, 4.5 * 6);
         return {
@@ -472,7 +472,7 @@
     {
       id: "vga",
       title: "VGA picture",
-      summary: "Two engines draw a 640×480 picture: one makes the sync pulses and line colours, the other adds a small image.",
+      summary: "Two engines draw a 640×480 picture. One sets the timing and line colours. The other adds a small image.",
       engines: [
         { prog: "vga_sync", cfg: { clkdiv: 15, out_base: 0, out_count: 8, set_base: 3, set_count: 5, autopull: true, pull_thresh: 16, crc_init: 478, x: 14, y: 0x88 } },
         { prog: "vga_pixels", cfg: { clkdiv: 1, out_base: 1, set_base: 1, set_count: 1, pull_thresh: 15 } },
@@ -496,7 +496,7 @@
       clocks: () => 2 * 525 * 1600,
       view: [0, 3400],
       pins: [[7, "HSYNC"], [3, "VSYNC"], [1, "Green (ink)"], [0, "Red"], [2, "Blue"]],
-      note: "A 640×480 picture for any monitor. Engine 0 makes the sync pulses, 1600 clocks per line and 525 lines per frame, and gives every line its own colour from a 480-line table in the packet RAM: a sunset of 32 colours, dithered over 4 lines. Engine 1 draws a 64×32 picture (the emu, unless you turn it off) on top by adding one colour wire; DMA streams it from the packet RAM, one row of 4 words per 15 lines. Both are new programs: the chip has no video hardware. TinyVGA Pmod wiring on the uio pins. Running two frames takes the simulator a few seconds (3.4 s in node on a laptop).",
+      note: "Engine 0 times each line and picks its colour from a table in packet memory. Each frame has 525 lines of 1,600 clocks. Groups of four lines blend 32 colours into a sunset. Engine 1 adds a 64×32 image over one colour wire. DMA sends four words every 15 lines. Both programs use the TinyVGA Pmod wiring on the uio pins. The model takes a few seconds to draw two frames.",
       decode(s) { return { vga: decodeVga(s.trace) }; },
     },
     {
@@ -524,7 +524,7 @@
         Math.min(400, Math.max(30, parseInt(inp.bpm, 10) || 120)) * 1e6) + 200000,
       view: [0, 1200000],
       pins: [[7, "Speaker (pin 7)"]],
-      note: "The packet RAM holds a tune, one word per note. Both engines' DMA channels stream it: engine 0 (the conductor) times each note and raises a flag, and engine 1 (the instrument) plays square waves to a speaker. Once started, the chip plays the whole song with no help from the host. The simulator runs both engines 50 times faster than the chip (CLKDIV 0 and 9 instead of 49 and 499) and plays the result back 50 times slower, which is exactly the chip's waveform. The first 4 bars take a few seconds; type all for the whole tune (about 20 s). Three voices: the next example.",
+      note: "Packet memory holds one word per note. DMA feeds both engines. Engine 0 times each note and raises a flag. Engine 1 plays square waves on the speaker. The chip plays the whole tune without help from the host. The model uses clock dividers 0 and 9 in place of 49 and 499. This speeds up simulation by 50 times. Playback restores the original speed. Four bars take a few seconds to simulate. Type all for the whole tune (about 20 seconds). Try the next example for three voices.",
       decode(s) {
         const clockS = 50 / CLK_HZ;
         const notes = decodeNotes(s.trace, 7, clockS);
@@ -578,7 +578,7 @@
       },
       view: [0, 1200000],
       pins: [[7, "Melody (pin 7)"], [6, "Bass (pin 6)"], [5, "Inner (pin 5)"]],
-      note: "Songs on three voices, each holding one note: the melody, the bass and the chord's most important other note (its 3rd or 7th first). The host sends each voice its next note (push a word, then set that voice's flag) and each of the three engines runs `tone` on its own pin. Press Run, then Play. Each simulated clock is one tick of `tone` (1 µs, or 2 µs for songs with notes below B2); playback is in real time. Mix the three pins through 1 kΩ each into the amplifier. The first 4 bars take a few seconds to simulate; type all for the whole song.",
+      note: "Three voices play the melody, bass and another chord note, usually the third or seventh. The host sends each voice a note and sets its flag. Each engine runs tone on its own pin. Press Run, then Play. Each simulated clock represents one tick of tone (1 µs, or 2 µs for songs with low notes). Playback runs in real time. Connect each pin through a 1 kΩ resistor to the amplifier. Four bars take a few seconds to simulate. Type all for the whole song.",
       decode(s) {
         const song = songOf(s.inputs), clockS = song.tick_us * 1e-6;
         const notes = decodeNotes(s.trace, 7, clockS);
@@ -596,7 +596,7 @@
     {
       id: "blink",
       title: "Your own program",
-      summary: "A starting point: a square wave on pin 8 and a counter on pins 9 to 11.",
+      summary: "Pin 8 sends a square wave. Pins 9 to 11 show a counter.",
       engines: [
         { source: ".program square\n; A square wave on pin 8 (side-set) and a counter on pins 9-11.\n.side_set 1\n.wrap_target\ntop:\n    nop           side 1 [3]   ; high for 4 ticks\n    mov pins, x   side 0       ; X on pins 9-11\n    jmp x--, top  side 0 [2]   ; count down: low for 4 ticks in all\n.wrap\n",
           cfg: { side_base: 8, out_base: 9, out_count: 3, x: 7 } },
@@ -604,7 +604,7 @@
       ],
       clocks: () => 400,
       pins: [[8, "Pin 8"], [9, "Pin 9"], [10, "Pin 10"], [11, "Pin 11"]],
-      note: "A starting point: a square wave on pin 8 and a counter on pins 9 to 11. Change the program, press Run and watch the pins. Each instruction takes one tick plus its delay and any stalls. Engines start at their first instruction. Pins 8 to 14 are the chip's dedicated outputs.",
+      note: "Change the program, press Run and watch the pins. Each instruction takes one tick plus its delay and any stalls. Engines start at word 0. Pins 8 to 14 are dedicated outputs.",
       decode() { return {}; },
     },
   ];

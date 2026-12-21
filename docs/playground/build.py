@@ -1,5 +1,5 @@
 """Build the playground page (index.html) from template.html, pemu.js,
-play.js, tour.js, dare.js, presets.js and data.js, and write data.js from the real firmware and tables.
+play.js, builder.js, tour.js, dare.js, presets.js and data.js, and write data.js from the real firmware and tables.
 ("Verify with the real model" also needs verify-worker.js and the bundle verify_bundle.py writes when
 docs/site/build_site.py publishes the page.)
 
@@ -38,6 +38,8 @@ const PR = require(path.join(dir, "presets.js"));
 const out = [];
 const add = (ex) => ex.engines.forEach((e) => { if (e) out.push([e.source || D.programs[e.prog], PL.cfgOf(e.cfg)]); });
 PL.EXAMPLES.forEach(add);
+const B = require(path.join(dir, "builder.js"));
+Object.values(B.PRESETS).forEach(d => add(B.compile(d, "Hi")));
 [T.uartExample(), T.dualExample(), T.blinkExample()].forEach(add);
 DR.PRESETS.forEach((p) => out.push([p.source, PL.cfgOf(DR.CFG)]));
 PR.EXAMPLES.forEach(add);
@@ -126,7 +128,8 @@ def page(data):
         open(os.path.join(HERE, "pemu.js")).read(), data,
         open(os.path.join(HERE, "..", "midi", "midi2pemu.js")).read(),
         open(os.path.join(HERE, "..", "midi", "viz.js")).read(),
-        open(os.path.join(HERE, "play.js")).read(), open(os.path.join(HERE, "tour.js")).read(),
+        open(os.path.join(HERE, "play.js")).read(), open(os.path.join(HERE, "builder.js")).read(),
+        open(os.path.join(HERE, "tour.js")).read(),
         open(os.path.join(HERE, "dare.js")).read(),
         open(os.path.join(HERE, "presets.js")).read()))
     return tpl.replace("<!-- SCRIPTS -->\n", scripts)
