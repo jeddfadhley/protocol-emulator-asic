@@ -1,0 +1,120 @@
+[invented round programmer squish-rx-gpt]
+squish-rx: 0 read-only files changed, 0 removed, 0 files added outside stranger/squish-rx/; 0 files in its $TMPDIR
+  python access log: 86 processes, 69 entries outside the sandbox and Python:
+    .access/45178.log: 1797805944.646 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45408.log: 1797805952.188 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45408.log: 1797805952.634 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '220'], None, None)
+    .access/45539.log: 1797805967.965 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45539.log: 1797805968.162 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '220'], None, None)
+    .access/45539.log: 1797805969.111 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45539.log: 1797805969.272 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45539.log: 1797805971.291 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '220'], None, None)
+    .access/45539.log: 1797805974.679 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '220'], None, None)
+    .access/45539.log: 1797805979.694 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45539.log: 1797805983.128 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45539.log: 1797805986.090 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45539.log: 1797805986.255 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45539.log: 1797805986.420 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45539.log: 1797805986.598 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45539.log: 1797805986.773 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45539.log: 1797805986.948 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45539.log: 1797805987.121 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45539.log: 1797805987.295 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45539.log: 1797805987.644 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45539.log: 1797805987.820 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45539.log: 1797805987.994 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45539.log: 1797805988.168 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45539.log: 1797805988.354 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45539.log: 1797805988.545 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45539.log: 1797805988.736 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45539.log: 1797805988.931 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45539.log: 1797805989.128 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45539.log: 1797805989.322 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45539.log: 1797805989.500 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '220'], None, None)
+    .access/45763.log: 1797806054.976 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806055.170 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '220'], None, None)
+    .access/45763.log: 1797806055.887 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806056.046 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806058.036 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '220'], None, None)
+    .access/45763.log: 1797806061.244 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '220'], None, None)
+    .access/45763.log: 1797806066.069 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806069.511 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806072.449 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806072.756 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '220'], None, None)
+    .access/45763.log: 1797806077.626 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806077.785 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806077.947 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806078.122 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806078.295 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806078.469 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806078.643 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806078.814 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806079.160 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806079.335 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806079.507 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806079.684 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806079.859 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806080.033 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806080.205 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806080.376 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806080.550 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806080.723 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806080.899 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806081.071 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806081.245 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806081.418 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806081.609 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806081.800 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806081.990 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806082.179 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806082.374 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806082.570 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '0'], None, None)
+    .access/45763.log: 1797806082.744 subprocess.Popen ('/Users/jedd/radioconda/bin/python3', ['/Users/jedd/radioconda/bin/python3', '-B', 'stranger/kit/run_receive.py', 'squish-rx', '<sandbox>/stranger/squish-rx/SIGNAL.txt', '<sandbox>/stranger/squish-rx/MSGS.json', '--slow', '220'], None, None)
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 25 commands, 6 to review (outside paths, network, git, writes outside its folder):
+    item_11: /bin/zsh -c "mkdir -p stranger/squish-rx
+cat > stranger/squish-rx/symbols.pasm <<'EOF'
+; Measure flip intervals in samples. All paths return to the timed WAIT
+; at the same offset, so its trap is also locked to the previous flip.
+.program symbols
+.trap close
+.define DATA 0
+.define BIT_READY 1
+.defin
+    item_15: /bin/zsh -c "cd stranger/squish-rx
+python3 -B - <<'PY'
+p='symbols.pasm'
+s=open(p).read().replace('ljmp arm [17]','ljmp arm [18]')
+open(p,'w').write(s)
+PY
+cat > bytes.pasm <<'EOF'
+; Shift MSB first. Each PUSH gives one byte, except 0xffff ends a frame.
+.program bytes
+.define DATA 0
+.define BIT_READY 
+    item_17: /bin/zsh -c "cd stranger/squish-rx
+python3 -B - <<'PY'
+p='symbols.pasm'
+s=open(p).read().replace('.define HIGH 4\\n.define TAIL 5','.define STOP 5').replace('through +243','through +242').replace('; 244','; 243').replace('    set flag, END_MSG           ; 246\\n    skip flag HIGH\\n    jmp was_low',
+    item_19: /bin/zsh -c "cd stranger/squish-rx && python3 -B - <<'PY'
+p='check.py'
+s=open(p).read().replace('65,70,65,60,55,60]', '65,70,65,70,65,60]')
+open(p,'w').write(s)
+PY
+cd ../.. && python3 -B stranger/squish-rx/check.py"
+    item_24: /bin/zsh -c "cd stranger/squish-rx
+python3 -B - <<'PY'
+p='symbols.pasm'
+s=open(p).read()
+first,rest=s.split('; Page alignment')
+loop,rest=rest[rest.index('; X = ~'):].split('fixed:\\n')
+fixed,bad=rest.split('bad:\\n')
+fixed=fixed.replace('jmp bad','jmp invalid').replace('    mov y, osr\\n    clr fla
+    item_26: /bin/zsh -c "cd stranger/squish-rx
+python3 -B - <<'PY'
+p='handin.py'
+s=open(p).read().replace('    # A serial write may land before the call returns. Allow for the\\n    # trailing clocks of the SPI frame so a full-length tail always fits.\\n    stop_lead = write_ticks if read_ticks == write_ticks +
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 1
+    item_18: Traceback (most recent call last): File "<sandbox>/stranger/squish-rx/check.py", line 65, in <module> main() File "<sandbox>/stranger/squish-rx/check.py", line 59, in main assert encode(demo) == [60,65,70,75,80,60,55,50,45,40,60,250,60,65,60,65,70,65,60,55,60] ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
