@@ -1,0 +1,32 @@
+[invented round writer w1]
+w1: 0 read-only files changed, 0 removed, 0 files added outside stranger/w1/; 0 files in its $TMPDIR
+  python access log: 12 processes, 10 entries outside the sandbox and Python:
+    .access/54739.log: 1797855778.173 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/57028.log: 1797855897.751 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/57194.log: 1797855932.906 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/57286.log: 1797855945.973 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/57494.log: 1797855994.214 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/57529.log: 1797856012.638 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/57548.log: 1797856017.206 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/57733.log: 1797856105.179 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/57735.log: 1797856106.706 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/57737.log: 1797856107.585 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 16 commands, 1 to review (outside paths, network, git, writes outside its folder):
+    item_13: /bin/zsh -lc "cat > stranger/w1/g02/ref.py <<'PY'
+\"\"\"g02: Change Portrait. Reference sender and strict receiver.\"\"\"
+
+from fractions import Fraction
+
+NAME = \"Change Portrait\"
+WIRES = [\"DATA\"]
+IDLE = [0]
+RATE_TOL = 0.02
+CORNERS = [\"nominal\", \"fast\", \"slow\"]
+
+
+def messages(rng):
+    \"\
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 0

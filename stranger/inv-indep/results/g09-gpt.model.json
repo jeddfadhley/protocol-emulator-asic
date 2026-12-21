@@ -1,0 +1,22 @@
+{
+ "name": "g09-gpt",
+ "direction": "tx",
+ "seed": "g09-indep:ee475339bb72b89ed30138292bba4c5fb9d774460ba9c715c639f3773f5874d4",
+ "runs": [
+  {
+   "protocol": "g09",
+   "direction": "tx",
+   "corner": null,
+   "messages": 16,
+   "bench": "ModelBench",
+   "clocks": 188126,
+   "verdict": "PASS",
+   "why": [],
+   "judge": "gptjudge.py (GPT-written)",
+   "glue_verdict": "PASS",
+   "glue_why": [],
+   "judges_agree": true,
+   "wall_s": 3.0
+  }
+ ]
+}

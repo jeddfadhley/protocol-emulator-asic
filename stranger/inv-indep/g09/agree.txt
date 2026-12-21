@@ -1,0 +1,77 @@
+ok  valid  agree-0/random: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/corner:nominal: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/corner:fast: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/corner:slow: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/scale_in x1.0100: ref accepts the messages; dec2 accepts the messages
+ok  broken agree-0/broken:advertise_but_skip_exchange: ref rejects; dec2 rejects
+ok  broken agree-0/broken:last_balancing_exchange: ref rejects; dec2 rejects
+ok  broken agree-0/broken:last_balancing_inversion: ref rejects; dec2 rejects
+ok  broken agree-0/broken:repeat_instead_of_complement: ref rejects; dec2 rejects
+ok  damage agree-0/p00:drop_pulse wire 1 run 210: ref REJECT [] ['bad pair, weight or prefix choice']; dec2 REJECT [] ['body byte weight differs from four']
+ok  damage agree-0/p01:stretch wire 0 run 662 x1.4: ref REJECT [] ['edges too close']; dec2 REJECT [] ['edge interval out of tolerance at sample 90760']
+ok  damage agree-0/p02:extra_pulse wire 1 in run 131: ref REJECT [] ['edges too close']; dec2 REJECT [] ['missing or extra edge at sample 58770']
+ok  damage agree-0/p03:truncate at 80164: ref REJECT [] ['incomplete frame']; dec2 REJECT [] ['incomplete frame or missing final edge']
+ok  damage agree-0/p04:scale_out x0.9500: ref REJECT [] ['edges too close']; dec2 REJECT [] ['edge interval out of tolerance at sample 2052']
+ok  damage agree-0/p05:swap_wires 0<->1: ref REJECT [] ['incomplete frame']; dec2 REJECT [] ['missing or extra edge at sample 2062']
+ok  damage agree-0/p06:drop_pulse wire 0 run 455: ref REJECT [] ['incomplete frame']; dec2 REJECT [] ['missing or extra edge at sample 61919']
+ok  damage agree-0/p07:stretch wire 0 run 202 x1.4: ref REJECT [] ['edges too close']; dec2 REJECT [] ['edge interval out of tolerance at sample 28438']
+ok  damage agree-0/p08:extra_pulse wire 0 in run 360: ref REJECT [] ['incomplete frame']; dec2 REJECT [] ['edge interval out of tolerance at sample 49202']
+ok  damage agree-0/p09:truncate at 59307: ref REJECT [] ['incomplete frame']; dec2 REJECT [] ['incomplete frame or missing final edge']
+ok  damage agree-0/p10:scale_out x0.9500: ref REJECT [] ['edges too close']; dec2 REJECT [] ['edge interval out of tolerance at sample 2052']
+ok  damage agree-0/p11:swap_wires 0<->1: ref REJECT [] ['incomplete frame']; dec2 REJECT [] ['missing or extra edge at sample 2062']
+ok  damage agree-0/p12:drop_pulse wire 0 run 86: ref REJECT [] ['incomplete frame']; dec2 REJECT [] ['missing or extra edge at sample 12668']
+ok  damage agree-0/p13:stretch wire 0 run 174 x0.6: ref REJECT [] ['edges too close']; dec2 REJECT [] ['edge interval out of tolerance at sample 23531']
+ok  damage agree-0/p14:extra_pulse wire 1 in run 138: ref REJECT [] ['edges too close']; dec2 REJECT [] ['missing or extra edge at sample 60379']
+ok  damage agree-0/p15:truncate at 71017: ref REJECT [] ['edges too close']; dec2 REJECT [] ['edge interval out of tolerance at sample 71017']
+ok  damage agree-0/p16:scale_out x0.9500: ref REJECT [] ['edges too close']; dec2 REJECT [] ['edge interval out of tolerance at sample 2052']
+ok  damage agree-0/p17:swap_wires 0<->1: ref REJECT [] ['incomplete frame']; dec2 REJECT [] ['missing or extra edge at sample 2062']
+ok  damage agree-0/p18:drop_pulse wire 1 run 298: ref REJECT [] ['bad pair, weight or prefix choice']; dec2 REJECT [] ['illegal header pair at cell 12']
+ok  damage agree-0/p19:stretch wire 0 run 516 x0.6: ref REJECT [] ['edges too close']; dec2 REJECT [] ['edge interval out of tolerance at sample 69973']
+ok  damage agree-0/p20:extra_pulse wire 1 in run 251: ref REJECT [] ['edges too close']; dec2 REJECT [] ['missing or extra edge at sample 103401']
+ok  damage agree-0/p21:truncate at 42573: ref REJECT [] ['incomplete frame']; dec2 REJECT [] ['incomplete frame or missing final edge']
+ok  damage agree-0/p22:scale_out x1.0500: ref REJECT [] ['edge timing at 2166']; dec2 REJECT [] ['edge interval out of tolerance at sample 2166']
+ok  damage agree-0/p23:swap_wires 1<->0: ref REJECT [] ['incomplete frame']; dec2 REJECT [] ['missing or extra edge at sample 2062']
+ok  valid  agree-1/random: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/corner:nominal: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/corner:fast: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/corner:slow: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/scale_in x0.9900: ref accepts the messages; dec2 accepts the messages
+ok  broken agree-1/broken:advertise_but_skip_exchange: ref rejects; dec2 rejects
+ok  broken agree-1/broken:last_balancing_exchange: ref rejects; dec2 rejects
+ok  broken agree-1/broken:last_balancing_inversion: ref rejects; dec2 rejects
+ok  broken agree-1/broken:repeat_instead_of_complement: ref rejects; dec2 rejects
+ok  damage agree-1/p00:drop_pulse wire 1 run 144: ref REJECT [] ['bad pair, weight or prefix choice']; dec2 REJECT [] ['illegal header pair at cell 6']
+ok  damage agree-1/p01:stretch wire 0 run 73 x0.6: ref REJECT [] ['edges too close']; dec2 REJECT [] ['edge interval out of tolerance at sample 11388']
+ok  damage agree-1/p02:extra_pulse wire 1 in run 222: ref REJECT [] ['edges too close']; dec2 REJECT [] ['missing or extra edge at sample 101360']
+ok  damage agree-1/p03:truncate at 62581: ref REJECT [] ['edges too close']; dec2 REJECT [] ['edge interval out of tolerance at sample 62581']
+ok  damage agree-1/p04:scale_out x1.0500: ref REJECT [] ['edge timing at 2273']; dec2 REJECT [] ['edge interval out of tolerance at sample 2273']
+ok  damage agree-1/p05:swap_wires 0<->1: ref REJECT [] ['incomplete frame']; dec2 REJECT [] ['missing or extra edge at sample 2062']
+ok  damage agree-1/p06:drop_pulse wire 1 run 89: ref REJECT [] ['bad pair, weight or prefix choice']; dec2 REJECT [] ['body byte weight differs from four']
+ok  damage agree-1/p07:stretch wire 0 run 314 x1.4: ref REJECT [] ['edges too close']; dec2 REJECT [] ['edge interval out of tolerance at sample 43791']
+ok  damage agree-1/p08:extra_pulse wire 1 in run 2: ref REJECT [] ['edges too close']; dec2 REJECT [] ['missing or extra edge at sample 2282']
+ok  damage agree-1/p09:truncate at 72448: ref ACCEPT [65024, 11198, 784, 60523, 7999, 0, 7933, 32768, 32178] []; dec2 ACCEPT [65024, 11198, 784, 60523, 7999, 0, 7933, 32768, 32178] []
+ok  damage agree-1/p10:scale_out x0.9500: ref REJECT [] ['edges too close']; dec2 REJECT [] ['edge interval out of tolerance at sample 1959']
+ok  damage agree-1/p11:swap_wires 0<->1: ref REJECT [] ['incomplete frame']; dec2 REJECT [] ['missing or extra edge at sample 2062']
+ok  damage agree-1/p12:drop_pulse wire 0 run 936: ref REJECT [] ['incomplete frame']; dec2 REJECT [] ['missing or extra edge at sample 126468']
+ok  damage agree-1/p13:stretch wire 1 run 171 x0.6: ref REJECT [] ['edges too close']; dec2 REJECT [] ['body byte weight differs from four']
+ok  damage agree-1/p14:extra_pulse wire 0 in run 60: ref REJECT [] ['incomplete frame']; dec2 REJECT [] ['edge interval out of tolerance at sample 9012']
+ok  damage agree-1/p15:truncate at 38414: ref REJECT [] ['edges too close']; dec2 REJECT [] ['edge interval out of tolerance at sample 38414']
+ok  damage agree-1/p16:scale_out x1.0500: ref REJECT [] ['edge timing at 2273']; dec2 REJECT [] ['edge interval out of tolerance at sample 2273']
+ok  damage agree-1/p17:swap_wires 0<->1: ref REJECT [] ['incomplete frame']; dec2 REJECT [] ['missing or extra edge at sample 2062']
+ok  damage agree-1/p18:drop_pulse wire 0 run 32: ref REJECT [] ['incomplete frame']; dec2 REJECT [] ['edge interval out of tolerance at sample 5389']
+ok  damage agree-1/p19:stretch wire 1 run 236 x1.4: ref REJECT [] ['edges too close']; dec2 REJECT [] ['missing or extra edge at sample 108224']
+ok  damage agree-1/p20:extra_pulse wire 1 in run 159: ref REJECT [] ['edges too close']; dec2 REJECT [] ['missing or extra edge at sample 72160']
+ok  damage agree-1/p21:truncate at 34485: ref REJECT [] ['edges too close']; dec2 REJECT [] ['edge interval out of tolerance at sample 34485']
+ok  damage agree-1/p22:scale_out x1.0500: ref REJECT [] ['edge timing at 2273']; dec2 REJECT [] ['edge interval out of tolerance at sample 2273']
+ok  damage agree-1/p23:swap_wires 1<->0: ref REJECT [] ['incomplete frame']; dec2 REJECT [] ['missing or extra edge at sample 2062']
+ok  valid  agree-2/random: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/corner:nominal: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/corner:fast: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/corner:slow: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/scale_in x0.9900: ref accepts the messages; dec2 accepts the messages
+ok  broken agree-2/broken:advertise_but_skip_exchange: ref rejects; dec2 rejects
+ok  broken agree-2/broken:last_balancing_exchange: ref rejects; dec2 rejects
+ok  broken agree-2/broken:last_balancing_inversion: ref rejects; dec2 rejects
+ok  broken agree-2/broken:repeat_instead_of_complement: ref rejects; dec2 rejects
+ok  idle: ref ACCEPT [] []; dec2 ACCEPT [] []
+AGREE: 0 case(s) failed of 76

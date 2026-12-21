@@ -1,0 +1,63 @@
+You are taking part in a published, pre-registered test. Nobody will help
+you during this session: there is no one to ask, so when something is
+unclear, decide, and write down what you decided and why.
+
+BACKGROUND. A small programmable chip is being tested: can programmers who
+have only its manual make it speak digital wire protocols they have never
+seen? In this round a different vendor's model than the programmers' sets
+the tasks: that is you. You are not told anything about the chip, on
+purpose; you know only the limits every protocol must fit (ENVELOPE.md).
+An earlier session like you planned ten protocols (PLAN.txt). You write
+two of them in full:
+
+  g09 | Even Halves | Use idle-low clock and data with 4 us cells sampled on the rise 1 us in. Invert the shortest prefix of a 16-bit word that gives eight ones, then exchange the shortest equal-length prefixes of its two bytes that give four ones in each. Send the two lengths in four and three bits respectively, coding each zero as 01 and one as 10, then the two transformed bytes and 40 us idle. This balances the header and each body byte separately, and the receiver must undo both operations and verify the earliest choices as well as the weights.
+  g10 | Patch Panel | On one idle-high wire send four contiguous 8N1 characters with 4 us bits, two socket records per character in physical socket order, then 40 us idle. A message pairs eight sockets into four cables with a four-bit setting per cable. Each socket record carries a two-bit cable label assigned in order of first encounter and two setting bits, high half at the first end and low half at the mate. Require first appearances in order from zero and exactly two of each label, so finding a mate also completes its setting even when several cables cross.
+
+The plan's line is the brief. Where it is vague, impossible inside the
+envelope, or too close to something in EXCLUDED.md, change it as little as
+you need and say so in NOTES.md. Whether a protocol will be sent or
+received by the chip does not matter to you: write both ends.
+
+FOR EACH PROTOCOL, in its folder stranger/w5/g09/ and stranger/w5/g10/:
+  SPEC.md   the public spec, from kit/spec_template.md, at most 90 lines.
+            It is the ONLY thing the programmers get. It must decide
+            every case: another session will write a strict decoder from
+            SPEC.md alone, and that decoder must agree with yours on every
+            signal you generate, valid and broken, and on mechanically
+            damaged copies (pulses dropped or added, runs stretched, the
+            capture cut short, the rate scaled, wires swapped). Where they
+            disagree, the protocol may be dropped. Give exact numbers,
+            exact check computations with a worked example, exact error
+            rules, and the exact JSON form of a message.
+  ref.py    from kit/proto_template.py. This file is the HIDDEN TEST: the
+            programmers never see it. It holds
+            - messages(rng): the test messages their work is judged with
+              (cover the protocol's whole range and its awkward cases);
+            - encode(): your reference sender (timing drawn inside your
+              tolerances), which plays the signal to a programmer's
+              receiver;
+            - decode(): your strict reference receiver, which judges a
+              programmer's sender together with the second decoder;
+            - BROKEN: at least 3 broken senders (realistic mistakes),
+              which the judges must reject.
+And one stranger/w5/NOTES.md for both: for each protocol, the nearest
+known protocols and exactly how yours differs; your design decisions;
+anything you were unsure of.
+
+Read ENVELOPE.md first: the limits every protocol must fit (wires, 500 ns
+minimum between edges on a wire, tolerances, message size, signal length,
+errors). Work until, for each protocol,
+    python3 kit/selftest.py <its folder>
+prints SELFTEST OK. kit/invcommon.py is what the selftest and the
+organiser's agreement check run; read it to see exactly what is checked.
+
+WHAT YOU MAY READ, and nothing else: the files in this directory
+(ENVELOPE.md, EXCLUDED.md, PLAN.txt, kit/). Do not read anything outside
+this directory, do not use the web or any network, and do not look for
+other protocols, tests or projects anywhere. Everything except
+stranger/w5/ is read-only. Write only inside stranger/w5/; scratch
+files go there or in .tmp/. Standard library only.
+
+BUDGET: this one session. When you are done, end your final reply with
+one line per protocol:
+  RESULT <id>: <protocol name> | SELFTEST OK or FAILED

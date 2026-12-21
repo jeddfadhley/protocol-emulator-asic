@@ -1,0 +1,77 @@
+ok  valid  agree-0/random: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/corner:nominal: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/corner:fast: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/corner:slow: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/scale_in x1.0100: ref accepts the messages; dec2 accepts the messages
+ok  broken agree-0/broken:labels_from_one: ref rejects; dec2 rejects
+ok  broken agree-0/broken:stale_label_at_mate: ref rejects; dec2 rejects
+ok  broken agree-0/broken:stop_counted_in_gap: ref rejects; dec2 rejects
+ok  broken agree-0/broken:two_stop_bits: ref rejects; dec2 rejects
+ok  damage agree-0/p00:drop_pulse wire 0 run 210: ref REJECT [] ['bad framing or cable labels in frame 9']; dec2 REJECT [] ['wrong stop bit at slot 29']
+ok  damage agree-0/p01:stretch wire 0 run 331 x1.4: ref REJECT [] ['invalid run at 154800']; dec2 REJECT [] ['unmatched run of 563 samples']
+ok  damage agree-0/p02:extra_pulse wire 0 in run 131: ref REJECT [] ['invalid run at 63932']; dec2 REJECT [] ['unmatched run of 67 samples']
+ok  damage agree-0/p03:truncate at 97705: ref REJECT [] ['invalid run at 97704']; dec2 REJECT [] ['unmatched run of 1 samples']
+ok  damage agree-0/p04:scale_out x0.9500: ref REJECT [] ['invalid run at 1908']; dec2 REJECT [] ['unmatched run of 1341 samples']
+ok  damage agree-0/p05:drop_pulse wire 0 run 164: ref REJECT [] ['invalid run at 78405']; dec2 REJECT [] ['unmatched run of 4221 samples']
+ok  damage agree-0/p06:drop_pulse wire 0 run 228: ref REJECT [] ['bad framing or cable labels in frame 10']; dec2 REJECT [] ['third occurrence of label 0']
+ok  damage agree-0/p07:stretch wire 0 run 101 x1.4: ref REJECT [] ['invalid run at 49456']; dec2 REJECT [] ['unmatched run of 843 samples']
+ok  damage agree-0/p08:extra_pulse wire 0 in run 192: ref REJECT [] ['invalid run at 93483']; dec2 REJECT [] ['unmatched run of 68 samples']
+ok  damage agree-0/p09:truncate at 73781: ref REJECT [] ['invalid run at 73780']; dec2 REJECT [] ['unmatched run of 1 samples']
+ok  damage agree-0/p10:scale_out x0.9500: ref REJECT [] ['invalid run at 1908']; dec2 REJECT [] ['unmatched run of 1341 samples']
+ok  damage agree-0/p11:drop_pulse wire 0 run 79: ref REJECT [] ['bad framing or cable labels in frame 3']; dec2 REJECT [] ['third occurrence of label 3']
+ok  damage agree-0/p12:drop_pulse wire 0 run 43: ref REJECT [] ['bad framing or cable labels in frame 2']; dec2 REJECT [] ['out-of-order new label at socket 0']
+ok  damage agree-0/p13:stretch wire 0 run 87 x0.6: ref REJECT [] ['invalid run at 42824']; dec2 REJECT [] ['unmatched run of 361 samples']
+ok  damage agree-0/p14:extra_pulse wire 0 in run 309: ref REJECT [] ['invalid run at 144347']; dec2 REJECT [] ['unmatched run of 67 samples']
+ok  damage agree-0/p15:truncate at 76197: ref REJECT [] ['incomplete last frame or short idle']; dec2 REJECT [] ['partial final frame']
+ok  damage agree-0/p16:scale_out x1.0500: ref REJECT [] ['invalid run at 2109']; dec2 REJECT [] ['unmatched run of 1481 samples']
+ok  damage agree-0/p17:drop_pulse wire 0 run 41: ref REJECT [] ['bad framing or cable labels in frame 2']; dec2 REJECT [] ['wrong start bit at slot 0']
+ok  damage agree-0/p18:drop_pulse wire 0 run 183: ref REJECT [] ['bad framing or cable labels in frame 8']; dec2 REJECT [] ['wrong start bit at slot 30']
+ok  damage agree-0/p19:stretch wire 0 run 258 x0.6: ref REJECT [] ['invalid run at 123843']; dec2 REJECT [] ['unmatched run of 239 samples']
+ok  damage agree-0/p20:extra_pulse wire 0 in run 251: ref REJECT [] ['invalid run at 118613']; dec2 REJECT [] ['unmatched run of 252 samples']
+ok  damage agree-0/p21:truncate at 54281: ref REJECT [] ['invalid run at 54280']; dec2 REJECT [] ['unmatched run of 1 samples']
+ok  damage agree-0/p22:scale_out x1.0500: ref REJECT [] ['invalid run at 2109']; dec2 REJECT [] ['unmatched run of 1481 samples']
+ok  damage agree-0/p23:drop_pulse wire 0 run 138: ref REJECT [] ['bad framing or cable labels in frame 6']; dec2 REJECT [] ['third occurrence of label 0']
+ok  valid  agree-1/random: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/corner:nominal: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/corner:fast: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/corner:slow: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/scale_in x0.9900: ref accepts the messages; dec2 accepts the messages
+ok  broken agree-1/broken:labels_from_one: ref rejects; dec2 rejects
+ok  broken agree-1/broken:stale_label_at_mate: ref rejects; dec2 rejects
+ok  broken agree-1/broken:stop_counted_in_gap: ref rejects; dec2 rejects
+ok  broken agree-1/broken:two_stop_bits: ref rejects; dec2 rejects
+ok  damage agree-1/p00:drop_pulse wire 0 run 144: ref REJECT [] ['bad framing or cable labels in frame 6']; dec2 REJECT [] ['wrong stop bit at slot 19']
+ok  damage agree-1/p01:stretch wire 0 run 37 x0.6: ref REJECT [] ['invalid run at 16108']; dec2 REJECT [] ['unmatched run of 122 samples']
+ok  damage agree-1/p02:extra_pulse wire 0 in run 222: ref REJECT [] ['invalid run at 104115']; dec2 REJECT [] ['unmatched run of 67 samples']
+ok  damage agree-1/p03:truncate at 76124: ref REJECT [] ['incomplete last frame or short idle']; dec2 REJECT [] ['partial final frame']
+ok  damage agree-1/p04:scale_out x1.0500: ref REJECT [] ['invalid run at 2324']; dec2 REJECT [] ['unmatched run of 213 samples']
+ok  damage agree-1/p05:drop_pulse wire 0 run 96: ref ACCEPT [[[0, 1, 6], [2, 7, 8], [3, 4, 12], [5, 6, 8]], [[0, 7, 4], [1, 6, 5], [2, 5, 6], [3, 4, 7]], [[0, 4, 12], [1, 5, 4], [2, 6, 1], [3, 7, 14]], [[0, 4, 0], [1, 5, []; dec2 ACCEPT [[[0, 1, 6], [2, 7, 8], [3, 4, 12], [5, 6, 8]], [[0, 7, 4], [1, 6, 5], [2, 5, 6], [3, 4, 7]], [[0, 4, 12], [1, 5, 4], [2, 6, 1], [3, 7, 14]], [[0, 4, 0], [1, 5, []
+ok  damage agree-1/p06:drop_pulse wire 0 run 89: ref REJECT [] ['bad framing or cable labels in frame 4']; dec2 REJECT [] ['out-of-order new label at socket 0']
+ok  damage agree-1/p07:stretch wire 0 run 157 x1.4: ref REJECT [] ['invalid run at 74512']; dec2 REJECT [] ['unmatched run of 1687 samples']
+ok  damage agree-1/p08:extra_pulse wire 0 in run 2: ref REJECT [] ['invalid run at 2213']; dec2 REJECT [] ['unmatched run of 68 samples']
+ok  damage agree-1/p09:truncate at 86593: ref REJECT [] ['invalid run at 86592']; dec2 REJECT [] ['unmatched run of 1 samples']
+ok  damage agree-1/p10:scale_out x0.9500: ref REJECT [] ['invalid run at 1915']; dec2 REJECT [] ['unmatched run of 188 samples']
+ok  damage agree-1/p11:drop_pulse wire 0 run 70: ref REJECT [] ['bad framing or cable labels in frame 3']; dec2 REJECT [] ['out-of-order new label at socket 2']
+ok  damage agree-1/p12:drop_pulse wire 0 run 211: ref REJECT [] ['bad framing or cable labels in frame 9']; dec2 REJECT [] ['wrong start bit at slot 20']
+ok  damage agree-1/p13:stretch wire 0 run 106 x0.6: ref REJECT [] ['invalid run at 48735']; dec2 REJECT [] ['unmatched run of 119 samples']
+ok  damage agree-1/p14:extra_pulse wire 0 in run 28: ref REJECT [] ['invalid run at 13491']; dec2 REJECT [] ['unmatched run of 68 samples']
+ok  damage agree-1/p15:truncate at 106126: ref REJECT [] ['invalid run at 106125']; dec2 REJECT [] ['unmatched run of 1 samples']
+ok  damage agree-1/p16:scale_out x1.0500: ref REJECT [] ['invalid run at 2324']; dec2 REJECT [] ['unmatched run of 213 samples']
+ok  damage agree-1/p17:drop_pulse wire 0 run 266: ref REJECT [] ['bad framing or cable labels in frame 11']; dec2 REJECT [] ['wrong stop bit at slot 39']
+ok  damage agree-1/p18:drop_pulse wire 0 run 30: ref REJECT [] ['bad framing or cable labels in frame 1']; dec2 REJECT [] ['wrong stop bit at slot 9']
+ok  damage agree-1/p19:stretch wire 0 run 145 x1.4: ref REJECT [] ['invalid run at 66456']; dec2 REJECT [] ['unmatched run of 280 samples']
+ok  damage agree-1/p20:extra_pulse wire 0 in run 224: ref REJECT [] ['invalid run at 104514']; dec2 REJECT [] ['unmatched run of 68 samples']
+ok  damage agree-1/p21:truncate at 78743: ref REJECT [] ['bad framing or cable labels in frame 7']; dec2 REJECT [] ['third occurrence of label 3']
+ok  damage agree-1/p22:scale_out x0.9500: ref REJECT [] ['invalid run at 1915']; dec2 REJECT [] ['unmatched run of 188 samples']
+ok  damage agree-1/p23:drop_pulse wire 0 run 237: ref REJECT [] ['bad framing or cable labels in frame 10']; dec2 REJECT [] ['wrong start bit at slot 30']
+ok  valid  agree-2/random: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/corner:nominal: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/corner:fast: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/corner:slow: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/scale_in x0.9900: ref accepts the messages; dec2 accepts the messages
+ok  broken agree-2/broken:labels_from_one: ref rejects; dec2 rejects
+ok  broken agree-2/broken:stale_label_at_mate: ref rejects; dec2 rejects
+ok  broken agree-2/broken:stop_counted_in_gap: ref rejects; dec2 rejects
+ok  broken agree-2/broken:two_stop_bits: ref rejects; dec2 rejects
+ok  idle: ref ACCEPT [] []; dec2 ACCEPT [] []
+AGREE: 0 case(s) failed of 76

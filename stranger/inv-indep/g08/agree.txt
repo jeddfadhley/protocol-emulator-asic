@@ -1,0 +1,80 @@
+ok  valid  agree-0/random: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/corner:nominal: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/corner:fast: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/corner:slow: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/scale_in x1.0100: ref accepts the messages; dec2 accepts the messages
+ok  broken agree-0/broken:extra_cut: ref rejects; dec2 rejects
+ok  broken agree-0/broken:odd: ref rejects; dec2 rejects
+ok  broken agree-0/broken:short_start: ref rejects; dec2 rejects
+ok  broken agree-0/broken:wrap: ref rejects; dec2 rejects
+ok  broken agree-0/broken:wrong_stop: ref rejects; dec2 rejects
+ok  damage agree-0/p00:drop_pulse wire 0 run 420: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 10: bad run timing (501 samples) or short gap']
+ok  damage agree-0/p01:stretch wire 0 run 330 x1.4: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 8: bad run timing (136 samples) or short gap']
+ok  damage agree-0/p02:extra_pulse wire 0 in run 421: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 10: bad run timing (67 samples) or short gap']
+ok  damage agree-0/p03:truncate at 33891: ref REJECT [] ['wrong number of bits']; dec2 REJECT [] ['frame 4: wrong frame length for cut count']
+ok  damage agree-0/p04:scale_out x0.9500: ref REJECT [] ['bad preamble high']; dec2 REJECT [] ['frame 1: invalid preamble high run']
+ok  damage agree-0/p05:drop_pulse wire 0 run 171: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 4: bad run timing (302 samples) or short gap']
+ok  damage agree-0/p06:drop_pulse wire 0 run 546: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 14: bad run timing (299 samples) or short gap']
+ok  damage agree-0/p07:stretch wire 0 run 202 x1.4: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 4: bad run timing (140 samples) or short gap']
+ok  damage agree-0/p08:extra_pulse wire 0 in run 331: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 8: bad run timing (68 samples) or short gap']
+ok  damage agree-0/p09:truncate at 54383: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 6: bad run timing (1 samples) or short gap']
+ok  damage agree-0/p10:scale_out x0.9500: ref REJECT [] ['bad preamble high']; dec2 REJECT [] ['frame 1: invalid preamble high run']
+ok  damage agree-0/p11:drop_pulse wire 0 run 158: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 4: bad run timing (297 samples) or short gap']
+ok  damage agree-0/p12:drop_pulse wire 0 run 86: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 3: bad run timing (296 samples) or short gap']
+ok  damage agree-0/p13:stretch wire 0 run 174 x0.6: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 4: bad run timing (60 samples) or short gap']
+ok  damage agree-0/p14:extra_pulse wire 0 in run 511: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 13: bad run timing (66 samples) or short gap']
+ok  damage agree-0/p15:truncate at 59624: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 7: bad run timing (1 samples) or short gap']
+ok  damage agree-0/p16:scale_out x1.0500: ref REJECT [] ['bad preamble high']; dec2 REJECT [] ['frame 1: invalid preamble high run']
+ok  damage agree-0/p17:drop_pulse wire 0 run 81: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 3: bad run timing (400 samples) or short gap']
+ok  damage agree-0/p18:drop_pulse wire 0 run 365: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 9: bad run timing (300 samples) or short gap']
+ok  damage agree-0/p19:stretch wire 0 run 516 x0.6: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 13: bad run timing (60 samples) or short gap']
+ok  damage agree-0/p20:extra_pulse wire 0 in run 427: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 10: bad run timing (68 samples) or short gap']
+ok  damage agree-0/p21:truncate at 37191: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 4: bad run timing (1 samples) or short gap']
+ok  damage agree-0/p22:scale_out x1.0500: ref REJECT [] ['bad preamble high']; dec2 REJECT [] ['frame 1: invalid preamble high run']
+ok  damage agree-0/p23:drop_pulse wire 0 run 276: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 6: bad run timing (499 samples) or short gap']
+ok  valid  agree-1/random: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/corner:nominal: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/corner:fast: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/corner:slow: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/scale_in x0.9900: ref accepts the messages; dec2 accepts the messages
+ok  broken agree-1/broken:extra_cut: ref rejects; dec2 rejects
+ok  broken agree-1/broken:odd: ref rejects; dec2 rejects
+ok  broken agree-1/broken:short_start: ref rejects; dec2 rejects
+ok  broken agree-1/broken:wrap: ref rejects; dec2 rejects
+ok  broken agree-1/broken:wrong_stop: ref rejects; dec2 rejects
+ok  damage agree-1/p00:drop_pulse wire 0 run 288: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 7: bad run timing (305 samples) or short gap']
+ok  damage agree-1/p01:stretch wire 0 run 73 x0.6: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 2: bad run timing (61 samples) or short gap']
+ok  damage agree-1/p02:extra_pulse wire 0 in run 376: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 10: bad run timing (68 samples) or short gap']
+ok  damage agree-1/p03:truncate at 58898: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 7: bad run timing (1 samples) or short gap']
+ok  damage agree-1/p04:scale_out x1.0500: ref REJECT [] ['bad preamble high']; dec2 REJECT [] ['frame 1: invalid preamble high run']
+ok  damage agree-1/p05:drop_pulse wire 0 run 191: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 4: bad run timing (507 samples) or short gap']
+ok  damage agree-1/p06:drop_pulse wire 0 run 177: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 4: bad run timing (506 samples) or short gap']
+ok  damage agree-1/p07:stretch wire 0 run 314 x1.4: ref ACCEPT [[0, 15, 0, 15, 0, 15], [7, 6, 8, 9, 7, 6], [1, 1, 1, 1, 6, 7], [1, 15, 10, 5, 11, 7], [2, 3, 3, 11, 10, 9], [4, 0, 0, 4, 5, 15], [15, 14, 13, 12, 11, 10], [15, []; dec2 ACCEPT [[0, 15, 0, 15, 0, 15], [7, 6, 8, 9, 7, 6], [1, 1, 1, 1, 6, 7], [1, 15, 10, 5, 11, 7], [2, 3, 3, 11, 10, 9], [4, 0, 0, 4, 5, 15], [15, 14, 13, 12, 11, 10], [15, []
+ok  damage agree-1/p08:extra_pulse wire 0 in run 1: ref REJECT [] ['bad preamble high']; dec2 REJECT [] ['frame 1: invalid preamble high run']
+ok  damage agree-1/p09:truncate at 71920: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 9: bad run timing (1 samples) or short gap']
+ok  damage agree-1/p10:scale_out x0.9500: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 1: bad run timing (93 samples) or short gap']
+ok  damage agree-1/p11:drop_pulse wire 0 run 139: ref REJECT [] ['incomplete bit']; dec2 REJECT [] ['frame 3: incomplete Manchester pair or missing stop']
+ok  damage agree-1/p12:drop_pulse wire 0 run 422: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 11: bad run timing (404 samples) or short gap']
+ok  damage agree-1/p13:stretch wire 0 run 211 x0.6: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 5: bad run timing (59 samples) or short gap']
+ok  damage agree-1/p14:extra_pulse wire 0 in run 77: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 2: bad run timing (67 samples) or short gap']
+ok  damage agree-1/p15:truncate at 88356: ref REJECT [] ['wrong number of bits']; dec2 REJECT [] ['frame 11: wrong frame length for cut count']
+ok  damage agree-1/p16:scale_out x1.0500: ref REJECT [] ['bad preamble high']; dec2 REJECT [] ['frame 1: invalid preamble high run']
+ok  damage agree-1/p17:drop_pulse wire 0 run 532: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 14: bad run timing (405 samples) or short gap']
+ok  damage agree-1/p18:drop_pulse wire 0 run 59: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 1: bad run timing (306 samples) or short gap']
+ok  damage agree-1/p19:stretch wire 0 run 289 x1.4: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 7: bad run timing (143 samples) or short gap']
+ok  damage agree-1/p20:extra_pulse wire 0 in run 387: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 10: bad run timing (67 samples) or short gap']
+ok  damage agree-1/p21:truncate at 63518: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 8: bad run timing (1 samples) or short gap']
+ok  damage agree-1/p22:scale_out x0.9500: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 1: bad run timing (93 samples) or short gap']
+ok  damage agree-1/p23:drop_pulse wire 0 run 473: ref REJECT [] ['invalid run duration']; dec2 REJECT [] ['frame 12: bad run timing (504 samples) or short gap']
+ok  valid  agree-2/random: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/corner:nominal: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/corner:fast: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/corner:slow: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/scale_in x0.9900: ref accepts the messages; dec2 accepts the messages
+ok  broken agree-2/broken:extra_cut: ref rejects; dec2 rejects
+ok  broken agree-2/broken:odd: ref rejects; dec2 rejects
+ok  broken agree-2/broken:short_start: ref rejects; dec2 rejects
+ok  broken agree-2/broken:wrap: ref rejects; dec2 rejects
+ok  broken agree-2/broken:wrong_stop: ref rejects; dec2 rejects
+ok  idle: ref ACCEPT [] []; dec2 ACCEPT [] []
+AGREE: 0 case(s) failed of 79

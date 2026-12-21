@@ -1,0 +1,77 @@
+ok  valid  agree-0/random: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/corner:nominal: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/corner:fast: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/corner:slow: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/scale_in x1.0100: ref accepts the messages; dec2 accepts the messages
+ok  broken agree-0/broken:impossible_switch: ref rejects; dec2 rejects
+ok  broken agree-0/broken:odd_parity: ref rejects; dec2 rejects
+ok  broken agree-0/broken:reversed_stop: ref rejects; dec2 rejects
+ok  broken agree-0/broken:short_start: ref rejects; dec2 rejects
+ok  damage agree-0/p00:drop_pulse wire 0 run 210: ref REJECT [] ['too many edges in burst']; dec2 REJECT [] ['tick 46284: wrong length (too many edges)']
+ok  damage agree-0/p01:stretch wire 0 run 331 x1.4: ref REJECT [] ['invalid run at tick 77755']; dec2 REJECT [] ['tick 77251: invalid run of 137 ticks at tick 77755']
+ok  damage agree-0/p02:extra_pulse wire 0 in run 78: ref REJECT [] ['invalid run at tick 18740']; dec2 REJECT [] ['tick 15825: invalid run of 68 ticks at tick 18740']
+ok  damage agree-0/p03:truncate at 48897: ref REJECT [] ['missing direction']; dec2 REJECT [] ['tick 46284: wrong length: expected 30 halves, got 26']
+ok  damage agree-0/p04:scale_out x0.9500: ref REJECT [] ['wrong start pulse']; dec2 REJECT [] ['tick 1139: wrong start: invalid high run of 289 ticks', 'tick 5718: wrong start: invalid high run of 286 ticks']
+ok  damage agree-0/p05:drop_pulse wire 0 run 164: ref REJECT [] ['too many edges in burst']; dec2 REJECT [] ['tick 36317: wrong length (too many edges)']
+ok  damage agree-0/p06:drop_pulse wire 0 run 228: ref REJECT [] ['invalid run at tick 53420']; dec2 REJECT [] ['tick 51411: invalid run of 403 ticks at tick 53420']
+ok  damage agree-0/p07:stretch wire 0 run 101 x1.4: ref REJECT [] ['invalid run at tick 23723']; dec2 REJECT [] ['tick 21310: invalid run of 137 ticks at tick 23723']
+ok  damage agree-0/p08:extra_pulse wire 0 in run 138: ref REJECT [] ['invalid run at tick 32842']; dec2 REJECT [] ['tick 31333: invalid run of 66 ticks at tick 32842']
+ok  damage agree-0/p09:truncate at 36620: ref REJECT [] ['wrong start or stop']; dec2 REJECT [] ['tick 36317: wrong start', 'tick 36317: wrong stop']
+ok  damage agree-0/p10:scale_out x0.9500: ref REJECT [] ['wrong start pulse']; dec2 REJECT [] ['tick 1139: wrong start: invalid high run of 289 ticks', 'tick 5718: wrong start: invalid high run of 286 ticks']
+ok  damage agree-0/p11:drop_pulse wire 0 run 79: ref REJECT [] ['wrong number of halves']; dec2 REJECT [] ['tick 15825: wrong length: 29 halves (extra or truncated data)']
+ok  damage agree-0/p12:drop_pulse wire 0 run 43: ref REJECT [] ['invalid run at tick 11600']; dec2 REJECT [] ['tick 10898: invalid run of 404 ticks at tick 11600']
+ok  damage agree-0/p13:stretch wire 0 run 87 x0.6: ref REJECT [] ['invalid run at tick 22111']; dec2 REJECT [] ['tick 21310: invalid run of 61 ticks at tick 22111']
+ok  damage agree-0/p14:extra_pulse wire 0 in run 233: ref REJECT [] ['wrong start pulse']; dec2 REJECT [] ['tick 56341: wrong start: invalid high run of 101 ticks']
+ok  damage agree-0/p15:truncate at 37625: ref REJECT [] ['invalid run at tick 37624']; dec2 REJECT [] ['tick 36317: invalid run of 1 ticks at tick 37624']
+ok  damage agree-0/p16:scale_out x1.0500: ref REJECT [] ['wrong start pulse']; dec2 REJECT [] ['tick 1258: wrong start: invalid high run of 321 ticks', 'tick 6319: wrong start: invalid high run of 317 ticks']
+ok  damage agree-0/p17:drop_pulse wire 0 run 41: ref REJECT [] ['invalid run at tick 11399']; dec2 REJECT [] ['tick 10898: invalid run of 302 ticks at tick 11399']
+ok  damage agree-0/p18:drop_pulse wire 0 run 183: ref REJECT [] ['wrong start or stop']; dec2 REJECT [] ['tick 41228: wrong stop', 'tick 41228: wrong length: 23 halves (extra or truncated data)']
+ok  damage agree-0/p19:stretch wire 0 run 258 x0.6: ref REJECT [] ['invalid run at tick 62287']; dec2 REJECT [] ['tick 61480: invalid run of 61 ticks at tick 62287']
+ok  damage agree-0/p20:extra_pulse wire 0 in run 175: ref REJECT [] ['invalid run at tick 42536']; dec2 REJECT [] ['tick 41228: invalid run of 67 ticks at tick 42536']
+ok  damage agree-0/p21:truncate at 26989: ref REJECT [] ['wrong start or stop']; dec2 REJECT [] ['tick 26688: wrong start', 'tick 26688: wrong stop']
+ok  damage agree-0/p22:scale_out x1.0500: ref REJECT [] ['wrong start pulse']; dec2 REJECT [] ['tick 1258: wrong start: invalid high run of 321 ticks', 'tick 6319: wrong start: invalid high run of 317 ticks']
+ok  damage agree-0/p23:drop_pulse wire 0 run 138: ref REJECT [] ['invalid run at tick 32640']; dec2 REJECT [] ['tick 31333: invalid run of 502 ticks at tick 32640']
+ok  valid  agree-1/random: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/corner:nominal: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/corner:fast: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/corner:slow: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/scale_in x0.9900: ref accepts the messages; dec2 accepts the messages
+ok  broken agree-1/broken:impossible_switch: ref rejects; dec2 rejects
+ok  broken agree-1/broken:odd_parity: ref rejects; dec2 rejects
+ok  broken agree-1/broken:reversed_stop: ref rejects; dec2 rejects
+ok  broken agree-1/broken:short_start: ref rejects; dec2 rejects
+ok  damage agree-1/p00:drop_pulse wire 0 run 144: ref REJECT [] ['invalid run at tick 36172']; dec2 REJECT [] ['tick 35165: invalid run of 402 ticks at tick 36172']
+ok  damage agree-1/p01:stretch wire 0 run 37 x0.6: ref REJECT [] ['invalid run at tick 8226']; dec2 REJECT [] ['tick 6110: invalid run of 119 ticks at tick 8226']
+ok  damage agree-1/p02:extra_pulse wire 0 in run 135: ref REJECT [] ['wrong start pulse']; dec2 REJECT [] ['tick 35165: wrong start: invalid high run of 102 ticks']
+ok  damage agree-1/p03:truncate at 37685: ref REJECT [] ['invalid run at tick 37684']; dec2 REJECT [] ['tick 35165: invalid run of 1 ticks at tick 37684']
+ok  damage agree-1/p04:scale_out x1.0500: ref REJECT [] ['wrong start pulse']; dec2 REJECT [] ['tick 1262: wrong start: invalid high run of 315 ticks', 'tick 6416: wrong start: invalid high run of 316 ticks']
+ok  damage agree-1/p05:drop_pulse wire 0 run 96: ref REJECT [] ['invalid run at tick 22527']; dec2 REJECT [] ['tick 20716: invalid run of 303 ticks at tick 22527']
+ok  damage agree-1/p06:drop_pulse wire 0 run 89: ref REJECT [] ['invalid run at tick 21823']; dec2 REJECT [] ['tick 20716: invalid run of 299 ticks at tick 21823']
+ok  damage agree-1/p07:stretch wire 0 run 157 x1.4: ref REJECT [] ['invalid run at tick 37984']; dec2 REJECT [] ['tick 35165: invalid run of 143 ticks at tick 37984']
+ok  damage agree-1/p08:extra_pulse wire 0 in run 1: ref REJECT [] ['wrong start pulse']; dec2 REJECT [] ['tick 1201: wrong start: invalid high run of 100 ticks']
+ok  damage agree-1/p09:truncate at 43291: ref ACCEPT [{"earlier": 0, "later": 1}, {"earlier": 13, "later": 12}, {"earlier": 12, "later": 4}, {"earlier": 10, "later": 6}, {"earlier": 0, "later": 0}, {"earlier": 8,  []; dec2 ACCEPT [{"earlier": 0, "later": 1}, {"earlier": 13, "later": 12}, {"earlier": 12, "later": 4}, {"earlier": 10, "later": 6}, {"earlier": 0, "later": 0}, {"earlier": 8,  []
+ok  damage agree-1/p10:scale_out x0.9500: ref REJECT [] ['wrong start pulse']; dec2 REJECT [] ['tick 1141: wrong start: invalid high run of 285 ticks', 'tick 5805: wrong start: invalid high run of 286 ticks']
+ok  damage agree-1/p11:drop_pulse wire 0 run 70: ref REJECT [] ['invalid run at tick 17258']; dec2 REJECT [] ['tick 15750: invalid run of 403 ticks at tick 17258']
+ok  damage agree-1/p12:drop_pulse wire 0 run 211: ref REJECT [] ['invalid run at tick 52054']; dec2 REJECT [] ['tick 50341: invalid run of 302 ticks at tick 52054']
+ok  damage agree-1/p13:stretch wire 0 run 106 x0.6: ref REJECT [] ['invalid run at tick 26522']; dec2 REJECT [] ['tick 25617: invalid run of 62 ticks at tick 26522']
+ok  damage agree-1/p14:extra_pulse wire 0 in run 292: ref REJECT [] ['invalid run at tick 72030']; dec2 REJECT [] ['tick 70924: invalid run of 68 ticks at tick 72030']
+ok  damage agree-1/p15:truncate at 22729: ref REJECT [] ['invalid run at tick 22728']; dec2 REJECT [] ['tick 20716: invalid run of 1 ticks at tick 22728']
+ok  damage agree-1/p16:scale_out x1.0500: ref REJECT [] ['wrong start pulse']; dec2 REJECT [] ['tick 1262: wrong start: invalid high run of 315 ticks', 'tick 6416: wrong start: invalid high run of 316 ticks']
+ok  damage agree-1/p17:drop_pulse wire 0 run 266: ref REJECT [] ['wrong start pulse']; dec2 REJECT [] ['tick 65820: wrong start: invalid high run of 604 ticks']
+ok  damage agree-1/p18:drop_pulse wire 0 run 30: ref REJECT [] ['invalid run at tick 7118']; dec2 REJECT [] ['tick 6110: invalid run of 400 ticks at tick 7118']
+ok  damage agree-1/p19:stretch wire 0 run 145 x1.4: ref REJECT [] ['invalid run at tick 36476']; dec2 REJECT [] ['tick 35165: invalid run of 137 ticks at tick 36476']
+ok  damage agree-1/p20:extra_pulse wire 0 in run 135: ref REJECT [] ['wrong start pulse']; dec2 REJECT [] ['tick 35165: wrong start: invalid high run of 102 ticks']
+ok  damage agree-1/p21:truncate at 41376: ref REJECT [] ['invalid run at tick 41375']; dec2 REJECT [] ['tick 40875: invalid run of 1 ticks at tick 41375']
+ok  damage agree-1/p22:scale_out x0.9500: ref REJECT [] ['wrong start pulse']; dec2 REJECT [] ['tick 1141: wrong start: invalid high run of 285 ticks', 'tick 5805: wrong start: invalid high run of 286 ticks']
+ok  damage agree-1/p23:drop_pulse wire 0 run 237: ref REJECT [] ['wrong start pulse']; dec2 REJECT [] ['tick 60735: wrong start: invalid high run of 101 ticks']
+ok  valid  agree-2/random: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/corner:nominal: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/corner:fast: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/corner:slow: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/scale_in x0.9900: ref accepts the messages; dec2 accepts the messages
+ok  broken agree-2/broken:impossible_switch: ref rejects; dec2 rejects
+ok  broken agree-2/broken:odd_parity: ref rejects; dec2 rejects
+ok  broken agree-2/broken:reversed_stop: ref rejects; dec2 rejects
+ok  broken agree-2/broken:short_start: ref rejects; dec2 rejects
+ok  idle: ref ACCEPT [] []; dec2 ACCEPT [] []
+AGREE: 0 case(s) failed of 76

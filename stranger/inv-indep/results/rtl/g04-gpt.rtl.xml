@@ -1,0 +1,6 @@
+<testsuites name="results">
+  <testsuite name="all" package="all">
+    <property name="random_seed" value="1797863685" />
+    <testcase name="test_wire" classname="test_wire_rtl" file="~/xj-trees/indep-round/test/test_wire_rtl.py" lineno="34" time="38.35248923301697" sim_time_ns="10012170.0" ratio_time="261056.58850901137" />
+  </testsuite>
+</testsuites>

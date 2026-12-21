@@ -1,0 +1,28 @@
+[invented round programmer g01-gpt]
+g01: 0 read-only files changed, 0 removed, 0 files added outside stranger/g01/; 0 files in its $TMPDIR
+  python access log: 15 processes, 19 entries outside the sandbox and Python:
+    .access/12936.log: 1797858186.558 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/12937.log: 1797858186.588 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/12970.log: 1797858210.824 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/12970.log: 1797858210.833 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', '<sandbox>/stranger/kit/run_tx.py', 'g01', '<sandbox>/stranger/g01/sweep0.json', '--trace', '<sandbox>/stranger/g01/sweep0.txt'], None, None)
+    .access/12970.log: 1797858210.836 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', '<sandbox>/stranger/kit/run_tx.py', 'g01', '<sandbox>/stranger/g01/sweep1.json', '--trace', '<sandbox>/stranger/g01/sweep1.txt'], None, None)
+    .access/12970.log: 1797858210.838 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', '<sandbox>/stranger/kit/run_tx.py', 'g01', '<sandbox>/stranger/g01/sweep2.json', '--trace', '<sandbox>/stranger/g01/sweep2.txt'], None, None)
+    .access/12970.log: 1797858210.840 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', '<sandbox>/stranger/kit/run_tx.py', 'g01', '<sandbox>/stranger/g01/sweep3.json', '--trace', '<sandbox>/stranger/g01/sweep3.txt'], None, None)
+    .access/12972.log: 1797858210.859 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/12973.log: 1797858210.861 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/12974.log: 1797858210.862 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/12975.log: 1797858210.865 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13042.log: 1797858235.075 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13042.log: 1797858235.084 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', '<sandbox>/stranger/kit/run_tx.py', 'g01', '<sandbox>/stranger/g01/quick.json', '--trace', '<sandbox>/stranger/g01/quick.txt'], None, None)
+    .access/13044.log: 1797858235.109 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13065.log: 1797858259.202 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13096.log: 1797858297.576 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13107.log: 1797858323.081 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13107.log: 1797858323.090 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', '<sandbox>/stranger/kit/run_tx.py', 'g01', '<sandbox>/stranger/g01/quick.json', '--trace', '<sandbox>/stranger/g01/quick.txt'], None, None)
+    .access/13114.log: 1797858323.113 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 17 commands, 0 to review (outside paths, network, git, writes outside its folder):
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 1
+    item_11: 0 <sandbox>/stranger/g01/sweep0.txt send #1023: 1 host writes (limit 6) 5021535 clocks, 35154 pin changes; setup() returned at clock 40 (the judged capture starts there) trace: <sandbox>/stranger/g01/sweep0.txt host rule: OK 0 <sandbox>/stranger/g01/sweep1.txt send #1023: 1 host writes (limit 6) 502

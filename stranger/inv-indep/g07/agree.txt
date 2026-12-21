@@ -1,0 +1,77 @@
+ok  valid  agree-0/random: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/corner:nominal: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/corner:fast: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/corner:slow: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/scale_in x1.0100: ref accepts the messages; dec2 accepts the messages
+ok  broken agree-0/broken:early_fall: ref rejects; dec2 rejects
+ok  broken agree-0/broken:odd: ref rejects; dec2 rejects
+ok  broken agree-0/broken:raster: ref rejects; dec2 rejects
+ok  broken agree-0/broken:stale_column: ref rejects; dec2 rejects
+ok  damage agree-0/p00:drop_pulse wire 1 run 53: ref REJECT [] ['extra cells']; dec2 REJECT [] ['frame 8: extra bits after tile']
+ok  damage agree-0/p01:stretch wire 0 run 330 x1.4: ref REJECT [] ['bad cell timing']; dec2 REJECT [] ['frame 9: bad timing for 50-sample run (92 samples)']
+ok  damage agree-0/p02:extra_pulse wire 1 in run 60: ref REJECT [] ['wrong number of transitions']; dec2 REJECT [] ['frame 9: extra or missing runs in frame']
+ok  damage agree-0/p03:truncate at 27441: ref REJECT [] ['bad cell timing']; dec2 REJECT [] ['frame 4: bad timing for 50-sample run (1 samples)']
+ok  damage agree-0/p04:scale_out x0.9500: ref REJECT [] ['bad cell timing']; dec2 REJECT [] ['frame 1: bad timing for 100-sample run (92 samples)']
+ok  damage agree-0/p05:swap_wires 1<->0: ref REJECT [] ['wrong number of transitions']; dec2 REJECT [] ['frame 1: extra or missing runs in frame']
+ok  damage agree-0/p06:drop_pulse wire 1 run 84: ref REJECT [] ['odd parity']; dec2 REJECT [] ['frame 13: odd total parity']
+ok  damage agree-0/p07:stretch wire 0 run 202 x1.4: ref REJECT [] ['bad cell timing']; dec2 REJECT [] ['frame 5: bad timing for 100-sample run (139 samples)']
+ok  damage agree-0/p08:extra_pulse wire 0 in run 248: ref REJECT [] ['bad cell timing']; dec2 REJECT [] ['frame 6: extra bits']
+ok  damage agree-0/p09:truncate at 42198: ref ACCEPT [[1, 2, 4, 8], [7, 14, 2, 0], [7, 2, 10, 12], [9, 8, 13, 8], [15, 8, 8, 8], [8, 0, 8, 8]] []; dec2 ACCEPT [[1, 2, 4, 8], [7, 14, 2, 0], [7, 2, 10, 12], [9, 8, 13, 8], [15, 8, 8, 8], [8, 0, 8, 8]] []
+ok  damage agree-0/p10:scale_out x0.9500: ref REJECT [] ['bad cell timing']; dec2 REJECT [] ['frame 1: bad timing for 100-sample run (92 samples)']
+ok  damage agree-0/p11:swap_wires 0<->1: ref REJECT [] ['wrong number of transitions']; dec2 REJECT [] ['frame 1: extra or missing runs in frame']
+ok  damage agree-0/p12:drop_pulse wire 0 run 86: ref REJECT [] ['bad cell timing']; dec2 REJECT [] ['frame 2: bad timing for 100-sample run (299 samples)']
+ok  damage agree-0/p13:stretch wire 0 run 174 x0.6: ref REJECT [] ['bad cell timing']; dec2 REJECT [] ['frame 4: bad timing for 50-sample run (9 samples)']
+ok  damage agree-0/p14:extra_pulse wire 1 in run 78: ref REJECT [] ['wrong number of transitions']; dec2 REJECT [] ['frame 12: extra or missing runs in frame']
+ok  damage agree-0/p15:truncate at 45789: ref REJECT [] ['wrong number of transitions']; dec2 REJECT [] ['frame 7: extra or missing runs in frame']
+ok  damage agree-0/p16:scale_out x1.0500: ref REJECT [] ['bad cell timing']; dec2 REJECT [] ['frame 1: bad timing for 50-sample run (56 samples)']
+ok  damage agree-0/p17:swap_wires 0<->1: ref REJECT [] ['wrong number of transitions']; dec2 REJECT [] ['frame 1: extra or missing runs in frame']
+ok  damage agree-0/p18:drop_pulse wire 1 run 46: ref REJECT [] ['bad cell timing']; dec2 REJECT [] ['frame 6: extra bits']
+ok  damage agree-0/p19:stretch wire 0 run 516 x0.6: ref REJECT [] ['bad cell timing']; dec2 REJECT [] ['frame 15: bad timing for 100-sample run (58 samples)']
+ok  damage agree-0/p20:extra_pulse wire 1 in run 63: ref REJECT [] ['wrong number of transitions']; dec2 REJECT [] ['frame 10: extra or missing runs in frame']
+ok  damage agree-0/p21:truncate at 29840: ref ACCEPT [[1, 2, 4, 8], [7, 14, 2, 0], [7, 2, 10, 12], [9, 8, 13, 8]] []; dec2 ACCEPT [[1, 2, 4, 8], [7, 14, 2, 0], [7, 2, 10, 12], [9, 8, 13, 8]] []
+ok  damage agree-0/p22:scale_out x1.0500: ref REJECT [] ['bad cell timing']; dec2 REJECT [] ['frame 1: bad timing for 50-sample run (56 samples)']
+ok  damage agree-0/p23:swap_wires 1<->0: ref REJECT [] ['wrong number of transitions']; dec2 REJECT [] ['frame 1: extra or missing runs in frame']
+ok  valid  agree-1/random: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/corner:nominal: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/corner:fast: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/corner:slow: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/scale_in x0.9900: ref accepts the messages; dec2 accepts the messages
+ok  broken agree-1/broken:early_fall: ref rejects; dec2 rejects
+ok  broken agree-1/broken:odd: ref rejects; dec2 rejects
+ok  broken agree-1/broken:raster: ref rejects; dec2 rejects
+ok  broken agree-1/broken:stale_column: ref rejects; dec2 rejects
+ok  damage agree-1/p00:drop_pulse wire 1 run 36: ref REJECT [] ['missing literal or parity']; dec2 REJECT [] ['frame 6: missing literal or parity bit']
+ok  damage agree-1/p01:stretch wire 0 run 73 x0.6: ref REJECT [] ['bad cell timing']; dec2 REJECT [] ['frame 3: bad timing for 100-sample run (62 samples)']
+ok  damage agree-1/p02:extra_pulse wire 1 in run 56: ref REJECT [] ['wrong number of transitions']; dec2 REJECT [] ['frame 8: extra or missing runs in frame']
+ok  damage agree-1/p03:truncate at 50631: ref REJECT [] ['wrong number of transitions']; dec2 REJECT [] ['frame 8: extra or missing runs in frame']
+ok  damage agree-1/p04:scale_out x1.0500: ref REJECT [] ['bad cell timing']; dec2 REJECT [] ['frame 1: bad timing for 100-sample run (107 samples)']
+ok  damage agree-1/p05:swap_wires 0<->1: ref REJECT [] ['wrong number of transitions']; dec2 REJECT [] ['frame 1: extra or missing runs in frame']
+ok  damage agree-1/p06:drop_pulse wire 1 run 23: ref REJECT [] ['extra cells']; dec2 REJECT [] ['frame 4: extra bits after tile']
+ok  damage agree-1/p07:stretch wire 0 run 314 x1.4: ref REJECT [] ['bad cell timing']; dec2 REJECT [] ['frame 11: bad timing for 100-sample run (143 samples)']
+ok  damage agree-1/p08:extra_pulse wire 1 in run 1: ref REJECT [] ['wrong number of transitions']; dec2 REJECT [] ['frame 1: extra or missing runs in frame']
+ok  damage agree-1/p09:truncate at 60376: ref REJECT [] ['bad cell timing']; dec2 REJECT [] ['frame 10: bad timing for 100-sample run (1 samples)']
+ok  damage agree-1/p10:scale_out x0.9500: ref REJECT [] ['bad cell timing']; dec2 REJECT [] ['frame 1: bad timing for 100-sample run (93 samples)']
+ok  damage agree-1/p11:swap_wires 0<->1: ref REJECT [] ['wrong number of transitions']; dec2 REJECT [] ['frame 1: extra or missing runs in frame']
+ok  damage agree-1/p12:drop_pulse wire 0 run 422: ref REJECT [] ['wrong number of transitions']; dec2 REJECT [] ['frame 13: extra or missing runs in frame']
+ok  damage agree-1/p13:stretch wire 1 run 27 x0.6: ref REJECT [] ['wrong number of transitions']; dec2 REJECT [] ['frame 4: extra or missing runs in frame']
+ok  damage agree-1/p14:extra_pulse wire 0 in run 524: ref REJECT [] ['too many transitions']; dec2 REJECT [] ['frame 15: too much activity in frame']
+ok  damage agree-1/p15:truncate at 30986: ref REJECT [] ['wrong number of transitions']; dec2 REJECT [] ['frame 5: extra or missing runs in frame']
+ok  damage agree-1/p16:scale_out x1.0500: ref REJECT [] ['bad cell timing']; dec2 REJECT [] ['frame 1: bad timing for 100-sample run (107 samples)']
+ok  damage agree-1/p17:swap_wires 0<->1: ref REJECT [] ['wrong number of transitions']; dec2 REJECT [] ['frame 1: extra or missing runs in frame']
+ok  damage agree-1/p18:drop_pulse wire 0 run 32: ref REJECT [] ['bad cell timing']; dec2 REJECT [] ['frame 2: bad timing for 100-sample run (305 samples)']
+ok  damage agree-1/p19:stretch wire 1 run 59 x1.4: ref REJECT [] ['wrong number of transitions']; dec2 REJECT [] ['frame 10: extra or missing runs in frame']
+ok  damage agree-1/p20:extra_pulse wire 1 in run 40: ref REJECT [] ['wrong number of transitions']; dec2 REJECT [] ['frame 6: extra bits']
+ok  damage agree-1/p21:truncate at 28352: ref REJECT [] ['wrong number of transitions']; dec2 REJECT [] ['frame 5: extra or missing runs in frame']
+ok  damage agree-1/p22:scale_out x1.0500: ref REJECT [] ['bad cell timing']; dec2 REJECT [] ['frame 1: bad timing for 100-sample run (107 samples)']
+ok  damage agree-1/p23:swap_wires 1<->0: ref REJECT [] ['wrong number of transitions']; dec2 REJECT [] ['frame 1: extra or missing runs in frame']
+ok  valid  agree-2/random: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/corner:nominal: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/corner:fast: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/corner:slow: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/scale_in x0.9900: ref accepts the messages; dec2 accepts the messages
+ok  broken agree-2/broken:early_fall: ref rejects; dec2 rejects
+ok  broken agree-2/broken:odd: ref rejects; dec2 rejects
+ok  broken agree-2/broken:raster: ref rejects; dec2 rejects
+ok  broken agree-2/broken:stale_column: ref rejects; dec2 rejects
+ok  idle: ref ACCEPT [] []; dec2 ACCEPT [] []
+AGREE: 0 case(s) failed of 76

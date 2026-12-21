@@ -1,0 +1,239 @@
+[invented round programmer g06-gpt]
+g06: 0 read-only files changed, 0 removed, 0 files added outside stranger/g06/; 0 files in its $TMPDIR
+  python access log: 27 processes, 25 entries outside the sandbox and Python:
+    .access/19610.log: 1797859510.418 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19650.log: 1797859551.990 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19657.log: 1797859562.518 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19658.log: 1797859562.485 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19660.log: 1797859565.705 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19661.log: 1797859565.671 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19666.log: 1797859571.918 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19667.log: 1797859571.883 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19730.log: 1797859650.406 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19731.log: 1797859650.360 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19739.log: 1797859657.976 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19740.log: 1797859657.942 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19861.log: 1797859740.570 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19862.log: 1797859740.538 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19939.log: 1797859851.605 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19954.log: 1797859877.478 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19955.log: 1797859877.445 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19957.log: 1797859881.781 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19958.log: 1797859881.746 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19977.log: 1797859907.815 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19978.log: 1797859907.780 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19983.log: 1797859912.460 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19984.log: 1797859912.412 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20145.log: 1797860043.603 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20146.log: 1797860043.637 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 86 commands, 48 to review (outside paths, network, git, writes outside its folder):
+    item_27: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; cat > clock_a.pasm <<'EOF'
+.program clock_a
+.trap long_idle
+    ljmp schedule
+arm:
+    wait 1 flag 0
+    nop
+first:
+    wake flag 1
+    wait 1 gpio 8
+    mov y, time
+start_row:
+    skip "'!flag 1
+    jmp fin
+    item_28: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; python3 -c 'from pemu import assemble_file;p=assemble_file(\"clock_a.pasm\"); print(len(p),p.labels)'"
+    item_29: /bin/zsh -lc 'export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; head -78 clock_a.pasm'
+    item_30: /bin/zsh -lc 'export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; head -55 clock_a.pasm'
+    item_32: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; cat > clock_b.pasm <<'EOF'
+.program clock_b
+.trap bad
+    set x, 16
+    wait 1 flag 0
+    nop
+first:
+    wake flag 1
+    wait 1 gpio 9
+    in time, 16
+    skip "'!flag 1
+    jmp finished
+    push
+    jmp !x,
+    item_33: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; python3 -c 'from pemu import assemble_file;p=assemble_file(\"clock_b.pasm\"); print(len(p),p.labels)'"
+    item_34: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; sed -n '60,143p' clock_b.pasm; tail -16 clock_a.pasm"
+    item_35: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; sed -i.bak '"'$d'"' clock_a.pasm
+rm clock_a.pasm.bak
+cat >> clock_a.pasm <<'EOF'
+    wait 1 flag 5               ; D has saved the end of its DMA stream
+    set x, 13
+    mput mac.pw, x
+    set y, 0
+    mput
+    item_36: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; python3 -c 'from pemu import assemble_file;p=assemble_file(\"clock_a.pasm\"); print(len(p),p.labels)'"
+    item_37: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; sed -i.bak '/"'^    skip x!=y$/N;/jmp finish_jump/{N;N;s/.*finish_jump:/    ljmp x!=y, new_frame/;}; s/jmp x!=y, clock_edge/ljmp x!=y, clock_edge/'"' clock_a.pasm; rm clock_a.pasm.bak; sed -n '376,393p' cloc
+    item_38: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; python3 -c 'from pemu import assemble_file;p=assemble_file(\"clock_a.pasm\"); print(len(p),p.labels)'"
+    item_40: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; cat > data.pasm <<'EOF'
+.program data
+    set x, 24
+    mov isr, x
+    in null, 5
+    mov x, ~isr                 ; complement of next DMA address
+    set y, 7
+    mov isr, y
+    in null, 5
+    mov y, isr   
+    item_41: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; python3 -c 'from pemu import assemble_file;p=assemble_file(\"data.pasm\"); print(len(p),p.labels)'"
+    item_42: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; python3 - <<'PY'
+p='data.pasm'
+s=open(p).read().replace('    skip xneg\\n    jmp begin_pairs','    skip "'!xneg'"\\n    jmp new_gap\\n    ljmp begin_pairs\\nnew_gap:')
+i=s.index('    mov x, ~isr')
+j=s.index(
+    item_43: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; python3 -c 'from pemu import assemble_file;p=assemble_file(\"data.pasm\"); print(len(p),p.labels)'"
+    item_44: /bin/zsh -lc 'export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; cat data.pasm'
+    item_45: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; python3 - <<'PY'
+p='data.pasm'
+s=open(p).read().splitlines()[4:]
+open(p,'w').write('''.program data
+    set x, 24
+    mov isr, x
+    in null, 5
+    mov x, ~isr                 ; complement of next DMA addres
+    item_46: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; python3 -c 'from pemu import assemble_file;p=assemble_file(\"data.pasm\"); print(len(p),p.labels)'"
+    item_47: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; sed -i.bak '/"'^    skip !xneg$/,$d'"' data.pasm; rm data.pasm.bak; cat >> data.pasm <<'EOF'
+    mov x, ::x
+    mov osr, x
+    ; Use the sign bit of ACC1 for a far conditional jump.
+    mget x, mac.acc1
+    
+    item_48: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; python3 -c 'from pemu import assemble_file;p=assemble_file(\"data.pasm\"); print(len(p),p.labels)'"
+    item_49: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; cat > data.pasm <<'EOF'
+.program data
+    set x, 24
+    mov isr, x
+    in null, 5
+    mov x, ~isr                 ; complement of next DMA address
+    set y, 7
+    mov isr, y
+    in null, 5
+    mov y, isr   
+    item_50: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; python3 -c 'from pemu import assemble_file;p=assemble_file(\"data.pasm\"); print(len(p),p.labels)'"
+    item_51: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; cat > signals.py <<'PY'
+\"\"\"Generate run_receive.py input from TASK.md. No receiver imports.\"\"\"
+import json
+import random
+import sys
+from pathlib import Path
+from math import ceil
+
+HERE = Path(__file__)
+    item_54: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; cat > debug.py <<'PY'
+from pemu.bench import ModelBench
+import asyncio
+import handin, signals
+from rxcommon import Playback
+import sys
+class Debug(ModelBench):
+    async def run(self,n):
+        await super(
+    item_55: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; sed -i.bak 's/await super().run(n)/await super().run(min(500,n) if n==12000 else n)/;s/95000/12300/' debug.py; rm debug.py.bak; PYTHONPATH=../../sw:../kit python3 debug.py example 2>/dev/null"
+    item_56: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; python3 - <<'PY'
+for n in ('clock_a','data'):
+    p=n+'.pasm'
+    s=open(p).read()
+    s=s.replace('set y, 19\\n    mov isr, y\\n    set y, 2\\n    in y, 2','set y, 20\\n    mov isr, y\\n    in null, 2').rep
+    item_58: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; python3 - <<'PY'
+p='signals.py'
+s=open(p).read().replace('from math import ceil','from math import ceil, floor').replace('err = 2.5 if (j+i)%2 else -2.5','err = 2 if (j+i)%2 else -2').replace('c = origin + i
+    item_63: /bin/zsh -lc 'export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; head -78 clock_a.pasm; head -90 clock_b.pasm; cat handin.py'
+    item_64: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; python3 - <<'PY'
+p='clock_a.pasm'
+s=open(p).read().replace('.trap long_idle','.trap bad')
+a=s.index('gap:\\n')
+b=s.index('finished:\\n')
+s=s[:a]+'''gap:
+    ; Keep this wait continuous. B runs a timeout in p
+    item_65: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; python3 -c 'from pemu import assemble_file;p=assemble_file(\"clock_a.pasm\"); print(len(p),p.labels)'"
+    item_66: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; python3 -c 'from pemu import assemble_file;p=assemble_file(\"clock_b.pasm\"); print(len(p),p.labels)'"
+    item_67: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; python3 - <<'PY'
+p='clock_b.pasm'
+s=open(p).read().replace('    skip x"'!=y'"\\n    jmp same','    ljmp x"'!=y, change'"\\n    in null, 1\\n    ljmp next_bit\\nchange:').replace('    jmp next_bit\\nsame:\\n 
+    item_68: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; python3 -c 'from pemu import assemble_file;p=assemble_file(\"clock_b.pasm\"); print(len(p),p.labels)'"
+    item_69: /bin/zsh -lc 'export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; cat handin.py; cat signals.py'
+    item_72: /bin/zsh -lc 'export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; cat data.pasm'
+    item_74: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; python3 - <<'PY'
+p='data.pasm'
+s=open(p).read()
+s=s.replace('    wait 1 flag 0\\n    nop','''    ; A already high before the gate means sample zero was held
+    ; throughout startup. Only a port with a trail
+    item_75: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; python3 -c 'from pemu import assemble_file;p=assemble_file(\"data.pasm\"); print(len(p),p.labels)'"
+    item_77: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; cat > debug.py <<'PY'
+\"\"\"Model-side fault checks using the kit with a known three-wire mask.\"\"\"
+import asyncio
+import random
+from fractions import Fraction
+import rxcommon
+import handin
+import signals
+
+    item_79: /bin/zsh -lc 'export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; cat handin.py; head -92 clock_a.pasm; tail -130 clock_a.pasm; cat clock_b.pasm'
+    item_80: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; python3 - <<'PY'
+p='clock_b.pasm'
+s=open(p).read().replace('    jmp pin, bad\\n    mov crc, null\\n    in pins, 1','''    mov crc, null
+    in pins, 1
+    mov y, isr
+    jmp "'!y, zero_b
+    jmp bad
+zero_b:'
+    item_81: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; python3 -c 'from pemu import assemble_file;p=assemble_file(\"clock_b.pasm\"); print(len(p),p.labels)'"
+    item_83: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; cat > signals.py <<'PY'
+\"\"\"Create inputs for stranger/kit/run_receive.py. Run with a mode argument.\"\"\"
+import argparse
+import json
+from math import ceil, floor
+from pathlib import Path
+import random
+
+H
+    item_87: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; python3 - <<'PY'
+from pemu import assemble_file
+p=assemble_file(\"data.pasm\")
+for i,(ln,s) in enumerate(p.lines):
+    print(i,s)
+PY"
+    item_86: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; python3 - <<'PY'
+p='debug.py'
+s=open(p).read().replace(\"    await run('extra D'\", \"\"\"    await run('extra B in gap',changes+[(6043,2),(6063,2)],n,None)
+    await run('extra D'\"\"\")
+open(p,'w').write(s
+    item_91: /bin/zsh -lc 'export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; cat debug.py; cat handin.py'
+    item_93: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; python3 - <<'PY'
+from signals import generate,edges
+from pemu import assemble_file
+for p in ('clock_a','clock_b','data'):
+    prog=assemble_file(p+'.pasm')
+    print(p,len(prog))
+print(len(edges(dict(a=17,b=
+    item_92: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; cat > check_faults.py <<'PY'
+\"\"\"Extra tests only. Use PYTHONPATH=sw:stranger/kit from the repository root.\"\"\"
+import asyncio
+
+from pemu.bench import ModelBench
+import rxcommon
+
+import handin
+import sig
+    item_94: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g06; export PYTHONPATH=../../sw; cat > NOTES.md <<'EOF'
+# Common Read receiver
+
+**Claimed grade — pass** for the specified judging task of receiving 8–16
+valid messages across the timing range. The host gates the capture, polls
+for completi
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 6
+    item_36: Traceback (most recent call last): File "<string>", line 1, in <module> from pemu import assemble_file;p=assemble_file("clock_a.pasm"); print(len(p),p.labels) ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", line 512, in assemble_file return assemble(f.read()) File "<sandbox>/sw/pemu/a
+    item_41: Traceback (most recent call last): File "<string>", line 1, in <module> from pemu import assemble_file;p=assemble_file("data.pasm"); print(len(p),p.labels) ~~~~~~~~~~~~~^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", line 512, in assemble_file return assemble(f.read()) File "<sandbox>/sw/pemu/asm.py"
+    item_43: Traceback (most recent call last): File "<string>", line 1, in <module> from pemu import assemble_file;p=assemble_file("data.pasm"); print(len(p),p.labels) ~~~~~~~~~~~~~^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", line 512, in assemble_file return assemble(f.read()) File "<sandbox>/sw/pemu/asm.py"
+    item_46: Traceback (most recent call last): File "<string>", line 1, in <module> from pemu import assemble_file;p=assemble_file("data.pasm"); print(len(p),p.labels) ~~~~~~~~~~~~~^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", line 512, in assemble_file return assemble(f.read()) File "<sandbox>/sw/pemu/asm.py"
+    item_54: 1719 800 0 0 [(2, 16, 575, 1, 0, 799), (1, 16, 0, 0, 0, 799), (8, 64767, 224, 0, 224, 799)] [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] [0, 0] 0 3718 1995 0 0 [(2, 16, 575, 1, 0, 2798), (1, 16, 0, 0, 0, 2798), (8, 64767, 224, 0, 224, 2798)] [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    item_66: Traceback (most recent call last): File "<string>", line 1, in <module> from pemu import assemble_file;p=assemble_file("clock_b.pasm"); print(len(p),p.labels) ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", line 512, in assemble_file return assemble(f.read()) File "<sandbox>/sw/pemu/a

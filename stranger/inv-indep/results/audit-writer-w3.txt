@@ -1,0 +1,27 @@
+[invented round writer w3]
+w3: 0 read-only files changed, 0 removed, 0 files added outside stranger/w3/; 0 files in its $TMPDIR
+  python access log: 9 processes, 7 entries outside the sandbox and Python:
+    .access/58600.log: 1797856348.393 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/58714.log: 1797856397.366 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/58804.log: 1797856433.385 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/58849.log: 1797856461.639 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/58947.log: 1797856500.401 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/59188.log: 1797856582.636 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/59189.log: 1797856581.134 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 15 commands, 1 to review (outside paths, network, git, writes outside its folder):
+    item_12: /bin/zsh -lc "cat > stranger/w3/g06/ref.py <<'PY'
+\"\"\"g06: Common Read. Times are in 20 ns ticks.\"\"\"
+from fractions import Fraction
+
+
+NAME = \"Common Read\"
+WIRES = [\"A\", \"B\", \"D\"]
+IDLE = [0, 0, 0]
+RATE_TOL = 0.02
+CORNERS = [\"nominal\", \"fast\", \"slow\"]
+MAX_EDGES = 32 + 14
+GAP = TAIL 
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 0

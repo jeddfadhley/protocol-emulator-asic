@@ -1,0 +1,86 @@
+[invented round programmer g10-gpt]
+g10: 0 read-only files changed, 0 removed, 0 files added outside stranger/g10/; 0 files in its $TMPDIR
+  python access log: 16 processes, 0 entries outside the sandbox and Python:
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 61 commands, 9 to review (outside paths, network, git, writes outside its folder):
+    item_36: /bin/zsh -c "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/g10/capture.pasm <<'EOF'
+.program capture
+.trap trailing
+; Engine 0. DMA stores TIME one tick after each transition.
+; The first high can have arbitrary length.
+    wait 0 pin 0
+.wrap_target
+    in time, 16
+    wait 1 pin 0
+    in time, 1
+    item_38: /bin/zsh -c "export PYTHONDONTWRITEBYTECODE=1; python3 - <<'PY'
+from pathlib import Path
+p=Path(\"stranger/g10/decode.pasm\")
+s=p.read_text().split('; stub')[0]
+p.write_text(s+'''
+; Smallest k with d <= 204*k + 4. Even a too-long run here
+; is bounded by capture/guard, so d-5 fits a signed word.
+cla
+    item_39: /bin/zsh -c "export PYTHONDONTWRITEBYTECODE=1; python3 - <<'PY'
+from pathlib import Path
+p=Path(\"stranger/g10/decode.pasm\")
+s=p.read_text().split('; stub')[0]
+p.write_text(s+'''
+    nop
+    nop
+count_frames:
+    mov y, ~y
+    jmp y--, plus_frame
+plus_frame:
+    mov y, ~y
+    mov x, x + isr
+    ski
+    item_40: /bin/zsh -c "export PYTHONDONTWRITEBYTECODE=1; python3 - <<'PY'
+from pathlib import Path
+p=Path(\"stranger/g10/decode.pasm\")
+s=p.read_text().split('; stub')[0]
+p.write_text(s+'''
+; Read group count in frames. Store socket nibbles at 256 up.
+unpack:
+    set x, 6
+    mput mac.rd, x
+    set x, 16
+    
+    item_41: /bin/zsh -c "export PYTHONDONTWRITEBYTECODE=1; python3 - <<'PY'
+from pathlib import Path
+p=Path(\"stranger/g10/decode.pasm\")
+s=p.read_text().split('; stub')[0]
+p.write_text(s+'''
+    nop
+; Label records are zero if unseen. A leading 1 marks a used
+; record, followed by a:3, h1:2, and (when closed) 
+    item_42: /bin/zsh -c "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/g10/handin.py <<'EOF'
+\"\"\"Chronium receiver for Patch Panel.\"\"\"
+import os
+
+from pemu import EngineConfig, assemble_file, ctrl
+from pemu.model import A_CTRL, A_CTRL2, A_DMA0_ADDR, A_DMA1_ADDR, A_FLAGS, A_MAC_CTRL
+
+HERE = os.path.dirna
+    item_43: /bin/zsh -c "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g10; python3 ../kit/run_receive.py g10 signal.txt msgs.json --slow 220; sed 's/9949/9948/' signal.txt > short.txt; python3 ../kit/run_receive.py g10 short.txt msgs.json; cat decode.pasm"
+    item_51: /bin/zsh -c "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g10
+python3 - <<'PY'
+from pathlib import Path
+p=Path(\"decode.pasm\")
+s=p.read_text().replace('    ljmp done\\nearly_error:\\n    ljmp error','    jmp done').replace('early_error', 'error')
+s=s.replace('''    mov osr, x
+    mov isr, null
+   
+    item_53: /bin/zsh -c "export PYTHONDONTWRITEBYTECODE=1; cd stranger/g10
+python3 - <<'PY'
+from pathlib import Path
+p=Path(\"decode.pasm\")
+s=p.read_text().replace('jmp bad_tail','jmp bad_span',1)
+for branch in ['y--, character','characters','"'!y, open'"','socket']:
+    s=s.replace('    jmp '+branch+'\\n','  
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 1
+    item_60: ~/radioconda/lib/python3.12/asyncio/base_events.py ~/radioconda/lib/python3.12/asyncio/runners.py
+  outputs mentioning a denial or the sandbox: 2
+    item_51: Traceback (most recent call last): File "<sandbox>/stranger/g10/size.py", line 5, in <module> capture.pasm 9 {'trailing': 5, 'halt': 8} p = assemble_file(str(path)) ^^^^^^^^^^^^^^^^^^^^^^^^ File "<sandbox>/sw/pemu/asm.py", line 512, in assemble_file return assemble(f.read()) ^^^^^^^^^^^^^^^^^^ File 
+    item_60: Traceback (most recent call last): File "<string>", line 1, in <module> File "~/radioconda/lib/python3.12/asyncio/runners.py", line 195, in run return runner.run(main) ^^^^^^^^^^^^^^^^ File "~/radioconda/lib/python3.12/asyncio/runners.py", line 118, in run return self._loop.run_u

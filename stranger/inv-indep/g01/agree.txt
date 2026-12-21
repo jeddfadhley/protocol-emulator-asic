@@ -1,0 +1,77 @@
+ok  valid  agree-0/random: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/corner:nominal: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/corner:fast: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/corner:slow: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/scale_in x1.0100: ref accepts the messages; dec2 accepts the messages
+ok  broken agree-0/broken:clocked_stop_bit: ref rejects; dec2 rejects
+ok  broken agree-0/broken:inverted_first_replay: ref rejects; dec2 rejects
+ok  broken agree-0/broken:late_clock_rise: ref rejects; dec2 rejects
+ok  broken agree-0/broken:odd_parity: ref rejects; dec2 rejects
+ok  damage agree-0/p00:drop_pulse wire 1 run 53: ref REJECT [] ['extra cells']; dec2 REJECT [] ['tick 47547: extra cells: expected 14, got 16']
+ok  damage agree-0/p01:stretch wire 0 run 331 x1.4: ref REJECT [] ['inconsistent edge timing at tick 59199']; dec2 REJECT [] ['tick 1249: short interburst idle', 'tick 6083: short interburst idle']
+ok  damage agree-0/p02:extra_pulse wire 1 in run 33: ref REJECT [] ['wrong number of cells']; dec2 REJECT [] ['tick 31747: missing, extra or wrong edges']
+ok  damage agree-0/p03:truncate at 54587: ref REJECT [] ['wrong number of cells']; dec2 REJECT [] ['tick 52974: missing inserted cell (truncated burst)']
+ok  damage agree-0/p04:scale_out x0.9500: ref REJECT [] ['inconsistent edge timing at tick 1378']; dec2 REJECT [] ['tick 50326: short interburst idle', 'tick 59536: short interburst idle']
+ok  damage agree-0/p05:swap_wires 0<->1: ref REJECT [] ['missing opcode or argument bits']; dec2 REJECT [] ['tick 1249: missing opcode cells (truncated burst)', 'tick 1249: missing, extra or wrong edges']
+ok  damage agree-0/p06:drop_pulse wire 0 run 228: ref REJECT [] ['wrong CLK or DATA transitions']; dec2 REJECT [] ['tick 37641: missing cells (truncated burst): expected 15, got 14', 'tick 37641: missing, extra or wrong edges']
+ok  damage agree-0/p07:stretch wire 0 run 101 x1.4: ref REJECT [] ['inconsistent edge timing at tick 18255']; dec2 REJECT [] ['tick 1249: short interburst idle', 'tick 6083: short interburst idle']
+ok  damage agree-0/p08:extra_pulse wire 0 in run 168: ref REJECT [] ['wrong number of cells']; dec2 REJECT [] ['tick 30538: missing opcode cells (truncated burst)', 'tick 26867: short interburst idle']
+ok  damage agree-0/p09:truncate at 39403: ref REJECT [] ['wrong number of cells']; dec2 REJECT [] ['tick 37641: missing opcode cells (truncated burst)', 'empty rate intersection']
+ok  damage agree-0/p10:scale_out x0.9500: ref REJECT [] ['inconsistent edge timing at tick 1378']; dec2 REJECT [] ['tick 50326: short interburst idle', 'tick 59536: short interburst idle']
+ok  damage agree-0/p11:swap_wires 0<->1: ref REJECT [] ['missing opcode or argument bits']; dec2 REJECT [] ['tick 1249: missing opcode cells (truncated burst)', 'tick 1249: missing, extra or wrong edges']
+ok  damage agree-0/p12:drop_pulse wire 0 run 43: ref REJECT [] ['wrong number of cells']; dec2 REJECT [] ['tick 6083: missing cells (truncated burst): expected 13, got 12', 'tick 1249: short interburst idle']
+ok  damage agree-0/p13:stretch wire 0 run 87 x0.6: ref REJECT [] ['inconsistent edge timing at tick 16767']; dec2 REJECT [] ['tick 1249: short interburst idle', 'tick 6083: short interburst idle']
+ok  damage agree-0/p14:extra_pulse wire 1 in run 78: ref REJECT [] ['wrong CLK or DATA transitions']; dec2 REJECT [] ['tick 57801: missing, extra or wrong edges', 'tick 57801: short interburst idle']
+ok  damage agree-0/p15:truncate at 40308: ref REJECT [] ['missing opcode or argument bits']; dec2 REJECT [] ['tick 37641: missing cells (truncated burst): expected 15, got 14', 'empty rate intersection']
+ok  damage agree-0/p16:scale_out x1.0500: ref REJECT [] ['inconsistent edge timing at tick 1420']; dec2 REJECT [] ['tick 55623: short interburst idle', 'empty rate intersection']
+ok  damage agree-0/p17:swap_wires 0<->1: ref REJECT [] ['missing opcode or argument bits']; dec2 REJECT [] ['tick 1249: missing opcode cells (truncated burst)', 'tick 1249: missing, extra or wrong edges']
+ok  damage agree-0/p18:drop_pulse wire 1 run 46: ref REJECT [] ['too many edges in burst']; dec2 REJECT [] ['tick 37641: extra edges or cells']
+ok  damage agree-0/p19:stretch wire 0 run 258 x0.6: ref REJECT [] ['wrong number of cells']; dec2 REJECT [] ['tick 46666: extra cells: expected 13, got 16', 'tick 46666: missing, extra or wrong edges']
+ok  damage agree-0/p20:extra_pulse wire 1 in run 63: ref REJECT [] ['wrong number of cells']; dec2 REJECT [] ['tick 47498: missing, extra or wrong edges']
+ok  damage agree-0/p21:truncate at 28377: ref REJECT [] ['wrong number of cells']; dec2 REJECT [] ['tick 26867: missing inserted cell (truncated burst)', 'empty rate intersection']
+ok  damage agree-0/p22:scale_out x1.0500: ref REJECT [] ['inconsistent edge timing at tick 1420']; dec2 REJECT [] ['tick 55623: short interburst idle', 'empty rate intersection']
+ok  damage agree-0/p23:swap_wires 1<->0: ref REJECT [] ['missing opcode or argument bits']; dec2 REJECT [] ['tick 1249: missing opcode cells (truncated burst)', 'tick 1249: missing, extra or wrong edges']
+ok  valid  agree-1/random: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/corner:nominal: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/corner:fast: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/corner:slow: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/scale_in x0.9900: ref accepts the messages; dec2 accepts the messages
+ok  broken agree-1/broken:clocked_stop_bit: ref rejects; dec2 rejects
+ok  broken agree-1/broken:inverted_first_replay: ref rejects; dec2 rejects
+ok  broken agree-1/broken:late_clock_rise: ref rejects; dec2 rejects
+ok  broken agree-1/broken:odd_parity: ref rejects; dec2 rejects
+ok  damage agree-1/p00:drop_pulse wire 1 run 36: ref REJECT [] ['argument replay mismatch']; dec2 REJECT [] ['tick 31115: replay mismatch at cell 13', 'tick 31115: missing cells (truncated burst): expected 16, got 15']
+ok  damage agree-1/p01:stretch wire 0 run 37 x0.6: ref REJECT [] ['inconsistent edge timing at tick 7043']; dec2 REJECT [] ['tick 1252: short interburst idle', 'tick 5978: short interburst idle']
+ok  damage agree-1/p02:extra_pulse wire 1 in run 56: ref REJECT [] ['wrong CLK or DATA transitions']; dec2 REJECT [] ['tick 41995: missing, extra or wrong edges', 'tick 41995: short interburst idle']
+ok  damage agree-1/p03:truncate at 42149: ref REJECT [] ['wrong number of cells']; dec2 REJECT [] ['tick 41995: missing opcode cells (truncated burst)', 'tick 41995: missing, extra or wrong edges']
+ok  damage agree-1/p04:scale_out x1.0500: ref REJECT [] ['inconsistent edge timing at tick 1524']; dec2 REJECT [] ['empty rate intersection']
+ok  damage agree-1/p05:swap_wires 0<->1: ref REJECT [] ['extra cells']; dec2 REJECT [] ['tick 1252: missing opcode cells (truncated burst)', 'tick 1252: missing, extra or wrong edges']
+ok  damage agree-1/p06:drop_pulse wire 1 run 23: ref REJECT [] ['extra cells']; dec2 REJECT [] ['tick 16221: extra cells: expected 13, got 14']
+ok  damage agree-1/p07:stretch wire 0 run 157 x1.4: ref REJECT [] ['inconsistent edge timing at tick 28271']; dec2 REJECT [] ['tick 1252: short interburst idle', 'tick 5978: short interburst idle']
+ok  damage agree-1/p08:extra_pulse wire 1 in run 1: ref REJECT [] ['wrong CLK or DATA transitions']; dec2 REJECT [] ['tick 1252: missing, extra or wrong edges']
+ok  damage agree-1/p09:truncate at 48709: ref REJECT [] ['wrong number of cells']; dec2 REJECT [] ['tick 46943: missing opcode cells (truncated burst)', 'empty rate intersection']
+ok  damage agree-1/p10:scale_out x0.9500: ref REJECT [] ['inconsistent edge timing at tick 1283']; dec2 REJECT [] ['tick 59197: short interburst idle', 'tick 64419: short interburst idle']
+ok  damage agree-1/p11:swap_wires 0<->1: ref REJECT [] ['extra cells']; dec2 REJECT [] ['tick 1252: missing opcode cells (truncated burst)', 'tick 1252: missing, extra or wrong edges']
+ok  damage agree-1/p12:drop_pulse wire 0 run 211: ref REJECT [] ['parity mismatch']; dec2 REJECT [] ['tick 36249: failed parity', 'tick 1252: short interburst idle']
+ok  damage agree-1/p13:stretch wire 1 run 27 x0.6: ref REJECT [] ['extra cells']; dec2 REJECT [] ['tick 16221: missing, extra or wrong edges', 'tick 21194: missing, extra or wrong edges']
+ok  damage agree-1/p14:extra_pulse wire 0 in run 422: ref REJECT [] ['wrong number of cells']; dec2 REJECT [] ['tick 76123: missing opcode cells (truncated burst)', 'tick 72417: short interburst idle']
+ok  damage agree-1/p15:truncate at 23311: ref REJECT [] ['wrong number of cells']; dec2 REJECT [] ['tick 21194: missing cells (truncated burst): expected 13, got 11']
+ok  damage agree-1/p16:scale_out x1.0500: ref REJECT [] ['inconsistent edge timing at tick 1524']; dec2 REJECT [] ['empty rate intersection']
+ok  damage agree-1/p17:swap_wires 0<->1: ref REJECT [] ['extra cells']; dec2 REJECT [] ['tick 1252: missing opcode cells (truncated burst)', 'tick 1252: missing, extra or wrong edges']
+ok  damage agree-1/p18:drop_pulse wire 0 run 16: ref REJECT [] ['wrong CLK or DATA transitions']; dec2 REJECT [] ['tick 1252: missing cells (truncated burst): expected 13, got 12', 'tick 1252: missing, extra or wrong edges']
+ok  damage agree-1/p19:stretch wire 1 run 59 x1.4: ref REJECT [] ['wrong CLK or DATA transitions']; dec2 REJECT [] ['tick 46943: missing, extra or wrong edges', 'tick 56821: extra cells: expected 16, got 17']
+ok  damage agree-1/p20:extra_pulse wire 1 in run 40: ref REJECT [] ['wrong CLK or DATA transitions']; dec2 REJECT [] ['tick 31115: missing, extra or wrong edges', 'tick 31115: short interburst idle']
+ok  damage agree-1/p21:truncate at 18739: ref REJECT [] ['missing opcode or argument bits']; dec2 REJECT [] ['tick 16221: missing cells (truncated burst): expected 14, got 13']
+ok  damage agree-1/p22:scale_out x1.0500: ref REJECT [] ['inconsistent edge timing at tick 1524']; dec2 REJECT [] ['empty rate intersection']
+ok  damage agree-1/p23:swap_wires 1<->0: ref REJECT [] ['extra cells']; dec2 REJECT [] ['tick 1252: missing opcode cells (truncated burst)', 'tick 1252: missing, extra or wrong edges']
+ok  valid  agree-2/random: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/corner:nominal: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/corner:fast: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/corner:slow: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/scale_in x0.9900: ref accepts the messages; dec2 accepts the messages
+ok  broken agree-2/broken:clocked_stop_bit: ref rejects; dec2 rejects
+ok  broken agree-2/broken:inverted_first_replay: ref rejects; dec2 rejects
+ok  broken agree-2/broken:late_clock_rise: ref rejects; dec2 rejects
+ok  broken agree-2/broken:odd_parity: ref rejects; dec2 rejects
+ok  idle: ref ACCEPT [] []; dec2 ACCEPT [] []
+AGREE: 0 case(s) failed of 76

@@ -1,0 +1,17 @@
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:94   in _embed_init_python              Using Python 3.12.10 interpreter at ~/radioconda/bin/python3.12
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.052 2026-09-05
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797863865
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from ~/radioconda/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_wire_rtl.test_wire (1/1)
+4252330.00ns INFO     cocotb.tb                          wire {"protocol": "g09-gpt", "level": "rtl", "seed": "g09-indep:ee475339bb72b89ed30138292bba4c5fb9d774460ba9c715c639f3773f5874d4", "clocks": 212607, "wall_s": 14.1, "sim": "verilator", "verdict": "PASS", "why": null, "lockstep": {"clocks_compared": 212607, "reads_compared": 838, "match": true, "first_mismatch": null}}
+4252330.00ns INFO     cocotb.regression                  test_wire_rtl.test_wire passed
+4252330.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                         ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         **************************************************************************************
+                                                         ** test_wire_rtl.test_wire        PASS     4252330.00          14.13     300912.23  **
+                                                         **************************************************************************************
+                                                         ** TESTS=1 PASS=1 FAIL=0 SKIP=0            4252330.00          14.13     300894.53  **
+                                                         **************************************************************************************
+- :0: Verilog $finish

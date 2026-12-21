@@ -1,0 +1,22 @@
+{
+ "name": "g07-gpt",
+ "direction": "tx",
+ "seed": "g07-indep:ee475339bb72b89ed30138292bba4c5fb9d774460ba9c715c639f3773f5874d4",
+ "runs": [
+  {
+   "protocol": "g07",
+   "direction": "tx",
+   "corner": null,
+   "messages": 16,
+   "bench": "ModelBench",
+   "clocks": 178553,
+   "verdict": "PASS",
+   "why": [],
+   "judge": "gptjudge.py (GPT-written)",
+   "glue_verdict": "PASS",
+   "glue_why": [],
+   "judges_agree": true,
+   "wall_s": 2.8
+  }
+ ]
+}

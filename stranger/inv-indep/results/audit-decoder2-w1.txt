@@ -1,0 +1,23 @@
+[invented round decoder2 w1]
+w1: 0 read-only files changed, 2 removed, 0 files added outside stranger/w1/; 0 files in its $TMPDIR
+  removed: stranger/w1/g01/SPEC.md
+  removed: stranger/w1/g02/SPEC.md
+  python access log: 15 processes, 13 entries outside the sandbox and Python:
+    .access/73585.log: 1797857161.616 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/73589.log: 1797857161.258 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/75511.log: 1797857223.721 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/75595.log: 1797857251.090 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/75685.log: 1797857269.091 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/76526.log: 1797857320.515 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/76530.log: 1797857320.889 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/76550.log: 1797857324.767 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/76572.log: 1797857325.142 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/76602.log: 1797857337.395 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/76603.log: 1797857339.180 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/79697.log: 1797857380.833 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/79723.log: 1797857381.123 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 16 commands, 0 to review (outside paths, network, git, writes outside its folder):
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 0

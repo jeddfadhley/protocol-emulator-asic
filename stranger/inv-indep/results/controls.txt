@@ -1,0 +1,198 @@
+broken senders: 42 of 42 rejected
+damaged capture: 60 of 60 rejected
+another seed's messages: 10 of 10 rejected
+host rule and bench events: 50 of 50 rejected
+damaged signal: 20 of 20 rejected
+
+reference signal as a send capture, g01: gptjudge PASS (expected PASS; not a control)
+broken senders: g01 clocked_stop_bit: rejected
+broken senders: g01 inverted_first_replay: rejected
+broken senders: g01 late_clock_rise: rejected
+broken senders: g01 odd_parity: rejected
+reference signal as a send capture, g02: gptjudge PASS (expected PASS; not a control)
+broken senders: g02 impossible_switch: rejected
+broken senders: g02 odd_parity: rejected
+broken senders: g02 reversed_stop: rejected
+broken senders: g02 short_start: rejected
+reference signal as a send capture, g03: gptjudge PASS (expected PASS; not a control)
+broken senders: g03 inverted_wrap: rejected
+broken senders: g03 no_lane_gap: rejected
+broken senders: g03 open_ring: rejected
+broken senders: g03 right_half_bit_late: rejected
+reference signal as a send capture, g04: gptjudge PASS (expected PASS; not a control)
+broken senders: g04 inverted_xor: rejected
+broken senders: g04 skip_head: rejected
+broken senders: g04 two_rings: rejected
+broken senders: g04 two_stops: rejected
+reference signal as a send capture, g05: gptjudge PASS (expected PASS; not a control)
+broken senders: g05 narrow clock: rejected
+broken senders: g05 odd parity: rejected
+broken senders: g05 omit check: rejected
+broken senders: g05 overflow: rejected
+reference signal as a send capture, g06: gptjudge PASS (expected PASS; not a control)
+broken senders: g06 late reset: rejected
+broken senders: g06 odd B parity: rejected
+broken senders: g06 omit shared from A parity: rejected
+broken senders: g06 release between reads: rejected
+broken senders: g06 short B high: rejected
+reference signal as a send capture, g07: gptjudge PASS (expected PASS; not a control)
+broken senders: g07 early_fall: rejected
+broken senders: g07 odd: rejected
+broken senders: g07 raster: rejected
+broken senders: g07 stale_column: rejected
+reference signal as a send capture, g08: gptjudge PASS (expected PASS; not a control)
+broken senders: g08 extra_cut: rejected
+broken senders: g08 odd: rejected
+broken senders: g08 short_start: rejected
+broken senders: g08 wrap: rejected
+broken senders: g08 wrong_stop: rejected
+reference signal as a send capture, g09: gptjudge PASS (expected PASS; not a control)
+broken senders: g09 advertise_but_skip_exchange: rejected
+broken senders: g09 last_balancing_exchange: rejected
+broken senders: g09 last_balancing_inversion: rejected
+broken senders: g09 repeat_instead_of_complement: rejected
+reference signal as a send capture, g10: gptjudge PASS (expected PASS; not a control)
+broken senders: g10 labels_from_one: rejected
+broken senders: g10 stale_label_at_mate: rejected
+broken senders: g10 stop_counted_in_gap: rejected
+broken senders: g10 two_stop_bits: rejected
+damaged capture: g01-gpt drop_pulse wire 1 run 79: rejected
+damaged capture: g01-gpt stretch wire 1 run 76 x0.6: rejected
+damaged capture: g01-gpt extra_pulse wire 0 in run 416: rejected
+damaged capture: g01-gpt truncate at 40822: rejected
+damaged capture: g01-gpt drop_pulse wire 0 run 7: rejected
+damaged capture: g01-gpt stretch wire 0 run 244 x0.6: rejected
+damaged capture: g01-gpt extra_pulse wire 0 in run 226: rejected
+damaged capture: g01-gpt truncate at 22142: rejected
+damaged capture: g01-gpt drop_pulse wire 1 run 35: rejected
+damaged capture: g01-gpt stretch wire 1 run 82 x1.4: rejected
+damaged capture: g01-gpt extra_pulse wire 0 in run 256: rejected
+damaged capture: g01-gpt truncate at 41722: rejected
+another seed's messages: g01-gpt: rejected
+host rule and bench events: g01-gpt bench event: clock limit: rejected
+host rule and bench events: g01-gpt bench event: pin register: rejected
+host rule and bench events: g01-gpt one send over its write limit: rejected
+damaged signal: g02-gpt drop_pulse wire 0 run 124: rejected
+damaged signal: g02-gpt stretch wire 0 run 315 x0.6: rejected
+damaged signal: g02-gpt extra_pulse wire 0 in run 127: rejected
+damaged signal: g02-gpt truncate at 58448: rejected
+another seed's messages: g02-gpt: rejected
+host rule and bench events: g02-gpt bench event: clock limit: rejected
+host rule and bench events: g02-gpt bench event: pin register: rejected
+host rule and bench events: g02-gpt host reads over the limit: rejected
+host rule and bench events: g02-gpt host writes over the limit: rejected
+host rule and bench events: g02-gpt nothing returned: rejected
+host rule and bench events: g02-gpt one message short: rejected
+host rule and bench events: g02-gpt one value changed: rejected
+damaged capture: g03-gpt drop_pulse wire 1 run 150: rejected
+damaged capture: g03-gpt stretch wire 0 run 173 x1.4: rejected
+damaged capture: g03-gpt extra_pulse wire 0 in run 108: rejected
+damaged capture: g03-gpt truncate at 78402: rejected
+damaged capture: g03-gpt drop_pulse wire 0 run 143: rejected
+damaged capture: g03-gpt stretch wire 1 run 65 x1.4: rejected
+damaged capture: g03-gpt extra_pulse wire 0 in run 128: rejected
+damaged capture: g03-gpt truncate at 70902: rejected
+damaged capture: g03-gpt drop_pulse wire 1 run 64: rejected
+damaged capture: g03-gpt stretch wire 1 run 164 x1.4: rejected
+damaged capture: g03-gpt extra_pulse wire 0 in run 175: rejected
+damaged capture: g03-gpt truncate at 33002: rejected
+another seed's messages: g03-gpt: rejected
+host rule and bench events: g03-gpt bench event: clock limit: rejected
+host rule and bench events: g03-gpt bench event: pin register: rejected
+host rule and bench events: g03-gpt one send over its write limit: rejected
+damaged signal: g04-gpt drop_pulse wire 0 run 37: rejected
+damaged signal: g04-gpt stretch wire 0 run 180 x1.4: rejected
+damaged signal: g04-gpt extra_pulse wire 0 in run 235: rejected
+damaged signal: g04-gpt truncate at 81058: rejected
+another seed's messages: g04-gpt: rejected
+host rule and bench events: g04-gpt bench event: clock limit: rejected
+host rule and bench events: g04-gpt bench event: pin register: rejected
+host rule and bench events: g04-gpt host reads over the limit: rejected
+host rule and bench events: g04-gpt host writes over the limit: rejected
+host rule and bench events: g04-gpt nothing returned: rejected
+host rule and bench events: g04-gpt one message short: rejected
+host rule and bench events: g04-gpt one value changed: rejected
+damaged capture: g05-gpt drop_pulse wire 0 run 275: rejected
+damaged capture: g05-gpt stretch wire 0 run 94 x1.4: rejected
+damaged capture: g05-gpt extra_pulse wire 1 in run 56: rejected
+damaged capture: g05-gpt truncate at 36972: rejected
+damaged capture: g05-gpt drop_pulse wire 0 run 261: rejected
+damaged capture: g05-gpt stretch wire 1 run 17 x0.6: rejected
+damaged capture: g05-gpt extra_pulse wire 0 in run 278: rejected
+damaged capture: g05-gpt truncate at 63197: rejected
+damaged capture: g05-gpt drop_pulse wire 0 run 435: rejected
+damaged capture: g05-gpt stretch wire 0 run 431 x0.6: rejected
+damaged capture: g05-gpt extra_pulse wire 1 in run 62: rejected
+damaged capture: g05-gpt truncate at 33607: rejected
+another seed's messages: g05-gpt: rejected
+host rule and bench events: g05-gpt bench event: clock limit: rejected
+host rule and bench events: g05-gpt bench event: pin register: rejected
+host rule and bench events: g05-gpt one send over its write limit: rejected
+damaged signal: g06-gpt drop_pulse wire 0 run 67: rejected
+damaged signal: g06-gpt stretch wire 0 run 295 x1.4: rejected
+damaged signal: g06-gpt extra_pulse wire 0 in run 120: rejected
+damaged signal: g06-gpt truncate at 94967: rejected
+another seed's messages: g06-gpt: rejected
+host rule and bench events: g06-gpt bench event: clock limit: rejected
+host rule and bench events: g06-gpt bench event: pin register: rejected
+host rule and bench events: g06-gpt host reads over the limit: rejected
+host rule and bench events: g06-gpt host writes over the limit: rejected
+host rule and bench events: g06-gpt nothing returned: rejected
+host rule and bench events: g06-gpt one message short: rejected
+host rule and bench events: g06-gpt one value changed: rejected
+damaged capture: g07-gpt drop_pulse wire 0 run 50: rejected
+damaged capture: g07-gpt stretch wire 0 run 35 x1.4: rejected
+damaged capture: g07-gpt extra_pulse wire 0 in run 50: rejected
+damaged capture: g07-gpt truncate at 71147: rejected
+damaged capture: g07-gpt drop_pulse wire 0 run 153: rejected
+damaged capture: g07-gpt stretch wire 1 run 101 x0.6: rejected
+damaged capture: g07-gpt extra_pulse wire 0 in run 322: rejected
+damaged capture: g07-gpt truncate at 27437: rejected
+damaged capture: g07-gpt drop_pulse wire 0 run 487: rejected
+damaged capture: g07-gpt stretch wire 1 run 78 x0.6: rejected
+damaged capture: g07-gpt extra_pulse wire 0 in run 370: rejected
+damaged capture: g07-gpt truncate at 28937: rejected
+another seed's messages: g07-gpt: rejected
+host rule and bench events: g07-gpt bench event: clock limit: rejected
+host rule and bench events: g07-gpt bench event: pin register: rejected
+host rule and bench events: g07-gpt one send over its write limit: rejected
+damaged signal: g08-gpt drop_pulse wire 0 run 2: rejected
+damaged signal: g08-gpt stretch wire 0 run 319 x0.6: rejected
+damaged signal: g08-gpt extra_pulse wire 0 in run 55: rejected
+damaged signal: g08-gpt truncate at 63534: rejected
+another seed's messages: g08-gpt: rejected
+host rule and bench events: g08-gpt bench event: clock limit: rejected
+host rule and bench events: g08-gpt bench event: pin register: rejected
+host rule and bench events: g08-gpt host reads over the limit: rejected
+host rule and bench events: g08-gpt host writes over the limit: rejected
+host rule and bench events: g08-gpt nothing returned: rejected
+host rule and bench events: g08-gpt one message short: rejected
+host rule and bench events: g08-gpt one value changed: rejected
+damaged capture: g09-gpt drop_pulse wire 1 run 212: rejected
+damaged capture: g09-gpt stretch wire 1 run 22 x0.6: rejected
+damaged capture: g09-gpt extra_pulse wire 1 in run 105: rejected
+damaged capture: g09-gpt truncate at 90357: rejected
+damaged capture: g09-gpt drop_pulse wire 1 run 66: rejected
+damaged capture: g09-gpt stretch wire 1 run 33 x1.4: rejected
+damaged capture: g09-gpt extra_pulse wire 1 in run 30: rejected
+damaged capture: g09-gpt truncate at 70507: rejected
+damaged capture: g09-gpt drop_pulse wire 0 run 190: rejected
+damaged capture: g09-gpt stretch wire 0 run 391 x0.6: rejected
+damaged capture: g09-gpt extra_pulse wire 1 in run 140: rejected
+damaged capture: g09-gpt truncate at 73957: rejected
+another seed's messages: g09-gpt: rejected
+host rule and bench events: g09-gpt bench event: clock limit: rejected
+host rule and bench events: g09-gpt bench event: pin register: rejected
+host rule and bench events: g09-gpt one send over its write limit: rejected
+damaged signal: g10-gpt drop_pulse wire 0 run 31: rejected
+damaged signal: g10-gpt stretch wire 0 run 176 x0.6: rejected
+damaged signal: g10-gpt extra_pulse wire 0 in run 12: rejected
+damaged signal: g10-gpt truncate at 76237: rejected
+another seed's messages: g10-gpt: rejected
+host rule and bench events: g10-gpt bench event: clock limit: rejected
+host rule and bench events: g10-gpt bench event: pin register: rejected
+host rule and bench events: g10-gpt host reads over the limit: rejected
+host rule and bench events: g10-gpt host writes over the limit: rejected
+host rule and bench events: g10-gpt nothing returned: rejected
+host rule and bench events: g10-gpt one message short: rejected
+host rule and bench events: g10-gpt one value changed: rejected

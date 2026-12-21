@@ -1,0 +1,59 @@
+[invented round programmer g08-gpt]
+g08: 0 read-only files changed, 0 removed, 0 files added outside stranger/g08/; 0 files in its $TMPDIR
+  python access log: 34 processes, 32 entries outside the sandbox and Python:
+    .access/20103.log: 1797859986.286 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20107.log: 1797859986.253 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20110.log: 1797860008.214 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20111.log: 1797859990.578 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20112.log: 1797859990.613 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20114.log: 1797859993.983 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20115.log: 1797859994.016 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20117.log: 1797859997.542 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20118.log: 1797859997.574 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20122.log: 1797860001.026 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20123.log: 1797860001.060 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20128.log: 1797860004.633 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20129.log: 1797860004.666 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20134.log: 1797860008.182 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20196.log: 1797860055.964 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20197.log: 1797860053.584 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20198.log: 1797860053.619 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20262.log: 1797860143.844 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20263.log: 1797860143.881 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20269.log: 1797860144.839 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20270.log: 1797860144.871 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20277.log: 1797860148.358 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20278.log: 1797860148.393 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20280.log: 1797860152.109 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20281.log: 1797860152.143 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20282.log: 1797860155.645 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20283.log: 1797860155.677 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20286.log: 1797860159.253 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20287.log: 1797860159.286 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20288.log: 1797860162.816 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20289.log: 1797860162.849 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/20290.log: 1797860167.450 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 29 commands, 2 to review (outside paths, network, git, writes outside its folder):
+    item_16: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/g08/guard.pasm <<'EOF'
+.program guard
+; Catch even one-sample reversals during the timing engine's arithmetic.
+; Each edge must be followed by 70 more samples of the new level.
+.trap armed
+    jmp pin, fault
+rising:
+    wait 1 pin 0
+    
+    item_17: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/g08/readings.pasm <<'EOF'
+.program readings
+; IN of one bit also updates parity. Other INs don't. OSR holds
+; the unread codes, terminated by an extra cut followed by zeros.
+frame:
+    mov crc, null
+    mov isr, null
+    set y, 9
+codes:
+
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 0

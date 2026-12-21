@@ -1,0 +1,47 @@
+[invented round programmer g07-gpt]
+g07: 0 read-only files changed, 0 removed, 0 files added outside stranger/g07/; 0 files in its $TMPDIR
+  python access log: 4 processes, 2 entries outside the sandbox and Python:
+    .access/19614.log: 1797859512.317 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19616.log: 1797859512.348 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 20 commands, 3 to review (outside paths, network, git, writes outside its folder):
+    item_10: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1
+cat > stranger/g07/handin.py <<'PY'
+\"\"\"Crosshatch transmitter. Each FIFO word contains one unmodified tile.\"\"\"
+
+import os
+
+from pemu import EngineConfig, assemble_file
+from pemu.model import A_MAC_CTRL, A_PIN_OE, A_PIN_OUT
+
+HERE = os.path.dirname(
+    item_20: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1
+cd stranger/g07
+PYTHONPATH=../../sw python3 -B -u - <<'PY'
+import asyncio
+from pemu.bench import ModelBench
+import handin
+from check import check
+
+class SlowBench(ModelBench):
+    async def write(self, addr, value):
+        await self.run(219)
+        a
+    item_18: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1
+cat > stranger/g07/check.py <<'PY'
+\"\"\"Local checks only. Run with PYTHONPATH=sw python3 -B stranger/g07/check.py [--all].\"\"\"
+
+import asyncio
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+from pemu.ben
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 2
+    item_10: Traceback (most recent call last): File "<stdin>", line 2, in <module> File "<sandbox>/sw/pemu/asm.py", line 512, in assemble_file return assemble(f.read()) File "<sandbox>/sw/pemu/asm.py", line 197, in assemble raise AsmError(f"line {lineno}: {exc}: '{text}'") from None pemu.asm.AsmError: line 181:
+    item_18: send #0: 1 host writes (limit 6) send #1: 1 host writes (limit 6) send #2: 1 host writes (limit 6) send #3: 1 host writes (limit 6) send #4: 1 host writes (limit 6) send #5: 1 host writes (limit 6) send #6: 1 host writes (limit 6) send #7: 1 host writes (limit 6) send #8: 1 host writes (limit 6) sen

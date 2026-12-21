@@ -1,0 +1,29 @@
+[invented round decoder2 w3]
+w3: 0 read-only files changed, 2 removed, 0 files added outside stranger/w3/; 0 files in its $TMPDIR
+  removed: stranger/w3/g05/SPEC.md
+  removed: stranger/w3/g06/SPEC.md
+  python access log: 11 processes, 9 entries outside the sandbox and Python:
+    .access/80492.log: 1797857389.012 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/80502.log: 1797857388.708 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/86973.log: 1797857472.800 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/86976.log: 1797857480.285 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/86977.log: 1797857480.251 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87020.log: 1797857517.048 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87029.log: 1797857540.615 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87030.log: 1797857536.686 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87032.log: 1797857540.316 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 12 commands, 1 to review (outside paths, network, git, writes outside its folder):
+    item_8: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/w3/test_decoders.py <<'PY'
+\"\"\"Run with python3 stranger/w3/test_decoders.py from the workspace root.\"\"\"
+
+import itertools
+import random
+
+from g05 import dec2 as last, sender as counts
+from g06 import dec2 as common, sender as rows
+
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 1
+    item_8: Traceback (most recent call last): File "<sandbox>/stranger/w3/test_decoders.py", line 170, in <module> exhaustive() ~~~~~~~~~~^^ File "<sandbox>/stranger/w3/test_decoders.py", line 69, in exhaustive capture.extend(render(send(message), rate, lambda _: rng.randint(-2, 2), ~~~~~~^^^^^^^^^^^^^^^^^^^^^

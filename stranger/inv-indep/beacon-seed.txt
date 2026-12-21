@@ -1,0 +1,2 @@
+ee475339bb72b89ed30138292bba4c5fb9d774460ba9c715c639f3773f5874d4
+# drand quicknet round 35020012, 2026-12-21T14:30:00Z, relays: https://api.drand.sh, https://drand.cloudflare.com, https://api2.drand.sh, https://api3.drand.sh

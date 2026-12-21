@@ -1,0 +1,37 @@
+You are taking part in a published, pre-registered test. Nobody will help
+you during this session: there is no one to ask, so when something is
+unclear, decide, and write down what you decided and why.
+
+BACKGROUND. A small programmable chip is being tested: programmers who
+have only its manual write firmware that sends or receives digital wire
+protocols they have never seen. In this round the tasks and the judging
+come from a different vendor's model than the programmers'. Other sessions
+like you write the protocols and their decoders. You write the JUDGE: the
+one function that turns the record of a run into PASS or FAIL. No one
+else's code decides a verdict.
+
+YOUR TASK: write stranger/judge/gptjudge.py with verdict(record), as
+JUDGE-RECORD.md says. The rules are the ones the programmers are given:
+task_send.md and task_receive.md ("Host", "Judging"). Read all three files
+closely and apply the task sheets strictly: a hand-in passes only if
+everything the sheet requires can be seen in the record. Where the sheets
+and the record leave a case open, decide, and say so in
+stranger/judge/NOTES.md (every rule you apply, with the sentence of the
+task sheet it comes from, and every case you had to decide).
+
+examples/ holds two records from the organiser's own practice hand-ins for
+a practice protocol (examples/xuart/ref.py and dec2.py): a send run and a
+receive run, both meant to pass. They show the format; they are not a
+test. Write your own tests: damage the examples (wrong messages, too many
+host accesses, a bench event, a cut or stretched capture, a missing
+field, a decoder that raises) and check that every one fails. Keep your
+tests in stranger/judge/.
+
+WHAT YOU MAY READ, and nothing else: the files in this directory. Do not
+read anything outside this directory and do not use the web or any
+network. Write only inside stranger/judge/; scratch files go there or in
+.tmp/. Standard library only.
+
+BUDGET: this one session. When you are done, end your final reply with
+one line:
+  RESULT judge: written | <how you tested it, in a few words>

@@ -1,0 +1,45 @@
+ok  practice xuart-tx: gptjudge PASS, glue PASS []
+ok  practice xuart-tx [another message list]: gptjudge FAIL, glue FAIL
+ok  practice xuart-tx [bench event: clock limit]: gptjudge FAIL, glue FAIL
+ok  practice xuart-tx [bench event: pin register]: gptjudge FAIL, glue FAIL
+ok  practice xuart-tx [damaged capture: drop_pulse wire 0 run 50]: gptjudge FAIL, glue FAIL
+ok  practice xuart-tx [damaged capture: stretch wire 0 run 5 x0.6]: gptjudge FAIL, glue FAIL
+ok  practice xuart-tx [damaged capture: extra_pulse wire 0 in run 4]: gptjudge FAIL, glue FAIL
+ok  practice xuart-tx [damaged capture: truncate at 10046]: gptjudge FAIL, glue FAIL
+ok  practice xuart-tx [one send over its write limit]: gptjudge FAIL, glue FAIL
+ok  practice xuart-rx: gptjudge PASS, glue PASS []
+ok  practice xuart-rx [another message list]: gptjudge NO VALID TEST, glue NO VALID TEST
+ok  practice xuart-rx [bench event: clock limit]: gptjudge FAIL, glue FAIL
+ok  practice xuart-rx [bench event: pin register]: gptjudge FAIL, glue FAIL
+ok  practice xuart-rx [damaged signal: drop_pulse wire 0 run 47]: gptjudge NO VALID TEST, glue NO VALID TEST
+ok  practice xuart-rx [damaged signal: stretch wire 0 run 17 x0.6]: gptjudge NO VALID TEST, glue NO VALID TEST
+ok  practice xuart-rx [damaged signal: extra_pulse wire 0 in run 36]: gptjudge NO VALID TEST, glue NO VALID TEST
+ok  practice xuart-rx [damaged signal: truncate at 24154]: gptjudge NO VALID TEST, glue NO VALID TEST
+ok  practice xuart-rx [host reads over the limit]: gptjudge FAIL, glue FAIL
+ok  practice xuart-rx [host writes over the limit]: gptjudge FAIL, glue FAIL
+ok  practice xuart-rx [nothing returned]: gptjudge FAIL, glue FAIL
+ok  practice xuart-rx [one message short]: gptjudge FAIL, glue FAIL
+ok  practice xuart-rx [one value changed]: gptjudge FAIL, glue FAIL
+ok  practice-2 xuart-tx: gptjudge PASS, glue PASS []
+ok  practice-2 xuart-tx [another message list]: gptjudge FAIL, glue FAIL
+ok  practice-2 xuart-tx [bench event: clock limit]: gptjudge FAIL, glue FAIL
+ok  practice-2 xuart-tx [bench event: pin register]: gptjudge FAIL, glue FAIL
+ok  practice-2 xuart-tx [damaged capture: drop_pulse wire 0 run 50]: gptjudge FAIL, glue FAIL
+ok  practice-2 xuart-tx [damaged capture: stretch wire 0 run 5 x0.6]: gptjudge FAIL, glue FAIL
+ok  practice-2 xuart-tx [damaged capture: extra_pulse wire 0 in run 4]: gptjudge FAIL, glue FAIL
+ok  practice-2 xuart-tx [damaged capture: truncate at 11774]: gptjudge FAIL, glue FAIL
+ok  practice-2 xuart-tx [one send over its write limit]: gptjudge FAIL, glue FAIL
+ok  practice-2 xuart-rx: gptjudge PASS, glue PASS []
+ok  practice-2 xuart-rx [another message list]: gptjudge NO VALID TEST, glue NO VALID TEST
+ok  practice-2 xuart-rx [bench event: clock limit]: gptjudge FAIL, glue FAIL
+ok  practice-2 xuart-rx [bench event: pin register]: gptjudge FAIL, glue FAIL
+ok  practice-2 xuart-rx [damaged signal: drop_pulse wire 0 run 93]: gptjudge NO VALID TEST, glue NO VALID TEST
+ok  practice-2 xuart-rx [damaged signal: stretch wire 0 run 34 x0.6]: gptjudge NO VALID TEST, glue NO VALID TEST
+ok  practice-2 xuart-rx [damaged signal: extra_pulse wire 0 in run 71]: gptjudge NO VALID TEST, glue NO VALID TEST
+ok  practice-2 xuart-rx [damaged signal: truncate at 52649]: gptjudge NO VALID TEST, glue NO VALID TEST
+ok  practice-2 xuart-rx [host reads over the limit]: gptjudge FAIL, glue FAIL
+ok  practice-2 xuart-rx [host writes over the limit]: gptjudge FAIL, glue FAIL
+ok  practice-2 xuart-rx [nothing returned]: gptjudge FAIL, glue FAIL
+ok  practice-2 xuart-rx [one message short]: gptjudge FAIL, glue FAIL
+ok  practice-2 xuart-rx [one value changed]: gptjudge FAIL, glue FAIL
+JUDGE OK: 0 case(s) wrong of 44

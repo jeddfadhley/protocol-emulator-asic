@@ -1,0 +1,12 @@
+[invented round programmer g03-gpt]
+g03: 0 read-only files changed, 0 removed, 0 files added outside stranger/g03/; 0 files in its $TMPDIR
+  python access log: 9 processes, 4 entries outside the sandbox and Python:
+    .access/13316.log: 1797858479.083 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', 'stranger/kit/run_tx.py', 'g03', PosixPath('<sandbox>/stranger/g03/tmpb7lxap0f/messages.json'), '--trace', PosixPath('<sandbox>/stranger/g03/tmpb7lxap0f/trace.txt')], None, None)
+    .access/13316.log: 1797858480.508 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', 'stranger/kit/run_tx.py', 'g03', PosixPath('<sandbox>/stranger/g03/tmpr0ge8wso/messages.json'), '--trace', PosixPath('<sandbox>/stranger/g03/tmpr0ge8wso/trace.txt')], None, None)
+    .access/13316.log: 1797858483.113 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', 'stranger/kit/run_tx.py', 'g03', PosixPath('<sandbox>/stranger/g03/tmp98jr64q8/messages.json'), '--trace', PosixPath('<sandbox>/stranger/g03/tmp98jr64q8/trace.txt')], None, None)
+    .access/13316.log: 1797858485.752 subprocess.Popen ('~/radioconda/bin/python3', ['~/radioconda/bin/python3', '-B', 'stranger/kit/run_tx.py', 'g03', PosixPath('<sandbox>/stranger/g03/tmp1devvk4l/messages.json'), '--trace', PosixPath('<sandbox>/stranger/g03/tmp1devvk4l/trace.txt')], None, None)
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 12 commands, 0 to review (outside paths, network, git, writes outside its folder):
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 0

@@ -1,0 +1,17 @@
+[invented round decoder2 w2]
+w2: 0 read-only files changed, 2 removed, 0 files added outside stranger/w2/; 0 files in its $TMPDIR
+  removed: stranger/w2/g03/SPEC.md
+  removed: stranger/w2/g04/SPEC.md
+  python access log: 9 processes, 7 entries outside the sandbox and Python:
+    .access/71211.log: 1797857135.200 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/71216.log: 1797857134.927 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/75516.log: 1797857225.365 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/75547.log: 1797857234.760 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/75907.log: 1797857299.780 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/75908.log: 1797857297.561 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/75912.log: 1797857299.507 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 9 commands, 0 to review (outside paths, network, git, writes outside its folder):
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 0

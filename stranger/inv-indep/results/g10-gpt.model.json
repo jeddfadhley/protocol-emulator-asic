@@ -1,0 +1,67 @@
+{
+ "name": "g10-gpt",
+ "direction": "rx",
+ "seed": "g10-indep:ee475339bb72b89ed30138292bba4c5fb9d774460ba9c715c639f3773f5874d4",
+ "runs": [
+  {
+   "protocol": "g10",
+   "direction": "rx",
+   "corner": null,
+   "messages": 16,
+   "bench": "ModelBench",
+   "clocks": 199874,
+   "verdict": "PASS",
+   "why": [],
+   "judge": "gptjudge.py (GPT-written)",
+   "glue_verdict": "PASS",
+   "glue_why": [],
+   "judges_agree": true,
+   "wall_s": 4.5
+  },
+  {
+   "protocol": "g10",
+   "direction": "rx",
+   "corner": "nominal",
+   "messages": 16,
+   "bench": "ModelBench",
+   "clocks": 201480,
+   "verdict": "PASS",
+   "why": [],
+   "judge": "gptjudge.py (GPT-written)",
+   "glue_verdict": "PASS",
+   "glue_why": [],
+   "judges_agree": true,
+   "wall_s": 4.5
+  },
+  {
+   "protocol": "g10",
+   "direction": "rx",
+   "corner": "fast",
+   "messages": 16,
+   "bench": "ModelBench",
+   "clocks": 198242,
+   "verdict": "PASS",
+   "why": [],
+   "judge": "gptjudge.py (GPT-written)",
+   "glue_verdict": "PASS",
+   "glue_why": [],
+   "judges_agree": true,
+   "wall_s": 4.4
+  },
+  {
+   "protocol": "g10",
+   "direction": "rx",
+   "corner": "slow",
+   "messages": 16,
+   "bench": "ModelBench",
+   "clocks": 204718,
+   "verdict": "PASS",
+   "why": [],
+   "judge": "gptjudge.py (GPT-written)",
+   "glue_verdict": "PASS",
+   "glue_why": [],
+   "judges_agree": true,
+   "wall_s": 4.6
+  }
+ ]
+}

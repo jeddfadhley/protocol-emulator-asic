@@ -1,0 +1,22 @@
+[invented round judgewriter judge]
+judge: 2 read-only files changed, 0 removed, 0 files added outside stranger/judge/; 0 files in its $TMPDIR
+  changed: examples/xuart-rx.record.json
+  changed: examples/xuart-tx.record.json
+  python access log: 11 processes, 9 entries outside the sandbox and Python:
+    .access/4090.log: 1797854919.413 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/4186.log: 1797854920.662 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/4984.log: 1797854937.764 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/5069.log: 1797854940.516 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/93367.log: 1797854690.903 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/95430.log: 1797854756.973 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/95441.log: 1797854761.883 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/95859.log: 1797854810.551 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/96015.log: 1797854830.086 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 13 commands, 0 to review (outside paths, network, git, writes outside its folder):
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 3
+    item_1: <sandbox> total 40 drwxr-xr-x 12 user staff 384 Dec 21 12:02 . drwxr-xr-x 3 user staff 96 Dec 21 12:02 .. drwxr-xr-x 4 user staff 128 Dec 21 12:02 .access drwxr-xr-x 4 user staff 128 Dec 21 12:02 .harness drwxr-xr-x 2 user staff 64 Dec 21 12:02 .tmp -r--r--r-- 1 user staff 3437 Dec 21 11:59 JUDGE-RE
+    item_3: {"format": 1, "handin": "xuart-rx", "protocol": "xuart", "direction": "rx", "bench": "ModelBench", "ref": "<sandbox>/examples/xuart/ref.py", "dec2": "<sandbox>/examples/xuart/dec2.py", "wires": 1, "messages": [73, 26, 177, 149, 189, 16, 224, 11, 78], "payload_bits": [8, 8, 8, 8, 8, 8, 8, 8, 8], "sig
+    item_8: test_bench_events_and_multiple_faults (test_gptjudge.JudgeTests.test_bench_events_and_multiple_faults) ... ok test_clock_boundaries (test_gptjudge.JudgeTests.test_clock_boundaries) ... ok test_cut_frame_and_stretch_with_valid_run_lengths (test_gptjudge.JudgeTests.test_cut_frame_and_stretch_with_vali

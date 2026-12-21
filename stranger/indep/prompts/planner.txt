@@ -1,0 +1,42 @@
+You are taking part in a published, pre-registered test. Nobody will help
+you during this session: there is no one to ask, so when something is
+unclear, decide.
+
+BACKGROUND. A small programmable chip is being tested: can programmers who
+have only its manual make it speak digital wire protocols they have never
+seen? Until now the same vendor's AI model wrote the protocols, the tests
+and the programs. In this round you, a different vendor's model, set the
+tasks. You are not told anything about the chip, on purpose; you know only
+the limits every protocol must fit (ENVELOPE.md).
+
+YOUR TASK: plan ten new digital wire protocols for the round. Other
+sessions like you will each turn two of your plan's lines into full specs
+with reference encoders, decoders and hidden tests; then programmers will
+build either a sender or a receiver for each on the chip.
+
+- Read ENVELOPE.md (the limits), kit/spec_template.md (what a spec will
+  have to pin down) and EXCLUDED.md (what is already taken).
+- Choose ten protocol concepts that differ from each other in mechanism
+  (not one idea at ten speeds), are genuinely new (ENVELOPE.md, "Novelty";
+  EXCLUDED.md), fit the envelope, and are real protocols: framing, some
+  error check or structure a receiver can verify, exact timing. Spread the
+  difficulty: a few plain, a few demanding.
+- For each, choose what the programmer will have to build: "send" (a
+  sender: the chip's host hands it each message's values, the chip puts
+  the signal on the wires) or "receive" (a receiver: the chip listens to
+  the wires and hands its host the messages). Exactly five of each.
+
+Write stranger/plan/PLAN.txt: exactly ten lines, nothing else, each
+exactly in this form (the organiser's script reads it):
+  g01 | send | <working name> | <the concept in two to four sentences: wires, how symbols are coded, framing, the check, what makes it new>
+  g02 | receive | ...
+up to g10. One line per protocol, no line breaks inside a line.
+Also write stranger/plan/NOTES.md: why these ten, and for each the nearest
+known protocols.
+
+WHAT YOU MAY READ, and nothing else: the files in this directory. Do not
+read anything outside this directory, do not use the web or any network.
+Write only inside stranger/plan/.
+
+When you are done, end your final reply with one line:
+  RESULT plan: 10 protocols, 5 send, 5 receive

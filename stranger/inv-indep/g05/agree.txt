@@ -1,0 +1,77 @@
+ok  valid  agree-0/random: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/corner:nominal: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/corner:fast: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/corner:slow: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/scale_in x1.0100: ref accepts the messages; dec2 accepts the messages
+ok  broken agree-0/broken:narrow clock: ref rejects; dec2 rejects
+ok  broken agree-0/broken:odd parity: ref rejects; dec2 rejects
+ok  broken agree-0/broken:omit check: ref rejects; dec2 rejects
+ok  broken agree-0/broken:overflow: ref rejects; dec2 rejects
+ok  damage agree-0/p00:drop_pulse wire 1 run 53: ref REJECT [] ['wrong parity']; dec2 REJECT [] ['frame 9: wrong parity']
+ok  damage agree-0/p01:stretch wire 0 run 330 x1.4: ref REJECT [] ['extra cells']; dec2 REJECT [] ['frame 12: wrong parity', 'frame 12: extra cells after parity']
+ok  damage agree-0/p02:extra_pulse wire 1 in run 60: ref REJECT [] ['wrong parity']; dec2 REJECT [] ['frame 11: wrong parity', 'frame 11: missing, extra or misplaced edge (D must hold through each cell)']
+ok  damage agree-0/p03:truncate at 25839: ref REJECT [] ['inconsistent timing']; dec2 REJECT [] ['frame 5: no common timing fit for the edges']
+ok  damage agree-0/p04:scale_out x0.9500: ref REJECT [] ['inconsistent timing']; dec2 REJECT [] ['frame 1: no common timing fit for the edges', 'frame 2: no common timing fit for the edges']
+ok  damage agree-0/p05:swap_wires 1<->0: ref REJECT [] ['wrong cell count']; dec2 REJECT [] ['frame 1: missing or extra clock cells (expected 5 through 33)', 'frame 2: missing or extra clock cells (expected 5 through 33)']
+ok  damage agree-0/p06:drop_pulse wire 1 run 84: ref REJECT [] ['incomplete rounds or missing parity']; dec2 REJECT [] ['frame 16: cut-off round (missing cells)']
+ok  damage agree-0/p07:stretch wire 0 run 202 x1.4: ref REJECT [] ['inconsistent timing']; dec2 REJECT [] ['frame 8: no common timing fit for the edges', 'frame 9: no common timing fit for the edges']
+ok  damage agree-0/p08:extra_pulse wire 0 in run 172: ref REJECT [] ['wrong cell count']; dec2 REJECT [] ['frame 7: missing or extra clock cells (expected 5 through 33)', 'frame 6: insufficient idle or cut-off capture']
+ok  damage agree-0/p09:truncate at 45305: ref REJECT [] ['simultaneous edges']; dec2 REJECT [] ['frame 9: simultaneous edges at tick 45305']
+ok  damage agree-0/p10:scale_out x0.9500: ref REJECT [] ['inconsistent timing']; dec2 REJECT [] ['frame 1: no common timing fit for the edges', 'frame 2: no common timing fit for the edges']
+ok  damage agree-0/p11:swap_wires 0<->1: ref REJECT [] ['wrong cell count']; dec2 REJECT [] ['frame 1: missing or extra clock cells (expected 5 through 33)', 'frame 2: missing or extra clock cells (expected 5 through 33)']
+ok  damage agree-0/p12:drop_pulse wire 0 run 86: ref REJECT [] ['incomplete rounds or missing parity']; dec2 REJECT [] ['frame 3: missing parity cell', 'frame 3: no common timing fit for the edges']
+ok  damage agree-0/p13:stretch wire 0 run 174 x0.6: ref REJECT [] ['inconsistent timing']; dec2 REJECT [] ['frame 7: no common timing fit for the edges', 'frame 8: no common timing fit for the edges']
+ok  damage agree-0/p14:extra_pulse wire 1 in run 78: ref REJECT [] ['wrong number of edges']; dec2 REJECT [] ['frame 15: missing, extra or misplaced edge (D must hold through each cell)']
+ok  damage agree-0/p15:truncate at 46517: ref REJECT [] ['simultaneous edges']; dec2 REJECT [] ['frame 9: simultaneous edges at tick 46517']
+ok  damage agree-0/p16:scale_out x1.0500: ref REJECT [] ['inconsistent timing']; dec2 REJECT [] ['frame 1: no common timing fit for the edges', 'frame 2: no common timing fit for the edges']
+ok  damage agree-0/p17:swap_wires 0<->1: ref REJECT [] ['wrong cell count']; dec2 REJECT [] ['frame 1: missing or extra clock cells (expected 5 through 33)', 'frame 2: missing or extra clock cells (expected 5 through 33)']
+ok  damage agree-0/p18:drop_pulse wire 1 run 46: ref REJECT [] ['survived round seven']; dec2 REJECT [] ['frame 8: illegal survival of index 3 in round 7', 'frame 8: extra cells after parity']
+ok  damage agree-0/p19:stretch wire 0 run 516 x0.6: ref REJECT [] ['inconsistent timing']; dec2 REJECT [] ['frame 16: no common timing fit for the edges']
+ok  damage agree-0/p20:extra_pulse wire 1 in run 63: ref REJECT [] ['wrong number of edges']; dec2 REJECT [] ['frame 12: missing, extra or misplaced edge (D must hold through each cell)']
+ok  damage agree-0/p21:truncate at 31087: ref REJECT [] ['incomplete rounds or missing parity']; dec2 REJECT [] ['frame 6: cut-off round (missing cells)']
+ok  damage agree-0/p22:scale_out x1.0500: ref REJECT [] ['inconsistent timing']; dec2 REJECT [] ['frame 1: no common timing fit for the edges', 'frame 2: no common timing fit for the edges']
+ok  damage agree-0/p23:swap_wires 1<->0: ref REJECT [] ['wrong cell count']; dec2 REJECT [] ['frame 1: missing or extra clock cells (expected 5 through 33)', 'frame 2: missing or extra clock cells (expected 5 through 33)']
+ok  valid  agree-1/random: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/corner:nominal: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/corner:fast: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/corner:slow: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/scale_in x0.9900: ref accepts the messages; dec2 accepts the messages
+ok  broken agree-1/broken:narrow clock: ref rejects; dec2 rejects
+ok  broken agree-1/broken:odd parity: ref rejects; dec2 rejects
+ok  broken agree-1/broken:omit check: ref rejects; dec2 rejects
+ok  broken agree-1/broken:overflow: ref rejects; dec2 rejects
+ok  damage agree-1/p00:drop_pulse wire 1 run 36: ref REJECT [] ['incomplete rounds or missing parity']; dec2 REJECT [] ['frame 8: missing parity cell']
+ok  damage agree-1/p01:stretch wire 0 run 37 x0.6: ref REJECT [] ['inconsistent timing']; dec2 REJECT [] ['frame 2: no common timing fit for the edges', 'frame 3: no common timing fit for the edges']
+ok  damage agree-1/p02:extra_pulse wire 1 in run 56: ref REJECT [] ['wrong cell count']; dec2 REJECT [] ['frame 12: missing or extra clock cells (expected 5 through 33)']
+ok  damage agree-1/p03:truncate at 44304: ref REJECT [] ['simultaneous edges']; dec2 REJECT [] ['frame 8: simultaneous edges at tick 44304']
+ok  damage agree-1/p04:scale_out x1.0500: ref REJECT [] ['inconsistent timing']; dec2 REJECT [] ['frame 1: no common timing fit for the edges', 'frame 2: no common timing fit for the edges']
+ok  damage agree-1/p05:swap_wires 0<->1: ref REJECT [] ['wrong cell count']; dec2 REJECT [] ['frame 1: missing or extra clock cells (expected 5 through 33)', 'frame 2: missing or extra clock cells (expected 5 through 33)']
+ok  damage agree-1/p06:drop_pulse wire 1 run 23: ref REJECT [] ['extra cells']; dec2 REJECT [] ['frame 6: extra cells after parity']
+ok  damage agree-1/p07:stretch wire 0 run 157 x1.4: ref REJECT [] ['inconsistent timing']; dec2 REJECT [] ['frame 5: no common timing fit for the edges', 'frame 6: no common timing fit for the edges']
+ok  damage agree-1/p08:extra_pulse wire 1 in run 1: ref REJECT [] ['extra cells']; dec2 REJECT [] ['frame 1: wrong parity', 'frame 1: extra cells after parity']
+ok  damage agree-1/p09:truncate at 51198: ref REJECT [] ['simultaneous edges']; dec2 REJECT [] ['frame 9: simultaneous edges at tick 51198']
+ok  damage agree-1/p10:scale_out x0.9500: ref REJECT [] ['inconsistent timing']; dec2 REJECT [] ['frame 1: no common timing fit for the edges', 'frame 2: no common timing fit for the edges']
+ok  damage agree-1/p11:swap_wires 0<->1: ref REJECT [] ['wrong cell count']; dec2 REJECT [] ['frame 1: missing or extra clock cells (expected 5 through 33)', 'frame 2: missing or extra clock cells (expected 5 through 33)']
+ok  damage agree-1/p12:drop_pulse wire 0 run 468: ref REJECT [] ['incomplete rounds or missing parity']; dec2 REJECT [] ['frame 14: missing parity cell', 'frame 14: missing, extra or misplaced edge (D must hold through each cell)']
+ok  damage agree-1/p13:stretch wire 1 run 43 x0.6: ref REJECT [] ['extra cells']; dec2 REJECT [] ['frame 9: wrong parity', 'frame 9: extra cells after parity']
+ok  damage agree-1/p14:extra_pulse wire 0 in run 22: ref REJECT [] ['wrong cell count']; dec2 REJECT [] ['frame 2: missing or extra clock cells (expected 5 through 33)', 'frame 1: insufficient idle or cut-off capture']
+ok  damage agree-1/p15:truncate at 27396: ref REJECT [] ['inconsistent timing']; dec2 REJECT [] ['frame 5: no common timing fit for the edges']
+ok  damage agree-1/p16:scale_out x1.0500: ref REJECT [] ['inconsistent timing']; dec2 REJECT [] ['frame 1: no common timing fit for the edges', 'frame 2: no common timing fit for the edges']
+ok  damage agree-1/p17:swap_wires 0<->1: ref REJECT [] ['wrong cell count']; dec2 REJECT [] ['frame 1: missing or extra clock cells (expected 5 through 33)', 'frame 2: missing or extra clock cells (expected 5 through 33)']
+ok  damage agree-1/p18:drop_pulse wire 0 run 16: ref REJECT [] ['wrong parity']; dec2 REJECT [] ['frame 1: wrong parity', 'frame 1: missing, extra or misplaced edge (D must hold through each cell)']
+ok  damage agree-1/p19:stretch wire 1 run 59 x1.4: ref REJECT [] ['incomplete rounds or missing parity']; dec2 REJECT [] ['frame 12: cut-off round (missing cells)', 'frame 12: missing, extra or misplaced edge (D must hold through each cell)']
+ok  damage agree-1/p20:extra_pulse wire 1 in run 40: ref REJECT [] ['wrong cell count']; dec2 REJECT [] ['frame 9: missing or extra clock cells (expected 5 through 33)']
+ok  damage agree-1/p21:truncate at 24862: ref REJECT [] ['incomplete rounds or missing parity']; dec2 REJECT [] ['frame 5: cut-off round (missing cells)', 'frame 5: no common timing fit for the edges']
+ok  damage agree-1/p22:scale_out x1.0500: ref REJECT [] ['inconsistent timing']; dec2 REJECT [] ['frame 1: no common timing fit for the edges', 'frame 2: no common timing fit for the edges']
+ok  damage agree-1/p23:swap_wires 1<->0: ref REJECT [] ['wrong cell count']; dec2 REJECT [] ['frame 1: missing or extra clock cells (expected 5 through 33)', 'frame 2: missing or extra clock cells (expected 5 through 33)']
+ok  valid  agree-2/random: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/corner:nominal: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/corner:fast: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/corner:slow: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/scale_in x0.9900: ref accepts the messages; dec2 accepts the messages
+ok  broken agree-2/broken:narrow clock: ref rejects; dec2 rejects
+ok  broken agree-2/broken:odd parity: ref rejects; dec2 rejects
+ok  broken agree-2/broken:omit check: ref rejects; dec2 rejects
+ok  broken agree-2/broken:overflow: ref rejects; dec2 rejects
+ok  idle: ref ACCEPT [] []; dec2 ACCEPT [] []
+AGREE: 0 case(s) failed of 76

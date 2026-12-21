@@ -1,0 +1,37 @@
+You are taking part in a published, pre-registered test. Nobody will help
+you during this session.
+
+YOUR TASK: novelty review. The specs in stranger/all/specs/<id>/SPEC.md
+were written today by sessions asked to invent NEW digital wire protocols.
+The test's point is that nobody can have memorised these protocols, so a
+spec that is a known protocol in disguise must be found and dropped. The
+rule (stranger/all/ENVELOPE.md, "Novelty"): a protocol is a NEAR-COPY if
+it is an existing protocol, or an existing protocol with only its
+constants changed (rates, polarity, bit order, field widths, check
+polynomial or seed, preamble value). Anything else is NOVEL, even if it
+reuses known building blocks (Manchester bits, a CRC) in a new
+combination.
+
+"Existing" means three things here:
+1. any protocol you know (standards, products, textbook codes), the
+   published ones named in stranger/all/EXCLUDED.md included;
+2. the protocols invented earlier for this project: their specs are in
+   stranger/all/earlier/<id>/SPEC.md (read them all);
+3. another spec of today's set: if two of today's specs are the same
+   protocol with only constants changed, the one with the higher id is the
+   NEAR-COPY.
+
+For each of today's specs: name the nearest known protocols and the
+nearest earlier spec (by id), say exactly how this one differs, and give
+the verdict.
+
+Write stranger/all/novelty.md: one section per protocol, then one line per
+protocol, exactly in this form (the organiser's script reads it):
+  VERDICT <id> NOVEL|NEAR-COPY | nearest: <names and ids> | <one-line reason>
+
+WHAT YOU MAY READ, and nothing else: stranger/all/ in this directory.
+Do not read anything outside this directory and do not use the web or any
+network. Write only stranger/all/novelty.md.
+
+When you are done, end your final reply with one line:
+  RESULT novelty: <number NOVEL> novel, <number NEAR-COPY> near-copies

@@ -1,0 +1,15 @@
+The organiser's agreement check ran your reference decoder next to a second
+decoder that another session wrote from your SPEC.md alone. For protocol
+{pid} they did not agree. The failing cases (kit/invcommon.py, agreement;
+you can rebuild each with `python3 kit/selftest.py <folder> --case "<name>"`):
+
+{report}
+
+A disagreement means the spec leaves a case open, or one decoder does not
+follow it. You cannot see the other decoder. Decide what the spec should
+say in each failing case, make SPEC.md say it exactly (still at most 90
+lines), and make ref.py follow it; the selftest must still print
+SELFTEST OK. A fresh session will then write a new second decoder from the
+new SPEC.md. This is the one repair this protocol gets. Add what you
+changed to NOTES.md. End your reply with:
+  RESULT {pid}: repaired | SELFTEST OK or FAILED

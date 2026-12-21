@@ -1,0 +1,24 @@
+[invented round programmer g05-gpt]
+g05: 0 read-only files changed, 0 removed, 0 files added outside stranger/g05/; 0 files in its $TMPDIR
+  python access log: 22 processes, 5 entries outside the sandbox and Python:
+    .access/13843.log: 1797858823.907 subprocess.Popen ('python3', ['python3', 'stranger/kit/run_tx.py', 'g05', 'stranger/g05/run0.json', '--trace', 'stranger/g05/run0.txt'], None, None)
+    .access/13843.log: 1797858866.263 subprocess.Popen ('python3', ['python3', 'stranger/kit/run_tx.py', 'g05', 'stranger/g05/run4.json', '--trace', 'stranger/g05/run4.txt'], None, None)
+    .access/13843.log: 1797858868.188 subprocess.Popen ('python3', ['python3', 'stranger/kit/run_tx.py', 'g05', 'stranger/g05/run5.json', '--trace', 'stranger/g05/run5.txt'], None, None)
+    .access/13843.log: 1797858870.237 subprocess.Popen ('python3', ['python3', 'stranger/kit/run_tx.py', 'g05', 'stranger/g05/run6.json', '--trace', 'stranger/g05/run6.txt'], None, None)
+    .access/13843.log: 1797858871.749 subprocess.Popen ('python3', ['python3', 'stranger/kit/run_tx.py', 'g05', 'stranger/g05/run7.json', '--trace', 'stranger/g05/run7.txt'], None, None)
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 16 commands, 1 to review (outside paths, network, git, writes outside its folder):
+    item_8: /bin/zsh -c "export PYTHONDONTWRITEBYTECODE=1
+mkdir -p stranger/g05
+cat > stranger/g05/handin.py <<'PY'
+\"\"\"Last Standing transmitter. Each TX word holds one complete message.\"\"\"
+
+import os
+
+from pemu import EngineConfig, assemble_file
+from pemu.model import A_PIN_OE
+
+HERE = os.path.dirname(os.
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 0

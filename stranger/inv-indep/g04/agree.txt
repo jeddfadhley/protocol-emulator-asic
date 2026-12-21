@@ -1,0 +1,77 @@
+ok  valid  agree-0/random: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/corner:nominal: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/corner:fast: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/corner:slow: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-0/scale_in x1.0100: ref accepts the messages; dec2 accepts the messages
+ok  broken agree-0/broken:inverted_xor: ref rejects; dec2 rejects
+ok  broken agree-0/broken:skip_head: ref rejects; dec2 rejects
+ok  broken agree-0/broken:two_rings: ref rejects; dec2 rejects
+ok  broken agree-0/broken:two_stops: ref rejects; dec2 rejects
+ok  damage agree-0/p00:drop_pulse wire 0 run 210: ref REJECT [] ['bad start or stop']; dec2 REJECT [] ['bad start or stop at cell 30']
+ok  damage agree-0/p01:stretch wire 0 run 331 x1.4: ref REJECT [] ['edge off the character grid']; dec2 REJECT [] ['bad edge spacing or extra edge at tick 185441']
+ok  damage agree-0/p02:extra_pulse wire 0 in run 131: ref REJECT [] ['edge off the character grid']; dec2 REJECT [] ['bad edge spacing or extra edge at tick 65757']
+ok  damage agree-0/p03:truncate at 109458: ref REJECT [] ['bad start or stop']; dec2 REJECT [] ['bad start or stop at cell 10']
+ok  damage agree-0/p04:scale_out x0.9500: ref REJECT [] ['inconsistent timing or short idle gap']; dec2 REJECT [] ['inconsistent edge timing or short inter-frame idle']
+ok  damage agree-0/p05:drop_pulse wire 0 run 164: ref REJECT [] ['reading XOR mismatch']; dec2 REJECT [] ['reading XOR check failed']
+ok  damage agree-0/p06:drop_pulse wire 0 run 228: ref REJECT [] ['station repeated before fourth link']; dec2 REJECT [] ['repeated station 2']
+ok  damage agree-0/p07:stretch wire 0 run 101 x1.4: ref REJECT [] ['edge off the character grid']; dec2 REJECT [] ['bad edge spacing or extra edge at tick 53601']
+ok  damage agree-0/p08:extra_pulse wire 0 in run 192: ref REJECT [] ['edge off the character grid']; dec2 REJECT [] ['bad edge spacing or extra edge at tick 98473']
+ok  damage agree-0/p09:truncate at 86172: ref REJECT [] ['bad start or stop']; dec2 REJECT [] ['bad start or stop at cell 10']
+ok  damage agree-0/p10:scale_out x0.9500: ref REJECT [] ['inconsistent timing or short idle gap']; dec2 REJECT [] ['inconsistent edge timing or short inter-frame idle']
+ok  damage agree-0/p11:drop_pulse wire 0 run 79: ref REJECT [] ['bad start or stop']; dec2 REJECT [] ['bad start or stop at cell 20']
+ok  damage agree-0/p12:drop_pulse wire 0 run 43: ref REJECT [] ['bad start or stop']; dec2 REJECT [] ['bad start or stop at cell 20']
+ok  damage agree-0/p13:stretch wire 0 run 87 x0.6: ref REJECT [] ['bad start or stop']; dec2 REJECT [] ['bad start or stop at cell 30']
+ok  damage agree-0/p14:extra_pulse wire 0 in run 309: ref REJECT [] ['edge off the character grid']; dec2 REJECT [] ['bad edge spacing or extra edge at tick 154942']
+ok  damage agree-0/p15:truncate at 87789: ref REJECT [] ['edge off the character grid']; dec2 REJECT [] ['bad edge spacing or extra edge at tick 87789']
+ok  damage agree-0/p16:scale_out x1.0500: ref REJECT [] ['bad start or stop']; dec2 REJECT [] ['bad start or stop at cell 40']
+ok  damage agree-0/p17:drop_pulse wire 0 run 41: ref REJECT [] ['reading XOR mismatch']; dec2 REJECT [] ['reading XOR check failed']
+ok  damage agree-0/p18:drop_pulse wire 0 run 183: ref REJECT [] ['bad start or stop']; dec2 REJECT [] ['bad start or stop at cell 40']
+ok  damage agree-0/p19:stretch wire 0 run 258 x0.6: ref REJECT [] ['inconsistent timing or short idle gap']; dec2 REJECT [] ['inconsistent edge timing or short inter-frame idle']
+ok  damage agree-0/p20:extra_pulse wire 0 in run 251: ref REJECT [] ['edge off the character grid']; dec2 REJECT [] ['bad edge spacing or extra edge at tick 124063']
+ok  damage agree-0/p21:truncate at 136768: ref REJECT [] ['bad start or stop']; dec2 REJECT [] ['bad start or stop at cell 10']
+ok  damage agree-0/p22:scale_out x0.9500: ref REJECT [] ['inconsistent timing or short idle gap']; dec2 REJECT [] ['inconsistent edge timing or short inter-frame idle']
+ok  damage agree-0/p23:drop_pulse wire 0 run 166: ref REJECT [] ['reading XOR mismatch']; dec2 REJECT [] ['reading XOR check failed']
+ok  valid  agree-1/random: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/corner:nominal: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/corner:fast: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/corner:slow: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-1/scale_in x0.9900: ref accepts the messages; dec2 accepts the messages
+ok  broken agree-1/broken:inverted_xor: ref rejects; dec2 rejects
+ok  broken agree-1/broken:skip_head: ref rejects; dec2 rejects
+ok  broken agree-1/broken:two_rings: ref rejects; dec2 rejects
+ok  broken agree-1/broken:two_stops: ref rejects; dec2 rejects
+ok  damage agree-1/p00:drop_pulse wire 0 run 144: ref REJECT [] ['bad start or stop']; dec2 REJECT [] ['bad start or stop at cell 10']
+ok  damage agree-1/p01:stretch wire 0 run 37 x0.6: ref REJECT [] ['bad start or stop']; dec2 REJECT [] ['bad start or stop at cell 10']
+ok  damage agree-1/p02:extra_pulse wire 0 in run 222: ref REJECT [] ['bad start or stop']; dec2 REJECT [] ['bad start or stop at cell 40']
+ok  damage agree-1/p03:truncate at 97996: ref REJECT [] ['bad start or stop']; dec2 REJECT [] ['bad start or stop at cell 20']
+ok  damage agree-1/p04:scale_out x1.0500: ref REJECT [] ['bad start or stop']; dec2 REJECT [] ['bad start or stop at cell 30']
+ok  damage agree-1/p05:drop_pulse wire 0 run 96: ref REJECT [] ['reading XOR mismatch']; dec2 REJECT [] ['reading XOR check failed']
+ok  damage agree-1/p06:drop_pulse wire 0 run 89: ref REJECT [] ['bad start or stop']; dec2 REJECT [] ['bad start or stop at cell 40']
+ok  damage agree-1/p07:stretch wire 0 run 157 x1.4: ref REJECT [] ['bad start or stop']; dec2 REJECT [] ['bad start or stop at cell 10']
+ok  damage agree-1/p08:extra_pulse wire 0 in run 2: ref REJECT [] ['edge off the character grid']; dec2 REJECT [] ['bad edge spacing or extra edge at tick 3073']
+ok  damage agree-1/p09:truncate at 111701: ref REJECT [] ['edge off the character grid']; dec2 REJECT [] ['bad edge spacing or extra edge at tick 111701']
+ok  damage agree-1/p10:scale_out x0.9500: ref REJECT [] ['inconsistent timing or short idle gap']; dec2 REJECT [] ['inconsistent edge timing or short inter-frame idle']
+ok  damage agree-1/p11:drop_pulse wire 0 run 70: ref REJECT [] ['bad start or stop']; dec2 REJECT [] ['bad start or stop at cell 0']
+ok  damage agree-1/p12:drop_pulse wire 0 run 211: ref REJECT [] ['reading XOR mismatch']; dec2 REJECT [] ['reading XOR check failed']
+ok  damage agree-1/p13:stretch wire 0 run 106 x0.6: ref REJECT [] ['inconsistent timing or short idle gap']; dec2 REJECT [] ['inconsistent edge timing or short inter-frame idle']
+ok  damage agree-1/p14:extra_pulse wire 0 in run 28: ref REJECT [] ['edge off the character grid']; dec2 REJECT [] ['bad edge spacing or extra edge at tick 14663']
+ok  damage agree-1/p15:truncate at 134475: ref REJECT [] ['edge off the character grid']; dec2 REJECT [] ['bad edge spacing or extra edge at tick 134475']
+ok  damage agree-1/p16:scale_out x1.0500: ref REJECT [] ['bad start or stop']; dec2 REJECT [] ['bad start or stop at cell 30']
+ok  damage agree-1/p17:drop_pulse wire 0 run 266: ref REJECT [] ['bad start or stop']; dec2 REJECT [] ['bad start or stop at cell 30']
+ok  damage agree-1/p18:drop_pulse wire 0 run 30: ref REJECT [] ['reading XOR mismatch']; dec2 REJECT [] ['reading XOR check failed']
+ok  damage agree-1/p19:stretch wire 0 run 145 x1.4: ref REJECT [] ['edge off the character grid']; dec2 REJECT [] ['bad edge spacing or extra edge at tick 90364']
+ok  damage agree-1/p20:extra_pulse wire 0 in run 224: ref REJECT [] ['bad start or stop']; dec2 REJECT [] ['bad start or stop at cell 40']
+ok  damage agree-1/p21:truncate at 100430: ref REJECT [] ['bad start or stop']; dec2 REJECT [] ['bad start or stop at cell 40']
+ok  damage agree-1/p22:scale_out x0.9500: ref REJECT [] ['inconsistent timing or short idle gap']; dec2 REJECT [] ['inconsistent edge timing or short inter-frame idle']
+ok  damage agree-1/p23:drop_pulse wire 0 run 237: ref REJECT [] ['bad start or stop']; dec2 REJECT [] ['bad start or stop at cell 10']
+ok  valid  agree-2/random: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/corner:nominal: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/corner:fast: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/corner:slow: ref accepts the messages; dec2 accepts the messages
+ok  valid  agree-2/scale_in x0.9900: ref accepts the messages; dec2 accepts the messages
+ok  broken agree-2/broken:inverted_xor: ref rejects; dec2 rejects
+ok  broken agree-2/broken:skip_head: ref rejects; dec2 rejects
+ok  broken agree-2/broken:two_rings: ref rejects; dec2 rejects
+ok  broken agree-2/broken:two_stops: ref rejects; dec2 rejects
+ok  idle: ref ACCEPT [] []; dec2 ACCEPT [] []
+AGREE: 0 case(s) failed of 76

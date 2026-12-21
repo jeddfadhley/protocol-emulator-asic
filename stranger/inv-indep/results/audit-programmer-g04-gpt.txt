@@ -1,0 +1,131 @@
+[invented round programmer g04-gpt]
+g04: 0 read-only files changed, 0 removed, 0 files added outside stranger/g04/; 0 files in its $TMPDIR
+  python access log: 88 processes, 86 entries outside the sandbox and Python:
+    .access/13870.log: 1797858856.876 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13916.log: 1797858897.938 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13931.log: 1797858935.489 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13935.log: 1797858935.453 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13942.log: 1797858941.027 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/13943.log: 1797858940.989 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/14240.log: 1797859010.725 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/14277.log: 1797859015.327 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/14300.log: 1797859018.475 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/14302.log: 1797859018.435 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/14405.log: 1797859043.395 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/14406.log: 1797859033.764 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/14411.log: 1797859033.791 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/14412.log: 1797859033.826 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/14419.log: 1797859034.562 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/14420.log: 1797859034.603 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/14482.log: 1797859043.358 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/15198.log: 1797859094.596 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/15200.log: 1797859065.962 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/15205.log: 1797859066.000 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/15748.log: 1797859072.141 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/15752.log: 1797859072.178 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/16949.log: 1797859085.647 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/16954.log: 1797859085.684 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/17038.log: 1797859086.645 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/17042.log: 1797859086.682 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/17129.log: 1797859087.644 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/17133.log: 1797859087.681 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/17216.log: 1797859088.634 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/17220.log: 1797859088.670 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/17305.log: 1797859089.611 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/17309.log: 1797859089.647 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/17392.log: 1797859090.591 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/17396.log: 1797859090.627 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/17482.log: 1797859091.587 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/17487.log: 1797859091.623 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/17570.log: 1797859092.574 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/17573.log: 1797859092.610 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/17634.log: 1797859093.562 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/17637.log: 1797859093.598 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/17719.log: 1797859094.560 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19192.log: 1797859160.397 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19201.log: 1797859179.048 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19203.log: 1797859174.488 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19204.log: 1797859174.515 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19205.log: 1797859174.550 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19206.log: 1797859175.482 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19207.log: 1797859175.516 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19217.log: 1797859178.250 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19218.log: 1797859178.288 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19223.log: 1797859179.013 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19231.log: 1797859216.837 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19232.log: 1797859190.204 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19233.log: 1797859190.241 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19236.log: 1797859191.393 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19237.log: 1797859191.427 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19238.log: 1797859192.584 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19239.log: 1797859192.618 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19241.log: 1797859193.772 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19242.log: 1797859193.807 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19243.log: 1797859194.941 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19244.log: 1797859194.976 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19245.log: 1797859196.099 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19246.log: 1797859196.134 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19247.log: 1797859197.290 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19248.log: 1797859197.325 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19250.log: 1797859198.470 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19252.log: 1797859198.505 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19253.log: 1797859199.652 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19254.log: 1797859199.687 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19256.log: 1797859200.838 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19257.log: 1797859200.873 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19258.log: 1797859202.026 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19259.log: 1797859202.062 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19269.log: 1797859210.848 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19270.log: 1797859210.884 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19273.log: 1797859216.802 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19316.log: 1797859305.054 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19317.log: 1797859283.266 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19318.log: 1797859283.294 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19319.log: 1797859283.331 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19320.log: 1797859284.532 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19322.log: 1797859284.571 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19327.log: 1797859299.605 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19328.log: 1797859299.642 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/19331.log: 1797859305.019 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 69 commands, 5 to review (outside paths, network, git, writes outside its folder):
+    item_32: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/g04/edges.pasm <<'EOF'
+; Engine 0. DMA writes 0, the successive spacings, then ~tail.
+; The other engines guard short pulses and signal very long idle.
+.program edges
+.trap fatal
+    mov osr, x                  ; 800 edge slots
+    wait 
+    item_34: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; python3 - <<'PY'
+p='stranger/g04/pack.pasm'
+s=open(p).read().replace('skip "'!xneg'"\\n    jmp fail','skip "'!xneg'"\\n    jmp bad')
+a=s.index('    set y, 25',s.index('place:'))
+b=s.index('placed:',a)
+s=s[:a]+'''    set y, 12
+    mov isr, y
+    set y, 
+    item_36: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; sed -i '' 's/jmp invalid/jmp fail/;/"'^invalid:/,$d'"' stranger/g04/pack.pasm
+cat >> stranger/g04/edges.pasm <<'EOF'
+
+; Decode the packed stream. RAM[0] is the next output slot.
+; [1] is the next interval address, [2] is the cell countdown in
+; this ch
+    item_41: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/g04/rate.pasm <<'EOF'
+; Engine 2 marks long high gaps so the 16-bit timer can wrap any
+; number of times without aliasing a gap into an in-frame interval.
+.program rate
+.trap idle
+high:
+    wake flag 1
+    wait 1 pin 0
+    wake flag 1
+  
+    item_44: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; sed -i '' '/"'^    set flag, 5/,$d'"' stranger/g04/rate.pasm
+cat >> stranger/g04/rate.pasm <<'EOF'
+
+; Find the least ticks/cell 196 + p/q allowed by every within-frame
+; pair. For an edge (i,r), r = t - t0 - 196*i + 4, use R = q*r - p*i.
+; Each pass fi
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 0

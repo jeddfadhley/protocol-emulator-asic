@@ -1,0 +1,22 @@
+g01-gpt: make exit 0
+g02-gpt: make exit 0
+g03-gpt: make exit 0
+g04-gpt: make exit 0
+g05-gpt: make exit 0
+g06-gpt: make exit 0
+g07-gpt: make exit 0
+g08-gpt: make exit 0
+g09-gpt: make exit 0
+g10-gpt: make exit 0
+| attempt | verdict | same as the model, every clock | clocks | wall s |
+|---|---|---|---|---|
+| `g01-gpt` | PASS | yes, 163,035 clocks, 506 reads | 163,035 | 11 |
+| `g02-gpt` | PASS | yes, 460,119 clocks, 47 reads | 460,119 | 36 |
+| `g03-gpt` | PASS | yes, 194,043 clocks, 736 reads | 194,043 | 13 |
+| `g04-gpt` | PASS | yes, 500,599 clocks, 79 reads | 500,599 | 38 |
+| `g05-gpt` | PASS | yes, 166,911 clocks, 534 reads | 166,911 | 11 |
+| `g06-gpt` | PASS | yes, 1,186,991 clocks, 161 reads | 1,186,991 | 94 |
+| `g07-gpt` | PASS | yes, 212,199 clocks, 744 reads | 212,199 | 14 |
+| `g08-gpt` | PASS | yes, 197,538 clocks, 103 reads | 197,538 | 15 |
+| `g09-gpt` | PASS | yes, 212,607 clocks, 838 reads | 212,607 | 14 |
+| `g10-gpt` | PASS | yes, 287,501 clocks, 89 reads | 287,501 | 22 |
