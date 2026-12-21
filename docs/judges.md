@@ -8,9 +8,11 @@ Could a chip run a protocol invented after its design was frozen? Try one below.
 
 <!-- play -->
 
-[Try it on the site](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html).
+Flexibility is the competition’s main question, so I invented [SQUISH](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/inv-squish/SPEC.md) on 20 December, long after I froze the design.
 
-Flexibility is the competition’s main question, so I invented a protocol to test it. [SQUISH](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/inv-squish/SPEC.md) dates from 20 December, long after I froze the design. It has one wire. Each bit makes the next gap between flips 100 ns longer for a 1, or shorter for a 0.
+SQUISH uses one wire. Each gap between flips is a symbol. One unit is 100 ns. The reference gap lasts 12 units. A 1 lengthens the next gap by one unit. A 0 shortens it by one. After a gap of 8 or 16 units, the next gap snaps back to 12. This snap carries no data.
+
+The toy shows the rules in your browser. I tested the agents’ programs separately in simulation. [Try SQUISH on the site](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html#play-0).
 
 SQUISH isn’t meant to be practical. It’s a good test because it was new, so the agents had no existing program to copy. They had to keep a running count, check its limits and let the data set the timing.
 
@@ -22,13 +24,13 @@ Four programs for one protocol make a case, not a rate. My text left 11 cases op
 
 **SQUISH’s data sets its timing by design, so Chronium’s timing proof doesn’t cover it.** UART needs steady bit intervals. Some SPI devices have strict timing limits too. Here’s how a delay can change the character you receive.
 
-Take UART, a protocol everyone knows. The transmitter pulls the wire low for a start bit. Then come eight data bits, lowest first, and a high stop bit. The receiver looks at set times, once per bit.
+UART sends a character down one wire. The transmitter pulls the wire low for a start bit. Then come eight data bits, lowest first, and a high stop bit. The receiver uses its own clock to read the wire at set times after the start bit, once per bit.
 
 Here’s a UART transmitter that branches on each bit. Send an `A` and you get an `A`. Send a `7` and you get a `w`, with no warning. In simulation, the receiver misreads 37 of the 256 possible bytes.
 
 The transmitter takes one path for a 1 and another for a 0. Each 1 takes an extra tick of the clock to jump over the code for a 0. The delays add up until the receiver sees the previous bit again. **If the data picks the path, it can pick the time too.**
 
-Change a five to a four to hold the wire high for one tick less. Now every byte arrives intact. But each new protocol needs a new program with its own paths to count.
+The instruction that drives the wire high takes one tick plus the delay in brackets. Changing `[4]` to `[3]` cuts the hold from five ticks to four, making up for the jump. Now every byte arrives intact. But each new protocol needs a new program with its own paths to count.
 
 Chronium’s UART program takes the same path for a 1 and a 0. It copies the bit straight to the pin where the wire connects. The bit decides whether the pin changes, and the program decides when it can.
 
@@ -52,10 +54,11 @@ The fault can also hide. I tried the original transmitter at 14 ticks per bit, a
 <a id="everything-the-competition-asks-for"></a>
 <a id="where-to-find-everything"></a>
 <a id="that-was-one-program-here-are-68-more"></a>
+<a id="that-was-one-protocol-here-are-68-more"></a>
 
-## That was one protocol. Here are 68 more
+## I tested transmitters against 68 signal decoders
 
-To see what else Chronium could send, I used sigrok, an open-source toolkit for reading recorded signals. AI agents wrote transmitters for all 68 raw signal decoders in the version I used. Each agent got the manual, the tools and a task sheet for one decoder.
+A decoder turns a recorded signal into messages or measurements. I used sigrok, an open-source toolkit. AI agents wrote transmitters for all 68 raw signal decoders in the version I used. Each agent got the manual, the tools and a task sheet for one decoder.
 
 The host is the computer that loads the program. It could pass on each message’s fields, but do no protocol work. To pass, each transmitter’s messages had to reach sigrok within timing limits, in simulation.
 
@@ -68,7 +71,9 @@ The `spi` program that failed was a blind submission, separate from the SPI prog
 
 The agents might have remembered published protocols. After I froze the design, Claude sessions unfamiliar with Chronium [invented new ones](writeup.md#protocols-nobody-had-published).
 
-Of the 30 protocols picked in a public draw, Claude agents passed 27 and GPT agents passed 23. Both passed all 15 sending tasks. The other ten attempts were receivers that read the right messages, but their host computers built lookup tables for them.
+A public draw picked 30 one-way protocols. Without host help, Claude agents passed 27 of 30 and GPT agents passed 23 of 30. Both passed all 15 sending tasks.
+
+On the three protocols Claude couldn’t solve unaided, both teams’ receivers worked with host help. So [all 30 protocols had a working program](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/INVENTED-RESULTS.md#shared-misses) in simulation. I counted the ten receivers that needed host-built lookup tables separately from the passes.
 
 Send [a CAN frame](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=can) or [LED colours](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=ws2812), then load the Sega Dreamcast’s [Maple Bus](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=maple) program into the same simulated chip.
 

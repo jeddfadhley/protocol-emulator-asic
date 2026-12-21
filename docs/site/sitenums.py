@@ -576,6 +576,26 @@ _r5 = "stranger/ROUND5-RESULTS.md"
 _bytes = json.loads((_ROOT / "docs/site/uart-all-bytes.json").read_text())["programs"]
 assert _bytes["shipped"]["misread"] == _bytes["balanced"]["misread"] == 0
 N["bytes-misread"] = f"{_bytes['branching']['misread']} of 256"
+_branchy, _fix = "docs/site/scrolly_branchy.pasm", "docs/site/how/make_tool.py"
+N["uart-high-delay"], = _grab(_branchy, r"set pins, 1\s+\[(\d+)\]\n\s+jmp next")
+N["uart-fixed-delay"], = _grab(_fix, r'fixed = src\.replace\(one, "set pins, 1\s+\[(\d+)\]"')
+N["instruction-ticks"], = _grab("docs/isa.md", r"every instruction takes exactly `(\d+) \+ delay")
+N["uart-high-ticks"], N["uart-fixed-ticks"] = _grab(_fix, r"Your fix: (\d+) to (\d+)")
+for _arm in ("uart-high", "uart-fixed"):
+    assert int(N[_arm + "-ticks"]) == int(N["instruction-ticks"]) + int(N[_arm + "-delay"])
+
+_sq = "stranger/inv-squish/SPEC.md"
+N["squish-date"] = _grab(_sq, r"on (\d+) Dec 2026")[0] + " December"
+N["squish-longer"], N["squish-shorter"] = _grab(_sq, r"A (\d) bit makes the next symbol one unit longer, a (\d) bit one unit shorter")
+N["squish-unit"], = _grab(_sq, r"Unit u = (\d+ ns)")
+N["squish-reference"], = _grab(_sq, r"reference: length (\d+), no data")
+N["squish-low"], N["squish-high"], _snap = _grab(_sq, r"length (\d+) or (\d+), the next symbol is a snap: length (\d+)")
+assert _snap == N["squish-reference"]
+
+_turn = "stranger/inv/f04b/SPEC.md"
+N["turnstile-positions"] = _grab(_turn, r"(\w+) F steps in a row, or\nfour R steps in a row, is a full turn")[0].lower()
+N["turnstile-forward"], N["turnstile-back"] = _grab(_turn, r"A data bit (\d) is an F step, a data bit (\d) is an R step")
+
 N["round5"], = _grab(_r5, r"\*\*(\d+ of \d+) pass\*\* every judge")
 N["round5-predicted"], N["round5-range"] = _grab(_r5, r"Prediction \(written before any session\): (\d+) of 68, range (\d+ to \d+)")
 N["round5-fail"], _r5pass, N["round5-hosthelp"] = _grab(_r5, r"Grades: fail (\d+), pass (\d+), pass with host help (\d+)")
@@ -628,6 +648,17 @@ N["invented-rtl-run"], = _grab(_inv, r"invented\.yaml run \[(\d+)\]")
 N["invented-gl"], N["invented-gl-runs"] = _grab("stranger/INVENTED-GATELEVEL-RESULTS.md", r"\*\*(\d+ of \d+) hand-ins pass on the signed-off layout's gates, (\d+ of \d+) runs")
 N["invented-pool"], N["invented-drawn"] = _grab(_inv, r"pool sealed \((\d+) eligible.*?drand round \d+; (\d+) entered", re.S)
 N["invented-help"], = _grab(_inv, r"other (\d+) hand-ins are graded pass with host help")
+# Count protocols separately from submissions. The RTL run covered both submissions for each task.
+_inv_table = "stranger/results-invented/TABLE.md"
+_tasks = re.findall(r"^\| (f\d+[ab]) \| [^|]+ \| (tx|rx) \| (PASS|pass with host help) \| (PASS|pass with host help) \|$",
+                    (_ROOT / _inv_table).read_text(), re.M)
+N["invented-working"] = str(len({task for task, *_ in _tasks}))
+assert N["invented-working"] == N["invented-drawn"] == str(len(_tasks))
+assert N["invented-rtl"] == f"{2 * len(_tasks)} of {2 * len(_tasks)}"
+assert sum(c != "PASS" for _, _, c, _ in _tasks) == int(N["invented-shared"])
+assert sum(c == g == "pass with host help" for _, _, c, g in _tasks) == int(N["invented-shared"])
+N["invented-senders"] = str(sum(direction == "tx" for _, direction, _, _ in _tasks))
+assert all(c == g == "PASS" for _, direction, c, g in _tasks if direction == "tx")
 # The envelope every invented protocol fits (stranger/INVENTED-PREREG.md, "The envelope"): GPT fact audit, 20 Dec.
 N["invented-max-wires"], = _grab("stranger/INVENTED-PREREG.md", r"Wires \| 1 to (\d+),")
 N["invented-max-bits"], = _grab("stranger/INVENTED-PREREG.md", r"at most (\d+) payload bits")
@@ -641,6 +672,11 @@ N["th-qualify"], N["th-tx"] = _grab(_th, r"\*\*Transmitters \(the hand-ins that 
 N["th-proved"], = _grab(_th, r"\*\*(\d+) of the \d+ also hold a solver certificate\*\*")
 N["duplex"], = _grab(_dx, r"\*\*(\d+ of \d+) PASS\*\*, model and RTL equal")
 N["duplex-window"] = " ".join(_grab(_dx, r"must start its reply (\d+ to \d+) us after")) + " µs"
+_reply = r" \(the chip's replies\) \| \d+ \| [\d,]+ \((\d+\.\d+) us\) \| [\d,]+ \((\d+\.\d+) us\)"
+N["duplex-claude-reply"] = " to ".join(_grab(_dx, r"\| duplex-answer-claude" + _reply)) + " µs"
+_early, _late = _grab(_dx, r"\| duplex-answer-gpt" + _reply)
+assert _early == _late
+N["duplex-gpt-reply"] = _early + " µs"
 # The ablation study (stranger/ABLATION-RESULTS.md): the "Beyond PIO" features off; the slow host run is exploratory.
 _ab = "stranger/ABLATION-RESULTS.md"
 N["ablation-sample"], = _grab(_ab, r"programmed all (\d+) sampled invented protocols")
@@ -969,6 +1005,7 @@ WRITEUP_NUM_CONTEXT = {
     "invented-claude-predicted": r"predict",
     "invented-gpt-predicted": r"predict",
     "invented-shared": r"shared",
+    "invented-working": r"working program",
     "invented-shared-predicted": r"predict",
     "invented-drawn": r"invented|drew|drawn|draw",
     "invented-pool": r"invented|sealed|published",
@@ -1141,6 +1178,21 @@ assert int(N["timing-classed"]) == int(N["timing-configs"])
 SOURCES = {
     "bytes-misread": (["docs/site/all_bytes.py", "docs/site/uart-all-bytes.json"],
                       "byte values a mid-bit receiver misreads from a UART sender that branches on each bit at 8 ticks per bit; Python model; not a shipped program"),
+    "instruction-ticks": (["docs/isa.md"], "ticks per instruction before delays or stalls"),
+    "uart-high-delay": ([_branchy], "bracketed delay on the high data bit in the branching UART sender"),
+    "uart-fixed-delay": ([_fix], "bracketed delay after compensating for the jump"),
+    "uart-high-ticks": ([_branchy, _fix, "docs/isa.md"], "ticks for the high instruction including its delay"),
+    "uart-fixed-ticks": ([_fix, "docs/isa.md"], "ticks for the corrected high instruction including its delay"),
+    "squish-date": ([_sq], "date the owner invented SQUISH"),
+    "squish-longer": ([_sq], "bit that lengthens the next gap by one unit"),
+    "squish-shorter": ([_sq], "bit that shortens the next gap by one unit"),
+    "squish-unit": ([_sq], "duration of one SQUISH unit"),
+    "squish-reference": ([_sq], "length in units of the reference and each snap"),
+    "squish-low": ([_sq], "shortest SQUISH gap in units, followed by a snap"),
+    "squish-high": ([_sq], "longest SQUISH gap in units, followed by a snap"),
+    "turnstile-positions": ([_turn], "wire states in a full turn of the dial"),
+    "turnstile-forward": ([_turn], "data bit that advances the dial"),
+    "turnstile-back": ([_turn], "data bit that reverses the dial"),
     # Blind transmitters (stranger/README.md rules; stranger/SWEEP.md fixes the 68 and the 18 already shipped).
     "blind-new-pass": (["stranger/ROUND3-RESULTS.md", "stranger/ROUND4-RESULTS.md", "stranger/SWEEP.md", "run 48389448499"],
                        "sigrok decoders the chip had no program for (50 of the 68 logic-level decoders) that accepted a transmitter "
@@ -1270,6 +1322,8 @@ SOURCES = {
     "th-proved": (["stranger/TIMING-HANDINS-2026-12-21.md"], "of those, the ones with a solver certificate at their own configuration"),
     "duplex": (["stranger/DUPLEX-RESULTS.md", "stranger/inv-duplex/results/rtl/TABLE.md"], "TALLYHOP hand-ins (two answerers, two askers, Claude and GPT) passing on the model and the RTL in lockstep, no host help"),
     "duplex-window": (["stranger/DUPLEX-RESULTS.md", "stranger/inv-duplex/SPEC.md"], "TALLYHOP's reply window after the request's last rising edge"),
+    "duplex-claude-reply": ([_dx], "earliest and latest Claude reply starts after the request’s last rising edge in the judged simulation"),
+    "duplex-gpt-reply": ([_dx], "GPT reply start after the request’s last rising edge in the judged simulation, same earliest and latest"),
     "ablation-sample": ([_ab, _pio], "invented protocols sampled for both comparisons, excluding SQUISH"),
     "ablation-handins": (["stranger/ABLATION-RESULTS.md", "stranger/ablation/results/TABLE.md"], "ablation hand-ins passing the judge on the model and RTL with the five features off (one graded void for a breach line)"),
     "ablation-slow-with": (["stranger/ABLATION-RESULTS.md", "stranger/ablation/results/explore-host.md"], "exploratory, not pre-registered: earlier hand-ins (with the features) passing with 1,000 idle clocks per host access"),
@@ -1287,6 +1341,9 @@ SOURCES = {
     "invented-claude-predicted": (["stranger/INVENTED-RESULTS.md", "stranger/INVENTED-PREREG.md"], "Claude passes predicted before the draw"),
     "invented-gpt-predicted": (["stranger/INVENTED-RESULTS.md", "stranger/INVENTED-PREREG.md"], "GPT passes predicted before the draw"),
     "invented-shared": (["stranger/INVENTED-RESULTS.md"], "protocols where both vendors missed a full pass (all host help)"),
+    "invented-working": ([_inv, _inv_table], "distinct protocols with working programs on the model and RTL, including those requiring host help"),
+    "invented-drawn": ([_inv], "protocols selected by public draw for the invented round"),
+    "invented-senders": ([_inv_table], "sending tasks passed without host help by both vendors"),
     "invented-controls": (["stranger/INVENTED-RESULTS.md", "stranger/results-invented/controls.txt"], "invented-round controls rejected"),
     "invented-rtl": (["stranger/INVENTED-RESULTS.md", "run 49539663737"], "invented-round hand-ins passing on the RTL in lockstep with the model"),
     "invented-help": ([_inv, "stranger/INVENTED-GATELEVEL-RESULTS.md"], "receivers with host help, included in the gate simulation"),
