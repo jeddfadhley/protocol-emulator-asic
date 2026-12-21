@@ -1,0 +1,6 @@
+<testsuites name="results">
+  <testsuite name="all" package="all">
+    <property name="random_seed" value="1797809469" />
+    <testcase name="test_wire" classname="test_wire_rtl" file="/Users/jedd/xj-trees/squish/test/test_wire_rtl.py" lineno="34" time="8.337427139282227" sim_time_ns="2214150.0" ratio_time="265567.5381638918" />
+  </testsuite>
+</testsuites>

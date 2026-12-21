@@ -1,0 +1,2 @@
+start transcript.jsonl 2026-12-20T22:29:48Z
+exit 0 2026-12-20T22:42:02Z ok

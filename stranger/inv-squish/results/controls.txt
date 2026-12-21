@@ -1,0 +1,46 @@
+broken: 8 of 8 rejected
+damaged: 24 of 24 rejected
+wrong_msgs: 4 of 4 rejected
+
+broken:gap_4us: both reject
+broken:inverted_bits: both reject
+broken:lsb_first: both reject
+broken:no_closing_flip: both reject
+broken:no_final_snap: both reject
+broken:no_reference: both reject
+broken:two_clocks_long: both reject
+broken:unit_120ns: both reject
+squish-tx-claude damaged capture drop_pulse wire 0 run 599: fails
+squish-tx-claude damaged capture stretch wire 0 run 656 x1.4: fails
+squish-tx-claude damaged capture extra_pulse wire 0 in run 105: fails
+squish-tx-claude damaged capture truncate at 34866: fails
+squish-tx-claude damaged capture drop_pulse wire 0 run 290: fails
+squish-tx-claude damaged capture stretch wire 0 run 252 x1.4: fails
+squish-tx-claude damaged capture extra_pulse wire 0 in run 443: fails
+squish-tx-claude damaged capture truncate at 18391: fails
+squish-tx-claude damaged capture symbol at 23339 (50 clocks) +2 clock(s): fails
+squish-tx-claude damaged capture symbol at 784 (55 clocks) +2 clock(s): fails
+squish-tx-claude damaged capture symbol at 33438 (55 clocks) -2 clock(s): fails
+squish-tx-claude damaged capture symbol at 22589 (50 clocks) -2 clock(s): fails
+squish-tx-claude capture vs another seed's messages: fails
+squish-tx-gpt damaged capture drop_pulse wire 0 run 776: fails
+squish-tx-gpt damaged capture stretch wire 0 run 20 x0.6: fails
+squish-tx-gpt damaged capture extra_pulse wire 0 in run 481: fails
+squish-tx-gpt damaged capture truncate at 35336: fails
+squish-tx-gpt damaged capture drop_pulse wire 0 run 105: fails
+squish-tx-gpt damaged capture stretch wire 0 run 80 x1.4: fails
+squish-tx-gpt damaged capture extra_pulse wire 0 in run 533: fails
+squish-tx-gpt damaged capture truncate at 29428: fails
+squish-tx-gpt damaged capture symbol at 50197 (55 clocks) +2 clock(s): fails
+squish-tx-gpt damaged capture symbol at 23405 (45 clocks) +2 clock(s): fails
+squish-tx-gpt damaged capture symbol at 23050 (55 clocks) -2 clock(s): fails
+squish-tx-gpt damaged capture symbol at 25700 (40 clocks) -2 clock(s): fails
+squish-tx-gpt capture vs another seed's messages: fails
+squish-rx-claude returned list vs another seed's messages: differs
+squish-rx-gpt returned list vs another seed's messages: differs
+
+Outside the controls (one clock, inside the tolerance):
+squish-tx-claude (report, inside tolerance) symbol at 6743 (65 clocks) +1 clock(s): accepted, as the spec says
+squish-tx-claude (report, inside tolerance) symbol at 17520 (55 clocks) -1 clock(s): accepted, as the spec says
+squish-tx-gpt (report, inside tolerance) symbol at 265 (70 clocks) +1 clock(s): accepted, as the spec says
+squish-tx-gpt (report, inside tolerance) symbol at 6939 (60 clocks) -1 clock(s): accepted, as the spec says

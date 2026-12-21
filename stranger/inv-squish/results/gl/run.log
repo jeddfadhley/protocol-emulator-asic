@@ -1,0 +1,25 @@
+23:34:47 squish-tx-claude rtl attempt 1: pass 
+23:34:50 squish-tx-gpt rtl attempt 1: pass 
+23:40:16 squish-tx-claude typ attempt 1: pass 
+23:40:23 squish-tx-gpt typ attempt 1: pass 
+23:45:47 squish-tx-claude slow attempt 1: pass 
+23:45:52 squish-tx-gpt slow attempt 1: pass 
+23:51:18 squish-tx-claude fast attempt 1: pass 
+23:51:27 squish-tx-gpt fast attempt 1: pass 
+23:52:17 squish-rx-claude rtl attempt 1: pass 
+23:52:26 squish-rx-gpt rtl attempt 1: pass 
+23:57:28 squish-rx-claude typ attempt 1: pass 
+23:58:20 squish-rx-gpt typ attempt 1: pass 
+00:02:53 squish-rx-claude slow attempt 1: pass 
+00:04:26 squish-rx-gpt slow attempt 1: pass 
+00:08:18 squish-rx-claude fast attempt 1: pass 
+00:10:51 squish-rx-gpt fast attempt 1: pass 
+| hand-in | typ | slow | fast |
+|---|---|---|---|
+| squish-tx-claude | pass | pass | pass |
+| squish-tx-gpt | pass | pass | pass |
+| squish-rx-claude | pass | pass | pass |
+| squish-rx-gpt | pass | pass | pass |
+
+gate runs finished: 12 of 12; pass 12, fail 0; clocks compared 1,768,356
+hand-ins that pass at every corner: 4 of 4

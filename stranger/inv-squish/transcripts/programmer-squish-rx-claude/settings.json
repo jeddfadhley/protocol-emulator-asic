@@ -1,0 +1,38 @@
+{
+ "sandbox": {
+  "enabled": true,
+  "allowUnsandboxedCommands": false,
+  "autoAllowBashIfSandboxed": true,
+  "network": {
+   "allowedDomains": []
+  },
+  "filesystem": {
+   "denyRead": [
+    "/Users/jedd",
+    "/Users",
+    "/Users/jedd/xj-trees/squish",
+    "/Users/jedd/xj-trees",
+    "/private/tmp",
+    "/private/var/folders",
+    "/Volumes"
+   ],
+   "allowRead": [
+    "/Users/jedd/squish-run/programmer/squish-rx-claude",
+    "/Users/jedd/squish-run/programmer/squish-rx-claude",
+    "/Users/jedd/radioconda",
+    "/Users/jedd/radioconda",
+    "/Users/jedd/.local/lib/python3.12/site-packages",
+    "/Users/jedd/.claude/shell-snapshots"
+   ]
+  }
+ },
+ "permissions": {
+  "allow": [
+   "Read(//Users/jedd/squish-run/programmer/squish-rx-claude/**)",
+   "Glob(//Users/jedd/squish-run/programmer/squish-rx-claude/**)",
+   "Grep(//Users/jedd/squish-run/programmer/squish-rx-claude/**)",
+   "Write(//Users/jedd/squish-run/programmer/squish-rx-claude/**)",
+   "Edit(//Users/jedd/squish-run/programmer/squish-rx-claude/**)"
+  ]
+ }
+}
