@@ -115,7 +115,7 @@ def hero():
 <p class="hero-actions"><a class="pix-btn" href="writeup.html">Read the write-up</a>
 <a class="pix-btn secondary" href="playground/index.html">Playground</a></p>
 <p class="hero-status">FPGA · No silicon yet · <a href="judges.html">Why Chronium? →</a></p></div>
-{why_video()}</div>'''   # owner, 21 Dec: the video sits in the first screen; the timing figure left the front page (it is in the write-up and the video)
+{why_video(flourish=True)}</div>'''   # owner, 21 Dec: the video sits in the first screen; the timing figure left the front page (it is in the write-up and the video)
 
 
 def usb_point():
@@ -1085,7 +1085,31 @@ def how_figures(markup):
 WHY_VIDEO_POSTER = "media/why-video-poster.webp"   # a still from the voiced preview (7 sent, w received); 854 x 480
 
 
-def why_video(video_id=None):
+def pix_flourish(below=False):
+    """A pixel-art rule for above or below the front page's video (owner, 21 Dec): a wire whose steps are SQUISH's symbol
+    lengths for '~' (12 11 12 13 14 15 16 12 13 12), coloured violet to gold, with a pixel diamond at each end. The one
+    below is the same wire mirrored. Decoration only, hidden from screen readers."""
+    lens = [12, 11, 12, 13, 14, 15, 16, 12, 13, 12]
+    cols = ["#9B6BFF", "#B06AF0", "#C868E0", "#E266C8", "#FF66B8", "#FF7A98", "#FF9070", "#FFAA55", "#FFC058", "#FFD45C"]
+    if below:
+        lens, cols = lens[::-1], cols[::-1]
+    W, H, x0 = sum(lens) + 12, 9, 6
+    r = []
+    def px(x, y, w, h, c):
+        r.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{c}"/>')
+    x, high = x0, not below
+    for n, c in zip(lens, cols):
+        px(x, 2 if high else 6, n, 1, c)                      # the level
+        px(x + n - 1, 2, 1, 5, c)                              # the flip at the symbol's end
+        x, high = x + n, not high
+    for cx, c in ((2, cols[0]), (W - 3, cols[-1])):           # end diamonds, 5 pixels tall
+        px(cx, 2, 1, 5, c); px(cx - 1, 3, 3, 3, c); px(cx - 2, 4, 5, 1, c)
+    cls = "pix-flourish below" if below else "pix-flourish"
+    return (f'<svg class="{cls}" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" shape-rendering="crispEdges" '
+            f'aria-hidden="true" focusable="false">{"".join(r)}</svg>')
+
+
+def why_video(video_id=None, flourish=False):
     """The Why page's video slot (owner, 20 Dec): our own pixel poster and play button (SITE-RULES 4.5). Nothing loads
     from YouTube until a click: report.js then swaps the poster for the youtube-nocookie player. Without JavaScript the
     poster is a plain link to the video. With no id yet (sitenums.WHY_VIDEO_ID = "") it says "Video coming soon"."""
@@ -1104,7 +1128,8 @@ def why_video(video_id=None):
     else:
         frame = (f'<a class="wv-frame" href="https://www.youtube.com/watch?v={vid}" data-yt="{vid}" '
                  f'aria-label="Play the video, {cap.lower()}. The YouTube player opens here.">{img}{button}</a>')
-    return f'<figure class="why-video" id="video">{frame}<figcaption>{cap}</figcaption></figure>'
+    top, bottom = (pix_flourish(), pix_flourish(below=True)) if flourish else ("", "")
+    return f'<figure class="why-video" id="video">{top}{frame}<figcaption>{cap}</figcaption>{bottom}</figure>'
 
 
 def judges_page(text=None, render=None):
