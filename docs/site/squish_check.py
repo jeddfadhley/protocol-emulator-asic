@@ -1,4 +1,4 @@
-"""Check the SQUISH encoder of the Why page's step 7 (docs/site/play.js) against the round's reference encoder.
+"""Check the SQUISH encoder of the Why page's SQUISH step (docs/site/play.js) against the round's reference encoder.
 
 Runs play.js in node, then compares its symbol lengths and its flip times with stranger/inv-squish/ref.py for all 256
 one-byte messages, the spec's two examples, and 240 longer messages drawn by ref.py's own messages().

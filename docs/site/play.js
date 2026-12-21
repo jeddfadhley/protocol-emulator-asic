@@ -495,7 +495,7 @@ root.playTest = { S, F, setByte, problems, MBAD,
 } catch (e) { fail(e.message); throw e; }
 })();
 
-// ---------------------------------------------------------------- step 7: SQUISH, invented by the owner on 20 Dec 2026
+// ---------------------------------------------------------------- step 1 (#play-0): SQUISH, invented by the owner on 20 Dec 2026
 // The encoder is lengths() of stranger/inv-squish/ref.py, the round's reference. docs/site/squish_check.py runs this
 // file in node and compares it with ref.py for all 256 bytes and for longer messages.
 (() => {

@@ -252,3 +252,8 @@
   .play#play .play-sq-cols em {font-size:8px;letter-spacing:-.5px}
   .play#play .play-sq-bits b {width:24px;height:28px;font-size:15px}
 }
+/* The fold under step 4: the extra toys keep their #play-2 and #play-5 anchors (play.js opens the fold for a link). */
+.play#play details.play-more .play-step:first-of-type {padding-top:0}
+.play#play details.play-more[open] > summary {margin-bottom:28px}
+.play#play .play-take + p {margin-top:18px}
+.play#play #play-4 {margin-top:20px;scroll-margin-top:60px}

@@ -4,27 +4,35 @@ Chronium is the chip I designed for the Jane Street × Tiny Tapeout competition.
 
 <!-- video -->
 
-Picture a chip sending text to a computer down one wire. Send an `A` and you get an `A`, but send a `7` and you get a `w` with no warning. In simulation, the reader misreads 37 of the 256 possible bytes. Try it below. Send the `7`, find the slow path and fix it. Then see how Chronium avoids it.
+Try a protocol I invented after I froze the design. Then send a `7` through a faulty sender, find the slow path and see how Chronium checks timing before it sends.
 
 <!-- play -->
 
 [Try it on the site](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html).
 
-With UART, the sender pulls the wire low for a start bit. Then come eight data bits, lowest first, and a high stop bit. The reader looks at set times, once per bit.
+I invented [SQUISH](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/inv-squish/SPEC.md) on 20 December, long after I froze the design. Its one wire flips at the end of every symbol. The first symbol is 12 units of 100 ns. Each bit makes the next one a unit longer for a 1 or shorter for a 0. After an 8 or a 16, it snaps back to 12.
+
+The reader allows each symbol 20 ns either way. So a program for SQUISH needs a running count, a limit check and timing set by the data.
+
+Fresh Claude and GPT agents that had never seen Chronium each got the manual and the tools. Each wrote a sender or a receiver, and handed in once. [All four passed](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-RESULTS.md) in simulation, with no host help. I had predicted both senders and one receiver.
+
+Four programs for one protocol make a case, not a rate. Claude agents wrote the full rules from my text, with [11 clarifications](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-DEVIATIONS.md). I haven’t confirmed one of them yet: a message whose last data symbol hits 8 or 16 must end with a snap. An AI reviewer found no host help. I know the chip, so SQUISH could suit it without my meaning it to.
+
+A new program has to keep time too. Take UART, where the sender pulls the wire low for a start bit. Then come eight data bits, lowest first, and a high stop bit. The reader looks at set times, once per bit.
+
+Send an `A` through a sender written the usual way and you get an `A`. Send a `7` and you get a `w`, with no warning. In simulation, the reader misreads 37 of the 256 possible bytes.
 
 The sender branches, taking one path for a 1 and another for a 0. Each 1 takes an extra tick of the clock to jump over the code for a 0. The delays add up until the reader sees the previous bit again. **If the data picks the path, it can pick the time too.**
 
 Change a five to a four to hold the wire high for one tick less. Now every byte arrives intact. But each new protocol needs a new program with its own paths to count.
 
-The fault can hide. I tried the original sender at 14 ticks per bit. All 256 bytes arrived intact. A reader whose clock runs 2% fast looks a little earlier and misreads 36.
-
-In video, one start signal covers a whole row of 128 pixels. The delays add up and bend the picture.
-
 Chronium’s UART program takes the same path for a 1 and a 0. It copies the bit straight to the pin where the wire connects. The bit decides whether the pin changes, and the program decides when it can.
 
-Chronium’s timing tool points to the line at fault in the original sender and passes your fix.
+One path isn’t my idea. A pin engine in a popular microcontroller can send UART this way, and [Chronium’s engine grew out of it](writeup.md#what-do-people-use-today). On top of it, I built a check.
 
-I invented SQUISH long after I froze the design. Its one wire flips at the end of every symbol. The first symbol is 12 units of 100 ns. Each bit makes the next one a unit longer for a 1 or shorter for a 0. After an 8 or a 16, it snaps back to 12. SQUISH isn’t meant to be practical. It’s slower than UART on the same wire, and a message’s length in time depends on its content. That makes it a good test: no program for it existed, and it needs a running count, a limit check and timing set by the data.
+Chronium’s timing tool points to the line at fault in the original sender and passes your fix. **That’s timing you can check before you send.** For each of the 17 shipped programs the tool passes, a separate solver [proved the answer right](certify-results.md). SQUISH’s data sets its timing, so the timing proof doesn’t cover it, by design.
+
+The fault can also hide. I tried the original sender at 14 ticks per bit, and all 256 bytes arrived intact. A reader whose clock runs 2% fast looks a little earlier and misreads 36.
 
 <!-- /play -->
 
@@ -39,12 +47,13 @@ I invented SQUISH long after I froze the design. Its one wire flips at the end o
 <a id="how-ai-was-used"></a>
 <a id="everything-the-competition-asks-for"></a>
 <a id="where-to-find-everything"></a>
+<a id="that-was-one-program-here-are-68-more"></a>
 
-## That was one program. Here are 68 more
+## That was one protocol. Here are 68 more
 
 To see what else Chronium could send, I used sigrok, an open-source toolkit for reading recorded signals. AI agents wrote senders for all 68 raw signal decoders in the version I used. Each agent got the manual, the tools and a task sheet for one decoder.
 
-The host, the computer that loads the program, could pass on each message’s fields, but do no protocol work. To pass, each sender’s messages had to reach sigrok within timing limits, in simulation.
+The host is the computer that loads the program. It could pass on each message’s fields, but do no protocol work. To pass, each sender’s messages had to reach sigrok within timing limits, in simulation.
 
 <!-- round5-grid -->
 *Of the 68 transmitters, 65 passed (green). Two failed in hardware simulation (pink crosses) and one needed host help (orange plus).*
@@ -55,13 +64,11 @@ The agents might have remembered published protocols. After I froze the design, 
 
 Of the 30 protocols picked in a public draw, Claude agents passed 27 and GPT agents passed 23. Both passed all 15 sending tasks. The other ten attempts were receivers that read the right messages, but their host computers built lookup tables for them.
 
-Later I invented [SQUISH](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/inv-squish/SPEC.md) myself. Fresh Claude and GPT agents programmed it from the manual, and [both senders and both receivers passed](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-RESULTS.md) with no host help. I know the chip, so SQUISH could suit it without my meaning it to. Its data sets its timing, so the timing proof doesn’t cover it, by design.
-
 Send [a CAN frame](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=can) or [LED colours](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=ws2812), then load the Sega Dreamcast’s [Maple Bus](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=maple) program into the same simulated chip.
 
 ## How do I know it keeps time?
 
-Each instruction that completes takes exactly the time written beside it, plus any waiting. That’s [proved for one engine](verification.md#pin-timing-is-fixed-by-the-program), a small processor that runs a pin program. [A second proof](writeup.md#how-the-proof-works) covers pin writes. If no branch or wait depends on the data, the data can’t change when a pin write happens. Of the 48 shipped programs that drive pins, 17 follow that rule. In most of the others, the data, a length or another device sets the timing.
+Each instruction that completes takes exactly the time written beside it, plus any waiting. That’s [proved for one engine](verification.md#pin-timing-is-fixed-by-the-program), a small processor that runs a pin program. [A second proof](writeup.md#how-the-proof-works) covers pin writes. If no branch or wait depends on the data, the data can’t change when a pin write happens. Of the 48 shipped programs that drive pins, 17 follow that rule. UART sending and the SPI controller are among them. In most of the others, the data, a length or another device sets the timing. For those, the tool still lists every pin write and shows where data could move one.
 
 Agents deliberately weakened the proof’s rules and assumptions. A maths tool called a solver [caught **53 of 53** such changes](writeup.md#would-it-notice-a-fault).
 
