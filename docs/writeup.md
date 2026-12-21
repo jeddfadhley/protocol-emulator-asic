@@ -467,4 +467,4 @@ Run these checks from the repository root in the [Codespace](https://codespaces.
 
 ## What I took away
 
-Sending the right bits isn’t enough. When each one leaves matters just as much. A UART transmitter that branches on each bit turns a `7` into a `w`, with no warning. So I check when as carefully as what: **if the data picks the path, it can pick the time too.** <!-- src: docs/judges.md, the branching UART transmitter (7 arrives as w); docs/site/play.js data -->
+The right bits aren’t enough. When each leaves matters just as much. A UART transmitter that branches on each bit turns a `7` into a `w`, yet a test message can arrive perfect. Checking was always the hardest part, because **if the data picks the path, it can pick the time too.** <!-- src: docs/judges.md, the branching UART transmitter (7 arrives as w); docs/site/play.js data -->
