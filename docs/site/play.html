@@ -1,7 +1,7 @@
 <section class="play" id="play" aria-label="Playable walkthrough: a protocol invented after the design froze, then a timing fault and how Chronium checks for it">
 <div class="play-step" id="play-0">
 <h3 class="play-h"><span class="play-no">1</span>Try a protocol nobody had written down</h3>
-<p>Flexibility is the competition’s main question, so I invented SQUISH on 20 December, long after I froze the design.</p>
+<p>Flexibility is the competition’s main question, so I invented SQUISH on the 20th of December, long after I froze the design.</p>
 <p>SQUISH uses one wire. Each gap between flips is a symbol. <b>One unit is 100 ns. The reference gap lasts 12 units.</b> A 1 lengthens the next gap by one unit. A 0 shortens it by one. After a gap of 8 or 16 units, the next gap snaps back to 12. This snap carries no data.</p>
 <p>The toy shows the rules in your browser. I tested the agents’ programs separately in simulation.</p>
 <div class="play-fig play-live">
@@ -115,7 +115,7 @@
     <button type="button" class="play-chip" data-b="55">7</button><button type="button" class="play-chip" data-b="111">o</button>
   </div>
   <div id="play-w5" style="margin-top:16px"></div>
-  <p class="play-cap">Red shows where the wire is wrong. After the fix, only the stop bit starts 2 ticks early and the receiver still gets it right.</p>
+  <p class="play-cap">Red shows where the wire is wrong. After the fix there’s none. The stop bit starts 2 ticks early, but the receiver still reads it right.</p>
 </div>
 <p><b>The fix is easy when you know where the fault is.</b> But each new protocol needs a new program, and you have to count the steps along each path yourself.</p>
 </div>

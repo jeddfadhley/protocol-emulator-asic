@@ -121,7 +121,7 @@
 .play#play .play-list {display:grid;grid-template-columns:repeat(9,minmax(0,1fr)) var(--end);gap:0;align-items:center}
 .play#play .play-list > .play-lab {grid-column:1/-1}
 .play#play .play-list > .play-lab {height:28px}
-.play#play .play-job {box-sizing:border-box;grid-column:span var(--n);height:84px;border-right:3px solid var(--p-card);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:4px;padding:8px 8px 9px;color:var(--p-ink);font:600 14px/1.2 var(--p-sans)}
+.play#play .play-job {box-sizing:border-box;grid-column:span var(--n);height:108px;border-right:3px solid var(--p-card);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:4px;padding:8px 8px 9px;color:var(--p-ink);font:600 14px/1.2 var(--p-sans)}
 .play#play .play-job b {font:400 18px/1 var(--p-pix);-webkit-font-smoothing:none}
 .play#play .play-sum {grid-column:10;padding-left:14px;white-space:nowrap}
 .play#play .play-sum .play-big {font-size:22px}

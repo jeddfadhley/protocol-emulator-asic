@@ -1,6 +1,6 @@
 # Why Chronium?
 
-Chronium is my chip for the Jane Street × Tiny Tapeout competition. A protocol is the set of rules two devices use to talk, and Chronium learns a new one when you load a short program. No chip has been made yet.
+Chronium is my chip for the Jane Street × Tiny Tapeout competition. A protocol is the set of rules two devices use to talk, and Chronium learns a new one when you load a short program.
 
 <!-- video -->
 
@@ -8,7 +8,7 @@ Could a chip run a protocol invented after its design was frozen? Try one below.
 
 <!-- play -->
 
-Flexibility is the competition’s main question, so I invented [SQUISH](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/inv-squish/SPEC.md) on 20 December, long after I froze the design.
+Flexibility is the competition’s main question, so I invented [SQUISH](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/inv-squish/SPEC.md) on the 20th of December, long after I froze the design.
 
 SQUISH uses one wire. Each gap between flips is a symbol. One unit is 100 ns. The reference gap lasts 12 units. A 1 lengthens the next gap by one unit. A 0 shortens it by one. After a gap of 8 or 16 units, the next gap snaps back to 12. This snap carries no data.
 

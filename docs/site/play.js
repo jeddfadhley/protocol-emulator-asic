@@ -140,7 +140,8 @@ function wave(o) {
   rows[rows.length - 1].end = axisY;
   // dashed lines where each edge should be; red where the wire is not at the level it should have (owner, 19 Dec)
   if (!o.grid) o.grid = Array.from({ length: 10 }, (_, i) => 1 + tpb * i);
-  for (const r of rows) {
+  // no red once fixed: its early stop bit misreads nothing (owner, 21 Dec); the caption says it is 2 ticks early
+  for (const r of rows) if (BAD[r.prog].length) {
     const per = P[r.prog].ticks_per_bit, want = t => t < 1 ? 1 : t < 1 + per ? 0 : t < 1 + per * 9 ? r.byte >> (Math.floor((t - 1) / per) - 1) & 1 : 1;
     for (let t = 1; t < T1; t++) if (level(r.edges, t) !== want(t)) {
       let e = t + 1; while (e < T1 && level(r.edges, e) !== want(e)) e++;
@@ -161,7 +162,7 @@ function wave(o) {
     if (r.tag) s.push(text(x(T0), r.tagY, n && r.tagN ? r.tagN : r.tag, "play-px", r.col, null, n ? 12 : 13));
     if (r.hollow) { const has = new Set(r.edges); for (const g of o.grid) if (!has.has(g)) s.push(rect(x(g) - 5, (level(r.edges, g) ? r.hi : r.lo) - 5, 10, 10, C.bg, r.col)); }
     if (r.late) for (const l of lates(r.prog, r.byte)) if (l.late) {
-      s.push(text(x(l.tick), r.hi - 10, (l.late > 0 ? "+" : "-") + Math.abs(l.late), "play-px", C.red, "middle", n ? 12 : 13));
+      s.push(text(x(l.tick), r.hi - 10, (l.late > 0 ? "+" : "-") + Math.abs(l.late), "play-px", BAD[r.prog].length ? C.red : C.dim, "middle", n ? 12 : 13));
     }
   }
   if (lk) {
