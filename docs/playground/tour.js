@@ -122,10 +122,10 @@
   // Plain-English notes for the lines of uart_tx, by what the line says.
   const GLOSS = [
     [/^pull\b/, "Wait for the next byte from the host. The line stays high (idle)."],
-    [/^set pins, 0/, "Start bit: pull TX low. [7] holds it for 8 ticks in all."],
-    [/^out pins, 1/, "Put the next data bit on TX. It makes an edge only when the bit differs from the last one."],
+    [/^set pins, 0/, "Pull TX low for the start bit. [7] holds it for 8 ticks in all."],
+    [/^out pins, 1/, "Put the next data bit on TX. A change from the previous bit makes an edge."],
     [/^jmp x--/, "Loop for 8 bits. [6] pads each bit to exactly 8 ticks."],
-    [/^set pins, 1/, "Stop bit: TX high, so the next start bit is always a falling edge."],
+    [/^set pins, 1/, "Drive TX high for the stop bit. The next start bit makes a falling edge."],
     [/^set x, 7/, "Reset the bit counter for the next byte."],
   ];
   function gloss(text) {
@@ -230,15 +230,15 @@
 
   const STEPS = [
     { id: "program", title: "UART transmitter",
-      text: "Chronium has no serial-port circuit. The six-instruction program on the left sends serial data. Click an instruction, here or in the editor, to see the edges it makes on the TX pin and the tick each one lands on." },
+      text: "Chronium has no serial-port circuit. The six-instruction program on the left sends serial data. Click an instruction here or in the editor. The wave shows which edges it makes and when they happen." },
     { id: "data", title: "UART bit boundaries",
       text: "The same program sent eight random bytes, one run each, drawn on top of each other. The bits differ, yet every edge falls on the same 8-tick grid. For this UART program, a shared schedule of byte pushes gives the same permitted write times for every byte value." },
     { id: "speed", title: "Change the speed",
-      text: "The program counts ticks, not seconds. One number, the clock divider, sets how long a tick is: the chip's 50 MHz clock divided by (divider + 1). Change it and the same program talks at a new speed. Try 53: about 115,200 baud, a PC serial port's speed." },
+      text: "The program counts ticks. Each tick lasts one clock cycle plus the clock divider in cycles. Try a divider of 53. With a 50 MHz clock, that gives about 115,200 baud, a common serial port speed." },
     { id: "two", title: "Two engines at once",
       text: "This example uses two of the three engines. Here engine 0 sends serial text while engine 1 sends bytes over SPI, the clock-and-data bus used by sensors and memory chips. Compare the serial trace in this example with its single-engine run." },
     { id: "own", title: "Make your own",
-      text: "This program blinks an LED on pin 8: on for 8 ticks, then off for 8. Each [7] means \"wait 7 extra ticks\". Your challenge: make it blink twice as fast. Edit the program on the left; it reruns as you type." },
+      text: "The LED on pin 8 stays on for 8 ticks and off for 8. Each [7] means \"wait 7 extra ticks\". Try to make it blink twice as fast. The program runs again as you type." },
     { id: "next", title: "Where next",
       text: "Inspect the measurements, try another program or read the timing proof.",
       links: [

@@ -183,7 +183,7 @@
       clocks: (inp) => (inp.text.length + 2) * 10 * UART_CPB,
       expect: (inp) => inp.text, expectFrom: "the decoder read",
       pins: [[8, "TX (pin 8)"]],
-      note: "sw/programs/uart_tx.pasm as shipped. Each TX FIFO word sends its low byte: a low start bit, 8 data bits, least significant first, and a high stop bit, 8 ticks each. Change the text and run again: the edges move only to the ticks the program fixes.",
+      note: "sw/programs/uart_tx.pasm as shipped. The transmitter sends the low byte of each word. A low start bit precedes eight data bits, from lowest to highest. A high stop bit follows. Each bit lasts eight ticks. Change the text and watch the edges stay on that grid.",
       decode(s) {
         const frames = PL.decodeUart(s.trace, 8, UART_CPB);
         const text = frames.map((f) => String.fromCharCode(f.value)).join("");
@@ -196,7 +196,7 @@
     {
       id: "uart-receive",
       title: "UART receive",
-      summary: "The page plays a UART sender into pin 15; engine 0 runs the shipped UART receiver.",
+      summary: "The page sends serial text to pin 15. Engine 0 reads it with the UART receiver.",
       engines: [{ prog: "uart_rx", cfg: { clkdiv: UART_DIV, in_base: 15, jmp_pin: 15, in_right: true } }, null],
       drain: [true, false],
       inputs: [{ id: "text", label: "Text the page sends", value: "Sent by the page" }],
@@ -209,7 +209,7 @@
       clocks: (inp) => uartLevels(bytesOf(inp.text)).length * UART_CPB,
       expect: (inp) => inp.text, expectFrom: "engine 0 read",
       pins: [[15, "RX (pin 15, driven by the page)"]],
-      note: "sw/programs/uart_rx.pasm as shipped. The page is the sender: it drives pin 15 (ui_in[7]) with 8N1 frames of the text, 8 ticks per bit, and reads each byte engine 0 pushes into its RX FIFO.",
+      note: "sw/programs/uart_rx.pasm as shipped. The page sends the text to pin 15 (ui_in[7]) in 8N1 frames of eight ticks per bit. It reads each byte from the receive queue.",
       decode(s) {
         const frames = PL.decodeUart(s.trace, 15, UART_CPB);
         return {
@@ -221,7 +221,7 @@
     {
       id: "i2c",
       title: "I2C write",
-      summary: "Engine 0 runs the shipped I2C master: START, an address, data bytes, STOP, on two open-drain pins.",
+      summary: "Engine 0 uses two open-drain pins to send START, an address, data bytes and STOP over I2C.",
       engines: [{ prog: "i2c_master", cfg: { clkdiv: 1, out_base: 0, set_base: 0, set_count: 1, side_base: 1, in_base: 0, timeout: 400 } }, null],
       drain: [true, false],
       inputs: [{ id: "addr", label: "Address (hex, 7-bit)", value: "50" },
@@ -232,7 +232,7 @@
       },
       clocks: (inp) => (hexBytes(inp.bytes, 16).length + 1) * 9 * 20 * 2 + 400,
       pins: [[0, "SDA (pin 0)"], [1, "SCL (pin 1)"]],
-      note: "sw/programs/i2c_master.pasm as shipped, SDA on pin 0 and SCL on pin 1. Open drain: the program pulls a line low by driving its direction, and a pull-up holds it high otherwise. Each TX word is one byte with its START and STOP flags. No device is attached, so nobody pulls SDA low on the ninth clock and every byte reads NACK.",
+      note: "sw/programs/i2c_master.pasm as shipped, SDA on pin 0 and SCL on pin 1. The program switches a pin to output to pull the line low. A pull-up holds it high otherwise. Each TX word is one byte with its START and STOP flags. No device is attached, so nobody pulls SDA low on the ninth clock and every byte reads NACK.",
       decode(s) {
         const ev = decodeI2c(s.trace, 0, 1);
         let first = true;
@@ -250,7 +250,7 @@
     {
       id: "can",
       title: "CAN frame",
-      summary: "Engine 0 runs the shipped CAN transmitter; the page adds the CRC and stuff bits and decodes the bus.",
+      summary: "Engine 0 sends a CAN frame. The page adds the CRC and stuff bits and decodes the bus.",
       engines: [{ prog: "can_tx", cfg: { clkdiv: 1, out_base: 0, set_base: 0, set_count: 1, in_base: 0, jmp_pin: 0,
         out_right: true, in_right: true, autopull: true, pull_thresh: 16, timeout: 275 } }, null],
       pinOE: 1 << 0, pinSet: 1 << 0, drain: [true, false],
@@ -259,7 +259,7 @@
       setup: (h, inp) => h.send(0, canWords((parseInt(inp.id, 16) || 0) & 0x7ff, hexBytes(inp.data, 8))),
       clocks: (inp) => (canWords((parseInt(inp.id, 16) || 0) & 0x7ff, hexBytes(inp.data, 8)).length * 8 + 30) * 50,
       pins: [[0, "TXD = RXD (pin 0)"]],
-      note: "sw/programs/can_tx.pasm as shipped, CLKDIV 1: one bit is 25 ticks. The engine has no ALU, so the host builds the bit stream with its CRC-15 and stuff bits, as sw/pemu/can.py does; the engine keeps the bit timing, reads the bus back at the sample point and gives way if it loses arbitration. Pin 0 is both TXD and RXD, as through a transceiver. No other node is on the bus, so the ACK slot stays recessive.",
+      note: "sw/programs/can_tx.pasm uses CLKDIV 1 and 25 ticks per bit. The host adds the CRC-15 and stuff bits as in sw/pemu/can.py. The engine times each bit, samples the bus and gives way if it loses arbitration. Pin 0 is both TXD and RXD, as through a transceiver. No other node is on the bus, so the ACK slot stays recessive.",
       decode(s) {
         const r = decodeCan(s.trace, 0, 50);
         if (r.error) return { text: { label: "Decoded from the bus", value: r.error } };
@@ -283,7 +283,7 @@
       },
       clocks: (inp) => (8 * (mapleFrame(inp).length + 1) + 40) * 6 * 5 + 600,
       pins: [[8, "SDCKA (pin 8)"], [9, "SDCKB (pin 9)"]],
-      note: "stranger/maple_bus/maple_tx.pasm as written, the transmitter behind the site's Maple Bus result. The host sends the frame bytes (size, source, destination, command, data); the engine sends the start pattern, the bytes, the checksum and the end pattern. The checksum is the XOR of the bytes: the instruction set has no XOR, so the host sets the CRC unit's polynomial to x⁸ + 1 (CRCPOLY 0x0100) and the program shifts the CRC out as the last byte.",
+      note: "stranger/maple_bus/maple_tx.pasm as written, the transmitter behind the site's Maple Bus result. The host supplies the size, source, destination, command and data. The engine sends the start pattern, frame bytes, checksum and end pattern. To compute the XOR checksum, the host sets the CRC polynomial to x⁸ + 1 (CRCPOLY 0x0100). The program shifts out the result as the last byte.",
       decode(s) {
         const raw = mapleFrame(s.inputs), bits = decodeMapleBits(s.trace, 8, 9);
         const n = raw.length + 1, names = ["size", "src", "dst", "cmd"];
