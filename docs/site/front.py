@@ -118,22 +118,6 @@ def hero():
 {why_video(flourish=True)}</div>'''   # owner, 21 Dec: the video sits in the first screen; the timing figure left the front page (it is in the write-up and the video)
 
 
-def scope_point():
-    """The two real oscilloscope screens from the 10 Dec lab session, as saved on the scope (cropped to the trace area),
-    in place of the layout animation now that the turnable layout sits at the top (owner, 21 Dec: "put the hard evidence
-    down at the bottom"). Facts: docs/verification.md, lab session rows 3 and 6; test/board/2026-12-10-lab/README.md."""
-    lab = "https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/test/board/2026-12-10-lab/scope/"
-    def one(name, scr, alt, say):
-        return (f'<figure class="home-scope"><a href="{lab}{scr}.PNG"><img src="media/board/scope-{name}-{scr}.webp" width="1146" '
-                f'height="528" loading="lazy" decoding="async" alt="{alt}"></a><figcaption><p>{say}</p></figcaption></figure>')
-    return ('<div class="home-scopes">'
-            + one("tone", "SCR14", "Oscilloscope screen, 1 ms per division: a tone program's edges at irregular positions.",
-                  "A tone program the timing tool flags, 1 ms per square. Its edges follow the notes, so they land anywhere.")
-            + one("uart", "SCR12", "Oscilloscope screen, 20 µs per division, infinite persistence: UART edges stacked on evenly spaced lines.",
-                  "Chronium’s UART, 20 µs per square, every pass kept on screen. Every edge lands on lines 8.64 µs apart, nothing between.")
-            + '<p class="home-scopes-cap">The FPGA board on the oscilloscope’s own screens, 10 December. <a href="verification.html#lab-devices">Every lab result →</a></p></div>')
-
-
 def usb_point():
     return ('<figure class="home-usb"><a href="writeup.html#usb-keyboard">'
             '<img src="media/board/usb-keyboard-mac-textedit.png" width="908" height="666" loading="lazy" decoding="async" '
@@ -172,10 +156,22 @@ The targets included {t("blind-new")}. <a href="results.html">Compare all result
 
 
 def protocol_row():
-    return f'''<section class="proto" id="protocols"><h2>From layout to FPGA</h2>
+    """The front page's demos strip (owner, 21 Dec: "make this into a simple demos bit"): four real things the FPGA board
+    did, each a poster from the Demos page with one line, linking to its card there. Keeps id="protocols"."""
+    tiles = [("media/video/title-poster.png", "Video", "Three engines draw 640 × 480 VGA, with no video hardware.", "demos.html#video",
+              "Chip video: CHRONIUM over a striped sun"),
+             ("media/board/band-basys3-amp-poster.jpg", "A band", "Three engines play chords, melody and drums into a guitar amp.", "demos.html#audio",
+              "The FPGA board playing into a guitar amp"),
+             ("media/board/usb-keyboard-card-poster.jpg", "USB keyboard", "One engine typed into a Mac. Host software supplied the key codes.", "demos.html#lab",
+              "The FPGA board typing into a Mac text editor"),
+             ("media/board/scope-grid-clip-poster.jpg", "UART on the scope", "Every edge lands on the 8.64 µs grid, whatever the byte.", "demos.html#lab",
+              "An oscilloscope screen: UART edges on evenly spaced lines")]
+    cards = "".join(f'<a class="demo-tile" href="{href}"><img src="{img}" loading="lazy" decoding="async" alt="{escape(alt)}">'
+                    f'<b>{escape(head)}</b><span>{escape(say)}</span></a>' for img, head, say, href, alt in tiles)
+    return f'''<section class="proto" id="protocols"><h2>Demos on the FPGA board</h2>
 <p>The {t("programs")} programs include four shortened variants and span {t("protocols")} protocols.
-<a href="new-protocols.html#every-program-with-its-size">Browse the firmware →</a></p>
-<div class="hardware">{scope_point()}{usb_point()}</div></section>'''
+<a href="new-protocols.html#every-program-with-its-size">Browse the firmware →</a> <a href="demos.html">All demos →</a></p>
+<div class="demo-tiles">{cards}</div></section>'''
 
 
 def limits_list():
