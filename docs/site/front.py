@@ -714,22 +714,15 @@ CHIP3D_HONEST = "The live view is the whole v5-final layout, drawn from its GDS,
 
 
 def chip_mini():
-    """The front page's small 3D layout under the video (owner, 21 Dec): the write-up's chip3d.js view in the pixel look
-    with no layer buttons, just drag to turn it. The pixel render is the still until three.js loads (and stays under
-    reduced motion, Save-Data or no WebGL2). One #chip3d per page: the front page has no other."""
-    colours = " ".join(f"{k}:{v}" for k, v in CHIP3D_COLOURS.items())
-    still = ('<img class="chip3d-still" src="media/render/pemu-v5-pixel-exploded-hero-1280.png" width="1280" height="720" '
-             'loading="lazy" decoding="async" alt="Pixel-art render of the signed-off layout, drawn from the GDS: metal layers '
-             'lifted above the cells and the four memory blocks.">')
-    loader = ('<script>(function(){var f=document.getElementById("chip3d"),go=function(){var s=document.createElement("script");'
-              's.src="chip3d.js";document.head.appendChild(s)};if(!("IntersectionObserver"in window))return go();'
-              'var o=new IntersectionObserver(function(e){if(e.some(function(x){return x.isIntersecting})){o.disconnect();go()}},'
-              '{rootMargin:"600px"});o.observe(f)})()</script>')
-    return (f'<div class="chip3d wv-chip" id="chip3d" data-look="pixel" data-src="{CHIP3D}" data-three="vendor/three-chip.min.js" '
-            f'data-palette="{CHIP3D_PALETTE}" data-colours="{colours}" data-canvas-label="Chronium’s whole layout, drawn from its GDS file, layers lifted apart. Drag or use the arrow keys to turn it.">'
-            f'<div class="chip3d-stage">{still}</div>'
-            '<p class="wv-chip-cap">The signed-off layout, drawn from the GDS. Drag to turn it. <a href="tour.html">Take the tour →</a></p></div>'
-            f'{loader}')
+    """The front page's 3D layout under the video (owner, 21 Dec): the write-up's chip3d view with all its controls
+    (lift, layers, regions, look, reset), starting in the pixel look. One #chip3d per page: the front page has no other."""
+    still = ('<img src="media/render/pemu-v5-pixel-exploded-hero-1280.png" width="1280" height="720" alt="Pixel-art render '
+             'of the signed-off layout, drawn from the GDS: metal layers lifted above the cells and the four memory blocks.">')
+    html = chip_figure(still, 'The signed-off layout, drawn from the GDS. <a href="tour.html">Take the layout tour →</a>')
+    for a, b in (('class="chip3d wu-chip3d"', 'class="chip3d wv-chip"'), (f'data-look="{CHIP3D_LOOK}"', 'data-look="pixel"')):
+        assert html.count(a) == 1, a
+        html = html.replace(a, b)
+    return html
 
 
 def chip_figure(img, caption):

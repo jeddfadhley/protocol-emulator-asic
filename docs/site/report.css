@@ -1202,4 +1202,6 @@ video[data-toggle]:focus-visible {outline-offset:-3px}
 @media(max-width:520px){.why-video .wv-stage .vf-col::after {top:11px;bottom:9px;background-size:24px 26px}}
 .hero:has(> .wv-hero) {align-items:start}
 .why-video .wv-stage {column-gap:8px}
-.why-video .wv-chip .chip3d-stage {aspect-ratio:16/8}
+.why-video .wv-chip {text-align:left}
+.why-video .wv-chip figcaption {font:400 14px/1.45 var(--sans);text-transform:none;letter-spacing:0;-webkit-font-smoothing:auto;color:var(--muted);text-align:left}
+.why-video .wv-chip figcaption p {margin:0;max-width:none}
