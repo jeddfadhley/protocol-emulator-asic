@@ -1,0 +1,13 @@
+{"msgs":[
+{"msg": {"tag": 0, "data": [13, 37, 92]}, "bits": 28, "plan": [{"gap": 969}, {"gap": 5201}, {"gap": 970}]},
+{"msg": {"tag": 1, "data": [13, 37, 92]}, "bits": 28, "plan": [{"gap": 5200}]},
+{"msg": {"tag": 2, "data": [13, 37, 92]}, "bits": 28, "plan": [{"gap": 2500, "wrong": 1}, {"gap": 2500, "corrupt": 1}, {"gap": 2500, "short": true}]},
+{"msg": {"tag": 3, "data": [13, 37, 92]}, "bits": 28, "plan": [{"gap": 2500, "extra": true}, {"gap": 2500, "offsets": [66, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"gap": 1000, "rate": 0.975, "jitter": 5}]},
+{"msg": {"tag": 4, "data": [13, 37, 92]}, "bits": 28, "plan": [{"gap": 2500, "offsets": [-65, 30, -30, 30, -30, 30, -30, 30, -30, 30, -30]}]},
+{"msg": {"tag": 5, "data": [13, 37, 92]}, "bits": 28, "plan": [{"gap": 2500, "offsets": [65, -30, 30, -30, 30, -30, 30, -30, 30, -30, 30]}]},
+{"msg": {"tag": 6, "data": [13, 37, 92]}, "bits": 28, "plan": [{"gap": 2500, "offsets": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31]}, {"gap": 2500, "offsets": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -31]}, {"gap": 5000, "rate": 1.025, "jitter": -5}]},
+{"msg": {"tag": 7, "data": [13, 37, 92]}, "bits": 28, "plan": [{"gap": 5000, "rate": 1.025, "jitter": -5, "noise": 80}, {"silent": true}, {"gap": 5200, "noise": 80}]},
+{"msg": {"tag": 8, "data": [13, 37, 92]}, "bits": 28, "plan": [{"silent": true}, {"gap": 1000, "rate": 0.975, "jitter": 5, "noise": 60}, {"gap": 969, "noise": 80}]},
+{"msg": {"tag": 9, "data": [13, 37, 93]}, "bits": 28, "plan": [{"silent": true}, {"silent": true}, {"gap": 5201, "noise": 80}]},
+{"msg": {"tag": 10, "data": [13, 37, 98]}, "bits": 28, "plan": [{"gap": 1000, "rate": 0.975, "jitter": 5, "noise": 60}, {"gap": 1000, "rate": 0.975, "jitter": 5, "noise": 60}, {"gap": 2500, "noise": 60, "offsets": [0, 0, 0, 0, 31]}]}
+]}

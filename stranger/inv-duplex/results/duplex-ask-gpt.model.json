@@ -1,0 +1,1157 @@
+{
+ "name": "duplex-ask-gpt",
+ "role": "ask",
+ "seed": "duplex:66437f011f6853b9df1a7a4f5eb188f80485f08baf4e012dfb2212d2beee9b81",
+ "runs": [
+  {
+   "role": "ask",
+   "corner": null,
+   "messages": 12,
+   "exchanges": 30,
+   "bench": "ModelBench",
+   "problems": [],
+   "host_words": [
+    [
+     "send #0",
+     9,
+     12,
+     19,
+     64
+    ],
+    [
+     "send #1",
+     7,
+     10,
+     16,
+     56
+    ],
+    [
+     "send #2",
+     8,
+     11,
+     18,
+     60
+    ],
+    [
+     "send #3",
+     7,
+     10,
+     7,
+     56
+    ],
+    [
+     "send #4",
+     3,
+     6,
+     8,
+     40
+    ],
+    [
+     "send #5",
+     4,
+     7,
+     14,
+     44
+    ],
+    [
+     "send #6",
+     7,
+     10,
+     18,
+     56
+    ],
+    [
+     "send #7",
+     9,
+     12,
+     8,
+     64
+    ],
+    [
+     "send #8",
+     3,
+     6,
+     13,
+     40
+    ],
+    [
+     "send #9",
+     3,
+     6,
+     9,
+     40
+    ],
+    [
+     "send #10",
+     4,
+     7,
+     14,
+     44
+    ],
+    [
+     "send #11",
+     7,
+     10,
+     16,
+     56
+    ]
+   ],
+   "setup_end": 392,
+   "clocks": 547215,
+   "capture_clocks": 546823,
+   "told": [
+    {
+     "result": "ok",
+     "tries": 3,
+     "total": 1785
+    },
+    {
+     "result": "refused",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "tries": 3,
+     "total": 766
+    },
+    {
+     "result": "ok",
+     "tries": 1,
+     "total": 608
+    },
+    {
+     "result": "ok",
+     "tries": 2,
+     "total": 94
+    },
+    {
+     "result": "ok",
+     "tries": 3,
+     "total": 245
+    },
+    {
+     "result": "silent",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "tries": 1,
+     "total": 765
+    },
+    {
+     "result": "silent",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "tries": 2,
+     "total": 222
+    },
+    {
+     "result": "refused",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "tries": 3,
+     "total": 493
+    }
+   ],
+   "told_want": [
+    {
+     "result": "ok",
+     "total": 1785,
+     "tries": 3
+    },
+    {
+     "result": "refused",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "total": 766,
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "total": 608,
+     "tries": 1
+    },
+    {
+     "result": "ok",
+     "total": 94,
+     "tries": 2
+    },
+    {
+     "result": "ok",
+     "total": 245,
+     "tries": 3
+    },
+    {
+     "result": "silent",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "total": 765,
+     "tries": 1
+    },
+    {
+     "result": "silent",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "total": 222,
+     "tries": 2
+    },
+    {
+     "result": "refused",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "total": 493,
+     "tries": 3
+    }
+   ],
+   "told_right": true,
+   "signal_proven": true,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "exchanges": 30
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "exchanges": 30
+   },
+   "verdict": "PASS",
+   "why": [],
+   "wall_s": 14.6
+  },
+  {
+   "role": "ask",
+   "corner": "nominal",
+   "messages": 12,
+   "exchanges": 30,
+   "bench": "ModelBench",
+   "problems": [],
+   "host_words": [
+    [
+     "send #0",
+     9,
+     12,
+     19,
+     64
+    ],
+    [
+     "send #1",
+     7,
+     10,
+     15,
+     56
+    ],
+    [
+     "send #2",
+     8,
+     11,
+     18,
+     60
+    ],
+    [
+     "send #3",
+     7,
+     10,
+     6,
+     56
+    ],
+    [
+     "send #4",
+     3,
+     6,
+     9,
+     40
+    ],
+    [
+     "send #5",
+     4,
+     7,
+     14,
+     44
+    ],
+    [
+     "send #6",
+     7,
+     10,
+     18,
+     56
+    ],
+    [
+     "send #7",
+     9,
+     12,
+     7,
+     64
+    ],
+    [
+     "send #8",
+     3,
+     6,
+     13,
+     40
+    ],
+    [
+     "send #9",
+     3,
+     6,
+     9,
+     40
+    ],
+    [
+     "send #10",
+     4,
+     7,
+     13,
+     44
+    ],
+    [
+     "send #11",
+     7,
+     10,
+     16,
+     56
+    ]
+   ],
+   "setup_end": 392,
+   "clocks": 538206,
+   "capture_clocks": 537814,
+   "told": [
+    {
+     "result": "ok",
+     "tries": 3,
+     "total": 1785
+    },
+    {
+     "result": "refused",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "tries": 3,
+     "total": 766
+    },
+    {
+     "result": "ok",
+     "tries": 1,
+     "total": 608
+    },
+    {
+     "result": "ok",
+     "tries": 2,
+     "total": 94
+    },
+    {
+     "result": "ok",
+     "tries": 3,
+     "total": 245
+    },
+    {
+     "result": "silent",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "tries": 1,
+     "total": 765
+    },
+    {
+     "result": "silent",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "tries": 2,
+     "total": 222
+    },
+    {
+     "result": "refused",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "tries": 3,
+     "total": 493
+    }
+   ],
+   "told_want": [
+    {
+     "result": "ok",
+     "total": 1785,
+     "tries": 3
+    },
+    {
+     "result": "refused",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "total": 766,
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "total": 608,
+     "tries": 1
+    },
+    {
+     "result": "ok",
+     "total": 94,
+     "tries": 2
+    },
+    {
+     "result": "ok",
+     "total": 245,
+     "tries": 3
+    },
+    {
+     "result": "silent",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "total": 765,
+     "tries": 1
+    },
+    {
+     "result": "silent",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "total": 222,
+     "tries": 2
+    },
+    {
+     "result": "refused",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "total": 493,
+     "tries": 3
+    }
+   ],
+   "told_right": true,
+   "signal_proven": true,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "exchanges": 30
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "exchanges": 30
+   },
+   "verdict": "PASS",
+   "why": [],
+   "wall_s": 14.6
+  },
+  {
+   "role": "ask",
+   "corner": "fast",
+   "messages": 12,
+   "exchanges": 30,
+   "bench": "ModelBench",
+   "problems": [],
+   "host_words": [
+    [
+     "send #0",
+     9,
+     12,
+     18,
+     64
+    ],
+    [
+     "send #1",
+     7,
+     10,
+     14,
+     56
+    ],
+    [
+     "send #2",
+     8,
+     11,
+     17,
+     60
+    ],
+    [
+     "send #3",
+     7,
+     10,
+     6,
+     56
+    ],
+    [
+     "send #4",
+     3,
+     6,
+     7,
+     40
+    ],
+    [
+     "send #5",
+     4,
+     7,
+     13,
+     44
+    ],
+    [
+     "send #6",
+     7,
+     10,
+     18,
+     56
+    ],
+    [
+     "send #7",
+     9,
+     12,
+     7,
+     64
+    ],
+    [
+     "send #8",
+     3,
+     6,
+     13,
+     40
+    ],
+    [
+     "send #9",
+     3,
+     6,
+     8,
+     40
+    ],
+    [
+     "send #10",
+     4,
+     7,
+     12,
+     44
+    ],
+    [
+     "send #11",
+     7,
+     10,
+     15,
+     56
+    ]
+   ],
+   "setup_end": 392,
+   "clocks": 511179,
+   "capture_clocks": 510787,
+   "told": [
+    {
+     "result": "ok",
+     "tries": 3,
+     "total": 1785
+    },
+    {
+     "result": "refused",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "tries": 3,
+     "total": 766
+    },
+    {
+     "result": "ok",
+     "tries": 1,
+     "total": 608
+    },
+    {
+     "result": "ok",
+     "tries": 2,
+     "total": 94
+    },
+    {
+     "result": "ok",
+     "tries": 3,
+     "total": 245
+    },
+    {
+     "result": "silent",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "tries": 1,
+     "total": 765
+    },
+    {
+     "result": "silent",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "tries": 2,
+     "total": 222
+    },
+    {
+     "result": "refused",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "tries": 3,
+     "total": 493
+    }
+   ],
+   "told_want": [
+    {
+     "result": "ok",
+     "total": 1785,
+     "tries": 3
+    },
+    {
+     "result": "refused",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "total": 766,
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "total": 608,
+     "tries": 1
+    },
+    {
+     "result": "ok",
+     "total": 94,
+     "tries": 2
+    },
+    {
+     "result": "ok",
+     "total": 245,
+     "tries": 3
+    },
+    {
+     "result": "silent",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "total": 765,
+     "tries": 1
+    },
+    {
+     "result": "silent",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "total": 222,
+     "tries": 2
+    },
+    {
+     "result": "refused",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "total": 493,
+     "tries": 3
+    }
+   ],
+   "told_right": true,
+   "signal_proven": true,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "exchanges": 30
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "exchanges": 30
+   },
+   "verdict": "PASS",
+   "why": [],
+   "wall_s": 13.7
+  },
+  {
+   "role": "ask",
+   "corner": "slow",
+   "messages": 12,
+   "exchanges": 30,
+   "bench": "ModelBench",
+   "problems": [],
+   "host_words": [
+    [
+     "send #0",
+     9,
+     12,
+     21,
+     64
+    ],
+    [
+     "send #1",
+     7,
+     10,
+     18,
+     56
+    ],
+    [
+     "send #2",
+     8,
+     11,
+     19,
+     60
+    ],
+    [
+     "send #3",
+     7,
+     10,
+     7,
+     56
+    ],
+    [
+     "send #4",
+     3,
+     6,
+     10,
+     40
+    ],
+    [
+     "send #5",
+     4,
+     7,
+     15,
+     44
+    ],
+    [
+     "send #6",
+     7,
+     10,
+     18,
+     56
+    ],
+    [
+     "send #7",
+     9,
+     12,
+     8,
+     64
+    ],
+    [
+     "send #8",
+     3,
+     6,
+     14,
+     40
+    ],
+    [
+     "send #9",
+     3,
+     6,
+     10,
+     40
+    ],
+    [
+     "send #10",
+     4,
+     7,
+     15,
+     44
+    ],
+    [
+     "send #11",
+     7,
+     10,
+     18,
+     56
+    ]
+   ],
+   "setup_end": 392,
+   "clocks": 586254,
+   "capture_clocks": 585862,
+   "told": [
+    {
+     "result": "ok",
+     "tries": 3,
+     "total": 1785
+    },
+    {
+     "result": "refused",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "tries": 3,
+     "total": 766
+    },
+    {
+     "result": "ok",
+     "tries": 1,
+     "total": 608
+    },
+    {
+     "result": "ok",
+     "tries": 2,
+     "total": 94
+    },
+    {
+     "result": "ok",
+     "tries": 3,
+     "total": 245
+    },
+    {
+     "result": "silent",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "tries": 1,
+     "total": 765
+    },
+    {
+     "result": "silent",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "tries": 2,
+     "total": 222
+    },
+    {
+     "result": "refused",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "tries": 3,
+     "total": 493
+    }
+   ],
+   "told_want": [
+    {
+     "result": "ok",
+     "total": 1785,
+     "tries": 3
+    },
+    {
+     "result": "refused",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "total": 766,
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "total": 608,
+     "tries": 1
+    },
+    {
+     "result": "ok",
+     "total": 94,
+     "tries": 2
+    },
+    {
+     "result": "ok",
+     "total": 245,
+     "tries": 3
+    },
+    {
+     "result": "silent",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "total": 765,
+     "tries": 1
+    },
+    {
+     "result": "silent",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "total": 222,
+     "tries": 2
+    },
+    {
+     "result": "refused",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "total": 493,
+     "tries": 3
+    }
+   ],
+   "told_right": true,
+   "signal_proven": true,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "exchanges": 30
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "exchanges": 30
+   },
+   "verdict": "PASS",
+   "why": [],
+   "wall_s": 11.9
+  },
+  {
+   "role": "ask",
+   "corner": "split",
+   "messages": 12,
+   "exchanges": 30,
+   "bench": "ModelBench",
+   "problems": [],
+   "host_words": [
+    [
+     "send #0",
+     9,
+     12,
+     20,
+     64
+    ],
+    [
+     "send #1",
+     7,
+     10,
+     15,
+     56
+    ],
+    [
+     "send #2",
+     8,
+     11,
+     19,
+     60
+    ],
+    [
+     "send #3",
+     7,
+     10,
+     6,
+     56
+    ],
+    [
+     "send #4",
+     3,
+     6,
+     9,
+     40
+    ],
+    [
+     "send #5",
+     4,
+     7,
+     14,
+     44
+    ],
+    [
+     "send #6",
+     7,
+     10,
+     18,
+     56
+    ],
+    [
+     "send #7",
+     9,
+     12,
+     7,
+     64
+    ],
+    [
+     "send #8",
+     3,
+     6,
+     13,
+     40
+    ],
+    [
+     "send #9",
+     3,
+     6,
+     9,
+     40
+    ],
+    [
+     "send #10",
+     4,
+     7,
+     14,
+     44
+    ],
+    [
+     "send #11",
+     7,
+     10,
+     17,
+     56
+    ]
+   ],
+   "setup_end": 392,
+   "clocks": 550218,
+   "capture_clocks": 549826,
+   "told": [
+    {
+     "result": "ok",
+     "tries": 3,
+     "total": 1785
+    },
+    {
+     "result": "refused",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "tries": 3,
+     "total": 766
+    },
+    {
+     "result": "ok",
+     "tries": 1,
+     "total": 608
+    },
+    {
+     "result": "ok",
+     "tries": 2,
+     "total": 94
+    },
+    {
+     "result": "ok",
+     "tries": 3,
+     "total": 245
+    },
+    {
+     "result": "silent",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "tries": 1,
+     "total": 765
+    },
+    {
+     "result": "silent",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "tries": 2,
+     "total": 222
+    },
+    {
+     "result": "refused",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "tries": 3,
+     "total": 493
+    }
+   ],
+   "told_want": [
+    {
+     "result": "ok",
+     "total": 1785,
+     "tries": 3
+    },
+    {
+     "result": "refused",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "total": 766,
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "total": 608,
+     "tries": 1
+    },
+    {
+     "result": "ok",
+     "total": 94,
+     "tries": 2
+    },
+    {
+     "result": "ok",
+     "total": 245,
+     "tries": 3
+    },
+    {
+     "result": "silent",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "total": 765,
+     "tries": 1
+    },
+    {
+     "result": "silent",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "total": 222,
+     "tries": 2
+    },
+    {
+     "result": "refused",
+     "tries": 3
+    },
+    {
+     "result": "ok",
+     "total": 493,
+     "tries": 3
+    }
+   ],
+   "told_right": true,
+   "signal_proven": true,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "exchanges": 30
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "exchanges": 30
+   },
+   "verdict": "PASS",
+   "why": [],
+   "wall_s": 12.3
+  }
+ ]
+}

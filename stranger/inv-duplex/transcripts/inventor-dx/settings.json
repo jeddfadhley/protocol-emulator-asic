@@ -1,0 +1,38 @@
+{
+ "sandbox": {
+  "enabled": true,
+  "allowUnsandboxedCommands": false,
+  "autoAllowBashIfSandboxed": true,
+  "network": {
+   "allowedDomains": []
+  },
+  "filesystem": {
+   "denyRead": [
+    "~",
+    "/Users",
+    "~/xj-trees/inv-duplex",
+    "~/xj-trees",
+    "/private/tmp",
+    "/private/var/folders",
+    "/Volumes"
+   ],
+   "allowRead": [
+    "~/duplex-run/inventor/dx",
+    "~/duplex-run/inventor/dx",
+    "~/radioconda",
+    "~/radioconda",
+    "~/.local/lib/python3.12/site-packages",
+    "~/.claude/shell-snapshots"
+   ]
+  }
+ },
+ "permissions": {
+  "allow": [
+   "Read(/~/duplex-run/inventor/dx/**)",
+   "Glob(/~/duplex-run/inventor/dx/**)",
+   "Grep(/~/duplex-run/inventor/dx/**)",
+   "Write(/~/duplex-run/inventor/dx/**)",
+   "Edit(/~/duplex-run/inventor/dx/**)"
+  ]
+ }
+}

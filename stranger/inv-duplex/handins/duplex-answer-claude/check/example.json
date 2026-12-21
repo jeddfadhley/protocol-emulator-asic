@@ -1,0 +1,5 @@
+{"seed": 3, "mode": "nominal", "clocks": 200000,
+ "msgs": [{"tag": 9, "data": [200, 7], "damage": [null]},
+          {"tag": 9, "data": [200, 7], "damage": ["data", null]},
+          {"tag": 15, "data": [255, 255, 255, 255, 255, 255, 255], "damage": ["c", "mid", null]}],
+ "bits": [20, 20, 20, 60, 60, 60]}

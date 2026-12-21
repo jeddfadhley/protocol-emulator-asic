@@ -1,0 +1,78 @@
+broken: 11 of 11 rejected
+damaged: 32 of 32 rejected
+deadline: 16 of 16 rejected
+wrong_script: 4 of 4 rejected
+
+broken:absolute_lengths: both reject {"ref": ["malformed"], "dec2": ["malformed"]}
+broken:least_significant_digit_first: both reject {"ref": [], "dec2": []}
+broken:no_to_good: both reject {"ref": ["unallowed"], "dec2": ["unallowed"]}
+broken:reply_check_not_bound: both reject {"ref": ["reply-check"], "dec2": ["reply-check"]}
+broken:reply_early: both reject {"ref": ["early"], "dec2": ["early"]}
+broken:reply_late: both reject {"ref": ["late", "try-order"], "dec2": ["late", "try-order"]}
+broken:retry_same_try: both reject {"ref": ["try-order"], "dec2": ["try-order"]}
+broken:retry_too_soon_after_no: both reject {"ref": ["gap-short"], "dec2": ["gap-short"]}
+broken:retry_too_soon_after_silence: both reject {"ref": ["gap-short"], "dec2": ["gap-short"]}
+broken:total_off_by_one: both reject {"ref": ["wrong-total"], "dec2": ["wrong-total"]}
+broken:yes_to_bad_check: both reject {"ref": ["try-order", "unallowed"], "dec2": ["try-order", "unallowed"]}
+duplex-ask-claude damaged capture drop_pulse wire 0 run 715: fails
+duplex-ask-claude damaged capture stretch wire 0 run 509 x1.4: fails
+duplex-ask-claude damaged capture extra_pulse wire 0 in run 821: fails
+duplex-ask-claude damaged capture truncate at 288554: fails
+duplex-ask-claude damaged capture drop_pulse wire 0 run 86: fails
+duplex-ask-claude damaged capture stretch wire 0 run 646 x0.6: fails
+duplex-ask-claude damaged capture extra_pulse wire 0 in run 307: fails
+duplex-ask-claude damaged capture truncate at 226476: fails
+duplex-ask-claude reply at 32592 moved from 2703 to 5001 samples after E: fails {"ref": ["late"], "dec2": ["late"]}
+duplex-ask-claude reply at 144251 moved from 2426 to 5200 samples after E: fails {"ref": ["late"], "dec2": ["late"]}
+duplex-ask-claude reply at 82605 moved from 4362 to 999 samples after E: fails {"ref": ["early"], "dec2": ["early"]}
+duplex-ask-claude reply at 408391 moved from 1760 to 800 samples after E: fails {"ref": ["early"], "dec2": ["early"]}
+duplex-ask-claude capture vs another seed's script: fails
+duplex-ask-gpt damaged capture drop_pulse wire 0 run 713: fails
+duplex-ask-gpt damaged capture stretch wire 0 run 760 x1.4: fails
+duplex-ask-gpt damaged capture extra_pulse wire 0 in run 478: fails
+duplex-ask-gpt damaged capture truncate at 163775: fails
+duplex-ask-gpt damaged capture drop_pulse wire 0 run 412: fails
+duplex-ask-gpt damaged capture stretch wire 0 run 911 x0.6: fails
+duplex-ask-gpt damaged capture extra_pulse wire 0 in run 613: fails
+duplex-ask-gpt damaged capture truncate at 195234: fails
+duplex-ask-gpt reply at 296577 moved from 4442 to 5001 samples after E: fails {"ref": ["late", "try-order"], "dec2": ["late", "try-order"]}
+duplex-ask-gpt reply at 211476 moved from 1660 to 5200 samples after E: fails {"ref": ["late"], "dec2": ["late"]}
+duplex-ask-gpt reply at 82793 moved from 4362 to 999 samples after E: fails {"ref": ["early"], "dec2": ["early"]}
+duplex-ask-gpt reply at 397163 moved from 3881 to 800 samples after E: fails {"ref": ["early"], "dec2": ["early"]}
+duplex-ask-gpt capture vs another seed's script: fails
+duplex-answer-claude damaged capture drop_pulse wire 0 run 117: fails
+duplex-answer-claude damaged capture stretch wire 0 run 284 x0.6: fails
+duplex-answer-claude damaged capture extra_pulse wire 0 in run 78: fails
+duplex-answer-claude damaged capture truncate at 204505: fails
+duplex-answer-claude damaged capture drop_pulse wire 0 run 88: fails
+duplex-answer-claude damaged capture stretch wire 0 run 669 x1.4: fails
+duplex-answer-claude damaged capture extra_pulse wire 0 in run 746: fails
+duplex-answer-claude damaged capture truncate at 238638: fails
+duplex-answer-claude reply at 435825 moved from 2489 to 5001 samples after E: fails {"ref": ["late"], "dec2": ["late"]}
+duplex-answer-claude reply at 405964 moved from 2493 to 5200 samples after E: fails {"ref": ["late"], "dec2": ["late"]}
+duplex-answer-claude reply at 258682 moved from 2492 to 999 samples after E: fails {"ref": ["early"], "dec2": ["early"]}
+duplex-answer-claude reply at 104615 moved from 2494 to 800 samples after E: fails {"ref": ["early"], "dec2": ["early"]}
+duplex-answer-claude capture vs another seed's script: fails
+duplex-answer-gpt damaged capture drop_pulse wire 0 run 663: fails
+duplex-answer-gpt damaged capture stretch wire 0 run 498 x0.6: fails
+duplex-answer-gpt damaged capture extra_pulse wire 0 in run 128: fails
+duplex-answer-gpt damaged capture truncate at 197539: fails
+duplex-answer-gpt damaged capture drop_pulse wire 0 run 869: fails
+duplex-answer-gpt damaged capture stretch wire 0 run 864 x1.4: fails
+duplex-answer-gpt damaged capture extra_pulse wire 0 in run 577: fails
+duplex-answer-gpt damaged capture truncate at 171685: fails
+duplex-answer-gpt reply at 203016 moved from 2500 to 5001 samples after E: fails {"ref": ["late", "try-order"], "dec2": ["late", "try-order"]}
+duplex-answer-gpt reply at 13027 moved from 2500 to 5200 samples after E: fails {"ref": ["late"], "dec2": ["late"]}
+duplex-answer-gpt reply at 356927 moved from 2500 to 999 samples after E: fails {"ref": ["early"], "dec2": ["early"]}
+duplex-answer-gpt reply at 366567 moved from 2500 to 800 samples after E: fails {"ref": ["early", "try-order"], "dec2": ["early", "try-order"]}
+duplex-answer-gpt capture vs another seed's script: fails
+
+Outside the controls (a reply moved onto the window's limits):
+duplex-ask-claude (report, on the limit) reply at 66870 moved from 3807 to 5000 samples after E: accepted, as the spec says
+duplex-ask-claude (report, on the limit) reply at 129266 moved from 2861 to 1000 samples after E: accepted, as the spec says
+duplex-ask-gpt (report, on the limit) reply at 175934 moved from 2421 to 5000 samples after E: accepted, as the spec says
+duplex-ask-gpt (report, on the limit) reply at 397163 moved from 3881 to 1000 samples after E: accepted, as the spec says
+duplex-answer-claude (report, on the limit) reply at 405964 moved from 2493 to 5000 samples after E: accepted, as the spec says
+duplex-answer-claude (report, on the limit) reply at 62073 moved from 2506 to 1000 samples after E: accepted, as the spec says
+duplex-answer-gpt (report, on the limit) reply at 316939 moved from 2500 to 5000 samples after E: accepted, as the spec says
+duplex-answer-gpt (report, on the limit) reply at 366567 moved from 2500 to 1000 samples after E: accepted, as the spec says

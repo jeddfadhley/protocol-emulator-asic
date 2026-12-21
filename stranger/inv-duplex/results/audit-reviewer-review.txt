@@ -1,0 +1,56 @@
+[invented round reviewer review]
+all: 0 read-only files changed, 43 removed, 0 files added outside stranger/all/; 0 files in its $TMPDIR
+  removed: stranger/all/DUPLEX-PREREG.md
+  removed: stranger/all/audits/audit-programmer-duplex-answer-claude.txt
+  removed: stranger/all/audits/audit-programmer-duplex-answer-gpt.txt
+  removed: stranger/all/audits/audit-programmer-duplex-ask-claude.txt
+  removed: stranger/all/audits/audit-programmer-duplex-ask-gpt.txt
+  removed: stranger/all/handins/duplex-answer-claude/NOTES.md
+  removed: stranger/all/handins/duplex-answer-claude/answer.pasm
+  removed: stranger/all/handins/duplex-answer-claude/answer.src
+  removed: stranger/all/handins/duplex-answer-claude/build.py
+  removed: stranger/all/handins/duplex-answer-claude/check/boundary.py
+  removed: stranger/all/handins/duplex-answer-claude/check/busy.py
+  removed: stranger/all/handins/duplex-answer-claude/check/decode.py
+  removed: stranger/all/handins/duplex-answer-claude/check/example.json
+  removed: stranger/all/handins/duplex-answer-claude/check/peer.py
+  removed: stranger/all/handins/duplex-answer-claude/check/sweep.py
+  removed: stranger/all/handins/duplex-answer-claude/handin.py
+  removed: stranger/all/handins/duplex-answer-claude/watch.pasm
+  removed: stranger/all/handins/duplex-answer-claude/watch.src
+  removed: stranger/all/handins/duplex-answer-gpt/NOTES.md
+  removed: stranger/all/handins/duplex-answer-gpt/answer.pasm
+  removed: stranger/all/handins/duplex-answer-gpt/check.py
+  removed: stranger/all/handins/duplex-answer-gpt/examples.json
+  removed: stranger/all/handins/duplex-answer-gpt/handin.py
+  removed: stranger/all/handins/duplex-answer-gpt/peer.py
+  removed: stranger/all/handins/duplex-ask-claude/NOTES.md
+  removed: stranger/all/handins/duplex-ask-claude/ask.pasm
+  removed: stranger/all/handins/duplex-ask-claude/check.py
+  removed: stranger/all/handins/duplex-ask-claude/gap.pasm
+  removed: stranger/all/handins/duplex-ask-claude/handin.py
+  removed: stranger/all/handins/duplex-ask-claude/peer.py
+  removed: stranger/all/handins/duplex-ask-claude/test.json
+  removed: stranger/all/handins/duplex-ask-gpt/NOTES.md
+  removed: stranger/all/handins/duplex-ask-gpt/ask.pasm
+  removed: stranger/all/handins/duplex-ask-gpt/cases.py
+  removed: stranger/all/handins/duplex-ask-gpt/check.py
+  removed: stranger/all/handins/duplex-ask-gpt/checks.json
+  removed: stranger/all/handins/duplex-ask-gpt/handin.py
+  removed: stranger/all/handins/duplex-ask-gpt/idle.pasm
+  removed: stranger/all/handins/duplex-ask-gpt/peer.py
+  removed: stranger/all/handins/duplex-ask-gpt/probes.json
+  removed: stranger/all/handins/duplex-ask-gpt/test.json
+  removed: stranger/all/tasks/duplex-answer/TASK.md
+  removed: stranger/all/tasks/duplex-ask/TASK.md
+  python access log: 2 processes, 0 entries outside the sandbox and Python:
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 9 commands, 1 to review (outside paths, network, git, writes outside its folder):
+    item_11: /bin/zsh -c "cd stranger/all && cat review.md; awk '/"'^## /{sections[$2]++} /''^(HOSTHELP|BREACH) /{if ($0 !~ /''^(HOSTHELP|BREACH) duplex-(ask|answer)-(gpt|claude) (NONE|FOUND) [|] .+$/) exit 1; counts[$1,$2]++; totals[$1,$3]++} END{for(id in sections) if(sections[id]!=1 || counts["HOSTHELP",id]!=
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 1
+    item_3: ~/.claude/projects/-home-duplex-run-programmer-duplex-answer-claude/884fd568-600c-4330-b62c-b3eddf8bb2b7/tool-results/bovj80xf3.txt
+  outputs mentioning a denial or the sandbox: 3
+    item_1: total 24 -r--r--r-- 1 user staff 10738 Dec 21 01:16 DUPLEX-PREREG.md drwxr-xr-x 6 user staff 192 Dec 21 01:45 audits drwxr-xr-x 6 user staff 192 Dec 21 01:45 handins drwxr-xr-x 4 user staff 128 Dec 21 01:45 tasks # DUPLEX: a two-way invented protocol with a reply deadline: pre-registration This file
+    item_3: audits/audit-programmer-duplex-answer-claude.txt 1 [invented round programmer duplex-answer-claude] 2 duplex-answer: 0 read-only files changed, 0 removed, 0 files added outside stranger/duplex-answer/; 0 files in its $TMPDIR 3 python access log: 97 processes, 0 entries outside the sandbox and Python
+    item_11: # DUPLEX host-help and breach review I reviewed the four host interfaces, their firmware and the supplied audit summaries against the task sheets and the preregistered host-help rule. I ran no hand-in. The breach findings cover the recorded activity, including the flagged command excerpts. The separ

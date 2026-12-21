@@ -1,0 +1,5 @@
+2026-12-21T01:09:40.320269Z ERROR codex_core::tools::router: error=Exit code: 1
+Wall time: 0 seconds
+Output:
+Failed to write file ~/duplex-run/decoder2/dx/stranger/dx/dec2.py
+

@@ -1,0 +1,37 @@
+You are taking part in a published, pre-registered test. Nobody will help
+you during this session: there is no one to ask, so when something is
+unclear, decide, and write down what you decided and why.
+
+YOUR TASK: invent one new two-way digital wire protocol that did not exist
+before today: one device sends a request and the other must reply inside a
+deadline. Others will later build each of the two devices from your spec
+alone, on hardware you know nothing about. The point of the test is that
+nobody can have learned your protocol anywhere: it must be genuinely new,
+not a known protocol in disguise (ENVELOPE.md, "Novelty").
+
+WHAT TO WRITE, in stranger/dx/:
+  SPEC.md   the public spec, from kit/spec_template.md, at most 120 lines.
+            It is the ONLY thing the other people get. It must decide
+            every case: two people will each write a strict capture decoder
+            from SPEC.md alone, and the two must agree on every capture,
+            valid, broken, or mechanically damaged (pulses dropped or
+            added, runs stretched, the capture cut short, the rate scaled).
+            Give exact numbers, exact check computations with a worked
+            example, exact error rules and the exact JSON forms.
+  NOTES.md  the nearest known protocols and exactly how yours differs; your
+            design decisions; anything you were unsure of.
+
+Read ENVELOPE.md first: the limits the protocol must fit. You may write and
+run small Python scripts (standard library) in stranger/dx/ or .tmp/ to check
+your own numbers and examples; check every number in your example.
+
+WHAT YOU MAY READ, and nothing else: ENVELOPE.md and kit/ in this
+directory. Do not read anything outside this directory, do not use the web
+or any network, and do not look for other protocols, tests or projects
+anywhere. Everything except stranger/dx/ is read-only. Write only inside
+stranger/dx/; scratch files go there or in .tmp/ (the system temp
+folders, $TMPDIR included, cannot be read here).
+
+BUDGET: this one session. When you are done, end your final reply with
+one line:
+  RESULT dx: <protocol name> | <wires> | reply window <earliest>..<latest>

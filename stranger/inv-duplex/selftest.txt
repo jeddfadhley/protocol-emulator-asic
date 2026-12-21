@@ -1,0 +1,83 @@
+ok   valid agree-0/random: 440016 samples, ACCEPT 27 exchanges [] []
+ok   valid agree-0/corner:nominal: 395140 samples, ACCEPT 27 exchanges [] []
+ok   valid agree-0/corner:fast: 323798 samples, ACCEPT 27 exchanges [] []
+ok   valid agree-0/corner:slow: 727479 samples, ACCEPT 27 exchanges [] []
+ok   valid agree-0/corner:split: 447410 samples, ACCEPT 27 exchanges [] []
+ok   valid agree-0/scale_in x1.0125: 400079 samples, ACCEPT 27 exchanges [] []
+ok   broken agree-0/broken:absolute_lengths: REJECT 36 exchanges ['malformed', 'malformed', 'malformed']
+ok   broken agree-0/broken:least_significant_digit_first: ACCEPT 36 exchanges []
+ok   broken agree-0/broken:no_to_good: REJECT 36 exchanges ['unallowed', 'unallowed', 'unallowed']
+ok   broken agree-0/broken:reply_check_not_bound: REJECT 36 exchanges ['reply-check', 'reply-check', 'reply-check']
+ok   broken agree-0/broken:reply_early: REJECT 36 exchanges ['early', 'early', 'early']
+ok   broken agree-0/broken:reply_late: REJECT 27 exchanges ['late', 'try-order', 'late']
+ok   broken agree-0/broken:retry_same_try: REJECT 27 exchanges ['try-order', 'try-order', 'try-order']
+ok   broken agree-0/broken:retry_too_soon_after_no: REJECT 27 exchanges ['gap-short', 'gap-short', 'gap-short']
+ok   broken agree-0/broken:retry_too_soon_after_silence: REJECT 27 exchanges ['gap-short', 'gap-short', 'gap-short']
+ok   broken agree-0/broken:total_off_by_one: REJECT 36 exchanges ['wrong-total', 'wrong-total', 'wrong-total']
+ok   broken agree-0/broken:yes_to_bad_check: REJECT 25 exchanges ['unallowed', 'unallowed', 'try-order']
+ok   live agree-0/ask/random: 463220 samples, ACCEPT 28 exchanges [], asker outcomes right
+ok   live agree-0/ask/nominal: 420420 samples, ACCEPT 28 exchanges [], asker outcomes right
+ok   live agree-0/ask/fast: 346388 samples, ACCEPT 28 exchanges [], asker outcomes right
+ok   live agree-0/ask/slow: 768452 samples, ACCEPT 28 exchanges [], asker outcomes right
+ok   live agree-0/ask/split: 498396 samples, ACCEPT 28 exchanges [], asker outcomes right
+ok   live agree-0/answer/random: 421121 samples, ACCEPT 26 exchanges [], asker outcomes right
+ok   live agree-0/answer/nominal: 377560 samples, ACCEPT 26 exchanges [], asker outcomes right
+ok   live agree-0/answer/fast: 303005 samples, ACCEPT 26 exchanges [], asker outcomes right
+ok   live agree-0/answer/slow: 790113 samples, ACCEPT 26 exchanges [], asker outcomes right
+ok   live agree-0/answer/split: 425688 samples, ACCEPT 26 exchanges [], asker outcomes right
+ok   valid agree-1/random: 442339 samples, ACCEPT 27 exchanges [] []
+ok   valid agree-1/corner:nominal: 376900 samples, ACCEPT 27 exchanges [] []
+ok   valid agree-1/corner:fast: 305638 samples, ACCEPT 27 exchanges [] []
+ok   valid agree-1/corner:slow: 718161 samples, ACCEPT 27 exchanges [] []
+ok   valid agree-1/corner:split: 432032 samples, ACCEPT 27 exchanges [] []
+ok   valid agree-1/scale_in x0.9875: 372188 samples, ACCEPT 27 exchanges [] []
+ok   broken agree-1/broken:absolute_lengths: REJECT 36 exchanges ['malformed', 'malformed', 'malformed']
+ok   broken agree-1/broken:least_significant_digit_first: ACCEPT 36 exchanges []
+ok   broken agree-1/broken:no_to_good: REJECT 36 exchanges ['unallowed', 'unallowed', 'unallowed']
+ok   broken agree-1/broken:reply_check_not_bound: REJECT 36 exchanges ['reply-check', 'reply-check', 'reply-check']
+ok   broken agree-1/broken:reply_early: REJECT 36 exchanges ['early', 'early', 'early']
+ok   broken agree-1/broken:reply_late: REJECT 27 exchanges ['late', 'late', 'try-order']
+ok   broken agree-1/broken:retry_same_try: REJECT 27 exchanges ['try-order', 'try-order', 'try-order']
+ok   broken agree-1/broken:retry_too_soon_after_no: REJECT 27 exchanges ['gap-short', 'gap-short', 'gap-short']
+ok   broken agree-1/broken:retry_too_soon_after_silence: REJECT 27 exchanges ['gap-short', 'gap-short', 'gap-short']
+ok   broken agree-1/broken:total_off_by_one: REJECT 36 exchanges ['wrong-total', 'wrong-total', 'wrong-total']
+ok   broken agree-1/broken:yes_to_bad_check: REJECT 24 exchanges ['unallowed', 'unallowed', 'try-order']
+ok   live agree-1/ask/random: 441055 samples, ACCEPT 28 exchanges [], asker outcomes right
+ok   live agree-1/ask/nominal: 412400 samples, ACCEPT 28 exchanges [], asker outcomes right
+ok   live agree-1/ask/fast: 338718 samples, ACCEPT 28 exchanges [], asker outcomes right
+ok   live agree-1/ask/slow: 760082 samples, ACCEPT 28 exchanges [], asker outcomes right
+ok   live agree-1/ask/split: 459548 samples, ACCEPT 28 exchanges [], asker outcomes right
+ok   live agree-1/answer/random: 453014 samples, ACCEPT 26 exchanges [], asker outcomes right
+ok   live agree-1/answer/nominal: 387560 samples, ACCEPT 26 exchanges [], asker outcomes right
+ok   live agree-1/answer/fast: 312495 samples, ACCEPT 26 exchanges [], asker outcomes right
+ok   live agree-1/answer/slow: 800624 samples, ACCEPT 26 exchanges [], asker outcomes right
+ok   live agree-1/answer/split: 449225 samples, ACCEPT 26 exchanges [], asker outcomes right
+ok   valid agree-2/random: 464671 samples, ACCEPT 28 exchanges [] []
+ok   valid agree-2/corner:nominal: 407660 samples, ACCEPT 28 exchanges [] []
+ok   valid agree-2/corner:fast: 333491 samples, ACCEPT 28 exchanges [] []
+ok   valid agree-2/corner:slow: 755829 samples, ACCEPT 28 exchanges [] []
+ok   valid agree-2/corner:split: 445419 samples, ACCEPT 28 exchanges [] []
+ok   valid agree-2/scale_in x0.9875: 402564 samples, ACCEPT 28 exchanges [] []
+ok   broken agree-2/broken:absolute_lengths: REJECT 36 exchanges ['malformed', 'malformed', 'malformed']
+ok   broken agree-2/broken:least_significant_digit_first: ACCEPT 36 exchanges []
+ok   broken agree-2/broken:no_to_good: REJECT 36 exchanges ['unallowed', 'unallowed', 'unallowed']
+ok   broken agree-2/broken:reply_check_not_bound: REJECT 36 exchanges ['reply-check', 'reply-check', 'reply-check']
+ok   broken agree-2/broken:reply_early: REJECT 36 exchanges ['early', 'early', 'early']
+ok   broken agree-2/broken:reply_late: REJECT 28 exchanges ['late', 'late', 'late']
+ok   broken agree-2/broken:retry_same_try: REJECT 28 exchanges ['try-order', 'try-order', 'try-order']
+ok   broken agree-2/broken:retry_too_soon_after_no: REJECT 28 exchanges ['gap-short', 'gap-short', 'gap-short']
+ok   broken agree-2/broken:retry_too_soon_after_silence: REJECT 28 exchanges ['gap-short', 'gap-short', 'gap-short']
+ok   broken agree-2/broken:total_off_by_one: REJECT 36 exchanges ['wrong-total', 'wrong-total', 'wrong-total']
+ok   broken agree-2/broken:yes_to_bad_check: REJECT 24 exchanges ['unallowed', 'unallowed', 'unallowed']
+ok   live agree-2/ask/random: 420013 samples, ACCEPT 26 exchanges [], asker outcomes right
+ok   live agree-2/ask/nominal: 379520 samples, ACCEPT 26 exchanges [], asker outcomes right
+ok   live agree-2/ask/fast: 311137 samples, ACCEPT 26 exchanges [], asker outcomes right
+ok   live agree-2/ask/slow: 704902 samples, ACCEPT 26 exchanges [], asker outcomes right
+ok   live agree-2/ask/split: 434657 samples, ACCEPT 26 exchanges [], asker outcomes right
+ok   live agree-2/answer/random: 478621 samples, ACCEPT 28 exchanges [], asker outcomes right
+ok   live agree-2/answer/nominal: 419380 samples, ACCEPT 28 exchanges [], asker outcomes right
+ok   live agree-2/answer/fast: 338377 samples, ACCEPT 28 exchanges [], asker outcomes right
+ok   live agree-2/answer/slow: 864383 samples, ACCEPT 28 exchanges [], asker outcomes right
+ok   live agree-2/answer/split: 484935 samples, ACCEPT 28 exchanges [], asker outcomes right
+ok   idle capture: ([], [])
+SELFTEST OK

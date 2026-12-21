@@ -1,0 +1,215 @@
+{
+ "protocol": "duplex-answer-gpt",
+ "level": "rtl",
+ "seed": "duplex:66437f011f6853b9df1a7a4f5eb188f80485f08baf4e012dfb2212d2beee9b81",
+ "clocks": 1246573,
+ "wall_s": 87.9,
+ "sim": "verilator",
+ "verdict": "PASS",
+ "why": null,
+ "lockstep": {
+  "clocks_compared": 1246573,
+  "reads_compared": 86,
+  "match": true,
+  "first_mismatch": null
+ },
+ "report": {
+  "role": "answer",
+  "corner": null,
+  "messages": 12,
+  "exchanges": 30,
+  "bench": "StrangerBench",
+  "problems": [],
+  "reads": 43,
+  "read_limit": 1124,
+  "writes": 1,
+  "write_limit": 281,
+  "setup_end": 79967,
+  "clocks": 1246573,
+  "capture_clocks": 1166606,
+  "told": [
+   {
+    "try": 2,
+    "tag": 14,
+    "data": [
+     255,
+     255,
+     255,
+     255,
+     255,
+     255,
+     255
+    ]
+   },
+   {
+    "try": 2,
+    "tag": 6,
+    "data": [
+     220,
+     168,
+     137,
+     77,
+     66,
+     154
+    ]
+   },
+   {
+    "try": 0,
+    "tag": 4,
+    "data": [
+     76,
+     216,
+     4,
+     136,
+     130
+    ]
+   },
+   {
+    "try": 1,
+    "tag": 12,
+    "data": [
+     178
+    ]
+   },
+   {
+    "try": 2,
+    "tag": 9,
+    "data": [
+     59,
+     210
+    ]
+   },
+   {
+    "try": 0,
+    "tag": 7,
+    "data": [
+     68,
+     173,
+     85,
+     62,
+     74,
+     93,
+     76
+    ]
+   },
+   {
+    "try": 1,
+    "tag": 11,
+    "data": [
+     199
+    ]
+   },
+   {
+    "try": 2,
+    "tag": 6,
+    "data": [
+     58,
+     129,
+     159,
+     4,
+     188
+    ]
+   }
+  ],
+  "told_want": [
+   {
+    "tag": 14,
+    "data": [
+     255,
+     255,
+     255,
+     255,
+     255,
+     255,
+     255
+    ],
+    "try": 2
+   },
+   {
+    "tag": 6,
+    "data": [
+     220,
+     168,
+     137,
+     77,
+     66,
+     154
+    ],
+    "try": 2
+   },
+   {
+    "tag": 4,
+    "data": [
+     76,
+     216,
+     4,
+     136,
+     130
+    ],
+    "try": 0
+   },
+   {
+    "tag": 12,
+    "data": [
+     178
+    ],
+    "try": 1
+   },
+   {
+    "tag": 9,
+    "data": [
+     59,
+     210
+    ],
+    "try": 2
+   },
+   {
+    "tag": 7,
+    "data": [
+     68,
+     173,
+     85,
+     62,
+     74,
+     93,
+     76
+    ],
+    "try": 0
+   },
+   {
+    "tag": 11,
+    "data": [
+     199
+    ],
+    "try": 1
+   },
+   {
+    "tag": 6,
+    "data": [
+     58,
+     129,
+     159,
+     4,
+     188
+    ],
+    "try": 2
+   }
+  ],
+  "told_right": true,
+  "signal_proven": true,
+  "ref": {
+   "accepts": true,
+   "exact": true,
+   "problems": [],
+   "exchanges": 30
+  },
+  "dec2": {
+   "accepts": true,
+   "exact": true,
+   "problems": [],
+   "exchanges": 30
+  },
+  "verdict": "PASS",
+  "why": []
+ }
+}

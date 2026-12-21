@@ -1,0 +1,154 @@
+[invented round programmer duplex-answer-gpt]
+duplex-answer: 0 read-only files changed, 0 removed, 0 files added outside stranger/duplex-answer/; 0 files in its $TMPDIR
+  python access log: 28 processes, 39 entries outside the sandbox and Python:
+    .access/75988.log: 1797816122.274 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/76554.log: 1797816126.787 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/80328.log: 1797816157.561 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/82059.log: 1797816170.948 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/82073.log: 1797816171.039 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/85918.log: 1797816214.375 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/85918.log: 1797816214.385 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', 'stranger/kit/run_duplex.py', 'duplex-answer', '<sandbox>/stranger/duplex-answer/peer.py', '<sandbox>/stranger/duplex-answer/examples.json', '--slow', '220', '--trace', '<sandbox>/stranger/duplex-answer/trace.txt'], None, None)
+    .access/85918.log: 1797816217.615 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', 'stranger/kit/run_duplex.py', 'duplex-answer', '<sandbox>/stranger/duplex-answer/peer.py', '<sandbox>/stranger/duplex-answer/session.json', '--slow', '0', '--trace', '<sandbox>/stranger/duplex-answer/trace.txt'], None, None)
+    .access/85918.log: 1797816228.785 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', 'stranger/kit/run_duplex.py', 'duplex-answer', '<sandbox>/stranger/duplex-answer/peer.py', '<sandbox>/stranger/duplex-answer/session.json', '--slow', '220', '--trace', '<sandbox>/stranger/duplex-answer/trace.txt'], None, None)
+    .access/85918.log: 1797816241.461 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', 'stranger/kit/run_duplex.py', 'duplex-answer', '<sandbox>/stranger/duplex-answer/peer.py', '<sandbox>/stranger/duplex-answer/session.json', '--slow', '220', '--trace', '<sandbox>/stranger/duplex-answer/trace.txt'], None, None)
+    .access/85918.log: 1797816253.968 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', 'stranger/kit/run_duplex.py', 'duplex-answer', '<sandbox>/stranger/duplex-answer/peer.py', '<sandbox>/stranger/duplex-answer/session.json', '--slow', '0', '--trace', '<sandbox>/stranger/duplex-answer/trace.txt'], None, None)
+    .access/85918.log: 1797816262.208 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', 'stranger/kit/run_duplex.py', 'duplex-answer', '<sandbox>/stranger/duplex-answer/peer.py', '<sandbox>/stranger/duplex-answer/session.json', '--slow', '0', '--trace', '<sandbox>/stranger/duplex-answer/trace.txt'], None, None)
+    .access/85921.log: 1797816214.345 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/85923.log: 1797816214.415 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/85925.log: 1797816217.639 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/85950.log: 1797816228.809 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/86052.log: 1797816241.488 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/86569.log: 1797816253.992 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/87580.log: 1797816262.232 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/90474.log: 1797816318.558 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/90476.log: 1797816318.652 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/90501.log: 1797816336.643 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/90501.log: 1797816336.654 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', 'stranger/kit/run_duplex.py', 'duplex-answer', '<sandbox>/stranger/duplex-answer/peer.py', '<sandbox>/stranger/duplex-answer/examples.json', '--slow', '220', '--trace', '<sandbox>/stranger/duplex-answer/trace.txt'], None, None)
+    .access/90501.log: 1797816339.941 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', 'stranger/kit/run_duplex.py', 'duplex-answer', '<sandbox>/stranger/duplex-answer/peer.py', '<sandbox>/stranger/duplex-answer/session.json', '--slow', '0', '--trace', '<sandbox>/stranger/duplex-answer/trace.txt'], None, None)
+    .access/90501.log: 1797816351.186 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', 'stranger/kit/run_duplex.py', 'duplex-answer', '<sandbox>/stranger/duplex-answer/peer.py', '<sandbox>/stranger/duplex-answer/session.json', '--slow', '220', '--trace', '<sandbox>/stranger/duplex-answer/trace.txt'], None, None)
+    .access/90501.log: 1797816363.770 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', 'stranger/kit/run_duplex.py', 'duplex-answer', '<sandbox>/stranger/duplex-answer/peer.py', '<sandbox>/stranger/duplex-answer/session.json', '--slow', '220', '--trace', '<sandbox>/stranger/duplex-answer/trace.txt'], None, None)
+    .access/90501.log: 1797816376.316 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', 'stranger/kit/run_duplex.py', 'duplex-answer', '<sandbox>/stranger/duplex-answer/peer.py', '<sandbox>/stranger/duplex-answer/session.json', '--slow', '0', '--trace', '<sandbox>/stranger/duplex-answer/trace.txt'], None, None)
+    .access/90501.log: 1797816384.312 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', 'stranger/kit/run_duplex.py', 'duplex-answer', '<sandbox>/stranger/duplex-answer/peer.py', '<sandbox>/stranger/duplex-answer/session.json', '--slow', '0', '--trace', '<sandbox>/stranger/duplex-answer/trace.txt'], None, None)
+    .access/90501.log: 1797816388.817 subprocess.Popen ('/opt/homebrew/bin/python3', ['/opt/homebrew/bin/python3', '-B', 'stranger/kit/run_duplex.py', 'duplex-answer', '<sandbox>/stranger/duplex-answer/peer.py', '<sandbox>/stranger/duplex-answer/session.json', '--slow', '220', '--trace', '<sandbox>/stranger/duplex-answer/trace.txt'], None, None)
+    .access/90502.log: 1797816336.616 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/90503.log: 1797816336.678 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/90510.log: 1797816339.965 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/90515.log: 1797816351.211 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/90534.log: 1797816363.794 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/90541.log: 1797816376.343 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/90542.log: 1797816376.708 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/90546.log: 1797816384.338 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/90571.log: 1797816388.842 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/90753.log: 1797816458.774 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 32 commands, 14 to review (outside paths, network, git, writes outside its folder):
+    item_14: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/duplex-answer
+cat > handin.py <<'PY'
+\"\"\"Chronium TALLYHOP answerer. The engine publishes only accepted records.\"\"\"
+
+import os
+
+from pemu import EngineConfig, assemble_file
+from pemu.model import A_DMA0_ADDR, A_MAC_CTRL, A_RAM_ADDR, A_
+    item_15: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/duplex-answer
+PYTHONPATH=sw_unused:../../sw python3 - <<'PY'
+from pemu import assemble
+s=open('answer.pasm').read()
+import re
+p=assemble(re.sub(r'(?m)"'^('"\\s*jmp (?:["'^,'"\\n]+, )?)\\w+',r'\\g<1>0',s))
+print(len(p), p.labels)
+for i,(l,t)
+    item_17: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/duplex-answer
+PYTHONPATH=../../sw python3 - <<'PY'
+from pemu import assemble
+s=open('answer.pasm').read()
+import re
+p=assemble(re.sub(r'(?m)"'^('"\\s*jmp (?:["'^,'"\\n]+, )?)\\w+',r'\\g<1>0',s))
+print(len(p), p.labels)
+for i,(l,t) in enumer
+    item_18: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/duplex-answer
+python3 - <<'PY'
+f='answer.pasm'
+s=open(f).read()
+s=s.replace(\"    ljmp_end:\\n\",\"\").replace(\"    ljmp_zero:\\n\",\"\")
+a=s.index(\"end_ask:\"); b=s.index(\"check_digit:\")
+block=s[a:b]
+s=s[:a]+s[b:]
+s=s.replace(\"    jmp
+    item_19: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/duplex-answer
+python3 - <<'PY'
+f='answer.pasm'
+s=open(f).read()
+s=s.replace(\"    skip x>=y\\n    jmp bad_run\",\"    skip x>=y\\n    jmp too_many\").replace(\"check_digit:\\n\",\"too_many:\\n    ljmp discard\\n\\ncheck_digit:\\n\")
+s=s.rep
+    item_21: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/duplex-answer; cat > peer.py <<'PY'
+\"\"\"Model of an asker for run_duplex.py. Times are relative to start().\"\"\"
+
+import random
+
+
+def digits(value, width):
+    return [(value >> (2*i)) & 3 for i in reversed(range(width))]
+
+
+def check(see
+    item_22: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/duplex-answer; PYTHONPATH=../../sw python3 - <<'PY'
+import asyncio,json,handin,peer
+from pemu.bench import ModelBench
+b=ModelBench()
+test=json.load(open(\"examples.json\"))
+p=b.gpio(peer.make_peer(test))
+asyncio.run(handin.setup(b))
+p.start
+    item_23: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/duplex-answer
+python3 - <<'PY'
+f='answer.pasm'
+s=open(f).read()
+s=s.replace(\"    jmp x"'!=y, advance [4]'"\\n\",\"    jmp x"'!=y, advance [4]'"\\n    nop [3]              ; match the four instructions at advance\\n\")
+open(f,'w').write(s)
+
+    item_26: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/duplex-answer; python3 - <<'PY'
+f='peer.py'
+s=open(f).read().replace('ds[item[\"flip\"]] "'^= 2'"','ds[item[\"flip\"]] "'^= 1'"')
+open(f,'w').write(s)
+PY
+cat > check.py <<'PY'
+\"\"\"Generate cases, run the supplied runner, and independently
+    item_29: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/duplex-answer
+PYTHONPATH=../../sw python3 - <<'PY'
+from pemu import assemble
+s=open('answer.pasm').read()
+import re
+p=assemble(re.sub(r'(?m)"'^('"\\s*jmp (?:["'^,'"\\n]+, )?)\\w+',r'\\g<1>0',s))
+print(len(p), p.labels)
+for i,(l,t) in enumer
+    item_31: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/duplex-answer
+python3 - <<'PY'
+f='answer.pasm'
+s=open(f).read()
+s=s.replace(\"    ; 2490 = (2 * 32 + 13) * 32 + 26\",\"    ; 2464 = (2 * 32 + 13) * 32\")
+s=s.replace(\"    set y, 26\\n    in y, 5\",\"    in null, 5\")
+s=s.replace(\"    mov 
+    item_34: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/duplex-answer; PYTHONPATH=../../sw python3 - <<'PY'
+from pemu import assemble_file
+p=assemble_file('answer.pasm')
+for i,(l,t) in enumerate(p.lines):
+ print(i,t)
+PY"
+    item_33: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/duplex-answer; python3 - <<'PY'
+f='check.py'
+s=open(f).read().replace('from peer import encode, timed','from peer import check, digits, encode, timed')
+s=s.replace('    if mode == \"malformed\":','''    if mode == \"capacity\":
+        item
+    item_40: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/duplex-answer; python3 -B - <<'PY'
+from pathlib import Path
+p=Path(\"NOTES.md\")
+s=p.read_text().replace(\"Rate tests used random edge jitter\", \"\"\"All seven sessions passed the runner's host rule and the checks above.
+All 202 replies be
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 4
+    item_17: 357 {'discard': 0, 'timeout': 4, 'quiet': 6, 'ljmp_end': 7, 'idle': 8, 'end_jump': 36, 'next_run': 38, 'ljmp_zero': 54, 'class0': 70, 'class1': 72, 'class2': 74, 'class3': 76, 'class4': 78, 'hop': 79, 'different': 84, 'too_many': 103, 'end_ask': 105, 'invalid': 118, 'count_ok': 120, 'check_digit': 1
+    item_18: 359 {'discard': 0, 'timeout': 4, 'quiet': 6, 'idle': 8, 'end_jump': 37, 'end_ask': 37, 'invalid': 50, 'count_ok': 52, 'next_run': 70, 'bad_run': 100, 'class0': 102, 'class1': 104, 'class2': 106, 'class3': 108, 'class4': 110, 'hop': 111, 'different': 116, 'check_digit': 135, 'more_digits': 164, 'veri
+    item_21: Traceback (most recent call last): File "<sandbox>/stranger/kit/run_duplex.py", line 122, in <module> sys.exit(main()) ~~~~^^ File "<sandbox>/stranger/kit/run_duplex.py", line 101, in main got, rep = asyncio.run(DX.run_answer(b, peer, A, info, test["bits"])) ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    item_22: Traceback (most recent call last): File "<stdin>", line 8, in <module> File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/asyncio/runners.py", line 205, in run return runner.run(main) ~~~~~~~~~~^^^^^^ File "/opt/homebrew/Cellar/python@3.15/3.15.3/F

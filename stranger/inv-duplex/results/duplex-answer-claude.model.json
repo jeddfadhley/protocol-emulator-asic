@@ -1,0 +1,1007 @@
+{
+ "name": "duplex-answer-claude",
+ "role": "answer",
+ "seed": "duplex:66437f011f6853b9df1a7a4f5eb188f80485f08baf4e012dfb2212d2beee9b81",
+ "runs": [
+  {
+   "role": "answer",
+   "corner": null,
+   "messages": 12,
+   "exchanges": 30,
+   "bench": "ModelBench",
+   "problems": [],
+   "reads": 59,
+   "read_limit": 1124,
+   "writes": 2,
+   "write_limit": 281,
+   "setup_end": 30676,
+   "clocks": 1202485,
+   "capture_clocks": 1171809,
+   "told": [
+    {
+     "tag": 14,
+     "data": [
+      255,
+      255,
+      255,
+      255,
+      255,
+      255,
+      255
+     ],
+     "try": 2
+    },
+    {
+     "tag": 6,
+     "data": [
+      220,
+      168,
+      137,
+      77,
+      66,
+      154
+     ],
+     "try": 2
+    },
+    {
+     "tag": 4,
+     "data": [
+      76,
+      216,
+      4,
+      136,
+      130
+     ],
+     "try": 0
+    },
+    {
+     "tag": 12,
+     "data": [
+      178
+     ],
+     "try": 1
+    },
+    {
+     "tag": 9,
+     "data": [
+      59,
+      210
+     ],
+     "try": 2
+    },
+    {
+     "tag": 7,
+     "data": [
+      68,
+      173,
+      85,
+      62,
+      74,
+      93,
+      76
+     ],
+     "try": 0
+    },
+    {
+     "tag": 11,
+     "data": [
+      199
+     ],
+     "try": 1
+    },
+    {
+     "tag": 6,
+     "data": [
+      58,
+      129,
+      159,
+      4,
+      188
+     ],
+     "try": 2
+    }
+   ],
+   "told_want": [
+    {
+     "tag": 14,
+     "data": [
+      255,
+      255,
+      255,
+      255,
+      255,
+      255,
+      255
+     ],
+     "try": 2
+    },
+    {
+     "tag": 6,
+     "data": [
+      220,
+      168,
+      137,
+      77,
+      66,
+      154
+     ],
+     "try": 2
+    },
+    {
+     "tag": 4,
+     "data": [
+      76,
+      216,
+      4,
+      136,
+      130
+     ],
+     "try": 0
+    },
+    {
+     "tag": 12,
+     "data": [
+      178
+     ],
+     "try": 1
+    },
+    {
+     "tag": 9,
+     "data": [
+      59,
+      210
+     ],
+     "try": 2
+    },
+    {
+     "tag": 7,
+     "data": [
+      68,
+      173,
+      85,
+      62,
+      74,
+      93,
+      76
+     ],
+     "try": 0
+    },
+    {
+     "tag": 11,
+     "data": [
+      199
+     ],
+     "try": 1
+    },
+    {
+     "tag": 6,
+     "data": [
+      58,
+      129,
+      159,
+      4,
+      188
+     ],
+     "try": 2
+    }
+   ],
+   "told_right": true,
+   "signal_proven": true,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "exchanges": 30
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "exchanges": 30
+   },
+   "verdict": "PASS",
+   "why": [],
+   "wall_s": 28.0
+  },
+  {
+   "role": "answer",
+   "corner": "nominal",
+   "messages": 12,
+   "exchanges": 30,
+   "bench": "ModelBench",
+   "problems": [],
+   "reads": 59,
+   "read_limit": 1124,
+   "writes": 2,
+   "write_limit": 281,
+   "setup_end": 30676,
+   "clocks": 1202485,
+   "capture_clocks": 1171809,
+   "told": [
+    {
+     "tag": 14,
+     "data": [
+      255,
+      255,
+      255,
+      255,
+      255,
+      255,
+      255
+     ],
+     "try": 2
+    },
+    {
+     "tag": 6,
+     "data": [
+      220,
+      168,
+      137,
+      77,
+      66,
+      154
+     ],
+     "try": 2
+    },
+    {
+     "tag": 4,
+     "data": [
+      76,
+      216,
+      4,
+      136,
+      130
+     ],
+     "try": 0
+    },
+    {
+     "tag": 12,
+     "data": [
+      178
+     ],
+     "try": 1
+    },
+    {
+     "tag": 9,
+     "data": [
+      59,
+      210
+     ],
+     "try": 2
+    },
+    {
+     "tag": 7,
+     "data": [
+      68,
+      173,
+      85,
+      62,
+      74,
+      93,
+      76
+     ],
+     "try": 0
+    },
+    {
+     "tag": 11,
+     "data": [
+      199
+     ],
+     "try": 1
+    },
+    {
+     "tag": 6,
+     "data": [
+      58,
+      129,
+      159,
+      4,
+      188
+     ],
+     "try": 2
+    }
+   ],
+   "told_want": [
+    {
+     "tag": 14,
+     "data": [
+      255,
+      255,
+      255,
+      255,
+      255,
+      255,
+      255
+     ],
+     "try": 2
+    },
+    {
+     "tag": 6,
+     "data": [
+      220,
+      168,
+      137,
+      77,
+      66,
+      154
+     ],
+     "try": 2
+    },
+    {
+     "tag": 4,
+     "data": [
+      76,
+      216,
+      4,
+      136,
+      130
+     ],
+     "try": 0
+    },
+    {
+     "tag": 12,
+     "data": [
+      178
+     ],
+     "try": 1
+    },
+    {
+     "tag": 9,
+     "data": [
+      59,
+      210
+     ],
+     "try": 2
+    },
+    {
+     "tag": 7,
+     "data": [
+      68,
+      173,
+      85,
+      62,
+      74,
+      93,
+      76
+     ],
+     "try": 0
+    },
+    {
+     "tag": 11,
+     "data": [
+      199
+     ],
+     "try": 1
+    },
+    {
+     "tag": 6,
+     "data": [
+      58,
+      129,
+      159,
+      4,
+      188
+     ],
+     "try": 2
+    }
+   ],
+   "told_right": true,
+   "signal_proven": true,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "exchanges": 30
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "exchanges": 30
+   },
+   "verdict": "PASS",
+   "why": [],
+   "wall_s": 22.8
+  },
+  {
+   "role": "answer",
+   "corner": "fast",
+   "messages": 12,
+   "exchanges": 30,
+   "bench": "ModelBench",
+   "problems": [],
+   "reads": 59,
+   "read_limit": 1124,
+   "writes": 2,
+   "write_limit": 281,
+   "setup_end": 30676,
+   "clocks": 1202485,
+   "capture_clocks": 1171809,
+   "told": [
+    {
+     "tag": 14,
+     "data": [
+      255,
+      255,
+      255,
+      255,
+      255,
+      255,
+      255
+     ],
+     "try": 2
+    },
+    {
+     "tag": 6,
+     "data": [
+      220,
+      168,
+      137,
+      77,
+      66,
+      154
+     ],
+     "try": 2
+    },
+    {
+     "tag": 4,
+     "data": [
+      76,
+      216,
+      4,
+      136,
+      130
+     ],
+     "try": 0
+    },
+    {
+     "tag": 12,
+     "data": [
+      178
+     ],
+     "try": 1
+    },
+    {
+     "tag": 9,
+     "data": [
+      59,
+      210
+     ],
+     "try": 2
+    },
+    {
+     "tag": 7,
+     "data": [
+      68,
+      173,
+      85,
+      62,
+      74,
+      93,
+      76
+     ],
+     "try": 0
+    },
+    {
+     "tag": 11,
+     "data": [
+      199
+     ],
+     "try": 1
+    },
+    {
+     "tag": 6,
+     "data": [
+      58,
+      129,
+      159,
+      4,
+      188
+     ],
+     "try": 2
+    }
+   ],
+   "told_want": [
+    {
+     "tag": 14,
+     "data": [
+      255,
+      255,
+      255,
+      255,
+      255,
+      255,
+      255
+     ],
+     "try": 2
+    },
+    {
+     "tag": 6,
+     "data": [
+      220,
+      168,
+      137,
+      77,
+      66,
+      154
+     ],
+     "try": 2
+    },
+    {
+     "tag": 4,
+     "data": [
+      76,
+      216,
+      4,
+      136,
+      130
+     ],
+     "try": 0
+    },
+    {
+     "tag": 12,
+     "data": [
+      178
+     ],
+     "try": 1
+    },
+    {
+     "tag": 9,
+     "data": [
+      59,
+      210
+     ],
+     "try": 2
+    },
+    {
+     "tag": 7,
+     "data": [
+      68,
+      173,
+      85,
+      62,
+      74,
+      93,
+      76
+     ],
+     "try": 0
+    },
+    {
+     "tag": 11,
+     "data": [
+      199
+     ],
+     "try": 1
+    },
+    {
+     "tag": 6,
+     "data": [
+      58,
+      129,
+      159,
+      4,
+      188
+     ],
+     "try": 2
+    }
+   ],
+   "told_right": true,
+   "signal_proven": true,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "exchanges": 30
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "exchanges": 30
+   },
+   "verdict": "PASS",
+   "why": [],
+   "wall_s": 23.1
+  },
+  {
+   "role": "answer",
+   "corner": "slow",
+   "messages": 12,
+   "exchanges": 30,
+   "bench": "ModelBench",
+   "problems": [],
+   "reads": 59,
+   "read_limit": 1124,
+   "writes": 2,
+   "write_limit": 281,
+   "setup_end": 30676,
+   "clocks": 1202485,
+   "capture_clocks": 1171809,
+   "told": [
+    {
+     "tag": 14,
+     "data": [
+      255,
+      255,
+      255,
+      255,
+      255,
+      255,
+      255
+     ],
+     "try": 2
+    },
+    {
+     "tag": 6,
+     "data": [
+      220,
+      168,
+      137,
+      77,
+      66,
+      154
+     ],
+     "try": 2
+    },
+    {
+     "tag": 4,
+     "data": [
+      76,
+      216,
+      4,
+      136,
+      130
+     ],
+     "try": 0
+    },
+    {
+     "tag": 12,
+     "data": [
+      178
+     ],
+     "try": 1
+    },
+    {
+     "tag": 9,
+     "data": [
+      59,
+      210
+     ],
+     "try": 2
+    },
+    {
+     "tag": 7,
+     "data": [
+      68,
+      173,
+      85,
+      62,
+      74,
+      93,
+      76
+     ],
+     "try": 0
+    },
+    {
+     "tag": 11,
+     "data": [
+      199
+     ],
+     "try": 1
+    },
+    {
+     "tag": 6,
+     "data": [
+      58,
+      129,
+      159,
+      4,
+      188
+     ],
+     "try": 2
+    }
+   ],
+   "told_want": [
+    {
+     "tag": 14,
+     "data": [
+      255,
+      255,
+      255,
+      255,
+      255,
+      255,
+      255
+     ],
+     "try": 2
+    },
+    {
+     "tag": 6,
+     "data": [
+      220,
+      168,
+      137,
+      77,
+      66,
+      154
+     ],
+     "try": 2
+    },
+    {
+     "tag": 4,
+     "data": [
+      76,
+      216,
+      4,
+      136,
+      130
+     ],
+     "try": 0
+    },
+    {
+     "tag": 12,
+     "data": [
+      178
+     ],
+     "try": 1
+    },
+    {
+     "tag": 9,
+     "data": [
+      59,
+      210
+     ],
+     "try": 2
+    },
+    {
+     "tag": 7,
+     "data": [
+      68,
+      173,
+      85,
+      62,
+      74,
+      93,
+      76
+     ],
+     "try": 0
+    },
+    {
+     "tag": 11,
+     "data": [
+      199
+     ],
+     "try": 1
+    },
+    {
+     "tag": 6,
+     "data": [
+      58,
+      129,
+      159,
+      4,
+      188
+     ],
+     "try": 2
+    }
+   ],
+   "told_right": true,
+   "signal_proven": true,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "exchanges": 30
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "exchanges": 30
+   },
+   "verdict": "PASS",
+   "why": [],
+   "wall_s": 23.4
+  },
+  {
+   "role": "answer",
+   "corner": "split",
+   "messages": 12,
+   "exchanges": 30,
+   "bench": "ModelBench",
+   "problems": [],
+   "reads": 59,
+   "read_limit": 1124,
+   "writes": 2,
+   "write_limit": 281,
+   "setup_end": 30676,
+   "clocks": 1202485,
+   "capture_clocks": 1171809,
+   "told": [
+    {
+     "tag": 14,
+     "data": [
+      255,
+      255,
+      255,
+      255,
+      255,
+      255,
+      255
+     ],
+     "try": 2
+    },
+    {
+     "tag": 6,
+     "data": [
+      220,
+      168,
+      137,
+      77,
+      66,
+      154
+     ],
+     "try": 2
+    },
+    {
+     "tag": 4,
+     "data": [
+      76,
+      216,
+      4,
+      136,
+      130
+     ],
+     "try": 0
+    },
+    {
+     "tag": 12,
+     "data": [
+      178
+     ],
+     "try": 1
+    },
+    {
+     "tag": 9,
+     "data": [
+      59,
+      210
+     ],
+     "try": 2
+    },
+    {
+     "tag": 7,
+     "data": [
+      68,
+      173,
+      85,
+      62,
+      74,
+      93,
+      76
+     ],
+     "try": 0
+    },
+    {
+     "tag": 11,
+     "data": [
+      199
+     ],
+     "try": 1
+    },
+    {
+     "tag": 6,
+     "data": [
+      58,
+      129,
+      159,
+      4,
+      188
+     ],
+     "try": 2
+    }
+   ],
+   "told_want": [
+    {
+     "tag": 14,
+     "data": [
+      255,
+      255,
+      255,
+      255,
+      255,
+      255,
+      255
+     ],
+     "try": 2
+    },
+    {
+     "tag": 6,
+     "data": [
+      220,
+      168,
+      137,
+      77,
+      66,
+      154
+     ],
+     "try": 2
+    },
+    {
+     "tag": 4,
+     "data": [
+      76,
+      216,
+      4,
+      136,
+      130
+     ],
+     "try": 0
+    },
+    {
+     "tag": 12,
+     "data": [
+      178
+     ],
+     "try": 1
+    },
+    {
+     "tag": 9,
+     "data": [
+      59,
+      210
+     ],
+     "try": 2
+    },
+    {
+     "tag": 7,
+     "data": [
+      68,
+      173,
+      85,
+      62,
+      74,
+      93,
+      76
+     ],
+     "try": 0
+    },
+    {
+     "tag": 11,
+     "data": [
+      199
+     ],
+     "try": 1
+    },
+    {
+     "tag": 6,
+     "data": [
+      58,
+      129,
+      159,
+      4,
+      188
+     ],
+     "try": 2
+    }
+   ],
+   "told_right": true,
+   "signal_proven": true,
+   "ref": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "exchanges": 30
+   },
+   "dec2": {
+    "accepts": true,
+    "exact": true,
+    "problems": [],
+    "exchanges": 30
+   },
+   "verdict": "PASS",
+   "why": [],
+   "wall_s": 23.0
+  }
+ ]
+}

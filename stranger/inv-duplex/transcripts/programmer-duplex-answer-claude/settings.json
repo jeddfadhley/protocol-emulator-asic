@@ -1,0 +1,38 @@
+{
+ "sandbox": {
+  "enabled": true,
+  "allowUnsandboxedCommands": false,
+  "autoAllowBashIfSandboxed": true,
+  "network": {
+   "allowedDomains": []
+  },
+  "filesystem": {
+   "denyRead": [
+    "~",
+    "/Users",
+    "~/xj-trees/inv-duplex",
+    "~/xj-trees",
+    "/private/tmp",
+    "/private/var/folders",
+    "/Volumes"
+   ],
+   "allowRead": [
+    "~/duplex-run/programmer/duplex-answer-claude",
+    "~/duplex-run/programmer/duplex-answer-claude",
+    "~/radioconda",
+    "~/radioconda",
+    "~/.local/lib/python3.12/site-packages",
+    "~/.claude/shell-snapshots"
+   ]
+  }
+ },
+ "permissions": {
+  "allow": [
+   "Read(/~/duplex-run/programmer/duplex-answer-claude/**)",
+   "Glob(/~/duplex-run/programmer/duplex-answer-claude/**)",
+   "Grep(/~/duplex-run/programmer/duplex-answer-claude/**)",
+   "Write(/~/duplex-run/programmer/duplex-answer-claude/**)",
+   "Edit(/~/duplex-run/programmer/duplex-answer-claude/**)"
+  ]
+ }
+}

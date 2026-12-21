@@ -1,0 +1,67 @@
+[invented round programmer duplex-ask-gpt]
+duplex-ask: 0 read-only files changed, 0 removed, 0 files added outside stranger/duplex-ask/; 0 files in its $TMPDIR
+  python access log: 20 processes, 18 entries outside the sandbox and Python:
+    .access/10080.log: 1797816977.135 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/10082.log: 1797816977.034 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/10083.log: 1797816977.069 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/10084.log: 1797816977.102 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/382.log: 1797816867.977 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/386.log: 1797816867.906 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/390.log: 1797816867.942 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/4822.log: 1797816907.145 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/4825.log: 1797816901.985 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/4832.log: 1797816902.019 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/4840.log: 1797816902.056 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/6685.log: 1797816916.289 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/91516.log: 1797816715.356 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/91981.log: 1797816756.571 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/92204.log: 1797816789.052 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/92206.log: 1797816789.103 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/92212.log: 1797816802.490 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+    .access/93348.log: 1797816817.827 os.listdir /opt/homebrew/Cellar/python@3.15/3.15.3/lib/python3.15/site-packages
+  no transcript.jsonl to audit
+  transcript transcript.codex.jsonl: 23 commands, 5 to review (outside paths, network, git, writes outside its folder):
+    item_13: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cat > stranger/duplex-ask/ask.pasm <<'PASM'
+; ---- Page 0 ----
+.program tallyhop
+.trap expired
+; Engine 0, one tick per sample, sole MAC owner. RAM map:
+; 0 try, 1 sum, 2 tag, 3..10 bytes followed by -1,
+; 11..15 constants, 16..25 YES, 26..29 NO, 30..6
+    item_14: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/duplex-ask
+cat > idle.pasm <<'PASM'
+.program idle
+.trap elapsed
+; Continuous high-run monitor, TIMEOUT=598. The first wait for
+; low evaluates on high samples 2..600. Subsequent waits extend
+; the same idle interval. Only read these flags w
+    item_16: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/duplex-ask
+cat > peer.py <<'PY'
+\"\"\"Pin-only answerer and optional last-run noise for run_duplex.py.\"\"\"
+from itertools import accumulate
+
+
+def digits(value, count):
+    return [value // 4**i % 4 for i in reversed(range(count))]
+
+
+def n
+    item_18: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/duplex-ask
+cat > cases.py <<'PY'
+\"\"\"Rebuild deterministic tests. Run in this directory.\"\"\"
+import json
+import random
+
+from peer import request
+
+
+def entry(tag, data, plan):
+    # Choose damage cases where extending the last run by one
+    item_25: /bin/zsh -lc "export PYTHONDONTWRITEBYTECODE=1; cd stranger/duplex-ask
+python3 - <<'PY'
+from pathlib import Path
+p=Path(\"ask.pasm\")
+p.write_text(p.read_text().replace(\"3 received NO mark, 4 still waiting for a reply start.\", \"3 received NO mark.\").replace(\"    jmp x--, byte\\nbyte:\", \"    j
+  items other than message/reasoning/command/file change/to-do: 0
+  outputs showing paths outside the sandbox: 0
+  outputs mentioning a denial or the sandbox: 0
