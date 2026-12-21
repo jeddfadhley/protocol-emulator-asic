@@ -31,7 +31,7 @@ On a Pico, the main processor often works out checksums and handles missing repl
 ## What’s inside an engine?
 
 A host computer loads programs over a serial link called SPI, then starts the engines.
-The host’s software can pause for other work, but an engine only runs its pin program. <!-- src: docs/programming.md, The model in one paragraph -->
+An engine runs only its pin program, whatever the host’s software does. <!-- src: docs/programming.md, The model in one paragraph -->
 
 The host decides how many chip clocks go into one **tick**. <!-- src: docs/isa.md 2.1 -->
 Each step, or **instruction**, takes one tick plus any waiting and any delay in square brackets. <!-- src: docs/isa.md 2.1 -->
@@ -92,11 +92,9 @@ The stop bit looks two ticks short. Driving the wire high takes six ticks includ
 Add one to the host’s clock divider setting to get chip clocks per tick. <!-- src: docs/programming.md, Worked example -->
 For about 115,200 baud, or bits per second, at 50 MHz, divide 50,000,000 by `8 × 115,200` and subtract one. Round 53.25 to 53 and each bit lasts 432 clocks. That’s 0.47% fast, within a UART receiver’s tolerance. <!-- src: docs/programming.md, Worked example -->
 
-Try that setting in the [UART playground](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html).
-
 ### Debugging, and signals you don’t know
 
-The engines can listen even when you don’t know the protocol. One [short program](new-protocols.md#record-and-replay-protocols-nobody-wrote) records when each edge arrives and another plays the signal back. In simulation at full speed, every interval matched down to the clock. <!-- src: docs/new-protocols.md, Record and replay -->
+The engines can listen even when you don’t know the protocol. One [short program](new-protocols.md#record-and-replay-protocols-nobody-wrote) records when each edge arrives and another plays the signal back. <!-- src: docs/new-protocols.md, Record and replay -->
 
 For debugging, the [X-ray explorer](https://jeddfadhley.github.io/protocol-emulator-asic/xray-explorer/index.html) shows when a receiver looks at each bit. <!-- src: docs/xray-explorer/index.html -->
 
@@ -156,12 +154,10 @@ You can try it in the [playground](https://jeddfadhley.github.io/protocol-emulat
 
 ### What the agents could see
 
-I used all 68 of sigrok’s raw signal decoders in Round 5. Each agent got the manual and a [one-page task sheet](../stranger/ROUND5-PREREG.md#procedure) describing its signal. Agents could test on the Python model. I withheld my program files, decoder source and hidden tests, but the manual has a worked UART transmitter. <!-- src: stranger/ROUND5-PREREG.md, stranger/ROUND5-EFFORT.md -->
+In Round 5, each agent got the manual and a [one-page task sheet](../stranger/ROUND5-PREREG.md#procedure) describing its signal. Agents could test on the Python model. I withheld my program files, decoder source and hidden tests, but the manual has a worked UART transmitter. <!-- src: stranger/ROUND5-PREREG.md, stranger/ROUND5-EFFORT.md -->
 
 After the last submission, a public draw [set the messages](../stranger/ROUND5-PREREG.md#seed). Transmitters had to run unchanged on the simulated hardware design (RTL) and meet timing limits the decoders don’t check. <!-- src: stranger/ROUND5-RESULTS.md -->
 I counted each agent’s [original submission](../stranger/ROUND5-RESULTS.md), with no revisions. <!-- src: stranger/ROUND5-RESULTS.md, docs/judges.md -->
-
-You can [see all 68 results](judges.md#that-was-one-program-here-are-68-more). <!-- src: stranger/ROUND5-RESULTS.md -->
 
 | Blind test | What the agents wrote | Passed | Predicted |
 |---|---|---|---|
@@ -195,13 +191,13 @@ In the sigrok test, **the SPI and Wiegand programs failed**.
 Both needed pins to start high. The agents [set that up](../stranger/ROUND5-DEVIATIONS.md) in a way the Python model allowed and the hardware simulation didn’t. <!-- src: stranger/ROUND5-DEVIATIONS.md, 8 -->
 **AVR PDI needed host help** to turn command names into codes. <!-- src: stranger/results-round5/review.md, avr_pdi -->
 
-In the separate test of invented protocols, **ten attempts needed host help**. All ten were receivers.
+In the invented-protocol test, **ten attempts needed host help**, all receivers.
 The hosts built lookup tables, including one for a check digit. <!-- src: stranger/INVENTED-RESULTS.md, Shared misses -->
 
 ### Protocols written after the hardware froze
 
-After I froze an early design, project agents [wrote five protocols](new-protocols.md#five-protocols-after-the-first-freeze). Four fitted, but receiving CAN [needed a hardware change](new-protocols.md#history). <!-- src: docs/new-protocols.md -->
-After the final freeze, [five more programs](new-protocols.md#spi-modes-1-to-3-and-an-i2c-target) needed none. <!-- src: docs/new-protocols.md, test/gl-added/RESULTS.md -->
+[TALLYHOP](../stranger/inv-duplex/SPEC.md), a two-way protocol invented by a fresh Claude agent, needs a reply 20 to 100 µs after each request. <!-- src: stranger/DUPLEX-PREREG.md, stranger/inv-duplex/SPEC.md -->
+Claude and GPT agents programmed both ends, and [4 of 4 passed](../stranger/DUPLEX-RESULTS.md) on the model and the RTL. <!-- src: stranger/DUPLEX-RESULTS.md -->
 
 <a id="does-it-keep-time"></a>
 
@@ -272,8 +268,6 @@ I never specified a program, so **one proof covers every program that follows th
 
 I ran this method, called k-induction, on the Verilog with Yosys and the Yices solver.
 
-I borrowed the idea of comparing two copies from [ct-verif](https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/almeida) for software and [UPEC](https://arxiv.org/abs/2108.01979) for processors. <!-- src: formal/oblivious-chip-loop/run.sh; docs/verification-details.md, Prior work -->
-
 ### Would it notice a fault?
 
 A check that always passes might miss everything, so agents deliberately weakened the proof’s rules and assumptions. With the main rule off, the solver [found a counterexample in 1.3 seconds](../formal/oblivious-chip-loop/results/counted-eb978e6d/controls.json). It caught **53 of 53** such changes to the whole-chip proof, none of them bugs planted in the chip. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md; controls.json and ctl/rule_off.diff, control rule_off -->
@@ -295,8 +289,6 @@ The solver also [proved timing separately](ni-all2-results.md) for my 17 qualify
 <a id="a-scope-and-real-devices-10-december"></a>
 
 ## Measured on an FPGA board
-
-On the FPGA, an audio chip [returned its ID](../test/board/2026-12-10-lab/README.md) over I²C. <!-- src: docs/judges.md -->
 
 ![A Mac text editor displays a chip drawn in text and a greeting typed by Chronium.](media/board/usb-keyboard-mac-textedit.png)
 
@@ -320,7 +312,7 @@ Another board timed every UART byte and SPI clock period. Each interval [stayed 
 
 ### When the host fell behind
 
-Fed one word at a time, earlier transmitters decoded 19 of 37 in Round 6, [21 of 37 in 7c](lab-2026-12-14.md#round-7c) and [27 of 37 in 7d](lab-2026-12-14.md#round-7d). A wiring error caused seven of the 7c failures, while other transmitters ran out of data. <!-- src: docs/lab-2026-12-14.md, stranger/ROUND6B-RESULTS.md -->
+Fed one word at a time, earlier transmitters decoded at most [27 of 37, in Round 7d](lab-2026-12-14.md#round-7d). Many ran out of data. <!-- src: docs/lab-2026-12-14.md, stranger/ROUND6B-RESULTS.md -->
 
 In Round 8 I reran them with whole messages waiting on the chip, and sigrok [decoded **36 of 37**](../stranger/ROUND6B-RESULTS.md). Two of those passes ran on a rescaled clock. <!-- src: stranger/ROUND6B-RESULTS.md, docs/verification.md -->
 
@@ -357,11 +349,15 @@ The fixed layout passed, though the simulation can’t say how long the dip woul
 <li role="row"><span class="lab" role="rowheader">Ethernet · FPGA</span> <b class="big" role="cell">10 Mbit/s</b><!-- src: docs/figures/data/nine-protocols.md --> <p role="cell">A network stack <a href="../test/board/2026-12-10-lab/README.md">answered pings</a> from the board.</p></li>
 <li role="row"><span class="lab" role="rowheader">UART transmit · FPGA</span> <b class="big" role="cell">1,562,500 Bd</b><!-- src: docs/figures/data/nine-protocols.md --> <p role="cell">An external receiver <a href="../test/board/2026-12-09-xiao-uart-hw-forward/README.md">got every byte intact</a>.</p></li>
 <li role="row"><span class="lab" role="rowheader">Beyond PIO</span> <b class="big" role="cell">Wait timeouts</b> <p role="cell">An engine can <a href="isa.md#22-wait-timeouts-trap">handle a missing reply</a> itself.</p></li>
-<li role="row"><span class="lab" role="rowheader">Beyond PIO</span> <b class="big" role="cell">CRC + decoder</b> <p role="cell">Each engine has a <a href="isa.md#23-crc-unit">CRC checksum unit</a> and a <a href="isa.md#26-receive-line-decoding">line decoder</a> to recover bits.</p></li>
+<li role="row"><span class="lab" role="rowheader">Beyond PIO</span> <b class="big" role="cell">CRC + decoder</b> <p role="cell">Each engine has a <a href="isa.md#23-crc-unit">CRC checksum unit</a> and a <a href="isa.md#26-receive-line-decoding">line decoder</a>.</p></li>
 <li role="row"><span class="lab" role="rowheader">Beyond PIO</span> <b class="big" role="cell">Half-clock edges</b><!-- src: docs/programming.md --> <p role="cell">A program can <a href="programming.md#appendix-chronium-compared-with-rp2040-pio-and-ti-pru">change a pin on the falling clock edge</a>.</p></li>
-<li role="row"><span class="lab" role="rowheader">Beyond PIO</span> <b class="big" role="cell">Packet RAM + DMA</b> <p role="cell">Direct memory access <a href="isa.md#3a-packet-ram-and-dma">moves messages</a> between shared memory and the engines.</p></li>
+<li role="row"><span class="lab" role="rowheader">Beyond PIO</span> <b class="big" role="cell">Packet RAM + DMA</b> <p role="cell">DMA <a href="isa.md#3a-packet-ram-and-dma">moves messages</a> between packet memory and the engines.</p></li>
 <li role="row"><span class="lab" role="rowheader">Tiny Tapeout</span> <b class="big" role="cell">8 × 4 tiles</b><!-- src: info.yaml, docs/site/sitenums.py --> <p role="cell">Placed cells, timing repairs included, <a href="v5-layout-notes.md#lock-layout-sign-off">fill 61.4% of the core</a>.</p><!-- src: docs/v5-layout-notes.md --></li>
 </ul>
+
+With the four additions off, fresh agents [reprogrammed a sample of the invented protocols](../stranger/ABLATION-RESULTS.md). All 20 programs passed, though one is void for a sandbox breach. <!-- src: stranger/ABLATION-RESULTS.md -->
+They were about twice as long and still used non-PIO features such as `skip`, the timer and more than 32 instructions. <!-- src: stranger/ABLATION-RESULTS.md, "It is not a stock-PIO result" -->
+With a slower host, in an exploratory test, 7 of 20 passed, against 20 of 20 with the additions. <!-- src: stranger/ABLATION-RESULTS.md, "Exploratory: a slower host" (1,000 clocks per host access) -->
 
 <a id="hardware-and-area"></a>
 
@@ -387,7 +383,7 @@ A separate check [proved the layout read back from the final file matches the RT
 | Check | Result | Detail |
 |---|---|---|
 | Setup at 50 MHz | +1.399 ns | [Worst case](signoff-extra.md) over corners, pads and clock duty. <!-- src: docs/signoff-extra.md, Clock --> |
-| Hold | +0.110 ns | [Fast corner](v5-layout-notes.md#lock-layout-sign-off), between registers. Repaired at the slow corner, with nominal wire extraction. <!-- src: docs/v5-layout-notes.md, Lock layout sign-off --> |
+| Hold | +0.110 ns | [Fast corner](v5-layout-notes.md#lock-layout-sign-off), between registers, repaired at the slow corner. <!-- src: docs/v5-layout-notes.md, Lock layout sign-off --> |
 | 60 MHz and 66 MHz | Misses | Falling-edge pad paths [miss by 0.101 ns, then up to 0.8 ns](signoff-extra.md#2-static-timing-under-our-own-constraints). The board’s clock stops near 66 MHz. <!-- src: docs/signoff-extra.md section 2 and "60 MHz (local run)" --> |
 | Memories | Vendor timing | [Untimed](v5-layout-notes.md#lock-layout-sign-off) in gate-level runs. Black boxes in the wiring check. <!-- src: docs/v5-layout-notes.md, Lock layout sign-off (Corners; DRC, LVS, antenna; Simulation) --> |
 | Reset | Not synchronised | [200 of 200](signoff-extra.md#what-the-negative-input-hold-means) simulated release times started correctly. <!-- src: docs/signoff-extra.md; src/pe_core.v (rst_n used directly, no synchroniser) --> |
@@ -409,7 +405,8 @@ A separate check [proved the layout read back from the final file matches the RT
 **Blind tests**
 
 - **One AI family did every job in the main test.** Claude Opus agents wrote the task sheets, hidden tests and transmitters.
-- The invented protocols were one-way, with up to four wires, 128 bits per message and 500 ns between changes on a wire.
+- The 30 invented protocols were one-way, with up to four wires, 128 bits per message and 500 ns between changes on a wire.
+- **TALLYHOP is one case.** Its reply window spans thousands of clocks, and no bad request or reply was sent. My agents wrote its test devices, and it had no gate-level run. <!-- src: stranger/DUPLEX-RESULTS.md, "What this does and does not show" -->
 - Task sheet writers could read the decoders and chose how much to cover. <!-- src: stranger/ROUND5-PREREG.md, stranger/r5/z80/TASK.md -->
 - The manual wasn’t frozen. It changed between the earlier open-book rounds and Round 5, which used the same 68 decoders. <!-- src: git diff 0b01aeb dfb53c22 -- docs/isa.md docs/programming.md (776 insertions, 511 deletions); stranger/ROUND3.md and stranger/ROUND4.md "Chip and manual" (pinned at 0b01aeb); stranger/ROUND5-DEVIATIONS.md (seal commit dfb53c22) -->
 - Judging [started late](../stranger/ROUND5-DEVIATIONS.md), after the test messages were public, and **three passes needed reruns** because my test rig failed. <!-- src: stranger/ROUND5-RESULTS.md -->

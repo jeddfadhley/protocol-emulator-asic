@@ -621,6 +621,15 @@ N["invented-pool"], N["invented-drawn"] = _grab(_inv, r"pool sealed \((\d+) elig
 # The envelope every invented protocol fits (stranger/INVENTED-PREREG.md, "The envelope"): GPT fact audit, 20 Dec.
 N["invented-max-bits"], = _grab("stranger/INVENTED-PREREG.md", r"at most (\d+) payload bits")
 N["invented-min-gap"], = _grab("stranger/INVENTED-PREREG.md", r"no wire changes twice within (\d+ ns)")
+# The two-way round (stranger/DUPLEX-RESULTS.md, TALLYHOP), published 21 Dec with the owner's OK: 4 hand-ins, model and RTL.
+_dx = "stranger/DUPLEX-RESULTS.md"
+N["duplex"], = _grab(_dx, r"\*\*(\d+ of \d+) PASS\*\*, model and RTL equal")
+N["duplex-window"] = " ".join(_grab(_dx, r"must start its reply (\d+ to \d+) us after")) + " µs"
+# The ablation study (stranger/ABLATION-RESULTS.md): the "Beyond PIO" features off; the slow host run is exploratory.
+_ab = "stranger/ABLATION-RESULTS.md"
+N["ablation-handins"], = _grab(_ab, r"All (\d+) hand-ins pass the same judge")
+N["ablation-slow-with"], N["ablation-slow-without"] = _grab(_ab, r"\| 1,000 clocks \(20 us\) \| (\d+ of \d+) \| (\d+ of \d+)")
+N["pio-imem"], = _grab(_ab, r"a stock PIO\s+block shares (\d+)")
 # Coverage sweep (sw/tests/sweep-protocols/record): 10,000 random variants of one parametrised program, not protocols.
 _sw = "sw/tests/sweep-protocols/record/"
 _v, _ok, _bad, _inf = _grab(_sw + "REPORT.md", r"Variants: (\d+)\. PASS (\d+), FAIL (\d+), INFEASIBLE (\d+)")
@@ -933,6 +942,10 @@ WRITEUP_NUM_CONTEXT = {
     "invented-pool": r"invented|sealed|published",
     "invented-max-bits": r"bits",
     "invented-min-gap": r"between changes|twice",
+    "duplex": r"TALLYHOP|both ends|passed",
+    "ablation-handins": r"programs|hand-ins",
+    "ablation-slow-without": r"slower host|exploratory",
+    "pio-imem": r"instructions",
     "invented-rtl": r"Verilog|RTL|clock for clock",
     "invented-gl": r"gates|layout",
     "invented-gl-runs": r"gate-level|gates",
@@ -1207,6 +1220,12 @@ SOURCES = {
     "xvendor-b-range": (["stranger/XVENDOR-RESULTS.md"], "the predicted range for phase B passes"),
     "xvendor-b-literal": (["stranger/XVENDOR-RESULTS.md"], "phase B under the literal reading of host help (five name lookups count)"),
     "xvendor-b-literal-rc6": (["stranger/XVENDOR-RESULTS.md"], "phase B under the literal reading of both host help and the ir_rc6 breach"),
+    "duplex": (["stranger/DUPLEX-RESULTS.md", "stranger/inv-duplex/results/rtl/TABLE.md"], "TALLYHOP hand-ins (two answerers, two askers, Claude and GPT) passing on the model and the RTL in lockstep, no host help"),
+    "duplex-window": (["stranger/DUPLEX-RESULTS.md", "stranger/inv-duplex/SPEC.md"], "TALLYHOP's reply window after the request's last rising edge"),
+    "ablation-handins": (["stranger/ABLATION-RESULTS.md", "stranger/ablation/results/TABLE.md"], "ablation hand-ins passing the judge on the model and RTL with the five features off (one graded void for a breach line)"),
+    "ablation-slow-with": (["stranger/ABLATION-RESULTS.md", "stranger/ablation/results/explore-host.md"], "exploratory, not pre-registered: earlier hand-ins (with the features) passing with 1,000 idle clocks per host access"),
+    "ablation-slow-without": (["stranger/ABLATION-RESULTS.md", "stranger/ablation/results/explore-host.md"], "exploratory, not pre-registered: ablation hand-ins passing with 1,000 idle clocks per host access"),
+    "pio-imem": (["stranger/ABLATION-RESULTS.md"], "instruction words a stock RP2040 PIO block shares"),
     "invented-claude": (["stranger/INVENTED-RESULTS.md", "stranger/results-invented/TABLE.md"], "30 invented protocols drawn after sealing, written blind by Claude, passing with no host help"),
     "invented-gpt": (["stranger/INVENTED-RESULTS.md", "stranger/results-invented/TABLE.md"], "the same 30 written blind by OpenAI GPT, passing with no host help"),
     "invented-claude-predicted": (["stranger/INVENTED-RESULTS.md", "stranger/INVENTED-PREREG.md"], "Claude passes predicted before the draw"),

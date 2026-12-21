@@ -596,7 +596,8 @@ def on_the_board():
 <tr><td data-label="Test">Sound-card mode: a full song played from the board, recorded on the probe</td><td data-label="Result">{t("board-dac", "0.98 correlation with the stream sent")}</td></tr>
 </tbody></table></div></details>
 <details class="blind-rules"><summary>Every failed run, and what the board found</summary><p>Each board run keeps its raw captures and its verdict. Of the {t("witness-folders")} runs on 9–10 December, {t("witness-recorded-fail")} record a FAIL, and all are published: the WS2812 capture above; an earlier run that failed on a host-tool bug since fixed; a set of controls broken on purpose, which showed that the edge-against-model check misses a clock-divider error that the datasheet windows catch ({source("test/board/2026-12-09-controls-broken/README.md", "controls")}); and the XIAO-to-Chronium UART run with stray bytes at 1,562,500 Bd ({source("test/board/2026-12-09-xiao-uart-hw-reverse/README.md", "reverse")}). {source("test/board/README.md", "Board runs")}</p>
-<p>On 11 December, an RP2040 running Raspberry Pi’s debugprobe firmware sent UART data to the FPGA. The {source("test/board/2026-12-11-uart-debugprobe.ANALYSIS.md", "first run failed")}. In the paced rerun, {source("test/board/2026-12-11-uart-debugprobe-paced-57870/README.md", "57,870 Bd passed")} and {source("test/board/2026-12-11-uart-debugprobe-paced-115741/README.md", "115,741 Bd failed")} when the host link dropped. The original high-speed failure remains unexplained.</p>
+<p>On 11 December, an RP2040 running Raspberry Pi’s debugprobe firmware sent UART data to the FPGA. The {source("test/board/2026-12-11-uart-debugprobe.ANALYSIS.md", "first run failed")}. In the paced rerun, {source("test/board/2026-12-11-uart-debugprobe-paced-57870/README.md", "57,870 Bd passed")} and {source("test/board/2026-12-11-uart-debugprobe-paced-115741/README.md", "115,741 Bd failed")} when the host link dropped.</p>
+<p><b>Later note, 21 December.</b> The stray bytes at 1,562,500 Bd were most likely short glitches on the receive pin, which had no pull-up. That is an inference from simulation, because nobody captured the pin. I rate receive at 231,481 Bd, clean from two senders. At 1,562,500 Bd the data was correct, not clean. {source("docs/uart-rx-limits.md", "Receive limits")}</p>
 <p>{t("board-finding", "The board found three bugs in the host tool and one firmware timing fault (WS2812), all fixed, with no confirmed chip fault.")} <a href="{REPO}/commit/3da348f2">Glitch-test fix</a> · {fix.replace(">fix<", ">Exit fix<")} · <a href="{REPO}/tree/4777d9f1/docs/board-capture-2026-12-09">Captures</a></p></details>'''
 
 
@@ -851,6 +852,8 @@ def rounds():
              source("stranger/INVENTED-RESULTS.md", "Record")),
             ("Invented, GPT", N["invented-gpt"], "The same 30 protocols. The other seven needed host help.", "34844512",
              source("stranger/INVENTED-RESULTS.md", "Record")),
+            ("Two-way, invented", N["duplex"], "Both ends of TALLYHOP, a new protocol with a reply deadline.", "35005612",
+             source("stranger/DUPLEX-RESULTS.md", "Record")),
             ("Receivers", f'{N["receive-pass"]} of {N["receive-drawn"]}', "Reading a protocol instead of sending it. Eight decoders, drawn at random.", "34731412",
              source("stranger/RECEIVE-RESULTS.md", "Record")),
             ("Receivers, GPT", N["xvendor-b"], f'Counting name lookups as help gives {N["xvendor-b-literal"].split()[0]}, or {N["xvendor-b-literal-rc6"].split()[0]} with one test voided.', "34834612",
@@ -879,6 +882,9 @@ def rounds():
     return (f'<h3 id="main-rounds">The main tests</h3>'
             '<p class="grid-note">The drand number on a card is the round of a public randomness beacon that seeded its judge.</p>'
             f'{group(head)}'
+            f'<p class="grid-note">TALLYHOP is one protocol and four programs, in simulation, with no gate-level run. Its reply window, {N["duplex-window"]}, spans thousands of clocks. '
+            'The test never sent a bad request or reply, and my agents wrote its test devices. '
+            f'{source("stranger/DUPLEX-RESULTS.md#what-this-does-and-does-not-show", "What it does not show")}</p>'
             f'<h3 id="earlier-rounds">Earlier rounds, open book</h3>{group(cards)}'
             f'<p class="rounds-sum">{total} = {t("blind-counted")} counted. ir_irmp, the 68th target, passed in a follow-up and is not counted.</p>'
             f'<h3 id="board-rounds">The earlier programs, on the FPGA board</h3>'
@@ -942,7 +948,10 @@ def results_page():
                 ("open-book", "The earlier open-book rounds"), ("draws-on-the-chip", "The same attempts on the RTL"), ("maple-bus", "Worked example: Maple Bus")],
             chapter("round-5", "All 68 of sigrok’s decoders",
                     '<p>sigrok is an open-source toolkit that reads recorded signals. Each agent wrote a program to send one signal, and sigrok had to read it back.</p>'
-                    + round5_grid("Green passed. Pink failed in hardware simulation. Orange needed help from the host."))
+                    + round5_grid("Green passed. Pink failed in hardware simulation. Orange needed help from the host.")
+                    + f'<p class="grid-note"><b>Follow-up, 21 December.</b> The SPI and Wiegand programs failed because the two test benches started the pins at different levels. '
+                    f'With the same reset strap on both benches, both programs pass. Round 5 still counts {t("round5")}. '
+                    f'{source("stranger/ROUND5-STRAP-FOLLOWUP-RESULTS.md", "Follow-up")}</p>')
             + chapter("invented", "30 invented protocols",
                     '<p>Could the agents have remembered those 68? To find out, Claude agents invented new protocols after I froze the design. A public draw picked 30. '
                     'A fresh Claude agent and a fresh GPT agent tried each one.</p>'
