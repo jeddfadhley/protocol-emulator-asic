@@ -465,8 +465,6 @@ Run these checks from the repository root in the [Codespace](https://codespaces.
 | 5. Decoders | `./reproduce.sh --only sigrok` | `PASS  28/28 checks pass` <!-- src: docs/writeup.md --> |
 | 6. UART timing | `(cd sw && python3 -m pemu.asm --timing programs/uart_tx.pasm)` | `not flagged (X = 7): data cannot move a pin write to another tick` <!-- src: docs/writeup.md, docs/verification.md --> |
 
-If you remember one thing from this page: **if the data picks the path, it can pick the time too.**
-
 ## What I took away
 
-I learned to follow the bits before ruling out a protocol. Chronium has no XOR instruction. The Maple Bus agent found a CRC setting that XORs the bytes as they go out. <!-- src: stranger/maple_bus-r5/NOTES.md, Checksum on chip; stranger/maple_bus-r5/maple_tx.pasm -->
+Sending the right bits isn’t enough. When each one leaves matters just as much. A UART transmitter that branches on each bit turns a `7` into a `w`, with no warning. So I check when as carefully as what: **if the data picks the path, it can pick the time too.** <!-- src: docs/judges.md, the branching UART transmitter (7 arrives as w); docs/site/play.js data -->
