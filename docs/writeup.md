@@ -36,9 +36,9 @@ The host’s software can pause for other work, but an engine only runs its pin 
 The host decides how many chip clocks go into one **tick**. <!-- src: docs/isa.md 2.1 -->
 Each step, or **instruction**, takes one tick plus any waiting and any delay in square brackets. <!-- src: docs/isa.md 2.1 -->
 
-The engine has two small stores called registers, **X and Y**. I’ll use **X** to count the bits as I send a byte. <!-- src: docs/isa.md Overview -->
+**X and Y** are small stores called registers. I’ll count bits with **X**. <!-- src: docs/isa.md Overview -->
 
-The output **shift register** holds a group of bits called a word. While **X** counts, it feeds them to the pin one at a time. The input shift register `isr` collects incoming bits. <!-- src: docs/programming.md, The model in one paragraph; docs/isa.md Overview -->
+The output **shift register** holds a word and sends it to the pin one bit at a time. The input shift register `isr` collects bits. <!-- src: docs/programming.md, The model in one paragraph; docs/isa.md Overview -->
 
 The host can queue up to four words in a **FIFO**, short for “first in, first out”. <!-- src: docs/programming.md, "The TX FIFO holds 4 words" -->
 
@@ -64,7 +64,7 @@ I’ll use four [instructions borrowed from PIO](isa.md#overview).
 
 In the shipped [UART transmitter](../sw/programs/uart_tx.pasm), every data bit follows the same path.
 
-Look at the two lines after `bitloop`. The engine takes one tick to write the bit to the pin and seven more to count it and wait. The start bit before the data and the stop bit after it each last eight ticks too. <!-- src: sw/programs/uart_tx.pasm -->
+At `bitloop`, writing a bit takes one tick. Counting and waiting take seven more. Start and stop bits each last eight ticks too. <!-- src: sw/programs/uart_tx.pasm -->
 
 The wire starts high. The host sets `X` to seven once, then the program resets it after each byte.
 
@@ -81,11 +81,11 @@ bitloop:
 ```
 <!-- src: sw/programs/uart_tx.pasm, docs/programming.md -->
 
-At tick 0, `pull` fetches the byte if it’s ready. Then `set` drives the wire low for the start bit, one tick plus seven ticks of delay. <!-- src: docs/programming.md -->
+At tick 0, `pull` fetches the byte if ready. Then `set` holds the wire low for eight ticks. <!-- src: docs/programming.md -->
 
-The loop sends a bit before testing `X`, so seven jumps back give us eight bits.
+The loop sends before testing `X`, so seven jumps back send eight bits.
 
-The stop bit looks two ticks short. Driving the wire high takes six ticks including the delay, and resetting `X` takes one. Then `.wrap` returns instantly to `pull` for the eighth tick. If the next byte is late, the wire stays high.
+The stop bit looks two ticks short. Driving high takes six ticks and resetting `X` takes one. Then `.wrap` returns instantly to `pull` for the eighth. A late byte keeps the wire high.
 
 <!-- tick-stepper -->
 
@@ -94,7 +94,7 @@ For about 115,200 baud, or bits per second, at 50 MHz, divide 50,000,000 by `8 �
 
 ### Debugging, and signals you don’t know
 
-The engines can listen even when you don’t know the protocol. One [short program](new-protocols.md#record-and-replay-protocols-nobody-wrote) records when each edge arrives and another plays the signal back. <!-- src: docs/new-protocols.md, Record and replay -->
+For unknown protocols, [one program records edge times](new-protocols.md#record-and-replay-protocols-nobody-wrote) and another replays the signal. <!-- src: docs/new-protocols.md, Record and replay -->
 
 For debugging, the [X-ray explorer](https://jeddfadhley.github.io/protocol-emulator-asic/xray-explorer/index.html) shows when a receiver looks at each bit. <!-- src: docs/xray-explorer/index.html -->
 
@@ -181,7 +181,7 @@ For the invented protocols, 60 of 60 submissions [passed again on the final layo
 
 ### What’s the chip’s job?
 
-The host always loads the program. A transmitter’s host also passes on the message. I counted **host help** when it also did protocol work, like calculating a checksum. Here’s the split for my programs. <!-- src: stranger/ROUND5-PREREG.md, stranger/INVENTED-PREREG.md -->
+The host loads programs and supplies outgoing messages. I counted protocol work like calculating checksums as **host help**. Here’s the split for my programs. <!-- src: stranger/ROUND5-PREREG.md, stranger/INVENTED-PREREG.md -->
 
 <!-- split -->
 
@@ -198,6 +198,8 @@ In the invented-protocol test, **ten attempts needed host help**, all receivers;
 [TALLYHOP](../stranger/inv-duplex/SPEC.md), a two-way protocol invented by a fresh Claude agent, needs a reply 20 to 100 µs after each request. <!-- src: stranger/DUPLEX-PREREG.md, stranger/inv-duplex/SPEC.md -->
 Claude and GPT agents programmed both ends; [4 of 4 passed](../stranger/DUPLEX-RESULTS.md) on the model and RTL. <!-- src: stranger/DUPLEX-RESULTS.md -->
 
+GPT programmers [passed 10 of 10](../stranger/INDEP-RESULTS.md) slow, simple GPT-written tasks on the model and RTL, but I didn’t test Claude programmers on them. <!-- src: stranger/INDEP-RESULTS.md -->
+
 <a id="does-it-keep-time"></a>
 
 <a id="the-rule-and-the-tool-that-checks-it"></a>
@@ -206,11 +208,11 @@ Claude and GPT agents programmed both ends; [4 of 4 passed](../stranger/DUPLEX-R
 
 In our UART transmitter, **no branch or wait depends on the data**. The jump tests only the counter `X`; `pull` waits for any byte.
 
-Longer programs are hard to check by eye, so the assembler has a timing tool. Try it on these four.
+Try the assembler’s timing tool on these four programs.
 
 <!-- tool-hunt -->
 
-The tool compares two copies sending different bits, tick by tick. If one writes the pin and the other doesn’t, it names the line that split them. <!-- src: docs/site/how/make_tool.py runs the timing tool on all four -->
+The tool compares two copies sending different bits and flags where their pin writes differ in time. <!-- src: docs/site/how/make_tool.py runs the timing tool on all four -->
 
 It also lists when each pin write can happen. Find the stop bit in Chronium’s UART listing.
 
@@ -356,9 +358,11 @@ The fixed layout passed, though the simulation can’t say how long the dip woul
 <li role="row"><span class="lab" role="rowheader">Tiny Tapeout</span> <b class="big" role="cell">8 × 4 tiles</b><!-- src: info.yaml, docs/site/sitenums.py --> <p role="cell">Placed cells, timing repairs included, <a href="v5-layout-notes.md#lock-layout-sign-off">fill 61.4% of the core</a>.</p><!-- src: docs/v5-layout-notes.md --></li>
 </ul>
 
-With the four additions off, agents [reprogrammed sampled invented protocols](../stranger/ABLATION-RESULTS.md). All 20 programs passed; one is void under a strict sandbox rule. <!-- src: stranger/ABLATION-RESULTS.md -->
-They were twice as long and still used non-PIO features: `skip`, the timer, over 32 instructions. <!-- src: stranger/ABLATION-RESULTS.md, "It is not a stock-PIO result" -->
-In an exploratory slower-host test, 7 of 20 passed, against 20 of 20 with the additions. <!-- src: stranger/ABLATION-RESULTS.md, "Exploratory: a slower host" (1,000 clocks per host access) -->
+I tested 8 slow, small invented protocols plus [SQUISH](../stranger/SQUISH-RESULTS.md). None needed these extras. With all four groups off, [all 20 programs passed](../stranger/ABLATION-RESULTS.md) without host help, though a sandbox rule voided one. Total code size nearly doubled. Agents still used `skip`, the timer and programs over 32 instructions. <!-- src: stranger/ABLATION-RESULTS.md -->
+
+On [a PIO-like subset of Chronium](../stranger/ABLATION-PIO-RESULTS.md) with 32 words per engine, 18 of 20 submissions passed without host help. The other 2 needed the host to reorder bits. None failed. <!-- src: stranger/ABLATION-PIO-RESULTS.md -->
+
+More room means less squeezing. Just 2 of 20 programs would fit a real PIO block’s 32 shared words. Packet RAM holds messages on chip while the host catches up. In an [exploratory slower-host test](../stranger/ABLATION-RESULTS.md#exploratory-a-slower-host), 7 of 20 passed with the four groups off, against 20 of 20 with them on. I didn’t test fast protocols here. <!-- src: stranger/ABLATION-PIO-RESULTS.md, stranger/ABLATION-RESULTS.md -->
 
 <a id="hardware-and-area"></a>
 

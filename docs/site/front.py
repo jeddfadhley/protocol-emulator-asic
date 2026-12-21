@@ -854,6 +854,10 @@ def rounds():
              source("stranger/INVENTED-RESULTS.md", "Record")),
             ("Two-way, invented", N["duplex"], "Both ends of TALLYHOP, a new protocol with a reply deadline.", "35005612",
              source("stranger/DUPLEX-RESULTS.md", "Record")),
+            ("PIO-like subset", N["pio-plain"], f'I counted passes without host help. {N["pio-help"]} needed help and none failed.', N["pio-drand"],
+             source("stranger/ABLATION-PIO-RESULTS.md", "Record")),
+            ("GPT wrote the tasks", N["indep"], "GPT programmers passed on the model and RTL. The protocols were slow and simple.", N["indep-drand"],
+             source("stranger/INDEP-RESULTS.md", "Record")),
             ("Receivers", f'{N["receive-pass"]} of {N["receive-drawn"]}', "Reading a protocol instead of sending it. Eight decoders, drawn at random.", "34731412",
              source("stranger/RECEIVE-RESULTS.md", "Record")),
             ("Receivers, GPT", N["xvendor-b"], f'Counting name lookups as help gives {N["xvendor-b-literal"].split()[0]}, or {N["xvendor-b-literal-rc6"].split()[0]} with one test voided.', "34834612",
@@ -885,6 +889,12 @@ def rounds():
             f'<p class="grid-note">TALLYHOP is one protocol and four programs, in simulation, with no gate-level run. Its reply window, {N["duplex-window"]}, spans thousands of clocks. '
             'The test never sent a bad request or reply, and my agents wrote its test devices. '
             f'{source("stranger/DUPLEX-RESULTS.md#what-this-does-and-does-not-show", "What it does not show")}</p>'
+            f'<p class="grid-note">I tested Chronium’s model and RTL with {N["pio-words"]} words per engine on the same slow, small protocols as in '
+            f'{source("stranger/ABLATION-RESULTS.md", "the test with features switched off")}. '
+            f'{N["pio-fit"]} submissions would fit the {N["pio-imem"]} words shared by a real PIO block. '
+            '<a href="writeup.html#at-a-glance">What the extra room buys</a></p>'
+            f'<p class="grid-note">Without seeing Chronium or its manual, GPT wrote {N["indep"].split()[-1]} new protocols, the hidden tests and the judge. '
+            'I used GPT programmers too, so this round can’t tell us whether Claude programmers would pass GPT’s tasks.</p>'
             f'<h3 id="earlier-rounds">Earlier rounds, open book</h3>{group(cards)}'
             f'<p class="rounds-sum">{total} = {t("blind-counted")} counted. ir_irmp, the 68th target, passed in a follow-up and is not counted.</p>'
             f'<h3 id="board-rounds">The earlier programs, on the FPGA board</h3>'

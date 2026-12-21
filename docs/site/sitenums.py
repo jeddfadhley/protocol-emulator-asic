@@ -640,9 +640,22 @@ N["duplex"], = _grab(_dx, r"\*\*(\d+ of \d+) PASS\*\*, model and RTL equal")
 N["duplex-window"] = " ".join(_grab(_dx, r"must start its reply (\d+ to \d+) us after")) + " µs"
 # The ablation study (stranger/ABLATION-RESULTS.md): the "Beyond PIO" features off; the slow host run is exploratory.
 _ab = "stranger/ABLATION-RESULTS.md"
+N["ablation-sample"], = _grab(_ab, r"programmed all (\d+) sampled invented protocols")
 N["ablation-handins"], = _grab(_ab, r"All (\d+) hand-ins pass the same judge")
 N["ablation-slow-with"], N["ablation-slow-without"] = _grab(_ab, r"\| 1,000 clocks \(20 us\) \| (\d+ of \d+) \| (\d+ of \d+)")
 N["pio-imem"], = _grab(_ab, r"a stock PIO\s+block shares (\d+)")
+# The subset limits each engine separately. A real PIO block shares its instruction memory.
+_pio = "stranger/ABLATION-PIO-RESULTS.md"
+N["pio-words"], N["pio-plain"], N["pio-help"] = _grab(
+    _pio, r"\| plain PIO, (\d+) words per engine \| \*\*(\d+ of \d+)\*\* \((\d+) work with host help\)")
+N["pio-fit"], _shared = _grab(_pio, r"(\d+ of \d+)\s+would fit a real (\d+)-word block")
+assert _shared == N["pio-imem"]
+_plain, _total = map(int, N["pio-plain"].split(" of "))
+assert _plain + int(N["pio-help"]) == _total  # No submission failed.
+N["pio-drand"], = _grab(_pio, r"drand quicknet round (\d+)")
+_indep = "stranger/INDEP-RESULTS.md"
+N["indep"], = _grab(_indep, r"\*\*(\d+ of \d+) pass\*\*, on the model and on the RTL")
+N["indep-drand"], = _grab("stranger/inv-indep/beacon-seed.txt", r"drand quicknet round (\d+)")
 # Coverage sweep (sw/tests/sweep-protocols/record): 10,000 random variants of one parametrised program, not protocols.
 _sw = "sw/tests/sweep-protocols/record/"
 _v, _ok, _bad, _inf = _grab(_sw + "REPORT.md", r"Variants: (\d+)\. PASS (\d+), FAIL (\d+), INFEASIBLE (\d+)")
@@ -959,9 +972,17 @@ WRITEUP_NUM_CONTEXT = {
     "th-qualify": r"pass the timing tool",
     "th-tx": r"transmitters",
     "th-proved": r"solver-proved",
+    "ablation-sample": r"invented protocols",
     "ablation-handins": r"programs|hand-ins",
     "ablation-slow-without": r"slower host|exploratory",
-    "pio-imem": r"instructions",
+    "pio-imem": r"instructions|shared words|PIO block",
+    "pio-words": r"words per engine",
+    "pio-plain": r"without host help",
+    "pio-help": r"host help|host to reorder",
+    "pio-fit": r"fit|PIO block",
+    "pio-drand": r"drand",
+    "indep": r"GPT|model and RTL",
+    "indep-drand": r"drand",
     "invented-rtl": r"Verilog|RTL|clock for clock",
     "invented-gl": r"gates|layout",
     "invented-gl-runs": r"gate-level|gates",
@@ -1241,10 +1262,18 @@ SOURCES = {
     "th-proved": (["stranger/TIMING-HANDINS-2026-12-21.md"], "of those, the ones with a solver certificate at their own configuration"),
     "duplex": (["stranger/DUPLEX-RESULTS.md", "stranger/inv-duplex/results/rtl/TABLE.md"], "TALLYHOP hand-ins (two answerers, two askers, Claude and GPT) passing on the model and the RTL in lockstep, no host help"),
     "duplex-window": (["stranger/DUPLEX-RESULTS.md", "stranger/inv-duplex/SPEC.md"], "TALLYHOP's reply window after the request's last rising edge"),
+    "ablation-sample": ([_ab, _pio], "invented protocols sampled for both comparisons, excluding SQUISH"),
     "ablation-handins": (["stranger/ABLATION-RESULTS.md", "stranger/ablation/results/TABLE.md"], "ablation hand-ins passing the judge on the model and RTL with the five features off (one graded void for a breach line)"),
     "ablation-slow-with": (["stranger/ABLATION-RESULTS.md", "stranger/ablation/results/explore-host.md"], "exploratory, not pre-registered: earlier hand-ins (with the features) passing with 1,000 idle clocks per host access"),
     "ablation-slow-without": (["stranger/ABLATION-RESULTS.md", "stranger/ablation/results/explore-host.md"], "exploratory, not pre-registered: ablation hand-ins passing with 1,000 idle clocks per host access"),
     "pio-imem": (["stranger/ABLATION-RESULTS.md"], "instruction words a stock RP2040 PIO block shares"),
+    "pio-words": ([_pio], "instruction words allowed per engine on the PIO-like subset"),
+    "pio-plain": ([_pio, "stranger/ablation-pio/results/TABLE.md"], "subset submissions passing without host help on the model and RTL"),
+    "pio-help": ([_pio, "stranger/ablation-pio/results/review.md"], "subset submissions needing host help to reorder bits"),
+    "pio-fit": ([_pio], "subset submissions whose total instruction count fits one real PIO block"),
+    "pio-drand": ([_pio, "stranger/ablation-pio/beacon-seed.txt"], "drand round that seeded the PIO subset tests"),
+    "indep": ([_indep, "stranger/INDEP-PREREG.md", "stranger/inv-indep/results/rtl/table.txt"], "GPT programmers passing GPT-written tasks on the model and RTL"),
+    "indep-drand": (["stranger/inv-indep/beacon-seed.txt"], "drand round that seeded the GPT-written tests"),
     "invented-claude": (["stranger/INVENTED-RESULTS.md", "stranger/results-invented/TABLE.md"], "30 invented protocols drawn after sealing, written blind by Claude, passing with no host help"),
     "invented-gpt": (["stranger/INVENTED-RESULTS.md", "stranger/results-invented/TABLE.md"], "the same 30 written blind by OpenAI GPT, passing with no host help"),
     "invented-claude-predicted": (["stranger/INVENTED-RESULTS.md", "stranger/INVENTED-PREREG.md"], "Claude passes predicted before the draw"),
