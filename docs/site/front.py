@@ -115,9 +115,7 @@ def hero():
 <p class="hero-actions"><a class="pix-btn" href="writeup.html">Read the write-up</a>
 <a class="pix-btn secondary" href="playground/index.html">Playground</a></p>
 <p class="hero-status">FPGA · No silicon yet · <a href="judges.html">Why Chronium? →</a></p></div>
-<figure class="hero-claim"><a href="figures/wu-claim-hero.svg" aria-label="Enlarge the UART timing comparison"><img src="figures/wu-claim-hero.svg" width="600" height="446" fetchpriority="high" decoding="async"
-alt="Two programs send 0x55 and 0x0F. The branching example runs up to 400 ns late. With Chronium’s shipped UART transmitter, six edges disappear and none shifts."></a>
-<figcaption><span class="big">{escape(STORY_SHORT)}</span> Top: branching on data makes edges late. Bottom: Chronium’s UART keeps every edge on its tick.</figcaption></figure></div>'''
+{why_video()}</div>'''   # owner, 21 Dec: the video sits in the first screen; the timing figure left the front page (it is in the write-up and the video)
 
 
 def usb_point():
@@ -183,6 +181,7 @@ def landing():
                  'if(m[h])location.replace(m[h]);})();</script>')
     # Owner's site review (10 Dec): the interactive timing figure repeated the hero figure and is gone from this page.
     # It lives in the playground, one button away.
+    # owner, 21 Dec: the video sits in the hero beside "Read the write-up"
     return redirects + hero() + scorecard_html(compact=True) + protocol_row()
 
 
@@ -1094,7 +1093,7 @@ def why_video(video_id=None):
     vid = sitenums.WHY_VIDEO_ID if video_id is None else video_id
     assert vid == "" or re.fullmatch(r"[\w-]{11}", vid), "sitenums.WHY_VIDEO_ID: a YouTube id is 11 characters"
     cap = escape(sitenums.WHY_VIDEO_CAPTION)
-    alt = "A still from the video: a chip sends a 7 down one wire, and the computer receives a w with no error."
+    alt = "The video's opening title: the Chronium logo."
     img = f'<img src="{WHY_VIDEO_POSTER}" width="854" height="480" alt="{alt}">'
     # The play button: a right-pointing triangle drawn in whole pixels, on a square tile.
     tri = "".join(f'<rect x="{c + 3}" y="{c + 2}" width="1" height="{11 - 2 * c}"/>' for c in range(6))

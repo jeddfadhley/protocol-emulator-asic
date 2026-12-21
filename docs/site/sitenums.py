@@ -527,7 +527,7 @@ N = {
     # A count of protocols that exchanged data, not of passing results: PS/2's result of record is the FAIL of rerun 1
     # (docs/lab-2026-12-14.md, "PS/2"; record rule in test/board/declarations/2026-12-14-ps2-basys-hid.md), so every
     # page that states it carries BRIEF_PS2 beside it.
-    "brief-board": "9 protocols",
+    "brief-board": "9+ protocols",   # owner, 21 Dec: "9+" (the nine of the brief, plus VGA, WS2812 and MIDI on the board)
     # sw/tests/TIMING-ALL72-RESULTS.md: a pre-registered run gave each of the 73 configurations a checked timing class
     # (tested, not proved); 6 were not driven far enough to judge.
     "timing-classed": "73",
@@ -1280,7 +1280,7 @@ SCORECARD = [
                 f"and {N['invented-gpt-predicted']}. Claude agents invented the protocols and reviewed the hand-ins."),
          link="stranger/INVENTED-RESULTS.md", slots=[]),
     dict(key="brief-board", head="Real devices",
-         say="All nine exchanged data with another device. Several needed reruns, and PS/2 still counts as a failure.",
+         say="All nine brief protocols met real devices, plus VGA, LEDs and MIDI. PS/2 still counts as a failure.",
          # Red team, 15 Dec (docs/lab-2026-12-14.md): PS/2 as BRIEF_PS2; JTAG's BYPASS check passed only as a new row with
          # the host tool changed to 8-cycle commands; the Ethernet peer was a XIAO running our eth_pico firmware (lwIP).
          basis=("PS/2's first counted run failed; its pass came on a partly allowed rerun. JTAG passed after a host-tool change. "

@@ -407,7 +407,7 @@ def bench_page(doc, chapter, stat):
     n_diag = sum(len(d["chips"]) for d in diags)
     assert published == int(N["lab14-record-matrix"]) and len(runs) - published == int(N["lab14-nowitness"]), "matrix runs"
     assert n_diag == int(N["lab14-diag-matrix"]), "matrix-session diagnostics"
-    assert real == len(nine) == int(N["brief-board"].split()[0]), "nine protocols"
+    assert real == len(nine) == int(N["brief-board"].split()[0].rstrip("+")), "nine protocols"
     index = blob(f"{LAB}/README.md") + "#evening-runs-outside-the-matrix"
     stats = ('<div class="stats bench-stats">'
              + stat(f"{real} protocols", "from the brief exchanged data with real devices on the Basys 3, an FPGA board, not silicon. " + BRIEF_PS2)

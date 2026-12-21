@@ -666,8 +666,9 @@ def main(argv=None):
     # results and the limits (judge panel round 7, judge 4). Its unit is "programs", as in the write-up.
     front = (ROOT / "docs" / "site" / "front.py").read_text()
     hero = front.split("def hero():", 1)[-1].split("\ndef ", 1)[0]
-    if not 0 <= hero.find("escape(LANDING_WHAT)") < hero.find("hero-limits") < hero.find("escape(STORY_SHORT)"):
-        bad.append("front.py hero(): LANDING_WHAT first, then the limits line, then STORY_SHORT")
+    # From 21 Dec (owner) the video fills the hero; the timing figure with STORY_SHORT left the front page.
+    if not 0 <= hero.find("escape(LANDING_WHAT)") < hero.find("hero-limits"):
+        bad.append("front.py hero(): LANDING_WHAT first, then the limits line")
     if "configurations" in hero:
         bad.append('front.py hero(): says "configurations"; the landing page and the write-up say "programs"')
     check_writeup(bad, legacy=args.legacy_writeup)
