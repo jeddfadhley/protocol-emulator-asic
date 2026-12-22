@@ -280,56 +280,64 @@ The rule checker and the proof [agreed](../formal/rule-binding/RESULTS-2026-12-1
 
 ## Measured on an FPGA board
 
-![A Mac text editor displays a chip drawn in text and a greeting typed by Chronium.](media/board/usb-keyboard-mac-textedit.png)
+On an FPGA, a reprogrammable chip, Chronium exchanged data with real devices over all nine competition protocols. <!-- src: docs/judges.md, docs/figures/data/nine-protocols.md -->
 
-*Chronium [typed this drawing into a Mac](media/board/usb-keyboard-mac.mp4), with the engine timing each USB reply.*
+![A Mac displays a drawing and greeting.](media/board/usb-keyboard-mac-textedit.png)
 
-Chronium exchanged data with devices over all nine competition protocols. <!-- src: docs/judges.md, docs/figures/data/nine-protocols.md -->
-SPI, JTAG and CAN [passed after failures](lab-2026-12-14.md). PS/2 moved data both ways but [still counts as a failure](lab-2026-12-14.md#ps2). <!-- src: docs/judges.md, docs/lab-2026-12-14.md -->
+*Chronium [typed this into a Mac](media/board/usb-keyboard-mac.mp4), timing each USB reply.*
 
-![UART transmit passed, but receive failed at the highest rate. SPI, JTAG and CAN passed after failures. I²C, USB, Ethernet and SWD got replies. PS/2 failed its counted run, then passed on a rerun.](figures/wu-nine-real.svg)
+SPI, JTAG and CAN [failed before passing](lab-2026-12-14.md). PS/2 carried data both ways but [remains a **FAIL**](lab-2026-12-14.md#ps2). <!-- src: docs/judges.md, docs/lab-2026-12-14.md -->
+
+![UART transmit passed but receive failed at top speed. SPI, JTAG and CAN passed after failures. I²C, USB, Ethernet and SWD got replies. PS/2 failed, then passed on a rerun.](figures/wu-nine-real.svg)
 <!-- src: docs/figures/data/nine-protocols.md, docs/judges.md -->
 
-*Each square marks a test start, including failures.*
+*Each square marks a test start, failures included.*
 
 <a id="two-protocols-at-once"></a>
 
 ### Three protocols at once
 <!-- src: docs/judges.md, test/board/2026-12-14-lab/swap3/README.md -->
 
-While DMA fed UART and SPI from packet memory, I [reloaded the third engine 20 times](../test/board/2026-12-14-lab/swap3/README.md), alternating between I²C and WS2812 LEDs. <!-- src: test/board/2026-12-14-lab/swap3/README.md, docs/judges.md -->
-Another board timed every UART byte and SPI clock period. Each interval [stayed within 10 ns of its mean](../test/board/2026-12-14-lab/swap3/verdict.json), two of the checker’s samples. <!-- src: test/board/2026-12-14-lab/swap3/verdict.json, docs/judges.md -->
+I [reloaded the third engine 20 times](../test/board/2026-12-14-lab/swap3/README.md), switching between I²C and WS2812 LEDs, while UART and SPI kept time. DMA fed both from packet memory. <!-- src: test/board/2026-12-14-lab/swap3/README.md, docs/judges.md -->
+Another board timed every UART byte and SPI clock cycle. Each [stayed within 10 ns of its average](../test/board/2026-12-14-lab/swap3/verdict.json), two of the checker’s samples. <!-- src: test/board/2026-12-14-lab/swap3/verdict.json, docs/judges.md -->
 
 ### When the host fell behind
 
-I sped up host reads but still fed transmitters word by word. I counted [21 of 37 passes in Round 7c](lab-2026-12-14.md#round-7c), the result of record. After a wiring fix, [Round 7d’s partial rerun raised that to 27 of 37](lab-2026-12-14.md#round-7d). <!-- src: docs/lab-2026-12-14.md, stranger/ROUND6B-RESULTS.md -->
+More transmitters passed when I loaded whole messages in advance.
 
-In Round 8 I reran them with whole messages waiting on the chip, and sigrok [decoded **36 of 37**](../stranger/ROUND6B-RESULTS.md). Two of those passes ran on a rescaled clock. <!-- src: stranger/ROUND6B-RESULTS.md, docs/verification.md -->
+I replayed 37 transmitters from earlier AI tests on the board, to see if sigrok’s decoders could read them.
+
+In [Round 7c](lab-2026-12-14.md#round-7c), the host computer read faster but still fed them word by word. That gave 21 of 37, my counted result. [Round 7d, a partial rerun after a wiring fix](lab-2026-12-14.md#round-7d), raised it to 27. <!-- src: docs/lab-2026-12-14.md, stranger/ROUND6B-RESULTS.md -->
+
+In Round 8, whole messages waited on the chip. sigrok [decoded **36 of 37**](../stranger/ROUND6B-RESULTS.md). Two passes used a rescaled clock. <!-- src: stranger/ROUND6B-RESULTS.md, docs/verification.md -->
 
 <a id="key-takeaways"></a>
 <a id="what-the-checks-caught"></a>
 
 ## What broke, and how it was found
 
+A signal can pass and still be wrong.
+
 ### The pin that dipped
 
-I reset the chip while it held a pin high. Reset releases the pin, but a pull-up resistor should keep it high throughout.
+I reset the chip while it held a pin high. As reset let go, a pull-up resistor should keep it high.
 
-It stayed high in the design, but [dipped low](verification.md#3-two-bugs-found-by-verification) in the same test on the layout’s simulated gates. <!-- src: docs/verification.md, section 3 -->
+It stayed high in the design but [dipped low](verification.md#3-two-bugs-found-by-verification) when I simulated the layout’s gates. <!-- src: docs/verification.md, section 3 -->
 
-Reset also clears the pin’s data. What if that happens before the chip lets go?
+What if reset clears the data before the chip lets go?
 
 <!-- pin-dip -->
 
-The fixed layout passed, though the simulation can’t say how long the dip would last on a real chip. <!-- src: docs/verification.md, section 3 -->
+The fixed layout passed. Simulation can’t say how long a real dip lasts. <!-- src: docs/verification.md, section 3 -->
 
 ### Two more
 
-**The timing tool passed a program it should have flagged.** A review found the rule checker [misreading `in`’s source field](timing-soundness-2026-12-16-oblivious-fix.md). [New tests reject that program](timing-soundness-2026-12-16-oblivious-fix.md#the-fix), and no shipped program’s verdict changed. <!-- src: docs/timing-soundness-2026-12-16-oblivious-fix.md, sw/tests/test_timing_sound.py -->
+**The timing tool wrongly passed a program.** A review caught the rule checker [misreading where `in` gets its bits](timing-soundness-2026-12-16-oblivious-fix.md). [Tests now reject that program](timing-soundness-2026-12-16-oblivious-fix.md#the-fix). No shipped program’s verdict changed. <!-- src: docs/timing-soundness-2026-12-16-oblivious-fix.md, sw/tests/test_timing_sound.py -->
 
-**An LED pulse was too short.** Although sigrok [decoded the board’s LED signal](../test/board/2026-12-09-capture-ws2812/README.md), the wire stayed low for [less than the minimum](spec-audit.md#ws2812b-led-data) in the maker’s newer datasheet. A separate board [confirmed the corrected timings met those limits](../test/board/2026-12-14-lab/swap3/README.md) without an LED attached. <!-- src: docs/verification.md, docs/spec-audit.md, test/board/2026-12-14-lab/swap3/README.md -->
+**An LED pulse was too short.** sigrok [decoded the LED signal](../test/board/2026-12-09-capture-ws2812/README.md), but the low pulse [fell short of the maker’s newer minimum](spec-audit.md#ws2812b-led-data). Another board [confirmed the corrected timings met those limits](../test/board/2026-12-14-lab/swap3/README.md), without an LED attached. <!-- src: docs/verification.md, docs/spec-audit.md, test/board/2026-12-14-lab/swap3/README.md -->
 
 ## At a glance
+
 
 <ul class="rounds nine" role="table" aria-label="Chronium at a glance">
 <li role="row"><span class="lab" role="rowheader">Engines</span> <b class="big" role="cell">Three</b><!-- src: docs/isa.md, docs/site/sitenums.py --> <p role="cell">Each engine <a href="isa.md#overview">runs its own program</a>.</p></li>
@@ -347,37 +355,44 @@ The fixed layout passed, though the simulation can’t say how long the dip woul
 <li role="row"><span class="lab" role="rowheader">Tiny Tapeout</span> <b class="big" role="cell">8 × 4 tiles</b><!-- src: info.yaml, docs/site/sitenums.py --> <p role="cell">Placed cells, timing repairs included, <a href="v5-layout-notes.md#lock-layout-sign-off">fill 61.4% of the core</a>.</p><!-- src: docs/v5-layout-notes.md --></li>
 </ul>
 
-Do the four “Beyond PIO” extras matter? Without them, agents programmed 8 small invented protocols plus [SQUISH](../stranger/SQUISH-RESULTS.md). [All 20 programs passed](../stranger/ABLATION-RESULTS.md) without host help, though a sandbox rule voided one. Code size nearly doubled. <!-- src: stranger/ABLATION-RESULTS.md -->
+Do the “Beyond PIO” extras matter? Without them, agents tackled 8 small invented protocols plus [SQUISH](../stranger/SQUISH-RESULTS.md). [All 20 programs passed](../stranger/ABLATION-RESULTS.md) without host help. A file access rule voided one pass. Code size nearly doubled. <!-- src: stranger/ABLATION-RESULTS.md -->
 
-On [a PIO-like subset](../stranger/ABLATION-PIO-RESULTS.md) with 32 words per engine, 18 of 20 submissions passed and 2 needed host help. A real PIO block shares its 32 words, so just the two SQUISH senders would fit. With a slow host, the extras help: in an [exploratory test](../stranger/ABLATION-RESULTS.md#exploratory-a-slower-host), 7 of 20 passed without them, against 20 of 20 with them. I didn’t test fast protocols here. <!-- src: stranger/ABLATION-PIO-RESULTS.md, One shared PIO block; stranger/ABLATION-RESULTS.md -->
+With [PIO-like instructions](../stranger/ABLATION-PIO-RESULTS.md) and 32 words per engine, 18 of 20 passed unaided. The rest needed host help. A PIO block shares that space, so just the two SQUISH senders would fit.
+
+I [slowed the host in an exploratory test](../stranger/ABLATION-RESULTS.md#exploratory-a-slower-host). Without the extras, 7 of 20 passed. All passed with them. I didn’t test fast protocols here. <!-- src: stranger/ABLATION-PIO-RESULTS.md, One shared PIO block; stranger/ABLATION-RESULTS.md -->
 
 <a id="hardware-and-area"></a>
 
 ## From the design to the layout
 
-![The layout with metal layers lifted above the logic and memory blocks.](media/render/pemu-v5-pixel-exploded-hero-1280.png)
+At **50 MHz**, every path met its setup time under my stricter checks.
 
-*The metal layers are lifted to show the memories.*
+![Metal layers above logic and memories.](media/render/pemu-v5-pixel-exploded-hero-1280.png)
+
+*Lifting the metal reveals the memories.*
 
 <!-- src: info.yaml, docs/isa.md -->
 
 <a id="what-is-claimed-and-how-it-is-checked"></a>
 
-For Tiny Tapeout’s shuttle, a shared production run, the layout [passed precheck](verification.md#records-behind-the-write-up) and [standard timing checks at 66 MHz](signoff-extra.md#clock). The template assumes generic pin delays and one wiring model. I also tried longer pad delays and uneven clocks. <!-- src: docs/v5-layout-notes.md, docs/signoff-extra.md sections Clock and 2 -->
+The layout [passed precheck](verification.md#records-behind-the-write-up) for Tiny Tapeout’s shuttle, a shared production run. The [standard timing check passed at 66 MHz](signoff-extra.md#clock) with generic pin delays and one wiring model. <!-- src: docs/v5-layout-notes.md, docs/signoff-extra.md sections Clock and 2 -->
 
-A corner combines manufacturing conditions, voltage and temperature. With typical, slow and fast gate and wire delays, [data moved no pin edge](gl-claim.md) in the 17 qualifying programs. <!-- src: docs/v5-layout-notes.md, Corners; docs/gl-claim.md, Result (51 of 51; typical, slow and fast) -->
-The chip tests [passed with gate delays](verification.md#claims-evidence-rerun) at three corners and with wire delays at the typical one, minus three long error-rate tests. <!-- src: docs/verification.md, Claims, "The routed netlist runs the chip tests with cell delays"; docs/signoff-extra.md section 1 -->
+A corner combines manufacturing conditions, voltage and temperature. With slow, typical and fast gate and wire delays, [data never shifted a pin edge](gl-claim.md) in the 17 qualifying programs. <!-- src: docs/v5-layout-notes.md, Corners; docs/gl-claim.md, Result (51 of 51; typical, slow and fast) -->
+
+The wider chip tests [passed with gate delays](verification.md#claims-evidence-rerun) at each corner. I added wire delays at the typical corner alone. I skipped three long error-rate tests. <!-- src: docs/verification.md, Claims, "The routed netlist runs the chip tests with cell delays"; docs/signoff-extra.md section 1 -->
 
 A separate check [proved the final layout file matches the RTL](layout-eq.md#evidence), excluding memory contents.
 
 ### Will it work on the shuttle?
+
+At higher speeds, longer pad delays and uneven clocks made some signals late. Data must stay steady before a clock edge for setup and afterwards for hold.
 
 | Check | Result | Detail |
 |---|---|---|
 | Setup at 50 MHz | +1.399 ns | [Worst case](signoff-extra.md) over corners, pads and clock duty. <!-- src: docs/signoff-extra.md, Clock --> |
 | Hold | +0.110 ns | [Fast corner](v5-layout-notes.md#lock-layout-sign-off), between registers, repaired at the slow corner. <!-- src: docs/v5-layout-notes.md, Lock layout sign-off --> |
 | 60 MHz and 66 MHz | Misses | With longer pad delays, falling-edge paths [miss by 0.101 ns, then up to 0.8 ns](signoff-extra.md#2-static-timing-under-our-own-constraints). The board’s clock stops near 66 MHz. <!-- src: docs/signoff-extra.md section 2 and "60 MHz (local run)" --> |
-| Memories | Vendor timing | [Untimed](v5-layout-notes.md#lock-layout-sign-off) in gate-level runs. Black boxes in the wiring check. <!-- src: docs/v5-layout-notes.md, Lock layout sign-off (Corners; DRC, LVS, antenna; Simulation) --> |
+| Memories | Vendor timing | [Untimed](v5-layout-notes.md#lock-layout-sign-off) in most gate-level runs, [timed in one later check](../test/silicon-checks/README.md). Black boxes in the wiring check. <!-- src: docs/v5-layout-notes.md, Lock layout sign-off (Corners; DRC, LVS, antenna; Simulation) --> |
 | Reset | Not synchronised | [200 of 200](signoff-extra.md#what-the-negative-input-hold-means) simulated release times started correctly. <!-- src: docs/signoff-extra.md; src/pe_core.v (rst_n used directly, no synchroniser) --> |
 | Tiny Tapeout demo board | Not yet run | The [loader](tt-demoboard.md) passed against a fake copy of its software. <!-- src: docs/tt-demoboard.md, Status --> |
 
@@ -389,36 +404,47 @@ A separate check [proved the final layout file matches the RTL](layout-eq.md#evi
 
 **Timing proof**
 
-- The proof requires the rule and [these conditions](#what-it-leaves-out).
-- The separate proof for each program fixes the pins and clock divider. <!-- src: docs/certify-results.md, docs/judges.md -->
-- I [compared the rewritten half-clock model with the original](verification.md#1-verification-matrix) for just a few clocks after reset.
-- The timing tool is [tested but unproved](../formal/rule-binding/RESULTS-2026-12-18.md). A solver [certified 67 of 77 program configurations](certify-results.md) it accepted, and found no counterexample in the other ten. <!-- src: docs/certify-results.md -->
+The proof requires [these conditions](#what-it-leaves-out) and no branches or waits on data.
+Each program’s own proof fixes its pins and clock divider. <!-- src: docs/certify-results.md, docs/judges.md -->
+I [compared the original and rewritten half-clock models](verification.md#1-verification-matrix) for just a few clocks after reset.
+
+The timing tool is [tested but unproved](../formal/rule-binding/RESULTS-2026-12-18.md). A solver [certified 67 of 77 accepted program configurations](certify-results.md). It found no counterexample in the rest. <!-- src: docs/certify-results.md -->
 
 **Blind tests**
 
-- **One AI family, Claude, wrote everything in the main test:** task sheets, hidden tests, transmitters and review. sigrok decoded the signals. <!-- src: stranger/ROUND5-PREREG.md, Roles; stranger/ROUND5-RESULTS.md -->
-- The 30 invented protocols were one-way, with up to four wires and up to 128 payload bits per message. I required at least 500 ns between changes on each wire. <!-- src: stranger/INVENTED-PREREG.md, The envelope; stranger/INVENTED-RESULTS.md -->
-- **TALLYHOP is one case.** Its reply window spans thousands of clocks. I didn’t test how the programs handle malformed requests or early, late or invalid replies. My agents wrote the test devices. I didn’t simulate the gates. <!-- src: stranger/DUPLEX-RESULTS.md, "What this does and does not show"; stranger/DUPLEX-DEVIATIONS.md -->
-- Task sheet writers could read the decoders and chose how much to cover. <!-- src: stranger/ROUND5-PREREG.md, stranger/r5/z80/TASK.md -->
-- The manual wasn’t frozen. It changed between the earlier open-book rounds and Round 5, which used the same 68 decoders. <!-- src: git diff 0b01aeb dfb53c22 -- docs/isa.md docs/programming.md (776 insertions, 511 deletions); stranger/ROUND3.md and stranger/ROUND4.md "Chip and manual" (pinned at 0b01aeb); stranger/ROUND5-DEVIATIONS.md (seal commit dfb53c22) -->
-- Judging [started late](../stranger/ROUND5-DEVIATIONS.md), after the random seed became public. I’d already frozen the submissions. **Three passes needed reruns** because my test rig failed. <!-- src: stranger/ROUND5-RESULTS.md -->
-- The checks [rejected 514 of 607](../stranger/ROUND5-CONTROLS-RESULTS.md) deliberately altered copies. Of the 93 they accepted, most stayed within limits or left the behaviour being judged unchanged. **Six were wrong and still passed.** <!-- src: stranger/ROUND5-CONTROLS-RESULTS.md -->
-- A ruling before the test messages were known let the host turn a decoded number into a name. That gives **GPT 29 of 30**. [Literal readings](../stranger/XVENDOR-RESULTS.md#the-reviewers-decisions-and-the-literal-reading) give 24 of 30 or 23 of 30. <!-- src: stranger/XVENDOR-RESULTS.md, docs/judges.md -->
-- Some of the [64 real-world protocols](protocol-coverage.md#rules) needed **host help**.
+**One AI family, Claude,** wrote Round 5’s task sheets, hidden tests, transmitters and review. sigrok decoded the signals. <!-- src: stranger/ROUND5-PREREG.md, Roles; stranger/ROUND5-RESULTS.md -->
+Task writers could read decoder code and chose what to cover. <!-- src: stranger/ROUND5-PREREG.md, stranger/r5/z80/TASK.md -->
+Earlier open-book rounds used the same 68 decoders, but the manual changed before Round 5. <!-- src: git diff 0b01aeb dfb53c22 -- docs/isa.md docs/programming.md (776 insertions, 511 deletions); stranger/ROUND3.md and stranger/ROUND4.md "Chip and manual" (pinned at 0b01aeb); stranger/ROUND5-DEVIATIONS.md (seal commit dfb53c22) -->
+
+Judging [started late](../stranger/ROUND5-DEVIATIONS.md), after the random seed for the messages became public. I’d already frozen submissions. Test rig failures forced **reruns for three passes**. <!-- src: stranger/ROUND5-RESULTS.md -->
+
+The checks [rejected 514 of 607 deliberately altered copies](../stranger/ROUND5-CONTROLS-RESULTS.md). Most others stayed within limits or preserved the behaviour tested. **Six were wrong and still passed.** <!-- src: stranger/ROUND5-CONTROLS-RESULTS.md -->
+
+Before the messages were known, a ruling let the host turn decoded numbers into names. GPT’s receivers scored **29 of 30**. [Literal readings](../stranger/XVENDOR-RESULTS.md#the-reviewers-decisions-and-the-literal-reading) give 24 of 30 or 23 of 30. <!-- src: stranger/XVENDOR-RESULTS.md, docs/judges.md -->
+
+The 30 invented protocols ran one way over up to four wires. Messages carried up to 128 data bits. Each wire needed at least 500 ns between changes. <!-- src: stranger/INVENTED-PREREG.md, The envelope; stranger/INVENTED-RESULTS.md -->
+
+**TALLYHOP is one case.** Its reply window spans thousands of clocks. My agents wrote the test devices. I skipped gate simulation. I didn’t test malformed requests or early, late or invalid replies. <!-- src: stranger/DUPLEX-RESULTS.md, "What this does and does not show"; stranger/DUPLEX-DEVIATIONS.md -->
+
+Some of the [64 real-world protocols](protocol-coverage.md#rules) needed **host help**.
 
 **Board tests**
 
-- The agents who wrote the 37 earlier transmitters could read sigrok’s code.
-- I ran CAN without transceivers and Ethernet over logic wires. USB missed electrical requirements.
-- The host [worked out some checksums and parity bits](#the-chips-job). <!-- src: docs/judges.md -->
-- **UART receive failed** at the highest tested rate, with four stray bytes and one overflow. [Glitches on the pin](uart-rx-limits.md) are the likely cause, though that’s unproven.
-- **I still count PS/2 as a FAIL**, as I hadn’t explained a lost keyboard command before the rerun. <!-- src: docs/lab-2026-12-14.md, docs/judges.md -->
-- Reloading the third engine took [five practice runs](../test/board/declarations/2026-12-14-swap3.md), with fixes to the checker and the plan. <!-- src: docs/writeup.md, test/board/declarations/2026-12-14-swap3.md -->
+The agents who wrote the 37 transmitters could read sigrok’s code.
+
+I ran CAN without transceivers and Ethernet over logic wires. USB missed electrical requirements.
+The host [calculated some checksums and parity bits](#the-chips-job). <!-- src: docs/judges.md -->
+
+**UART receive failed** at the highest tested rate. Four stray bytes arrived and the buffer overflowed once. I suspect [brief unwanted pin changes](uart-rx-limits.md) but can’t prove it.
+
+**PS/2 remains a FAIL.** I hadn’t explained a lost keyboard command before the rerun. <!-- src: docs/lab-2026-12-14.md, docs/judges.md -->
+
+Reloading the third engine took [five practice runs](../test/board/declarations/2026-12-14-swap3.md) and fixes to the checker and plan. <!-- src: docs/writeup.md, test/board/declarations/2026-12-14-swap3.md -->
 
 **Layout checks**
 
-- An input changing close to a clock edge [could be captured one clock early](signoff-extra.md#what-the-negative-input-hold-means).
-- All [simulated timing violations](gl-slow66.md) occurred during reset or where external inputs enter clocked logic.
+Inputs changing near clock edges [could register one clock early](signoff-extra.md#what-the-negative-input-hold-means).
+All [simulated timing violations](gl-slow66.md) occurred during reset or where external inputs enter clocked logic.
 
 [Full limits and rerun rules](verification.md#4-known-limits) · [Blind tests and judging records](verification.md#blind-tests-rounds-and-counts)
 
