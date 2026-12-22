@@ -36,17 +36,9 @@ A PIO program can calculate checksums and handle missing replies. I chose hardwa
 
 ## What’s inside an engine?
 
-A host computer loads programs over a serial link called SPI, then starts the engines.
-They run while the host does other work. <!-- src: docs/programming.md, The model in one paragraph -->
+A host computer loads programs over a serial link called SPI, starts the engines and does other work. An engine counts time in **ticks**, and the host picks how many chip clocks make one. Every **instruction** takes a tick, plus any delay in square brackets and any waiting. <!-- src: docs/programming.md, The model in one paragraph; docs/isa.md 2.1 -->
 
-The host sets chip clocks per **tick**. <!-- src: docs/isa.md 2.1 -->
-Each **instruction** takes one tick plus any waiting and any delay in square brackets. <!-- src: docs/isa.md 2.1 -->
-
-**X and Y** are small stores called registers. I’ll count bits with **X**. <!-- src: docs/isa.md Overview -->
-
-The output **shift register** sends a **word** to a pin bit by bit. The input shift register `isr` collects bits. <!-- src: docs/programming.md, The model in one paragraph; docs/isa.md Overview -->
-
-The host can queue up to four words in a **FIFO**, short for “first in, first out”. <!-- src: docs/programming.md, "The TX FIFO holds 4 words" -->
+**X** and **Y** are small stores called registers, and I’ll count bits with **X**. The output **shift register** sends a **word** to a pin one bit at a time. Incoming bits collect in the input shift register, `isr`. Up to four words wait in a queue, the **FIFO** (“first in, first out”). <!-- src: docs/isa.md Overview; docs/programming.md, The model in one paragraph; "The TX FIFO holds 4 words" -->
 
 I’ll use four [instructions borrowed from PIO](isa.md#overview).
 
