@@ -1,6 +1,6 @@
 <section class="play" id="play" aria-label="Playable walkthrough: a protocol invented after the design froze, then a timing fault and how Chronium checks for it">
 <div class="play-step" id="play-0">
-<h3 class="play-h"><span class="play-no">1</span>Try a protocol nobody had written down</h3>
+<h3 class="play-h"><span class="play-no">1</span>Send a protocol nobody had written down</h3>
 <p>Flexibility is the competition’s main question, so I invented SQUISH on the 20th of December, long after I froze the design.</p>
 <p>SQUISH sends data down one wire as the gaps between flips. <b>The first gap lasts 12 units of 100 ns.</b> Each 1 makes the next gap one unit longer, and each 0 one unit shorter, so the wire’s rhythm follows the data. When a gap reaches 8 or 16 units, the next one snaps back to 12, and that snap carries no data.</p>
 <p>The toy shows the rules in your browser. I tested the agents’ programs separately in simulation.</p>
@@ -29,7 +29,7 @@
 </div>
 
 <div class="play-step" id="play-1">
-<h3 class="play-h"><span class="play-no">2</span>A new program has to keep time. Send a 7</h3>
+<h3 class="play-h"><span class="play-no">2</span>Send a 7, get a w</h3>
 <p>UART sends a character down one wire, and there’s no checksum to catch a mistake.</p>
 <p>The transmitter pulls the wire low for a start bit. Then come eight data bits, lowest first, and a high stop bit. The receiver uses its own clock to read the wire at set times after the start bit, once per bit.</p>
 <p><b>Here’s a UART transmitter that branches on each bit.</b> It runs on the same model of Chronium.</p>
@@ -59,7 +59,7 @@
 </div>
 
 <div class="play-step" id="play-3">
-<h3 class="play-h"><span class="play-no">3</span>Find the slow path, then fix it</h3>
+<h3 class="play-h"><span class="play-no">3</span>Find the slow path and fix it</h3>
 <p>The program branches, taking one path for a 0 and another for a 1. Compare the two lists to find the extra tick.</p>
 <div class="play-fig">
   <div class="play-lists" id="play-lists">
@@ -122,7 +122,7 @@
 </div>
 
 <div class="play-step" id="play-6">
-<h3 class="play-h"><span class="play-no">4</span>Chronium: timing you can check before you send</h3>
+<h3 class="play-h"><span class="play-no">4</span>Check the timing before you send</h3>
 <p>Chronium’s UART program follows the same path for a 0 and a 1, because it never tests the bit. One instruction, <code>out pins, 1</code>, copies it straight to the pin where the wire connects.</p>
 <div class="play-fig"><pre class="play-listing play-plain" id="play-list6" aria-label="Chronium's UART transmit program">  pull                 ; wait for a byte
   set pins, 0 [7]      ; start bit
