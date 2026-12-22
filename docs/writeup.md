@@ -203,15 +203,25 @@ GPT programmers [passed 10 of 10](../stranger/INDEP-RESULTS.md) slow, simple GPT
 
 ## The rule and the timing tool
 
-In my UART transmitter, **no branch or wait depends on the data**. The jump tests `X` and `pull` waits for any byte.
+Chronium’s engine inherited fixed-time instructions from the Raspberry Pi Pico’s PIO. Apart from waits, each takes one tick plus its bracketed delay. What if sending a one takes an extra jump? <!-- src: docs/isa.md Overview and 2.1; docs/programming.md appendix; docs/site/scrolly_branchy.pasm -->
 
-Try the assembler’s timing tool on these four programs.
+In my UART transmitter, `out pins, 1` lets the bit choose the pin’s level, not the path. The jump tests `X` and `pull` waits for any byte. <!-- src: sw/programs/uart_tx.pasm -->
+
+In cryptography, people [verifying constant-time code](https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/almeida) compare two runs with different secret keys to prove both take the same time. I applied that idea to protocol pins. <!-- src: Almeida et al., USENIX Security 2016; formal/oblivious-chip-loop/PRENOTE-2026-12-18.md, The property -->
+
+**No branch or wait may depend on data.** Even `skip` counts as a branch. <!-- src: sw/pemu/oblivious.py; formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+**Data** means the message, input pins, timer and anything calculated from them. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+
+A solver checked the whole chip’s digital design down to the contact pads, within [these limits](#what-it-leaves-out). Programs following the rule write their pins on the same ticks whatever the message. **One proof covers them all**, even programs nobody’s written yet. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+
+To check a program before sending, I use the assembler’s timing tool. It lists the tick of every pin write and flags any the data could move. <!-- src: sw/pemu/oblivious.py; docs/programming.md, Assembler; docs/timing-table.md -->
+
 
 <!-- tool-hunt -->
 
-The tool flags differences in pin write times between copies sending different bits. <!-- src: docs/site/how/make_tool.py runs the timing tool on all four -->
+On the [Why page](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html#play-3), changing `[4]` to `[3]` makes up for that extra jump. The tool passes “Your fix” because both paths take equal time. The fixed transmitter branches on data, so the proof excludes it. <!-- src: docs/judges.md; docs/site/how/make_tool.py; docs/timing-table.md -->
 
-Which write time marks the UART stop bit?
+Try these four programs. Which tick starts the stop bit?
 
 ```
 ; timing: uart_tx (6 words; config: X = 7)
@@ -226,13 +236,9 @@ Which write time marks the UART stop bit?
 ```
 <!-- src: output of (cd sw && python3 -m pemu.asm --timing programs/uart_tx.pasm), run in the worktree 19 Dec -->
 
-**The tool** passes “Your fix” because both paths take equal time.
+[17 of the 48 shipped programs](ni-all2-results.md) that drive pins pass both checks.
 
-**The rule** forbids branching or waiting on data; even `skip` is a branch. Then the data can’t move a pin write. The fixed transmitter branches on data, so the proof excludes it.
-
-[17 of the 48 shipped programs](ni-all2-results.md) that drive pins pass both checks. In most others, data, length or another device sets the timing. The tool still lists every pin write and flags possible shifts.
-
-On 21 December I counted 175 agent-written transmitters. [43 pass the timing tool and 40 are solver-proved](../stranger/TIMING-HANDINS-2026-12-21.md). Most others let the message steer their timing. <!-- src: stranger/TIMING-HANDINS-2026-12-21.md, Headline --> <!-- every flagged program branches or waits on data; ws2812_bridge is the one that needn’t -->
+On 21 December I counted 175 agent-written transmitters. [43 pass the timing tool and 40 are solver-proved](../stranger/TIMING-HANDINS-2026-12-21.md). <!-- src: stranger/TIMING-HANDINS-2026-12-21.md, Headline --> <!-- every flagged program branches or waits on data; ws2812_bridge is the one that needn’t -->
 
 TURNSTILE’s second `skip` helps count zeros. Every third consecutive zero adds a step, delaying later writes. <!-- src: pemu.asm --timing on stranger/f04b-inv-claude/turnstile_tx.pasm; stranger/inv/f04b/SPEC.md -->
 
@@ -249,30 +255,23 @@ TURNSTILE’s second `skip` helps count zeros. Every third consecutive zero adds
 
 ## How the proof works
 
-Give two copies of the chip different messages but the same program, host commands and signals on the pins they wait for.
-By **data** I mean the message, the input pins, the timer and anything calculated from them. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+Give two copies of the chip different messages but the same program, host commands and signals on the pins they wait for. <!-- src: formal/oblivious-chip-loop/PRENOTE-2026-12-18.md, The property -->
 
-Both copies start on the same line and tick. Which instruction could make one fall behind?
+Which instruction could make one fall behind?
 
 <!-- proof-break -->
 
-Following the rule keeps the copies in step. The **solver** checked the whole chip’s design for every possible data value. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+I ran k-induction with Yosys and Yices. If instruction timing matches for several clocks, must it match on the next? <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
-I used induction. If instruction timing matches for several clocks, must it match on the next?
-
-One matching clock was too few. The solver could start in a state the chip could never reach.
+One matching clock let the solver start in an impossible state.
 
 The solver checked [four clocks from reset](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md). It proved that after any four matching clocks, the fifth must match. Repeating that step covers every clock. Two matching clocks sufficed in a separate run. Since pins can change on either edge, I checked every half clock too. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, criteria 2 and 3 (k = 4 clocks, 8 half clocks) and the k = 1 FAIL row; k = 2 also passed -->
 
-I never specified a program, so **one proof covers every program that follows the rule**. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
-
-I ran k-induction with Yosys and Yices.
-
 ### Would it notice a fault?
 
-A check that always passes might miss everything, so agents deliberately weakened the proof’s rules and assumptions. With the main rule off, the solver [found a counterexample in 1.3 seconds](../formal/oblivious-chip-loop/results/counted-eb978e6d/controls.json). It caught **53 of 53** such changes to the whole-chip proof, none of them bugs planted in the chip. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md; controls.json and ctl/rule_off.diff, control rule_off -->
+Agents weakened the proof’s assumptions and rules, leaving the chip unchanged. The solver caught **53 of 53** changes. Without the main rule, it [found a counterexample in 1.3 seconds](../formal/oblivious-chip-loop/results/counted-eb978e6d/controls.json). <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md; controls.json and ctl/rule_off.diff, control rule_off -->
 
-The software’s one-word-at-a-time check must apply the same rule as the proof, and [the two agreed](../formal/rule-binding/RESULTS-2026-12-18.md) on **all 65,536 instruction words**. <!-- src: formal/rule-binding/RESULTS-2026-12-18.md -->
+The rule checker and the proof [agreed](../formal/rule-binding/RESULTS-2026-12-18.md) on **all 65,536 instruction words**. <!-- src: formal/rule-binding/RESULTS-2026-12-18.md -->
 
 ### What it leaves out
 
