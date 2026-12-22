@@ -494,7 +494,7 @@ def main(output, viewer_dir=None):
     (out / "reference.html").write_text(page("Reference · Chronium", reference(viewer), "reference.html", ["margins.js"], styles=["extras.css"],
         description="Chronium's manuals: instruction set, assembly guide, protocol catalogue, datasheet, power estimate and the AI disclosure."))
     # Submission summary: docs/judges.md, rendered whole (the URL stays judges.html). Linked from the header, the footer and the landing page.
-    (out / "judges.html").write_text(page("Why Chronium? · Chronium", judges_page((DOCS / "judges.md").read_text(), judges_render), "judges.html", ["report.js", "margins.js", "sumfigs.js", "play.js"], styles=["sumfigs.css", "play.css"],
+    (out / "judges.html").write_text(page("Why Chronium? · Chronium", judges_page((DOCS / "judges.md").read_text(), judges_render), "judges.html", ["report.js", "margins.js", "sumfigs.js", "play.js", "how/proof.js"], styles=["sumfigs.css", "play.css", "how/how.css", "how/proof.css"],
         description="Send a 7 down a wire and a w arrives. Try the problem Chronium was built for, then see how the chip answers it, and where it stops."))
     for name, (title, url) in RETIRED.items():
         (out / name).parent.mkdir(parents=True, exist_ok=True)
