@@ -6,15 +6,15 @@ On 20 December, after I froze Chronium’s design, I invented [SQUISH](https://j
 
 Each one makes the next gap between flips 100 ns longer. Each zero makes it 100 ns shorter. <!-- src: stranger/inv-squish/SPEC.md, Signalling and Example; stranger/SQUISH-RESULTS.md -->
 
-Chronium’s three **engines** run pin programs. Four AI agents had the rules, manual and tools but no SQUISH program to copy. [Both senders and both receivers passed](../stranger/SQUISH-RESULTS.md) without host help. <!-- src: docs/isa.md, Overview; stranger/inv-squish/tasks/squish-tx/TASK.md; stranger/inv-squish/tasks/squish-rx/TASK.md; stranger/SQUISH-RESULTS.md, Grades -->
+Chronium’s three **engines** run pin programs. Four AI agents had the rules, manual and tools but no SQUISH program to copy. [Both senders and both receivers passed](../stranger/SQUISH-RESULTS.md) without the host computer doing protocol work. <!-- src: docs/isa.md, Overview; stranger/inv-squish/tasks/squish-tx/TASK.md; stranger/inv-squish/tasks/squish-rx/TASK.md; stranger/SQUISH-RESULTS.md, Grades -->
 
-On [30 other invented protocols](#protocols-nobody-had-published), Claude passed 27 of 30 and GPT 23 of 30 without host help. On the three Claude missed, both teams’ programs worked with host help, so all 30 had working programs. <!-- src: stranger/INVENTED-RESULTS.md, Shared misses and RTL in lockstep -->
+On [30 other invented protocols](#protocols-nobody-had-published), Claude passed 27 and GPT 23 without [host help](#the-chips-job). On the three Claude missed, both teams’ programs worked with host help, so all 30 had working programs. <!-- src: stranger/INVENTED-RESULTS.md, Shared misses and RTL in lockstep -->
 
-In a blind test, transmitters for **65 of 68** sigrok decoders passed. <!-- src: stranger/ROUND5-RESULTS.md -->
+In a blind test, transmitters for **65 of 68** decoders in the sigrok toolkit passed. <!-- src: stranger/ROUND5-RESULTS.md -->
 
-All three ran in simulation. No chip has been made yet, so I tested real devices on an FPGA.
+All three tests were simulations. No chip has been made yet, so I tested real devices on an FPGA, a reprogrammable chip.
 
-Chronium also keeps time. [A solver proved](verification.md#pin-timing-is-fixed-by-the-program) each completed instruction takes exactly its written time, plus any waiting. Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin change to another clock tick. Given fixed host commands and inputs, solvers proved each, including UART transmit and SPI controller. Proofs cover the whole chip and pads, within stated limits. SQUISH falls outside this proof because its data sets its timing. [Limits](#limits) <!-- src: docs/timing-table.md; docs/verification.md, "Pin timing is fixed by the program" (one engine: ISA conformance; whole chip: the rule proof; UART transmit and the SPI controller qualify) -->
+Chronium also keeps time. [A maths tool called a solver proved](verification.md#pin-timing-is-fixed-by-the-program) each completed instruction takes exactly its written time, plus any waiting. Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin change to another clock tick. Given fixed host commands and inputs, solvers proved each, including UART transmit and SPI controller. Proofs cover the whole chip and pads, within stated limits. SQUISH falls outside this proof because its data sets its timing. [Limits](#limits) <!-- src: docs/timing-table.md; docs/verification.md, "Pin timing is fixed by the program" (one engine: ISA conformance; whole chip: the rule proof; UART transmit and the SPI controller qualify) -->
 
 ## What do people use today?
 
@@ -160,14 +160,14 @@ Try it in the [playground](https://jeddfadhley.github.io/protocol-emulator-asic/
 
 ### What the agents could see
 
-In Round 5, each agent got the manual and a [one-page task sheet](../stranger/ROUND5-PREREG.md#procedure) describing its signal. Agents could test on the Python model. I withheld my program files, decoder source and hidden tests, but the manual has a worked UART transmitter. <!-- src: stranger/ROUND5-PREREG.md, stranger/ROUND5-EFFORT.md -->
+In Round 5, each programmer got the manual and a [one-page task sheet](../stranger/ROUND5-PREREG.md#procedure) describing its signal. Agents could test on the Python model. I withheld my program files, decoder source and hidden tests, but the manual has a worked UART transmitter. <!-- src: stranger/ROUND5-PREREG.md, stranger/ROUND5-EFFORT.md -->
 
 After the last submission, a public draw [set the messages](../stranger/ROUND5-PREREG.md#seed). Transmitters had to run unchanged on the simulated hardware design (RTL) and meet timing limits the decoders don’t check. <!-- src: stranger/ROUND5-RESULTS.md -->
 I counted each agent’s [original submission](../stranger/ROUND5-RESULTS.md), with no revisions. <!-- src: stranger/ROUND5-RESULTS.md, docs/judges.md -->
 
 | Blind test | What the agents wrote | Passed | Predicted |
 |---|---|---|---|
-| [Transmitter test](../stranger/ROUND5-RESULTS.md) | Transmitters for all 68 sigrok decoders | 65 of 68 | 50 |
+| [Transmitter test](../stranger/ROUND5-RESULTS.md) | Transmitters for all 68 sigrok logic decoders | 65 of 68 | 50 |
 | [Receive test](../stranger/RECEIVE-RESULTS.md) | Receivers for 8 randomly chosen decoders | 8 of 8 | 3 |
 | [GPT, a different AI family](../stranger/XVENDOR-RESULTS.md) | Receivers for 30 decoders | 29 of 30 | 17 |
 | [Invented protocols](../stranger/INVENTED-RESULTS.md) | Programs for new protocols | Claude 27 of 30, GPT 23 of 30 | Claude 21, GPT 19 |
@@ -180,7 +180,7 @@ On the [final layout’s simulated gates](../stranger/INVENTED-GATELEVEL-RESULTS
 
 <ul class="rounds nine" role="table" aria-label="Which number is which">
 <li role="row"><span class="lab" role="rowheader">Real-world protocols</span> <b class="big" role="cell">64</b> <p role="cell">At least one program for each, mine or an agent’s, <a href="protocol-coverage.md#rules">passed on the simulated hardware</a>.</p><!-- src: docs/protocol-coverage.md, Totals and Rules --></li>
-<li role="row"><span class="lab" role="rowheader">My programs that drive pins</span> <b class="big" role="cell">48</b> <p role="cell">Of 72 programs covering 27 protocols. 17 have <a href="ni-all2-results.md">proved timing</a>.</p><!-- src: docs/timing-table.md --></li>
+<li role="row"><span class="lab" role="rowheader">My programs that drive pins</span> <b class="big" role="cell">48</b> <p role="cell">Of 72 programs covering 27 protocols, 17 have <a href="ni-all2-results.md">proved timing</a>.</p><!-- src: docs/timing-table.md --></li>
 </ul>
 
 <a id="the-chips-job"></a>
@@ -234,15 +234,15 @@ Which write time marks the UART stop bit?
 ```
 <!-- src: output of (cd sw && python3 -m pemu.asm --timing programs/uart_tx.pasm), run in the worktree 19 Dec -->
 
-**The tool** passes your fixed Why-page transmitter because both paths take equal time.
+**The tool** passes “Your fix” because both paths take equal time.
 
-**The rule** forbids branching or waiting on data; even `skip` is a branch. Then the data can’t move a pin write. Your transmitter branches on each bit, so the proof doesn’t cover it.
+**The rule** forbids branching or waiting on data; even `skip` is a branch. Then the data can’t move a pin write. The fixed transmitter branches on data, so the proof excludes it.
 
 [17 of the 48 shipped programs](ni-all2-results.md) that drive pins pass both checks. In most others, data, length or another device sets the timing. The tool still lists every pin write and flags possible shifts.
 
 On 21 December I counted 175 agent-written transmitters. [43 pass the timing tool and 40 are solver-proved](../stranger/TIMING-HANDINS-2026-12-21.md). Most others let the message steer their timing. <!-- src: stranger/TIMING-HANDINS-2026-12-21.md, Headline --> <!-- every flagged program branches or waits on data; ws2812_bridge is the one that needn’t -->
 
-In TURNSTILE, the flagged `skip` tests the bit. The next instructions count consecutive zeros. Every third zero adds a step, delaying later writes. <!-- src: pemu.asm --timing on stranger/f04b-inv-claude/turnstile_tx.pasm; stranger/inv/f04b/SPEC.md -->
+TURNSTILE’s second `skip` helps count zeros. Every third consecutive zero adds a step, delaying later writes. <!-- src: pemu.asm --timing on stranger/f04b-inv-claude/turnstile_tx.pasm; stranger/inv/f04b/SPEC.md -->
 
 ```
 ;   line 30 `skip !xodd` decides on X: one copy writes OUT pins (value), the other nothing on the same tick
@@ -264,7 +264,7 @@ Both copies start on the same line and tick. Which instruction could make one fa
 
 <!-- proof-break -->
 
-Following the rule keeps the copies in step. A maths tool called a **solver** checked the whole chip’s design for every possible data value. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+Following the rule keeps the copies in step. The **solver** checked the whole chip’s design for every possible data value. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
 I used induction. If instruction timing matches for several clocks, must it match on the next?
 
@@ -316,11 +316,11 @@ SPI, JTAG and CAN [passed after failures](lab-2026-12-14.md). PS/2 moved data bo
 <!-- src: docs/judges.md, test/board/2026-12-14-lab/swap3/README.md -->
 
 While DMA fed UART and SPI from packet memory, I [reloaded the third engine 20 times](../test/board/2026-12-14-lab/swap3/README.md), alternating between I²C and WS2812 LEDs. <!-- src: test/board/2026-12-14-lab/swap3/README.md, docs/judges.md -->
-Another board timed every UART byte and SPI clock period. Each interval [stayed within 10 ns of its mean](../test/board/2026-12-14-lab/swap3/verdict.json), the checker’s resolution. <!-- src: test/board/2026-12-14-lab/swap3/verdict.json, docs/judges.md -->
+Another board timed every UART byte and SPI clock period. Each interval [stayed within 10 ns of its mean](../test/board/2026-12-14-lab/swap3/verdict.json), the SPI checker’s resolution. <!-- src: test/board/2026-12-14-lab/swap3/verdict.json, docs/judges.md -->
 
 ### When the host fell behind
 
-Feeding transmitters one word at a time, I counted [21 of 37 passes in Round 7c](lab-2026-12-14.md#round-7c), the result of record. After a wiring fix, [Round 7d’s partial rerun raised that to 27 of 37](lab-2026-12-14.md#round-7d). <!-- src: docs/lab-2026-12-14.md, stranger/ROUND6B-RESULTS.md -->
+I sped up host reads but still fed transmitters word by word. I counted [21 of 37 passes in Round 7c](lab-2026-12-14.md#round-7c), the result of record. After a wiring fix, [Round 7d’s partial rerun raised that to 27 of 37](lab-2026-12-14.md#round-7d). <!-- src: docs/lab-2026-12-14.md, stranger/ROUND6B-RESULTS.md -->
 
 In Round 8 I reran them with whole messages waiting on the chip, and sigrok [decoded **36 of 37**](../stranger/ROUND6B-RESULTS.md). Two of those passes ran on a rescaled clock. <!-- src: stranger/ROUND6B-RESULTS.md, docs/verification.md -->
 
@@ -343,7 +343,7 @@ The fixed layout passed, though the simulation can’t say how long the dip woul
 
 ### Two more
 
-**The timing tool passed a program it should have flagged.** Comparing the tool with the proof’s rule revealed that it [read one instruction’s source from the wrong bits](timing-soundness-2026-12-16-oblivious-fix.md). [New tests reject that program](timing-soundness-2026-12-16-oblivious-fix.md#the-fix), and no shipped program’s verdict changed. <!-- src: docs/timing-soundness-2026-12-16-oblivious-fix.md, sw/tests/test_timing_sound.py -->
+**The timing tool passed a program it should have flagged.** A review found the rule checker [misreading `in`’s source field](timing-soundness-2026-12-16-oblivious-fix.md). [New tests reject that program](timing-soundness-2026-12-16-oblivious-fix.md#the-fix), and no shipped program’s verdict changed. <!-- src: docs/timing-soundness-2026-12-16-oblivious-fix.md, sw/tests/test_timing_sound.py -->
 
 **An LED pulse was too short.** Although sigrok [decoded the board’s LED signal](../test/board/2026-12-09-capture-ws2812/README.md), the wire stayed low for [less than the minimum](spec-audit.md#ws2812b-led-data) in the maker’s newer datasheet. A separate board [confirmed the corrected timings met those limits](../test/board/2026-12-14-lab/swap3/README.md) without an LED attached. <!-- src: docs/verification.md, docs/spec-audit.md, test/board/2026-12-14-lab/swap3/README.md -->
 
@@ -381,7 +381,7 @@ Just 2 of 20 programs would fit a real PIO block’s 32 shared words. Packet RAM
 
 <a id="what-is-claimed-and-how-it-is-checked"></a>
 
-The layout [passed Tiny Tapeout’s precheck](verification.md#records-behind-the-write-up) and [standard timing checks at 66 MHz](signoff-extra.md#clock). The template assumes generic pin delays and one wiring model. A pad connects the chip to a pin. I also tried longer pad delays and uneven clocks. <!-- src: docs/v5-layout-notes.md, docs/signoff-extra.md sections Clock and 2 -->
+For Tiny Tapeout’s shuttle, a shared production run, the layout [passed precheck](verification.md#records-behind-the-write-up) and [standard timing checks at 66 MHz](signoff-extra.md#clock). The template assumes generic pin delays and one wiring model. I also tried longer pad delays and uneven clocks. <!-- src: docs/v5-layout-notes.md, docs/signoff-extra.md sections Clock and 2 -->
 
 A corner combines manufacturing conditions, voltage and temperature. With typical, slow and fast gate and wire delays, [data moved no pin edge](gl-claim.md) in the 17 qualifying programs. <!-- src: docs/v5-layout-notes.md, Corners; docs/gl-claim.md, Result (51 of 51; typical, slow and fast) -->
 The chip tests [passed with gate delays](verification.md#claims-evidence-rerun) at three corners and with wire delays at the typical one, minus three long error-rate tests. <!-- src: docs/verification.md, Claims, "The routed netlist runs the chip tests with cell delays"; docs/signoff-extra.md section 1 -->
