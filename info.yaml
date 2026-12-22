@@ -5,7 +5,7 @@ project:
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
   description:  "A programmable protocol chip: each protocol is a short program. For programs whose branches and waits ignore the data, a solver proves that data cannot move a pin change to another clock tick. A tested timing tool reports which programs qualify."      # One line description of what your project does
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
-  clock_hz:     50000000      # Run clock. Own SDC passes at 50 MHz. Gate-level sim (cell delays only: SRAMs untimed, no wire delays, no setup/hold checks) passes at 50 and 66 MHz (docs/signoff-extra.md).
+  clock_hz:     50000000      # Run clock. Own SDC passes at 50 MHz. Gate-level sim with cell delays (SRAMs untimed) passes at 50 and 66 MHz; one 50 MHz typical-corner run adds wire delays and setup/hold checks (docs/signoff-extra.md).
 
   # How many tiles your design occupies? A single tile is about 202x155 uM.
   tiles: "8x4"          # Jane Street competition allocation (confirmed for the March 2027 CMOS5L shuttle)

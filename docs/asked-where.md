@@ -50,7 +50,7 @@ Sources: **JS** is [Jane Street's announcement and FAQ](https://blog.janestreet.
 
 | # | Asked for | Source | Where | What is there | Pending merge |
 |---|---|---|---|---|---|
-| P1 | "Pick one that closes timing after place-and-route" | JS FAQ | [Clock](signoff-extra.md#clock) | 50 MHz guaranteed, with setup slack under our own constraints |  |
+| P1 | "Pick one that closes timing after place-and-route" | JS FAQ | [Clock](signoff-extra.md#clock) | 50 MHz design clock, with setup slack under our own constraints |  |
 | P2 | "a max output frequency of around 66 MHz" | JS FAQ | [Clock](signoff-extra.md#clock) · [Spec audit](spec-audit.md#violations) | Template STA passes at 66 MHz. The audit lists what misses there |  |
 | P3 | "Tiny Tapeout has confirmed 60 MHz is OK" | JS FAQ | [Demo board: the clock](tt-demoboard.md#the-clock) | What has passed at 50, 60 and 66 MHz, and how to set the clock |  |
 | P4 | "for example ±100 ppm for 10BASE-T" | JS FAQ | [Ethernet on the demo board](tt-demoboard.md#ethernet-on-the-demo-board) | What works on the board clock, and when an oscillator is needed |  |

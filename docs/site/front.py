@@ -363,7 +363,7 @@ def evidence_plain():
          f"Real devices, and {t('round5-controls-weak')} deliberately altered copies that were wrong but passed."),
         ("The board’s answers to an input fell in a band one clock wide, about 82 ns after it.",
          "Data independence, which the proof covers, and program writes, when 8 of 20,000 edges came one clock later."),
-        ("At the guaranteed clock, every path in the layout settles in time under my own constraints.",
+        ("At the design clock, every path in the layout settles in time under my own constraints.",
          "Faster clocks, real pad loads, and input hold, which is negative if an input changes at the clock edge."),
     ]
 
@@ -640,7 +640,7 @@ def the_chip():
     """The chip at a glance (moved here from the write-up's opening, judge panel round 2)."""
     rows = [("Process and size", f"IHP 130 nm (SG13CMOS5L), Tiny Tapeout {t('tile')}"),
             ("Inside", "3 programmable engines, 16-bit instructions, 512 words of program memory each"),
-            ("Clock", f"{t('run-clock')} guaranteed, and the firmware assumes it. The slowest path has {t('sdc-50-worst')} to spare, its worst setup slack. <a href=\"#limits\">Faster clocks</a>"),
+            ("Clock", f"{t('run-clock')} design clock, and the firmware assumes it. The slowest path has {t('sdc-50-worst')} to spare, its worst setup slack. <a href=\"#limits\">Faster clocks</a>"),
             ("Status", "layout passes Tiny Tapeout's flow checks; the same RTL runs on a Basys 3 FPGA board")]
     return ('<div class="tw"><table class="stack"><tbody>' + "".join(f'<tr><th scope="row">{a}</th><td data-label="{a}">{b}</td></tr>' for a, b in rows)
             + '</tbody></table></div>')

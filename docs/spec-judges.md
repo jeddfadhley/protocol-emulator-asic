@@ -136,7 +136,7 @@ Each judge runs again with every recorded trace perturbed. It must then fail. A 
 
 ## Clock-ratio sweep
 
-For a rate set by CLKDIV, the header's formula picks the nearest divider. The table gives the rate error that leaves at each standard rate, at the shipped 50 MHz and at the 66 MHz the layout is signed off for. The ticks per bit are the program's, measured by the judges above at the shipped settings.
+For a rate set by CLKDIV, the header's formula picks the nearest divider. The table gives the rate error that leaves at each standard rate, at the shipped 50 MHz and at 66 MHz, the I/O limit. The ticks per bit are the program's, measured by the judges above at the shipped settings.
 
 | Programs | Clock | Rate | Ticks a bit | CLKDIV | Actual | Error | Limit | Within |
 |---|---|---|---|---|---|---|---|---|

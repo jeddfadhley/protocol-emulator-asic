@@ -15,7 +15,7 @@ Transmitters for **65 of 68** sigrok decoders passed a blind test. <!-- src: str
 
 All three tests were simulations. No chip has been made yet, so I tested real devices on an FPGA, a reprogrammable chip.
 
-Chronium also keeps time. [A maths tool called a solver proved](verification.md#pin-timing-is-fixed-by-the-program) each completed instruction takes exactly its written time, plus any waiting. Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin change to another clock tick. Given fixed host commands and inputs, solvers proved each, including UART transmit and SPI controller. Proofs cover the whole chip and pads, within stated limits. SQUISH falls outside this proof because its data sets its timing. [Limits](#limits) <!-- src: docs/timing-table.md; docs/verification.md, "Pin timing is fixed by the program" (one engine: ISA conformance; whole chip: the rule proof; UART transmit and the SPI controller qualify) -->
+Chronium also keeps time. [A maths tool called a solver proved](verification.md#pin-timing-is-fixed-by-the-program) each completed instruction takes exactly its written time, plus any waiting. Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin write to another clock tick. Solvers proved each, including UART transmit and SPI controller. The other seven competition protocols let the bus, a length or the data set their timing, and the tool shows where. Proofs cover the chip's digital design up to its pads, within stated limits. SQUISH falls outside this proof because its data sets its timing. [Limits](#limits) <!-- src: docs/timing-table.md; docs/verification.md, "Pin timing is fixed by the program" (one engine: ISA conformance; whole chip: the rule proof; UART transmit and the SPI controller qualify) -->
 
 ## What do people use today?
 
@@ -194,7 +194,7 @@ For the invented protocols, **ten receivers needed host help** to build lookup t
 ### Protocols written after the hardware froze
 
 A fresh Claude agent invented two-way [TALLYHOP](../stranger/inv-duplex/SPEC.md). Replies must start 20 to 100 µs after the request’s last rising edge. <!-- src: stranger/DUPLEX-PREREG.md, stranger/inv-duplex/SPEC.md -->
-In simulation, Claude’s replies began 49.8 to 50.2 µs after that edge and GPT’s at 50.0 µs. Each team programmed both ends. Against reference devices, [4 of 4 passed](../stranger/DUPLEX-RESULTS.md) on the model and RTL. <!-- src: stranger/DUPLEX-RESULTS.md, The deadline and Grades -->
+Each team programmed both ends, and every simulated reply began mid-window. Against reference devices, [4 of 4 passed](../stranger/DUPLEX-RESULTS.md) on the model and RTL. <!-- src: stranger/DUPLEX-RESULTS.md, The deadline and Grades -->
 
 GPT programmers [passed 10 of 10](../stranger/INDEP-RESULTS.md) slow, simple GPT-written tasks on the model and RTL, but I didn’t test Claude programmers on them. <!-- src: stranger/INDEP-RESULTS.md -->
 
@@ -215,12 +215,12 @@ In cryptography, people [verifying constant-time code](https://www.usenix.org/co
 
 A solver checked the whole chip’s digital design down to the contact pads, within [these limits](#what-it-leaves-out). Programs following the rule write their pins on the same ticks whatever the message. **One proof covers them all**, even programs nobody’s written yet. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
-To check a program before sending, I use the assembler’s timing tool. It lists the tick of every pin write and flags any the data could move. <!-- src: sw/pemu/oblivious.py; docs/programming.md, Assembler; docs/timing-table.md -->
+Before sending, I run the assembler’s timing tool. It lists the tick of every pin write and flags any the data could move. It’s looser than the rule: a `skip`, or a branch whose two paths take equal time, can pass. The tool is tested, not proved. <!-- src: sw/pemu/oblivious.py; docs/programming.md, Assembler; docs/timing-table.md -->
 
 
 <!-- tool-hunt -->
 
-On the [Why page](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html#play-3), changing `[4]` to `[3]` makes up for that extra jump. The tool passes “Your fix” because both paths take equal time. The fixed transmitter branches on data, so the proof excludes it. <!-- src: docs/judges.md; docs/site/how/make_tool.py; docs/timing-table.md -->
+On the [Why page](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html#play-3), changing `[4]` to `[3]` makes up for that extra jump. The tool passes “Your fix”, as both paths now take equal time, but the proof doesn’t. <!-- src: docs/judges.md; docs/site/how/make_tool.py; docs/timing-table.md -->
 
 Try these four programs. Which tick starts the stop bit?
 
@@ -237,22 +237,9 @@ Try these four programs. Which tick starts the stop bit?
 ```
 <!-- src: output of (cd sw && python3 -m pemu.asm --timing programs/uart_tx.pasm), run in the worktree 19 Dec -->
 
-[17 of the 48 shipped programs](ni-all2-results.md) that drive pins pass both checks.
+[17 of the 48 shipped programs](ni-all2-results.md) that drive pins pass the tool and a separate rule checker.
 
-On 21 December I counted 175 agent-written transmitters. [43 pass the timing tool and 40 are solver-proved](../stranger/TIMING-HANDINS-2026-12-21.md). <!-- src: stranger/TIMING-HANDINS-2026-12-21.md, Headline --> <!-- every flagged program branches or waits on data; ws2812_bridge is the one that needn’t -->
 
-TURNSTILE’s second `skip` helps count zeros. Every third consecutive zero adds a step, delaying later writes. <!-- src: pemu.asm --timing on stranger/f04b-inv-claude/turnstile_tx.pasm; stranger/inv/f04b/SPEC.md -->
-
-```
-;   line 30 `skip !xodd` decides on X: one copy writes OUT pins (value), the other nothing on the same tick
-```
-
-| Why the tool flags it | Examples |
-|---|---|
-| The protocol makes timing depend on data | USB’s bit stuffing adds bits, changing packet length. A CAN transmitter stops driving when another wins control of the bus. |
-| The host’s word sets a length or a count | Ethernet’s frame length, JTAG’s cycle count, SWD’s bit count and direction |
-| The program waits on the bus | I²C waits for the clock line to rise. A slow rise can delay later edges. |
-<!-- src: docs/verification.md, "Pin timing is fixed by the program", table of flagged required protocols -->
 
 ## How the proof works
 
@@ -266,7 +253,7 @@ I ran k-induction with Yosys and Yices. If instruction timing matches for severa
 
 One matching clock let the solver start in an impossible state.
 
-The solver checked [four clocks from reset](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md). It proved that after any four matching clocks, the fifth must match. Repeating that step covers every clock. Two matching clocks sufficed in a separate run. Since pins can change on either edge, I checked every half clock too. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, criteria 2 and 3 (k = 4 clocks, 8 half clocks) and the k = 1 FAIL row; k = 2 also passed -->
+The solver checked [four clocks from reset](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md). It proved that after any four matching clocks, the fifth must match. Repeating that step covers every clock. Since pins can change on either edge, I checked every half clock too. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, criteria 2 and 3 (k = 4 clocks, 8 half clocks) and the k = 1 FAIL row; k = 2 also passed -->
 
 ### Would it notice a fault?
 
@@ -274,15 +261,18 @@ Agents weakened the proof’s assumptions and rules, leaving the chip unchanged.
 
 The rule checker and the proof [agreed](../formal/rule-binding/RESULTS-2026-12-18.md) on **all 65,536 instruction words**. <!-- src: formal/rule-binding/RESULTS-2026-12-18.md -->
 
-### What it leaves out
+<ul class="rounds nine" role="table" aria-label="What is proved, and what is tested">
+<li role="row"><span class="lab" role="rowheader">Every instruction</span> <b class="big" role="cell">Proved</b> <p role="cell">Each takes its written time, plus any waiting. <a href="verification.md#pin-timing-is-fixed-by-the-program">Evidence</a></p><!-- src: docs/verification.md, Pin timing is fixed by the program --></li>
+<li role="row"><span class="lab" role="rowheader">Any program that follows the rule</span> <b class="big" role="cell">Proved</b> <p role="cell">Data can’t move its pin writes, anywhere in the chip’s digital design. My 17 were also <a href="ni-all2-results.md">proved one by one</a>. <a href="../formal/oblivious-chip-loop/RESULTS-2026-12-18.md">Evidence</a></p><!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md --></li>
+<li role="row"><span class="lab" role="rowheader">The timing tool</span> <b class="big" role="cell">Tested</b> <p role="cell">It flags pin writes data could move, but is looser than the rule. <a href="timing-soundness.md#the-tool-and-theorem-p">Evidence</a></p><!-- src: docs/timing-soundness.md, The tool and Theorem P --></li>
+</ul>
 
-The proof covers the chip’s digital design, including its line decoders.
+### What it leaves out
 
 - Host commands must also ignore the data.
 - It excludes layout delays, the memories, the multiply unit and the host’s SPI timing. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 - Feedback requires a direct wire from output to matching input. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
-The solver [proved timing separately](ni-all2-results.md) for my 17 qualifying programs, including [UART transmit](ni-all-results.md).
 
 <a id="named-protocols"></a>
 <a id="the-nine-protocols-in-the-brief"></a>
@@ -308,7 +298,7 @@ SPI, JTAG and CAN [passed after failures](lab-2026-12-14.md). PS/2 moved data bo
 <!-- src: docs/judges.md, test/board/2026-12-14-lab/swap3/README.md -->
 
 While DMA fed UART and SPI from packet memory, I [reloaded the third engine 20 times](../test/board/2026-12-14-lab/swap3/README.md), alternating between I²C and WS2812 LEDs. <!-- src: test/board/2026-12-14-lab/swap3/README.md, docs/judges.md -->
-Another board timed every UART byte and SPI clock period. Each interval [stayed within 10 ns of its mean](../test/board/2026-12-14-lab/swap3/verdict.json), the SPI checker’s resolution. <!-- src: test/board/2026-12-14-lab/swap3/verdict.json, docs/judges.md -->
+Another board timed every UART byte and SPI clock period. Each interval [stayed within 10 ns of its mean](../test/board/2026-12-14-lab/swap3/verdict.json), two of the checker’s samples. <!-- src: test/board/2026-12-14-lab/swap3/verdict.json, docs/judges.md -->
 
 ### When the host fell behind
 
@@ -345,21 +335,21 @@ The fixed layout passed, though the simulation can’t say how long the dip woul
 <li role="row"><span class="lab" role="rowheader">Engines</span> <b class="big" role="cell">Three</b><!-- src: docs/isa.md, docs/site/sitenums.py --> <p role="cell">Each engine <a href="isa.md#overview">runs its own program</a>.</p></li>
 <li role="row"><span class="lab" role="rowheader">Protocol pins</span> <b class="big" role="cell">20 pins</b><!-- src: docs/fpga.md, info.yaml --> <p role="cell"><a href="info.md#pins">Eight work both ways · seven outputs · five inputs</a></p><!-- src: docs/fpga.md, info.yaml --></li>
 <li role="row"><span class="lab" role="rowheader">Program memory per engine</span> <b class="big" role="cell">512 instructions</b><!-- src: docs/isa.md, docs/new-protocols.md --> <p role="cell">Each engine <a href="isa.md#overview">fetches its own instructions</a>.</p></li>
-<li role="row"><span class="lab" role="rowheader">Fastest SPI write · simulation</span> <b class="big" role="cell">25 MHz</b><!-- src: docs/new-protocols.md, sw/programs/spi_fast.pasm --> <p role="cell">The <a href="../sw/programs/spi_fast.pasm">fast transmitter</a> reads from packet memory. On the FPGA, the controller <a href="lab-2026-12-14.md#spi">passed at a 3.125 MHz setting</a>.</p><!-- src: docs/lab-2026-12-14.md --></li>
+<li role="row"><span class="lab" role="rowheader">Fastest SPI write · simulation</span> <b class="big" role="cell">25 MHz</b><!-- src: docs/new-protocols.md, sw/programs/spi_fast.pasm --> <p role="cell">A <a href="../sw/programs/spi_fast.pasm">fast transmitter</a> fed from packet memory. The FPGA controller <a href="lab-2026-12-14.md#spi">passed at a 3.125 MHz setting</a>.</p><!-- src: docs/lab-2026-12-14.md --></li>
 <li role="row"><span class="lab" role="rowheader">Ethernet · FPGA</span> <b class="big" role="cell">10 Mbit/s</b><!-- src: docs/figures/data/nine-protocols.md --> <p role="cell">A network stack <a href="../test/board/2026-12-10-lab/README.md">answered pings</a> from the board.</p></li>
 <li role="row"><span class="lab" role="rowheader">UART transmit · FPGA</span> <b class="big" role="cell">1,562,500 Bd</b><!-- src: docs/figures/data/nine-protocols.md --> <p role="cell">An external receiver <a href="../test/board/2026-12-09-xiao-uart-hw-forward/README.md">got every byte intact</a>.</p></li>
 <li role="row"><span class="lab" role="rowheader">Beyond PIO</span> <b class="big" role="cell">Wait timeouts</b> <p role="cell">An engine can <a href="isa.md#22-wait-timeouts-trap">handle a missing reply</a> itself.</p></li>
 <li role="row"><span class="lab" role="rowheader">Beyond PIO</span> <b class="big" role="cell">CRC + decoder</b> <p role="cell">Each engine has a <a href="isa.md#23-crc-unit">CRC checksum unit</a> and a <a href="isa.md#26-receive-line-decoding">line decoder</a>.</p></li>
 <li role="row"><span class="lab" role="rowheader">Beyond PIO</span> <b class="big" role="cell">Half-clock edges</b><!-- src: docs/programming.md --> <p role="cell">A program can <a href="programming.md#appendix-chronium-compared-with-rp2040-pio-and-ti-pru">change a pin on the falling clock edge</a>.</p></li>
 <li role="row"><span class="lab" role="rowheader">Beyond PIO</span> <b class="big" role="cell">Packet RAM + DMA</b> <p role="cell">DMA <a href="isa.md#3a-packet-ram-and-dma">moves messages</a> between packet memory and the engines.</p></li>
+<li role="row"><span class="lab" role="rowheader">PIO has more</span> <b class="big" role="cell">Eight machines</b> <p role="cell">An RP2040 has eight state machines with 32-bit registers. Chronium has three 16-bit engines.</p><!-- src: RP2040 datasheet, PIO chapter; docs/isa.md, Overview and registers table --></li>
+<li role="row"><span class="lab" role="rowheader">PIO has more</span> <b class="big" role="cell">Speed and exec</b> <p role="cell">The RP2040 is rated at 133 MHz, and PIO can run data as an instruction.</p><!-- src: RP2040 datasheet, OUT EXEC and MOV EXEC; sw/pemu/model.py has no exec --></li>
 <li role="row"><span class="lab" role="rowheader">Tiny Tapeout</span> <b class="big" role="cell">8 × 4 tiles</b><!-- src: info.yaml, docs/site/sitenums.py --> <p role="cell">Placed cells, timing repairs included, <a href="v5-layout-notes.md#lock-layout-sign-off">fill 61.4% of the core</a>.</p><!-- src: docs/v5-layout-notes.md --></li>
 </ul>
 
-I tested 8 slow, small invented protocols plus [SQUISH](../stranger/SQUISH-RESULTS.md). None needed these extras. With all four groups off, [all 20 programs passed](../stranger/ABLATION-RESULTS.md) without host help, though a sandbox rule voided one. Total code size nearly doubled. Agents still used `skip`, the timer and programs over 32 instructions. <!-- src: stranger/ABLATION-RESULTS.md -->
+Do the four “Beyond PIO” extras matter? Without them, agents programmed 8 small invented protocols plus [SQUISH](../stranger/SQUISH-RESULTS.md). [All 20 programs passed](../stranger/ABLATION-RESULTS.md) without host help, though a sandbox rule voided one. Code size nearly doubled. <!-- src: stranger/ABLATION-RESULTS.md -->
 
-On [a PIO-like subset of Chronium](../stranger/ABLATION-PIO-RESULTS.md) with 32 words per engine, 18 of 20 submissions passed without host help. The other 2 needed the host to reorder bits. None failed. <!-- src: stranger/ABLATION-PIO-RESULTS.md -->
-
-Just 2 of 20 programs would fit a real PIO block’s 32 shared words. Packet RAM holds messages on chip while the host catches up. In an [exploratory slower-host test](../stranger/ABLATION-RESULTS.md#exploratory-a-slower-host), 7 of 20 passed with the four groups off, against 20 of 20 with them on. I didn’t test fast protocols here. <!-- src: stranger/ABLATION-PIO-RESULTS.md, stranger/ABLATION-RESULTS.md -->
+On [a PIO-like subset](../stranger/ABLATION-PIO-RESULTS.md) with 32 words per engine, 18 of 20 submissions passed and 2 needed host help. A real PIO block shares its 32 words, so just the two SQUISH senders would fit. With a slow host, the extras help: in an [exploratory test](../stranger/ABLATION-RESULTS.md#exploratory-a-slower-host), 7 of 20 passed without them, against 20 of 20 with them. I didn’t test fast protocols here. <!-- src: stranger/ABLATION-PIO-RESULTS.md, One shared PIO block; stranger/ABLATION-RESULTS.md -->
 
 <a id="hardware-and-area"></a>
 
@@ -402,7 +392,7 @@ A separate check [proved the final layout file matches the RTL](layout-eq.md#evi
 - The proof requires the rule and [these conditions](#what-it-leaves-out).
 - The separate proof for each program fixes the pins and clock divider. <!-- src: docs/certify-results.md, docs/judges.md -->
 - I [compared the rewritten half-clock model with the original](verification.md#1-verification-matrix) for just a few clocks after reset.
-- The timing tool is [tested but unproved](../formal/rule-binding/RESULTS-2026-12-18.md). On 16 December a solver [certified 67 of 77 program configurations](certify-results.md) the tool accepted. Five proofs were inconclusive. Five more succeeded, but their coverage checks never showed a pin changing. The solver found no counterexample. <!-- src: docs/certify-results.md -->
+- The timing tool is [tested but unproved](../formal/rule-binding/RESULTS-2026-12-18.md). A solver [certified 67 of 77 program configurations](certify-results.md) it accepted, and found no counterexample in the other ten. <!-- src: docs/certify-results.md -->
 
 **Blind tests**
 
@@ -456,6 +446,8 @@ Run these checks from the repository root in the [Codespace](https://codespaces.
 | 4. Maple Bus decoder, earlier program | `python3 stranger/judge.py maple_bus` | `maple_bus: PASS  (29032 clocks, decoder maple_bus)` <!-- src: docs/writeup.md --> |
 | 5. Decoders | `./reproduce.sh --only sigrok` | `PASS  28/28 checks pass` <!-- src: docs/writeup.md --> |
 | 6. UART timing | `(cd sw && python3 -m pemu.asm --timing programs/uart_tx.pasm)` | `not flagged (X = 7): data cannot move a pin write to another tick` <!-- src: docs/writeup.md, docs/verification.md --> |
+
+The whole-chip proof, `formal/oblivious-chip-loop/run.sh`, printed `Theorem T (chip level, pad loop): PASS` after four and a half hours. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, Times and verdict -->
 
 ## What I took away
 

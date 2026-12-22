@@ -7,7 +7,7 @@ and cell models are from IHP-Open-PDK commit e73adb40, the one that run used.
 
 ## Clock
 
-Run Chronium at **50 MHz**. That is the guaranteed clock, and firmware and docs assume it. Speed rests on static timing under our own constraints ([sign-off checks](#2-static-timing-under-our-own-constraints), [48443093657](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48443093657) (commit `e5325367`)).
+Run Chronium at **50 MHz**. That is the design clock, and firmware and docs assume it. Speed rests on static timing under our own constraints ([sign-off checks](#2-static-timing-under-our-own-constraints), [48443093657](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48443093657) (commit `e5325367`)).
 
 At 50 MHz every setup check passes under our own timing constraints. The worst slack is +1.399 ns over every corner, pad delay and duty cycle. [What misses above 50 MHz](verification.md#4-known-limits)
 

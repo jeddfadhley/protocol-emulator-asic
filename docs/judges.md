@@ -36,7 +36,7 @@ Chronium’s UART program takes the same path for a 1 and a 0. It copies the bit
 
 One path isn’t my idea. A pin engine in a popular microcontroller can send UART this way, and [Chronium’s engine grew out of it](writeup.md#what-do-people-use-today). Chronium adds a check on top.
 
-Chronium’s timing tool points to the line at fault in the original transmitter and passes your fix. **That’s timing you can check before you send.** I compared runs with the same host commands and the same signals on pins the program waits for. For each of the 17 shipped programs the tool passes, a solver [proved that data can’t move a pin change to another tick](certify-results.md).
+Chronium’s timing tool points to the line at fault in the original transmitter and passes your fix. **That’s timing you can check before you send.** I compared runs with the same host commands and the same signals on pins the program waits for. For each of the 17 shipped programs the tool passes, a solver [proved that data can’t move a pin write to another tick](ni-all2-results.md).
 
 The fault can also hide. I tried the original transmitter at 14 ticks per bit, and all 256 bytes arrived intact. A receiver whose clock runs 2% fast looks a little earlier and misreads 36.
 
@@ -79,7 +79,7 @@ Send [a CAN frame](https://jeddfadhley.github.io/protocol-emulator-asic/playgrou
 
 ## How do I know it keeps time?
 
-Each instruction that completes takes exactly the time written beside it, plus any waiting. That’s [proved for one engine](verification.md#pin-timing-is-fixed-by-the-program), a small processor that runs a pin program. Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin change to another clock tick. Given fixed host commands and inputs, solvers proved each, including UART transmit and SPI controller. Proofs cover the whole chip and pads, within stated limits. [How the proof works](writeup.md#how-the-proof-works) · [What it leaves out](writeup.md#limits). In most of the other programs, the data, a length or another device sets the timing. For those, the tool still lists every pin write and shows where data could move one.
+Each instruction that completes takes exactly the time written beside it, plus any waiting. That’s [proved for one engine](verification.md#pin-timing-is-fixed-by-the-program), a small processor that runs a pin program. Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin write to another clock tick. Solvers proved each, including UART transmit and SPI controller. The other seven competition protocols let the bus, a length or the data set their timing, and the tool shows where. Proofs cover the chip's digital design up to its pads, within stated limits. [How the proof works](writeup.md#how-the-proof-works) · [What it leaves out](writeup.md#limits). For my other programs, the tool still lists every pin write and shows where data could move one.
 
 <!-- proof-break -->
 

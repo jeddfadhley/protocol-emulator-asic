@@ -49,11 +49,15 @@ CLAIM_ONE = "Data cannot move a pin change to another clock tick."
 # reused verbatim on every page"). Pages that state the guarantee use THEOREM word for word: generated pages take it from
 # here, and tools/selfcheck.py checks the markdown pages (THEOREM_PAGES) contain it. Labels as docs/verification.md:
 # the per-program proofs (ni-proved-total), the whole-chip rule proof (b3-controls) and the pad proof (pad-neg-caught).
-THEOREM_CLAIM = "Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin change to another clock tick."
-THEOREM_BASIS = "Given fixed host commands and inputs, solvers proved each, including UART transmit and SPI controller. Proofs cover the whole chip and pads, within stated limits."
+THEOREM_CLAIM = "Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin write to another clock tick."
+# owner OK 22 Dec (judges: say which of the brief's nine are covered, and why the other seven cannot be): I²C, USB, Ethernet, CAN, JTAG, SWD, PS/2
+# (docs/verification.md, table of flagged required protocols; PS/2 is clocked by the device)
+THEOREM_BASIS = ("Solvers proved each, including UART transmit and SPI controller. "
+                 "The other seven competition protocols let the bus, a length or the data set their timing, and the tool shows where. "
+                 "Proofs cover the chip's digital design up to its pads, within stated limits.")
 THEOREM = THEOREM_CLAIM + " " + THEOREM_BASIS
 THEOREM_PAGES = ["docs/writeup.md", "docs/judges.md", "README.md"]
-assert all(len(s.split()) <= 25 for s in (THEOREM_CLAIM, THEOREM_BASIS)), "THEOREM: two sentences of 25 words at most"
+assert all(len(s.split()) <= 25 for s in re.split(r"(?<=\.) ", THEOREM)), "THEOREM: sentences of 25 words at most"
 # Owner decision, 11 Dec: the tagline stays, with one line under it that states the condition. The judges page uses the
 # same sentence.
 INFO_CONDITION = ("For programs whose branches and waits ignore the data, a solver proves that d" + CLAIM_ONE[1:])
@@ -151,7 +155,7 @@ LIMITS = [
     "The proof for every program leaves out the multiply unit's instructions, the SPI port's serial timing and output, the memories, and anything below the RTL. It covers pins that read back the chip's own outputs, inside the chip or over a straight wire from an output to its own input, but not outside circuits that echo an output. For every instruction word, the toolchain's check matches the proved rule. Its code for whole programs is tested, not proved. Each per-program certificate uses one pin map, clock divider 0 and one engine. Of the 77 programs the timing tool accepted on 16 Dec, {certify-unresolved} are unresolved: {certify-timeout} ran out of solver time and {certify-cover} proofs closed without completing their check that the program moves a pin, so they could be empty. None is refuted.",
     "Through SPI a register write takes 204 clocks, too slow to feed the blind FlexRay attempt and test 1's LFAST attempt as written. A later LFAST attempt that makes no host reads passes on the RTL.",
     # Fix round 3 after judge round 8 (judge 2): 50 MHz is the guaranteed clock; what misses above it is said here, in Limits.
-    "The guaranteed clock is 50 MHz. Under our own timing constraints, 60 MHz passes with 5 ns pads at a 50% duty cycle (+0.733 ns) and misses by 0.101 ns at the slow corner when the clock is high for 55% of the period (a local run, signoff/sta-60mhz-local.txt). 66 MHz passes with 4 ns pad delays and misses by up to 0.8 ns with 5 ns pads, on falling-edge-to-pad paths. Those are setup checks. Worst input hold slack is {input-hold}, if an input changes exactly at the clock edge. Every data input enters a two-flop synchroniser, so that change lands at most one clock early.",
+    "The design clock is 50 MHz, where every setup check passes. Under our own timing constraints, 60 MHz passes with 5 ns pads at a 50% duty cycle (+0.733 ns) and misses by 0.101 ns at the slow corner when the clock is high for 55% of the period (a local run, signoff/sta-60mhz-local.txt). 66 MHz passes with 4 ns pad delays and misses by up to 0.8 ns with 5 ns pads, on falling-edge-to-pad paths. Those are setup checks. Worst input hold slack is {input-hold}, if an input changes exactly at the clock edge. Every data input enters a two-flop synchroniser, so that change lands at most one clock early.",
 ]
 
 N = {
@@ -1093,6 +1097,8 @@ WRITEUP_NUM_ALLOW = [
     r"\bforward for a 1 and back for a 0\b", r"\bso a 0 and a 1 take the same time\b",   # TURNSTILE, 19 Dec
     r"\band 66 on the RTL\b", r"\bleaving 65\b", r"\bto 68 AI agents\b",   # Round 5 caption: stranger/ROUND5-RESULTS.md
     r"\bbit \d+ starts at tick \d+, or [\d.]+ µs\b", r"\bticks 1, 9, 17 and so on through 73\b",
+    # The fair PIO cards (22 Dec, judge 4): RP2040 datasheet facts, not Chronium results.
+    r"\bRP2040 has eight state machines with 32-bit registers\b", r"\bthree 16-bit engines\b", r"\brated at 133 MHz\b",
 ]
 # Phrases in the 14 Dec write-up that the cut plan (private/drafts/writeup-cut-plan-2026-12-15.md) removes. Delete this
 # list with the rewrite; until then the old fixed patterns (selfcheck --legacy-writeup) still pin most of them.
@@ -1118,7 +1124,7 @@ GL_SCOPE = "cell delays from the sign-off SDF, SRAM macros untimed, no wire (int
 # The SRAM macros are untimed in all of them. No page may say the three-corner runs had wire delays, or that no run did.
 GL_WIRES = (f"One more run added the SDF's wire delays and setup and hold checks, at {N['run-clock']} and the typical corner only: "
             f"{N['glw-count']} tests passed")
-TIMING_CLAIM = (f"The guaranteed clock is {N['run-clock']}: every setup check passes there under our own timing constraints (worst slack {N['sdc-50-worst']} over every corner, pad delay and duty cycle). "
+TIMING_CLAIM = (f"The design clock is {N['run-clock']}: every setup check passes there under our own timing constraints (worst slack {N['sdc-50-worst']} over every corner, pad delay and duty cycle). "
                 f"Gate-level simulation passes at {N['run-clock']}, {N['gl60-clock']} and {N['signoff-clock']} on all three corners with {GL_SCOPE}: "
                 f"it shows the logic is right with cell delays, not that the layout meets a clock speed; speed rests on the static timing.")
 TIMING_ABOVE = (f"Above {N['run-clock']} our own constraints can miss: at {N['signoff-clock']} they pass with 4 ns pad delays and miss by up to {N['sdc-66-miss']} with 5 ns pads (falling-edge-to-pad paths); "

@@ -1201,8 +1201,8 @@ def write_doc(results, path):
     w("")
     w("## Clock-ratio sweep\n")
     w("For a rate set by CLKDIV, the header's formula picks the nearest divider. The table gives "
-      "the rate error that leaves at each standard rate, at the shipped 50 MHz and at the 66 MHz "
-      "the layout is signed off for. The ticks per bit are the program's, measured by the judges "
+      "the rate error that leaves at each standard rate, at the shipped 50 MHz and at 66 MHz, "
+      "the I/O limit. The ticks per bit are the program's, measured by the judges "
       "above at the shipped settings.\n")
     w("| Programs | Clock | Rate | Ticks a bit | CLKDIV | Actual | Error | Limit | Within |")
     w("|---|---|---|---|---|---|---|---|---|")
