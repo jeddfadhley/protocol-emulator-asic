@@ -14,7 +14,7 @@ SQUISH sends data down one wire as the gaps between flips. The first gap lasts 1
 
 The toy shows the rules in your browser. I tested the agents’ programs separately in simulation. [Try SQUISH on the site](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html#play-0).
 
-SQUISH isn’t meant to be practical. It’s a good test because it was new, so the agents had no existing program to copy. They had to keep a running count, check its limits and let the data set the timing.
+SQUISH isn’t meant to be practical. In fact, it’s pretty terrible: it has no checksum, and its speed changes with every bit. It’s a good test because it was new, so the agents had no existing program to copy. They had to keep a running count, check its limits and let the data set the timing.
 
 Fresh Claude and GPT agents that had never seen Chronium each got the manual and the tools. Each wrote a transmitter or a receiver, and handed in once. [All four passed](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-RESULTS.md) in simulation, on the chip model and on its hardware design. I had predicted both transmitters and one receiver would pass.
 
