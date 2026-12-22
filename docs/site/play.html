@@ -2,7 +2,7 @@
 <div class="play-step" id="play-0">
 <h3 class="play-h"><span class="play-no">1</span>Try a protocol nobody had written down</h3>
 <p>Flexibility is the competition’s main question, so I invented SQUISH on the 20th of December, long after I froze the design.</p>
-<p>SQUISH uses one wire. Each gap between flips is a symbol. <b>One unit is 100 ns. The reference gap lasts 12 units.</b> A 1 lengthens the next gap by one unit. A 0 shortens it by one. After a gap of 8 or 16 units, the next gap snaps back to 12. This snap carries no data.</p>
+<p>SQUISH sends data down one wire as the gaps between flips. <b>The first gap lasts 12 units of 100 ns.</b> Each 1 makes the next gap one unit longer, and each 0 one unit shorter, so the wire’s rhythm follows the data. When a gap reaches 8 or 16 units, the next one snaps back to 12, and that snap carries no data.</p>
 <p>The toy shows the rules in your browser. I tested the agents’ programs separately in simulation.</p>
 <div class="play-fig play-live">
   <div class="play-ctl"><label for="play-sq-in">Send a character</label><input class="play-sq-c" id="play-sq-in" type="text" maxlength="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="7"><button type="button" class="play-chip" data-sq="55">7</button><button type="button" class="play-chip" data-sq="126">~</button><button type="button" class="play-chip" data-sq="64">@</button><button type="button" class="play-chip play-t" data-sq="rnd">Surprise me</button><button type="button" class="play-btn" id="play-sq-play">Play it</button></div>

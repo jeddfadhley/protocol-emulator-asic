@@ -117,12 +117,12 @@ def hero():
 <p class="lab entry">Jane Street × Tiny Tapeout</p>
 <h1 class="pix">Chronium</h1>
 <p class="desc">{escape(LANDING_WHAT)}</p>
-<p class="lede">{escape(LANDING_IS)}</p>
-<p class="hero-learn">After I froze the design, AI agents invented new protocols. Other agents wrote Chronium programs for them from the manual. <a href="results.html#invented">See all 30 →</a></p>
-<p class="hero-limits">{escape(THEOREM)} <a href="writeup.html#limits">What it leaves out →</a></p>
-<p class="hero-actions"><a class="pix-btn" href="writeup.html">Read the write-up</a>
-<a class="pix-btn secondary" href="playground/index.html">Playground</a></p>
-<p class="hero-status">FPGA · No silicon yet · <a href="judges.html">Why Chronium? →</a></p></div>
+<p class="lede">Load a short program, and it speaks a new protocol.</p>
+<p class="hero-learn">After I froze the design, AI agents working from the manual passed 27 of 30 protocols nobody had written down before. <a href="results.html#invented">See all 30 →</a></p>
+<p class="hero-limits">A message can make a badly written program late. A timing tool finds where. In 17 of my programs, solvers proved it can’t happen. <a href="writeup.html#limits">What it leaves out →</a></p>
+<p class="hero-actions"><a class="pix-btn" href="judges.html">Why Chronium?</a>
+<a class="pix-btn secondary" href="writeup.html">Read the write-up</a></p>
+<p class="hero-status">FPGA · No silicon yet · <a href="playground/index.html">Playground →</a></p></div>
 {why_video(flourish=True)}</div>'''   # owner, 21 Dec: the video sits in the first screen; the timing figure left the front page (it is in the write-up and the video)
 
 

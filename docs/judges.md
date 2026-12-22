@@ -10,7 +10,7 @@ Could a chip run a protocol invented after its design was frozen? Try one below.
 
 Flexibility is the competition’s main question, so I invented [SQUISH](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/inv-squish/SPEC.md) on the 20th of December, long after I froze the design.
 
-SQUISH uses one wire. Each gap between flips is a symbol. One unit is 100 ns. The reference gap lasts 12 units. A 1 lengthens the next gap by one unit. A 0 shortens it by one. After a gap of 8 or 16 units, the next gap snaps back to 12. This snap carries no data.
+SQUISH sends data down one wire as the gaps between flips. The first gap lasts 12 units of 100 ns. Each 1 makes the next gap one unit longer, and each 0 one unit shorter, so the wire’s rhythm follows the data. When a gap reaches 8 or 16 units, the next one snaps back to 12, and that snap carries no data.
 
 The toy shows the rules in your browser. I tested the agents’ programs separately in simulation. [Try SQUISH on the site](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html#play-0).
 
