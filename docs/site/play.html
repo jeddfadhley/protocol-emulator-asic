@@ -81,7 +81,7 @@
   </div>
   <p class="play-cap">The numbers count ticks, and the dashed line marks the 8 ticks a bit should take.</p>
 </div>
-<p>After sending a 1, the program has to jump over the code for a 0, which costs one tick. Each 1 delays the rest of the byte, but the receiver keeps looking every <span data-n="tpb">8</span> ticks. If the next bit hasn’t started by then, the receiver sees the previous bit again.</p>
+<p>After sending a 1, the program has to jump over the code for a 0. That jump is an instruction too, and every instruction takes a tick. Each 1 delays the rest of the byte, but the receiver keeps looking every <span data-n="tpb">8</span> ticks. If the next bit hasn’t started by then, the receiver sees the previous bit again.</p>
 <div class="play-fig play-live">
   <p class="play-q" id="play-q3">Which of these three characters will the receiver misread?</p>
   <div class="play-ctl" id="play-guess"></div>
