@@ -1400,7 +1400,8 @@ def writeup_page(text, render, extra=None):
     story = ""
     if len(statement) > 1:
         prose = render("\n\n".join(statement[1:])).replace("https://jeddfadhley.github.io/protocol-emulator-asic/", "")
-        story = f'<div class="writeup wu-story"><div class="body">{squish_teaser()}{prose}</div></div>'
+        cut = prose.find("</p>") + 4  # owner, 22 Dec: the toy sits under the "Tap out four ones" line, full width
+        story = f'<div class="writeup wu-story"><div class="body">{prose[:cut]}{squish_teaser()}{prose[cut:]}</div></div>'
     return doc(subtitle or "Write-up", lead, hook, contents,
                f'<article class="writeup">{markup}</article>',
                next_page("verification.html", "verification"), story=story)

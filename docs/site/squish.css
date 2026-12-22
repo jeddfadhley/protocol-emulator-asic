@@ -1,6 +1,5 @@
 /* The write-up's bit-by-bit view of the Why page's SQUISH trace. */
-#wu-squish {width:min(320px,100%);margin:0 auto 18px;text-align:center}
-@media (min-width:900px) {#wu-squish {float:right;margin:4px 0 16px 28px}}
+#wu-squish {width:min(600px,100%);margin:22px auto 28px;text-align:center}
 @media print {#wu-squish {display:none}}
 #wu-squish .sq-head {display:flex;justify-content:space-between;align-items:baseline}
 #wu-squish .sq-head > span {color:var(--stat);text-transform:none;letter-spacing:0}
