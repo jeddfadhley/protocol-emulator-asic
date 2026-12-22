@@ -510,7 +510,7 @@ python3 test/stranger_rtl.py test1 test2        # blind draws on the RTL
 
 def verification_limits():
     extra = ('<ul class="limits"><li>Timed gate level leaves out three long bit-error-rate tests; the SRAM memory blocks run untimed, because the simulator, Icarus, cannot read their entries in the delay file (SDF). '
-             + run("gl-timed-run", "Timed run") + '</li><li>' + escape(SOAK2_LIMIT) + '</li><li>The board replay of every shipped program ran on an FPGA board, not the chip. It was one board and one run, with a player and recorder added to the bitstream.</li><li>The lockstep test is only as good as the model, which was written from the same specification.</li></ul>')
+             + run("gl-timed-run", "Timed run") + '</li><li>One later check timed the memories with my own model. One chip test failed at slow and fast: an input synchroniser’s first flip-flop went unknown in simulation. It passed with timing checks removed from those 16 flip-flops only. ' + f'<a href="{REPO}/blob/main/test/silicon-checks/README.md">Record</a></li><li>' + escape(SOAK2_LIMIT) + '</li><li>The board replay of every shipped program ran on an FPGA board, not the chip. It was one board and one run, with a player and recorder added to the bitstream.</li><li>The lockstep test is only as good as the model, which was written from the same specification.</li></ul>')
     # Owner, 20 Dec: "holy wall of text". One short card a limit; the full wording (sitenums.LIMITS) is in the fold.
     solved, accepted = N["certify-proved"].split(" of ")
     assert int(accepted) - int(solved) == int(N["certify-unresolved"])

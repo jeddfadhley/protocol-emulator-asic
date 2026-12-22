@@ -79,7 +79,7 @@ Send [a CAN frame](https://jeddfadhley.github.io/protocol-emulator-asic/playgrou
 
 ## How do I know it keeps time?
 
-Each instruction that completes takes exactly the time written beside it, plus any waiting. That’s [proved for one engine](verification.md#pin-timing-is-fixed-by-the-program), a small processor that runs a pin program. Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin write to another clock tick. Solvers proved each, including UART transmit and SPI controller. The other seven competition protocols let the bus, a length or the data set their timing, and the tool shows where. Proofs cover the chip's digital design up to its pads, within stated limits. [How the proof works](writeup.md#how-the-proof-works) · [What it leaves out](writeup.md#limits). For my other programs, the tool still lists every pin write and shows where data could move one.
+Each instruction that completes takes exactly the time written beside it, plus any waiting. That’s [proved for one engine](verification.md#pin-timing-is-fixed-by-the-program), a small processor that runs a pin program. Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin write to another clock tick. Solvers proved each, including UART transmit and SPI controller. The other seven competition protocols let the bus, a length or the data set their timing, and the tool shows where. Proofs cover the chip's hardware description up to its pad signals, within stated limits. [How the proof works](writeup.md#how-the-proof-works) · [What it leaves out](writeup.md#limits). For my other programs, the tool still lists every pin write and shows where data could move one.
 
 <!-- proof-break -->
 

@@ -54,7 +54,7 @@ THEOREM_CLAIM = "Of my 48 pin programs, 17 never branch or wait on message data,
 # (docs/verification.md, table of flagged required protocols; PS/2 is clocked by the device)
 THEOREM_BASIS = ("Solvers proved each, including UART transmit and SPI controller. "
                  "The other seven competition protocols let the bus, a length or the data set their timing, and the tool shows where. "
-                 "Proofs cover the chip's digital design up to its pads, within stated limits.")
+                 "Proofs cover the chip's hardware description up to its pad signals, within stated limits.")
 THEOREM = THEOREM_CLAIM + " " + THEOREM_BASIS
 THEOREM_PAGES = ["docs/writeup.md", "docs/judges.md", "README.md"]
 assert all(len(s.split()) <= 25 for s in re.split(r"(?<=\.) ", THEOREM)), "THEOREM: sentences of 25 words at most"
@@ -1098,7 +1098,7 @@ WRITEUP_NUM_ALLOW = [
     r"\band 66 on the RTL\b", r"\bleaving 65\b", r"\bto 68 AI agents\b",   # Round 5 caption: stranger/ROUND5-RESULTS.md
     r"\bbit \d+ starts at tick \d+, or [\d.]+ µs\b", r"\bticks 1, 9, 17 and so on through 73\b",
     # The fair PIO cards (22 Dec, judge 4): RP2040 datasheet facts, not Chronium results.
-    r"\bRP2040 has eight state machines with 32-bit registers\b", r"\bthree 16-bit engines\b", r"\brated at 133 MHz\b",
+    r"\bPIO block has four state machines with 32-bit registers\b", r"\bthree 16-bit engines\b", r"\brated at 133 MHz\b",
 ]
 # Phrases in the 14 Dec write-up that the cut plan (private/drafts/writeup-cut-plan-2026-12-15.md) removes. Delete this
 # list with the rewrite; until then the old fixed patterns (selfcheck --legacy-writeup) still pin most of them.
