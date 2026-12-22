@@ -1,0 +1,3 @@
+SRAM timing checks in tb.user_project.u_core.u_pram.g1024.sram: 100000 setup checks so far, 0 violations
+SRAM timing checks in tb.user_project.u_core.u_pram.g1024.sram: 100000 setup checks so far, 0 violations
+SRAM timing checks in tb.user_project.u_core.u_pram.g1024.sram: 100000 setup checks so far, 0 violations

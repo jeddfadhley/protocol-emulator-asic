@@ -1,0 +1,3 @@
+slow: 234 events now, 234 on 11 Dec; only now: 1, only 11 Dec: 1, scope differs: 0
+  only now: ('vga_pixels', '$setuphold setup', '2.25896e+06', '0.009', '0.089')
+  only 11 Dec: ('vga_pixels', '$setuphold setup', '2.25896e+06', '0.009', '2569910.00')

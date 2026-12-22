@@ -1,0 +1,25 @@
+### Corner slow: timing checks
+- simulations with the 4 timed SRAM shells loaded: 18 of 18
+- SRAM timing violations: 0
+- cell timing violations: 219 ($setuphold setup: 147, $setuphold hold: 72)
+  - allowed, input synchroniser first stage u_core.sync1: 144
+  - allowed, power-up (before 2 ns): 72
+  - NOT ALLOWED: dac: unparsed `Timing violation: $setuphold setup at 187901 (module units), interval=0.009 limit=0.089, /__w/pemu-builds/pemu-builds/in/stdcell.v:1133, scope367010.00ns INFO  `
+  - NOT ALLOWED: dshot: unparsed `Timing violation: $setuphold setup at 161101 (module units), interval=0.009 limit=0.089, /__w/pemu-builds/pemu-builds/in/stdcell.v:1133, scope288930.00ns INFO  `
+  - NOT ALLOWED: i2s: unparsed `Timing violation: $setuphold setup at 195821 (module units), interval=0.009 limit=0.089, /__w/pemu-builds/pemu-builds/in/stdcell.v:1133, scope337970.00ns INFO  `
+  - NOT ALLOWED: irda_tx: unparsed `Timing violation: $setuphold setup at 141501 (module units), interval=0.009 limit=0.089, /__w/pemu-builds/pemu-builds/in/stdcell.v:1133, scope245650.00ns INFO  `
+  - NOT ALLOWED: irda_tx_min: unparsed `Timing violation: $setuphold setup at 137421 (module units), interval=0.009 limit=0.089, /__w/pemu-builds/pemu-builds/in/stdcell.v:1133, scope241570.00ns INFO  `
+  - NOT ALLOWED: pdm_mic: unparsed `Timing violation: $setuphold setup at 98061.3 (module units), interval=0.009 limit=0.089, /__w/pemu-builds/pemu-builds/in/stdcell.v:1133, scop179170.00ns INFO  `
+  - NOT ALLOWED: prbs_tx: unparsed `Timing violation: $setuphold setup at 83901.3 (module units), interval=0.009 limit=0.089, /__w/pemu-builds/pemu-builds/in/stdcell.v:1133, scop150850.00ns INFO  `
+  - NOT ALLOWED: reflex: unparsed `Timing violation: $setuphold setup at 110381 (module units), interval=0.009 limit=0.089, /__w/pemu-builds/pemu-builds/in/stdcell.v:1133, scope195650.00ns INFO  `
+  - NOT ALLOWED: sd_cmd: unparsed `Timing violation: $setuphold setup at 194781 (module units), interval=0.009 limit=0.089, /__w/pemu-builds/pemu-builds/in/stdcell.v:1133, scope295090.00ns INFO  `
+  - NOT ALLOWED: spi_fast: unparsed `Timing violation: $setuphold setup at 179501 (module units), interval=0.009 limit=0.089, /__w/pemu-builds/pemu-builds/in/stdcell.v:1133, scope346130.00ns INFO  `
+  - NOT ALLOWED: spi_master: unparsed `Timing violation: $setuphold setup at 136701 (module units), interval=0.009 limit=0.089, /__w/pemu-builds/pemu-builds/in/stdcell.v:1133, scope252370.00ns INFO  `
+  - NOT ALLOWED: uart_tx: unparsed `Timing violation: $setuphold setup at 132461 (module units), interval=0.009 limit=0.089, /__w/pemu-builds/pemu-builds/in/stdcell.v:1133, scope235730.00ns INFO  `
+  - NOT ALLOWED: uart_tx_branchy: unparsed `Timing violation: $setuphold setup at 150781 (module units), interval=0.009 limit=0.089, /__w/pemu-builds/pemu-builds/in/stdcell.v:1133, scope256050.00ns INFO  `
+  - NOT ALLOWED: uart_tx_min: unparsed `Timing violation: $setuphold setup at 128381 (module units), interval=0.009 limit=0.089, /__w/pemu-builds/pemu-builds/in/stdcell.v:1133, scope231650.00ns INFO  `
+  - NOT ALLOWED: vga_pixels: $setuphold setup t=703261.0 1014210.00ns Q=?
+  - NOT ALLOWED: vga_plasma: $setuphold setup t=592301.0 829010.00ns Q=?
+  - NOT ALLOWED: vga_sync: $setuphold setup t=437661.0 609490.00ns Q=?
+  - NOT ALLOWED: ws2812: unparsed `Timing violation: $setuphold setup at 129341 (module units), interval=0.009 limit=0.089, /__w/pemu-builds/pemu-builds/in/stdcell.v:1133, scope237650.00ns INFO  `
+**verdict: FAIL**

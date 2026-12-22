@@ -1,0 +1,1 @@
+typ: 324 events now, 324 on 11 Dec; only now: 0, only 11 Dec: 0, scope differs: 0

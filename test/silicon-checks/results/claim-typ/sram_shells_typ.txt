@@ -1,0 +1,5 @@
+SRAM timing loaded: u_core.u_imem0.g512.sram from tt_um_jeddfadhley_protocol_emu__nom_typ_1p20V_25C.sdf: clk->DOUT 3.692-3.772 ns, 88 setup and 88 hold limits, width 0.210 ns, 28 input wire delays; worst hold limit 0.517 ns, worst setup limit 0.290 ns
+SRAM timing loaded: u_core.u_imem1.g512.sram from tt_um_jeddfadhley_protocol_emu__nom_typ_1p20V_25C.sdf: clk->DOUT 3.692-3.761 ns, 88 setup and 88 hold limits, width 0.210 ns, 28 input wire delays; worst hold limit 0.514 ns, worst setup limit 0.291 ns
+SRAM timing loaded: u_core.u_imem2.g512.sram from tt_um_jeddfadhley_protocol_emu__nom_typ_1p20V_25C.sdf: clk->DOUT 3.694-3.763 ns, 88 setup and 88 hold limits, width 0.210 ns, 28 input wire delays; worst hold limit 0.523 ns, worst setup limit 0.283 ns
+SRAM timing loaded: u_core.u_pram.g1024.sram from tt_um_jeddfadhley_protocol_emu__nom_typ_1p20V_25C.sdf: clk->DOUT 4.224-4.296 ns, 90 setup and 90 hold limits, width 0.210 ns, 29 input wire delays; worst hold limit 0.529 ns, worst setup limit 0.277 ns
+wire delays into macro pins moved from the SDF to the shells: 113

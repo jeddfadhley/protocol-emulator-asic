@@ -1,0 +1,11 @@
+SRAM timing loaded: u_core.u_imem1.g512.sram from tt_um_jeddfadhley_protocol_emu__nom_slow_1p08V_125C.sdf: clk->DOUT 6.175-6.297 ns, 88 setup and 88 hold limits, width 0.400 ns, 28 input wire delays
+SRAM timing loaded: u_core.u_imem2.g512.sram from tt_um_jeddfadhley_protocol_emu__nom_slow_1p08V_125C.sdf: clk->DOUT 6.179-6.301 ns, 88 setup and 88 hold limits, width 0.400 ns, 28 input wire delays
+SRAM timing loaded: u_core.u_pram.g1024.sram from tt_um_jeddfadhley_protocol_emu__nom_slow_1p08V_125C.sdf: clk->DOUT 7.053-7.180 ns, 90 setup and 90 hold limits, width 0.400 ns, 29 input wire delays
+SRAM timing loaded: u_core.u_imem0.g512.sram from tt_um_jeddfadhley_protocol_emu__nom_slow_1p08V_125C.sdf: clk->DOUT 6.174-6.313 ns, 88 setup and 88 hold limits, width 0.400 ns, 28 input wire delays
+CTL read-back a5c3, DOUT changed 6.319 ns after the clock edge
+SRAM timing violation: HOLD A_ADDR[0] at 47.100 ns in sram_timed_ctl.dut.viol: limit 0.692 ns, got 0.094 ns
+SRAM timing violation: HOLD A_ADDR[1] at 47.101 ns in sram_timed_ctl.dut.viol: limit 0.842 ns, got 0.095 ns
+SRAM timing violation: SETUP A_WEN at 72.106 ns in sram_timed_ctl.dut.viol: limit 0.319 ns, got 0.056 ns
+SRAM timing violation: WIDTH A_CLK at 92.156 ns in sram_timed_ctl.dut.viol: limit 0.400 ns, got 0.050 ns
+CTL PASS
+test/sram_timed_ctl.v:40: $finish called at 93150 (1ps)

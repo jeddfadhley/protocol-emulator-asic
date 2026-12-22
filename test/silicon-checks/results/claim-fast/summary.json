@@ -1,0 +1,1324 @@
+[
+ {
+  "job": "dac",
+  "level": "fast",
+  "control": false,
+  "patterns": 8,
+  "c1_fail": 0,
+  "c1_examples": [],
+  "c1b": true,
+  "c1b_notes": [],
+  "offgrid": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "gl_changes": 2579,
+  "rtl_changes": 2579,
+  "w0_instants": 640,
+  "union_change_ticks": 640,
+  "distinct_waveforms": 8,
+  "delays": {
+   "out8 fall early": [
+    1060,
+    1060,
+    1287
+   ],
+   "out8 rise early": [
+    1070,
+    1070,
+    1292
+   ]
+  },
+  "spread": {
+   "out8 rise early": 0,
+   "out8 fall early": 0
+  },
+  "delay_min": 1060,
+  "delay_max": 1070,
+  "spread_max": 0,
+  "verdict": "PASS"
+ },
+ {
+  "job": "dshot",
+  "level": "fast",
+  "control": false,
+  "patterns": 8,
+  "c1_fail": 0,
+  "c1_examples": [],
+  "c1b": true,
+  "c1b_notes": [],
+  "offgrid": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "gl_changes": 512,
+  "rtl_changes": 512,
+  "w0_instants": 96,
+  "union_change_ticks": 96,
+  "distinct_waveforms": 8,
+  "delays": {
+   "out8 fall early": [
+    1060,
+    1060,
+    256
+   ],
+   "out8 rise early": [
+    1070,
+    1070,
+    256
+   ]
+  },
+  "spread": {
+   "out8 rise early": 0,
+   "out8 fall early": 0
+  },
+  "delay_min": 1060,
+  "delay_max": 1070,
+  "spread_max": 0,
+  "verdict": "PASS"
+ },
+ {
+  "job": "i2s",
+  "level": "fast",
+  "control": false,
+  "patterns": 8,
+  "c1_fail": 0,
+  "c1_examples": [],
+  "c1b": true,
+  "c1b_notes": [],
+  "offgrid": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "gl_changes": 7930,
+  "rtl_changes": 7930,
+  "w0_instants": 2199,
+  "union_change_ticks": 1182,
+  "distinct_waveforms": 8,
+  "delays": {
+   "out8 fall early": [
+    1060,
+    1060,
+    771
+   ],
+   "out8 rise early": [
+    1070,
+    1070,
+    775
+   ],
+   "out9 fall early": [
+    1060,
+    1060,
+    3088
+   ],
+   "out9 rise early": [
+    1020,
+    1020,
+    3088
+   ],
+   "out10 fall early": [
+    1040,
+    1040,
+    104
+   ],
+   "out10 rise early": [
+    1020,
+    1020,
+    104
+   ]
+  },
+  "spread": {
+   "out9 rise early": 0,
+   "out9 fall early": 0,
+   "out10 rise early": 0,
+   "out10 fall early": 0,
+   "out8 rise early": 0,
+   "out8 fall early": 0
+  },
+  "delay_min": 1020,
+  "delay_max": 1070,
+  "spread_max": 0,
+  "verdict": "PASS"
+ },
+ {
+  "job": "irda_tx",
+  "level": "fast",
+  "control": false,
+  "patterns": 8,
+  "c1_fail": 0,
+  "c1_examples": [],
+  "c1b": true,
+  "c1b_notes": [],
+  "offgrid": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "gl_changes": 482,
+  "rtl_changes": 482,
+  "w0_instants": 109,
+  "union_change_ticks": 108,
+  "distinct_waveforms": 8,
+  "delays": {
+   "out8 fall early": [
+    1060,
+    1060,
+    241
+   ],
+   "out8 rise early": [
+    1070,
+    1070,
+    241
+   ]
+  },
+  "spread": {
+   "out8 rise early": 0,
+   "out8 fall early": 0
+  },
+  "delay_min": 1060,
+  "delay_max": 1070,
+  "spread_max": 0,
+  "verdict": "PASS"
+ },
+ {
+  "job": "irda_tx_min",
+  "level": "fast",
+  "control": false,
+  "patterns": 8,
+  "c1_fail": 0,
+  "c1_examples": [],
+  "c1b": true,
+  "c1b_notes": [],
+  "offgrid": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "gl_changes": 482,
+  "rtl_changes": 482,
+  "w0_instants": 109,
+  "union_change_ticks": 108,
+  "distinct_waveforms": 8,
+  "delays": {
+   "out8 fall early": [
+    1060,
+    1060,
+    241
+   ],
+   "out8 rise early": [
+    1070,
+    1070,
+    241
+   ]
+  },
+  "spread": {
+   "out8 rise early": 0,
+   "out8 fall early": 0
+  },
+  "delay_min": 1060,
+  "delay_max": 1070,
+  "spread_max": 0,
+  "verdict": "PASS"
+ },
+ {
+  "job": "pdm_mic",
+  "level": "fast",
+  "control": false,
+  "patterns": 8,
+  "c1_fail": 0,
+  "c1_examples": [],
+  "c1b": true,
+  "c1b_notes": [],
+  "offgrid": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "gl_changes": 968,
+  "rtl_changes": 968,
+  "w0_instants": 121,
+  "union_change_ticks": 121,
+  "distinct_waveforms": 1,
+  "delays": {
+   "out8 fall early": [
+    1060,
+    1060,
+    480
+   ],
+   "out8 rise early": [
+    1070,
+    1070,
+    488
+   ]
+  },
+  "spread": {
+   "out8 rise early": 0,
+   "out8 fall early": 0
+  },
+  "delay_min": 1060,
+  "delay_max": 1070,
+  "spread_max": 0,
+  "verdict": "PASS"
+ },
+ {
+  "job": "prbs_tx",
+  "level": "fast",
+  "control": false,
+  "patterns": 8,
+  "c1_fail": 0,
+  "c1_examples": [],
+  "c1b": true,
+  "c1b_notes": [],
+  "offgrid": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "gl_changes": 323,
+  "rtl_changes": 323,
+  "w0_instants": 83,
+  "union_change_ticks": 82,
+  "distinct_waveforms": 7,
+  "delays": {
+   "out8 fall early": [
+    1060,
+    1060,
+    160
+   ],
+   "out8 rise early": [
+    1070,
+    1070,
+    163
+   ]
+  },
+  "spread": {
+   "out8 rise early": 0,
+   "out8 fall early": 0
+  },
+  "delay_min": 1060,
+  "delay_max": 1070,
+  "spread_max": 0,
+  "verdict": "PASS"
+ },
+ {
+  "job": "reflex",
+  "level": "fast",
+  "control": false,
+  "patterns": 8,
+  "c1_fail": 0,
+  "c1_examples": [],
+  "c1b": true,
+  "c1b_notes": [],
+  "offgrid": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "gl_changes": 424,
+  "rtl_changes": 424,
+  "w0_instants": 54,
+  "union_change_ticks": 53,
+  "distinct_waveforms": 1,
+  "delays": {
+   "out8 fall early": [
+    1060,
+    1060,
+    208
+   ],
+   "out8 rise early": [
+    1070,
+    1070,
+    216
+   ]
+  },
+  "spread": {
+   "out8 rise early": 0,
+   "out8 fall early": 0
+  },
+  "delay_min": 1060,
+  "delay_max": 1070,
+  "spread_max": 0,
+  "verdict": "PASS"
+ },
+ {
+  "job": "sd_cmd",
+  "level": "fast",
+  "control": false,
+  "patterns": 8,
+  "c1_fail": 0,
+  "c1_examples": [],
+  "c1b": true,
+  "c1b_notes": [],
+  "offgrid": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "gl_changes": 1916,
+  "rtl_changes": 1916,
+  "w0_instants": 527,
+  "union_change_ticks": 288,
+  "distinct_waveforms": 8,
+  "delays": {
+   "out8 fall early": [
+    1060,
+    1060,
+    186
+   ],
+   "out8 rise early": [
+    1070,
+    1070,
+    194
+   ],
+   "out9 fall early": [
+    1060,
+    1060,
+    768
+   ],
+   "out9 rise early": [
+    1020,
+    1020,
+    768
+   ]
+  },
+  "spread": {
+   "out8 rise early": 0,
+   "out8 fall early": 0,
+   "out9 rise early": 0,
+   "out9 fall early": 0
+  },
+  "delay_min": 1020,
+  "delay_max": 1070,
+  "spread_max": 0,
+  "verdict": "PASS"
+ },
+ {
+  "job": "spi_fast",
+  "level": "fast",
+  "control": false,
+  "patterns": 8,
+  "c1_fail": 0,
+  "c1_examples": [],
+  "c1b": true,
+  "c1b_notes": [],
+  "offgrid": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "gl_changes": 10252,
+  "rtl_changes": 10252,
+  "w0_instants": 1619,
+  "union_change_ticks": 1536,
+  "distinct_waveforms": 8,
+  "delays": {
+   "out8 fall early": [
+    1060,
+    1060,
+    1028
+   ],
+   "out8 rise early": [
+    1070,
+    1070,
+    1032
+   ],
+   "out9 fall early": [
+    1060,
+    1060,
+    4096
+   ],
+   "out9 rise early": [
+    1020,
+    1020,
+    4096
+   ]
+  },
+  "spread": {
+   "out9 rise early": 0,
+   "out9 fall early": 0,
+   "out8 rise early": 0,
+   "out8 fall early": 0
+  },
+  "delay_min": 1020,
+  "delay_max": 1070,
+  "spread_max": 0,
+  "verdict": "PASS"
+ },
+ {
+  "job": "spi_master",
+  "level": "fast",
+  "control": false,
+  "patterns": 8,
+  "c1_fail": 0,
+  "c1_examples": [],
+  "c1b": true,
+  "c1b_notes": [],
+  "offgrid": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "gl_changes": 655,
+  "rtl_changes": 655,
+  "w0_instants": 640,
+  "union_change_ticks": 98,
+  "distinct_waveforms": 8,
+  "delays": {
+   "out8 fall early": [
+    1060,
+    1060,
+    66
+   ],
+   "out8 rise early": [
+    1070,
+    1070,
+    69
+   ],
+   "out9 fall early": [
+    1060,
+    1060,
+    256
+   ],
+   "out9 rise early": [
+    1020,
+    1020,
+    264
+   ]
+  },
+  "spread": {
+   "out9 rise early": 0,
+   "out9 fall early": 0,
+   "out8 rise early": 0,
+   "out8 fall early": 0
+  },
+  "delay_min": 1020,
+  "delay_max": 1070,
+  "spread_max": 0,
+  "verdict": "PASS"
+ },
+ {
+  "job": "uart_tx",
+  "level": "fast",
+  "control": false,
+  "patterns": 8,
+  "c1_fail": 0,
+  "c1_examples": [],
+  "c1b": true,
+  "c1b_notes": [],
+  "offgrid": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "gl_changes": 350,
+  "rtl_changes": 350,
+  "w0_instants": 81,
+  "union_change_ticks": 81,
+  "distinct_waveforms": 8,
+  "delays": {
+   "out8 fall early": [
+    1060,
+    1060,
+    171
+   ],
+   "out8 rise early": [
+    1070,
+    1070,
+    179
+   ]
+  },
+  "spread": {
+   "out8 rise early": 0,
+   "out8 fall early": 0
+  },
+  "delay_min": 1060,
+  "delay_max": 1070,
+  "spread_max": 0,
+  "verdict": "PASS"
+ },
+ {
+  "job": "uart_tx_branchy",
+  "level": "fast",
+  "control": true,
+  "patterns": 8,
+  "c1_fail": 0,
+  "c1_examples": [],
+  "c1b": false,
+  "c1b_notes": [
+   "wFFFF: W differs from w0000 at 102 (clock, pin), first [(4374, 8), (4375, 8), (4382, 8)]",
+   "w5555: W differs from w0000 at 136 (clock, pin), first [(4374, 8), (4375, 8), (4382, 8)]",
+   "wAAAA: W differs from w0000 at 126 (clock, pin), first [(4382, 8), (4383, 8), (4390, 8)]",
+   "rand1: W differs from w0000 at 132 (clock, pin), first [(4390, 8), (4391, 8), (4398, 8)]",
+   "rand2: W differs from w0000 at 148 (clock, pin), first [(4374, 8), (4375, 8), (4382, 8)]",
+   "rand3: W differs from w0000 at 136 (clock, pin), first [(4374, 8), (4375, 8), (4382, 8)]",
+   "rand4: W differs from w0000 at 120 (clock, pin), first [(4414, 8), (4415, 8), (4422, 8)]"
+  ],
+  "offgrid": [
+   0,
+   0,
+   68,
+   54,
+   33,
+   40,
+   39,
+   29
+  ],
+  "gl_changes": 350,
+  "rtl_changes": 350,
+  "w0_instants": 81,
+  "union_change_ticks": 247,
+  "distinct_waveforms": 8,
+  "delays": {
+   "out8 fall early": [
+    1060,
+    1060,
+    171
+   ],
+   "out8 rise early": [
+    1070,
+    1070,
+    179
+   ]
+  },
+  "spread": {
+   "out8 rise early": 0,
+   "out8 fall early": 0
+  },
+  "delay_min": 1060,
+  "delay_max": 1070,
+  "spread_max": 0,
+  "verdict": "CONTROL OK (edges moved)"
+ },
+ {
+  "job": "uart_tx_min",
+  "level": "fast",
+  "control": false,
+  "patterns": 8,
+  "c1_fail": 0,
+  "c1_examples": [],
+  "c1b": true,
+  "c1b_notes": [],
+  "offgrid": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "gl_changes": 350,
+  "rtl_changes": 350,
+  "w0_instants": 81,
+  "union_change_ticks": 81,
+  "distinct_waveforms": 8,
+  "delays": {
+   "out8 fall early": [
+    1060,
+    1060,
+    171
+   ],
+   "out8 rise early": [
+    1070,
+    1070,
+    179
+   ]
+  },
+  "spread": {
+   "out8 rise early": 0,
+   "out8 fall early": 0
+  },
+  "delay_min": 1060,
+  "delay_max": 1070,
+  "spread_max": 0,
+  "verdict": "PASS"
+ },
+ {
+  "job": "vga_pixels",
+  "level": "fast",
+  "control": false,
+  "patterns": 8,
+  "c1_fail": 0,
+  "c1_examples": [],
+  "c1b": true,
+  "c1b_notes": [],
+  "offgrid": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "gl_changes": 2394,
+  "rtl_changes": 2394,
+  "w0_instants": 696,
+  "union_change_ticks": 649,
+  "distinct_waveforms": 8,
+  "delays": {
+   "oe0 rise early": [
+    1230,
+    1230,
+    8
+   ],
+   "oe1 rise early": [
+    1240,
+    1240,
+    8
+   ],
+   "oe2 rise early": [
+    1230,
+    1230,
+    8
+   ],
+   "oe3 rise early": [
+    1040,
+    1040,
+    8
+   ],
+   "oe4 rise early": [
+    970,
+    970,
+    8
+   ],
+   "oe5 rise early": [
+    980,
+    980,
+    8
+   ],
+   "oe6 rise early": [
+    1230,
+    1230,
+    8
+   ],
+   "oe7 rise early": [
+    1080,
+    1080,
+    8
+   ],
+   "out0 fall early": [
+    1350,
+    1350,
+    13
+   ],
+   "out0 rise early": [
+    1280,
+    1280,
+    19
+   ],
+   "out1 fall early": [
+    1320,
+    1320,
+    13
+   ],
+   "out1 rise early": [
+    1300,
+    1300,
+    17
+   ],
+   "out2 fall early": [
+    1090,
+    1090,
+    15
+   ],
+   "out2 rise early": [
+    1110,
+    1110,
+    19
+   ],
+   "out3 fall early": [
+    1110,
+    1110,
+    34
+   ],
+   "out3 rise early": [
+    1120,
+    1120,
+    38
+   ],
+   "out4 fall early": [
+    1280,
+    1280,
+    35
+   ],
+   "out4 rise early": [
+    1260,
+    1260,
+    39
+   ],
+   "out5 fall early": [
+    1260,
+    1260,
+    39
+   ],
+   "out5 rise early": [
+    1240,
+    1240,
+    41
+   ],
+   "out6 fall early": [
+    1300,
+    1300,
+    33
+   ],
+   "out6 rise early": [
+    1230,
+    1230,
+    39
+   ],
+   "out7 fall early": [
+    1250,
+    1250,
+    64
+   ],
+   "out7 rise early": [
+    1200,
+    1200,
+    70
+   ],
+   "out8 fall early": [
+    1060,
+    1060,
+    899
+   ],
+   "out8 rise early": [
+    1070,
+    1070,
+    903
+   ]
+  },
+  "spread": {
+   "oe0 rise early": 0,
+   "oe1 rise early": 0,
+   "oe2 rise early": 0,
+   "oe3 rise early": 0,
+   "oe4 rise early": 0,
+   "oe5 rise early": 0,
+   "oe6 rise early": 0,
+   "oe7 rise early": 0,
+   "out3 rise early": 0,
+   "out3 fall early": 0,
+   "out7 rise early": 0,
+   "out7 fall early": 0,
+   "out0 rise early": 0,
+   "out1 rise early": 0,
+   "out2 rise early": 0,
+   "out4 rise early": 0,
+   "out4 fall early": 0,
+   "out5 rise early": 0,
+   "out5 fall early": 0,
+   "out6 rise early": 0,
+   "out6 fall early": 0,
+   "out8 rise early": 0,
+   "out8 fall early": 0,
+   "out0 fall early": 0,
+   "out1 fall early": 0,
+   "out2 fall early": 0
+  },
+  "delay_min": 970,
+  "delay_max": 1350,
+  "spread_max": 0,
+  "verdict": "PASS"
+ },
+ {
+  "job": "vga_plasma",
+  "level": "fast",
+  "control": false,
+  "patterns": 8,
+  "c1_fail": 0,
+  "c1_examples": [],
+  "c1b": true,
+  "c1b_notes": [],
+  "offgrid": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "gl_changes": 5411,
+  "rtl_changes": 5411,
+  "w0_instants": 2378,
+  "union_change_ticks": 1388,
+  "distinct_waveforms": 8,
+  "delays": {
+   "oe0 rise early": [
+    1230,
+    1230,
+    8
+   ],
+   "oe1 rise early": [
+    1240,
+    1240,
+    8
+   ],
+   "oe2 rise early": [
+    1230,
+    1230,
+    8
+   ],
+   "oe3 rise early": [
+    1040,
+    1040,
+    8
+   ],
+   "oe4 rise early": [
+    970,
+    970,
+    8
+   ],
+   "oe5 rise early": [
+    980,
+    980,
+    8
+   ],
+   "oe6 rise early": [
+    1230,
+    1230,
+    8
+   ],
+   "oe7 rise early": [
+    1080,
+    1080,
+    8
+   ],
+   "out0 fall early": [
+    1350,
+    1350,
+    5
+   ],
+   "out0 rise early": [
+    1280,
+    1280,
+    8
+   ],
+   "out1 fall early": [
+    1320,
+    1320,
+    2
+   ],
+   "out1 rise early": [
+    1300,
+    1300,
+    6
+   ],
+   "out2 fall early": [
+    1090,
+    1090,
+    4
+   ],
+   "out2 rise early": [
+    1110,
+    1110,
+    8
+   ],
+   "out3 fall early": [
+    1110,
+    1110,
+    13
+   ],
+   "out3 rise early": [
+    1120,
+    1120,
+    18
+   ],
+   "out4 fall early": [
+    1280,
+    1280,
+    10
+   ],
+   "out4 rise early": [
+    1260,
+    1260,
+    15
+   ],
+   "out5 fall early": [
+    1260,
+    1260,
+    11
+   ],
+   "out5 rise early": [
+    1240,
+    1240,
+    15
+   ],
+   "out6 fall early": [
+    1300,
+    1300,
+    8
+   ],
+   "out6 rise early": [
+    1230,
+    1230,
+    13
+   ],
+   "out7 fall early": [
+    1250,
+    1250,
+    22
+   ],
+   "out7 rise early": [
+    1200,
+    1200,
+    26
+   ],
+   "out8 fall early": [
+    1060,
+    1060,
+    808
+   ],
+   "out8 rise early": [
+    1070,
+    1070,
+    814
+   ],
+   "out9 fall early": [
+    1060,
+    1060,
+    878
+   ],
+   "out9 rise early": [
+    1020,
+    1020,
+    883
+   ],
+   "out10 fall early": [
+    1040,
+    1040,
+    888
+   ],
+   "out10 rise early": [
+    1020,
+    1020,
+    892
+   ]
+  },
+  "spread": {
+   "oe0 rise early": 0,
+   "oe1 rise early": 0,
+   "oe2 rise early": 0,
+   "oe3 rise early": 0,
+   "oe4 rise early": 0,
+   "oe5 rise early": 0,
+   "oe6 rise early": 0,
+   "oe7 rise early": 0,
+   "out3 rise early": 0,
+   "out3 fall early": 0,
+   "out7 rise early": 0,
+   "out7 fall early": 0,
+   "out0 rise early": 0,
+   "out1 rise early": 0,
+   "out2 rise early": 0,
+   "out4 rise early": 0,
+   "out4 fall early": 0,
+   "out5 rise early": 0,
+   "out5 fall early": 0,
+   "out6 rise early": 0,
+   "out6 fall early": 0,
+   "out8 rise early": 0,
+   "out8 fall early": 0,
+   "out9 rise early": 0,
+   "out9 fall early": 0,
+   "out10 rise early": 0,
+   "out10 fall early": 0,
+   "out0 fall early": 0,
+   "out1 fall early": 0,
+   "out2 fall early": 0
+  },
+  "delay_min": 970,
+  "delay_max": 1350,
+  "spread_max": 0,
+  "verdict": "PASS"
+ },
+ {
+  "job": "vga_sync",
+  "level": "fast",
+  "control": false,
+  "patterns": 8,
+  "c1_fail": 0,
+  "c1_examples": [],
+  "c1b": true,
+  "c1b_notes": [],
+  "offgrid": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "gl_changes": 2142,
+  "rtl_changes": 2142,
+  "w0_instants": 801,
+  "union_change_ticks": 657,
+  "distinct_waveforms": 8,
+  "delays": {
+   "oe0 rise early": [
+    1230,
+    1230,
+    8
+   ],
+   "oe1 rise early": [
+    1240,
+    1240,
+    8
+   ],
+   "oe2 rise early": [
+    1230,
+    1230,
+    8
+   ],
+   "oe3 rise early": [
+    1040,
+    1040,
+    8
+   ],
+   "oe4 rise early": [
+    970,
+    970,
+    8
+   ],
+   "oe5 rise early": [
+    980,
+    980,
+    8
+   ],
+   "oe6 rise early": [
+    1230,
+    1230,
+    8
+   ],
+   "oe7 rise early": [
+    1080,
+    1080,
+    8
+   ],
+   "out0 fall early": [
+    1350,
+    1350,
+    59
+   ],
+   "out0 rise early": [
+    1280,
+    1280,
+    62
+   ],
+   "out1 fall early": [
+    1320,
+    1320,
+    58
+   ],
+   "out1 rise early": [
+    1300,
+    1300,
+    62
+   ],
+   "out2 fall early": [
+    1090,
+    1090,
+    62
+   ],
+   "out2 rise early": [
+    1110,
+    1110,
+    65
+   ],
+   "out3 fall early": [
+    1110,
+    1110,
+    131
+   ],
+   "out3 rise early": [
+    1120,
+    1120,
+    139
+   ],
+   "out4 fall early": [
+    1280,
+    1280,
+    154
+   ],
+   "out4 rise early": [
+    1260,
+    1260,
+    154
+   ],
+   "out5 fall early": [
+    1260,
+    1260,
+    164
+   ],
+   "out5 rise early": [
+    1240,
+    1240,
+    164
+   ],
+   "out6 fall early": [
+    1300,
+    1300,
+    135
+   ],
+   "out6 rise early": [
+    1230,
+    1230,
+    135
+   ],
+   "out7 fall early": [
+    1250,
+    1250,
+    267
+   ],
+   "out7 rise early": [
+    1200,
+    1200,
+    267
+   ]
+  },
+  "spread": {
+   "oe0 rise early": 0,
+   "oe1 rise early": 0,
+   "oe2 rise early": 0,
+   "oe3 rise early": 0,
+   "oe4 rise early": 0,
+   "oe5 rise early": 0,
+   "oe6 rise early": 0,
+   "oe7 rise early": 0,
+   "out3 rise early": 0,
+   "out3 fall early": 0,
+   "out7 rise early": 0,
+   "out7 fall early": 0,
+   "out0 rise early": 0,
+   "out1 rise early": 0,
+   "out2 rise early": 0,
+   "out4 rise early": 0,
+   "out4 fall early": 0,
+   "out5 rise early": 0,
+   "out5 fall early": 0,
+   "out6 rise early": 0,
+   "out6 fall early": 0,
+   "out0 fall early": 0,
+   "out1 fall early": 0,
+   "out2 fall early": 0
+  },
+  "delay_min": 970,
+  "delay_max": 1350,
+  "spread_max": 0,
+  "verdict": "PASS"
+ },
+ {
+  "job": "ws2812",
+  "level": "fast",
+  "control": false,
+  "patterns": 8,
+  "c1_fail": 0,
+  "c1_examples": [],
+  "c1b": true,
+  "c1b_notes": [],
+  "offgrid": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "gl_changes": 1280,
+  "rtl_changes": 1280,
+  "w0_instants": 240,
+  "union_change_ticks": 240,
+  "distinct_waveforms": 8,
+  "delays": {
+   "out8 fall early": [
+    1060,
+    1060,
+    640
+   ],
+   "out8 rise early": [
+    1070,
+    1070,
+    640
+   ]
+  },
+  "spread": {
+   "out8 rise early": 0,
+   "out8 fall early": 0
+  },
+  "delay_min": 1060,
+  "delay_max": 1070,
+  "spread_max": 0,
+  "verdict": "PASS"
+ }
+]

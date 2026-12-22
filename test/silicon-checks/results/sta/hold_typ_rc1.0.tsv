@@ -1,0 +1,6 @@
+corner	rc	derate	internal	to_sram	inputs	outputs	setup_reg	neg_internal_u0	neg_u0.05	neg_u0.10	neg_u0.15	neg_u0.20	neg_u0.30	neg_u0.50	worst_internal_path
+typ	1.0	0.05	0.296	0.489	-0.998	0.924	5.595	0	0	0	0	0	1	242	_47696_/Q -> _47696_/D
+typ	1.0	0.10	0.269	0.341	-1.046	0.862	5.336	0	0	0	0	0	1	576	_47696_/Q -> _47696_/D
+typ	1.0	0.15	0.193	0.193	-1.095	0.801	5.077	0	0	0	0	1	15	1092	_46998_/Q -> u_core.u_imem1.g512.sram/A_ADDR[4]
+typ	1.0	0.20	0.045	0.045	-1.144	0.739	4.818	0	1	2	6	21	144	1640	_46998_/Q -> u_core.u_imem1.g512.sram/A_ADDR[4]
+typ	1.0	0.30	-0.250	-0.250	-1.241	0.615	4.265	37	70	133	271	491	1224	2317	_46998_/Q -> u_core.u_imem1.g512.sram/A_ADDR[4]

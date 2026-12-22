@@ -1,0 +1,4 @@
+in/rc0.8.spef: R x0.8, C x0.8: 40490 nets, 1002432 capacitances, 191508 resistances
+in/rc0.9.spef: R x0.9, C x0.9: 40490 nets, 1002432 capacitances, 191508 resistances
+in/rc1.1.spef: R x1.1, C x1.1: 40490 nets, 1002432 capacitances, 191508 resistances
+in/rc1.2.spef: R x1.2, C x1.2: 40490 nets, 1002432 capacitances, 191508 resistances

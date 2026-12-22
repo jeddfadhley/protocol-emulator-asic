@@ -1,0 +1,1 @@
+Icarus Verilog version 14.0 (devel) (s20260301-1478-g7a93fe4ab)

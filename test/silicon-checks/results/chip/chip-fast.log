@@ -1,0 +1,796 @@
+﻿2026-12-21T09:20:10.2972057Z Current runner version: '2.338.2'
+2026-12-21T09:20:10.3058704Z Runner name: 'home-pc-2'
+2026-12-21T09:20:10.3059790Z Runner group name: 'Default'
+2026-12-21T09:20:10.3060654Z Machine name: 'shmushmega'
+2026-12-21T09:20:10.3063847Z ##[group]GITHUB_TOKEN Permissions
+2026-12-21T09:20:10.3067411Z Actions: read
+2026-12-21T09:20:10.3067795Z Contents: read
+2026-12-21T09:20:10.3068140Z Metadata: read
+2026-12-21T09:20:10.3068476Z ##[endgroup]
+2026-12-21T09:20:10.3071457Z Secret source: Actions
+2026-12-21T09:20:10.3072091Z Cache mode: write
+2026-12-21T09:20:10.3072573Z Prepare workflow directory
+2026-12-21T09:20:10.3781332Z Prepare all required actions
+2026-12-21T09:20:10.3829253Z Getting action download info
+2026-12-21T09:20:10.9073747Z Download action repository 'actions/checkout@v6' (SHA:d23441a48e516b6c34aea4fa41551a30e30af803)
+2026-12-21T09:20:11.2549445Z Download action repository 'actions/setup-python@v6' (SHA:ece7cb06caefa5fff74198d8649806c4678c61a1)
+2026-12-21T09:20:11.7257332Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+2026-12-21T09:20:12.5042609Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-21T09:20:13.2439878Z Complete job name: chip fast
+2026-12-21T09:20:13.3102120Z ##[group]Checking docker version
+2026-12-21T09:20:13.3117324Z ##[command]/usr/bin/docker version --format '{{.Server.APIVersion}}'
+2026-12-21T09:20:13.4019788Z '1.52'
+2026-12-21T09:20:13.4037865Z Docker daemon API version: '1.52'
+2026-12-21T09:20:13.4038447Z ##[command]/usr/bin/docker version --format '{{.Client.APIVersion}}'
+2026-12-21T09:20:13.5018885Z '1.52'
+2026-12-21T09:20:13.5043275Z Docker client API version: '1.52'
+2026-12-21T09:20:13.5050055Z ##[endgroup]
+2026-12-21T09:20:13.5052598Z ##[group]Clean up resources from previous jobs
+2026-12-21T09:20:13.5059013Z ##[command]/usr/bin/docker ps --all --quiet --no-trunc --filter "label=12ea88"
+2026-12-21T09:20:13.6087054Z ##[command]/usr/bin/docker network prune --force --filter "label=12ea88"
+2026-12-21T09:20:13.7099720Z ##[endgroup]
+2026-12-21T09:20:13.7100103Z ##[group]Create local container network
+2026-12-21T09:20:13.7111294Z ##[command]/usr/bin/docker network create --label 12ea88 github_network_9f20bcf5ffe047298adb1d882ecd4450
+2026-12-21T09:20:13.8348715Z 7d75ee9ed6aa011a922d656f5ea04971775e021d35552d35b25ed1cf83ff1208
+2026-12-21T09:20:13.8379569Z ##[endgroup]
+2026-12-21T09:20:13.8407900Z ##[group]Starting job container
+2026-12-21T09:20:13.8432250Z ##[command]/usr/bin/docker pull ubuntu:24.04
+2026-12-21T09:20:14.5605938Z 24.04: Pulling from library/ubuntu
+2026-12-21T09:20:14.9638021Z Digest: sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
+2026-12-21T09:20:14.9638545Z Status: Image is up to date for ubuntu:24.04
+2026-12-21T09:20:14.9657249Z docker.io/library/ubuntu:24.04
+2026-12-21T09:20:14.9755060Z ##[command]/usr/bin/docker create --name b8c9ac13bd5c4782a9062d2ad2011736_ubuntu2404_6ef363 --label 12ea88 --workdir /__w/pemu-builds/pemu-builds --network github_network_9f20bcf5ffe047298adb1d882ecd4450  -e "HOME=/github/home" -e GITHUB_ACTIONS=true -e CI=true -v "/var/run/docker.sock":"/var/run/docker.sock" -v "/home/jedd/actions-runner-2/_work":"/__w" -v "/home/jedd/actions-runner-2/externals":"/__e":ro -v "/home/jedd/actions-runner-2/_work/_temp":"/__w/_temp" -v "/home/jedd/actions-runner-2/_work/_actions":"/__w/_actions" -v "/home/jedd/actions-runner-2/_work/_tool":"/__w/_tool" -v "/home/jedd/actions-runner-2/_work/_temp/_github_home":"/github/home" -v "/home/jedd/actions-runner-2/_work/_temp/_github_workflow":"/github/workflow" --entrypoint "tail" ubuntu:24.04 "-f" "/dev/null"
+2026-12-21T09:20:15.1268484Z 353ac6bcebf803a4179b0e188e0343e1a8d75ac15634c94d9acbe2dbf6354ccf
+2026-12-21T09:20:15.1281973Z ##[command]/usr/bin/docker start 353ac6bcebf803a4179b0e188e0343e1a8d75ac15634c94d9acbe2dbf6354ccf
+2026-12-21T09:20:15.3712461Z 353ac6bcebf803a4179b0e188e0343e1a8d75ac15634c94d9acbe2dbf6354ccf
+2026-12-21T09:20:15.3735057Z ##[command]/usr/bin/docker ps --all --filter id=353ac6bcebf803a4179b0e188e0343e1a8d75ac15634c94d9acbe2dbf6354ccf --filter status=running --no-trunc --format "{{.ID}} {{.Status}}"
+2026-12-21T09:20:15.4802617Z 353ac6bcebf803a4179b0e188e0343e1a8d75ac15634c94d9acbe2dbf6354ccf Up Less than a second
+2026-12-21T09:20:15.4832746Z ##[command]/usr/bin/docker inspect --format "{{range .Config.Env}}{{println .}}{{end}}" 353ac6bcebf803a4179b0e188e0343e1a8d75ac15634c94d9acbe2dbf6354ccf
+2026-12-21T09:20:15.5856892Z CI=true
+2026-12-21T09:20:15.5857288Z HOME=/github/home
+2026-12-21T09:20:15.5857594Z GITHUB_ACTIONS=true
+2026-12-21T09:20:15.5872226Z PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+2026-12-21T09:20:15.5885020Z ##[endgroup]
+2026-12-21T09:20:15.5894253Z ##[group]Waiting for all services to be ready
+2026-12-21T09:20:15.5896200Z ##[endgroup]
+2026-12-21T09:20:15.6132464Z ##[group]Run apt-get update -qq
+2026-12-21T09:20:15.6132991Z [36;1mapt-get update -qq[0m
+2026-12-21T09:20:15.6133340Z [36;1mDEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \[0m
+2026-12-21T09:20:15.6133865Z [36;1m  git ca-certificates curl make g++ bison flex gperf libreadline-dev libbz2-dev zlib1g-dev \[0m
+2026-12-21T09:20:15.6134307Z [36;1m  autoconf python3 python-is-python3 iverilog jq rsync > /dev/null[0m
+2026-12-21T09:20:15.6134670Z [36;1mgit config --global --add safe.directory '*'[0m
+2026-12-21T09:20:15.6134976Z [36;1mecho "cores $(nproc), $(free -g | awk '/Mem/{print $2}') GB"[0m
+2026-12-21T09:20:15.6141060Z shell: bash --noprofile --norc -e -o pipefail {0}
+2026-12-21T09:20:15.6141628Z env:
+2026-12-21T09:20:15.6141850Z   REF: c6c5c786e869ff193cfdd4c5b0ee7f797a2dee62
+2026-12-21T09:20:15.6142108Z   INPUTS_TAG: gl-claim-inputs-48342849016
+2026-12-21T09:20:15.6142328Z   SIGNOFF_RUN: 48443093657
+2026-12-21T09:20:15.6142705Z   NETLIST_SHA: 3b48a100495b9ddb9ee9623daf3d728aac296d7be62f4822450e010e3ab6732b
+2026-12-21T09:20:15.6143115Z   SPEF_SHA: 5932ed246355fd6d9e398a41f7a9e22ea5d6252b8be77b6f39f0d858c861f44b
+2026-12-21T09:20:15.6143444Z   IVERILOG_SHA: 7a93fe4aba59ab3a00ebe4eff6c99617211b53df
+2026-12-21T09:20:15.6143711Z   LIBRELANE: 3.1.0rc1
+2026-12-21T09:20:15.6143871Z   CLK_NS: 20
+2026-12-21T09:20:15.6144011Z   PAR: 6
+2026-12-21T09:20:15.6144151Z ##[endgroup]
+2026-12-21T09:20:32.6254928Z debconf: delaying package configuration, since apt-utils is not installed
+2026-12-21T09:20:43.6360866Z cores 14, 23 GB
+2026-12-21T09:20:43.6657117Z ##[group]Run actions/checkout@v6
+2026-12-21T09:20:43.6657528Z with:
+2026-12-21T09:20:43.6657835Z   repository: jeddfadhley/protocol-emulator-asic
+2026-12-21T09:20:43.6658174Z   ref: c6c5c786e869ff193cfdd4c5b0ee7f797a2dee62
+2026-12-21T09:20:43.6660779Z   token: ***
+2026-12-21T09:20:43.6660973Z   ssh-strict: true
+2026-12-21T09:20:43.6661163Z   ssh-user: git
+2026-12-21T09:20:43.6661358Z   persist-credentials: true
+2026-12-21T09:20:43.6661572Z   clean: true
+2026-12-21T09:20:43.6661774Z   sparse-checkout-cone-mode: true
+2026-12-21T09:20:43.6662007Z   fetch-depth: 1
+2026-12-21T09:20:43.6662192Z   fetch-tags: false
+2026-12-21T09:20:43.6662443Z   show-progress: true
+2026-12-21T09:20:43.6662662Z   lfs: false
+2026-12-21T09:20:43.6662840Z   submodules: false
+2026-12-21T09:20:43.6663043Z   set-safe-directory: true
+2026-12-21T09:20:43.6663278Z   allow-unsafe-pr-checkout: false
+2026-12-21T09:20:43.6663516Z env:
+2026-12-21T09:20:43.6663720Z   REF: c6c5c786e869ff193cfdd4c5b0ee7f797a2dee62
+2026-12-21T09:20:43.6664084Z   INPUTS_TAG: gl-claim-inputs-48342849016
+2026-12-21T09:20:43.6664338Z   SIGNOFF_RUN: 48443093657
+2026-12-21T09:20:43.6664653Z   NETLIST_SHA: 3b48a100495b9ddb9ee9623daf3d728aac296d7be62f4822450e010e3ab6732b
+2026-12-21T09:20:43.6665066Z   SPEF_SHA: 5932ed246355fd6d9e398a41f7a9e22ea5d6252b8be77b6f39f0d858c861f44b
+2026-12-21T09:20:43.6665415Z   IVERILOG_SHA: 7a93fe4aba59ab3a00ebe4eff6c99617211b53df
+2026-12-21T09:20:43.6665667Z   LIBRELANE: 3.1.0rc1
+2026-12-21T09:20:43.6665830Z   CLK_NS: 20
+2026-12-21T09:20:43.6666739Z   PAR: 6
+2026-12-21T09:20:43.6667048Z ##[endgroup]
+2026-12-21T09:20:43.6715404Z ##[command]/usr/bin/docker exec  353ac6bcebf803a4179b0e188e0343e1a8d75ac15634c94d9acbe2dbf6354ccf sh -c "cat /etc/*release | grep ^ID"
+2026-12-21T09:20:44.0535756Z Syncing repository: jeddfadhley/protocol-emulator-asic
+2026-12-21T09:20:44.0537112Z ##[group]Getting Git version info
+2026-12-21T09:20:44.0537402Z Working directory is '/__w/pemu-builds/pemu-builds'
+2026-12-21T09:20:44.0537840Z [command]/usr/bin/git version
+2026-12-21T09:20:44.0549029Z git version 2.43.0
+2026-12-21T09:20:44.0569954Z ##[endgroup]
+2026-12-21T09:20:44.0588434Z Copying '/github/home/.gitconfig' to '/__w/_temp/e4e4869d-3bf8-4132-b7c2-5e2d3adc6b6f/.gitconfig'
+2026-12-21T09:20:44.0600840Z Temporarily overriding HOME='/__w/_temp/e4e4869d-3bf8-4132-b7c2-5e2d3adc6b6f' before making global git config changes
+2026-12-21T09:20:44.0601648Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-21T09:20:44.0606200Z [command]/usr/bin/git config --global --add safe.directory /__w/pemu-builds/pemu-builds
+2026-12-21T09:20:44.0652165Z [command]/usr/bin/git config --local --get remote.origin.url
+2026-12-21T09:20:44.0684014Z https://github.com/jeddfadhley/protocol-emulator-asic
+2026-12-21T09:20:44.0698404Z ##[group]Removing previously created refs, to avoid conflicts
+2026-12-21T09:20:44.0703495Z [command]/usr/bin/git rev-parse --symbolic-full-name --verify --quiet HEAD
+2026-12-21T09:20:44.0737970Z HEAD
+2026-12-21T09:20:44.0781739Z ##[endgroup]
+2026-12-21T09:20:44.0784079Z [command]/usr/bin/git submodule status
+2026-12-21T09:20:44.1054753Z ##[group]Cleaning the repository
+2026-12-21T09:20:44.1057862Z [command]/usr/bin/git clean -ffdx
+2026-12-21T09:20:44.2077055Z Removing gen/
+2026-12-21T09:20:44.2077374Z Removing in/
+2026-12-21T09:20:44.2077563Z Removing out/
+2026-12-21T09:20:44.2077782Z Removing pb/
+2026-12-21T09:20:44.2077981Z Removing signoff/hold_sweep.tcl
+2026-12-21T09:20:44.2078332Z Removing signoff/spef_scale.py
+2026-12-21T09:20:44.2078600Z Removing sw/pemu/__pycache__/
+2026-12-21T09:20:44.2078832Z Removing sw/pemu/more/__pycache__/
+2026-12-21T09:20:44.2079201Z Removing test/__pycache__/
+2026-12-21T09:20:44.2079500Z Removing test/sim_build/
+2026-12-21T09:20:44.2079784Z Removing test/sram_timed.py
+2026-12-21T09:20:44.2080092Z Removing test/sram_timed_ctl.v
+2026-12-21T09:20:44.2087393Z [command]/usr/bin/git reset --hard HEAD
+2026-12-21T09:20:45.2750616Z Updating files:  76% (7952/10386)
+2026-12-21T09:20:45.2824196Z Updating files:  77% (7998/10386)
+2026-12-21T09:20:45.2897377Z Updating files:  78% (8102/10386)
+2026-12-21T09:20:45.3115186Z Updating files:  79% (8205/10386)
+2026-12-21T09:20:45.3254504Z Updating files:  80% (8309/10386)
+2026-12-21T09:20:45.3328238Z Updating files:  81% (8413/10386)
+2026-12-21T09:20:45.3545769Z Updating files:  82% (8517/10386)
+2026-12-21T09:20:45.3749594Z Updating files:  83% (8621/10386)
+2026-12-21T09:20:45.3823653Z Updating files:  84% (8725/10386)
+2026-12-21T09:20:45.3925018Z Updating files:  85% (8829/10386)
+2026-12-21T09:20:45.3994052Z Updating files:  86% (8932/10386)
+2026-12-21T09:20:45.4065452Z Updating files:  87% (9036/10386)
+2026-12-21T09:20:45.4125719Z Updating files:  88% (9140/10386)
+2026-12-21T09:20:45.4190957Z Updating files:  89% (9244/10386)
+2026-12-21T09:20:45.4384284Z Updating files:  90% (9348/10386)
+2026-12-21T09:20:45.4473986Z Updating files:  91% (9452/10386)
+2026-12-21T09:20:45.4618399Z Updating files:  92% (9556/10386)
+2026-12-21T09:20:45.4704751Z Updating files:  93% (9659/10386)
+2026-12-21T09:20:45.4783455Z Updating files:  94% (9763/10386)
+2026-12-21T09:20:45.4914793Z Updating files:  95% (9867/10386)
+2026-12-21T09:20:45.5324640Z Updating files:  96% (9971/10386)
+2026-12-21T09:20:45.5382655Z Updating files:  97% (10075/10386)
+2026-12-21T09:20:45.5490098Z Updating files:  98% (10179/10386)
+2026-12-21T09:20:45.5588696Z Updating files:  99% (10283/10386)
+2026-12-21T09:20:45.5589275Z Updating files: 100% (10386/10386)
+2026-12-21T09:20:45.5589591Z Updating files: 100% (10386/10386), done.
+2026-12-21T09:20:45.5715091Z HEAD is now at c6c5c786 Write-up: TURNSTILE is no longer the Why page's dial
+2026-12-21T09:20:45.5855261Z ##[endgroup]
+2026-12-21T09:20:45.5855623Z ##[group]Disabling automatic garbage collection
+2026-12-21T09:20:45.5860526Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-21T09:20:45.5904515Z ##[endgroup]
+2026-12-21T09:20:45.5904903Z ##[group]Setting up auth
+2026-12-21T09:20:45.5905217Z Removing SSH command configuration
+2026-12-21T09:20:45.5912175Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-21T09:20:45.5957190Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-21T09:20:45.6221793Z Removing HTTP extra header
+2026-12-21T09:20:45.6227337Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-21T09:20:45.6271012Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-21T09:20:45.6537243Z Removing includeIf entries pointing to credentials config files
+2026-12-21T09:20:45.6543380Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-21T09:20:45.6588013Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-21T09:20:45.6869350Z [command]/usr/bin/git config --file /__w/_temp/git-credentials-df3755bd-1e6d-434b-8725-f8517265c923.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-21T09:20:45.6919387Z [command]/usr/bin/git config --local includeIf.gitdir:/__w/pemu-builds/pemu-builds/.git.path /__w/_temp/git-credentials-df3755bd-1e6d-434b-8725-f8517265c923.config
+2026-12-21T09:20:45.6956282Z [command]/usr/bin/git config --local includeIf.gitdir:/__w/pemu-builds/pemu-builds/.git/worktrees/*.path /__w/_temp/git-credentials-df3755bd-1e6d-434b-8725-f8517265c923.config
+2026-12-21T09:20:45.6999732Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-df3755bd-1e6d-434b-8725-f8517265c923.config
+2026-12-21T09:20:45.7038744Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-df3755bd-1e6d-434b-8725-f8517265c923.config
+2026-12-21T09:20:45.7072993Z ##[endgroup]
+2026-12-21T09:20:45.7073456Z ##[group]Fetching the repository
+2026-12-21T09:20:45.7079265Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin c6c5c786e869ff193cfdd4c5b0ee7f797a2dee62
+2026-12-21T09:21:01.1591106Z From https://github.com/jeddfadhley/protocol-emulator-asic
+2026-12-21T09:21:01.1591700Z  * branch              c6c5c786e869ff193cfdd4c5b0ee7f797a2dee62 -> FETCH_HEAD
+2026-12-21T09:21:01.1624846Z [command]/usr/bin/git rev-parse --verify --quiet c6c5c786e869ff193cfdd4c5b0ee7f797a2dee62^{object}
+2026-12-21T09:21:01.1658212Z c6c5c786e869ff193cfdd4c5b0ee7f797a2dee62
+2026-12-21T09:21:01.1663736Z ##[endgroup]
+2026-12-21T09:21:01.1664077Z ##[group]Determining the checkout info
+2026-12-21T09:21:01.1664417Z ##[endgroup]
+2026-12-21T09:21:01.1668465Z [command]/usr/bin/git sparse-checkout disable
+2026-12-21T09:21:01.5056485Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-21T09:21:01.5092884Z ##[group]Checking out the ref
+2026-12-21T09:21:01.5096456Z [command]/usr/bin/git checkout --progress --force c6c5c786e869ff193cfdd4c5b0ee7f797a2dee62
+2026-12-21T09:21:01.5341613Z HEAD is now at c6c5c786 Write-up: TURNSTILE is no longer the Why page's dial
+2026-12-21T09:21:01.5343491Z ##[endgroup]
+2026-12-21T09:21:01.5396008Z [command]/usr/bin/git log -1 --format=%H
+2026-12-21T09:21:01.5431924Z c6c5c786e869ff193cfdd4c5b0ee7f797a2dee62
+2026-12-21T09:21:01.5738521Z ##[group]Run actions/checkout@v6
+2026-12-21T09:21:01.5738865Z with:
+2026-12-21T09:21:01.5739066Z   path: pb
+2026-12-21T09:21:01.5739652Z   repository: jeddfadhley/pemu-builds
+2026-12-21T09:21:01.5742776Z   token: ***
+2026-12-21T09:21:01.5742999Z   ssh-strict: true
+2026-12-21T09:21:01.5743210Z   ssh-user: git
+2026-12-21T09:21:01.5743425Z   persist-credentials: true
+2026-12-21T09:21:01.5743663Z   clean: true
+2026-12-21T09:21:01.5743883Z   sparse-checkout-cone-mode: true
+2026-12-21T09:21:01.5744154Z   fetch-depth: 1
+2026-12-21T09:21:01.5744371Z   fetch-tags: false
+2026-12-21T09:21:01.5744793Z   show-progress: true
+2026-12-21T09:21:01.5745018Z   lfs: false
+2026-12-21T09:21:01.5745216Z   submodules: false
+2026-12-21T09:21:01.5745437Z   set-safe-directory: true
+2026-12-21T09:21:01.5745702Z   allow-unsafe-pr-checkout: false
+2026-12-21T09:21:01.5745962Z env:
+2026-12-21T09:21:01.5746184Z   REF: c6c5c786e869ff193cfdd4c5b0ee7f797a2dee62
+2026-12-21T09:21:01.5746592Z   INPUTS_TAG: gl-claim-inputs-48342849016
+2026-12-21T09:21:01.5746887Z   SIGNOFF_RUN: 48443093657
+2026-12-21T09:21:01.5747272Z   NETLIST_SHA: 3b48a100495b9ddb9ee9623daf3d728aac296d7be62f4822450e010e3ab6732b
+2026-12-21T09:21:01.5747861Z   SPEF_SHA: 5932ed246355fd6d9e398a41f7a9e22ea5d6252b8be77b6f39f0d858c861f44b
+2026-12-21T09:21:01.5748332Z   IVERILOG_SHA: 7a93fe4aba59ab3a00ebe4eff6c99617211b53df
+2026-12-21T09:21:01.5748660Z   LIBRELANE: 3.1.0rc1
+2026-12-21T09:21:01.5748880Z   CLK_NS: 20
+2026-12-21T09:21:01.5749086Z   PAR: 6
+2026-12-21T09:21:01.5749299Z ##[endgroup]
+2026-12-21T09:21:01.5760418Z ##[command]/usr/bin/docker exec  353ac6bcebf803a4179b0e188e0343e1a8d75ac15634c94d9acbe2dbf6354ccf sh -c "cat /etc/*release | grep ^ID"
+2026-12-21T09:21:01.9725328Z Syncing repository: jeddfadhley/pemu-builds
+2026-12-21T09:21:01.9739906Z ##[group]Getting Git version info
+2026-12-21T09:21:01.9740339Z Working directory is '/__w/pemu-builds/pemu-builds/pb'
+2026-12-21T09:21:01.9769965Z [command]/usr/bin/git version
+2026-12-21T09:21:01.9852285Z git version 2.43.0
+2026-12-21T09:21:01.9875305Z ##[endgroup]
+2026-12-21T09:21:01.9892510Z Copying '/github/home/.gitconfig' to '/__w/_temp/f92a9d10-7cd8-420c-ad2e-e0dd6aa9edec/.gitconfig'
+2026-12-21T09:21:01.9903287Z Temporarily overriding HOME='/__w/_temp/f92a9d10-7cd8-420c-ad2e-e0dd6aa9edec' before making global git config changes
+2026-12-21T09:21:01.9904029Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-21T09:21:01.9908258Z [command]/usr/bin/git config --global --add safe.directory /__w/pemu-builds/pemu-builds/pb
+2026-12-21T09:21:01.9958367Z ##[group]Determining repository object format
+2026-12-21T09:21:01.9961244Z ##[endgroup]
+2026-12-21T09:21:01.9961586Z ##[group]Initializing the repository
+2026-12-21T09:21:01.9966345Z [command]/usr/bin/git init /__w/pemu-builds/pemu-builds/pb
+2026-12-21T09:21:02.0042683Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-21T09:21:02.0043409Z hint: is subject to change. To configure the initial branch name to use in all
+2026-12-21T09:21:02.0043949Z hint: of your new repositories, which will suppress this warning, call:
+2026-12-21T09:21:02.0044382Z hint: 
+2026-12-21T09:21:02.0044698Z hint: 	git config --global init.defaultBranch <name>
+2026-12-21T09:21:02.0045027Z hint: 
+2026-12-21T09:21:02.0045343Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-21T09:21:02.0045882Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-21T09:21:02.0046294Z hint: 
+2026-12-21T09:21:02.0046504Z hint: 	git branch -m <name>
+2026-12-21T09:21:02.0059417Z Initialized empty Git repository in /__w/pemu-builds/pemu-builds/pb/.git/
+2026-12-21T09:21:02.0074476Z [command]/usr/bin/git remote add origin https://github.com/jeddfadhley/pemu-builds
+2026-12-21T09:21:02.0120204Z ##[endgroup]
+2026-12-21T09:21:02.0120572Z ##[group]Disabling automatic garbage collection
+2026-12-21T09:21:02.0124828Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-21T09:21:02.0167302Z ##[endgroup]
+2026-12-21T09:21:02.0167774Z ##[group]Setting up auth
+2026-12-21T09:21:02.0168118Z Removing SSH command configuration
+2026-12-21T09:21:02.0173186Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-21T09:21:02.0221578Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-21T09:21:02.0518097Z Removing HTTP extra header
+2026-12-21T09:21:02.0523264Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-21T09:21:02.0563362Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-21T09:21:02.0838711Z Removing includeIf entries pointing to credentials config files
+2026-12-21T09:21:02.0844500Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-21T09:21:02.0891155Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-21T09:21:02.1184551Z [command]/usr/bin/git config --file /__w/_temp/git-credentials-03d467ef-e522-4455-b002-d302f01befbe.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-21T09:21:02.1244925Z [command]/usr/bin/git config --local includeIf.gitdir:/__w/pemu-builds/pemu-builds/pb/.git.path /__w/_temp/git-credentials-03d467ef-e522-4455-b002-d302f01befbe.config
+2026-12-21T09:21:02.1297158Z [command]/usr/bin/git config --local includeIf.gitdir:/__w/pemu-builds/pemu-builds/pb/.git/worktrees/*.path /__w/_temp/git-credentials-03d467ef-e522-4455-b002-d302f01befbe.config
+2026-12-21T09:21:02.1341969Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/pb/.git.path /github/runner_temp/git-credentials-03d467ef-e522-4455-b002-d302f01befbe.config
+2026-12-21T09:21:02.1390373Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/pb/.git/worktrees/*.path /github/runner_temp/git-credentials-03d467ef-e522-4455-b002-d302f01befbe.config
+2026-12-21T09:21:02.1434238Z ##[endgroup]
+2026-12-21T09:21:02.1434659Z ##[group]Fetching the repository
+2026-12-21T09:21:02.1443689Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +ee0a381e812f64df3ea2daf6ae6a94d6b04e9a92:refs/remotes/origin/silicon-checks
+2026-12-21T09:21:06.3353016Z From https://github.com/jeddfadhley/pemu-builds
+2026-12-21T09:21:06.3356709Z  * [new ref]         ee0a381e812f64df3ea2daf6ae6a94d6b04e9a92 -> origin/silicon-checks
+2026-12-21T09:21:06.3388927Z [command]/usr/bin/git branch --list --remote origin/silicon-checks
+2026-12-21T09:21:06.3425816Z   origin/silicon-checks
+2026-12-21T09:21:06.3433694Z [command]/usr/bin/git rev-parse refs/remotes/origin/silicon-checks
+2026-12-21T09:21:06.3462609Z ee0a381e812f64df3ea2daf6ae6a94d6b04e9a92
+2026-12-21T09:21:06.3465531Z ##[endgroup]
+2026-12-21T09:21:06.3465852Z ##[group]Determining the checkout info
+2026-12-21T09:21:06.3467908Z ##[endgroup]
+2026-12-21T09:21:06.3482952Z [command]/usr/bin/git sparse-checkout disable
+2026-12-21T09:21:06.3536440Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-21T09:21:06.3578722Z ##[group]Checking out the ref
+2026-12-21T09:21:06.3581973Z [command]/usr/bin/git checkout --progress --force -B silicon-checks refs/remotes/origin/silicon-checks
+2026-12-21T09:21:06.5528429Z Switched to a new branch 'silicon-checks'
+2026-12-21T09:21:06.5528940Z branch 'silicon-checks' set up to track 'origin/silicon-checks'.
+2026-12-21T09:21:06.5567594Z ##[endgroup]
+2026-12-21T09:21:06.5612880Z [command]/usr/bin/git log -1 --format=%H
+2026-12-21T09:21:06.5652246Z ee0a381e812f64df3ea2daf6ae6a94d6b04e9a92
+2026-12-21T09:21:06.5850494Z ##[group]Run cp -r pb/silicon-checks/overlay/. .
+2026-12-21T09:21:06.5850853Z [36;1mcp -r pb/silicon-checks/overlay/. .[0m
+2026-12-21T09:21:06.5851229Z [36;1mgit log -1 --format='protocol-emulator-asic %H %s' | tee -a $GITHUB_STEP_SUMMARY[0m
+2026-12-21T09:21:06.5851843Z [36;1mgit status --short | tee -a $GITHUB_STEP_SUMMARY[0m
+2026-12-21T09:21:06.5852325Z shell: bash --noprofile --norc -e -o pipefail {0}
+2026-12-21T09:21:06.5852566Z env:
+2026-12-21T09:21:06.5852746Z   REF: c6c5c786e869ff193cfdd4c5b0ee7f797a2dee62
+2026-12-21T09:21:06.5852990Z   INPUTS_TAG: gl-claim-inputs-48342849016
+2026-12-21T09:21:06.5853217Z   SIGNOFF_RUN: 48443093657
+2026-12-21T09:21:06.5853503Z   NETLIST_SHA: 3b48a100495b9ddb9ee9623daf3d728aac296d7be62f4822450e010e3ab6732b
+2026-12-21T09:21:06.5853931Z   SPEF_SHA: 5932ed246355fd6d9e398a41f7a9e22ea5d6252b8be77b6f39f0d858c861f44b
+2026-12-21T09:21:06.5854276Z   IVERILOG_SHA: 7a93fe4aba59ab3a00ebe4eff6c99617211b53df
+2026-12-21T09:21:06.5854575Z   LIBRELANE: 3.1.0rc1
+2026-12-21T09:21:06.5854738Z   CLK_NS: 20
+2026-12-21T09:21:06.5854880Z   PAR: 6
+2026-12-21T09:21:06.5855176Z ##[endgroup]
+2026-12-21T09:21:06.7397100Z protocol-emulator-asic c6c5c786e869ff193cfdd4c5b0ee7f797a2dee62 Write-up: TURNSTILE is no longer the Why page's dial
+2026-12-21T09:21:06.7717276Z  M test/sdf.mk
+2026-12-21T09:21:06.7717565Z ?? pb/
+2026-12-21T09:21:06.7717787Z ?? signoff/hold_sweep.tcl
+2026-12-21T09:21:06.7718066Z ?? signoff/spef_scale.py
+2026-12-21T09:21:06.7718317Z ?? test/sram_timed.py
+2026-12-21T09:21:06.7718526Z ?? test/sram_timed_ctl.v
+2026-12-21T09:21:06.7871060Z ##[group]Run actions/setup-python@v6
+2026-12-21T09:21:06.7871411Z with:
+2026-12-21T09:21:06.7871571Z   python-version: 3.11
+2026-12-21T09:21:06.7871750Z   check-latest: false
+2026-12-21T09:21:06.7873721Z   token: ***
+2026-12-21T09:21:06.7873886Z   update-environment: true
+2026-12-21T09:21:06.7874080Z   allow-prereleases: false
+2026-12-21T09:21:06.7874255Z   freethreaded: false
+2026-12-21T09:21:06.7874413Z env:
+2026-12-21T09:21:06.7874581Z   REF: c6c5c786e869ff193cfdd4c5b0ee7f797a2dee62
+2026-12-21T09:21:06.7874829Z   INPUTS_TAG: gl-claim-inputs-48342849016
+2026-12-21T09:21:06.7875038Z   SIGNOFF_RUN: 48443093657
+2026-12-21T09:21:06.7875297Z   NETLIST_SHA: 3b48a100495b9ddb9ee9623daf3d728aac296d7be62f4822450e010e3ab6732b
+2026-12-21T09:21:06.7875699Z   SPEF_SHA: 5932ed246355fd6d9e398a41f7a9e22ea5d6252b8be77b6f39f0d858c861f44b
+2026-12-21T09:21:06.7876027Z   IVERILOG_SHA: 7a93fe4aba59ab3a00ebe4eff6c99617211b53df
+2026-12-21T09:21:06.7876261Z   LIBRELANE: 3.1.0rc1
+2026-12-21T09:21:06.7876473Z   CLK_NS: 20
+2026-12-21T09:21:06.7876614Z   PAR: 6
+2026-12-21T09:21:06.7876747Z ##[endgroup]
+2026-12-21T09:21:06.7882301Z ##[command]/usr/bin/docker exec  353ac6bcebf803a4179b0e188e0343e1a8d75ac15634c94d9acbe2dbf6354ccf sh -c "cat /etc/*release | grep ^ID"
+2026-12-21T09:21:07.2452954Z ##[group]Installed versions
+2026-12-21T09:21:07.2513794Z Successfully set up CPython (3.11.18)
+2026-12-21T09:21:07.2514443Z ##[endgroup]
+2026-12-21T09:21:07.2671187Z ##[group]Run pip install -q -r test/requirements.txt pyyaml
+2026-12-21T09:21:07.2671618Z [36;1mpip install -q -r test/requirements.txt pyyaml[0m
+2026-12-21T09:21:07.2672427Z shell: bash --noprofile --norc -e -o pipefail {0}
+2026-12-21T09:21:07.2672648Z env:
+2026-12-21T09:21:07.2672821Z   REF: c6c5c786e869ff193cfdd4c5b0ee7f797a2dee62
+2026-12-21T09:21:07.2673093Z   INPUTS_TAG: gl-claim-inputs-48342849016
+2026-12-21T09:21:07.2673303Z   SIGNOFF_RUN: 48443093657
+2026-12-21T09:21:07.2673564Z   NETLIST_SHA: 3b48a100495b9ddb9ee9623daf3d728aac296d7be62f4822450e010e3ab6732b
+2026-12-21T09:21:07.2673950Z   SPEF_SHA: 5932ed246355fd6d9e398a41f7a9e22ea5d6252b8be77b6f39f0d858c861f44b
+2026-12-21T09:21:07.2674443Z   IVERILOG_SHA: 7a93fe4aba59ab3a00ebe4eff6c99617211b53df
+2026-12-21T09:21:07.2674690Z   LIBRELANE: 3.1.0rc1
+2026-12-21T09:21:07.2674844Z   CLK_NS: 20
+2026-12-21T09:21:07.2674987Z   PAR: 6
+2026-12-21T09:21:07.2675159Z   pythonLocation: /__w/_tool/Python/3.11.18/x64
+2026-12-21T09:21:07.2675532Z   PKG_CONFIG_PATH: /__w/_tool/Python/3.11.18/x64/lib/pkgconfig
+2026-12-21T09:21:07.2675801Z   Python_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-21T09:21:07.2676041Z   Python2_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-21T09:21:07.2676272Z   Python3_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-21T09:21:07.2676839Z   LD_LIBRARY_PATH: /__w/_tool/Python/3.11.18/x64/lib
+2026-12-21T09:21:07.2677056Z ##[endgroup]
+2026-12-21T09:21:07.6463498Z WARNING: The directory '/github/home/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+2026-12-21T09:21:07.8388220Z WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+2026-12-21T09:21:07.9621889Z ##[group]Run actions/cache@v4
+2026-12-21T09:21:07.9622190Z with:
+2026-12-21T09:21:07.9622358Z   path: ~/iv-master
+2026-12-21T09:21:07.9622680Z   key: iverilog-master-7a93fe4aba59ab3a00ebe4eff6c99617211b53df-container-ubuntu-24.04
+2026-12-21T09:21:07.9623086Z   enableCrossOsArchive: false
+2026-12-21T09:21:07.9623278Z   fail-on-cache-miss: false
+2026-12-21T09:21:07.9623455Z   lookup-only: false
+2026-12-21T09:21:07.9623624Z   save-always: false
+2026-12-21T09:21:07.9623782Z env:
+2026-12-21T09:21:07.9623948Z   REF: c6c5c786e869ff193cfdd4c5b0ee7f797a2dee62
+2026-12-21T09:21:07.9624182Z   INPUTS_TAG: gl-claim-inputs-48342849016
+2026-12-21T09:21:07.9624387Z   SIGNOFF_RUN: 48443093657
+2026-12-21T09:21:07.9624662Z   NETLIST_SHA: 3b48a100495b9ddb9ee9623daf3d728aac296d7be62f4822450e010e3ab6732b
+2026-12-21T09:21:07.9625066Z   SPEF_SHA: 5932ed246355fd6d9e398a41f7a9e22ea5d6252b8be77b6f39f0d858c861f44b
+2026-12-21T09:21:07.9625411Z   IVERILOG_SHA: 7a93fe4aba59ab3a00ebe4eff6c99617211b53df
+2026-12-21T09:21:07.9625726Z   LIBRELANE: 3.1.0rc1
+2026-12-21T09:21:07.9625892Z   CLK_NS: 20
+2026-12-21T09:21:07.9626036Z   PAR: 6
+2026-12-21T09:21:07.9626207Z   pythonLocation: /__w/_tool/Python/3.11.18/x64
+2026-12-21T09:21:07.9626477Z   PKG_CONFIG_PATH: /__w/_tool/Python/3.11.18/x64/lib/pkgconfig
+2026-12-21T09:21:07.9626754Z   Python_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-21T09:21:07.9627002Z   Python2_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-21T09:21:07.9627239Z   Python3_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-21T09:21:07.9627475Z   LD_LIBRARY_PATH: /__w/_tool/Python/3.11.18/x64/lib
+2026-12-21T09:21:07.9627693Z ##[endgroup]
+2026-12-21T09:21:07.9632141Z ##[command]/usr/bin/docker exec  353ac6bcebf803a4179b0e188e0343e1a8d75ac15634c94d9acbe2dbf6354ccf sh -c "cat /etc/*release | grep ^ID"
+2026-12-21T09:21:08.3840795Z (node:3030) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-21T09:21:08.3841578Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-21T09:21:08.6845755Z Cache hit for: iverilog-master-7a93fe4aba59ab3a00ebe4eff6c99617211b53df-container-ubuntu-24.04
+2026-12-21T09:21:08.6954593Z (node:3030) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-21T09:21:10.0548952Z Received 0 of 29816247 (0.0%), 0.0 MBs/sec
+2026-12-21T09:21:11.0546997Z Received 4650423 of 29816247 (15.6%), 2.2 MBs/sec
+2026-12-21T09:21:12.0547170Z Received 13039031 of 29816247 (43.7%), 4.1 MBs/sec
+2026-12-21T09:21:13.0555589Z Received 25621943 of 29816247 (85.9%), 6.1 MBs/sec
+2026-12-21T09:21:13.5303486Z Received 29816247 of 29816247 (100.0%), 6.4 MBs/sec
+2026-12-21T09:21:13.5303920Z Cache Size: ~28 MB (29816247 B)
+2026-12-21T09:21:13.5331420Z [command]/usr/bin/tar -xf /__w/_temp/75df8b70-b95c-4d96-bc94-cf9ba209097a/cache.tgz -P -C /__w/pemu-builds/pemu-builds -z
+2026-12-21T09:21:13.9785032Z Cache restored successfully
+2026-12-21T09:21:13.9864155Z Cache restored from key: iverilog-master-7a93fe4aba59ab3a00ebe4eff6c99617211b53df-container-ubuntu-24.04
+2026-12-21T09:21:14.0102939Z ##[group]Run url=$(curl -sSf -H "Authorization: ***" \
+2026-12-21T09:21:14.0103588Z [36;1murl=$(curl -sSf -H "Authorization: ***" \[0m
+2026-12-21T09:21:14.0103965Z [36;1m      "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/$INPUTS_TAG" |[0m
+2026-12-21T09:21:14.0104496Z [36;1m      python3 -c 'import json,sys; print([a["url"] for a in json.load(sys.stdin)["assets"] if a["name"].endswith(".tgz")][0])')[0m
+2026-12-21T09:21:14.0105094Z [36;1mcurl -sSfL -H "Authorization: ***" -H "Accept: application/octet-stream" -o /tmp/in.tgz "$url"[0m
+2026-12-21T09:21:14.0105466Z [36;1mrm -rf in && tar -xzf /tmp/in.tgz[0m
+2026-12-21T09:21:14.0105715Z [36;1m(cd in && tail -n +4 gds.txt | sha256sum -c -)[0m
+2026-12-21T09:21:14.0106007Z [36;1mmkdir -p out && cp in/gds.txt out/ && cp in/netlist.v out/[0m
+2026-12-21T09:21:14.0106481Z shell: bash --noprofile --norc -e -o pipefail {0}
+2026-12-21T09:21:14.0106704Z env:
+2026-12-21T09:21:14.0106929Z   REF: c6c5c786e869ff193cfdd4c5b0ee7f797a2dee62
+2026-12-21T09:21:14.0107178Z   INPUTS_TAG: gl-claim-inputs-48342849016
+2026-12-21T09:21:14.0107396Z   SIGNOFF_RUN: 48443093657
+2026-12-21T09:21:14.0107674Z   NETLIST_SHA: 3b48a100495b9ddb9ee9623daf3d728aac296d7be62f4822450e010e3ab6732b
+2026-12-21T09:21:14.0108068Z   SPEF_SHA: 5932ed246355fd6d9e398a41f7a9e22ea5d6252b8be77b6f39f0d858c861f44b
+2026-12-21T09:21:14.0108400Z   IVERILOG_SHA: 7a93fe4aba59ab3a00ebe4eff6c99617211b53df
+2026-12-21T09:21:14.0108636Z   LIBRELANE: 3.1.0rc1
+2026-12-21T09:21:14.0108805Z   CLK_NS: 20
+2026-12-21T09:21:14.0108950Z   PAR: 6
+2026-12-21T09:21:14.0109122Z   pythonLocation: /__w/_tool/Python/3.11.18/x64
+2026-12-21T09:21:14.0109392Z   PKG_CONFIG_PATH: /__w/_tool/Python/3.11.18/x64/lib/pkgconfig
+2026-12-21T09:21:14.0109669Z   Python_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-21T09:21:14.0110386Z   Python2_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-21T09:21:14.0110773Z   Python3_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-21T09:21:14.0111036Z   LD_LIBRARY_PATH: /__w/_tool/Python/3.11.18/x64/lib
+2026-12-21T09:21:14.0113129Z   GH_TOKEN: ***
+2026-12-21T09:21:14.0113307Z ##[endgroup]
+2026-12-21T09:21:15.7989217Z netlist.v: OK
+2026-12-21T09:21:15.8132814Z tt_um_jeddfadhley_protocol_emu__nom_fast_1p32V_m40C.sdf: OK
+2026-12-21T09:21:15.8271129Z tt_um_jeddfadhley_protocol_emu__nom_slow_1p08V_125C.sdf: OK
+2026-12-21T09:21:15.8413067Z tt_um_jeddfadhley_protocol_emu__nom_typ_1p20V_25C.sdf: OK
+2026-12-21T09:21:15.8413504Z stdcell.v: OK
+2026-12-21T09:21:15.8413719Z udp.v: OK
+2026-12-21T09:21:15.8578158Z ##[group]Run export PATH=$HOME/iv-master/bin:$PATH
+2026-12-21T09:21:15.8578588Z [36;1mexport PATH=$HOME/iv-master/bin:$PATH[0m
+2026-12-21T09:21:15.8578856Z [36;1mSDF=$(ls in/*nom_${C}_*.sdf | head -1)[0m
+2026-12-21T09:21:15.8579211Z [36;1mpython3 test/sram_timed.py $SDF in/netlist.v gen | tee out/sram_shells_$C.txt[0m
+2026-12-21T09:21:15.8579632Z [36;1miverilog -g2012 -o /tmp/ctl test/sram_timed_ctl.v gen/sram_timed.v \[0m
+2026-12-21T09:21:15.8580027Z [36;1m  macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v[0m
+2026-12-21T09:21:15.8580408Z [36;1mvvp -n /tmp/ctl | tee out/sram_control_$C.txt[0m
+2026-12-21T09:21:15.8580680Z [36;1mgrep -q '^CTL PASS' out/sram_control_$C.txt[0m
+2026-12-21T09:21:15.8581152Z shell: bash --noprofile --norc -e -o pipefail {0}
+2026-12-21T09:21:15.8581380Z env:
+2026-12-21T09:21:15.8581560Z   REF: c6c5c786e869ff193cfdd4c5b0ee7f797a2dee62
+2026-12-21T09:21:15.8581816Z   INPUTS_TAG: gl-claim-inputs-48342849016
+2026-12-21T09:21:15.8582091Z   SIGNOFF_RUN: 48443093657
+2026-12-21T09:21:15.8582373Z   NETLIST_SHA: 3b48a100495b9ddb9ee9623daf3d728aac296d7be62f4822450e010e3ab6732b
+2026-12-21T09:21:15.8582775Z   SPEF_SHA: 5932ed246355fd6d9e398a41f7a9e22ea5d6252b8be77b6f39f0d858c861f44b
+2026-12-21T09:21:15.8583122Z   IVERILOG_SHA: 7a93fe4aba59ab3a00ebe4eff6c99617211b53df
+2026-12-21T09:21:15.8583668Z   LIBRELANE: 3.1.0rc1
+2026-12-21T09:21:15.8583894Z   CLK_NS: 20
+2026-12-21T09:21:15.8584067Z   PAR: 6
+2026-12-21T09:21:15.8584255Z   pythonLocation: /__w/_tool/Python/3.11.18/x64
+2026-12-21T09:21:15.8584907Z   PKG_CONFIG_PATH: /__w/_tool/Python/3.11.18/x64/lib/pkgconfig
+2026-12-21T09:21:15.8585217Z   Python_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-21T09:21:15.8585471Z   Python2_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-21T09:21:15.8585728Z   Python3_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-21T09:21:15.8585985Z   LD_LIBRARY_PATH: /__w/_tool/Python/3.11.18/x64/lib
+2026-12-21T09:21:15.8586213Z   C: fast
+2026-12-21T09:21:15.8586377Z ##[endgroup]
+2026-12-21T09:21:16.3220172Z SRAM timing loaded: u_core.u_imem0.g512.sram from tt_um_jeddfadhley_protocol_emu__nom_fast_1p32V_m40C.sdf: clk->DOUT 2.275-2.321 ns, 88 setup and 88 hold limits, width 0.120 ns, 28 input wire delays; worst hold limit 0.338 ns, worst setup limit 0.202 ns
+2026-12-21T09:21:16.3222004Z SRAM timing loaded: u_core.u_imem1.g512.sram from tt_um_jeddfadhley_protocol_emu__nom_fast_1p32V_m40C.sdf: clk->DOUT 2.275-2.314 ns, 88 setup and 88 hold limits, width 0.120 ns, 28 input wire delays; worst hold limit 0.335 ns, worst setup limit 0.204 ns
+2026-12-21T09:21:16.3223783Z SRAM timing loaded: u_core.u_imem2.g512.sram from tt_um_jeddfadhley_protocol_emu__nom_fast_1p32V_m40C.sdf: clk->DOUT 2.275-2.314 ns, 88 setup and 88 hold limits, width 0.120 ns, 28 input wire delays; worst hold limit 0.341 ns, worst setup limit 0.199 ns
+2026-12-21T09:21:16.3225474Z SRAM timing loaded: u_core.u_pram.g1024.sram from tt_um_jeddfadhley_protocol_emu__nom_fast_1p32V_m40C.sdf: clk->DOUT 2.602-2.642 ns, 90 setup and 90 hold limits, width 0.120 ns, 29 input wire delays; worst hold limit 0.347 ns, worst setup limit 0.191 ns
+2026-12-21T09:21:16.3226666Z wire delays into macro pins moved from the SDF to the shells: 113
+2026-12-21T09:21:16.4207852Z SRAM timing loaded: u_core.u_imem1.g512.sram from tt_um_jeddfadhley_protocol_emu__nom_fast_1p32V_m40C.sdf: clk->DOUT 2.275-2.314 ns, 88 setup and 88 hold limits, width 0.120 ns, 28 input wire delays
+2026-12-21T09:21:16.4209090Z SRAM timing loaded: u_core.u_imem2.g512.sram from tt_um_jeddfadhley_protocol_emu__nom_fast_1p32V_m40C.sdf: clk->DOUT 2.275-2.314 ns, 88 setup and 88 hold limits, width 0.120 ns, 28 input wire delays
+2026-12-21T09:21:16.4210310Z SRAM timing loaded: u_core.u_pram.g1024.sram from tt_um_jeddfadhley_protocol_emu__nom_fast_1p32V_m40C.sdf: clk->DOUT 2.602-2.642 ns, 90 setup and 90 hold limits, width 0.120 ns, 29 input wire delays
+2026-12-21T09:21:16.4211814Z SRAM timing loaded: u_core.u_imem0.g512.sram from tt_um_jeddfadhley_protocol_emu__nom_fast_1p32V_m40C.sdf: clk->DOUT 2.275-2.321 ns, 88 setup and 88 hold limits, width 0.120 ns, 28 input wire delays
+2026-12-21T09:21:16.4212624Z CTL read-back a5c3, DOUT changed 2.325 ns after the clock edge
+2026-12-21T09:21:16.4213199Z SRAM timing violation: HOLD A_ADDR[1] at 47.100 ns in sram_timed_ctl.dut.viol: limit 0.338 ns, got 0.095 ns
+2026-12-21T09:21:16.4213878Z SRAM timing violation: HOLD A_ADDR[0] at 47.100 ns in sram_timed_ctl.dut.viol: limit 0.281 ns, got 0.095 ns
+2026-12-21T09:21:16.4214461Z SRAM timing violation: SETUP A_WEN at 72.105 ns in sram_timed_ctl.dut.viol: limit 0.141 ns, got 0.054 ns
+2026-12-21T09:21:16.4215080Z SRAM timing violation: WIDTH A_CLK at 92.155 ns in sram_timed_ctl.dut.viol: limit 0.120 ns, got 0.050 ns
+2026-12-21T09:21:16.4215456Z CTL PASS
+2026-12-21T09:21:16.4215664Z test/sram_timed_ctl.v:40: $finish called at 93150 (1ps)
+2026-12-21T09:21:16.4293101Z ##[group]Run python3 pb/silicon-checks/ghstep.py .github/workflows/gl-timed.yaml plan "Choose the tests and split them into shards" > /tmp/plan.py
+2026-12-21T09:21:16.4293950Z [36;1mpython3 pb/silicon-checks/ghstep.py .github/workflows/gl-timed.yaml plan "Choose the tests and split them into shards" > /tmp/plan.py[0m
+2026-12-21T09:21:16.4294714Z [36;1mGITHUB_OUTPUT=/tmp/plan_out.txt CORNERS=$C SHARDS=48 FILTER= SLOW=test_bert_long_run,test_bert_jitter,test_bert_frequency_offset GATES=yes \[0m
+2026-12-21T09:21:16.4295220Z [36;1m  python3 /tmp/plan.py | tee out/plan.txt[0m
+2026-12-21T09:21:16.4295454Z [36;1mcp plan.json out/plan.json[0m
+2026-12-21T09:21:16.4296143Z [36;1mpython3 -c 'import json; [print(i, r"\.(" + "|".join(s) + r")\Z") for i, s in enumerate(json.load(open("plan.json"))["shards"])]' > out/shards.txt[0m
+2026-12-21T09:21:16.4296584Z [36;1mwc -l out/shards.txt[0m
+2026-12-21T09:21:16.4296962Z shell: bash --noprofile --norc -e -o pipefail {0}
+2026-12-21T09:21:16.4297254Z env:
+2026-12-21T09:21:16.4297439Z   REF: c6c5c786e869ff193cfdd4c5b0ee7f797a2dee62
+2026-12-21T09:21:16.4297696Z   INPUTS_TAG: gl-claim-inputs-48342849016
+2026-12-21T09:21:16.4297910Z   SIGNOFF_RUN: 48443093657
+2026-12-21T09:21:16.4298195Z   NETLIST_SHA: 3b48a100495b9ddb9ee9623daf3d728aac296d7be62f4822450e010e3ab6732b
+2026-12-21T09:21:16.4298585Z   SPEF_SHA: 5932ed246355fd6d9e398a41f7a9e22ea5d6252b8be77b6f39f0d858c861f44b
+2026-12-21T09:21:16.4298920Z   IVERILOG_SHA: 7a93fe4aba59ab3a00ebe4eff6c99617211b53df
+2026-12-21T09:21:16.4299169Z   LIBRELANE: 3.1.0rc1
+2026-12-21T09:21:16.4299329Z   CLK_NS: 20
+2026-12-21T09:21:16.4299472Z   PAR: 6
+2026-12-21T09:21:16.4299638Z   pythonLocation: /__w/_tool/Python/3.11.18/x64
+2026-12-21T09:21:16.4299929Z   PKG_CONFIG_PATH: /__w/_tool/Python/3.11.18/x64/lib/pkgconfig
+2026-12-21T09:21:16.4300200Z   Python_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-21T09:21:16.4300439Z   Python2_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-21T09:21:16.4300680Z   Python3_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-21T09:21:16.4300925Z   LD_LIBRARY_PATH: /__w/_tool/Python/3.11.18/x64/lib
+2026-12-21T09:21:16.4301139Z   C: fast
+2026-12-21T09:21:16.4301281Z ##[endgroup]
+2026-12-21T09:21:16.9764504Z 192 tests selected, 3 left out (test_bert_frequency_offset, test_bert_jitter, test_bert_long_run), 48 shards x 1 corners; shard loads (RTL us): [200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200]
+2026-12-21T09:21:17.0835254Z 48 out/shards.txt
+2026-12-21T09:21:17.0914613Z ##[group]Run export PATH=$HOME/iv-master/bin:$PATH
+2026-12-21T09:21:17.0915129Z [36;1mexport PATH=$HOME/iv-master/bin:$PATH[0m
+2026-12-21T09:21:17.0915505Z [36;1mIN=$PWD/in; OUT=$PWD/out; G=$PWD/gen; ROOT=$PWD[0m
+2026-12-21T09:21:17.0915936Z [36;1miverilog -V 2>&1 | sed -n 1p | tee $OUT/iverilog_gl.txt[0m
+2026-12-21T09:21:17.0916960Z [36;1mARGS="NETLIST=$G/netlist_sram_timed.v SDF=$G/cells_sram_timed.sdf SRAM_TIMED=$G CELLS=$IN/stdcell.v UDP=$IN/udp.v CLK_NS=$CLK_NS WIRES=yes SIM_BUILD=$ROOT/test/sim_build/sdf_$C CELL_SDF=$ROOT/test/sim_build/cells.sdf"[0m
+2026-12-21T09:21:17.0918146Z [36;1m(cd test && make -s -f sdf.mk $ARGS $ROOT/test/sim_build/sdf_$C/sim.vvp > $OUT/compile_$C.txt 2>&1) || { tail -40 $OUT/compile_$C.txt; exit 1; }[0m
+2026-12-21T09:21:17.0918735Z [36;1mrun() {[0m
+2026-12-21T09:21:17.0919096Z [36;1m  # the filter is read here, not passed through xargs (xargs eats its backslashes)[0m
+2026-12-21T09:21:17.0919703Z [36;1m  i=$1; flt=$(sed -n "$((i + 1))p" $OUT/shards.txt | cut -d' ' -f2-); start=$(date +%s)[0m
+2026-12-21T09:21:17.0920223Z [36;1m  case "$flt" in '\.('*')\Z') ;; *) echo "shard $i: bad filter $flt"; return 1;; esac[0m
+2026-12-21T09:21:17.0920709Z [36;1m  W=$ROOT/w_$i; rm -rf $W; rsync -a --exclude sim_build $ROOT/test/ $W/[0m
+2026-12-21T09:21:17.0921373Z [36;1m  (cd $W && make -f sdf.mk $ARGS COCOTB_TEST_FILTER="'$flt'" COCOTB_RESULTS_FILE=$OUT/results_${C}_$i.xml > $OUT/log_${C}_$i.txt 2>&1)[0m
+2026-12-21T09:21:17.0921942Z [36;1m  rc=$?[0m
+2026-12-21T09:21:17.0922207Z [36;1m  echo "$(( $(date +%s) - start ))" > $OUT/secs_${C}_$i.txt[0m
+2026-12-21T09:21:17.0922541Z [36;1m  L=$OUT/log_${C}_$i.txt[0m
+2026-12-21T09:21:17.0922879Z [36;1m  grep "Timing violation" $L > $OUT/viol_${C}_$i.txt || true[0m
+2026-12-21T09:21:17.0923280Z [36;1m  grep "SRAM timing" $L > $OUT/sram_${C}_$i.txt || true[0m
+2026-12-21T09:21:17.0923694Z [36;1m  grep -E "SDF (ERROR|WARNING)" $L > $OUT/sdfwarn_${C}_$i.txt || true[0m
+2026-12-21T09:21:17.0925076Z [36;1m  echo "$C shard $i: exit $rc, $(( $(date +%s) - start )) s, $(grep -c '<testcase' $OUT/results_${C}_$i.xml 2>/dev/null) tests, $(grep -c '<failure' $OUT/results_${C}_$i.xml 2>/dev/null) failures, $(wc -l < $OUT/viol_${C}_$i.txt) cell violations, $(grep -c 'SRAM timing violation' $OUT/sram_${C}_$i.txt) SRAM violations, $(grep -c 'SRAM timing loaded' $OUT/sram_${C}_$i.txt) shells loaded"[0m
+2026-12-21T09:21:17.0926716Z [36;1m  gzip -f $OUT/viol_${C}_$i.txt[0m
+2026-12-21T09:21:17.0927129Z [36;1m  [ $(stat -c %s $L) -lt 50000000 ] || { grep -v "Timing violation" $L > $L.t; mv $L.t $L; }[0m
+2026-12-21T09:21:17.0927511Z [36;1m  gzip -f $L[0m
+2026-12-21T09:21:17.0927674Z [36;1m  rm -rf $W[0m
+2026-12-21T09:21:17.0927853Z [36;1m}[0m
+2026-12-21T09:21:17.0928286Z [36;1mexport -f run; export IN OUT G C CLK_NS ROOT ARGS[0m
+2026-12-21T09:21:17.0928679Z [36;1mcut -d' ' -f1 $OUT/shards.txt | xargs -P $PAR -I{} bash -c 'run {}' | tee $OUT/gl_runs.txt[0m
+2026-12-21T09:21:17.0929336Z shell: bash --noprofile --norc -e -o pipefail {0}
+2026-12-21T09:21:17.0929582Z env:
+2026-12-21T09:21:17.0929773Z   REF: c6c5c786e869ff193cfdd4c5b0ee7f797a2dee62
+2026-12-21T09:21:17.0966661Z   INPUTS_TAG: gl-claim-inputs-48342849016
+2026-12-21T09:21:17.0967009Z   SIGNOFF_RUN: 48443093657
+2026-12-21T09:21:17.0967300Z   NETLIST_SHA: 3b48a100495b9ddb9ee9623daf3d728aac296d7be62f4822450e010e3ab6732b
+2026-12-21T09:21:17.0967871Z   SPEF_SHA: 5932ed246355fd6d9e398a41f7a9e22ea5d6252b8be77b6f39f0d858c861f44b
+2026-12-21T09:21:17.0968364Z   IVERILOG_SHA: 7a93fe4aba59ab3a00ebe4eff6c99617211b53df
+2026-12-21T09:21:17.0968640Z   LIBRELANE: 3.1.0rc1
+2026-12-21T09:21:17.0968807Z   CLK_NS: 20
+2026-12-21T09:21:17.0968961Z   PAR: 6
+2026-12-21T09:21:17.0969151Z   pythonLocation: /__w/_tool/Python/3.11.18/x64
+2026-12-21T09:21:17.0969440Z   PKG_CONFIG_PATH: /__w/_tool/Python/3.11.18/x64/lib/pkgconfig
+2026-12-21T09:21:17.0969714Z   Python_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-21T09:21:17.0969958Z   Python2_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-21T09:21:17.0970637Z   Python3_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-21T09:21:17.0970918Z   LD_LIBRARY_PATH: /__w/_tool/Python/3.11.18/x64/lib
+2026-12-21T09:21:17.0971135Z   C: fast
+2026-12-21T09:21:17.0971285Z ##[endgroup]
+2026-12-21T09:21:17.2828861Z Icarus Verilog version 14.0 (devel) (s20260301-1478-g7a93fe4ab)
+2026-12-21T10:38:07.4841385Z fast shard 5: exit 0, 4604 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T10:40:39.2666104Z fast shard 3: exit 0, 4756 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T10:54:26.9416636Z fast shard 4: exit 0, 5583 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T11:09:57.4871743Z fast shard 0: exit 0, 6514 s, 198 tests, 0 failures, 25 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T11:32:15.5516965Z fast shard 1: exit 0, 7852 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T11:56:29.4548442Z fast shard 7: exit 0, 4550 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T12:12:06.5226380Z fast shard 6: exit 0, 5639 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T12:16:29.7727514Z fast shard 8: exit 0, 4922 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T12:27:43.7418843Z fast shard 2: exit 0, 11180 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T13:08:30.4353233Z fast shard 9: exit 0, 7113 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T13:45:43.3517339Z fast shard 11: exit 0, 6554 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T13:49:09.6804307Z fast shard 13: exit 0, 5560 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T13:54:51.0425290Z fast shard 10: exit 0, 8556 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T15:05:20.2749052Z fast shard 18: exit 0, 4229 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T15:11:31.4143321Z fast shard 12: exit 0, 10765 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T15:14:51.3173628Z fast shard 14: exit 0, 10028 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T15:20:58.3584691Z fast shard 15: exit 0, 7948 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T15:46:16.4641277Z fast shard 17: exit 0, 7027 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T16:28:44.1582430Z fast shard 16: exit 0, 9781 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T17:25:10.0947538Z fast shard 22: exit 0, 7452 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T17:34:36.7659203Z fast shard 23: exit 0, 6500 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T18:34:17.1525334Z fast shard 20: exit 0, 12166 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T18:47:12.9436363Z fast shard 25: exit 0, 4922 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T20:19:18.5320480Z fast shard 26: exit 0, 9882 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T20:31:32.3946774Z fast shard 28: exit 0, 6259 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T20:55:45.2655145Z fast shard 19: exit 0, 21025 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T21:11:18.4167433Z fast shard 24: exit 0, 16954 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T21:14:33.6616192Z fast shard 27: exit 0, 9616 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T22:18:34.3280891Z fast shard 29: exit 0, 7156 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T22:32:46.5319449Z fast shard 30: exit 0, 7274 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T22:47:36.2326749Z fast shard 31: exit 0, 6711 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T22:50:11.8007931Z fast shard 32: exit 0, 5933 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-21T23:53:05.3260286Z fast shard 35: exit 0, 4819 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-22T00:03:07.0096617Z fast shard 33: exit 0, 10113 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-22T00:11:28.5704041Z fast shard 36: exit 0, 5032 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-22T00:14:42.6741953Z fast shard 34: exit 0, 6968 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-22T00:29:34.7879790Z fast shard 37: exit 0, 5963 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-22T01:36:06.4832808Z fast shard 38: exit 0, 6181 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-22T02:23:46.7052391Z fast shard 41: exit 0, 7744 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-22T02:37:13.4423436Z fast shard 39: exit 0, 9246 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-22T03:10:20.3655991Z fast shard 40: exit 0, 10732 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-22T03:25:31.6046910Z fast shard 42: exit 0, 10557 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-22T03:58:31.5431865Z fast shard 44: exit 0, 5685 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-22T04:34:32.7002377Z fast shard 45: exit 0, 7039 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-22T04:50:28.5501469Z fast shard 21: exit 0, 48937 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-22T04:55:44.0113255Z fast shard 46: exit 2, 6324 s, 198 tests, 1 failures, 20 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-22T05:04:14.5635972Z fast shard 43: exit 0, 12488 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-22T05:58:53.4085754Z fast shard 47: exit 0, 9202 s, 198 tests, 0 failures, 19 cell violations, 0 SRAM violations, 4 shells loaded
+2026-12-22T05:58:53.5034226Z ##[group]Run [ -d out ] || exit 1
+2026-12-22T05:58:53.5035207Z [36;1m[ -d out ] || exit 1[0m
+2026-12-22T05:58:53.5035880Z [36;1mrm -rf res && ln -s out res[0m
+2026-12-22T05:58:53.5036424Z [36;1mpython3 pb/silicon-checks/ghstep.py .github/workflows/gl-timed.yaml merge "Per-corner table" > /tmp/merge.py[0m
+2026-12-22T05:58:53.5037162Z [36;1mCORNERS=$C CLK_NS=$CLK_NS GDS_RUN=48342849016 WIRES=true python3 /tmp/merge.py > out/merge_$C.md || true[0m
+2026-12-22T05:58:53.5037772Z [36;1mecho "gl-timed verdict: $(cat verdict 2>/dev/null)" | tee -a out/merge_$C.md[0m
+2026-12-22T05:58:53.5038175Z [36;1mpython3 - <<'EOF' | tee out/sram_$C.md[0m
+2026-12-22T05:58:53.5038468Z [36;1mimport glob, os, re[0m
+2026-12-22T05:58:53.5038686Z [36;1mc = os.environ["C"][0m
+2026-12-22T05:58:53.5038961Z [36;1mfiles = sorted(glob.glob(f"out/sram_{c}_*.txt"))[0m
+2026-12-22T05:58:53.5039355Z [36;1mloaded = {f: sum("SRAM timing loaded" in l for l in open(f)) for f in files}[0m
+2026-12-22T05:58:53.5040073Z [36;1mviol = [l.strip() for f in files for l in open(f) if "SRAM timing violation" in l][0m
+2026-12-22T05:58:53.5040560Z [36;1mchk = [l.strip() for f in files for l in open(f) if "SRAM timing checks" in l][0m
+2026-12-22T05:58:53.5040945Z [36;1mprint(f"### Corner {c}: SRAM timing")[0m
+2026-12-22T05:58:53.5041383Z [36;1mprint(f"- shards with the 4 shells loaded: {sum(v == 4 for v in loaded.values())} of {len(files)}")[0m
+2026-12-22T05:58:53.5041836Z [36;1mprint(f"- SRAM timing violations: {len(viol)}")[0m
+2026-12-22T05:58:53.5042148Z [36;1mfor v in viol[:30]: print(f"  - `{v[:200]}`")[0m
+2026-12-22T05:58:53.5042478Z [36;1mprint(f"- progress lines (checks running): {len(chk)}")[0m
+2026-12-22T05:58:53.5042861Z [36;1mok = files and all(v == 4 for v in loaded.values()) and not viol[0m
+2026-12-22T05:58:53.5043235Z [36;1mprint(f"**SRAM verdict: {'ok' if ok else 'FAIL'}**")[0m
+2026-12-22T05:58:53.5043511Z [36;1mEOF[0m
+2026-12-22T05:58:53.5043979Z [36;1m{ echo "## Chip tests, SRAMs timed, corner $C"; echo; echo '```'; cat out/sram_shells_$C.txt out/sram_control_$C.txt out/plan.txt; echo '```'[0m
+2026-12-22T05:58:53.5045126Z [36;1m  cat out/merge_$C.md out/sram_$C.md; echo; echo '```'; cat out/gl_runs.txt 2>/dev/null; echo '```'; } >> $GITHUB_STEP_SUMMARY[0m
+2026-12-22T05:58:53.5045631Z [36;1mrm -f res[0m
+2026-12-22T05:58:53.5047187Z shell: bash --noprofile --norc -e -o pipefail {0}
+2026-12-22T05:58:53.5067934Z env:
+2026-12-22T05:58:53.5068230Z   REF: c6c5c786e869ff193cfdd4c5b0ee7f797a2dee62
+2026-12-22T05:58:53.5068521Z   INPUTS_TAG: gl-claim-inputs-48342849016
+2026-12-22T05:58:53.5068778Z   SIGNOFF_RUN: 48443093657
+2026-12-22T05:58:53.5069088Z   NETLIST_SHA: 3b48a100495b9ddb9ee9623daf3d728aac296d7be62f4822450e010e3ab6732b
+2026-12-22T05:58:53.5069506Z   SPEF_SHA: 5932ed246355fd6d9e398a41f7a9e22ea5d6252b8be77b6f39f0d858c861f44b
+2026-12-22T05:58:53.5070402Z   IVERILOG_SHA: 7a93fe4aba59ab3a00ebe4eff6c99617211b53df
+2026-12-22T05:58:53.5070857Z   LIBRELANE: 3.1.0rc1
+2026-12-22T05:58:53.5071087Z   CLK_NS: 20
+2026-12-22T05:58:53.5071247Z   PAR: 6
+2026-12-22T05:58:53.5071435Z   pythonLocation: /__w/_tool/Python/3.11.18/x64
+2026-12-22T05:58:53.5071733Z   PKG_CONFIG_PATH: /__w/_tool/Python/3.11.18/x64/lib/pkgconfig
+2026-12-22T05:58:53.5072649Z   Python_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-22T05:58:53.5072900Z   Python2_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-22T05:58:53.5073158Z   Python3_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-22T05:58:53.5073452Z   LD_LIBRARY_PATH: /__w/_tool/Python/3.11.18/x64/lib
+2026-12-22T05:58:53.5073678Z   C: fast
+2026-12-22T05:58:53.5073826Z ##[endgroup]
+2026-12-22T05:58:54.6511956Z gl-timed verdict: fail
+2026-12-22T05:58:54.6723614Z ### Corner fast: SRAM timing
+2026-12-22T05:58:54.6724189Z - shards with the 4 shells loaded: 48 of 48
+2026-12-22T05:58:54.6724687Z - SRAM timing violations: 0
+2026-12-22T05:58:54.6725018Z - progress lines (checks running): 5
+2026-12-22T05:58:54.6725363Z **SRAM verdict: ok**
+2026-12-22T05:58:54.6986276Z ##[group]Run actions/upload-artifact@v4
+2026-12-22T05:58:54.6986543Z with:
+2026-12-22T05:58:54.6986708Z   name: silicon-chip-fast
+2026-12-22T05:58:54.6986906Z   path: out/
+!out/netlist.v
+
+2026-12-22T05:58:54.6987092Z   retention-days: 90
+2026-12-22T05:58:54.6987285Z   if-no-files-found: warn
+2026-12-22T05:58:54.6987466Z   compression-level: 6
+2026-12-22T05:58:54.6987638Z   overwrite: false
+2026-12-22T05:58:54.6987815Z   include-hidden-files: false
+2026-12-22T05:58:54.6987996Z env:
+2026-12-22T05:58:54.6988164Z   REF: c6c5c786e869ff193cfdd4c5b0ee7f797a2dee62
+2026-12-22T05:58:54.6988405Z   INPUTS_TAG: gl-claim-inputs-48342849016
+2026-12-22T05:58:54.6988628Z   SIGNOFF_RUN: 48443093657
+2026-12-22T05:58:54.6988906Z   NETLIST_SHA: 3b48a100495b9ddb9ee9623daf3d728aac296d7be62f4822450e010e3ab6732b
+2026-12-22T05:58:54.6989314Z   SPEF_SHA: 5932ed246355fd6d9e398a41f7a9e22ea5d6252b8be77b6f39f0d858c861f44b
+2026-12-22T05:58:54.6989654Z   IVERILOG_SHA: 7a93fe4aba59ab3a00ebe4eff6c99617211b53df
+2026-12-22T05:58:54.6990312Z   LIBRELANE: 3.1.0rc1
+2026-12-22T05:58:54.6990621Z   CLK_NS: 20
+2026-12-22T05:58:54.6990783Z   PAR: 6
+2026-12-22T05:58:54.6990967Z   pythonLocation: /__w/_tool/Python/3.11.18/x64
+2026-12-22T05:58:54.6991256Z   PKG_CONFIG_PATH: /__w/_tool/Python/3.11.18/x64/lib/pkgconfig
+2026-12-22T05:58:54.6991555Z   Python_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-22T05:58:54.6991799Z   Python2_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-22T05:58:54.6992040Z   Python3_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-22T05:58:54.6992284Z   LD_LIBRARY_PATH: /__w/_tool/Python/3.11.18/x64/lib
+2026-12-22T05:58:54.6992517Z ##[endgroup]
+2026-12-22T05:58:54.6996813Z ##[command]/usr/bin/docker exec  353ac6bcebf803a4179b0e188e0343e1a8d75ac15634c94d9acbe2dbf6354ccf sh -c "cat /etc/*release | grep ^ID"
+2026-12-22T05:58:55.2659862Z (node:6821) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-22T05:58:55.2660729Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-22T05:58:55.3379790Z With the provided path, there will be 299 files uploaded
+2026-12-22T05:58:55.3387535Z Artifact name is valid!
+2026-12-22T05:58:55.3388529Z Root directory input is valid!
+2026-12-22T05:58:55.8125499Z Beginning upload of artifact content to blob storage
+2026-12-22T05:58:56.2222289Z (node:6821) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-22T05:58:57.1473713Z Uploaded bytes 1416434
+2026-12-22T05:58:57.2449067Z Finished uploading artifact content to blob storage!
+2026-12-22T05:58:57.2449831Z SHA256 digest of uploaded artifact zip is 828bd8e15da2114860abbe5b0be0a22487a908c834090cc93bdf7bbf78d40ea3
+2026-12-22T05:58:57.2450962Z Finalizing artifact upload
+2026-12-22T05:58:57.6612223Z Artifact silicon-chip-fast.zip successfully finalized. Artifact ID 17517260034
+2026-12-22T05:58:57.6613071Z Artifact silicon-chip-fast has been successfully uploaded! Final size is 1416434 bytes. Artifact ID is 17517260034
+2026-12-22T05:58:57.6620922Z Artifact download URL: https://github.com/jeddfadhley/pemu-builds/actions/runs/50736206631/artifacts/17517260034
+2026-12-22T05:58:57.6893840Z ##[group]Run chown -R "$(stat -c %u:%g "$GITHUB_WORKSPACE/..")" "$GITHUB_WORKSPACE" "$RUNNER_TEMP" "$HOME" "$RUNNER_TOOL_CACHE" 2>/dev/null || true
+2026-12-22T05:58:57.6894917Z [36;1mchown -R "$(stat -c %u:%g "$GITHUB_WORKSPACE/..")" "$GITHUB_WORKSPACE" "$RUNNER_TEMP" "$HOME" "$RUNNER_TOOL_CACHE" 2>/dev/null || true[0m
+2026-12-22T05:58:57.6895774Z shell: bash --noprofile --norc -e -o pipefail {0}
+2026-12-22T05:58:57.6896104Z env:
+2026-12-22T05:58:57.6896346Z   REF: c6c5c786e869ff193cfdd4c5b0ee7f797a2dee62
+2026-12-22T05:58:57.6896685Z   INPUTS_TAG: gl-claim-inputs-48342849016
+2026-12-22T05:58:57.6896992Z   SIGNOFF_RUN: 48443093657
+2026-12-22T05:58:57.6898964Z   NETLIST_SHA: 3b48a100495b9ddb9ee9623daf3d728aac296d7be62f4822450e010e3ab6732b
+2026-12-22T05:58:57.6899642Z   SPEF_SHA: 5932ed246355fd6d9e398a41f7a9e22ea5d6252b8be77b6f39f0d858c861f44b
+2026-12-22T05:58:57.6900227Z   IVERILOG_SHA: 7a93fe4aba59ab3a00ebe4eff6c99617211b53df
+2026-12-22T05:58:57.6900644Z   LIBRELANE: 3.1.0rc1
+2026-12-22T05:58:57.6903938Z   CLK_NS: 20
+2026-12-22T05:58:57.6904263Z   PAR: 6
+2026-12-22T05:58:57.6904517Z   pythonLocation: /__w/_tool/Python/3.11.18/x64
+2026-12-22T05:58:57.6904931Z   PKG_CONFIG_PATH: /__w/_tool/Python/3.11.18/x64/lib/pkgconfig
+2026-12-22T05:58:57.6905314Z   Python_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-22T05:58:57.6905655Z   Python2_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-22T05:58:57.6906008Z   Python3_ROOT_DIR: /__w/_tool/Python/3.11.18/x64
+2026-12-22T05:58:57.6906344Z   LD_LIBRARY_PATH: /__w/_tool/Python/3.11.18/x64/lib
+2026-12-22T05:58:57.6906654Z ##[endgroup]
+2026-12-22T05:58:58.3336223Z Post job cleanup.
+2026-12-22T05:58:58.3340703Z ##[command]/usr/bin/docker exec  353ac6bcebf803a4179b0e188e0343e1a8d75ac15634c94d9acbe2dbf6354ccf sh -c "cat /etc/*release | grep ^ID"
+2026-12-22T05:58:58.7534596Z Cache hit occurred on the primary key iverilog-master-7a93fe4aba59ab3a00ebe4eff6c99617211b53df-container-ubuntu-24.04, not saving cache.
+2026-12-22T05:58:58.7536234Z (node:6854) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-22T05:58:58.7537198Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-22T05:58:58.7751205Z Post job cleanup.
+2026-12-22T05:58:58.7760870Z ##[command]/usr/bin/docker exec  353ac6bcebf803a4179b0e188e0343e1a8d75ac15634c94d9acbe2dbf6354ccf sh -c "cat /etc/*release | grep ^ID"
+2026-12-22T05:58:59.2665986Z Post job cleanup.
+2026-12-22T05:58:59.2675693Z ##[command]/usr/bin/docker exec  353ac6bcebf803a4179b0e188e0343e1a8d75ac15634c94d9acbe2dbf6354ccf sh -c "cat /etc/*release | grep ^ID"
+2026-12-22T05:58:59.6920305Z [command]/usr/bin/git version
+2026-12-22T05:58:59.6980025Z git version 2.43.0
+2026-12-22T05:58:59.7021148Z Copying '/github/home/.gitconfig' to '/__w/_temp/e15db14b-71a0-426e-93d0-704fe91f8117/.gitconfig'
+2026-12-22T05:58:59.7034980Z Temporarily overriding HOME='/__w/_temp/e15db14b-71a0-426e-93d0-704fe91f8117' before making global git config changes
+2026-12-22T05:58:59.7036040Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-22T05:58:59.7042202Z [command]/usr/bin/git config --global --add safe.directory /__w/pemu-builds/pemu-builds/pb
+2026-12-22T05:58:59.7096864Z Removing SSH command configuration
+2026-12-22T05:58:59.7104130Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-22T05:58:59.7154951Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-22T05:58:59.7522491Z Removing HTTP extra header
+2026-12-22T05:58:59.7529676Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-22T05:58:59.7579663Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-22T05:58:59.7877999Z Removing includeIf entries pointing to credentials config files
+2026-12-22T05:58:59.7885074Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-22T05:58:59.7921857Z includeif.gitdir:/__w/pemu-builds/pemu-builds/pb/.git.path
+2026-12-22T05:58:59.7922602Z includeif.gitdir:/__w/pemu-builds/pemu-builds/pb/.git/worktrees/*.path
+2026-12-22T05:58:59.7923165Z includeif.gitdir:/github/workspace/pb/.git.path
+2026-12-22T05:58:59.7923602Z includeif.gitdir:/github/workspace/pb/.git/worktrees/*.path
+2026-12-22T05:58:59.7933262Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/__w/pemu-builds/pemu-builds/pb/.git.path
+2026-12-22T05:58:59.7976156Z /__w/_temp/git-credentials-03d467ef-e522-4455-b002-d302f01befbe.config
+2026-12-22T05:58:59.7988748Z [command]/usr/bin/git config --local --unset includeif.gitdir:/__w/pemu-builds/pemu-builds/pb/.git.path /__w/_temp/git-credentials-03d467ef-e522-4455-b002-d302f01befbe.config
+2026-12-22T05:58:59.8045130Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/__w/pemu-builds/pemu-builds/pb/.git/worktrees/*.path
+2026-12-22T05:58:59.8083339Z /__w/_temp/git-credentials-03d467ef-e522-4455-b002-d302f01befbe.config
+2026-12-22T05:58:59.8094416Z [command]/usr/bin/git config --local --unset includeif.gitdir:/__w/pemu-builds/pemu-builds/pb/.git/worktrees/*.path /__w/_temp/git-credentials-03d467ef-e522-4455-b002-d302f01befbe.config
+2026-12-22T05:58:59.8146624Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/pb/.git.path
+2026-12-22T05:58:59.8187573Z /github/runner_temp/git-credentials-03d467ef-e522-4455-b002-d302f01befbe.config
+2026-12-22T05:58:59.8196708Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/pb/.git.path /github/runner_temp/git-credentials-03d467ef-e522-4455-b002-d302f01befbe.config
+2026-12-22T05:58:59.8243671Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/pb/.git/worktrees/*.path
+2026-12-22T05:58:59.8275381Z /github/runner_temp/git-credentials-03d467ef-e522-4455-b002-d302f01befbe.config
+2026-12-22T05:58:59.8284766Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/pb/.git/worktrees/*.path /github/runner_temp/git-credentials-03d467ef-e522-4455-b002-d302f01befbe.config
+2026-12-22T05:58:59.8339654Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-22T05:58:59.8640837Z Removing credentials config '/__w/_temp/git-credentials-03d467ef-e522-4455-b002-d302f01befbe.config'
+2026-12-22T05:58:59.8879402Z Post job cleanup.
+2026-12-22T05:58:59.8889172Z ##[command]/usr/bin/docker exec  353ac6bcebf803a4179b0e188e0343e1a8d75ac15634c94d9acbe2dbf6354ccf sh -c "cat /etc/*release | grep ^ID"
+2026-12-22T05:59:00.3038035Z [command]/usr/bin/git version
+2026-12-22T05:59:00.3085106Z git version 2.43.0
+2026-12-22T05:59:00.3135918Z Copying '/github/home/.gitconfig' to '/__w/_temp/66b435dd-ff30-4e00-94f4-db91dc30bc1c/.gitconfig'
+2026-12-22T05:59:00.3152630Z Temporarily overriding HOME='/__w/_temp/66b435dd-ff30-4e00-94f4-db91dc30bc1c' before making global git config changes
+2026-12-22T05:59:00.3154200Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-22T05:59:00.3158904Z [command]/usr/bin/git config --global --add safe.directory /__w/pemu-builds/pemu-builds
+2026-12-22T05:59:00.3208465Z Removing SSH command configuration
+2026-12-22T05:59:00.3215837Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-22T05:59:00.3271931Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-22T05:59:00.3608652Z Removing HTTP extra header
+2026-12-22T05:59:00.3615869Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-22T05:59:00.3662602Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-22T05:59:00.4002409Z Removing includeIf entries pointing to credentials config files
+2026-12-22T05:59:00.4008963Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-22T05:59:00.4048442Z includeif.gitdir:/__w/pemu-builds/pemu-builds/.git.path
+2026-12-22T05:59:00.4049370Z includeif.gitdir:/__w/pemu-builds/pemu-builds/.git/worktrees/*.path
+2026-12-22T05:59:00.4050009Z includeif.gitdir:/github/workspace/.git.path
+2026-12-22T05:59:00.4050774Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-22T05:59:00.4060904Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/__w/pemu-builds/pemu-builds/.git.path
+2026-12-22T05:59:00.4103095Z /__w/_temp/git-credentials-df3755bd-1e6d-434b-8725-f8517265c923.config
+2026-12-22T05:59:00.4113685Z [command]/usr/bin/git config --local --unset includeif.gitdir:/__w/pemu-builds/pemu-builds/.git.path /__w/_temp/git-credentials-df3755bd-1e6d-434b-8725-f8517265c923.config
+2026-12-22T05:59:00.4164842Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/__w/pemu-builds/pemu-builds/.git/worktrees/*.path
+2026-12-22T05:59:00.4203774Z /__w/_temp/git-credentials-df3755bd-1e6d-434b-8725-f8517265c923.config
+2026-12-22T05:59:00.4216852Z [command]/usr/bin/git config --local --unset includeif.gitdir:/__w/pemu-builds/pemu-builds/.git/worktrees/*.path /__w/_temp/git-credentials-df3755bd-1e6d-434b-8725-f8517265c923.config
+2026-12-22T05:59:00.4267666Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-22T05:59:00.4303678Z /github/runner_temp/git-credentials-df3755bd-1e6d-434b-8725-f8517265c923.config
+2026-12-22T05:59:00.4310310Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-df3755bd-1e6d-434b-8725-f8517265c923.config
+2026-12-22T05:59:00.4358062Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-22T05:59:00.4395890Z /github/runner_temp/git-credentials-df3755bd-1e6d-434b-8725-f8517265c923.config
+2026-12-22T05:59:00.4445189Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-df3755bd-1e6d-434b-8725-f8517265c923.config
+2026-12-22T05:59:00.4493943Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-22T05:59:00.4815908Z Removing credentials config '/__w/_temp/git-credentials-df3755bd-1e6d-434b-8725-f8517265c923.config'
+2026-12-22T05:59:00.5011700Z Stop and remove container: b8c9ac13bd5c4782a9062d2ad2011736_ubuntu2404_6ef363
+2026-12-22T05:59:00.5017110Z ##[command]/usr/bin/docker rm --force 353ac6bcebf803a4179b0e188e0343e1a8d75ac15634c94d9acbe2dbf6354ccf
+2026-12-22T05:59:01.2020495Z 353ac6bcebf803a4179b0e188e0343e1a8d75ac15634c94d9acbe2dbf6354ccf
+2026-12-22T05:59:01.2070585Z Remove container network: github_network_9f20bcf5ffe047298adb1d882ecd4450
+2026-12-22T05:59:01.2076129Z ##[command]/usr/bin/docker network rm github_network_9f20bcf5ffe047298adb1d882ecd4450
+2026-12-22T05:59:01.4756928Z github_network_9f20bcf5ffe047298adb1d882ecd4450
+2026-12-22T05:59:01.4866071Z Cleaning up orphan processes
+2026-12-22T05:59:01.5404854Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

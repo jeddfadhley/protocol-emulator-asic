@@ -1,0 +1,111 @@
+OpenSTA 3.1.0 GITDIR-NOT Copyright (c) 2026, Parallax Software, Inc.
+License GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>
+
+This is free software, and you are free to change and redistribute it
+under certain conditions; type `show_copying' for details. 
+This program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.
+SRAM instances: 4
+start points: 2434 flip-flop clock pins + 4 SRAM clock pins; end points: 5214 flip-flop data pins + 177 SRAM inputs
+ROW fast 1.0 0.05 0.110 0.268 -0.784 0.558 6.954 0 0 0 3 17 763 2250 _47696_/Q -> _47696_/D
+
+=== worst internal hold path (fast, RC 1.0, derate +-0.05)
+Startpoint: _47696_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _47696_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.104    0.104 ^ clk (in)
+   0.084    0.188 ^ clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.052    0.240 ^ clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.075    0.316 ^ clkbuf_2_1_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.108    0.424 ^ clkbuf_4_4_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.072    0.495 ^ clkbuf_6_18__f_clk_regs/X (sg13cmos5l_buf_16)
+   0.055    0.550 ^ clkbuf_leaf_53_clk_regs/X (sg13cmos5l_buf_8)
+   0.001    0.551 ^ _47696_/CLK (sg13cmos5l_dfrbpq_1)
+   0.160    0.711 v _47696_/Q (sg13cmos5l_dfrbpq_1)
+   0.036    0.747 ^ _39270_/Y (sg13cmos5l_nand2_1)
+   0.037    0.784 v _39271_/Y (sg13cmos5l_o21ai_1)
+   0.059    0.843 v place13966/X (sg13cmos5l_buf_1)
+   0.048    0.891 v _26695_/X (sg13cmos5l_and2_1)
+   0.000    0.891 v _47696_/D (sg13cmos5l_dfrbpq_1)
+            0.891   data arrival time
+
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.119    0.119 ^ clk (in)
+   0.094    0.213 ^ clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.058    0.271 ^ clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.086    0.357 ^ clkbuf_2_1_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.125    0.482 ^ clkbuf_4_4_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.083    0.566 ^ clkbuf_6_18__f_clk_regs/X (sg13cmos5l_buf_16)
+   0.062    0.628 ^ clkbuf_leaf_53_clk_regs/X (sg13cmos5l_buf_8)
+   0.001    0.629 ^ _47696_/CLK (sg13cmos5l_dfrbpq_1)
+   0.250    0.879   clock uncertainty
+  -0.079    0.801   clock reconvergence pessimism
+  -0.020    0.781   library hold time
+            0.781   data required time
+-----------------------------------------------------------
+            0.781   data required time
+           -0.891   data arrival time
+-----------------------------------------------------------
+            0.110   slack (MET)
+
+
+
+=== worst hold path into an SRAM pin (fast, RC 1.0, derate +-0.05)
+Startpoint: _46998_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_core.u_imem1.g512.sram
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.104    0.104 ^ clk (in)
+   0.084    0.188 ^ clkbuf_regs_0_clk/X (sg13cmos5l_buf_16)
+   0.052    0.240 ^ clkbuf_0_clk_regs/X (sg13cmos5l_buf_16)
+   0.079    0.319 ^ clkbuf_2_3_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.092    0.411 ^ clkbuf_4_12_0_clk_regs/X (sg13cmos5l_buf_8)
+   0.079    0.490 ^ clkbuf_6_51__f_clk_regs/X (sg13cmos5l_buf_16)
+   0.058    0.548 ^ clkbuf_leaf_201_clk_regs/X (sg13cmos5l_buf_8)
+   0.003    0.551 ^ _46998_/CLK (sg13cmos5l_dfrbpq_1)
+   0.135    0.686 v _46998_/Q (sg13cmos5l_dfrbpq_1)
+   0.292    0.978 v hold24668/X (sg13cmos5l_dlygate4sd3_1)
+   0.067    1.045 v _36665_/X (sg13cmos5l_xor2_1)
+   0.045    1.090 ^ _36667_/Y (sg13cmos5l_xnor2_1)
+   0.044    1.134 v _36668_/Y (sg13cmos5l_a221oi_1)
+   0.143    1.277 ^ _36669_/Y (sg13cmos5l_a22oi_1)
+   0.114    1.391 ^ sram_in_buf_47/X (sg13cmos5l_buf_4)
+   0.000    1.391 ^ u_core.u_imem1.g512.sram/A_ADDR[4] (RM_IHPSG13_1P_512x16_c2_bm_bist)
+            1.391   data arrival time
+
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.077    0.077 ^ clk (in)
+   0.120    0.197 ^ delaybuf_0_clk/X (sg13cmos5l_buf_2)
+   0.130    0.327 ^ delaybuf_1_clk/X (sg13cmos5l_buf_2)
+   0.085    0.413 ^ delaybuf_2_clk/X (sg13cmos5l_buf_8)
+   0.073    0.485 ^ clkbuf_0_clk/X (sg13cmos5l_buf_16)
+   0.058    0.544 ^ clkbuf_1_0__f_clk/X (sg13cmos5l_buf_16)
+   0.003    0.546 ^ u_core.u_imem1.g512.sram/A_CLK (RM_IHPSG13_1P_512x16_c2_bm_bist)
+   0.250    0.796   clock uncertainty
+   0.000    0.796   clock reconvergence pessimism
+   0.327    1.124   library hold time
+            1.124   data required time
+-----------------------------------------------------------
+            1.124   data required time
+           -1.391   data arrival time
+-----------------------------------------------------------
+            0.268   slack (MET)
+
+
+ROW fast 1.0 0.10 0.092 0.168 -0.818 0.515 6.781 0 0 1 13 148 1207 2386 _47696_/Q -> _47696_/D
+ROW fast 1.0 0.15 0.067 0.069 -0.852 0.473 6.608 0 0 21 103 569 1669 2458 _47776_/Q -> _46574_/D
+ROW fast 1.0 0.20 -0.030 -0.030 -0.887 0.430 6.427 2 30 145 495 1147 2052 2491 _46998_/Q -> u_core.u_imem1.g512.sram/A_ADDR[4]
+ROW fast 1.0 0.30 -0.229 -0.229 -0.955 0.345 6.050 285 654 1155 1781 2137 2468 2503 _46998_/Q -> u_core.u_imem1.g512.sram/A_ADDR[4]
