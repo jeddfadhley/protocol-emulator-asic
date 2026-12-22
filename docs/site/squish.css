@@ -1,0 +1,30 @@
+/* The write-up's bit-by-bit view of the Why page's SQUISH trace. */
+#wu-squish {width:min(320px,100%);margin:0 auto 18px;text-align:center}
+@media (min-width:900px) {#wu-squish {float:right;margin:4px 0 16px 28px}}
+@media print {#wu-squish {display:none}}
+#wu-squish .sq-head {display:flex;justify-content:space-between;align-items:baseline}
+#wu-squish .sq-head > span {color:var(--stat);text-transform:none;letter-spacing:0}
+#wu-squish .sq-controls {display:grid;grid-template-columns:1fr 1fr .85fr;gap:8px;margin:12px 0}
+#wu-squish button {min-height:44px;padding:0 4px;background:#3A3150;color:var(--s3);
+  font:400 14px/1 var(--pix);text-transform:uppercase;letter-spacing:1px;-webkit-font-smoothing:none}
+#wu-squish button[value="1"] {color:var(--link)}
+#wu-squish button[value="0"] {color:var(--stat)}
+#wu-squish button:hover {background:#403459;box-shadow:inset 0 -2px currentColor}
+#wu-squish button:active {box-shadow:inset 0 -3px currentColor}
+#wu-squish .sq-trace {overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--guide) transparent}
+#wu-squish .violet {--gap:var(--s3)}
+#wu-squish .pink {--gap:var(--link)}
+#wu-squish .coral {--gap:#FF889E}
+#wu-squish .peach {--gap:#FF987B}
+#wu-squish .orange {--gap:var(--stat)}
+#wu-squish .gold {--gap:#FFE45C}
+#wu-squish path {fill:none;stroke:var(--track);stroke-width:3;shape-rendering:crispEdges}
+#wu-squish svg > path {stroke-linecap:square}
+#wu-squish path.newest,#wu-squish g path {stroke:var(--gap);stroke-width:4}
+#wu-squish rect {fill:#3A3150}
+#wu-squish text {text-anchor:middle;fill:var(--gap);font:700 16px var(--mono)}
+#wu-squish .sq-tag,#wu-squish .idle {font:400 12px var(--pix);-webkit-font-smoothing:none}
+#wu-squish .idle {fill:var(--s3);font-size:16px;letter-spacing:1px}
+#wu-squish .newest rect {fill:var(--gap)}
+#wu-squish .newest .length {fill:var(--btntext)}
+#wu-squish figcaption {margin-top:8px;color:var(--muted);font-size:15px;line-height:1.4;text-wrap:balance}

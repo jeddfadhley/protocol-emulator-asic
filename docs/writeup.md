@@ -2,15 +2,16 @@
 
 # Chronium: a programmable protocol chip that keeps time
 
-On 20 December, after I froze Chronium’s design, I invented [SQUISH](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html#play-0). Start with four ones and watch the wire slow down.
 
-Each one makes the next gap between flips 100 ns longer. Each zero makes it 100 ns shorter. <!-- src: stranger/inv-squish/SPEC.md, Signalling and Example; stranger/SQUISH-RESULTS.md -->
+Could Chronium speak a protocol I hadn’t thought of yet? I froze the design, then invented [SQUISH](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html#play-0) on 20 December.
 
-Chronium’s three **engines** run pin programs. Four AI agents had the rules, manual and tools but no SQUISH program to copy. [Both senders and both receivers passed](../stranger/SQUISH-RESULTS.md) without the host computer doing protocol work. <!-- src: docs/isa.md, Overview; stranger/inv-squish/tasks/squish-tx/TASK.md; stranger/inv-squish/tasks/squish-rx/TASK.md; stranger/SQUISH-RESULTS.md, Grades -->
+Tap out four ones here. Each one adds 100 ns to the next gap between flips. Each zero takes 100 ns off. <!-- src: stranger/inv-squish/SPEC.md, Signalling and Example; stranger/SQUISH-RESULTS.md -->
 
-On [30 other invented protocols](#protocols-nobody-had-published), Claude passed 27 and GPT 23 without [host help](#the-chips-job). On the three Claude missed, both teams’ programs worked with host help, so all 30 had working programs. <!-- src: stranger/INVENTED-RESULTS.md, Shared misses and RTL in lockstep -->
+Chronium has three **engines**, small processors that run pin programs. Four AI agents had my manual and tools. None had a SQUISH program to copy. [Both senders and both receivers passed](../stranger/SQUISH-RESULTS.md) without the host computer doing protocol work. <!-- src: docs/isa.md, Overview; stranger/inv-squish/tasks/squish-tx/TASK.md; stranger/inv-squish/tasks/squish-rx/TASK.md; stranger/SQUISH-RESULTS.md, Grades -->
 
-In a blind test, transmitters for **65 of 68** decoders in the sigrok toolkit passed. <!-- src: stranger/ROUND5-RESULTS.md -->
+Claude passed 27 of [30 other invented protocols](#protocols-nobody-had-published) without [host help](#the-chips-job). GPT managed 23. With host help, both teams got the three Claude missed working, so all 30 worked. <!-- src: stranger/INVENTED-RESULTS.md, Shared misses and RTL in lockstep -->
+
+Transmitters for **65 of 68** sigrok decoders passed a blind test. <!-- src: stranger/ROUND5-RESULTS.md -->
 
 All three tests were simulations. No chip has been made yet, so I tested real devices on an FPGA, a reprogrammable chip.
 

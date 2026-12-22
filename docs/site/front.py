@@ -1400,10 +1400,26 @@ def writeup_page(text, render, extra=None):
     story = ""
     if len(statement) > 1:
         prose = render("\n\n".join(statement[1:])).replace("https://jeddfadhley.github.io/protocol-emulator-asic/", "")
-        story = f'<div class="writeup wu-story"><div class="body">{art_teaser()}{prose}</div></div>'
+        story = f'<div class="writeup wu-story"><div class="body">{squish_teaser()}{prose}</div></div>'
     return doc(subtitle or "Write-up", lead, hook, contents,
                f'<article class="writeup">{markup}</article>',
                next_page("verification.html", "verification"), story=story)
+
+
+def squish_teaser():
+    """One bit at a time, using the Why page's SQUISH encoder in play.js."""
+    return f'''<figure id="wu-squish" aria-label="Send bits on a SQUISH wire" hidden>
+<div class="sq-head lab">SQUISH <span>1 unit = {t("squish-unit")}</span></div>
+<div class="sq-controls">
+  <button type="button" value="{N['squish-longer']}">Send {t("squish-longer")}</button>
+  <button type="button" value="{N['squish-shorter']}">Send {t("squish-shorter")}</button>
+  <button type="button">Reset</button>
+</div>
+<div class="sq-trace"></div>
+<span class="sr-only" role="status"></span>
+<figcaption>After {t("squish-low")} or {t("squish-high")} units, the gap snaps back to {t("squish-reference")}. The snap carries no data.</figcaption>
+</figure>
+<noscript>After four ones, SQUISH inserts a {t("squish-reference")}-unit gap that carries no data.</noscript>'''
 
 
 def art_teaser():
