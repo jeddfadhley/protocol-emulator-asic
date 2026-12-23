@@ -118,7 +118,7 @@ def hero():
 <h1 class="pix">Chronium</h1>
 <p class="desc">{escape(LANDING_WHAT)}</p>
 <p class="lede">Load a short program, and it speaks a new protocol.</p>
-<p class="hero-learn">After I froze the design, AI agents working from the manual passed 27 of 30 protocols nobody had written down before. <a href="results.html#invented">See all 30 →</a></p>
+<p class="hero-learn">After I froze the design, AI agents working from the manual passed 27 of 30 protocols nobody had written down before, in simulation. <a href="results.html#invented">See all 30 →</a></p>
 <p class="hero-limits">A message can make a badly written program late. A timing tool finds where. In 17 of my programs, solvers proved it can’t happen. <a href="writeup.html#limits">What it leaves out →</a></p>
 <p class="hero-actions"><a class="pix-btn" href="judges.html">Why Chronium?</a>
 <a class="pix-btn secondary" href="writeup.html">Read the write-up</a></p>

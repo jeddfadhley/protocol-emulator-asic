@@ -1428,14 +1428,14 @@ SCORECARD = [
          link="stranger/ROUND5-RESULTS.md", slots=[]),
     # Owner OK, 20 Dec: the invented protocols lead with Round 5 (stranger/INVENTED-RESULTS.md).
     dict(key="invented-claude", head="Invented protocols",
-         say=f"Claude agents passed {N['invented-claude'].split()[0]} of 30 protocols invented after the design froze. GPT agents passed {N['invented-gpt'].split()[0]}.",
+         say=f"In simulation, Claude agents passed {N['invented-claude'].split()[0]} of 30 protocols invented after the design froze. GPT agents passed {N['invented-gpt'].split()[0]}.",
          basis=(f"In simulation, on the model and the RTL. One-way protocols. Every transmitter passed. The other ten attempts, all receivers, passed with host help. Predicted {N['invented-claude-predicted']} "
                 f"and {N['invented-gpt-predicted']}. Claude agents invented the protocols and reviewed the hand-ins."),
          link="stranger/INVENTED-RESULTS.md", slots=[]),
     dict(key="brief-board", head="Real devices",
          # Harsh judges, 21 Dec (J1, J2, J3): "met real devices" read as nine passes. docs/lab-2026-12-14.md: all nine
          # exchanged data; PS/2's result of record is the FAIL of rerun 1.
-         say="Nine protocols the brief asks for exchanged data with real devices. PS/2’s counted run failed.",
+         say="On an FPGA, nine protocols the brief asks for exchanged data with real devices. PS/2’s counted run failed.",
          # Red team, 15 Dec (docs/lab-2026-12-14.md): PS/2 as BRIEF_PS2; JTAG's BYPASS check passed only as a new row with
          # the host tool changed to 8-cycle commands; the Ethernet peer was a XIAO running our eth_pico firmware (lwIP).
          basis=("PS/2's counted run failed; its pass came on a partly allowed rerun. JTAG passed after a host-tool change. "

@@ -21,7 +21,7 @@ Chronium also keeps time. [A maths tool called a solver proved](verification.md#
 
 ## What do people use today?
 
-Most chips use fixed circuits that keep time but can’t learn new protocols. A processor can learn them through firmware. But if data picks a longer path, a UART bit can arrive late. Trading systems need steady timing too: [one FPGA design for market data](https://www.doc.ic.ac.uk/~wl/papers/09/hoti09dt.pdf) kept a constant delay, while software added a variable one.
+Most chips use fixed circuits that keep time but can’t learn new protocols. An on-chip FPGA fabric can become any circuit, but each protocol needs its own hardware build and timing check. A processor can learn them through firmware. But if data picks a longer path, a UART bit can arrive late. Trading systems need steady timing too: [one FPGA design for market data](https://www.doc.ic.ac.uk/~wl/papers/09/hoti09dt.pdf) kept a constant delay, while software added a variable one.
 
 ![UART signals in the Python model. Above, some edges miss the dashed lines. Below, every edge falls on a line.](figures/wu-claim.svg)
 
@@ -55,7 +55,7 @@ I’ll use four [instructions borrowed from PIO](isa.md#overview).
 
 <!-- engine-model -->
 
-![The host loads programs over SPI. Engines have their own checksum units and line decoders. They share pins, packet memory and a multiply unit.](figures/v5-block-diagram.svg)
+![Engines have their own checksum units and line decoders. They share pins, packet memory and a multiply unit.](figures/v5-block-diagram.svg)
 
 *Direct memory access (DMA) feeds messages from packet memory so the engine needn’t wait for the host between bytes.*
 
@@ -205,7 +205,7 @@ Each team programmed both ends, and every simulated reply began mid-window. Agai
 
 ## The rule and the timing tool
 
-Chronium’s engine inherited fixed-time instructions from the Raspberry Pi Pico’s PIO. Apart from waits, each takes one tick plus its bracketed delay. What if sending a one takes an extra jump? <!-- src: docs/isa.md Overview and 2.1; docs/programming.md appendix; docs/site/scrolly_branchy.pasm -->
+Chronium’s engine inherited fixed-time instructions from the Raspberry Pi Pico’s PIO. What if sending a one takes an extra jump? <!-- src: docs/isa.md Overview and 2.1; docs/programming.md appendix; docs/site/scrolly_branchy.pasm -->
 
 In my UART transmitter, `out pins, 1` lets the bit choose the pin’s level, not the path. The jump tests `X` and `pull` waits for any byte. <!-- src: sw/programs/uart_tx.pasm -->
 
@@ -283,7 +283,7 @@ The rule checker and the proof [agreed](../formal/rule-binding/RESULTS-2026-12-1
 
 ## Measured on an FPGA board
 
-On an FPGA, a reprogrammable chip, Chronium exchanged data with real devices over all nine competition protocols. <!-- src: docs/judges.md, docs/figures/data/nine-protocols.md -->
+On an FPGA, Chronium exchanged data with real devices over all nine competition protocols. <!-- src: docs/judges.md, docs/figures/data/nine-protocols.md -->
 
 ![A Mac displays a drawing and greeting.](media/board/usb-keyboard-mac-textedit.png)
 
