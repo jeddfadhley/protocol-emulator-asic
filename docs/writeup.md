@@ -7,7 +7,7 @@
 
 Could Chronium speak a protocol I hadn’t thought of yet? I froze the design, then invented [SQUISH](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html#play-0) on 20 December.
 
-Tap out four ones here. Each one adds 100 ns to the next gap between flips. Each zero takes 100 ns off. <!-- src: stranger/inv-squish/SPEC.md, Signalling and Example; stranger/SQUISH-RESULTS.md -->
+Tap out four ones [here](https://jeddfadhley.github.io/protocol-emulator-asic/writeup.html#wu-squish). Each one adds 100 ns to the next gap between flips. Each zero takes 100 ns off. <!-- src: stranger/inv-squish/SPEC.md, Signalling and Example; stranger/SQUISH-RESULTS.md -->
 
 Chronium has three **engines**, small processors that run pin programs. Four AI agents had my manual and tools. None had a SQUISH program to copy. [Both senders and both receivers passed](../stranger/SQUISH-RESULTS.md) without the host computer doing protocol work. <!-- src: docs/isa.md, Overview; stranger/inv-squish/tasks/squish-tx/TASK.md; stranger/inv-squish/tasks/squish-rx/TASK.md; stranger/SQUISH-RESULTS.md, Grades -->
 

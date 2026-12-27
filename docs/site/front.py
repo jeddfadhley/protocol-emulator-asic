@@ -1263,6 +1263,9 @@ def writeup_page(text, render, extra=None):
     # Keep the problem, idea and results together. The first figure becomes the interactive comparison.
     paras = [x for x in re.split(r"\n\s*\n", parts[0].strip()) if x.strip()]
     is_figure = lambda x: x.startswith("![") or bool(re.match(r"\*(?!\*)", x))
+    # The authorship line opens the page in italics. It is a byline, not a figure caption, so it must not end the
+    # opening (27 Dec: it had, and the SQUISH toy under "Tap out four ones" was gone from the page).
+    byline = paras.pop(0) if paras and re.fullmatch(r"\*(?!\*)[^*\n]+\*", paras[0].strip()) else ""
     first_fig = next((i for i, x in enumerate(paras) if is_figure(x)), len(paras))
     statement = paras[:first_fig]
     parts[0] = "\n\n".join(paras[first_fig:])
@@ -1400,8 +1403,13 @@ def writeup_page(text, render, extra=None):
     story = ""
     if len(statement) > 1:
         prose = render("\n\n".join(statement[1:])).replace("https://jeddfadhley.github.io/protocol-emulator-asic/", "")
+        # GitHub readers follow the "here" link to the toy. On this page the toy sits right under the line, so the link goes.
+        prose, n = re.subn(r'<a href="writeup\.html#wu-squish">(.*?)</a>', r"\1", prose, count=1)
+        assert n == 1, "docs/writeup.md: the opening links the SQUISH toy (writeup.html#wu-squish)"
         cut = prose.find("</p>") + 4  # owner, 22 Dec: the toy sits under the "Tap out four ones" line, full width
-        story = f'<div class="writeup wu-story"><div class="body">{prose[:cut]}{squish_teaser()}{prose[cut:]}</div></div>'
+        assert "Tap out" in prose[:cut], "docs/writeup.md: the toy's line is the opening's second paragraph"
+        by = f'<p class="wu-byline">{inline(byline)}</p>' if byline else ""
+        story = f'<div class="writeup wu-story"><div class="body">{prose[:cut]}{squish_teaser()}{by}{prose[cut:]}</div></div>'
     return doc(subtitle or "Write-up", lead, hook, contents,
                f'<article class="writeup">{markup}</article>',
                next_page("verification.html", "verification"), story=story)
