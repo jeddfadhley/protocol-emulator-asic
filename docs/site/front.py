@@ -279,7 +279,7 @@ def evidence_detail():
          "One unbounded proof on the whole-chip RTL covers every program passing the taint rule. "
          "Data can change a pad’s value, never the clock or half clock it changes on.",
          "Programs outside the rule, multiply-unit instructions, outside circuits that echo an output, the SPI serial path, the memories and anything below the RTL; it has no certificate.",
-         f'<a href="{REPO}/blob/main/formal/oblivious-chip-loop/RESULTS-2026-12-18.md">Results</a>' + " · " + f'<a href="{REPO}/blob/main/formal/oblivious-all/RESULTS-2026-12-16.md">Engine proof</a>' + " · " + full),
+         f'<a href="{REPO}/blob/main/formal/oblivious-chip-loop/RESULTS-2026-12-18.md">Results</a>' + " · " + f'<a href="{REPO}/actions/runs/50549831784">Public run</a>' + " · " + full),
         ("Accepted programs, tried by a solver",
          f"The tools try to prove each program the timing tool accepts, with no hand-written setup. "
          f"Of {N['certify-proved'].split()[-1]}, {N['certify-proved'].split()[0]} are proved, {t('certify-unresolved')} are unresolved and none is refuted.",
