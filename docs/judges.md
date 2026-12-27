@@ -55,7 +55,7 @@ The agents might have remembered published protocols. After I froze the design, 
 
 A public draw picked 30 one-way protocols. In simulation and without host help, Claude agents passed 27 of 30 and GPT agents passed 23 of 30. Both passed all 15 sending tasks. The same tests rejected 531 of 533 deliberately damaged signals.
 
-On the three protocols Claude couldn’t solve unaided, both teams’ receivers worked with host help. So [all 30 protocols had a working program](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/INVENTED-RESULTS.md#shared-misses) in simulation. I counted the ten receivers that needed host-built lookup tables separately from the passes.
+On the three protocols Claude couldn’t solve unaided, both teams’ receivers worked with host help. So [all 30 protocols had a working program](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/INVENTED-RESULTS.md#shared-misses) in simulation.
 
 Send [a CAN frame](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=can) or [LED colours](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=ws2812), then load the Sega Dreamcast’s [Maple Bus](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=maple) program into the same simulated chip.
 
@@ -79,7 +79,7 @@ One path isn’t my idea. PIO, the pin engine in the Raspberry Pi Pico, can send
 
 It also adds room. Each engine holds 512 instructions and has its own CRC unit, line decoder and wait timeouts. A PIO program can do those jobs itself, and [small, slow protocols didn’t need the extras](writeup.md#at-a-glance). <!-- src: docs/isa.md, Overview; stranger/ABLATION-RESULTS.md; stranger/ABLATION-PIO-RESULTS.md -->
 
-Chronium’s timing tool points to the line at fault in the original transmitter and passes your fix. **That’s timing you can check before you send.** I compared runs with the same host commands and the same signals on pins the program waits for. For each of the 17 shipped programs the tool passes, a maths tool called a solver [proved that data can’t move a pin write to another tick](ni-all2-results.md).
+Chronium’s timing tool points to the line at fault in the original transmitter and passes your fix. **That’s timing you can check before you send.** I compared runs with the same host commands and the same signals on pins the program waits for. For the 17 shipped programs the tool passes, a maths tool called a solver [proved data can’t move a pin write](ni-all2-results.md).
 
 The fault can also hide. I slowed the original transmitter from 8 ticks per bit to 14, and all 256 bytes arrived intact. A receiver whose clock runs 2% fast looks a little earlier and misreads 36.
 
@@ -87,13 +87,13 @@ The fault can also hide. I slowed the original transmitter from 8 ticks per bit 
 
 ## How do I know it keeps time?
 
-Each instruction that completes takes exactly the time written beside it, plus any waiting. That’s [proved for one engine](verification.md#pin-timing-is-fixed-by-the-program), a small processor that runs a pin program. Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin write to another clock tick. Solvers proved each, including UART transmit and SPI controller. The other seven competition protocols let the bus, a length or the data set their timing, and the tool shows where. Proofs cover the chip's hardware description up to its pad signals, within stated limits. [How the proof works](writeup.md#how-the-proof-works) · [What it leaves out](writeup.md#limits). For my other programs, the tool still lists every pin write and shows where data could move one.
+Each instruction that completes takes exactly the time written beside it, plus any waiting. That’s [proved for one engine](verification.md#pin-timing-is-fixed-by-the-program), a small processor that runs a pin program. Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin write to another clock tick. Solvers proved each, including UART transmit and SPI controller. The other seven competition protocols let the bus, a length or the data set their timing, and the tool shows where. Proofs cover the chip's hardware description up to its pad signals, within stated limits. [How the proof works](writeup.md#how-the-proof-works) · [What it leaves out](writeup.md#limits).
 
 <!-- proof-break -->
 
 Agents deliberately weakened the proof’s rules and assumptions. The solver [caught **53 of 53** such changes](writeup.md#would-it-notice-a-fault).
 
-I ran Chronium on an FPGA, a reprogrammable chip. It [exchanged data with real devices](writeup.md#measured-on-an-fpga-board) over all nine competition protocols. That isn’t nine passes, as the list below shows.
+I ran Chronium on an FPGA, a reprogrammable chip. It [exchanged data with real devices](writeup.md#measured-on-an-fpga-board) over all nine competition protocols. PS/2’s counted run failed, so that isn’t nine passes.
 
 ## What isn’t shown yet
 
