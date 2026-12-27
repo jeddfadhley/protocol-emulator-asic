@@ -2,11 +2,17 @@
 
 Chronium is one chip that speaks many hardware protocols, designed for fabrication on Tiny Tapeout. Each protocol is one or more short programs, so a new protocol costs new programs, not a new chip.
 
+Its three engines grew out of PIO, the pin engine in the Raspberry Pi Pico, and keep its instruction format. Each engine adds a 512-instruction program memory, a CRC unit, a line decoder and wait timeouts. A packet memory with DMA feeds all three. A PIO program can do those jobs itself. Without the extras, all 20 test programs still passed, in nearly twice the code. [The extras buy room and a host that can be late](docs/writeup.md#at-a-glance). <!-- src: docs/isa.md, Overview; docs/programming.md, appendix; stranger/ABLATION-RESULTS.md, Step 2, the size table and Exploratory: a slower host; stranger/ABLATION-PIO-RESULTS.md -->
+
+In programs that never branch or wait on message data, a solver proved the data cannot move a pin write. It caught 53 of 53 weakened versions of that proof. On an FPGA, a Mac accepted Chronium as a USB keyboard and took all 1,060 key reports. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, criterion 5; test/board/2026-12-10-usb-keyboard-mac-session/README.md, run 212332 -->
+
 ## Judges: start here
 
 - Start with [Why Chronium?](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html) It lets you try the problem, then shows how the chip answers it.
 - Read the [write-up](https://jeddfadhley.github.io/protocol-emulator-asic/writeup.html) for how the chip works and how each claim was checked.
 - Run a program in the [playground](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html). It runs in the browser with nothing to install.
+
+[PetriChip](https://github.com/jeddfadhley/petrichip) is my second entry. The two are separate designs.
 
 ## What it does
 
@@ -30,7 +36,7 @@ Most protocols are defined by their timing. The other end reads the wire at set 
 
 ![Block diagram: a host talks SPI to the chip; three engine slices, each with a program SRAM, an engine, a CRC unit and a line decoder, share the pins, a packet RAM with DMA and a multiply-accumulate unit](docs/figures/v5-block-diagram.svg)
 
-Chronium targets IHP's 130 nm process and fills 8 × 4 tiles of a Tiny Tapeout chip. It has no protocol peripherals, such as a UART or an Ethernet block. Its one fixed interface is the SPI port the host uses ([`src/pe_spi.v`](src/pe_spi.v)). Three small engines switch and sample pins on counted ticks. Each runs from its own 512-word program memory, and a host loads programs and data over SPI. Each engine has its own line decoder, which recovers bits from NRZI and Manchester signals and removes stuffed bits. The hardware design was frozen at commit `05ab685`.
+Chronium targets IHP's 130 nm process and fills 8 × 4 tiles of a Tiny Tapeout chip. It has no protocol peripherals, such as a UART or an Ethernet block. Its one fixed interface is the SPI port the host uses ([`src/pe_spi.v`](src/pe_spi.v)). Three small engines switch and sample pins on counted ticks, and a host loads programs and data over SPI. Each line decoder recovers bits from NRZI and Manchester signals and removes stuffed bits. The hardware design was frozen at commit `05ab685`.
 
 ## Try it in two minutes
 
