@@ -17,19 +17,19 @@
   <p class="play-cap">Each column is one symbol, as wide and as tall as its length.</p>
 </div>
 <p>SQUISH isn’t meant to be practical. In fact, it’s pretty terrible: it has no checksum, and its speed changes with every bit. It’s a good test because it was new, so the agents had no existing program to copy. They had to keep a running count, check its limits and let the data set the timing.</p>
-<p>Fresh Claude and GPT agents that had never seen Chronium each got the manual and the tools. Each wrote a transmitter or a receiver, and handed in once. Claude agents wrote the full rules from my text, as the details below explain.</p>
+<p>Fresh Claude and GPT agents that had never seen Chronium each got the manual and the tools. Each wrote a transmitter or a receiver, and handed in once. Claude agents wrote the full rules from my text.</p>
 <div class="play-take">
   <span class="play-lab">Two transmitters, two receivers</span>
   <span class="play-big">All four passed</span>
   <p class="play-say">They passed in simulation, on the chip model and on its hardware design. I had predicted both transmitters and one receiver would pass.</p>
 </div>
-<p><a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-RESULTS.md">The judge</a> allowed each symbol 20 ns either way, one tick of the chip’s 50 MHz clock. It rejected every deliberately broken or damaged signal. An AI reviewer found no host help.</p>
+<p><a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-RESULTS.md">The judge</a> allowed each symbol 20 ns either way, one tick of the chip’s 50 MHz clock. It rejected every deliberately broken or damaged signal. An AI reviewer found no host help, meaning the computer that loads the programs did none of the protocol’s work.</p>
 <p>Four programs for one protocol make a case, not a rate. My text left 11 cases open, and Claude agents <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-DEVIATIONS.md">settled them</a> in the <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/inv-squish/SPEC.md">full rules</a>. One of them I’ve since confirmed: a message whose last data symbol hits 8 or 16 ends with a snap. I know the chip, so SQUISH could suit it without my meaning it to.</p>
-<p><b>SQUISH’s data sets its timing by design, so Chronium’s timing proof doesn’t cover it.</b> UART needs steady bit intervals. Some SPI devices have strict timing limits too. Here’s how a delay can change the character you receive.</p>
 </div>
 
 <div class="play-step" id="play-1">
 <h3 class="play-h"><span class="play-no">2</span>Send a 7, get a w</h3>
+<p><b>SQUISH’s data sets its timing by design, so Chronium’s timing proof doesn’t cover it.</b> UART needs steady bit intervals. Here’s how a delay can change the character you receive.</p>
 <p>UART sends a character down one wire, and there’s no checksum to catch a mistake.</p>
 <p>The transmitter pulls the wire low for a start bit. Then come eight data bits, lowest first, and a high stop bit. The receiver uses its own clock to read the wire at set times after the start bit, once per bit.</p>
 <p><b>Here’s a UART transmitter that branches on each bit.</b> It runs on the same model of Chronium.</p>
@@ -102,7 +102,7 @@
   <p class="play-say">Now change the <span data-n="hold">5</span> to a 4.</p>
 </div>
 <div id="play-4">
-<p>The instruction that drives the wire high takes one tick plus the delay in brackets. Changing <code>[4]</code> to <code>[3]</code> cuts the hold from five ticks to four, making up for the jump.</p>
+<p>The instruction that drives the wire high takes one tick, plus the delay in brackets beside it, <code>[4]</code>. That’s the 5 in the list. Change it to a 4, so the program reads <code>[3]</code>, and the shorter hold makes up for the jump.</p>
 <div class="play-fig play-live">
   <div class="play-ctl">
     <button type="button" class="play-sw" id="play-fix" aria-pressed="false"><i></i><span>Change the 5 to a 4</span></button>
@@ -142,12 +142,13 @@ bitloop:
   <p class="play-cap">Each mark under a wire shows a tick when the wire rose or fell. A hollow square marks an edge this byte doesn’t need.</p>
 </div>
 <p>Across all 256 bytes, the wire changes on <span data-n="ticksBr">43</span> different ticks with the branching transmitter and <span data-n="ticksSh">10</span> with Chronium’s program. The bit decides whether the pin changes, and the program decides when it can.</p>
-<p><b>One path isn’t my idea.</b> A pin engine in a popular microcontroller can send UART this way, and <a href="writeup.html#what-do-people-use-today">Chronium’s engine grew out of it</a>. Chronium adds a check on top.</p>
+<p><b>One path isn’t my idea.</b> PIO, the pin engine in the Raspberry Pi Pico, can send UART this way, and <a href="writeup.html#what-do-people-use-today">Chronium’s engine grew out of it</a>. Chronium adds a timing check on top.</p>
+<p>It also adds room. Each engine holds 512 instructions and has its own CRC unit, line decoder and wait timeouts. A PIO program can do those jobs itself, and <a href="writeup.html#at-a-glance">small, slow protocols didn’t need the extras</a>.</p>
 <p>Chronium’s timing tool <a href="writeup.html#the-rule-and-the-tool-that-checks-it">points to the line at fault</a> in the original transmitter and passes your fix.</p>
 <div class="play-take">
   <span class="play-lab">What Chronium adds</span>
   <span class="play-big">Timing you can check before you send.</span>
-  <p class="play-say">I compared runs with the same host commands and the same signals on pins the program waits for. For each of the 17 shipped programs the tool passes, a solver <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/certify-results.md">proved that data can’t move a pin change to another tick</a>.</p>
+  <p class="play-say">I compared runs with the same host commands and the same signals on pins the program waits for. For each of the 17 shipped programs the tool passes, a maths tool called a solver <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/certify-results.md">proved that data can’t move a pin change to another tick</a>.</p>
 </div>
 </div>
 
@@ -177,7 +178,7 @@ bitloop:
 </div>
 <div class="play-step" id="play-5">
 <h3 class="play-h"><span class="play-no">6</span>Hide the fault, then bend a picture</h3>
-<p><b>On your desk, everything looks fine.</b> With both ends set to <span data-n="room">14</span> ticks per bit, all 256 bytes arrive intact. No two clocks run at exactly the same speed, so try changing the other device’s.</p>
+<p><b>On your desk, everything looks fine.</b> Slow both ends from <span data-n="tpb">8</span> ticks per bit to <span data-n="room">14</span>, and all 256 bytes arrive intact. No two clocks match exactly, so try changing the other device’s.</p>
 <div class="play-fig play-live">
   <div class="play-ctl play-rg">
     <label for="play-rD">Their clock</label>

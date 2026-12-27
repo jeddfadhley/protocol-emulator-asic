@@ -1190,6 +1190,9 @@ def judges_page(text=None, render=None):
     # The playable opening (owner, 19 Dec): the site puts the figure where the markdown tells the same lesson in words.
     text, n = re.subn(r"<!-- play -->.*?<!-- /play -->", "PLAYABLE-OPENING", text, count=1, flags=re.S)
     assert n == 1, "docs/judges.md: one <!-- play --> ... <!-- /play --> passage"
+    # 27 Dec: the 68-decoder section follows step 1. Steps 2 to 6 (<!-- play2 -->) come after it, as a second section.
+    text, n = re.subn(r"<!-- play2 -->.*?<!-- /play2 -->", "PLAYABLE-REST", text, count=1, flags=re.S)
+    assert n == 1, "docs/judges.md: one <!-- play2 --> ... <!-- /play2 --> passage"
     # The video slot (owner, 20 Dec): the site shows the player; the markdown's plain link line under the marker is
     # for GitHub readers only (tools/selfcheck.py keeps it in step with sitenums.WHY_VIDEO_ID).
     text, n = re.subn(r"<!-- video -->(?:\n\[[^\]\n]*\]\(https://www\.youtube\.com/watch\?v=[\w-]+\))?", "WHY-VIDEO", text, count=1)
@@ -1200,11 +1203,16 @@ def judges_page(text=None, render=None):
     assert "\n\n" not in lead, "docs/judges.md: the first paragraph under the title is the lead"
     lead = re.fullmatch(r"<p>(.*)</p>", render(lead).strip(), flags=re.S)[1]
     body = render(intro) if intro else ""
-    for name, contents in zip(parts[1::2], parts[2::2], strict=True):
-        markup = summary_cards(render(contents))
-        markup = re.sub(r"<table>.*?</table>", lambda m: stack_table(m[0]), markup, flags=re.S)
-        body += chapter(re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"), escape(name), markup)
     play = (Path(__file__).parent / "play.html").read_text()
+    cut = play.index('<div class="play-step" id="play-1">')
+    play, play_rest = play[:cut] + "</section>", ('<section class="play" id="play-rest" aria-label="Playable walkthrough, '
+                                                  'continued: a timing fault and how Chronium checks for it">\n') + play[cut:]
+    for name, contents in zip(parts[1::2], parts[2::2], strict=True):
+        rest = "PLAYABLE-REST" in contents   # the steps that follow this chapter, outside its box
+        markup = summary_cards(render(contents.replace("PLAYABLE-REST", "")))
+        markup = re.sub(r"<table>.*?</table>", lambda m: stack_table(m[0]), markup, flags=re.S)
+        body += chapter(re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"), escape(name), markup) + (play_rest if rest else "")
+    assert body.count(play_rest) == 1, "docs/judges.md: <!-- play2 --> closes a '## ' section"
     body, n = re.subn(r"<p>\s*PLAYABLE-OPENING\s*</p>", lambda m: play, body, count=1)
     assert n == 1, "docs/judges.md: the playable opening"
     body, n = re.subn(r"<p>\s*WHY-VIDEO\s*</p>", lambda m: evidence_strip() + why_video(), body, count=1)

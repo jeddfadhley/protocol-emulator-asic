@@ -129,8 +129,8 @@
    height; long names are cut with an ellipsis (full name in the readout); smaller headline numbers. */
 
 /* The playable opening sits in the Summary column, clear of the lead (19 Dec). */
-article.judges .play#play {max-width:none;margin-top:36px}
-@media (min-width:701px) {article.judges .play#play pre.play-listing {font-size:13px;padding-right:8px}}
+article.judges .play:is(#play,#play-rest) {max-width:none;margin-top:36px}
+@media (min-width:701px) {article.judges .play:is(#play,#play-rest) pre.play-listing {font-size:13px;padding-right:8px}}
 
 /* Round 5: 68 tiles in groups, solid tiles, plain names (owner, 19 Dec: "can we make this look prettier", "too much ugly text"). */
 .report .r5-head {display:flex;align-items:center;gap:12px 28px;margin:0 0 26px;padding-top:18px}

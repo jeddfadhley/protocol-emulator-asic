@@ -4,7 +4,7 @@ Chronium is my chip for the Jane Street × Tiny Tapeout competition. A protocol 
 
 <!-- video -->
 
-Could a chip run a protocol invented after its design was frozen? Try one below. Then watch a timing fault turn a `7` into a `w`, and see how Chronium checks for it.
+Could a chip run a protocol invented after its design was frozen? Try one below, then see 68 more. After that, watch a timing fault turn a `7` into a `w`, and see how Chronium checks for it.
 
 <!-- play -->
 
@@ -18,27 +18,9 @@ SQUISH isn’t meant to be practical. In fact, it’s pretty terrible: it has no
 
 Fresh Claude and GPT agents that had never seen Chronium each got the manual and the tools. Each wrote a transmitter or a receiver, and handed in once. [All four passed](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-RESULTS.md) in simulation, on the chip model and on its hardware design. I had predicted both transmitters and one receiver would pass.
 
-The judge allowed each symbol 20 ns either way, one tick of the chip’s 50 MHz clock. It rejected every deliberately broken or damaged signal. An AI reviewer found no host help.
+The judge allowed each symbol 20 ns either way, one tick of the chip’s 50 MHz clock. It rejected every deliberately broken or damaged signal. An AI reviewer found no host help, meaning the computer that loads the programs did none of the protocol’s work.
 
 Four programs for one protocol make a case, not a rate. My text left 11 cases open, and Claude agents [settled them](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-DEVIATIONS.md) in the full rules. One of them I’ve since confirmed: a message whose last data symbol hits 8 or 16 ends with a snap. I know the chip, so SQUISH could suit it without my meaning it to.
-
-**SQUISH’s data sets its timing by design, so Chronium’s timing proof doesn’t cover it.** UART needs steady bit intervals. Some SPI devices have strict timing limits too. Here’s how a delay can change the character you receive.
-
-UART sends a character down one wire. The transmitter pulls the wire low for a start bit. Then come eight data bits, lowest first, and a high stop bit. The receiver uses its own clock to read the wire at set times after the start bit, once per bit.
-
-Here’s a UART transmitter that branches on each bit. Send an `A` and you get an `A`. Send a `7` and you get a `w`, with no warning. In simulation, the receiver misreads 37 of the 256 possible bytes.
-
-The transmitter takes one path for a 1 and another for a 0. Each 1 takes an extra tick of the clock to jump over the code for a 0. The delays add up until the receiver sees the previous bit again. **If the data picks the path, it can pick the time too.**
-
-The instruction that drives the wire high takes one tick plus the delay in brackets. Changing `[4]` to `[3]` cuts the hold from five ticks to four, making up for the jump. Now every byte arrives intact. But each new protocol needs a new program with its own paths to count.
-
-Chronium’s UART program takes the same path for a 1 and a 0. It copies the bit straight to the pin where the wire connects. The bit decides whether the pin changes, and the program decides when it can.
-
-One path isn’t my idea. A pin engine in a popular microcontroller can send UART this way, and [Chronium’s engine grew out of it](writeup.md#what-do-people-use-today). Chronium adds a check on top.
-
-Chronium’s timing tool points to the line at fault in the original transmitter and passes your fix. **That’s timing you can check before you send.** I compared runs with the same host commands and the same signals on pins the program waits for. For each of the 17 shipped programs the tool passes, a solver [proved that data can’t move a pin write to another tick](ni-all2-results.md).
-
-The fault can also hide. I tried the original transmitter at 14 ticks per bit, and all 256 bytes arrived intact. A receiver whose clock runs 2% fast looks a little earlier and misreads 36.
 
 <!-- /play -->
 
@@ -60,22 +42,48 @@ The fault can also hide. I tried the original transmitter at 14 ticks per bit, a
 
 A decoder turns a recorded signal into messages or measurements. I used sigrok, an open-source toolkit. AI agents wrote transmitters for all 68 raw signal decoders in the version I used. Each agent got the manual, the tools and a task sheet for one decoder.
 
-The host is the computer that loads the program. It could pass on each message’s fields, but do no protocol work. To pass, each transmitter’s messages had to reach sigrok within timing limits, in simulation.
+The host could pass on each message’s fields, but do no protocol work. To pass, each transmitter’s messages had to reach sigrok within timing limits, in simulation.
 
 <!-- round5-grid -->
 *Of the 68 transmitters, 65 passed (green). Two failed in hardware simulation (pink crosses) and one needed host help (orange plus).*
 
-My two test benches started the pins at different levels. When I [matched the reset settings](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/ROUND5-STRAP-FOLLOWUP-RESULTS.md), both SPI and Wiegand passed. I kept the original grades.
+My two test benches started the pins at different levels. When I [matched the reset settings](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/ROUND5-STRAP-FOLLOWUP-RESULTS.md), both SPI and Wiegand, the grid’s door reader, passed. I kept the original grades.
 
 The `spi` program that failed was a blind submission, separate from the SPI program that ships with the project.
 
 The agents might have remembered published protocols. After I froze the design, Claude sessions unfamiliar with Chronium [invented new ones](writeup.md#protocols-nobody-had-published).
 
-A public draw picked 30 one-way protocols. In simulation and without host help, Claude agents passed 27 of 30 and GPT agents passed 23 of 30. Both passed all 15 sending tasks.
+A public draw picked 30 one-way protocols. In simulation and without host help, Claude agents passed 27 of 30 and GPT agents passed 23 of 30. Both passed all 15 sending tasks. The same tests rejected 531 of 533 deliberately damaged signals.
 
 On the three protocols Claude couldn’t solve unaided, both teams’ receivers worked with host help. So [all 30 protocols had a working program](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/INVENTED-RESULTS.md#shared-misses) in simulation. I counted the ten receivers that needed host-built lookup tables separately from the passes.
 
 Send [a CAN frame](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=can) or [LED colours](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=ws2812), then load the Sega Dreamcast’s [Maple Bus](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html?preset=maple) program into the same simulated chip.
+
+<!-- play2 -->
+
+### A timing fault, and the check for it
+
+**SQUISH’s data sets its timing by design, so Chronium’s timing proof doesn’t cover it.** UART needs steady bit intervals. Here’s how a delay can change the character you receive.
+
+UART sends a character down one wire. The transmitter pulls the wire low for a start bit. Then come eight data bits, lowest first, and a high stop bit. The receiver uses its own clock to read the wire at set times after the start bit, once per bit.
+
+Here’s a UART transmitter that branches on each bit. Send an `A` and you get an `A`. Send a `7` and you get a `w`, with no warning. In simulation, the receiver misreads 37 of the 256 possible bytes.
+
+The transmitter takes one path for a 1 and another for a 0. Each 1 takes an extra tick of the clock to jump over the code for a 0. The delays add up until the receiver sees the previous bit again. **If the data picks the path, it can pick the time too.**
+
+The instruction that drives the wire high takes one tick, plus the delay in brackets beside it, `[4]`. Change that to `[3]`, and the hold drops from five ticks to four, making up for the jump. Now every byte arrives intact. But each new protocol needs a new program with its own paths to count.
+
+Chronium’s UART program takes the same path for a 1 and a 0. It copies the bit straight to the pin where the wire connects. The bit decides whether the pin changes, and the program decides when it can.
+
+One path isn’t my idea. PIO, the pin engine in the Raspberry Pi Pico, can send UART this way, and [Chronium’s engine grew out of it](writeup.md#what-do-people-use-today). Chronium adds a timing check on top.
+
+It also adds room. Each engine holds 512 instructions and has its own CRC unit, line decoder and wait timeouts. A PIO program can do those jobs itself, and [small, slow protocols didn’t need the extras](writeup.md#at-a-glance). <!-- src: docs/isa.md, Overview; stranger/ABLATION-RESULTS.md; stranger/ABLATION-PIO-RESULTS.md -->
+
+Chronium’s timing tool points to the line at fault in the original transmitter and passes your fix. **That’s timing you can check before you send.** I compared runs with the same host commands and the same signals on pins the program waits for. For each of the 17 shipped programs the tool passes, a maths tool called a solver [proved that data can’t move a pin write to another tick](ni-all2-results.md).
+
+The fault can also hide. I slowed the original transmitter from 8 ticks per bit to 14, and all 256 bytes arrived intact. A receiver whose clock runs 2% fast looks a little earlier and misreads 36.
+
+<!-- /play2 -->
 
 ## How do I know it keeps time?
 
@@ -83,9 +91,9 @@ Each instruction that completes takes exactly the time written beside it, plus a
 
 <!-- proof-break -->
 
-Agents deliberately weakened the proof’s rules and assumptions. A maths tool called a solver [caught **53 of 53** such changes](writeup.md#would-it-notice-a-fault).
+Agents deliberately weakened the proof’s rules and assumptions. The solver [caught **53 of 53** such changes](writeup.md#would-it-notice-a-fault).
 
-I ran Chronium on an FPGA, a reprogrammable chip. It [exchanged data with real devices](writeup.md#measured-on-an-fpga-board) over all nine competition protocols.
+I ran Chronium on an FPGA, a reprogrammable chip. It [exchanged data with real devices](writeup.md#measured-on-an-fpga-board) over all nine competition protocols. That isn’t nine passes, as the list below shows.
 
 ## What isn’t shown yet
 

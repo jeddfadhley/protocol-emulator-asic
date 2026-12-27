@@ -115,7 +115,7 @@ def round5_grid(caption=""):
     head = (f'<div class="r5-head"><p class="big">{N["round5"]} passed</p>'
             f'<div class="r5-bar">{_bar(n, total, tick=pred, tick_label=f"I predicted {pred}")}</div></div>')
     out = ('<div class="fx-out" aria-live="polite" hidden></div>'
-           '<p class="fx-hint" hidden>Pick a tile to see how it went.</p>')
+           '<p class="fx-hint" hidden>Tap or click a tile to see how it went. Its link opens the program on GitHub.</p>')
     why = (f'<p class="fx-why"><b>Why it matters:</b> {68 - int(N["blind-shipped"])} of these targets had no program of mine, '
            'and the agents never saw my program files.</p>')
     cap = f"<figcaption>{caption}</figcaption>" if caption else ""

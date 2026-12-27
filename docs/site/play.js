@@ -10,7 +10,9 @@ try {
 const P = DATA.programs, BR = P.branching.bytes;
 const C = { bg: "#1C1920", ink: "#E9E7EC", dim: "#B4AFBB", red: "#FF8095", s1: "#FFAA55", s2: "#FF7AC8", s3: "#C9A0FF", yel: "#FFE45C" };
 const COL = { branching: C.red, balanced: C.s3, shipped: C.s1 };
-const $ = id => root.querySelector("#play-" + id), $$ = s => [...root.querySelectorAll(s)];
+// The walkthrough is two sections on the Why page (step 1, then steps 2 to 6 after the 68 decoders): look in both.
+const roots = [...document.querySelectorAll(".play")];
+const $ = id => document.querySelector(".play #play-" + id), $$ = s => roots.flatMap(r => [...r.querySelectorAll(s)]);
 const hex = b => "0x" + b.toString(16).toUpperCase().padStart(2, "0");
 const printable = b => b > 32 && b < 127;
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -461,10 +463,10 @@ for (const el of $$(".play-chip[data-t]")) el.addEventListener("click", () => {
 calm.addEventListener && calm.addEventListener("change", () => { stopRun(); renderEdges(); if (S.anim) landHook(false); });
 
 // A link to a step inside the folded part opens the fold first.
-const more = root.querySelector("details.play-more");
+const more = document.querySelector(".play details.play-more");
 function openFor(hash, scroll) {
   if (!/^#play-[\w-]+$/.test(hash || "")) return;
-  const el = root.querySelector(hash);
+  const el = document.querySelector(".play " + hash);
   if (!el) return;
   for (let d = el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true;
   if (scroll) el.scrollIntoView();
@@ -478,9 +480,9 @@ if (nav.length && "IntersectionObserver" in window) {
   $$(".play-step").forEach(s => io.observe(s));
 }
 
-root.classList.add("play-js");
+roots.forEach(r => r.classList.add("play-js"));
 renderRest(); S.pic = picture("city"); renderClock(); drawPics(); renderTest(); renderEdges();
-const r0 = root.getBoundingClientRect();
+const r0 = (roots[1] || root).getBoundingClientRect();
 renderHook(r0.top < innerHeight && r0.bottom > 0 && !location.hash);       // the first byte travels once, if the toy is on screen
 openFor(location.hash, true);
 
