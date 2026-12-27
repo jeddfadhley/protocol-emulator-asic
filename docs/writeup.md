@@ -11,13 +11,27 @@ Tap out four ones [here](https://jeddfadhley.github.io/protocol-emulator-asic/wr
 
 Chronium has three **engines**, small processors that run pin programs. Four AI agents had my manual and tools. None had a SQUISH program to copy. [Both senders and both receivers passed](../stranger/SQUISH-RESULTS.md) without the host computer doing protocol work. <!-- src: docs/isa.md, Overview; stranger/inv-squish/tasks/squish-tx/TASK.md; stranger/inv-squish/tasks/squish-rx/TASK.md; stranger/SQUISH-RESULTS.md, Grades -->
 
-Claude passed 27 of [30 other invented protocols](#protocols-nobody-had-published) without [host help](#the-chips-job). GPT managed 23. With host help, both teams got the three Claude missed working, so all 30 worked. <!-- src: stranger/INVENTED-RESULTS.md, Shared misses and RTL in lockstep -->
+Claude passed 27 of [30 other invented protocols](#protocols-nobody-had-published) without [host help](#the-chips-job). GPT passed 23 of them. With host help, both teams got the three Claude missed working, so all 30 worked. The same tests rejected 531 of 533 damaged signals. <!-- src: stranger/INVENTED-RESULTS.md, Shared misses, RTL in lockstep, Controls and Predictions (531 of 533) -->
 
 Transmitters for **65 of 68** sigrok decoders passed a blind test. <!-- src: stranger/ROUND5-RESULTS.md -->
 
 All three tests were simulations. No chip has been made yet, so I tested real devices on an FPGA, a reprogrammable chip.
 
 Chronium also keeps time. [A maths tool called a solver proved](verification.md#pin-timing-is-fixed-by-the-program) each completed instruction takes exactly its written time, plus any waiting. Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin write to another clock tick. Solvers proved each, including UART transmit and SPI controller. The other seven competition protocols let the bus, a length or the data set their timing, and the tool shows where. Proofs cover the chip's hardware description up to its pad signals, within stated limits. SQUISH falls outside this proof because its data sets its timing. [Limits](#limits) <!-- src: docs/timing-table.md; docs/verification.md, "Pin timing is fixed by the program" (one engine: ISA conformance; whole chip: the rule proof; UART transmit and the SPI controller qualify) -->
+
+## What’s the chip’s job?
+
+<a id="the-chips-job"></a>
+
+The host loads programs and messages. I counted extra protocol work, like calculating a message’s check value, its checksum, as **host help**. <!-- src: stranger/ROUND5-PREREG.md, stranger/INVENTED-PREREG.md -->
+
+<!-- split -->
+
+On an FPGA, a Mac took Chronium for a USB keyboard and accepted all 1,060 key reports. <!-- src: test/board/2026-12-10-usb-keyboard-mac-session/README.md, run 212332 and Who did what; test/board/2026-12-10-usb-keyboard-mac-212332/README.md -->
+
+![A Mac displays a drawing and greeting.](media/board/usb-keyboard-mac-textedit.png)
+
+*Chronium [typed this into a Mac](media/board/usb-keyboard-mac.mp4), timing each USB reply.*
 
 ## What do people use today?
 
@@ -118,11 +132,11 @@ If time runs out, the [engine jumps back to `start`](isa.md#22-wait-timeouts-tra
 
 Claude sessions that had never seen Chronium [invented protocols](../stranger/INVENTED-PREREG.md) after I froze the design. A public draw picked 30. <!-- src: stranger/INVENTED-PREREG.md, stranger/INVENTED-RESULTS.md -->
 
-I picture [TURNSTILE’s](../stranger/inv/f04b/SPEC.md) two wires as a four-position dial. It steps forward for one and back for zero. Three consecutive zeros add a forward step.
+[TURNSTILE](../stranger/inv/f04b/SPEC.md) has two wires. Picture a dial with four positions. A one turns it forward, and a zero turns it back.
 
-Chronium has no dial instruction, so [Claude’s program](../stranger/f04b-inv-claude/turnstile_tx.pasm) fills `isr` with a repeating `0011` pattern. The last two bits set the wires.
+Chronium has no dial instruction. [Claude’s program](../stranger/f04b-inv-claude/turnstile_tx.pasm) keeps the pattern `0011` in `isr`, and its last two bits set the wires.
 
-`in isr, 1` moves the last bit to the front, stepping back once. Three steps back equal one forward. <!-- src: stranger/f04b-inv-claude/turnstile_tx.pasm header and NOTES.md, "How the wire state is held" (IN_RIGHT, rotate 1 = back, 3 = forward, 4 = no change); docs/isa.md 2.4 and Sources (IN takes the low n bits of ISR); docs/isa.md 2.5 -->
+`in isr, 1` turns the pattern one place, a step back. Three steps back equal one forward. <!-- src: stranger/f04b-inv-claude/turnstile_tx.pasm header and NOTES.md, "How the wire state is held" (IN_RIGHT, rotate 1 = back, 3 = forward, 4 = no change); docs/isa.md 2.4 and Sources (IN takes the low n bits of ISR); docs/isa.md 2.5 -->
 
 <!-- dial -->
 
@@ -164,7 +178,7 @@ I counted each agent’s [original submission](../stranger/ROUND5-RESULTS.md), w
 |---|---|---|---|
 | [Transmitter test](../stranger/ROUND5-RESULTS.md) | Transmitters for all 68 sigrok logic decoders | 65 of 68 | 50 |
 | [Receive test](../stranger/RECEIVE-RESULTS.md) | Receivers for 8 randomly chosen decoders | 8 of 8 | 3 |
-| [GPT, a different AI family](../stranger/XVENDOR-RESULTS.md) | Receivers for 30 decoders | 29 of 30 | 17 |
+| [GPT, a different AI family](../stranger/XVENDOR-RESULTS.md) | Receivers for 30 sigrok decoders | 29 of 30 | 17 |
 | [Invented protocols](../stranger/INVENTED-RESULTS.md) | Programs for new protocols | Claude 27 of 30, GPT 23 of 30 | Claude 21, GPT 19 |
 
 On the [final layout’s simulated gates](../stranger/INVENTED-GATELEVEL-RESULTS.md), all 60 invented-protocol submissions produced correct messages, ten with host help. I modelled cell delays but omitted wire delays. <!-- src: stranger/INVENTED-GATELEVEL-RESULTS.md -->
@@ -177,14 +191,6 @@ On the [final layout’s simulated gates](../stranger/INVENTED-GATELEVEL-RESULTS
 <li role="row"><span class="lab" role="rowheader">Real-world protocols</span> <b class="big" role="cell">64</b> <p role="cell">At least one program for each, mine or an agent’s, <a href="protocol-coverage.md#rules">passed on the simulated hardware</a>.</p><!-- src: docs/protocol-coverage.md, Totals and Rules --></li>
 <li role="row"><span class="lab" role="rowheader">My programs that drive pins</span> <b class="big" role="cell">48</b> <p role="cell">Of 72 programs covering 27 protocols, 17 have <a href="ni-all2-results.md">proved timing</a>.</p><!-- src: docs/timing-table.md --></li>
 </ul>
-
-<a id="the-chips-job"></a>
-
-### What’s the chip’s job?
-
-The host loads programs and messages. I counted extra protocol work, like calculating checksums, as **host help**. <!-- src: stranger/ROUND5-PREREG.md, stranger/INVENTED-PREREG.md -->
-
-<!-- split -->
 
 ### What it couldn’t do
 
@@ -211,12 +217,12 @@ In my UART transmitter, `out pins, 1` lets the bit choose the pin’s level, not
 
 In cryptography, people [verifying constant-time code](https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/almeida) compare two runs with different secret keys, proving nothing an attacker could time depends on the key. I applied that idea to protocol pins, down to the tick. <!-- src: Almeida et al., USENIX Security 2016; formal/oblivious-chip-loop/PRENOTE-2026-12-18.md, The property -->
 
-**No branch or wait may depend on data.** Even `skip` counts as a branch. <!-- src: sw/pemu/oblivious.py; formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+**No branch or wait may depend on data.** Here even `skip` counts as a branch. <!-- src: sw/pemu/oblivious.py; formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 **Data** means the message, input pins, timer and anything calculated from them. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
 A solver checked the chip’s whole hardware description, the RTL, up to its pad signals, within [these limits](#what-it-leaves-out). Programs following the rule write their pins on the same ticks whatever the message. **One proof covers them all**, even programs nobody’s written yet. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
-Before sending, I run the assembler’s timing tool. It lists the tick of every pin write and flags any the data could move. It’s looser than the rule: a `skip`, or a branch whose two paths take equal time, can pass. <!-- src: sw/pemu/oblivious.py; docs/programming.md, Assembler; docs/timing-table.md -->
+Before sending, I run the assembler’s timing tool. It lists the tick of every pin write and flags any the data could move. It’s looser than the rule, so it can pass a `skip`, or a branch whose two paths take equal time. <!-- src: sw/pemu/oblivious.py; docs/programming.md, Assembler; docs/timing-table.md -->
 
 
 <!-- tool-hunt -->
@@ -250,11 +256,7 @@ Which instruction could make one fall behind?
 
 <!-- proof-break -->
 
-I ran k-induction with Yosys and Yices. If instruction timing matches for several clocks, must it match on the next? <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
-
-One matching clock let the solver start in an impossible state.
-
-The solver checked [four clocks from reset](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md). It proved that after any four matching clocks, the fifth must match. Repeating that step covers every clock. Since pins can change on either edge, I checked every half clock too. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, criteria 2 and 3 (k = 4 clocks, 8 half clocks) and the k = 1 FAIL row; k = 2 also passed -->
+The solver checked [four clocks from reset](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md). It proved that after any four matching clocks, the fifth must match. Repeating that step covers every clock. Since pins can change on either edge, I checked every half clock too. I ran this k-induction with Yosys and Yices. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, criteria 2 and 3 (k = 4 clocks, 8 half clocks) -->
 
 <a id="would-it-notice-a-fault"></a>
 
@@ -283,11 +285,7 @@ The rule checker and the proof [agreed](../formal/rule-binding/RESULTS-2026-12-1
 
 ## Measured on an FPGA board
 
-On an FPGA, Chronium exchanged data with real devices over all nine competition protocols. <!-- src: docs/judges.md, docs/figures/data/nine-protocols.md -->
-
-![A Mac displays a drawing and greeting.](media/board/usb-keyboard-mac-textedit.png)
-
-*Chronium [typed this into a Mac](media/board/usb-keyboard-mac.mp4), timing each USB reply.*
+On an FPGA, Chronium exchanged data with real devices over all nine competition protocols. That isn’t nine passes. <!-- src: docs/lab-2026-12-14.md; docs/figures/data/nine-protocols.md -->
 
 SPI, JTAG and CAN [failed before passing](lab-2026-12-14.md). PS/2 carried data both ways but [remains a **FAIL**](lab-2026-12-14.md#ps2). <!-- src: docs/judges.md, docs/lab-2026-12-14.md -->
 
@@ -356,11 +354,7 @@ The fixed layout passed. Simulation can’t say how long a real dip lasts. <!-- 
 <li role="row"><span class="lab" role="rowheader">Tiny Tapeout</span> <b class="big" role="cell">8 × 4 tiles</b><!-- src: info.yaml, docs/site/sitenums.py --> <p role="cell">Placed cells, timing repairs included, <a href="v5-layout-notes.md#lock-layout-sign-off">fill 61.4% of the core</a>.</p><!-- src: docs/v5-layout-notes.md --></li>
 </ul>
 
-Do the “Beyond PIO” extras matter? Without them, agents tackled 8 small invented protocols plus [SQUISH](../stranger/SQUISH-RESULTS.md). [All 20 programs passed](../stranger/ABLATION-RESULTS.md) without host help. A file access rule voided one pass. Code size nearly doubled. <!-- src: stranger/ABLATION-RESULTS.md -->
-
-With [PIO-like instructions](../stranger/ABLATION-PIO-RESULTS.md) and 32 words per engine, 18 of 20 passed unaided. The rest needed host help. A PIO block shares its 32 words among all four machines, so just the two SQUISH senders would fit.
-
-I [slowed the host in an exploratory test](../stranger/ABLATION-RESULTS.md#exploratory-a-slower-host). Without the extras, 7 of 20 passed. All passed with them. I didn’t test fast protocols here. <!-- src: stranger/ABLATION-PIO-RESULTS.md, One shared PIO block; stranger/ABLATION-RESULTS.md -->
+Small, slow protocols don’t need the “Beyond PIO” extras. Without them, [all 20 test programs passed](../stranger/ABLATION-RESULTS.md) unaided, in nearly twice the code, and a file access rule voided one pass. With [PIO-like instructions](../stranger/ABLATION-PIO-RESULTS.md) and 32 words per engine, 18 of 20 passed unaided. The extras buy room and a host that can be late. In [an exploratory test with a slowed host](../stranger/ABLATION-RESULTS.md#exploratory-a-slower-host), 7 of 20 passed without them and 20 of 20 with. <!-- src: stranger/ABLATION-RESULTS.md, Step 2, The void, the size table and Exploratory: a slower host; stranger/ABLATION-PIO-RESULTS.md, the arms table -->
 
 <a id="hardware-and-area"></a>
 
@@ -394,7 +388,7 @@ At higher speeds, longer pad delays and uneven clocks made some signals late. Da
 | Hold | +0.110 ns | [Fast corner](v5-layout-notes.md#lock-layout-sign-off), between registers. [A later sweep](../test/silicon-checks/README.md) passed. <!-- src: docs/v5-layout-notes.md, Lock layout sign-off --> |
 | 60 MHz and 66 MHz | Misses | With longer pad delays, falling-edge paths [miss by 0.101 ns, then up to 0.8 ns](signoff-extra.md#2-static-timing-under-our-own-constraints). The board’s clock stops near 66 MHz. <!-- src: docs/signoff-extra.md section 2 and "60 MHz (local run)" --> |
 | Memories | Mostly untimed | [Untimed](v5-layout-notes.md#lock-layout-sign-off) in most gate-level runs. [One later check](../test/silicon-checks/README.md) used my own timing model. Black boxes in the wiring check. <!-- src: docs/v5-layout-notes.md, Lock layout sign-off (Corners; DRC, LVS, antenna; Simulation) --> |
-| Reset | No pin synchroniser | Synchronous inside. [200 of 200](signoff-extra.md#what-the-negative-input-hold-means) simulated releases worked, though simulation can’t show metastability. <!-- src: docs/signoff-extra.md; src/pe_core.v (rst_n used directly, no synchroniser) --> |
+| Reset | No synchroniser | Synchronous inside. [200 of 200](signoff-extra.md#what-the-negative-input-hold-means) simulated releases worked, though simulation can’t show metastability. <!-- src: docs/signoff-extra.md; src/pe_core.v (rst_n used directly, no synchroniser) --> |
 | Tiny Tapeout demo board | Not yet run | Its [loader](tt-demoboard.md) passed against a software stand-in. <!-- src: docs/tt-demoboard.md, Status --> |
 
 <a id="what-it-does-not-do"></a>
@@ -421,7 +415,7 @@ Judging [started late](../stranger/ROUND5-DEVIATIONS.md), after the random seed 
 
 The checks [rejected 514 of 607 deliberately altered copies](../stranger/ROUND5-CONTROLS-RESULTS.md). Most others stayed within limits or preserved the behaviour tested. **Six were wrong and still passed.** <!-- src: stranger/ROUND5-CONTROLS-RESULTS.md -->
 
-Before the messages were known, a ruling let the host turn decoded numbers into names. GPT’s receivers scored **29 of 30**. [Literal readings](../stranger/XVENDOR-RESULTS.md#the-reviewers-decisions-and-the-literal-reading) give 24 of 30 or 23 of 30. <!-- src: stranger/XVENDOR-RESULTS.md, docs/judges.md -->
+Before the messages were known, a ruling let the host turn decoded numbers into names. GPT’s receivers for sigrok decoders scored **29 of 30**. [Literal readings](../stranger/XVENDOR-RESULTS.md#the-reviewers-decisions-and-the-literal-reading) give 24 of 30 or 23 of 30. <!-- src: stranger/XVENDOR-RESULTS.md, docs/judges.md -->
 
 The 30 invented protocols ran one way over up to four wires. Messages carried up to 128 data bits. Each wire needed at least 500 ns between changes. <!-- src: stranger/INVENTED-PREREG.md, The envelope; stranger/INVENTED-RESULTS.md -->
 
@@ -460,6 +454,8 @@ All [simulated timing violations](gl-slow66.md) occurred during reset or where e
 Claude Opus did most of the hardware, software, tests and proofs.
 
 Claude Fable reviewed claims and proposed designs, while OpenAI’s GPT contributed to the RTL, timing, layout, proofs and much of this text. I’ve [listed their mistakes and the checks that caught them](ai-usage.md#where-the-ai-was-wrong-and-what-caught-it).
+
+[PetriChip](https://github.com/jeddfadhley/petrichip) is my second entry, a separate design.
 
 ## Check it yourself
 
