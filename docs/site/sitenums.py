@@ -36,7 +36,7 @@ STORY_SMALL = "For programs that don't branch or wait on data. A checker tells y
 # Owner, 10 Dec (site review): the tagline leans on trust. The page under it says why drift matters and how the timing was checked.
 LANDING_WHAT = "A programmable protocol chip that keeps time."
 # The Why page's video (owner, 20 Dec): YouTube, unlisted, shown only after a click (front.why_video). Until the final
-# upload this is "" and the poster says "Video coming soon". Set it to the video's id (the 11 characters after "v=") and
+# upload this is "" and the slot plays the Mac keyboard clip (owner, 27 Dec). Set it to the video's id (the 11 characters after "v=") and
 # add the line tools/selfcheck.py asks for under <!-- video --> in docs/judges.md.
 WHY_VIDEO_ID = ""
 WHY_VIDEO_CAPTION = "The story in 9 minutes"
@@ -828,6 +828,9 @@ _pins = _grab("docs/fpga.md", r"\| Chronium's pins \| (\d+) pins \| (\d+) bidire
 N["pins-total"] = _pins[0]
 assert int(_pins[0]) == sum(map(int, _pins[1:])) and int(_pins[1]) + int(_pins[2]) == int(N["pad-outputs"]), "pins-total"
 N["imem-words"], = _grab("docs/isa.md", r"run their own program from a (\d+)-word memory")
+# 27 Dec: two true numbers shown late. The Mac run of 10 Dec (run 212332) and the invented round's controls.
+N["usb-mac-reports"], = _grab("test/board/2026-12-10-usb-keyboard-mac-session/README.md", r"\| 212332 \|[^\n]*?: ([\d,]+) key reports, all taken by the Mac")
+N["invented-controls"], = _grab("stranger/INVENTED-RESULTS.md", r"\| controls rejected \|[^\n]*\((\d+ of \d+)\)")
 N["spi-fast-clock"], = _grab("docs/new-protocols.md", r"SPI controller at (\d+ MHz) SCK")
 _spi14 = (_ROOT / "docs/lab-2026-12-14.md").read_text().split("\n## SPI", 1)[1].split("\n### ", 1)[0]
 N["spi-board-clock-max"] = max(re.findall(r"^\| Controller \| `spi_slave` \| [^|]+\| ([\d.]+) MHz \|", _spi14, re.M), key=float) + " MHz"
@@ -1386,6 +1389,8 @@ SOURCES = {
     # Write-up rewrite, 18 Dec.
     "pins-total": (["docs/fpga.md", "info.yaml"], "Chronium's protocol pins: 8 bidirectional, 7 outputs, 5 inputs"),
     "imem-words": (["docs/isa.md"], "instruction words in each engine's program memory"),
+    "usb-mac-reports": (["test/board/2026-12-10-usb-keyboard-mac-session/README.md", "test/board/2026-12-10-usb-keyboard-mac-212332/README.md"], "key reports the Mac took from the FPGA board in run 212332, none refused"),
+    "invented-controls": (["stranger/INVENTED-RESULTS.md"], "broken or damaged control signals the invented round's tests rejected"),
     "spi-fast-clock": (["docs/new-protocols.md", "sw/programs/spi_fast.pasm"], "SCK of spi_fast at 50 MHz, CLKDIV 0, in simulation"),
     "spi-board-clock-max": (["docs/lab-2026-12-14.md"], "highest controller clock set by divider on the Basys 3 against a Pico, 14 Dec; not measured at the pins"),
     "eth-rate": (["docs/figures/data/nine-protocols.md", "test/board/2026-12-10-lab/README.md"], "Ethernet line rate on the Basys 3 against a XIAO running lwIP"),

@@ -119,7 +119,8 @@ def hero():
 <p class="desc">{escape(LANDING_WHAT)}</p>
 <p class="lede">Load a short program, and it speaks a new protocol.</p>
 <p class="hero-learn">After I froze the design, AI agents working from the manual passed 27 of 30 protocols nobody had written down before, in simulation. <a href="results.html#invented">See all 30 →</a></p>
-<p class="hero-limits">A message can make a badly written program late. A timing tool finds where. In 17 of my programs, solvers proved it can’t happen. <a href="writeup.html#limits">What it leaves out →</a></p>
+<p class="hero-learn">Its engines grew out of the Raspberry Pi Pico’s PIO. Each adds 512 instructions of program memory, a CRC unit, a line decoder and wait timeouts. <a href="writeup.html#at-a-glance">What the extras buy →</a></p>
+<p class="hero-limits">The data being sent can make a badly written program’s signal late. A timing tool shows where. For 17 of my programs it’s proved it can’t. <a href="writeup.html#limits">What it leaves out →</a></p>
 <p class="hero-actions"><a class="pix-btn" href="judges.html">Why Chronium?</a>
 <a class="pix-btn secondary" href="writeup.html">Read the write-up</a></p>
 <p class="hero-status">FPGA · No silicon yet · <a href="playground/index.html">Playground →</a></p></div>
@@ -1151,7 +1152,8 @@ WHY_VIDEO_POSTER = "media/why-video-poster.webp"   # a still from the voiced pre
 def why_video(video_id=None, flourish=False):
     """The Why page's video slot (owner, 20 Dec): our own pixel poster and play button (SITE-RULES 4.5). Nothing loads
     from YouTube until a click: report.js then swaps the poster for the youtube-nocookie player. Without JavaScript the
-    poster is a plain link to the video. With no id yet (sitenums.WHY_VIDEO_ID = "") it says "Video coming soon"."""
+    poster is a plain link to the video. With no id yet (sitenums.WHY_VIDEO_ID = "") the slot plays the Mac keyboard
+    clip of 10 Dec in the site's own player (owner, 27 Dec), with a caption of what it shows."""
     import sitenums
     vid = sitenums.WHY_VIDEO_ID if video_id is None else video_id
     assert vid == "" or re.fullmatch(r"[\w-]{11}", vid), "sitenums.WHY_VIDEO_ID: a YouTube id is 11 characters"
@@ -1162,8 +1164,12 @@ def why_video(video_id=None, flourish=False):
     button = (f'<span class="wv-play" aria-hidden="true"><svg viewBox="0 0 13 15" width="39" height="45" shape-rendering="crispEdges">'
               f'<g fill="#100D12">{tri}</g></svg></span>')
     if not vid:
-        caption = ""  # The poster already says “Video coming soon”.
-        frame = f'<div class="wv-frame wv-soon">{img}<span class="wv-soon-label">Video coming soon</span></div>'
+        # Until the film is uploaded: the board clip (test/board/2026-12-10-usb-keyboard-mac-session/README.md, run 212332).
+        clip = "media/board/usb-keyboard-mac"
+        caption = ('<figcaption class="wv-note">On an FPGA, Chronium types into a Mac as a USB keyboard. Host software chose the keys. '
+                   '<a href="writeup.html#usb-keyboard">Who did what →</a></figcaption>')
+        frame = ('<div class="wv-frame wv-clip media"><video controls muted playsinline preload="metadata" width="960" height="540" '
+                 f'poster="{clip}-poster.jpg" aria-label="clip of Chronium typing into a Mac’s text editor" src="{clip}.mp4"></video></div>')
     else:
         cap = escape(sitenums.WHY_VIDEO_CAPTION)
         caption = f'<figcaption>{cap}</figcaption>'
@@ -1283,6 +1289,8 @@ def writeup_page(text, render, extra=None):
         anchor = re.sub(r"[^a-z0-9]+", "-", heading.lower()).strip("-")
         contents.append((anchor, inline(heading)))
         sections.append(chapter(anchor, inline(heading), render(md)))
+        if anchor == "what-s-the-chip-s-job":   # 27 Dec: it joins the opening, above the scroll figure (cut out below)
+            sections[-1] = f"<!--job-->{sections[-1]}<!--/job-->"
     markup = summary_cards("".join(sections))   # the blind tests as bars, the records and short lists as cards
     # The five checks (formerly judges.html) stack as cards on phones.
     markup = re.sub(r'(id="check-it-yourself".*?)(<table>.*?</table>)', lambda m: m.group(1) + stack_table(m.group(2)), markup, count=1, flags=re.S)
@@ -1418,6 +1426,13 @@ def writeup_page(text, render, extra=None):
         assert "Tap out" in prose[:cut], "docs/writeup.md: the toy's line is the opening's second paragraph"
         by = f'<p class="wu-byline">{inline(byline)}</p>' if byline else ""
         story = f'<div class="writeup wu-story"><div class="body">{prose[:cut]}{squish_teaser()}{by}{prose[cut:]}</div></div>'
+    # The chip's job (the split figure and the Mac clip) follows the opening; the scroll figure then opens
+    # "What do people use today?", the section it belongs to.
+    job = re.search(r"<!--job-->(.*?)<!--/job-->", markup, flags=re.S)
+    if job and story:
+        markup = markup.replace(job.group(0), "", 1)
+        story += f'<div class="writeup wu-job">{job.group(1)}</div>'
+    markup = re.sub(r"<!--/?job-->", "", markup)
     return doc(subtitle or "Write-up", lead, hook, contents,
                f'<article class="writeup">{markup}</article>',
                next_page("verification.html", "verification"), story=story)
