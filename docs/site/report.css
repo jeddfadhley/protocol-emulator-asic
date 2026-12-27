@@ -1186,6 +1186,7 @@ video[data-toggle]:focus-visible {outline-offset:-3px}
 .why-video a.wv-frame:focus-visible {outline:3px solid var(--link);outline-offset:3px}
 .why-video .wv-soon img {opacity:.4}
 .why-video .wv-soon-label {position:absolute;left:50%;top:86%;transform:translate(-50%,-50%);padding:12px 18px;background:var(--bg);border:2px solid var(--stat);color:var(--stat);font:400 var(--pix-small)/1.2 var(--pix);text-transform:uppercase;letter-spacing:1px;-webkit-font-smoothing:none;white-space:nowrap}
+#who-did-what,#extras {scroll-margin-top:96px}
 .why-video .wv-clip video {display:block;width:100%;height:100%;object-fit:cover}
 .why-video .wv-clip .player {position:absolute;left:0;right:0;bottom:0;margin:0;padding:6px 10px;background:rgba(16,13,18,.86)}
 .why-video figcaption.wv-note {font:14px/1.45 var(--sans);text-transform:none;letter-spacing:0;-webkit-font-smoothing:auto}

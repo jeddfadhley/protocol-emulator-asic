@@ -4,7 +4,7 @@ Chronium is my chip for the Jane Street × Tiny Tapeout competition. A protocol 
 
 <!-- video -->
 
-Could a chip run a protocol invented after its design was frozen? Try one below, then see 68 more. After that, watch a timing fault turn a `7` into a `w`, and see how Chronium checks for it.
+Could a chip run a protocol invented after its design was frozen? Try one below, then see how 68 published protocols did. After that, watch a timing fault turn a `7` into a `w`, and see how Chronium checks for it.
 
 <!-- play -->
 
@@ -20,7 +20,7 @@ Fresh Claude and GPT agents that had never seen Chronium each got the manual and
 
 The judge allowed each symbol 20 ns either way, one tick of the chip’s 50 MHz clock. It rejected every deliberately broken or damaged signal. An AI reviewer found no host help, meaning the computer that loads the programs did none of the protocol’s work.
 
-Four programs for one protocol make a case, not a rate. My text left 11 cases open, and Claude agents [settled them](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-DEVIATIONS.md) in the full rules. One of them I’ve since confirmed: a message whose last data symbol hits 8 or 16 ends with a snap. I know the chip, so SQUISH could suit it without my meaning it to.
+Four programs for one protocol make a case, not a rate. My text left 11 cases open, and Claude agents [settled them](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-DEVIATIONS.md) in the full rules. I know the chip, so SQUISH could suit it without my meaning it to.
 
 <!-- /play -->
 
@@ -51,6 +51,8 @@ My two test benches started the pins at different levels. When I [matched the re
 
 The `spi` program that failed was a blind submission, separate from the SPI program that ships with the project.
 
+### 30 protocols invented after the freeze
+
 The agents might have remembered published protocols. After I froze the design, Claude sessions unfamiliar with Chronium [invented new ones](writeup.md#protocols-nobody-had-published).
 
 A public draw picked 30 one-way protocols. In simulation and without host help, Claude agents passed 27 of 30 and GPT agents passed 23 of 30. Both passed all 15 sending tasks. The same tests rejected 531 of 533 deliberately damaged signals.
@@ -63,7 +65,7 @@ Send [a CAN frame](https://jeddfadhley.github.io/protocol-emulator-asic/playgrou
 
 ### A timing fault, and the check for it
 
-**SQUISH’s data sets its timing by design, so Chronium’s timing proof doesn’t cover it.** UART needs steady bit intervals. Here’s how a delay can change the character you receive.
+Those tests ask whether the right bits arrive. Most protocols also need each bit on time. Here’s how a delay can change the character you receive.
 
 UART sends a character down one wire. The transmitter pulls the wire low for a start bit. Then come eight data bits, lowest first, and a high stop bit. The receiver uses its own clock to read the wire at set times after the start bit, once per bit.
 
@@ -87,7 +89,7 @@ The fault can also hide. I slowed the original transmitter from 8 ticks per bit 
 
 ## How do I know it keeps time?
 
-Each instruction that completes takes exactly the time written beside it, plus any waiting. That’s [proved for one engine](verification.md#pin-timing-is-fixed-by-the-program), a small processor that runs a pin program. Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin write to another clock tick. Solvers proved each, including UART transmit and SPI controller. The other seven competition protocols let the bus, a length or the data set their timing, and the tool shows where. Proofs cover the chip's hardware description up to its pad signals, within stated limits. [How the proof works](writeup.md#how-the-proof-works) · [What it leaves out](writeup.md#limits).
+Each instruction that completes takes exactly the time written beside it, plus any waiting. That’s [proved for one engine](verification.md#pin-timing-is-fixed-by-the-program), a small processor that runs a pin program. A second proof covers the whole chip, for any program that never branches or waits on data. Of my 48 pin programs, 17 never branch or wait on message data, so that data cannot move a pin write to another clock tick. Solvers proved each, including UART transmit and SPI controller. The other seven competition protocols let the bus, a length or the data set their timing, and the tool shows where. Proofs cover the chip's hardware description up to its pad signals, within stated limits. [How the proof works](writeup.md#how-the-proof-works) · [What it leaves out](writeup.md#limits). SQUISH’s data sets its timing by design, so these proofs don’t cover it.
 
 <!-- proof-break -->
 

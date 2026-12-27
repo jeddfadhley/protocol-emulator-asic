@@ -119,7 +119,7 @@ def hero():
 <p class="desc">{escape(LANDING_WHAT)}</p>
 <p class="lede">Load a short program, and it speaks a new protocol.</p>
 <p class="hero-learn">After I froze the design, AI agents working from the manual passed 27 of 30 protocols nobody had written down before, in simulation. <a href="results.html#invented">See all 30 →</a></p>
-<p class="hero-learn">Its engines grew out of the Raspberry Pi Pico’s PIO. Each adds 512 instructions of program memory, a CRC unit, a line decoder and wait timeouts. <a href="writeup.html#at-a-glance">What the extras buy →</a></p>
+<p class="hero-learn">Its engines grew out of PIO, the Raspberry Pi Pico’s pin engine, where four state machines share 32 instructions. Each engine here has 512, plus a checksum unit, a decoder for encoded signals and wait timeouts. <a href="writeup.html#extras">What the extras buy →</a></p>
 <p class="hero-limits">The data being sent can make a badly written program’s signal late. A timing tool shows where. For 17 of my programs it’s proved it can’t. <a href="writeup.html#limits">What it leaves out →</a></p>
 <p class="hero-actions"><a class="pix-btn" href="judges.html">Why Chronium?</a>
 <a class="pix-btn secondary" href="writeup.html">Read the write-up</a></p>
@@ -1167,7 +1167,7 @@ def why_video(video_id=None, flourish=False):
         # Until the film is uploaded: the board clip (test/board/2026-12-10-usb-keyboard-mac-session/README.md, run 212332).
         clip = "media/board/usb-keyboard-mac"
         caption = ('<figcaption class="wv-note">On an FPGA, Chronium types into a Mac as a USB keyboard. Host software chose the keys. '
-                   '<a href="writeup.html#usb-keyboard">Who did what →</a></figcaption>')
+                   '<a href="writeup.html#who-did-what">Who did what →</a></figcaption>')
         frame = ('<div class="wv-frame wv-clip media"><video controls muted playsinline preload="metadata" width="960" height="540" '
                  f'poster="{clip}-poster.jpg" aria-label="clip of Chronium typing into a Mac’s text editor" src="{clip}.mp4"></video></div>')
     else:
@@ -1217,11 +1217,12 @@ def judges_page(text=None, render=None):
         rest = "PLAYABLE-REST" in contents   # the steps that follow this chapter, outside its box
         markup = summary_cards(render(contents.replace("PLAYABLE-REST", "")))
         markup = re.sub(r"<table>.*?</table>", lambda m: stack_table(m[0]), markup, flags=re.S)
-        body += chapter(re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"), escape(name), markup) + (play_rest if rest else "")
+        head = ('<span class="step-no">2</span>' if rest else "") + escape(name)   # the decoders are step 2 of the walkthrough
+        body += chapter(re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"), head, markup) + (play_rest if rest else "")
     assert body.count(play_rest) == 1, "docs/judges.md: <!-- play2 --> closes a '## ' section"
     body, n = re.subn(r"<p>\s*PLAYABLE-OPENING\s*</p>", lambda m: play, body, count=1)
     assert n == 1, "docs/judges.md: the playable opening"
-    body, n = re.subn(r"<p>\s*WHY-VIDEO\s*</p>", lambda m: evidence_strip() + why_video(), body, count=1)
+    body, n = re.subn(r"<p>\s*WHY-VIDEO\s*</p>", lambda m: evidence_strip() + (why_video() if __import__("sitenums").WHY_VIDEO_ID else '<span id="video"></span>'), body, count=1)   # 27 Dec: until the film, the Mac clip plays on the home page and in the write-up, not here too
     assert n == 1, "docs/judges.md: the video slot, in its own paragraph above the first '## ' heading"
     # Site colours: the timing figure in its dark drawing (as on the write-up page). Each picture paragraph becomes a
     # centred figure; an italic line right under the picture is its caption; two pictures side by side are a pair.

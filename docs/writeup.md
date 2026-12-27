@@ -23,7 +23,7 @@ Chronium also keeps time. [A maths tool called a solver proved](verification.md#
 
 <a id="the-chips-job"></a>
 
-The host loads programs and messages. I counted extra protocol work, like calculating a message’s check value, its checksum, as **host help**. <!-- src: stranger/ROUND5-PREREG.md, stranger/INVENTED-PREREG.md -->
+Each result above turns on who did the work. The host loads programs and messages. I counted extra protocol work, like calculating a message’s check value, its checksum, as **host help**. <!-- src: stranger/ROUND5-PREREG.md, stranger/INVENTED-PREREG.md -->
 
 <!-- split -->
 
@@ -33,9 +33,11 @@ On an FPGA, a Mac took Chronium for a USB keyboard and accepted all 1,060 key re
 
 *Chronium [typed this into a Mac](media/board/usb-keyboard-mac.mp4), timing each USB reply.*
 
+The chip’s other job is timing. Below, one transmitter lets the data move its edges.
+
 ## What do people use today?
 
-Most chips use fixed circuits that keep time but can’t learn new protocols. An on-chip FPGA fabric can become any circuit, but each protocol needs its own hardware build and timing check. A processor can learn them through firmware. But if data picks a longer path, a UART bit can arrive late. Trading systems need steady timing too: [one FPGA design for market data](https://www.doc.ic.ac.uk/~wl/papers/09/hoti09dt.pdf) kept a constant delay, while software added a variable one.
+Most chips use fixed circuits that keep time but can’t learn new protocols. An on-chip FPGA fabric can become any circuit, but each protocol needs its own hardware build and timing check. A processor can learn them through firmware. But if data picks a longer path, a UART bit can arrive late.
 
 ![UART signals in the Python model. Above, some edges miss the dashed lines. Below, every edge falls on a line.](figures/wu-claim.svg)
 
@@ -53,7 +55,7 @@ A PIO program can calculate checksums and handle missing replies. I chose hardwa
 
 ## What’s inside an engine?
 
-A host computer loads programs over a serial link called SPI, starts the engines and does other work. An engine counts time in **ticks**, and the host picks how many chip clocks make one. Every **instruction** takes a tick, plus any delay in square brackets and any waiting. <!-- src: docs/programming.md, The model in one paragraph; docs/isa.md 2.1 -->
+The host loads programs over a serial link called SPI and starts the engines. An engine counts time in **ticks**, and the host picks how many chip clocks make one. Every **instruction** takes a tick, plus any delay in square brackets and any waiting. <!-- src: docs/programming.md, The model in one paragraph; docs/isa.md 2.1 -->
 
 **X** and **Y** are small stores called registers, and I’ll count bits with **X**. The output **shift register** sends a **word** to a pin one bit at a time. Incoming bits collect in the input shift register, `isr`. Up to four words wait in a queue, the **FIFO** (“first in, first out”). <!-- src: docs/isa.md Overview; docs/programming.md, The model in one paragraph; "The TX FIFO holds 4 words" -->
 
@@ -160,7 +162,6 @@ The manual gave no setting for combining whole bytes with XOR, so the agent [wor
 Each left shift XORs the outgoing top bit with the incoming bit. The polynomial setting determines where the result goes. <!-- src: docs/isa.md 2.3 -->
 With x⁸ + 1 it goes into the bottom bit. After eight shifts, each old bit has been XORed with its partner in the new byte.
 
-Follow a message from an [earlier agent](../stranger/maple_bus/maple_tx.pasm) that used the same trick. <!-- src: docs/site/maple-frame.json -->
 
 <!-- maple-sum -->
 
@@ -211,7 +212,7 @@ Each team programmed both ends, and every simulated reply began mid-window. Agai
 
 ## The rule and the timing tool
 
-Chronium’s engine inherited fixed-time instructions from the Raspberry Pi Pico’s PIO. What if sending a one takes an extra jump? <!-- src: docs/isa.md Overview and 2.1; docs/programming.md appendix; docs/site/scrolly_branchy.pasm -->
+What if sending a one takes an extra jump? <!-- src: docs/isa.md Overview and 2.1; docs/programming.md appendix; docs/site/scrolly_branchy.pasm -->
 
 In my UART transmitter, `out pins, 1` lets the bit choose the pin’s level, not the path. The jump tests `X` and `pull` waits for any byte. <!-- src: sw/programs/uart_tx.pasm -->
 
@@ -226,8 +227,6 @@ Before sending, I run the assembler’s timing tool. It lists the tick of every 
 
 
 <!-- tool-hunt -->
-
-On the [Why page](https://jeddfadhley.github.io/protocol-emulator-asic/judges.html#play-3), changing `[4]` to `[3]` makes up for that extra jump. The tool passes “Your fix”, as both paths now take equal time, but the proof doesn’t. <!-- src: docs/judges.md; docs/site/how/make_tool.py; docs/timing-table.md -->
 
 Try these four programs. Which tick starts the stop bit?
 
@@ -244,7 +243,6 @@ Try these four programs. Which tick starts the stop bit?
 ```
 <!-- src: output of (cd sw && python3 -m pemu.asm --timing programs/uart_tx.pasm), run in the worktree 19 Dec -->
 
-[17 of the 48 shipped programs](ni-all2-results.md) that drive pins pass the tool and a separate rule checker.
 
 
 
@@ -256,7 +254,7 @@ Which instruction could make one fall behind?
 
 <!-- proof-break -->
 
-The solver checked [four clocks from reset](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md). It proved that after any four matching clocks, the fifth must match. Repeating that step covers every clock. Since pins can change on either edge, I checked every half clock too. I ran this k-induction with Yosys and Yices. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, criteria 2 and 3 (k = 4 clocks, 8 half clocks) -->
+The solver checked [four clocks from reset](../formal/oblivious-chip-loop/RESULTS-2026-12-18.md). One matching clock wasn’t enough. It proved that after any four matching clocks, the fifth must match. Repeating that step covers every clock. Since pins can change on either edge, I checked every half clock too. I ran this k-induction with Yosys and Yices. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, criteria 2 and 3 (k = 4 clocks, 8 half clocks) -->
 
 <a id="would-it-notice-a-fault"></a>
 
@@ -294,6 +292,8 @@ SPI, JTAG and CAN [failed before passing](lab-2026-12-14.md). PS/2 carried data 
 
 *Each square marks a test start, failures included.*
 
+Separately, [247 of 247 test runs](../test/board/2026-12-15-board-all/README.md) matched the Python model on every FPGA clock. <!-- src: test/board/2026-12-15-board-all/README.md; test/board/declarations/2026-12-15-board-all.md -->
+
 <a id="two-protocols-at-once"></a>
 
 ### Three protocols at once
@@ -314,8 +314,6 @@ In Round 8, whole messages waited on the chip. sigrok [decoded **36 of 37**](../
 <a id="what-the-checks-caught"></a>
 
 ## What broke, and how it was found
-
-A signal can pass and still be wrong.
 
 ### The pin that dipped
 
@@ -341,20 +339,22 @@ The fixed layout passed. Simulation can’t say how long a real dip lasts. <!-- 
 <ul class="rounds nine" role="table" aria-label="Chronium at a glance">
 <li role="row"><span class="lab" role="rowheader">Engines</span> <b class="big" role="cell">Three</b><!-- src: docs/isa.md, docs/site/sitenums.py --> <p role="cell">Each engine <a href="isa.md#overview">runs its own program</a>.</p></li>
 <li role="row"><span class="lab" role="rowheader">Protocol pins</span> <b class="big" role="cell">20 pins</b><!-- src: docs/fpga.md, info.yaml --> <p role="cell"><a href="info.md#pins">Eight work both ways · seven outputs · five inputs</a></p><!-- src: docs/fpga.md, info.yaml --></li>
-<li role="row"><span class="lab" role="rowheader">Program memory per engine</span> <b class="big" role="cell">512 instructions</b><!-- src: docs/isa.md, docs/new-protocols.md --> <p role="cell">Each engine <a href="isa.md#overview">fetches its own instructions</a>.</p></li>
+<li role="row"><span class="lab" role="rowheader">Program memory per engine</span> <b class="big" role="cell">512 words</b><!-- src: docs/isa.md, docs/new-protocols.md --> <p role="cell">Each engine <a href="isa.md#overview">fetches its own instructions</a>.</p></li>
 <li role="row"><span class="lab" role="rowheader">Fastest SPI write · simulation</span> <b class="big" role="cell">25 MHz</b><!-- src: docs/new-protocols.md, sw/programs/spi_fast.pasm --> <p role="cell">A <a href="../sw/programs/spi_fast.pasm">fast transmitter</a> fed from packet memory. The FPGA controller <a href="lab-2026-12-14.md#spi">passed at a 3.125 MHz setting</a>.</p><!-- src: docs/lab-2026-12-14.md --></li>
 <li role="row"><span class="lab" role="rowheader">Ethernet · FPGA</span> <b class="big" role="cell">10 Mbit/s</b><!-- src: docs/figures/data/nine-protocols.md --> <p role="cell">A network stack <a href="../test/board/2026-12-10-lab/README.md">answered pings</a> from the board.</p></li>
 <li role="row"><span class="lab" role="rowheader">UART transmit · FPGA</span> <b class="big" role="cell">1,562,500 Bd</b><!-- src: docs/figures/data/nine-protocols.md --> <p role="cell">An external receiver <a href="../test/board/2026-12-09-xiao-uart-hw-forward/README.md">got every byte intact</a>.</p></li>
 <li role="row"><span class="lab" role="rowheader">Beyond PIO</span> <b class="big" role="cell">Wait timeouts</b> <p role="cell">An engine can <a href="isa.md#22-wait-timeouts-trap">handle a missing reply</a> itself.</p></li>
 <li role="row"><span class="lab" role="rowheader">Beyond PIO</span> <b class="big" role="cell">CRC + decoder</b> <p role="cell">Each engine has a <a href="isa.md#23-crc-unit">CRC checksum unit</a> and a <a href="isa.md#26-receive-line-decoding">line decoder</a>.</p></li>
-<li role="row"><span class="lab" role="rowheader">Beyond PIO</span> <b class="big" role="cell">Half-clock edges</b><!-- src: docs/programming.md --> <p role="cell">A program can <a href="programming.md#appendix-chronium-compared-with-rp2040-pio-and-ti-pru">change a pin on the falling clock edge</a>.</p></li>
-<li role="row"><span class="lab" role="rowheader">Beyond PIO</span> <b class="big" role="cell">Packet RAM + DMA</b> <p role="cell">DMA <a href="isa.md#3a-packet-ram-and-dma">moves messages</a> between packet memory and the engines.</p></li>
-<li role="row"><span class="lab" role="rowheader">PIO has more</span> <b class="big" role="cell">32-bit registers</b> <p role="cell">A PIO block has four state machines with 32-bit registers. Chronium has three 16-bit engines.</p><!-- src: RP2040 datasheet, PIO chapter; docs/isa.md, Overview and registers table --></li>
+<li role="row"><span class="lab" role="rowheader">Beyond PIO</span> <b class="big" role="cell">Half clocks</b><!-- src: docs/programming.md --> <p role="cell">A program can <a href="programming.md#appendix-chronium-compared-with-rp2040-pio-and-ti-pru">change a pin on the falling clock edge</a>.</p></li>
+<li role="row"><span class="lab" role="rowheader">Beyond PIO</span> <b class="big" role="cell">Packet DMA</b> <p role="cell">DMA <a href="isa.md#3a-packet-ram-and-dma">moves messages</a> between packet memory and the engines.</p></li>
+<li role="row"><span class="lab" role="rowheader">PIO has more</span> <b class="big" role="cell">32 bits</b> <p role="cell">A PIO block has four state machines with 32-bit registers. Chronium has three 16-bit engines.</p><!-- src: RP2040 datasheet, PIO chapter; docs/isa.md, Overview and registers table --></li>
 <li role="row"><span class="lab" role="rowheader">PIO has more</span> <b class="big" role="cell">Speed and exec</b> <p role="cell">PIO runs at the RP2040’s clock, rated at 133 MHz, and can run data as an instruction.</p><!-- src: RP2040 datasheet, OUT EXEC and MOV EXEC; sw/pemu/model.py has no exec --></li>
 <li role="row"><span class="lab" role="rowheader">Tiny Tapeout</span> <b class="big" role="cell">8 × 4 tiles</b><!-- src: info.yaml, docs/site/sitenums.py --> <p role="cell">Placed cells, timing repairs included, <a href="v5-layout-notes.md#lock-layout-sign-off">fill 61.4% of the core</a>.</p><!-- src: docs/v5-layout-notes.md --></li>
 </ul>
 
-Small, slow protocols don’t need the “Beyond PIO” extras. Without them, [all 20 test programs passed](../stranger/ABLATION-RESULTS.md) unaided, in nearly twice the code, and a file access rule voided one pass. With [PIO-like instructions](../stranger/ABLATION-PIO-RESULTS.md) and 32 words per engine, 18 of 20 passed unaided. The extras buy room and a host that can be late. In [an exploratory test with a slowed host](../stranger/ABLATION-RESULTS.md#exploratory-a-slower-host), 7 of 20 passed without them and 20 of 20 with. <!-- src: stranger/ABLATION-RESULTS.md, Step 2, The void, the size table and Exploratory: a slower host; stranger/ABLATION-PIO-RESULTS.md, the arms table -->
+<a id="extras"></a>
+
+Small, slow protocols don’t need the “Beyond PIO” extras. With wait timeouts, the CRC unit, the line decoder, half clocks and DMA switched off, agents wrote 20 programs for 8 small invented protocols and SQUISH. [All 20 programs passed the tests](../stranger/ABLATION-RESULTS.md) unaided, in nearly twice the code, and one was voided for breaking a file-access rule. With [PIO-like instructions](../stranger/ABLATION-PIO-RESULTS.md) and 32 words per engine, 18 of 20 passed unaided. A PIO block shares its 32 words among four machines, so only the two SQUISH senders would fit. The extras buy room and a host that can be late. In [an exploratory test with a slowed host](../stranger/ABLATION-RESULTS.md#exploratory-a-slower-host), 7 of 20 passed without them and 20 of 20 with. I didn’t test fast protocols here. <!-- src: stranger/ABLATION-RESULTS.md, opening (five features off, 20 hand-ins pass, one void), The void, the size table, What this does and does not show, Exploratory: a slower host; stranger/ABLATION-PIO-RESULTS.md, the arms table and One shared PIO block -->
 
 <a id="hardware-and-area"></a>
 
@@ -370,7 +370,7 @@ At **50 MHz**, every path met its setup time under my stricter checks.
 
 <a id="what-is-claimed-and-how-it-is-checked"></a>
 
-The layout [passed precheck](verification.md#records-behind-the-write-up) for Tiny Tapeout’s shuttle, a shared production run. With Tiny Tapeout’s standard pin delays, [timing passed at 66 MHz](signoff-extra.md#clock). <!-- src: docs/v5-layout-notes.md, docs/signoff-extra.md sections Clock and 2 -->
+The layout [passed precheck](verification.md#records-behind-the-write-up) for Tiny Tapeout’s shuttle, a shared production run. With Tiny Tapeout’s template pad delays, [timing passed at 66 MHz](signoff-extra.md#clock). With my longer estimate, it misses above 50 MHz. <!-- src: docs/v5-layout-notes.md, docs/signoff-extra.md sections Clock and 2 -->
 
 A corner combines manufacturing conditions, voltage and temperature. With slow, typical and fast gate and wire delays, [data never shifted a pin edge](gl-claim.md) in the 17 qualifying programs. <!-- src: docs/v5-layout-notes.md, Corners; docs/gl-claim.md, Result (51 of 51; typical, slow and fast) -->
 
@@ -386,7 +386,7 @@ At higher speeds, longer pad delays and uneven clocks made some signals late. Da
 |---|---|---|
 | Setup at 50 MHz | +1.399 ns | [Worst case](signoff-extra.md) over corners, pads and clock duty. <!-- src: docs/signoff-extra.md, Clock --> |
 | Hold | +0.110 ns | [Fast corner](v5-layout-notes.md#lock-layout-sign-off), between registers. [A later sweep](../test/silicon-checks/README.md) passed. <!-- src: docs/v5-layout-notes.md, Lock layout sign-off --> |
-| 60 MHz and 66 MHz | Misses | With longer pad delays, falling-edge paths [miss by 0.101 ns, then up to 0.8 ns](signoff-extra.md#2-static-timing-under-our-own-constraints). The board’s clock stops near 66 MHz. <!-- src: docs/signoff-extra.md section 2 and "60 MHz (local run)" --> |
+| 60 MHz and 66 MHz | Misses | With my longer pad delays, falling-edge paths [miss by 0.101 ns, then up to 0.8 ns](signoff-extra.md#2-static-timing-under-our-own-constraints). The board’s clock stops near 66 MHz. <!-- src: docs/signoff-extra.md section 2 and "60 MHz (local run)" --> |
 | Memories | Mostly untimed | [Untimed](v5-layout-notes.md#lock-layout-sign-off) in most gate-level runs. [One later check](../test/silicon-checks/README.md) used my own timing model. Black boxes in the wiring check. <!-- src: docs/v5-layout-notes.md, Lock layout sign-off (Corners; DRC, LVS, antenna; Simulation) --> |
 | Reset | No synchroniser | Synchronous inside. [200 of 200](signoff-extra.md#what-the-negative-input-hold-means) simulated releases worked, though simulation can’t show metastability. <!-- src: docs/signoff-extra.md; src/pe_core.v (rst_n used directly, no synchroniser) --> |
 | Tiny Tapeout demo board | Not yet run | Its [loader](tt-demoboard.md) passed against a software stand-in. <!-- src: docs/tt-demoboard.md, Status --> |
@@ -441,6 +441,8 @@ Reloading the third engine took [five practice runs](../test/board/declarations/
 Inputs changing near clock edges [could register one clock early](signoff-extra.md#what-the-negative-input-hold-means).
 All [simulated timing violations](gl-slow66.md) occurred during reset or where external inputs enter clocked logic.
 
+[PetriChip](https://github.com/jeddfadhley/petrichip) is my second entry, a separate design.
+
 [Full limits and rerun rules](verification.md#4-known-limits) · [Blind tests and judging records](verification.md#blind-tests-rounds-and-counts)
 
 <a id="records"></a>
@@ -454,8 +456,6 @@ All [simulated timing violations](gl-slow66.md) occurred during reset or where e
 Claude Opus did most of the hardware, software, tests and proofs.
 
 Claude Fable reviewed claims and proposed designs, while OpenAI’s GPT contributed to the RTL, timing, layout, proofs and much of this text. I’ve [listed their mistakes and the checks that caught them](ai-usage.md#where-the-ai-was-wrong-and-what-caught-it).
-
-[PetriChip](https://github.com/jeddfadhley/petrichip) is my second entry, a separate design.
 
 ## Check it yourself
 

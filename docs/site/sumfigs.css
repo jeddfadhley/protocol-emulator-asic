@@ -130,6 +130,7 @@
 
 /* The playable opening sits in the Summary column, clear of the lead (19 Dec). */
 article.judges .play:is(#play,#play-rest) {max-width:none;margin-top:36px}
+article.judges h2 .step-no {display:inline-grid;place-items:center;width:32px;height:32px;margin-right:12px;vertical-align:3px;background:var(--stat);color:#1A0A12;font:400 19px/1 var(--pix);-webkit-font-smoothing:none}
 @media (min-width:701px) {article.judges .play:is(#play,#play-rest) pre.play-listing {font-size:13px;padding-right:8px}}
 
 /* Round 5: 68 tiles in groups, solid tiles, plain names (owner, 19 Dec: "can we make this look prettier", "too much ugly text"). */

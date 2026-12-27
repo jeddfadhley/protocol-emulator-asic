@@ -24,12 +24,12 @@
   <p class="play-say">They passed in simulation, on the chip model and on its hardware design. I had predicted both transmitters and one receiver would pass.</p>
 </div>
 <p><a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-RESULTS.md">The judge</a> allowed each symbol 20 ns either way, one tick of the chip’s 50 MHz clock. It rejected every deliberately broken or damaged signal. An AI reviewer found no host help, meaning the computer that loads the programs did none of the protocol’s work.</p>
-<p>Four programs for one protocol make a case, not a rate. My text left 11 cases open, and Claude agents <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-DEVIATIONS.md">settled them</a> in the <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/inv-squish/SPEC.md">full rules</a>. One of them I’ve since confirmed: a message whose last data symbol hits 8 or 16 ends with a snap. I know the chip, so SQUISH could suit it without my meaning it to.</p>
+<p>Four programs for one protocol make a case, not a rate. My text left 11 cases open, and Claude agents <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-DEVIATIONS.md">settled them</a> in the <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/inv-squish/SPEC.md">full rules</a>. I know the chip, so SQUISH could suit it without my meaning it to.</p>
 </div>
 
 <div class="play-step" id="play-1">
-<h3 class="play-h"><span class="play-no">2</span>Send a 7, get a w</h3>
-<p><b>SQUISH’s data sets its timing by design, so Chronium’s timing proof doesn’t cover it.</b> UART needs steady bit intervals. Here’s how a delay can change the character you receive.</p>
+<h3 class="play-h"><span class="play-no">3</span>Send a 7, get a w</h3>
+<p>Those tests ask whether the right bits arrive. Most protocols also need each bit on time. Here’s how a delay can change the character you receive.</p>
 <p>UART sends a character down one wire, and there’s no checksum to catch a mistake.</p>
 <p>The transmitter pulls the wire low for a start bit. Then come eight data bits, lowest first, and a high stop bit. The receiver uses its own clock to read the wire at set times after the start bit, once per bit.</p>
 <p><b>Here’s a UART transmitter that branches on each bit.</b> It runs on the same model of Chronium.</p>
@@ -59,7 +59,7 @@
 </div>
 
 <div class="play-step" id="play-3">
-<h3 class="play-h"><span class="play-no">3</span>Find the slow path and fix it</h3>
+<h3 class="play-h"><span class="play-no">4</span>Find the slow path and fix it</h3>
 <p>The program branches, taking one path for a 0 and another for a 1. Compare the two lists to find the extra tick.</p>
 <div class="play-fig">
   <div class="play-lists" id="play-lists">
@@ -122,7 +122,7 @@
 </div>
 
 <div class="play-step" id="play-6">
-<h3 class="play-h"><span class="play-no">4</span>Check the timing before you send</h3>
+<h3 class="play-h"><span class="play-no">5</span>Check the timing before you send</h3>
 <p>Chronium’s UART program follows the same path for a 0 and a 1, because it never tests the bit. One instruction, <code>out pins, 1</code>, copies it straight to the pin where the wire connects.</p>
 <div class="play-fig"><pre class="play-listing play-plain" id="play-list6" aria-label="Chronium's UART transmit program">  pull                 ; wait for a byte
   set pins, 0 [7]      ; start bit
@@ -153,7 +153,7 @@ bitloop:
 </div>
 
 <div class="play-step" id="play-2">
-<h3 class="play-h"><span class="play-no">5</span>Watch the receiver, one look at a time</h3>
+<h3 class="play-h"><span class="play-no">6</span>Watch the receiver, one look at a time</h3>
 <p>There’s no clock wire, so the receiver uses the first fall to find the middle of each bit. Here it expects <span data-n="tpb">8</span> ticks of the transmitter’s clock per bit.</p>
 <div class="play-fig play-live">
   <div class="play-ctl">
@@ -177,7 +177,7 @@ bitloop:
 </div>
 </div>
 <div class="play-step" id="play-5">
-<h3 class="play-h"><span class="play-no">6</span>Hide the fault, then bend a picture</h3>
+<h3 class="play-h"><span class="play-no">7</span>Hide the fault, then bend a picture</h3>
 <p><b>On your desk, everything looks fine.</b> Slow both ends from <span data-n="tpb">8</span> ticks per bit to <span data-n="room">14</span>, and all 256 bytes arrive intact. No two clocks match exactly, so try changing the other device’s.</p>
 <div class="play-fig play-live">
   <div class="play-ctl play-rg">

@@ -2,9 +2,9 @@
 
 Chronium is one chip that speaks many hardware protocols, designed for fabrication on Tiny Tapeout. Each protocol is one or more short programs, so a new protocol costs new programs, not a new chip.
 
-Its three engines grew out of PIO, the pin engine in the Raspberry Pi Pico, and keep its instruction format. Each engine adds a 512-instruction program memory, a CRC unit, a line decoder and wait timeouts. A packet memory with DMA feeds all three. A PIO program can do those jobs itself. Without the extras, all 20 test programs still passed, in nearly twice the code. [The extras buy room and a host that can be late](docs/writeup.md#at-a-glance). <!-- src: docs/isa.md, Overview; docs/programming.md, appendix; stranger/ABLATION-RESULTS.md, Step 2, the size table and Exploratory: a slower host; stranger/ABLATION-PIO-RESULTS.md -->
+Its three engines grew out of PIO, the programmable pin engine in the Raspberry Pi Pico, and keep its instruction format. A PIO block shares 32 instructions among four state machines, and each Chronium engine has 512. Each also has wait timeouts, a CRC unit for checksums and a line decoder that recovers bits from an encoded signal. DMA moves whole messages between a packet memory and the engines without the host. <!-- src: docs/isa.md, Overview; docs/programming.md, appendix; stranger/ABLATION-RESULTS.md ("a stock PIO block shares 32"); RP2040 datasheet, PIO chapter (four state machines) -->
 
-In programs that never branch or wait on message data, a solver proved the data cannot move a pin write. It caught 53 of 53 weakened versions of that proof. On an FPGA, a Mac accepted Chronium as a USB keyboard and took all 1,060 key reports. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, criterion 5; test/board/2026-12-10-usb-keyboard-mac-session/README.md, run 212332 -->
+A PIO program can do those jobs itself. With the timeouts, CRC unit, line decoder, half-clock edges and DMA switched off, agents wrote 20 programs for 8 small invented protocols and SQUISH. The 512-word memory stayed. All 20 passed the tests, in nearly twice the code, and one was voided for breaking a file-access rule. [The extras buy room and a host that can be late](docs/writeup.md#extras). <!-- src: stranger/ABLATION-RESULTS.md, opening, Step 2, The void, the size table and Exploratory: a slower host -->
 
 ## Judges: start here
 
@@ -16,7 +16,7 @@ In programs that never branch or wait on message data, a solver proved the data 
 
 ## What it does
 
-Most protocols are defined by their timing. The other end reads the wire at set moments. Ordinary firmware can take longer to send a 1 than a 0, so edges drift and the other end reads a wrong bit. A Chronium program can be written so that its branches and waits ignore the data. With the same host commands and outside signals, it then fixes when a pin can change. The data only chooses whether it does.
+Most protocols are defined by their timing. The other end reads the wire at set moments. Ordinary firmware can take longer to send a 1 than a 0, so edges drift and the other end reads a wrong bit. In Chronium programs that never branch or wait on message data, a solver proved the data cannot move a pin write. It caught 53 of 53 weakened versions of that proof. On an FPGA, a Mac accepted Chronium as a USB keyboard and took all 1,060 key reports. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md, criterion 5; test/board/2026-12-10-usb-keyboard-mac-session/README.md, run 212332 -->
 
 <!-- scorecard:start -->
 <!-- scorecard: generated from docs/site/sitenums.py SCORECARD by tools/check_numbers.py --write; do not edit -->
@@ -36,7 +36,7 @@ Most protocols are defined by their timing. The other end reads the wire at set 
 
 ![Block diagram: a host talks SPI to the chip; three engine slices, each with a program SRAM, an engine, a CRC unit and a line decoder, share the pins, a packet RAM with DMA and a multiply-accumulate unit](docs/figures/v5-block-diagram.svg)
 
-Chronium targets IHP's 130 nm process and fills 8 × 4 tiles of a Tiny Tapeout chip. It has no protocol peripherals, such as a UART or an Ethernet block. Its one fixed interface is the SPI port the host uses ([`src/pe_spi.v`](src/pe_spi.v)). Three small engines switch and sample pins on counted ticks, and a host loads programs and data over SPI. Each line decoder recovers bits from NRZI and Manchester signals and removes stuffed bits. The hardware design was frozen at commit `05ab685`.
+Chronium targets IHP's 130 nm process and fills 8 × 4 tiles of a Tiny Tapeout chip. It has no protocol peripherals, such as a UART or an Ethernet block. Its one fixed interface is the SPI port the host uses ([`src/pe_spi.v`](src/pe_spi.v)). The engines switch and sample pins on counted ticks, and a host loads programs and data over SPI. The hardware design was frozen at commit `05ab685`.
 
 ## Try it in two minutes
 
