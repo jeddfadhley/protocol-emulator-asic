@@ -106,10 +106,12 @@ The stop bit looks two ticks short. Driving high takes six ticks and resetting `
 
 <!-- tick-stepper -->
 
-Chip clocks per tick equal the divider setting plus one. <!-- src: docs/programming.md, Worked example -->
 
+### Debugging, and signals you don’t know
 
-<a id="debugging-and-signals-you-don-t-know"></a>
+For unknown protocols, [one program records edge times](new-protocols.md#record-and-replay-protocols-nobody-wrote) and another replays the signal. <!-- src: docs/new-protocols.md, Record and replay -->
+
+The [X-ray explorer](https://jeddfadhley.github.io/protocol-emulator-asic/xray-explorer/index.html) shows when a receiver reads each bit. <!-- src: docs/xray-explorer/index.html -->
 
 ### When nothing answers
 
@@ -132,7 +134,7 @@ Claude sessions that had never seen Chronium [invented protocols](../stranger/IN
 
 [TURNSTILE](../stranger/inv/f04b/SPEC.md) has two wires. Picture a dial with four positions. A one turns it forward, and a zero turns it back.
 
-Chronium has no dial instruction. [Claude’s program](../stranger/f04b-inv-claude/turnstile_tx.pasm) keeps the pattern `0011` in `isr`, and its last two bits set the wires.
+[Claude’s program](../stranger/f04b-inv-claude/turnstile_tx.pasm) keeps the pattern `0011` in `isr`, and its last two bits set the wires.
 
 `in isr, 1` turns the pattern one place, a step back. Three steps back equal one forward. <!-- src: stranger/f04b-inv-claude/turnstile_tx.pasm header and NOTES.md, "How the wire state is held" (IN_RIGHT, rotate 1 = back, 3 = forward, 4 = no change); docs/isa.md 2.4 and Sources (IN takes the low n bits of ISR); docs/isa.md 2.5 -->
 
@@ -199,7 +201,7 @@ For the invented protocols, **ten receivers needed host help** to build lookup t
 ### Protocols written after the hardware froze
 
 A fresh Claude agent invented two-way [TALLYHOP](../stranger/inv-duplex/SPEC.md). Replies must start 20 to 100 µs after the request’s last rising edge. <!-- src: stranger/DUPLEX-PREREG.md, stranger/inv-duplex/SPEC.md -->
-Against reference devices, [4 of 4 passed](../stranger/DUPLEX-RESULTS.md) on the model and RTL. <!-- src: stranger/DUPLEX-RESULTS.md, The deadline and Grades -->
+Each team programmed both ends, and every simulated reply began mid-window. Against reference devices, [4 of 4 passed](../stranger/DUPLEX-RESULTS.md) on the model and RTL. <!-- src: stranger/DUPLEX-RESULTS.md, The deadline and Grades -->
 
 
 <a id="does-it-keep-time"></a>
@@ -208,7 +210,6 @@ Against reference devices, [4 of 4 passed](../stranger/DUPLEX-RESULTS.md) on the
 
 ## The rule and the timing tool
 
-What if sending a one takes an extra jump? <!-- src: docs/isa.md Overview and 2.1; docs/programming.md appendix; docs/site/scrolly_branchy.pasm -->
 
 In my UART transmitter, `out pins, 1` lets the bit choose the pin’s level, not the path. The jump tests `X` and `pull` waits for any byte. <!-- src: sw/programs/uart_tx.pasm -->
 
@@ -217,7 +218,7 @@ In cryptography, people [verifying constant-time code](https://www.usenix.org/co
 **No branch or wait may depend on data.** Here even `skip` counts as a branch. <!-- src: sw/pemu/oblivious.py; formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 **Data** means the message, input pins, timer and anything calculated from them. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
-A solver checked the chip’s whole hardware description, the RTL, up to its pad signals, within [these limits](#what-it-leaves-out). Programs following the rule write their pins on the same ticks whatever the message. **One proof covers them all**, even programs nobody’s written yet. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
+A solver checked the chip’s whole hardware description, the RTL, up to its pad signals, within [these limits](#what-it-leaves-out). Programs following the rule write their pins on the same ticks whatever the message. **One proof covers them all**. <!-- src: formal/oblivious-chip-loop/RESULTS-2026-12-18.md -->
 
 Before sending, I run the assembler’s timing tool. It lists the tick of every pin write and flags any the data could move. It’s looser than the rule, so it can pass a `skip`, or a branch whose two paths take equal time. <!-- src: sw/pemu/oblivious.py; docs/programming.md, Assembler; docs/timing-table.md -->
 
@@ -240,13 +241,10 @@ The tool passes “Your fix” from the [Why page](https://jeddfadhley.github.io
 <!-- src: output of (cd sw && python3 -m pemu.asm --timing programs/uart_tx.pasm), run in the worktree 19 Dec -->
 
 
-
-
 ## How the proof works
 
 Give two copies of the chip different messages but the same program, host commands and signals on the pins they wait for. <!-- src: formal/oblivious-chip-loop/PRENOTE-2026-12-18.md, The property -->
 
-Which instruction could make one fall behind?
 
 <!-- proof-break -->
 
@@ -288,7 +286,7 @@ SPI, JTAG and CAN [failed before passing](lab-2026-12-14.md). PS/2 carried data 
 
 *Each square marks a test start, failures included.*
 
-Separately, [247 of 247 test runs](../test/board/2026-12-15-board-all/README.md) matched the Python model on every FPGA clock. <!-- src: test/board/2026-12-15-board-all/README.md; test/board/declarations/2026-12-15-board-all.md -->
+[247 of 247 test runs](../test/board/2026-12-15-board-all/README.md) matched the Python model on every FPGA clock. <!-- src: test/board/2026-12-15-board-all/README.md; test/board/declarations/2026-12-15-board-all.md -->
 
 <a id="two-protocols-at-once"></a>
 
@@ -350,7 +348,11 @@ The fixed layout passed. Simulation can’t say how long a real dip lasts. <!-- 
 
 <a id="extras"></a>
 
-The “Beyond PIO” extras buy room and a host that can be late. On the board, at most 27 of 37 transmitters decoded when fed word by word, in Round 7d. In Round 8, with [whole messages waiting on the chip](#when-the-host-fell-behind), 36 of 37 did. In [an exploratory test with a slowed host](../stranger/ABLATION-RESULTS.md#exploratory-a-slower-host), 7 of 20 programs passed without the extras and 20 of 20 with. Small, slow protocols don’t need them. With wait timeouts, the CRC unit, the line decoder, half clocks and DMA switched off, agents wrote 20 programs. They covered 8 small invented protocols and SQUISH. [All 20 programs passed the tests](../stranger/ABLATION-RESULTS.md) unaided, in nearly twice the code, and one was voided for breaking a file-access rule. With [PIO-like instructions](../stranger/ABLATION-PIO-RESULTS.md) and 32 words per engine, 18 of 20 passed unaided and the other two worked with host help. A PIO block shares its 32 words among four machines, so only the two SQUISH senders would fit. I didn’t test fast protocols here. <!-- src: stranger/ROUND6B-RESULTS.md (36 of 37 from packet RAM and DMA; 19, 21 and 27 of 37 word by word); stranger/ABLATION-RESULTS.md, opening, The void, the size table, Exploratory: a slower host (1,000 clocks: 20 of 20 and 7 of 20); stranger/ABLATION-PIO-RESULTS.md, the arms table and One shared PIO block -->
+The “Beyond PIO” extras buy room and a host that can be late. On the board, at most 27 of 37 transmitters decoded when fed word by word, in Round 7d. In Round 8, with [whole messages waiting on the chip](#when-the-host-fell-behind), 36 of 37 did. In [an exploratory test with a slowed host](../stranger/ABLATION-RESULTS.md#exploratory-a-slower-host), 7 of 20 programs passed without the extras and 20 of 20 with.
+
+Small, slow protocols don’t need them. With wait timeouts, the CRC unit, the line decoder, half clocks and DMA switched off, agents wrote 20 programs. They covered 8 small invented protocols and SQUISH. [All 20 programs passed the tests](../stranger/ABLATION-RESULTS.md) unaided, in nearly twice the code, and one was voided for breaking a file-access rule.
+
+With [PIO-like instructions](../stranger/ABLATION-PIO-RESULTS.md) and 32 words per engine, 18 of 20 passed unaided and the other two worked with host help. A PIO block shares its 32 words among four machines, so only the two SQUISH senders would fit. I didn’t test fast protocols here. <!-- src: stranger/ROUND6B-RESULTS.md (36 of 37 from packet RAM and DMA; 19, 21 and 27 of 37 word by word); stranger/ABLATION-RESULTS.md, opening, The void, the size table, Exploratory: a slower host (1,000 clocks: 20 of 20 and 7 of 20); stranger/ABLATION-PIO-RESULTS.md, the arms table and One shared PIO block -->
 
 <a id="hardware-and-area"></a>
 
