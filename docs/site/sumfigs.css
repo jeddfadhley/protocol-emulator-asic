@@ -194,3 +194,4 @@ article.judges h2 .step-no {display:inline-grid;place-items:center;width:32px;he
 .gs .iv-t {cursor:default}.gs .iv-t:hover {background:#100D12;border-color:#3A3150}
 .report .gs .iv-t code {font-size:13px;background:none;padding:0}
 .gs-f {font-size:13px;color:var(--muted);padding-top:2px}.gs .iv-r + .iv-i {color:var(--text)}
+@media (max-width:640px) {.fx-b .fx-bars {padding-top:26px}}

@@ -4,11 +4,11 @@ Chronium is my chip for the Jane Street × Tiny Tapeout competition. A protocol 
 
 <!-- video -->
 
-Could a chip run a protocol invented after its design was frozen? Try one below, then see how 68 published protocols did. After that, watch a timing fault turn a `7` into a `w`, and see how Chronium checks for it.
+Could a chip run a protocol invented after its design was frozen? Try one below, then see how transmitters for 68 published signal decoders did. After that, watch a timing fault turn a `7` into a `w`, and see how Chronium checks for it.
 
 <!-- play -->
 
-Flexibility is the competition’s main question, so I invented [SQUISH](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/inv-squish/SPEC.md) on the 20th of December, long after I froze the design.
+Flexibility is the competition’s main question, so I invented [SQUISH](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/inv-squish/SPEC.md) on the 20th of December, 11 days after I froze the design.
 
 SQUISH sends data down one wire as the gaps between flips. The first gap lasts 12 units of 100 ns. Each 1 makes the next gap one unit longer, and each 0 one unit shorter, so the wire’s rhythm follows the data. When a gap reaches 8 or 16 units, the next one snaps back to 12, and that snap carries no data.
 
@@ -18,7 +18,7 @@ SQUISH isn’t meant to be practical. In fact, it’s pretty terrible: it has no
 
 Fresh Claude and GPT agents that had never seen Chronium each got the manual and the tools. Each wrote a transmitter or a receiver, and handed in once. [All four passed](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-RESULTS.md) in simulation, on the chip model and on its hardware design. I had predicted both transmitters and one receiver would pass.
 
-The judge allowed each symbol 20 ns either way, one tick of the chip’s 50 MHz clock. It rejected every deliberately broken or damaged signal. An AI reviewer found no host help, meaning the computer that loads the programs did none of the protocol’s work.
+The judge allowed each symbol 20 ns either way, one cycle of the chip’s 50 MHz clock. It rejected every deliberately broken or damaged signal. An AI reviewer found no host help, meaning the computer that loads the programs did none of the protocol’s work.
 
 Four programs for one protocol make a case, not a rate. My text left 11 cases open, and Claude agents [settled them](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-DEVIATIONS.md) in the full rules. I know the chip, so SQUISH could suit it without my meaning it to.
 
@@ -55,7 +55,7 @@ The `spi` program that failed was a blind submission, separate from the SPI prog
 
 The agents might have remembered published protocols. After I froze the design, Claude sessions unfamiliar with Chronium [invented new ones](writeup.md#protocols-nobody-had-published).
 
-A public draw picked 30 one-way protocols. In simulation and without host help, Claude agents passed 27 of 30 and GPT agents passed 23 of 30. Both passed all 15 sending tasks. The same tests rejected 531 of 533 deliberately damaged signals.
+A public draw picked 30 one-way protocols. In simulation and without host help, Claude agents passed 27 of 30 and GPT agents passed 23 of 30. Both passed all 15 sending tasks. The same tests rejected 531 of 533 control signals that were broken, damaged or carried the wrong message.
 
 On the three protocols Claude couldn’t solve unaided, both teams’ receivers worked with host help. So [all 30 protocols had a working program](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/INVENTED-RESULTS.md#shared-misses) in simulation.
 
@@ -79,9 +79,9 @@ Chronium’s UART program takes the same path for a 1 and a 0. It copies the bit
 
 One path isn’t my idea. PIO, the pin engine in the Raspberry Pi Pico, can send UART this way, and [Chronium’s engine grew out of it](writeup.md#what-do-people-use-today). Chronium adds a timing check on top.
 
-It also adds room. Each engine holds 512 instructions and has its own CRC unit, line decoder and wait timeouts. A PIO program can do those jobs itself, and [small, slow protocols didn’t need the extras](writeup.md#at-a-glance). <!-- src: docs/isa.md, Overview; stranger/ABLATION-RESULTS.md; stranger/ABLATION-PIO-RESULTS.md -->
+It also adds room. Each engine holds 512 instructions and has its own CRC unit, line decoder and wait timeouts. A PIO program can do those jobs itself, and [small, slow protocols didn’t need the extras](writeup.md#extras). <!-- src: docs/isa.md, Overview; stranger/ABLATION-RESULTS.md; stranger/ABLATION-PIO-RESULTS.md -->
 
-Chronium’s timing tool points to the line at fault in the original transmitter and passes your fix. **That’s timing you can check before you send.** I compared runs with the same host commands and the same signals on pins the program waits for. For the 17 shipped programs the tool passes, a maths tool called a solver [proved data can’t move a pin write](ni-all2-results.md).
+Chronium’s timing tool points to the line at fault in the original transmitter and passes your fix. Your fix still branches on the bit, so the timing proof doesn’t cover it. **That’s timing you can check before you send.** I compared runs with the same host commands and the same signals on pins the program waits for. For the 17 shipped programs the tool passes, a maths tool called a solver [proved data can’t move a pin write](ni-all2-results.md).
 
 The fault can also hide. I slowed the original transmitter from 8 ticks per bit to 14, and all 256 bytes arrived intact. A receiver whose clock runs 2% fast looks a little earlier and misreads 36.
 

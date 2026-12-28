@@ -1460,7 +1460,7 @@ SCORECARD = [
          link="docs/verification.md#pin-timing-is-fixed-by-the-program", slots=[]),
     dict(key="boardall-units", head="Board against model",
          # Owner, 18 Dec: board-all merged (6a3dd08a); declaration test/board/declarations/2026-12-15-board-all.md.
-         say="Test runs of shipped programs and earlier blind hand-ins matched the model on every FPGA clock.",
+         say="Test runs of shipped programs and hand-ins from earlier rounds matched the model on every FPGA clock.",
          basis=("Basys 3 at 50 MHz, not the chip. One more unit was left out and two long runs cut short, as declared. "
                 f"Output pins, enables and MISO compared on every clock: "
                 f"{N['boardall-diffs']} differences."),

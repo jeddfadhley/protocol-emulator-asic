@@ -1,7 +1,7 @@
 <section class="play" id="play" aria-label="Playable walkthrough: a protocol invented after the design froze, then a timing fault and how Chronium checks for it">
 <div class="play-step" id="play-0">
 <h3 class="play-h"><span class="play-no">1</span>Send a protocol nobody had written down</h3>
-<p>Flexibility is the competition’s main question, so I invented SQUISH on the 20th of December, long after I froze the design.</p>
+<p>Flexibility is the competition’s main question, so I invented SQUISH on the 20th of December, 11 days after I froze the design.</p>
 <p>SQUISH sends data down one wire as the gaps between flips. <b>The first gap lasts 12 units of 100 ns.</b> Each 1 makes the next gap one unit longer, and each 0 one unit shorter, so the wire’s rhythm follows the data. When a gap reaches 8 or 16 units, the next one snaps back to 12, and that snap carries no data.</p>
 <p>The toy shows the rules in your browser. I tested the agents’ programs separately in simulation.</p>
 <div class="play-fig play-live">
@@ -23,7 +23,7 @@
   <span class="play-big">All four passed</span>
   <p class="play-say">They passed in simulation, on the chip model and on its hardware design. I had predicted both transmitters and one receiver would pass.</p>
 </div>
-<p><a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-RESULTS.md">The judge</a> allowed each symbol 20 ns either way, one tick of the chip’s 50 MHz clock. It rejected every deliberately broken or damaged signal. An AI reviewer found no host help, meaning the computer that loads the programs did none of the protocol’s work.</p>
+<p><a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-RESULTS.md">The judge</a> allowed each symbol 20 ns either way, one cycle of the chip’s 50 MHz clock. It rejected every deliberately broken or damaged signal. An AI reviewer found no host help, meaning the computer that loads the programs did none of the protocol’s work.</p>
 <p>Four programs for one protocol make a case, not a rate. My text left 11 cases open, and Claude agents <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/SQUISH-DEVIATIONS.md">settled them</a> in the <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/inv-squish/SPEC.md">full rules</a>. I know the chip, so SQUISH could suit it without my meaning it to.</p>
 </div>
 
@@ -143,12 +143,12 @@ bitloop:
 </div>
 <p>Across all 256 bytes, the wire changes on <span data-n="ticksBr">43</span> different ticks with the branching transmitter and <span data-n="ticksSh">10</span> with Chronium’s program. The bit decides whether the pin changes, and the program decides when it can.</p>
 <p><b>One path isn’t my idea.</b> PIO, the pin engine in the Raspberry Pi Pico, can send UART this way, and <a href="writeup.html#what-do-people-use-today">Chronium’s engine grew out of it</a>. Chronium adds a timing check on top.</p>
-<p>It also adds room. Each engine holds 512 instructions and has its own CRC unit, line decoder and wait timeouts. A PIO program can do those jobs itself, and <a href="writeup.html#at-a-glance">small, slow protocols didn’t need the extras</a>.</p>
-<p>Chronium’s timing tool <a href="writeup.html#the-rule-and-the-tool-that-checks-it">points to the line at fault</a> in the original transmitter and passes your fix.</p>
+<p>It also adds room. Each engine holds 512 instructions and has its own CRC unit, line decoder and wait timeouts. A PIO program can do those jobs itself, and <a href="writeup.html#extras">small, slow protocols didn’t need the extras</a>.</p>
+<p>Chronium’s timing tool <a href="writeup.html#the-rule-and-the-tool-that-checks-it">points to the line at fault</a> in the original transmitter and passes your fix. Your fix still branches on the bit, so the timing proof doesn’t cover it.</p>
 <div class="play-take">
   <span class="play-lab">What Chronium adds</span>
   <span class="play-big">Timing you can check before you send.</span>
-  <p class="play-say">I compared runs with the same host commands and the same signals on pins the program waits for. For the 17 shipped programs the tool passes, a maths tool called a solver <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/certify-results.md">proved data can’t move a pin write</a>.</p>
+  <p class="play-say">I compared runs with the same host commands and the same signals on pins the program waits for. For the 17 shipped programs the tool passes, a maths tool called a solver <a href="https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/docs/ni-all2-results.md">proved data can’t move a pin write</a>.</p>
 </div>
 </div>
 

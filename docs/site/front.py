@@ -118,9 +118,9 @@ def hero():
 <h1 class="pix">Chronium</h1>
 <p class="desc">{escape(LANDING_WHAT)}</p>
 <p class="lede">Load a short program, and it speaks a new protocol.</p>
-<p class="hero-learn">After I froze the design, AI agents working from the manual passed 27 of 30 protocols nobody had written down before, in simulation. <a href="results.html#invented">See all 30 →</a></p>
-<p class="hero-learn">Its engines grew out of PIO, the Raspberry Pi Pico’s pin engine, where four state machines share 32 instructions. Each engine here has 512, plus a checksum unit, a decoder for encoded signals and wait timeouts. <a href="writeup.html#extras">What the extras buy →</a></p>
-<p class="hero-limits">The data being sent can make a badly written program’s signal late. A timing tool shows where. For 17 of my programs it’s proved it can’t. <a href="writeup.html#limits">What it leaves out →</a></p>
+<p class="hero-learn">After I froze the design, Claude agents working from the manual passed 27 of 30 protocols nobody had written down before, in simulation. <a href="results.html#invented">See all 30 →</a></p>
+<p class="hero-learn">Its engines grew out of PIO, the Raspberry Pi Pico’s pin engine, where four state machines share 32 instructions. Each engine has 512, plus a checksum unit, a decoder for encoded signals and wait timeouts. <a href="writeup.html#extras">What the extras buy →</a></p>
+<p class="hero-limits">The data being sent can make a badly written program’s signal late. A timing tool shows where. For 17 of my 48 pin programs, solvers proved it can’t. <a href="writeup.html#limits">What it leaves out →</a></p>
 <p class="hero-actions"><a class="pix-btn" href="judges.html">Why Chronium?</a>
 <a class="pix-btn secondary" href="writeup.html">Read the write-up</a></p>
 <p class="hero-status">FPGA · No silicon yet · <a href="playground/index.html">Playground →</a></p></div>
@@ -522,7 +522,7 @@ def verification_limits():
              ("The blind test", "Simulated", "Round 5 ran in simulation. sigrok read 37 earlier transmitters from the board’s pins."),
              ("Fast UART receive", "4 stray bytes", f"At {N['uart-rx-fail-rate']}, the message arrived with four extra bytes."),
              ("Clock", N["run-clock"], "Faster may not work. At 60 MHz, one slow-corner check misses by 0.101 ns."),
-             ("Host writes", f"{N['spi-write-clocks']} clocks", "One write over SPI is too slow to feed two earlier blind programs, FlexRay and LFAST."),
+             ("Host writes", f"{N['spi-write-clocks']} clocks", "One write over SPI is too slow to feed two earlier open-book programs, FlexRay and LFAST."),
              ("Model and design", "One manual", "Both were written from the same specification, so they could share a mistake.")]
     for _, _, say in cards:
         assert len(say.split()) <= 18, say
