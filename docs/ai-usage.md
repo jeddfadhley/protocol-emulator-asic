@@ -113,9 +113,9 @@ Their output was reviewed and rerun before anything was committed. The
 [stranger test](../stranger/README.md) uses fresh agents on purpose, as
 users who have never seen the chip.
 
-Claude explained each step in plain language, and I decided what to
-do next. Within that direction, Claude made the engineering choices (for
-example how to build the memories, or at which corner to sign off timing)
+I made the design decisions. Claude explained each step in plain
+language, and I decided what to do next. Within that direction, Claude
+made the detailed engineering choices (for example how to build the memories, or at which corner to sign off timing)
 and recorded the reasons in the commit messages and in
 [verification.md](verification.md).
 
