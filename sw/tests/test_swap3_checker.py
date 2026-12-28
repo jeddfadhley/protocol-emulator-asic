@@ -227,11 +227,44 @@ def test_checker_go_on_the_real_run(harness):
     assert 590 <= rep["ws"]["lo_ns"][0] and rep["ws"]["lo_ns"][1] <= 970
 
 
+def full_run():
+    """What an unbroken run of the same length sends: (UART bytes, SPI words)."""
+    if not hasattr(full_run, "n"):
+        io, _, start, res = swap3_sim.run(2, seed=2, ws_clocks=4000)
+        ref = S.judge(io.core.trace[start:], res, 2)
+        assert ref["go"]
+        full_run.n = ref["uart_bytes"], ref["spi_words"]
+    return full_run.n
+
+
 @pytest.mark.parametrize("control", ["freeze1", "imem7"])
 def test_checker_catches_the_negative_controls(harness, control):
+    """A broken run must fail the GO rule or stop early. The GO rule judges
+    what was sent, not how much: "imem7" overwrites engines 0 and 1, and with
+    some random power-up contents (PEMU_MEMINIT) both go silent between two
+    bytes, with nothing wrong in what they had sent. The byte counts show it."""
     rep, ref = judge_with_checker(harness, control)
+    uart, spi = full_run()
+    if control == "imem7" and (ref["go"] or rep["go"]):
+        assert ref["uart_bytes"] < uart - 1 and ref["spi_words"] < spi - 1, ref
+        assert rep["uart"]["frames"] < uart - 1 and rep["spi"]["words"] < spi - 1, rep
+        return
     assert not ref["go"] and not rep["go"], rep
     if control == "freeze1":
         # one clock (20 ns = 4 cycles) on one UART interval; everything else intact
         assert rep["uart"]["iv_dev"] >= 3 and rep["sck"]["iv_dev"] <= 2
         assert rep["uart"]["seq_err"] == 0 and rep["spi"]["err"] == 0
+
+
+def test_the_board_run_never_went_silent():
+    """The board's record (2026-12-14): the UART and SPI counts, times their
+    fixed periods, must each span the run from ARMED to the host's finish.
+    An engine that had stopped early would fall short."""
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    d = os.path.join(root, "test", "board", "2026-12-14-lab", "swap3")
+    rep = json.load(open(os.path.join(d, "checker.json")))
+    ev = {e["what"]: e["t"] for e in json.load(open(os.path.join(d, "host.json")))["events"]}
+    uart = rep["uart"]["frames"] * S.UART_FRAME / S.CLOCK
+    spi = rep["spi"]["words"] * 16 * S.SCK_PERIOD / S.CLOCK
+    assert abs(uart - spi) < 1e-3
+    assert min(uart, spi) >= ev["finish"] - ev["armed"]
