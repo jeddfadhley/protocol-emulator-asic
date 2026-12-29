@@ -847,7 +847,7 @@ def rounds():
     counted = [int(big.split()[0]) for _, big, *_ in cards]
     # Round 5 leads (owner, 16 Dec): the headline blind test, a separate result that is never in the sum of the earlier
     # rounds. Seed: stranger/ROUND5-RESULTS.md, "seed stored".
-    head = [("Round 5", N["round5"], "All 68 decoders, with no decoder source, no judge and none of my program files.", "34729012",
+    head = [("Round 5", N["round5"], "All 68 decoders. No decoder source, no judge, none of my program files.", "34729012",
              source("stranger/ROUND5-RESULTS.md", "Record")),
             ("Invented, Claude", N["invented-claude"], "Protocols invented after the design froze. Three more needed host help.", "34844512",
              source("stranger/INVENTED-RESULTS.md", "Record")),
