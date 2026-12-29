@@ -409,7 +409,7 @@ def blind_flow(caption=""):
     h = lambda name, rest: f'<p class="fx-h"><b class="lab">{name}</b></p><p>{rest}</p>'
     agent = stage("fl-agent", _px(AGENT, "ic-agent"), "Claude Opus",
                   h("Fresh agent", "Each Round 5 program came from a new Claude Opus 5.5 session. It had the manual, the "
-                    "programming tools and a one-page task sheet. It had no decoder source, no judge and no example programs."),
+                    "programming tools and a one-page task sheet. It had no decoder source, no judge and none of my program files."),
                   "Fresh agent: a new Claude Opus 5.5 session with the manual and programming tools")
     prog = stage("fl-prog", _px(PROGRAM, "ic-prog"), "Transmitter",
                  h("Transmitter", "One program per decoder, 68 in all, handed in once. "

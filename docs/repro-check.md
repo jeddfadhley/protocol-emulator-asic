@@ -1,5 +1,7 @@
 # Repro check: the five commands on a clean machine
 
+Note added 29 Dec 2026: the write-up’s table has changed since this run. The setup commands are now in [test/README.md](../test/README.md).
+
 Workflow: `.github/workflows/repro-check.yaml` (branch `repro-check`). Each job:
 
 1. makes a fresh clone of the public repository;

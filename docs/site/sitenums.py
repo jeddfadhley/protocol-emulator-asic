@@ -1098,6 +1098,7 @@ WRITEUP_NUM_ALLOW = [
     r"\bchanging a 5 to a 4\b", r"\b5 changed to a 4\b", r"\bFlagged at line 12\b",
     r"\bEight bits take 64 ticks\b", r"\ba 1 took longer to send than a 0\b", r"\bcounterexample in 1\.3 seconds\b", r"\bprograms covered 27\b",
     r"\bforward for a 1 and back for a 0\b", r"\bso a 0 and a 1 take the same time\b",   # TURNSTILE, 19 Dec
+    r"\b1 kHz and 10 kHz chip clocks\b",   # 29 Dec: stranger/r5/dcf77/TASK.md, stranger/r5/morse/TASK.md
     r"\band 66 on the RTL\b", r"\bleaving 65\b", r"\bto 68 AI agents\b",   # Round 5 caption: stranger/ROUND5-RESULTS.md
     r"\bbit \d+ starts at tick \d+, or [\d.]+ µs\b", r"\bticks 1, 9, 17 and so on through 73\b",
     # The fair PIO cards (22 Dec, judge 4): RP2040 datasheet facts, not Chronium results.
@@ -1433,8 +1434,8 @@ SCORECARD = [
          link="stranger/ROUND5-RESULTS.md", slots=[]),
     # Owner OK, 20 Dec: the invented protocols lead with Round 5 (stranger/INVENTED-RESULTS.md).
     dict(key="invented-claude", head="Invented protocols",
-         say=f"In simulation, Claude agents passed {N['invented-claude'].split()[0]} of 30 protocols invented after the design froze. GPT agents passed {N['invented-gpt'].split()[0]}.",
-         basis=(f"In simulation, on the model and the RTL. One-way protocols. Every transmitter passed. The other ten attempts, all receivers, passed with host help. Predicted {N['invented-claude-predicted']} "
+         say=f"In simulation, Claude passed {N['invented-claude'].split()[0]} of 30 tasks on protocols invented after the design froze. GPT passed {N['invented-gpt'].split()[0]}.",
+         basis=(f"On the model and the RTL. One-way tasks, 15 sending and 15 receiving. Every transmitter passed. The other ten attempts, all receivers, passed with host help. Predicted {N['invented-claude-predicted']} "
                 f"and {N['invented-gpt-predicted']}. Claude agents invented the protocols and reviewed the hand-ins."),
          link="stranger/INVENTED-RESULTS.md", slots=[]),
     dict(key="brief-board", head="Real devices",

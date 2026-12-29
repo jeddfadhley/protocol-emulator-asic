@@ -3,7 +3,7 @@
 """Rerun Chronium verification stages and report their results.
 
     ./reproduce.sh            # --quick: about 30-45 minutes on four cores
-    ./reproduce.sh --full     # CI scale with program proofs, about 2 hours on four cores
+    ./reproduce.sh --full     # CI scale with program proofs, about 5 hours in CI, run 52476868002
     ./reproduce.sh --pads     # also run the whole-chip pad proof and sanity checks
     ./reproduce.sh --only chip,sigrok      # some stages only
     ./reproduce.sh --list                  # the stages

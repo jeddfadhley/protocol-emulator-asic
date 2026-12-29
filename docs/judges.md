@@ -55,7 +55,7 @@ The `spi` program that failed was a blind submission, separate from the SPI prog
 
 The agents might have remembered published protocols. After I froze the design, Claude sessions unfamiliar with Chronium [invented new ones](writeup.md#protocols-nobody-had-published).
 
-A public draw picked 30 one-way protocols. In simulation and without host help, Claude agents passed 27 of 30 and GPT agents passed 23 of 30. Both passed all 15 sending tasks. The same tests rejected 531 of 533 control signals that were broken, damaged or carried the wrong message.
+A public draw picked 30 one-way protocols, 15 to send and 15 to receive. In simulation and without host help, Claude agents passed 27 of the 30 tasks and GPT agents passed 23. Both passed all 15 sending tasks. The same tests rejected 531 of 533 control signals that were broken, damaged or carried the wrong message.
 
 On the three protocols Claude couldn’t solve unaided, both teams’ receivers worked with host help. So [all 30 protocols had a working program](https://github.com/jeddfadhley/protocol-emulator-asic/blob/main/stranger/INVENTED-RESULTS.md#shared-misses) in simulation.
 

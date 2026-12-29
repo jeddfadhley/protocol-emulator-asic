@@ -11,7 +11,7 @@ Tap out four ones [here](https://jeddfadhley.github.io/protocol-emulator-asic/wr
 
 Chronium has three **engines**, small processors that run pin programs. Four AI agents had my manual and tools. None had a SQUISH program to copy. [Both senders and both receivers passed](../stranger/SQUISH-RESULTS.md) without the host computer doing protocol work. <!-- src: docs/isa.md, Overview; stranger/inv-squish/tasks/squish-tx/TASK.md; stranger/inv-squish/tasks/squish-rx/TASK.md; stranger/SQUISH-RESULTS.md, Grades -->
 
-Claude passed 27 of [30 other invented protocols](#protocols-nobody-had-published) without [host help](#the-chips-job). GPT passed 23 of the 30. With host help, both teams got the three Claude missed working, so all 30 worked. The same tests rejected 531 of 533 control signals that were broken, damaged or carried the wrong message. <!-- src: stranger/INVENTED-RESULTS.md, Shared misses, RTL in lockstep, Controls and Predictions (531 of 533) -->
+Claude passed 27 of 30 tasks on [other invented protocols](#protocols-nobody-had-published) without [host help](#the-chips-job). GPT passed 23. With host help, both got the three Claude missed working, so all 30 had working programs. The same tests rejected 531 of 533 control signals that were broken, damaged or carried the wrong message. <!-- src: stranger/INVENTED-RESULTS.md, Shared misses, RTL in lockstep, Controls and Predictions (531 of 533) -->
 
 Transmitters for **65 of 68** sigrok decoders passed a blind test. <!-- src: stranger/ROUND5-RESULTS.md -->
 
@@ -57,7 +57,7 @@ A PIO program can calculate checksums and handle missing replies. I chose hardwa
 
 The host loads programs over a serial link called SPI and starts the engines. An engine counts time in **ticks**, and the host picks how many chip clocks make one. Every **instruction** takes a tick, plus any delay in square brackets and any waiting. <!-- src: docs/programming.md, The model in one paragraph; docs/isa.md 2.1 -->
 
-**X** and **Y** are small stores called registers, and I’ll count bits with **X**. The output **shift register** sends a **word** to a pin one bit at a time. Incoming bits collect in the input shift register, `isr`. Up to four words wait in a queue, the **FIFO** (“first in, first out”). <!-- src: docs/isa.md Overview; docs/programming.md, The model in one paragraph; "The TX FIFO holds 4 words" -->
+**X** and **Y** are small stores called registers, and I’ll count bits with **X**. The output **shift register** sends a **word** to a pin one bit at a time. Incoming bits collect in the input shift register, `isr`. Up to four words wait in a queue, the **FIFO**. <!-- src: docs/isa.md Overview; docs/programming.md, The model in one paragraph; "The TX FIFO holds 4 words" -->
 
 I’ll use four [instructions borrowed from PIO](isa.md#overview).
 
@@ -81,7 +81,7 @@ I’ll use four [instructions borrowed from PIO](isa.md#overview).
 
 In the shipped [UART transmitter](../sw/programs/uart_tx.pasm), every data bit follows the same path.
 
-At `bitloop`, writing a bit takes one tick. Counting and waiting take seven more. Start and stop bits each last eight ticks too. <!-- src: sw/programs/uart_tx.pasm -->
+At `bitloop`, writing a bit takes one tick. Counting and waiting take seven more. <!-- src: sw/programs/uart_tx.pasm -->
 
 The wire starts high. The host initialises `X` to seven. The program resets it after each byte.
 
@@ -102,7 +102,7 @@ At tick 0, `pull` fetches the byte if ready. Then `set` holds the wire low for e
 
 The loop sends before testing `X`, so seven jumps back send eight bits.
 
-The stop bit looks two ticks short. Driving high takes six ticks and resetting `X` takes one. Then `.wrap` returns instantly to `pull` for the eighth. A late byte keeps the wire high.
+The stop bit looks two ticks short. Driving high takes six ticks and resetting `X` takes one. Then `.wrap` returns instantly to `pull` for the eighth.
 
 <!-- tick-stepper -->
 
@@ -152,12 +152,12 @@ For zero, `!xodd` is true and `skip` cancels the next instruction. It [still tak
 
 ### A checksum it has no instruction for
 
-One agent got Maple Bus, the link between a Sega Dreamcast and its controllers. Each message ends with a checksum made by combining bytes with XOR, which sets a bit wherever two bytes differ.
+One agent got Maple Bus, the link between a Sega Dreamcast and its controllers. Each message ends with a checksum made by combining bytes with XOR.
 
 Chronium has no XOR instruction, so the agent [used the chip’s CRC checksum unit](../stranger/maple_bus-r5/handin.py). <!-- src: stranger/maple_bus-r5/handin.py, stranger/maple_bus-r5/NOTES.md -->
 The manual gave no setting for combining whole bytes with XOR, so the agent [worked one out](../stranger/maple_bus-r5/NOTES.md). <!-- src: stranger/maple_bus-r5/NOTES.md, "isa.md §2.3 ... I worked it out" -->
 
-Each left shift XORs the outgoing top bit with the incoming bit. The polynomial setting determines where the result goes. <!-- src: docs/isa.md 2.3 -->
+Each left shift XORs the outgoing top bit with the incoming bit. <!-- src: docs/isa.md 2.3 -->
 
 The figure follows a message from an [earlier agent](../stranger/maple_bus/maple_tx.pasm) that used the same trick. <!-- src: docs/site/maple-frame.json -->
 
@@ -368,7 +368,7 @@ At **50 MHz**, every path met its setup time under my stricter checks.
 
 <a id="what-is-claimed-and-how-it-is-checked"></a>
 
-The layout [passed precheck](verification.md#records-behind-the-write-up) for Tiny Tapeout’s shuttle, a shared production run. With Tiny Tapeout’s template pad delays, [timing passed at 66 MHz](signoff-extra.md#clock). With Tiny Tapeout’s longer estimate, about 10 ns round trip, some cases miss at 60 MHz and 66 MHz. <!-- src: docs/v5-layout-notes.md, docs/signoff-extra.md sections Clock and 2 -->
+The layout [passed precheck](verification.md#records-behind-the-write-up) for Tiny Tapeout’s shuttle. With Tiny Tapeout’s template pad delays, [timing passed at 66 MHz](signoff-extra.md#clock). With Tiny Tapeout’s longer estimate, about 10 ns round trip, some cases miss at 60 MHz and 66 MHz. <!-- src: docs/v5-layout-notes.md, docs/signoff-extra.md sections Clock and 2 -->
 
 A corner combines manufacturing conditions, voltage and temperature. With slow, typical and fast gate and wire delays, [data never shifted a pin edge](gl-claim.md) in the 17 qualifying programs. <!-- src: docs/v5-layout-notes.md, Corners; docs/gl-claim.md, Result (51 of 51; typical, slow and fast) -->
 
@@ -406,7 +406,7 @@ A solver [certified 67 of 77 program configurations](certify-results.md) the [un
 **Blind tests**
 
 **One AI family, Claude,** wrote Round 5’s task sheets, hidden tests, transmitters and review. sigrok decoded the signals. In [a later round](../stranger/INDEP-RESULTS.md), GPT wrote ten protocols, their tests and the judge. GPT programs passed all ten, with GPT on both sides and slow, plain signalling. <!-- src: stranger/ROUND5-PREREG.md, Roles; stranger/ROUND5-RESULTS.md; stranger/INDEP-RESULTS.md, result and limits -->
-Task writers could read decoder code and chose what to cover. <!-- src: stranger/ROUND5-PREREG.md, stranger/r5/z80/TASK.md -->
+Task writers could read decoder code and chose what to cover. The Z80 task had no address bus: too few pins. DCF77 and Morse ran at 1 kHz and 10 kHz chip clocks. <!-- src: stranger/ROUND5-PREREG.md, Clock and lines 30-32; stranger/r5/z80/TASK.md; stranger/r5/dcf77/TASK.md; stranger/r5/morse/TASK.md -->
 Earlier open-book rounds used the same 68 decoders, but the manual changed before Round 5. <!-- src: git diff 0b01aeb dfb53c22 -- docs/isa.md docs/programming.md (776 insertions, 511 deletions); stranger/ROUND3.md and stranger/ROUND4.md "Chip and manual" (pinned at 0b01aeb); stranger/ROUND5-DEVIATIONS.md (seal commit dfb53c22) -->
 
 Judging [started late](../stranger/ROUND5-DEVIATIONS.md), after the random seed for the messages became public. I’d already frozen submissions. Test rig failures forced **reruns for three passes**. <!-- src: stranger/ROUND5-RESULTS.md -->
@@ -415,7 +415,7 @@ The checks [rejected 514 of 607 deliberately altered copies](../stranger/ROUND5-
 
 Before the messages were known, a ruling let the host turn decoded numbers into names. GPT’s receivers for sigrok decoders scored **29 of 30**. [Literal readings](../stranger/XVENDOR-RESULTS.md#the-reviewers-decisions-and-the-literal-reading) give 24 of 30 or 23 of 30. <!-- src: stranger/XVENDOR-RESULTS.md, docs/judges.md -->
 
-The 30 invented protocols ran one way over up to four wires. Messages carried up to 128 data bits. Each wire needed at least 500 ns between changes. <!-- src: stranger/INVENTED-PREREG.md, The envelope; stranger/INVENTED-RESULTS.md -->
+The 30 invented protocols each ran one way, half sent and half received, over up to four wires. Messages carried up to 128 data bits. Each wire needed at least 500 ns between changes. Receivers were told the message count and met no bad signal. <!-- src: stranger/INVENTED-PREREG.md, The envelope; stranger/INVENTED-RESULTS.md; stranger/invented/task_template_rx.md; stranger/results-invented/controls.txt -->
 
 **TALLYHOP is one case**, with a reply window thousands of clocks wide. My agents wrote the test devices. I didn’t simulate gates or test malformed requests or early, late or invalid replies. <!-- src: stranger/DUPLEX-RESULTS.md, "What this does and does not show"; stranger/DUPLEX-DEVIATIONS.md -->
 

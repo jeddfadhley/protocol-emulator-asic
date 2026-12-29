@@ -23,7 +23,7 @@ Most protocols are defined by their timing. Ordinary firmware can take longer to
 | Result | What it counts |
 |---|---|
 | **65 of 68** | **Blind test (Round 5).** Claude agents wrote transmitters for 68 sigrok decoders from the manual. Claude also wrote the tasks and tests. [Evidence](stranger/ROUND5-RESULTS.md) |
-| **27 of 30** | **Invented protocols.** In simulation, Claude agents passed 27 of 30 protocols invented after the design froze. GPT agents passed 23. [Evidence](stranger/INVENTED-RESULTS.md) |
+| **27 of 30** | **Invented protocols.** In simulation, Claude passed 27 of 30 tasks on protocols invented after the design froze. GPT passed 23. [Evidence](stranger/INVENTED-RESULTS.md) |
 | **9 protocols** | **Real devices.** On an FPGA, nine protocols the brief asks for exchanged data with real devices. PS/2’s counted run failed. [Evidence](docs/lab-2026-12-14.md) |
 | **17 of 48** | **Timing guarantee.** Proved for 17 programs, UART transmit and SPI controller included. The tool lists pin writes for all 48. [Evidence](docs/verification.md#pin-timing-is-fixed-by-the-program) |
 | **247 of 247** | **Board against model.** Test runs of shipped programs and hand-ins from earlier rounds matched the model on every FPGA clock. [Evidence](test/board/2026-12-15-board-all/README.md) |
@@ -41,7 +41,7 @@ Chronium targets IHP's 130 nm process and fills 8 × 4 tiles of a Tiny Tapeout c
 ## Try it in two minutes
 
 1. In the browser, with nothing to install, open the [playground's UART example](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html#uart).
-2. On a laptop with Python 3 only, `(cd sw && python3 hello_uart.py)` runs the UART transmitter on the cycle-exact model and decodes `Hi`.
+2. On a laptop with Python 3.10 or later and nothing else, `(cd sw && python3 hello_uart.py)` runs the UART transmitter on the cycle-exact model and decodes `Hi`.
 
 The write-up lists six one-command checks. On clean Ubuntu 24.04 machines the first five took [15 to 23 minutes](docs/repro-check.md), setup included. [Check it yourself](docs/writeup.md#check-it-yourself)
 

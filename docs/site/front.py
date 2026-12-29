@@ -118,7 +118,7 @@ def hero():
 <h1 class="pix">Chronium</h1>
 <p class="desc">{escape(LANDING_WHAT)}</p>
 <p class="lede">Load a short program, and it speaks a new protocol.</p>
-<p class="hero-learn">After I froze the design, Claude agents working from the manual passed 27 of 30 protocols nobody had written down before, in simulation. <a href="results.html#invented">See all 30 →</a></p>
+<p class="hero-learn">After I froze the design, Claude agents working from the manual passed 27 of 30 tasks on protocols nobody had written down before, in simulation. <a href="results.html#invented">See all 30 →</a></p>
 <p class="hero-learn">Its engines grew out of PIO, the Raspberry Pi Pico’s pin engine, where four state machines share 32 instructions. Each engine has 512, plus a checksum unit, a decoder for encoded signals and wait timeouts. <a href="writeup.html#extras">What the extras buy →</a></p>
 <p class="hero-limits">The data being sent can make a badly written program’s signal late. A timing tool shows where. For 17 of my 48 pin programs, solvers proved it can’t. <a href="writeup.html#limits">What it leaves out →</a></p>
 <p class="hero-actions"><a class="pix-btn" href="judges.html">Why Chronium?</a>
@@ -318,7 +318,7 @@ def evidence_detail():
          run("eq-run", "Equivalence run") + " · " + run("gl-timed-run", "Timed run") + " · " + full),
         ("Blind transmitters (sigrok)",
          f"In Round 5, {t('round5')} transmitters passed every judge: the model, sigrok-cli and the RTL, with no host help. "
-         "The agents had no decoder source, no judge and no example programs.",
+         "The agents had no decoder source, no judge and none of my program files.",
          f"Real devices; the checks rejected {t('round5-controls')} deliberately altered copies, and {t('round5-controls-weak')} wrong ones passed.",
          '<a href="results.html">Results</a> · ' + source("stranger/ROUND5-RESULTS.md", "Round 5") + ' · ' + full),
         ("FPGA board (Basys 3)",
@@ -847,7 +847,7 @@ def rounds():
     counted = [int(big.split()[0]) for _, big, *_ in cards]
     # Round 5 leads (owner, 16 Dec): the headline blind test, a separate result that is never in the sum of the earlier
     # rounds. Seed: stranger/ROUND5-RESULTS.md, "seed stored".
-    head = [("Round 5", N["round5"], "All 68 decoders, with no decoder source, judge or example programs.", "34729012",
+    head = [("Round 5", N["round5"], "All 68 decoders, with no decoder source, no judge and none of my program files.", "34729012",
              source("stranger/ROUND5-RESULTS.md", "Record")),
             ("Invented, Claude", N["invented-claude"], "Protocols invented after the design froze. Three more needed host help.", "34844512",
              source("stranger/INVENTED-RESULTS.md", "Record")),
@@ -893,7 +893,7 @@ def rounds():
             f'<p class="grid-note">I tested Chronium’s model and RTL with {N["pio-words"]} words per engine on the same slow, small protocols as in '
             f'{source("stranger/ABLATION-RESULTS.md", "the test with features switched off")}. '
             f'{N["pio-fit"]} submissions would fit the {N["pio-imem"]} words shared by a real PIO block. '
-            '<a href="writeup.html#at-a-glance">What the extra room buys</a></p>'
+            '<a href="writeup.html#extras">What the extra room buys</a></p>'
             f'<p class="grid-note">Without seeing Chronium or its manual, GPT wrote {N["indep"].split()[-1]} new protocols, the hidden tests and the judge. '
             'I used GPT programmers too, so this round can’t tell us whether Claude programmers would pass GPT’s tasks.</p>'
             f'<h3 id="earlier-rounds">Earlier rounds, open book</h3>{group(cards)}'

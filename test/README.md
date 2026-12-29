@@ -77,7 +77,7 @@ surfer tb.fst
 Run the commands from the repository root.
 
 1. In the browser, no install: the [playground's UART example](https://jeddfadhley.github.io/protocol-emulator-asic/playground/index.html#uart).
-2. On a laptop with Python 3 only: `(cd sw && python3 -m pemu.asm programs/uart_tx.pasm)` prints the 6 program words; `(cd sw && python3 hello_uart.py)` runs them on the cycle-exact model and decodes `Hi` from `uo_out[4]` ([sw/hello_uart.py](../sw/hello_uart.py)).
+2. On a laptop with Python 3.10 or later and nothing else: `(cd sw && python3 -m pemu.asm programs/uart_tx.pasm)` prints the 6 program words; `(cd sw && python3 hello_uart.py)` runs them on the cycle-exact model and decodes `Hi` from `uo_out[4]` ([sw/hello_uart.py](../sw/hello_uart.py)).
 3. On the Tiny Tapeout demo board: [docs/tt-demoboard.md](../docs/tt-demoboard.md), then `import chronium; chronium.hello()`.
 4. Six checks with one command each and what to expect: [Check it yourself](../docs/writeup.md#check-it-yourself). On clean Ubuntu 24.04 machines the first five took 15 to 23 minutes in all, setup included ([record](../docs/repro-check.md)). One of them reruns a protocol a fresh agent wrote blind, from the repository root: `python3 stranger/judge.py maple_bus`.
 
@@ -100,7 +100,7 @@ export PYTHONPATH=$PWD/sw          # so `from pemu import ...` works from any fo
 
 Native tools first: macOS `brew install python@3.12 yosys yices2 node` (proofs and model checks only); Ubuntu `sudo apt install python3-venv python3-pip python3-dev build-essential git iverilog nodejs`, plus [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build/releases) at the end of `PATH` for the proofs. The simulations need Icarus Verilog 12, except `test/stranger_rtl.py`, which defaults to Verilator 5.036 or later (`--sim icarus` for Icarus; Verilator is in OSS CAD Suite and `brew install verilator`): Icarus 13 (Homebrew's current `icarus-verilog`) rejects the RTL with "Unable to bind wire/reg/memory" errors. OSS CAD Suite carries its own `iverilog`, so it must not come first on `PATH`. Homebrew no longer ships Icarus 12, and Icarus 12 does not build from source with the current macOS SDK, so on a Mac run the simulations in the Codespace or the dev container (`.devcontainer/`). `sigrok-cli` is optional (`brew install sigrok-cli` pulls about 50 Homebrew formulae; `apt install sigrok-cli` is quick): without it the `sigrok-cli` stage reports SKIP, and every verdict comes from sigrok's decoders run in-process by the stand-in. CI runs the real `sigrok-cli` on every push.
 
-The quick run takes 30–45 minutes on four cores (40 co-simulation seeds, 12 sampled mutations). `--full` adds 150 seeds, every mutation and the program proofs (about 2 hours in CI, [48274160339](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48274160339)). `--pads` adds the whole-chip pad proof (28 and 19 minutes for its two jobs in CI, [48342880770](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770)).
+The quick run takes 30–45 minutes on four cores (40 co-simulation seeds, 12 sampled mutations). `--full` adds 150 seeds, every mutation and the program proofs (about 5 hours in CI, [52476868002](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/52476868002)). `--pads` adds the whole-chip pad proof (28 and 19 minutes for its two jobs in CI, [48342880770](https://github.com/jeddfadhley/protocol-emulator-asic/actions/runs/48342880770)).
 
 Single checks:
 
