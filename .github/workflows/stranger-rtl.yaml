@@ -240,7 +240,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download "$GDS_RUN" -R "$GITHUB_REPOSITORY" -n tt_submission -D sub
+          # GitHub deletes a run's files after 90 days. After that, take the signed-off
+          # layout (gds run 48342849016, lock commit) from the permanent release.
+          if ! gh run download "$GDS_RUN" -R "$GITHUB_REPOSITORY" -n tt_submission -D sub; then
+            echo "::notice::the files of gds run $GDS_RUN are gone: using release layout-05ab685"
+            GDS_RUN=48342849016
+            rm -rf sub && mkdir sub
+            gh release download layout-05ab685 -R "$GITHUB_REPOSITORY" -p 'chronium-tt_submission-*.zip' -D sub
+            unzip -q sub/chronium-tt_submission-*.zip -d sub
+            echo "3b48a100495b9ddb9ee9623daf3d728aac296d7be62f4822450e010e3ab6732b  $(ls sub/tt_submission/tt_um_*.v)" | sha256sum -c
+          fi
           cp sub/tt_submission/tt_um_*.v test/gate_level_netlist.v
           SHA=$(jq -r .commit sub/tt_submission/commit_id.json)
           git diff --quiet "$SHA" HEAD -- src macro \
